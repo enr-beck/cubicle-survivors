@@ -2,7 +2,7 @@
 
 **Feierabend: Cubicle Survivors** ist ein Survivors-Spiel im Büro für den Browser, mit Canvas 2D und Web Audio, ohne Server. Überblick und Technik stehen in `README.md`.
 
-**Vor Vorschlägen und neuen Inhalten `IDEAS.md` lesen:** Dort stehen offene Ideen, getroffene Entscheidungen und Richtwerte zur Schwierigkeit.
+**Vor Vorschlägen und neuen Inhalten lesen:** `planning/backlog.md` mit offenen Ideen und `planning/decisions.md` mit getroffenen Entscheidungen und Richtwerten zur Schwierigkeit.
 
 ## Sprache
 - **Englisch:** Dateinamen und alle Bezeichner im Code, also Funktionen, Variablen, CSS-Klassen, Element-IDs, interne Kennungen, Speicherfelder und Testoptionen.
@@ -41,11 +41,17 @@ Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse)
 
 ## Prüfen
 - **Nach jeder Änderung am Spiel oder an den Tests:** `node tests/check.js` (wenige Sekunden) und `npm run format`. Die CI prüft bei jedem Push Spielregeln, Formatierung und Build.
-- **Nach Änderungen an Gegnern, Waffen, Upgrades oder Ereignissen:** Schwierigkeit vorher und nachher messen, zum Beispiel mit `node tests/simulation.js --rounds 100`, und mit den Richtwerten in `IDEAS.md` vergleichen. Der normale Tag im Großraumbüro soll so schwer bleiben, wie er ist. 40 Runden dauern etwa eine Minute, kleine Unterschiede sind Zufall.
+- **Nach Änderungen an Gegnern, Waffen, Upgrades oder Ereignissen:** Schwierigkeit vorher und nachher messen, zum Beispiel mit `node tests/simulation.js --rounds 100`, und mit den Richtwerten in `planning/decisions.md` vergleichen. Der normale Tag im Großraumbüro soll so schwer bleiben, wie er ist. 40 Runden dauern etwa eine Minute, kleine Unterschiede sind Zufall.
 - **Nach Änderungen an Darstellung oder Bedienung:** mit `npm run dev` im Browser ansehen, auch in Handygröße mit Touch.
 - **Nach Änderungen am Service Worker:** mit `npm run build` und `npm run preview` prüfen, in der Entwicklung ist er aus.
+
+## Planung
+In `planning/` liegen `backlog.md` und `decisions.md`. Weitere Dateien entstehen erst, wenn sie gebraucht werden:
+- **`phase-NNN-<thema>.md`:** nur wenn eine Arbeit mehrere Pull Requests braucht oder vorher Entscheidungen von Enrico nötig sind, zum Beispiel für ein neues Stockwerk. Sonst reicht der Eintrag im Backlog.
+- **`plan.md`:** kurze Übersicht der Phasen, zusammen mit der ersten Phasendatei.
+- **`learnings.md`:** mit der ersten Erkenntnis, die spätere Arbeit betrifft und nicht in Code, Tests oder `decisions.md` steht.
 
 ## Arbeitsweise
 - Vor dem Start den aktuellen Stand von `main` holen, dort wird auch direkt gepusht.
 - Änderungen als Pull Request mit einem Thema. Dazu mindestens ein passendes, vorhandenes Label setzen. Fehlt eins, nachfragen statt es anzulegen.
-- `README.md` und `IDEAS.md` im selben Pull Request aktuell halten: umgesetzte Ideen nach „Umgesetzt“ verschieben, neue Entscheidungen und Messwerte eintragen.
+- `README.md` und `planning/` im selben Pull Request aktuell halten: umgesetzte Ideen aus dem Backlog löschen, neue Entscheidungen und Messwerte in `decisions.md` eintragen.

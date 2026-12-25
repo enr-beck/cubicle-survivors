@@ -28,7 +28,7 @@ Steuerung:
 - Fortschrittsbalken, der zeigt, wann die Bosse erscheinen
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren
 
-Offene Ideen und bisherige Entscheidungen stehen in [IDEAS.md](IDEAS.md).
+Offene Ideen stehen im [Backlog](planning/backlog.md), bisherige Entscheidungen und Messwerte in [decisions.md](planning/decisions.md).
 
 ## Technik
 
