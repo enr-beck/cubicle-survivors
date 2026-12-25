@@ -22,6 +22,10 @@ export const game = {
   /* Stromstoß des Serverschranks und vertauschte Steuerung des Hackers */
   surge: null,
   swap: null,
+  /* Suppe, Kellenschläge und Suppenwellen der Kantinenchefin */
+  soup: [],
+  ladles: [],
+  surf: [],
   kills: 0,
   dealt: {},
   hour: -1,
@@ -60,6 +64,8 @@ export const game = {
   bot: null,
   hudT: 0,
 };
+/* Startbildschirm und alles, was sich von dort öffnet. Dahinter liegt das Titelbild. */
+export const outsideRun = () => ['title', 'changelog', 'shop', 'daily'].includes(game.state);
 export const pl = (k) => game.p.p[k] || 0;
 export const shop = (k) => (game.dailyRun ? 0 : upgradeLevel(k));
 export const mulD = () =>

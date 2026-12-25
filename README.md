@@ -25,13 +25,14 @@ Steuerung:
 - Sechs der zehn Waffen werden durch Erfolge freigeschaltet
 - Ein Büro-Shop mit dauerhaften Verbesserungen
 - Outfits und Böden zum Kaufen, nur fürs Aussehen
-- Zwei Stockwerke mit eigenen Bossen: Großraumbüro und Serverraum
+- Zielvereinbarung: vor dem Arbeitstag Geld auf ein Ziel setzen und doppelt zurückbekommen
+- Drei Stockwerke mit eigenen Bossen: Großraumbüro, Serverraum und Kantine
 - Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, und ein Kopierer, der andere Gegner vervielfältigt
 - Zufallsereignisse, Bosse und Erfolge
 - Fortschrittsbalken, der zeigt, wann die Bosse erscheinen
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren
 
-Offene Ideen stehen im [Backlog](planning/backlog.md), bisherige Entscheidungen und Messwerte in [decisions.md](planning/decisions.md), größere laufende Arbeiten in [plan.md](planning/plan.md). Was sich je Version geändert hat, steht auf Englisch im [Changelog](CHANGELOG.md).
+Offene Ideen stehen im [Backlog](planning/backlog.md), bisherige Entscheidungen und Messwerte in [decisions.md](planning/decisions.md), größere laufende Arbeiten in [plan.md](planning/plan.md). Was sich je Version geändert hat, zeigt das Spiel unter „Was ist neu?“ auf dem Startbildschirm. Vollständig steht es auf Englisch im [Changelog](CHANGELOG.md), die [deutsche Fassung](CHANGELOG.de.md) enthält nur, was Spieler bemerken.
 
 ## Technik
 

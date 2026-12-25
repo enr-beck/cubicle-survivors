@@ -15,6 +15,7 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 | Großraumbüro | klug | 50 von 80 |
 | Großraumbüro | zufällig | 8 von 80 |
 | Serverraum | klug | 108 von 200 |
+| Kantine, vorläufig | klug | 46 von 105 |
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
@@ -76,7 +77,9 @@ Wer gleich die erste Runde gewinnt, bekommt weiterhin meist fünf Waffen auf ein
 
 ## Stockwerke
 - **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
-- **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und wird später die Kantine freischalten.
+- **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und schaltet die Kantine frei.
+- **Kantine:** Esstische, Suppe, Tabletts und Kantinenchefin sind fertig, um 12 und 15 Uhr kommen noch Drucker und Meeting. Sie zahlt 50 % mehr und kommt in der täglichen Schicht noch nicht vor. Suppe schadet nicht, sondern lässt Spielfigur und Gegner rutschen. Tabletts treffen beide.
+- **Schwierigkeit der Kantine:** Mit den ersten Werten gewann der kluge Bot 55 von 160 Runden, mit weniger Tischen, weniger Schaden und einer schwächeren Kantinenchefin 46 von 105. Zur gleichen Zeit waren es im Großraumbüro 57 von 110. Vor Suppenwelle, Pfützen und Tabletts weicht der Bot nicht aus, dem Kellenschlag schon.
 
 ## Schaumstoffblaster
 - **Name:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“.
@@ -145,8 +148,32 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 - **Böden** werden einmal gekauft und je Stockwerk verlegt.
 - **Gefahren bleiben sichtbar:** Böden sind ähnlich hell wie die mitgelieferten, Muster sind blass und ohne Formen, die an Pfützen oder Kabel erinnern.
 
+## Zielvereinbarung
+Vor dem Arbeitstag setzt man 100, 250 oder 500 € auf ein Ziel. Wer es schafft und den Tag übersteht, bekommt das Doppelte zurück. So bleibt Geld nützlich, wenn alles gekauft ist.
+
+- **Gilt für einen Tag:** Danach wählt man neu, damit niemand aus Versehen weiter Geld einsetzt.
+- **Abbruch und Neuladen:** Der Einsatz wird beim Einstempeln abgebucht und gespeichert. Wer abbricht oder die Seite schließt, verliert ihn, sonst ließe sich jede schlechte Runde retten.
+- **Überstunden:** Abgerechnet wird beim Sieg über den letzten Boss. Danach kann nichts mehr schiefgehen.
+- **Tägliche Schicht:** ohne Zielvereinbarung, weil sie für alle gleich ist. Eine schon gewählte bleibt für den nächsten normalen Tag stehen.
+- **Kein Ziel „ohne Heilung“:** Butterbrote sammelt man beim Laufen aus Versehen ein, das wäre ärgerlich statt schwer.
+
+So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro mit allen Waffen. Neue Upgrades verschieben die rechte Spalte nach oben, dann `limit` in `src/data/goals.js` prüfen. Ab 50 % lohnt sich der Einsatz im Schnitt:
+
+| Ziel | Ohne Upgrades | Alle Upgrades |
+|---|---|---|
+| Höchstens 2 Waffen | 14 von 60 | 71 von 120 |
+| Höchstens 2 Ausstattungen | 17 von 60 | 42 von 60 |
+| Nie unter 50 % Leben | 19 von 60 | 53 von 80 |
+| Letzter Boss vor 17:45 Uhr | 14 von 60 | 40 von 80 |
+| 4 Waffen befördern | 22 von 60 | 49 von 80 |
+
+Verworfen: höchstens eine Waffe (8 von 60 mit allen Upgrades) und höchstens eine Ausstattung (1 von 60 ohne, 15 von 60 mit allen Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
+
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.
+
+## Changelog im Spiel
+„Was ist neu?“ auf dem Startbildschirm zeigt alle Versionen, in denen sich für Spieler etwas geändert hat. Die englischen Texte kommen unverändert aus `CHANGELOG.md`, die deutschen aus `CHANGELOG.de.md`. So gibt es keine dritte Fassung zu pflegen, und eine vergessene Übersetzung fällt in `tests/check.js` auf.
 
 ## Installierbare App
 - Die Seite kommt zuerst aus dem Netz, damit neue Versionen sofort ankommen. Die gespeicherte Kopie springt nur ohne Netz ein oder wenn es länger als vier Sekunden braucht.

@@ -17,7 +17,8 @@
   };
 
   /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.
-     Kabel im Serverraum sieht er nicht, auch nicht die des Serverschranks. */
+     Kabel im Serverraum sieht er nicht, auch nicht die des Serverschranks. In der Kantine
+     weicht er dem Kellenschlag aus, aber weder Pfützen und Tabletts noch der Suppenwelle. */
   function steering(caution) {
     let memory = null,
       swappedAt = null;
@@ -43,6 +44,16 @@
         if (d < 90) {
           x += (dx / d) * caution * 8;
           y += (dy / d) * caution * 8;
+        }
+      }
+      /* aus den angezeigten Kreisen des Kellenschlags läuft er heraus */
+      for (const q of s.ladles || []) {
+        const dx = p.x - q.x || 0.1,
+          dy = p.y - q.y,
+          d = Math.hypot(dx, dy);
+        if (d < 110) {
+          x += (dx / d) * caution * 12;
+          y += (dy / d) * caution * 12;
         }
       }
       let goal = null,

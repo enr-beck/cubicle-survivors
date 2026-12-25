@@ -221,6 +221,10 @@ function die(e) {
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
     game.bad = [];
     if (e.k === 'cabinet') game.surge = null;
+    if (e.k === 'cook') {
+      game.ladles = [];
+      game.surf = [];
+    }
     if (game.swap?.by === e) game.swap = null;
     if (role === 'manager' && !game.won) {
       game.won = true;

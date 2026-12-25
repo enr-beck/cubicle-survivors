@@ -10,8 +10,9 @@ import { COPY } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
-import { game, rangeFactor } from '../state.js';
+import { game, outsideRun, rangeFactor } from '../state.js';
 import { cableState, CS, props } from '../game/map.js';
+import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { SWAP } from '../game/server-bosses.js';
 
 const floorTile = (() => {
@@ -63,6 +64,25 @@ FLOORS.server = g.createPattern(
   })(),
   'repeat',
 );
+FLOORS.canteen = g.createPattern(
+  (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const x = c.getContext('2d');
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) {
+        x.fillStyle = (i + j) % 2 ? '#b99673' : '#a9835f';
+        x.fillRect(i * 64, j * 64, 64, 64);
+        x.strokeStyle = 'rgba(70,42,28,.3)';
+        x.lineWidth = 2;
+        x.strokeRect(i * 64, j * 64, 64, 64);
+        x.fillStyle = 'rgba(255,255,255,.1)';
+        x.fillRect(i * 64 + 6, j * 64 + 6, 22, 4);
+      }
+    return c;
+  })(),
+  'repeat',
+);
 /* Bild des mitgelieferten Bodens für die Auswahl im Personalbüro */
 export function placePreview(place) {
   const c = document.createElement('canvas');
@@ -85,10 +105,7 @@ const lamp = (() => {
 })();
 
 function ground(a, b, t) {
-  const place =
-      game.state === 'title' || game.state === 'shop' || game.state === 'daily'
-        ? S.place
-        : game.place,
+  const place = outsideRun() ? S.place : game.place,
     bought = S.looks.floors[place];
   g.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);
@@ -189,6 +206,88 @@ function drawCable(q, t, liveOnly) {
   }
 }
 
+/* Suppe ist grün mit dunklem Rand, damit man sie nicht mit dem Kaffee der eigenen Waffe verwechselt */
+function drawSoup(q) {
+  const s = q.n ? min(1, (q.n - q.t) * 6) : 1,
+    r = q.r * s;
+  g.globalAlpha = q.n ? min(1, q.t * 2) : 1;
+  /* heller Saum, sonst geht sie auf dem gekauften Rasen unter */
+  dotE(q.x, q.y, r + 7, r * 0.68 + 7, 'rgba(251,246,233,.75)');
+  dotE(q.x, q.y, r + 3, r * 0.68 + 3, '#4f6420');
+  dotE(q.x, q.y, r, r * 0.68, '#8fae3c');
+  dotE(q.x - r * 0.08, q.y - r * 0.05, r * 0.8, r * 0.52, '#a9c653');
+  g.strokeStyle = 'rgba(255,255,255,.6)';
+  g.lineWidth = 4;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.ellipse(q.x, q.y, r * 0.68, r * 0.42, 0, 3.5, 4.5);
+  g.stroke();
+  for (const [i, c] of ['#ff8a3c', '#6d8a2a', '#ff8a3c', '#6d8a2a'].entries())
+    dotE(q.x + cos(i * 2.1 + q.x) * r * 0.5, q.y + sin(i * 2.1 + q.x) * r * 0.32, 5, 4, c);
+  g.globalAlpha = 1;
+}
+
+/* Bahn eines Tabletts, blinkt kurz bevor es losrollt */
+function drawLane(q, t) {
+  const { state } = trayAt(q),
+    on = state === 1 && (calm || sin(t * 20) > -0.2);
+  g.lineCap = 'round';
+  g.fillStyle = on ? 'rgba(255,217,74,.38)' : 'rgba(70,42,28,.2)';
+  g.beginPath();
+  g.roundRect(q.x1 - 34, q.y - 22, q.x2 - q.x1 + 68, 44, 22);
+  g.fill();
+  g.setLineDash([16, 14]);
+  g.lineWidth = 3;
+  g.strokeStyle = on ? '#ffd94a' : 'rgba(255,246,220,.5)';
+  g.stroke();
+  g.setLineDash([]);
+}
+
+const drawTray = (o, t) => {
+  const shaky = o.state === 1 && !calm ? sin(t * 50) * 2.5 : 0;
+  shade(o.x, o.y + 16, 28);
+  put('tray', 0, o.x + shaky, o.y + 18, o.state === 2 ? o.dir * 0.06 : 0, o.dir);
+};
+
+/* Suppenwelle mit Lücken zum Durchschlüpfen */
+function drawSurf(w) {
+  g.lineCap = 'round';
+  g.globalAlpha = min(1, (SURF.R - w.r) / 90);
+  for (const [width, c] of [
+    [SURF.thick * 2 + 12, '#fbf6e9'],
+    [SURF.thick * 2 + 5, '#4f6420'],
+    [SURF.thick * 2, '#8fae3c'],
+    [9, '#c9e07a'],
+  ]) {
+    g.lineWidth = width;
+    g.strokeStyle = c;
+    for (let i = 0; i < SURF.gaps; i++) {
+      const part = TAU / SURF.gaps,
+        /* die runden Enden ragen sonst in die Lücke */
+        cap = SURF.gap + SURF.thick / w.r;
+      g.beginPath();
+      g.arc(w.x, w.y, w.r, w.a + i * part + cap, w.a + (i + 1) * part - cap);
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+/* Wo die Kelle gleich einschlägt */
+function drawLadleMark(q) {
+  const k = 1 - q.t / LADLE.warn;
+  g.globalAlpha = 0.35;
+  dotE(q.x, q.y, LADLE.r, LADLE.r * 0.68, '#dc3a35');
+  g.globalAlpha = 0.5;
+  dotE(q.x, q.y, LADLE.r * k, LADLE.r * 0.68 * k, '#dc3a35');
+  g.globalAlpha = 1;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.ellipse(q.x, q.y, LADLE.r, LADLE.r * 0.68, 0, 0, TAU);
+  g.stroke();
+}
+
 export function draw(t) {
   const sh = calm ? 0 : game.shake,
     sx = rnd(-sh, sh) * 0.6,
@@ -222,6 +321,19 @@ export function draw(t) {
     g.roundRect(game.cake.x - 120, game.cake.y - 78, 240, 156, 14);
     g.stroke();
   }
+  const trays = [];
+  for (let i = floor((cam.x - a) / CS) - 2; i <= (cam.x + a) / CS + 1; i++)
+    for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
+      const { soup = [], trays: lanes = [] } = props(i, j);
+      for (const q of lanes) {
+        drawLane(q, t);
+        trays.push(trayAt(q));
+      }
+      for (const q of soup) drawSoup(q);
+    }
+  for (const q of game.soup) drawSoup(q);
+  for (const q of game.ladles) drawLadleMark(q);
+  for (const w of game.surf) drawSurf(w);
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
@@ -282,6 +394,7 @@ export function draw(t) {
   for (const e of game.foes) if (inV(e, 120)) L.push([e.y + e.r, 2, e]);
   L.push([game.p.y + 14, 3, game.p]);
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
+  for (const o of trays) L.push([o.y + 18, 6, o]);
   for (const q of game.plants) L.push([q.y + 14, 5, q]);
   L.sort((m, n) => m[0] - n[0]);
   for (const [y, k, o] of L) {
@@ -305,6 +418,8 @@ export function draw(t) {
               i % 3 ? '#8ff0a8' : '#ffd94a',
             );
       } else put(o.k, 0, o.x, o.y);
+    } else if (k === 6) {
+      drawTray(o, t);
     } else if (k === 5) {
       const q = min(1, (game.T - o.born) * 5, o.t * 4) * (o.evo ? 1.25 : 1);
       g.globalAlpha = 0.2;
@@ -461,6 +576,8 @@ export function draw(t) {
         );
     }
   }
+  for (const q of game.ladles)
+    if (q.t < 0.3) put('ladle', 0, q.x, q.y + 12 - (q.t / 0.3) * 260, 0.2);
   if (game.p.w.mugs) {
     const l = game.p.w.mugs - 1,
       s = WEAP.mugs.s[l];
@@ -555,6 +672,7 @@ export function draw(t) {
     for (const [e, pose] of poses)
       if (hypot(e.x - game.p.x, e.y - game.p.y) > 165) putEyes(e.k, ...pose);
     for (const q of visibleCables) drawCable(q, t, true);
+    for (const o of trays) if (o.state) drawTray(o, t);
     for (const o of game.bad) if (inV(o)) putMid(o.k, o.x, o.y, o.k === 'ring' ? 0 : o.rot);
     g.globalAlpha = 1;
   }

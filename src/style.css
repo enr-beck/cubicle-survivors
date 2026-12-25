@@ -577,7 +577,59 @@ dd {
 #dchar p {
   margin: 0;
 }
-#shop {
+/* unauffälliger als die Knöpfe zum Spielen */
+#news {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto -14px;
+  padding: 0 14px;
+  background: none;
+  font-size: 18px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#news:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -5px;
+}
+#changelog .card {
+  width: min(680px, 100%);
+  margin-top: 20px;
+  padding-bottom: 0;
+}
+#changelog .foot {
+  grid-template-columns: 1fr;
+}
+#versions section {
+  padding: 14px 0 16px;
+  border-top: 2px solid var(--ink);
+}
+#versions h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0;
+  font: 700 25px/1.1 var(--head);
+}
+#versions time {
+  font:
+    500 15px/1.2 Barlow,
+    sans-serif;
+}
+#versions h4 {
+  margin: 10px 0 4px;
+  font: 700 19px/1.2 var(--head);
+}
+#versions ul {
+  margin: 0;
+  padding-left: 20px;
+}
+#versions li {
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+:is(#shop, #changelog) {
   place-items: start center;
   padding-block: 0;
 }
@@ -967,7 +1019,7 @@ dd {
   .share textarea {
     min-height: 184px;
   }
-  #shop .card {
+  :is(#shop, #changelog) .card {
     padding: 20px 16px 0;
   }
   #tabs {

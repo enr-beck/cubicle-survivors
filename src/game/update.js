@@ -26,6 +26,7 @@ import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
 import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
+import { glide, updateCanteen } from './canteen.js';
 import { updateSwap } from './server-bosses.js';
 import { checkGoal } from './goals.js';
 import { bossAt, bossIn } from './schedule.js';
@@ -138,16 +139,21 @@ export function update(dt) {
   updateSwap(dt);
   const [ix, iy] = input(),
     l = hypot(ix, iy);
+  let vx = 0,
+    vy = 0;
   if (l > 0.12) {
     const s = min(1, l),
       v = game.p.v * (1 + 0.08 * pl('sneakers')) * (game.p.slow > 0 ? 0.64 : 1);
     game.p.dx = ix / l;
     game.p.dy = iy / l;
-    game.p.x += game.p.dx * v * s * dt;
-    game.p.y += game.p.dy * v * s * dt;
+    vx = game.p.dx * v * s;
+    vy = game.p.dy * v * s;
     game.p.walk += dt * 11;
     if (abs(ix) > 0.1) game.p.fx = ix < 0 ? -1 : 1;
   } else game.p.walk = 0;
+  [vx, vy] = glide(game.p, vx, vy, dt);
+  game.p.x += vx * dt;
+  game.p.y += vy * dt;
   solid(game.p);
   game.p.inv -= dt;
   game.p.hurt -= dt;
@@ -160,6 +166,8 @@ export function update(dt) {
   regrid();
   events(dt);
   updateCables();
+  if (game.state !== 'play') return;
+  updateCanteen(dt);
   if (game.state !== 'play') return;
   fire(dt);
   for (let i = 0, n = game.foes.length; i < n; i++)
