@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.27] - 2026-12-25
 
 ### Added
-- “What's new?” on the start screen shows what has changed in each version, in German and English.
+- “What's new?” on the start screen shows what has changed in each version, in German and English. ([#26](https://github.com/enr-beck/cubicle-survivors/pull/26))
 
 ## [0.1.26] - 2026-12-25
 
