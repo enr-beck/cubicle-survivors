@@ -3,11 +3,7 @@
 Offene Ideen und was noch zu prüfen ist. Umgesetztes wird hier gelöscht, Entscheidungen und Messwerte stehen in [decisions.md](decisions.md).
 
 ## Neue Stockwerke
-Kantine und Chefetage sollten folgen, wenn der Serverraum gut ankommt. Wie er sollen sie im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
-
-### Kantine
-- **Umgebung:** rutschige Suppenpfützen und rollende Tabletts
-- **Boss:** die Kantinenchefin mit Schöpfkelle, Angriffe Kellenschlag und Suppenwelle
+Die Kantine ist in Arbeit, siehe [Phase 001](phase-001-canteen.md). Die Chefetage sollte folgen, wenn die Kantine gut ankommt. Auch sie soll im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
 
 ### Chefetage
 - **Umgebung:** Teppich, Marmor und Drehtüren
@@ -26,7 +22,7 @@ Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschl�
 - **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
 
 ## Neue Bosse
-Im Serverraum sind die ersten beiden Bosse bisher dieselben wie im Großraumbüro. Die Bosse für Kantine und Chefetage stehen oben bei ihren Stockwerken.
+Im Serverraum sind die ersten beiden Bosse bisher dieselben wie im Großraumbüro. Der Boss der Chefetage steht oben bei seinem Stockwerk, die der Kantine in [Phase 001](phase-001-canteen.md).
 
 | Boss | Wo und wann | Angriffe |
 |---|---|---|
