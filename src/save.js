@@ -1,6 +1,6 @@
 /* Spielstand im Browserspeicher. */
 import { max, floor, clamp } from './util.js';
-import { DAY_TYPES } from './data/days.js';
+import { DAY_TYPES, PLACES } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 
 const write = (career) => {
@@ -96,7 +96,10 @@ export function loadCareer() {
   } catch (e) {}
   try {
     const o = readSave();
-    if (o?.place === 'server' && o.achievements?.includes('manager')) S.place = 'server';
+    if (o && Object.hasOwn(PLACES, o.place)) {
+      const { requires } = PLACES[o.place];
+      if (!requires || S.achievements.includes(requires)) S.place = o.place;
+    }
     const h = o?.shift;
     if (h && typeof h.d === 'string' && (h.run || typeof h.text === 'string')) {
       S.shift = { d: h.d, p: floor(+h.p) || 0, n: floor(+h.n) || 1 };

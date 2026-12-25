@@ -55,6 +55,10 @@ Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons star
 | Gesperrt, 20 % je Waffe | 51 von 120 | 13 von 120 |
 | Gesperrt, 25 % je Waffe | 53 von 120 | 12 von 120 |
 
+## Stockwerke
+- **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
+- **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und wird später die Kantine freischalten.
+
 ## Spielfiguren
 - **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Hausmeister und IT-Kollegin kommen dazu, sobald ihre Waffe befördert ist. Bei den fünf weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte Figuren bleiben erhalten.
 - **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.

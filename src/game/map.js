@@ -20,6 +20,39 @@ function racks(cx, cy, r) {
   }
   return a;
 }
+/* Großraumbüro: Schreibtische, Wasserspender und Pflanzen, am Startplatz bleibt es frei */
+function furniture(cx, cy, r) {
+  const a = [];
+  if (!cx && !cy) return a;
+  const n = r();
+  if (n < 0.62)
+    a.push({
+      k: 'desk',
+      x: cx * CS + (r() - 0.5) * 180,
+      y: cy * CS + (r() - 0.5) * 180,
+      w: 70,
+      h: 44,
+    });
+  else if (n < 0.8)
+    a.push({
+      k: 'cooler',
+      x: cx * CS + (r() - 0.5) * 260,
+      y: cy * CS + (r() - 0.5) * 260,
+      w: 18,
+      h: 20,
+    });
+  if (r() < 0.4)
+    a.push({
+      k: 'plant',
+      x: cx * CS + 150 + r() * 50,
+      y: cy * CS + 150 + r() * 50,
+      w: 15,
+      h: 16,
+    });
+  return a;
+}
+const LAYOUTS = { office: furniture, server: racks };
+
 /* Stromstoß des Serverschranks: so lange warnen alle Kabel, so lange stehen sie dann unter Strom */
 export const SURGE = { warn: 1.4, live: 1.4 };
 const surgeState = () => {
@@ -36,7 +69,6 @@ export function props(cx, cy) {
   const k = game.place + cx + ',' + cy;
   let a = chunks.get(k);
   if (a) return a;
-  a = [];
   let s = ((cx * 73856093) ^ (cy * 19349663)) >>> 0;
   const r = () => {
     s = (s * 1664525 + 1013904223) >>> 0;
@@ -44,34 +76,7 @@ export function props(cx, cy) {
   };
   r();
   r();
-  if (game.place === 'server') a = racks(cx, cy, r);
-  else if (cx || cy) {
-    const n = r();
-    if (n < 0.62)
-      a.push({
-        k: 'desk',
-        x: cx * CS + (r() - 0.5) * 180,
-        y: cy * CS + (r() - 0.5) * 180,
-        w: 70,
-        h: 44,
-      });
-    else if (n < 0.8)
-      a.push({
-        k: 'cooler',
-        x: cx * CS + (r() - 0.5) * 260,
-        y: cy * CS + (r() - 0.5) * 260,
-        w: 18,
-        h: 20,
-      });
-    if (r() < 0.4)
-      a.push({
-        k: 'plant',
-        x: cx * CS + 150 + r() * 50,
-        y: cy * CS + 150 + r() * 50,
-        w: 15,
-        h: 16,
-      });
-  }
+  a = LAYOUTS[game.place](cx, cy, r);
   if (chunks.size > 900) chunks.clear();
   chunks.set(k, a);
   return a;

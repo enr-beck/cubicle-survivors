@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import load from './environment.js';
 import { CHARACTERS } from '../src/data/career.js';
+import { PLACES } from '../src/data/days.js';
 
 const DEFAULTS = {
   rounds: '40',
@@ -21,7 +22,7 @@ const DEFAULTS = {
 };
 const ALLOWED = {
   bot: ['smart', 'random'],
-  place: ['office', 'server'],
+  place: Object.keys(PLACES),
   day: ['0', '1', '2'],
   character: Object.keys(CHARACTERS),
   weapons: ['all', 'start'],

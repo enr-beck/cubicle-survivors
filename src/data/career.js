@@ -13,6 +13,7 @@ export const ACHIEVEMENTS = {
   },
   paperless: { g: 200 },
   manager: { g: 200 },
+  update: { g: 250 },
   triple: { g: 250 },
   worktorule: {
     g: 500,

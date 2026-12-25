@@ -20,6 +20,6 @@ export function labels() {
   $('today').textContent =
     texts.characters[S.character].name +
     ', ' +
-    (S.place === 'server' ? texts.places.server.name + ', ' : '') +
+    (S.place === 'office' ? '' : texts.places[S.place].name + ', ') +
     texts.days[S.day].name;
 }

@@ -40,7 +40,7 @@ export function office() {
   $('places').innerHTML = Object.entries(PLACES)
     .map(
       ([k, o]) =>
-        `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}><strong>${texts.places[k].name}</strong><span>${isUnlocked(o) ? texts.places[k].text : t.beatManager}</span><em>${pay(o)}</em></button>`,
+        `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}><strong>${texts.places[k].name}</strong><span>${isUnlocked(o) ? texts.places[k].text : texts.places[k].locked}</span><em>${pay(o)}</em></button>`,
     )
     .join('');
   $('days').innerHTML = DAY_TYPES.map(
