@@ -47,6 +47,8 @@ export default {
   },
   hud: {
     level: (level, kills) => 'Level ' + level + ', ' + kills + ' erledigt',
+    weapons: 'Waffen',
+    gear: 'Ausstattung',
   },
   messages: {
     achievement: (name, reward) => 'Erfolg „' + name + '“: ' + reward,

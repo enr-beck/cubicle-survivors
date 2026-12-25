@@ -205,24 +205,42 @@ button:focus-visible {
   height: 22px;
   fill: currentColor;
 }
+/* Waffen eckig und hell, Ausstattung rund und türkis. Je vier Plätze passen auch auf
+   schmalen Handys nebeneinander, dafür werden sie dort kleiner. */
 #slots {
+  --slot: min(42px, (100vw - 90px) / 8);
   position: absolute;
   left: 14px;
   bottom: 14px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-width: calc(100% - 28px);
+  gap: 8px;
 }
-#slots div {
+#slots section {
+  padding: 4px 7px 8px 5px;
+  background: rgba(20, 14, 28, 0.65);
+  border-radius: 10px;
+}
+#slots h3 {
+  margin: 0 0 4px;
+  font: 700 15px/1 var(--head);
+}
+#slots .row {
+  display: flex;
+  gap: 5px;
+}
+#slots .slot {
   position: relative;
-  width: 42px;
-  height: 42px;
-  background: rgba(251, 246, 233, 0.92);
+  width: var(--slot);
+  height: var(--slot);
+  background: var(--paper);
   border-radius: 8px;
   border: 2px solid var(--ink);
 }
-#slots div.evo {
+#slots .gear .slot {
+  background: #9fe0d0;
+  border-radius: 50%;
+}
+#slots .evo {
   background: var(--note);
 }
 #slots img {
@@ -230,10 +248,13 @@ button:focus-visible {
   height: 100%;
   display: block;
 }
+#slots .gear img {
+  padding: 8%;
+}
 #slots b {
   position: absolute;
-  right: -5px;
-  bottom: -6px;
+  right: -4px;
+  bottom: -5px;
   min-width: 19px;
   text-align: center;
   font: 700 14px/19px var(--head);
@@ -243,7 +264,7 @@ button:focus-visible {
 #boss {
   position: absolute;
   left: 50%;
-  bottom: 74px;
+  bottom: 102px;
   transform: translateX(-50%);
   width: min(480px, calc(100% - 32px));
   text-align: center;
