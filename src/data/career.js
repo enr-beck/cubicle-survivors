@@ -1,19 +1,20 @@
 /* Spielfiguren, Büro-Shop und Erfolge. Namen und Beschreibungen stehen in src/lang/. */
 
+/* w: schaltet diese Waffe frei, g: Prämie, after: zählt erst, wenn dieser Erfolg geschafft ist */
 export const ACHIEVEMENTS = {
   noon: { w: 'laser' },
-  paperjam: { w: 'rubberband' },
-  greenthumb: { w: 'plant' },
   crowd: { w: 'chair' },
+  promoted: { w: 'rubberband' },
   meeting: { w: 'mail' },
-  rush: { w: 'blaster' },
-  promoted: { g: 100 },
+  manager: { w: 'plant' },
+  rush: { w: 'blaster', after: 'manager' },
+  paperjam: { g: 100 },
+  greenthumb: { g: 200 },
   smokebreak: { g: 120 },
   cake: {
     g: 150,
   },
   paperless: { g: 200 },
-  manager: { g: 200 },
   update: { g: 250 },
   triple: { g: 250 },
   worktorule: {
@@ -42,21 +43,6 @@ export const CHARACTERS = {
     xp: 1.1,
     unlock: 'promote',
   },
-  janitor: {
-    c: '#9fe0d0',
-    w: 'chair',
-    hp: 130,
-    v: 0.88,
-    unlock: 'promote',
-  },
-  it: {
-    c: '#c9b5ea',
-    w: 'mail',
-    hp: 85,
-    v: 1,
-    cd: 0.86,
-    unlock: 'promote',
-  },
   accountant: {
     c: '#f0b98d',
     w: 'punch',
@@ -64,7 +50,7 @@ export const CHARACTERS = {
     v: 1,
     dmg: 1.2,
     pay: 1.25,
-    unlock: 'win',
+    unlock: 'promote',
   },
   barista: {
     c: '#c3dc9a',
@@ -72,6 +58,21 @@ export const CHARACTERS = {
     hp: 100,
     v: 0.92,
     regen: 0.8,
+    unlock: 'promote',
+  },
+  janitor: {
+    c: '#9fe0d0',
+    w: 'chair',
+    hp: 130,
+    v: 0.88,
+    unlock: 'win',
+  },
+  it: {
+    c: '#c9b5ea',
+    w: 'mail',
+    hp: 85,
+    v: 1,
+    cd: 0.86,
     unlock: 'win',
   },
   lead: {
