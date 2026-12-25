@@ -944,6 +944,173 @@ export const ART = {
       box(c, -60, -60, 120, 22, 5, INK);
     },
   ],
+  cabinet: [
+    130,
+    166,
+    (c, f) => {
+      for (const s of [-1, 1]) {
+        /* lose Kabel als Arme */
+        for (const [w, q] of [
+          [9, INK],
+          [4.5, s < 0 ? '#dc3a35' : '#ffd94a'],
+        ]) {
+          c.save();
+          c.lineWidth = w;
+          c.strokeStyle = q;
+          c.beginPath();
+          c.moveTo(s * 44, -92);
+          c.quadraticCurveTo(s * 62, -76, s * 54, -48 + s * f * 5);
+          c.stroke();
+          c.restore();
+        }
+      }
+      legs(c, 28, f, 14);
+      box(c, -46, -158, 92, 146, 7, '#474d6b');
+      box(c, 30, -155, 14, 140, 5, '#363b56', false);
+      box(c, -38, -150, 68, 128, 4, '#1d2033');
+      for (const y of [-145, -132, -54, -41])
+        box(c, -33, y, 58, 9, 2, y === -132 || y === -41 ? '#565d80' : '#363b56', false);
+      for (let i = 0; i < 4; i++) {
+        dot(c, -27 + i * 8, -140.5, 2.4, i % 2 ? '#8ff0a8' : '#ffd94a');
+        dot(c, -27 + i * 8, -36.5, 2.4, i % 2 === (f > 0 ? 1 : 0) ? '#8ff0a8' : '#dc3a35');
+      }
+      eyes(c, -4, -102, 16, 11);
+      poly(
+        c,
+        [
+          [-28, -76],
+          [-16, -68],
+          [-8, -76],
+          [0, -68],
+          [8, -76],
+          [20, -68],
+          [20, -60],
+          [-28, -60],
+        ],
+        '#dc3a35',
+      );
+      /* Qualm und Blitz auf dem Dach */
+      poly(
+        c,
+        [
+          [36, -132],
+          [48, -132],
+          [43, -120],
+          [52, -120],
+          [36, -100],
+          [40, -114],
+          [32, -114],
+        ],
+        '#ffd94a',
+      );
+    },
+  ],
+  hacker: [
+    120,
+    146,
+    (c, f) => {
+      for (const s of [-1, 1]) {
+        line(
+          c,
+          [
+            [s * 13, -32],
+            [s * 15 - f * 5, -6],
+          ],
+          17,
+        );
+        line(
+          c,
+          [
+            [s * 13, -32],
+            [s * 15 - f * 5, -6],
+          ],
+          11,
+          '#35588a',
+        );
+        line(
+          c,
+          [
+            [s * 15 - f * 5 - 8, -4],
+            [s * 15 - f * 5 + 8, -4],
+          ],
+          8,
+        );
+      }
+      curl(c, '#5b4a80', 'M-34-88Q-46-40-32-24L32-24Q46-40 34-88Z');
+      /* Kapuze, darin nur ein dunkles Gesicht mit Augen */
+      curl(c, '#5b4a80', 'M-36-86Q-46-140 0-142Q46-140 36-86Q0-70-36-86Z');
+      curl(c, '#17151f', 'M-25-90Q-31-128 0-129Q31-128 25-90Q0-79-25-90Z');
+      eyes(c, 0, -105, 11, 8);
+      c.save();
+      c.lineWidth = 2.5;
+      c.strokeStyle = '#8ff0a8';
+      c.beginPath();
+      c.moveTo(-8, -91);
+      c.quadraticCurveTo(2, -85, 10, -93);
+      c.stroke();
+      c.restore();
+      for (const s of [-1, 1]) {
+        line(
+          c,
+          [
+            [s * 34, -76],
+            [s * 42, -52],
+            [s * 26, -40 + s * f * 2],
+          ],
+          17,
+        );
+        line(
+          c,
+          [
+            [s * 34, -76],
+            [s * 42, -52],
+            [s * 26, -40 + s * f * 2],
+          ],
+          11,
+          '#6d5a96',
+        );
+      }
+      /* Laptop, der Deckel zeigt nach vorn */
+      box(c, -27, -64, 54, 33, 4, '#cbd3dd');
+      box(c, -33, -33, 66, 7, 3, '#8c8494');
+      line(
+        c,
+        [
+          [-9, -54],
+          [-1, -48],
+          [-9, -42],
+        ],
+        3.5,
+        '#2f9e5b',
+      );
+      line(
+        c,
+        [
+          [2, -41],
+          [11, -41],
+        ],
+        3.5,
+        '#2f9e5b',
+      );
+    },
+  ],
+  bit: [
+    30,
+    28,
+    (c) => {
+      box(c, -12, -24, 24, 20, 4, '#17151f');
+      c.save();
+      c.lineWidth = 3;
+      c.strokeStyle = '#8ff0a8';
+      c.beginPath();
+      c.ellipse(-5, -14, 3, 5, 0, 0, TAU);
+      c.moveTo(3, -17);
+      c.lineTo(6, -19);
+      c.lineTo(6, -9);
+      c.stroke();
+      c.restore();
+    },
+  ],
   error: [
     46,
     46,

@@ -24,7 +24,7 @@ Steuerung:
 - Neun Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
 - Fünf der neun Waffen werden durch Erfolge freigeschaltet
 - Ein Büro-Shop mit dauerhaften Verbesserungen
-- Zwei Stockwerke: Großraumbüro und Serverraum
+- Zwei Stockwerke mit eigenen Bossen: Großraumbüro und Serverraum
 - Zufallsereignisse, Bosse und Erfolge
 - Fortschrittsbalken, der zeigt, wann die Bosse erscheinen
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren

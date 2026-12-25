@@ -21,16 +21,14 @@ Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschl�
 | Betriebsprüfer | trägt einen Aktenschild und ist nur von hinten oder durch Pfützen und Pflanzen verwundbar | 15 Uhr |
 | Virus-Mail (nur Serverraum) | bleibt liegen und explodiert, wenn man ihr zu nah kommt | 11 Uhr |
 
-- **Reihenfolge:** Dieb und Kopierer zuerst, weil beide zwingen, das Ziel zu wechseln, statt nur auszuweichen. Danach die Bosse Serverschrank und Hacker.
+- **Reihenfolge:** Dieb und Kopierer zuerst, weil beide zwingen, das Ziel zu wechseln, statt nur auszuweichen.
 - **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
 
 ## Neue Bosse
-Im Serverraum sind die ersten beiden Bosse bisher dieselben wie im Großraumbüro. Der Boss der Chefetage steht oben bei seinem Stockwerk, die der Kantine in [Phase 001](phase-001-canteen.md).
+Der Boss der Chefetage steht oben bei seinem Stockwerk, die der Kantine in [Phase 001](phase-001-canteen.md).
 
 | Boss | Wo und wann | Angriffe |
 |---|---|---|
-| Serverschrank | Serverraum, 12 Uhr statt Drucker | setzt Kabel unter Strom, startet Fehlermeldungen |
-| Hacker | Serverraum, 15 Uhr statt Meeting | teleportiert sich, vertauscht kurz die Steuerung |
 | Kaffeemaschine | Großraumbüro, 12 Uhr im Wechsel mit dem Drucker | heiße Pfützen, Dampfstrahl im Kreis |
 
 ## Neue Waffen

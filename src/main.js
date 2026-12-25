@@ -71,6 +71,8 @@ if (location.hash === '#test')
         p: game.p,
         foes: game.foes,
         boss: game.boss,
+        surge: game.surge,
+        swap: game.swap,
         kills: game.kills,
         won: game.won,
         dealt: game.dealt,
