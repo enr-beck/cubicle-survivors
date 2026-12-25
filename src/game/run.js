@@ -35,6 +35,7 @@ export function reset(d) {
   game.newAchievements = [];
   game.newCharacters = [];
   game.seen = {};
+  game.lastSpawn = {};
   game.msgQ = [];
   game.ev = game.cake = null;
   game.evT = 70;

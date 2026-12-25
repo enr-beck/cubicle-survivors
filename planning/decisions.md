@@ -17,6 +17,21 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein: Dort gewann der Bot 8 von 24 Runden, er weicht den Kabeln aber nicht aus.
 
+## Dieb und Kopierer
+Beide ersetzen im Tagesablauf vorhandene Gegner, der Dieb ab 12 Uhr und der Kopierer ab 13 Uhr. Es gibt höchstens einen von jeder Sorte, und nach dem Erscheinen dauert es mindestens 16 beziehungsweise 18 Sekunden bis zum nächsten. Dazwischen kommen Haftnotizen.
+
+- **Dieb:** Er stiehlt nur Erfahrung, die auf dem Boden liegt, höchstens sechs Klammern. Auf der Flucht ist er immer langsamer als der Spieler, bleibt in der Nähe und behält die Beute, bis er besiegt ist. Außerhalb des Bildes zeigt ein gelber Pfeil auf ihn. Was er doppelt zurückgibt, kann kein Dieb noch einmal stehlen.
+- **Kopierer:** Höchstens sechs graue Kopien gleichzeitig, mit 80 % der Ausdauer. Sie bringen keine Erfahrung und zählen nicht als erledigt, damit sich das Farmen nicht lohnt. Ist der Kopierer besiegt, verschwinden sie.
+
+Gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro:
+
+| Bot | Vorher | Nachher |
+|---|---|---|
+| klug | 162 von 320 | 170 von 320 |
+| zufällig | 4 von 80 | 10 von 80 |
+
+In der ersten Runde (`--weapons start`) gewann der kluge Bot nachher 35 von 80 Runden, im Serverraum mit allen Waffen 37 von 80.
+
 ## Waffen freischalten
 - **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
 - **Bürostuhl:** 300 Gegner in einer Runde erledigen. **Rundmail:** das Meeting besiegen. Turnschuhe und Magnet gibt es trotzdem von Anfang an, weil sie auch ohne die Waffe nützen.

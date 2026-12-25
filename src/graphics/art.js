@@ -752,6 +752,85 @@ export const ART = {
       },
     }),
   ],
+  thief: [
+    76,
+    82,
+    person({
+      shirt: '#fbf6e9',
+      dim: '#d8cfba',
+      legs: '#3a3450',
+      skin: '#b9cfae',
+      back: (c) => {
+        for (const [x, r] of [
+          [-25, -0.5],
+          [-18, 0.3],
+        ]) {
+          c.save();
+          c.translate(x, -36);
+          c.rotate(r);
+          clip(c, '#6fd0ff');
+          c.restore();
+        }
+        curl(c, '#b98a4e', 'M-14-41Q-22-46-28-41Q-38-28-32-17Q-20-10-12-17Z');
+        line(
+          c,
+          [
+            [-28, -39],
+            [-15, -39],
+          ],
+          3.5,
+          '#dc3a35',
+        );
+      },
+      front: (c) => {
+        for (const y of [-32, -25, -18]) box(c, -12, y, 24, 3.5, 0, '#3a3450', false);
+      },
+      hair: (c) => {
+        curl(c, '#3a3450', 'M-16-54Q-17-73 0-73Q17-73 16-54Z');
+        box(c, -17, -57, 34, 5, 2, '#dc3a35');
+        box(c, -15, -53, 30, 11, 2, INK, false);
+      },
+    }),
+  ],
+  copier: [
+    66,
+    66,
+    (c, f) => {
+      legs(c, 14, f, 9);
+      /* Papierfach mit fertigen Kopien */
+      poly(
+        c,
+        [
+          [22, -24],
+          [32, -28],
+          [32, -22],
+          [22, -17],
+        ],
+        '#fff',
+      );
+      box(c, -23, -47, 46, 39, 4, '#cfd6de');
+      box(c, 13, -45, 8, 35, 2, '#a9b3bf', false);
+      box(c, -18, -18, 28, 7, 2, '#8c98a6');
+      /* offener Deckel, darunter das Licht */
+      box(c, -25, -52, 50, 7, 2, '#8ff0a8');
+      c.save();
+      c.translate(-24, -53);
+      c.rotate(-0.12 - f * 0.03);
+      box(c, 0, -7, 50, 7, 3, '#5b6488');
+      c.restore();
+      dot(c, 17, -40, 2.2, '#dc3a35');
+      dot(c, 17, -33, 2.2, '#5cae5a');
+      eyes(c, -4, -32, 8, 5);
+      line(
+        c,
+        [
+          [-9, -22],
+          [1, -22],
+        ],
+        2.5,
+      );
+    },
+  ],
   printer: [
     150,
     140,

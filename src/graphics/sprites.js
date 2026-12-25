@@ -33,13 +33,30 @@ function sprite(k, f = 0) {
   return (SP[id] = { a, b, eyes, x: -w / 2 - P, y: -h - P, w: w + P * 2, h: h + P * 2 });
 }
 
-export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, white = false) {
+/* Schwarz-Weiß-Fassung für die Kopien des Kopierers, erst bei Bedarf gezeichnet */
+function grayscale(s) {
+  if (s.gray) return s.gray;
+  const c = document.createElement('canvas');
+  c.width = s.a.width;
+  c.height = s.a.height;
+  const x = c.getContext('2d');
+  x.drawImage(s.a, 0, 0);
+  x.globalCompositeOperation = 'saturation';
+  x.fillStyle = '#808080';
+  x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in';
+  x.drawImage(s.a, 0, 0);
+  return (s.gray = c);
+}
+
+/* look: 'white' beim Treffer, 'gray' für Kopien */
+export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '') {
   const s = sprite(k, f);
   g.save();
   g.translate(x, y);
   if (rot) g.rotate(rot);
   if (sx !== 1 || sy !== 1) g.scale(sx, sy);
-  g.drawImage(white ? s.b : s.a, s.x, s.y, s.w, s.h);
+  g.drawImage(look === 'white' ? s.b : look === 'gray' ? grayscale(s) : s.a, s.x, s.y, s.w, s.h);
   g.restore();
 }
 

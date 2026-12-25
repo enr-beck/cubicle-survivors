@@ -1,4 +1,6 @@
-/* Gegner. Namen und Sprüche stehen in src/lang/. */
+/* Gegner. Namen und Sprüche stehen in src/lang/.
+   cap: so viele davon gibt es höchstens gleichzeitig, pause: Sekunden bis zum nächsten.
+   Was darüber hinausgeht, erscheint als Haftnotiz. */
 
 export const FOE = {
   note: { hp: 9, v: 66, dm: 6, r: 13, xp: 1 },
@@ -30,9 +32,17 @@ export const FOE = {
     xp: 6,
     cap: 2,
   },
+  thief: { hp: 40, v: 100, dm: 6, r: 15, xp: 3, cap: 1, pause: 16 },
+  copier: { hp: 90, v: 40, dm: 10, r: 21, xp: 5, cap: 1, pause: 18 },
   printer: { hp: 950, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 3600, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   error: { hp: 9, v: 70, dm: 6, r: 13, xp: 1 },
   update: { hp: 18000, v: 54, dm: 24, r: 50, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
+/* Büroklammer-Dieb: trägt höchstens max Klammern, flieht unterhalb des Abstands shy und
+   dabei nie schneller als der Anteil speed des Spielers. Besiegt gibt er back-mal so viel zurück. */
+export const THEFT = { max: 6, shy: 240, speed: 0.85, back: 2 };
+/* Kopierer: Reichweite, höchstens max Kopien gleichzeitig, Pause und Vorwarnung in Sekunden,
+   hp ist der Anteil an der Ausdauer des Originals */
+export const COPY = { range: 200, max: 6, every: 2.2, warn: 0.7, hp: 0.8 };
