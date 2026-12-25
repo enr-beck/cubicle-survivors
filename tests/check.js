@@ -32,7 +32,23 @@ const OLD_SAVE = {
 const NEW_SAVE = {
   version: 3,
   money: 321,
-  upgrades: { cushion: 2, insoles: 1, glasses: 3, council: 1, raise: 2, sicknote: 1 },
+  upgrades: {
+    cushion: 2,
+    insoles: 1,
+    glasses: 3,
+    council: 1,
+    raise: 2,
+    sicknote: 1,
+    /* kamen später dazu, alte Stände haben davon nichts */
+    veto: 0,
+    thermos: 0,
+    nametag: 0,
+    regular: 0,
+    flextime: 0,
+    course: 0,
+    protection: 0,
+    vouchers: 0,
+  },
   owned: ['hero', 'intern', 'janitor', 'it'],
   character: 'janitor',
   day: 1,
@@ -73,7 +89,7 @@ const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
-const { spawn, hit, RUSH_KILLS } = await import('../src/game/combat.js');
+const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
@@ -562,6 +578,119 @@ const CHECKS = {
   'Shop-Käufe wirken im normalen Tag, aber nicht in der täglichen Schicht'() {
     assert(maxHealth({ cushion: 5 }) > maxHealth({}));
     assert.strictEqual(maxHealth({ cushion: 5 }, day(2027, 3, 3)), maxHealth({}, day(2027, 3, 3)));
+  },
+  'Shop: Thermoskanne, Namensschild, Fortbildung und Kündigungsschutz wirken je Stufe'() {
+    /* Heilung, Erfahrung, Sammelweite und Pause nach einem Treffer */
+    const measure = (upgrades) => {
+      const p = startIdle();
+      test.S.upgrades = upgrades;
+      p.hp = 100;
+      test.update(0.1);
+      const heal = (p.hp - 100) / 0.1;
+      const gem = (x) => ({ x, y: 0, v: 100, k: 'clip3', go: 0, t: 0 });
+      game.gems = [gem(0)];
+      test.update(0.001);
+      const { xp } = p;
+      let reach = 40;
+      for (let go = 1; go; reach++) {
+        game.gems = [gem(reach)];
+        test.update(0.0001);
+        ({ go } = game.gems[0]);
+      }
+      p.inv = 0;
+      hurt(1);
+      return { heal, xp, reach, pause: p.inv };
+    };
+    const without = measure({}),
+      near = (a, b, tolerance = 0.01) => assert(Math.abs(a - b) < tolerance, `${a} statt ${b}`);
+    for (const n of [1, 3]) {
+      near(measure({ thermos: n }).heal, without.heal + 0.2 * n);
+      near(measure({ course: n }).xp, without.xp * (1 + 0.04 * n));
+      near(measure({ nametag: n }).reach, without.reach * (1 + 0.1 * n), 1.5);
+      near(measure({ protection: n }).pause, without.pause + 0.1 * n);
+    }
+  },
+  'Shop: Mit Essensmarken heilen Butterbrot und Kuchen mehr, der Kuchen reicht gleich lang'() {
+    const eat = (vouchers) => {
+      const p = startIdle();
+      test.S.upgrades = { vouchers };
+      p.hp = 100;
+      game.gems = [{ x: 0, y: 0, k: 'bread', go: 0, t: 0 }];
+      test.update(0.0001);
+      const bread = p.hp - 100;
+      p.hp = 100;
+      game.cake = { x: 0, y: 0, hp: 60, t: 30 };
+      test.update(1);
+      return [bread, p.hp - 100, 60 - game.cake.hp];
+    };
+    const [bread, cake, used] = eat(0),
+      more = eat(3);
+    assert(Math.abs(more[0] - bread * 1.6) < 0.01);
+    assert(Math.abs(more[1] - 0.15 - (cake - 0.15) * 1.6) < 0.01);
+    assert(Math.abs(more[2] - used) < 0.01);
+  },
+  'Shop: Stammplatz und Gleitzeit geben einen Vorsprung, aber nicht in der täglichen Schicht'() {
+    startIdle();
+    const start = (upgrades, shift) => {
+      test.S.upgrades = upgrades;
+      test.reset(shift);
+      return [game.p.w[game.character.w], test.s.state];
+    };
+    assert.deepStrictEqual(start({}), [1, 'play']);
+    assert.deepStrictEqual(start({ regular: 1 }), [2, 'play']);
+    assert.deepStrictEqual(start({ flextime: 1 }), [1, 'level']);
+    assert.strictEqual(test.deal.length, 3);
+    test.choose(0);
+    assert.strictEqual(test.s.state, 'play');
+    assert.deepStrictEqual(start({ regular: 1, flextime: 1 }, day(2027, 3, 3)), [1, 'play']);
+  },
+  'Veto: Gestrichenes kommt an diesem Tag nicht wieder, die anderen Karten bleiben'() {
+    startIdle();
+    test.S.upgrades = { veto: 2 };
+    test.reset();
+    game.p.need = game.p.xp = 1;
+    step();
+    const before = test.deal.map((o) => o.k);
+    test.strike(1);
+    const after = test.deal.map((o) => o.k);
+    assert.deepStrictEqual([after[0], after[2]], [before[0], before[2]]);
+    assert.strictEqual(new Set([...after, before[1]]).size, 4);
+    assert.strictEqual(test.vetoes, 1);
+    test.strike(1);
+    /* mehr als gekauft geht nicht */
+    test.strike(1);
+    assert.strictEqual(test.vetoes, 0);
+    const banned = [...game.banned];
+    assert.strictEqual(banned.length, 2);
+    test.choose(0);
+    for (let i = 0; i < 200; i++) {
+      Object.assign(game.p, { w: { stapler: 1 }, p: {}, xp: 1, need: 1 });
+      step();
+      assert(!test.deal.some((o) => banned.includes(o.k)));
+      test.choose(0);
+    }
+    /* am nächsten Tag ist alles wieder da, in der täglichen Schicht gibt es kein Veto */
+    test.reset();
+    assert.deepStrictEqual([test.vetoes, game.banned], [2, []]);
+    test.reset(day(2027, 3, 3));
+    assert.strictEqual(test.vetoes, 0);
+  },
+  'Veto: Eine Beförderung und das Butterbrot lassen sich nicht streichen'() {
+    startIdle();
+    test.S.upgrades = { veto: 3 };
+    test.reset();
+    /* nur noch die Beförderung ist übrig, der Rest ist voll */
+    const full = Object.keys(WEAPONS.WEAP).slice(0, 4);
+    game.p.w = Object.fromEntries(full.map((k, i) => [k, i ? 6 : 5]));
+    game.p.p = Object.fromEntries(full.map((k) => [WEAPONS.WEAP[k].mate, 5]));
+    game.p.xp = game.p.need;
+    step();
+    assert.deepStrictEqual(
+      test.deal.map((o) => o.k),
+      [full[0], 'bread'],
+    );
+    for (const i of [0, 1]) test.strike(i);
+    assert.deepStrictEqual([test.vetoes, test.deal.length], [3, 2]);
   },
   'Neue Gegner: Dieb und Kopierer erscheinen einzeln und mit Pause, sonst kommt eine Haftnotiz'() {
     startIdle();
