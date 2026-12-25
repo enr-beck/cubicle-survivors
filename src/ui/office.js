@@ -1,4 +1,4 @@
-/* Personalbüro. */
+/* Personalbüro, aufgeteilt in die Bereiche Team, Arbeitstag, Shop und Erfolge. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';
@@ -7,7 +7,7 @@ import { PLACES, DAY_TYPES } from '../data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
 import { S, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
-import { show } from './screens.js';
+import { show, choiceText } from './screens.js';
 import { traits } from './traits.js';
 
 /* Die Ausstattung wird nur genannt, wenn sie mit der Waffe freigeschaltet wird. */
@@ -21,6 +21,7 @@ export function office() {
   const t = texts.office,
     pay = (o) => (o.money === 1 ? t.normalPay : t.morePay(Math.round(o.money * 100 - 100)));
   $('balance').textContent = euro(S.money);
+  $('choice').textContent = t.today(choiceText());
   $('people').innerHTML = Object.entries(CHARACTERS)
     .map(([k, o]) => {
       const owned = S.owned.includes(k),
@@ -65,6 +66,33 @@ export function office() {
     })
     .join('');
 }
+
+/* Neuer Bereich: Knopf und Abschnitt in index.html, Kennung hier. Der zuletzt offene bleibt offen. */
+const TABS = ['team', 'day', 'shop', 'achievements'];
+function openTab(k) {
+  for (const tab of TABS) {
+    const button = $('tab-' + tab),
+      active = tab === k;
+    button.setAttribute('aria-selected', active);
+    button.tabIndex = active ? 0 : -1;
+    $('panel-' + tab).hidden = !active;
+  }
+  $('shop').scrollTop = 0;
+}
+TABS.forEach((k, i) => {
+  const button = $('tab-' + k);
+  button.onclick = () => openTab(k);
+  button.onkeydown = (e) => {
+    const n = TABS.length,
+      to = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    openTab(TABS[to]);
+    $('tab-' + TABS[to]).focus({ preventScroll: true });
+  };
+});
+openTab(TABS[0]);
+
 const redo = (id) => {
   save();
   office();

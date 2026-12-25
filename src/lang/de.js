@@ -26,6 +26,10 @@ export default {
     bestDay: 'Bester Arbeitstag',
     today: 'Heute',
     office: 'Personalbüro',
+    tabTeam: 'Team',
+    tabDay: 'Arbeitstag',
+    tabShop: 'Shop',
+    tabAchievements: 'Erfolge',
     whoWorks: 'Wer arbeitet heute?',
     whereWork: 'Wo wird gearbeitet?',
     whichDay: 'Was für ein Tag wird das?',
@@ -74,6 +78,7 @@ export default {
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
   },
   office: {
+    today: (choice) => 'Heute: ' + choice,
     onDuty: 'Heute im Dienst',
     choose: 'Auswählen',
     needsAchievement: (name) => 'Schaffe zuerst den Erfolg „' + name + '“.',
