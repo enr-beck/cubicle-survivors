@@ -3,7 +3,7 @@ import { random, TAU, sin, floor, $, min, rnd, abs, cos, atan2, hypot, clamp } f
 import { g, calm, cam, W, H, Z, D, vis } from '../canvas.js';
 import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
-import { put, putMid } from './sprites.js';
+import { put, putEyes, putMid } from './sprites.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
@@ -241,6 +241,7 @@ export function draw(t) {
             visibleCables.push(q);
             drawCable(q, t);
           }
+  const poses = [];
   const L = [];
   for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
     for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++)
@@ -342,7 +343,9 @@ export function draw(t) {
         g.restore();
       }
       const j = o.tele > 0 ? rnd(-3, 3) : 0;
-      put(o.k, f, o.x + j, y - up, w * 0.05, o.x > game.p.x ? -1 : 1, 1 + abs(w) * 0.03, o.fl > 0);
+      const pose = [f, o.x + j, y - up, w * 0.05, o.x > game.p.x ? -1 : 1, 1 + abs(w) * 0.03];
+      put(o.k, ...pose, o.fl > 0);
+      poses.push([o, pose]);
       if (o.k === 'update') {
         const u = o.load || 0;
         g.fillStyle = u > 0.8 ? '#dc3a35' : '#5cae5a';
@@ -471,14 +474,8 @@ export function draw(t) {
     g.fillStyle = c;
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
     g.globalAlpha = q;
-    for (const e of game.foes)
-      if (inV(e) && hypot(e.x - game.p.x, e.y - game.p.y) > 165) {
-        const y = e.y + e.r - ART[e.k][1] * (ART[e.k][1] > 70 ? 0.64 : 0.45) - (e.f.fly ? 12 : 0);
-        for (const x of [-6, 6]) {
-          dotE(e.x + x, y, 3.6, 3.6, '#fff');
-          dotE(e.x + x + (e.x > game.p.x ? -1 : 1), y, 1.7, 1.7, '#dc3a35');
-        }
-      }
+    for (const [e, pose] of poses)
+      if (hypot(e.x - game.p.x, e.y - game.p.y) > 165) putEyes(e.k, ...pose);
     for (const q of visibleCables) drawCable(q, t, true);
     for (const o of game.bad) if (inV(o)) putMid(o.k, o.x, o.y, o.k === 'ring' ? 0 : o.rot);
     g.globalAlpha = 1;

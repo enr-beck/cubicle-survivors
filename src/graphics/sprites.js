@@ -1,7 +1,7 @@
 /* Vorgezeichnete Bilder der Figuren und Symbole für die Oberfläche. */
 import { max } from '../util.js';
 import { g } from '../canvas.js';
-import { pen } from './primitives.js';
+import { pen, dot, findEyes } from './primitives.js';
 import { ART } from './art.js';
 
 const SP = {};
@@ -23,14 +23,14 @@ function sprite(k, f = 0) {
   c.scale(S, S);
   c.translate(w / 2 + P, h + P);
   pen(c);
-  fn(c, f);
+  const eyes = findEyes(() => fn(c, f));
   const b = mk(),
     d = b.getContext('2d');
   d.drawImage(a, 0, 0);
   d.globalCompositeOperation = 'source-in';
   d.fillStyle = '#fff';
   d.fillRect(0, 0, b.width, b.height);
-  return (SP[id] = { a, b, x: -w / 2 - P, y: -h - P, w: w + P * 2, h: h + P * 2 });
+  return (SP[id] = { a, b, eyes, x: -w / 2 - P, y: -h - P, w: w + P * 2, h: h + P * 2 });
 }
 
 export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, white = false) {
@@ -40,6 +40,19 @@ export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, white = false) {
   if (rot) g.rotate(rot);
   if (sx !== 1 || sy !== 1) g.scale(sx, sy);
   g.drawImage(white ? s.b : s.a, s.x, s.y, s.w, s.h);
+  g.restore();
+}
+
+/* nur die Augen, leuchtend und an derselben Stelle wie bei put */
+export function putEyes(k, f, x, y, rot = 0, sx = 1, sy = 1) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.scale(sx, sy);
+  for (const q of sprite(k, f).eyes) {
+    dot(g, q.x, q.y, max(q.r, 3.6), '#fff');
+    dot(g, q.px, q.py, max(q.pr, 1.7), '#dc3a35');
+  }
   g.restore();
 }
 

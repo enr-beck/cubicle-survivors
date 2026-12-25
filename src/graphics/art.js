@@ -1,6 +1,6 @@
 /* Alle Figuren und Gegenstände als [Breite, Höhe, Zeichenfunktion]. Ursprung an den Füßen, gezeichnet nach oben. */
 import { TAU, PI } from '../util.js';
-import { INK, box, poly, dot, line, eyes, legs, curl, person, clip } from './primitives.js';
+import { INK, box, poly, dot, line, eye, eyes, legs, curl, person, clip } from './primitives.js';
 
 export const ART = {
   hero: [
@@ -863,8 +863,7 @@ export const ART = {
           ],
           5,
         );
-        dot(c, q[0], q[1], q[2], '#fff', true);
-        dot(c, q[0] + f * 2, q[1] + 2, q[2] * 0.45, INK);
+        eye(c, q[0], q[1], q[2], q[0] + f * 2, q[1] + 2, q[2] * 0.45);
       });
       c.beginPath();
       c.moveTo(-54, -52);

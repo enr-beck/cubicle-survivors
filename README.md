@@ -8,6 +8,13 @@ Ein Büro-Albtraum als Survivors-Spiel für den Browser. Halte von 9 bis 17 Uhr 
 
 Spielstände bleiben im jeweiligen Browser und gelten nur für die Adresse, unter der gespielt wurde.
 
+Das Spiel lässt sich als App installieren und läuft dann auch ohne Netz:
+
+- **Android und Computer (Chrome, Edge):** im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“
+- **iPhone und iPad:** in Safari „Teilen“, dann „Zum Home-Bildschirm“. Die App hat dort einen eigenen Spielstand, der aus Safari wird nicht übernommen.
+
+Steuerung:
+
 - **Laufen:** WASD, Pfeiltasten oder Finger ziehen
 - **Angreifen:** passiert von selbst
 - **Levelaufstieg:** eine von drei Haftnotizen wählen
@@ -18,13 +25,14 @@ Spielstände bleiben im jeweiligen Browser und gelten nur für die Adresse, unte
 - Ein Büro-Shop mit dauerhaften Verbesserungen
 - Zwei Stockwerke: Großraumbüro und Serverraum
 - Zufallsereignisse, Bosse und Erfolge
+- Fortschrittsbalken, der zeigt, wann die Bosse erscheinen
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren
 
 Offene Ideen und bisherige Entscheidungen stehen in [IDEAS.md](IDEAS.md).
 
 ## Technik
 
-HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`. Grafik entsteht per Canvas 2D, Sounds per Web Audio. Spielstände liegen im `localStorage` des Browsers. Aus dem Netz kommen nur die Schriften, ohne Verbindung erscheinen Ersatzschriften.
+HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`. Grafik entsteht per Canvas 2D, Sounds per Web Audio. Spielstände liegen im `localStorage` des Browsers. Die Schriften (Barlow, Barlow Condensed und Kalam) kommen über [Fontsource](https://fontsource.org) in den Build, das Spiel lädt also nichts von fremden Servern.
 
 | Ort | Inhalt |
 |---|---|
@@ -36,6 +44,8 @@ HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`
 | `src/game/` | Spiellogik |
 | `src/graphics/` | Figuren und Zeichnen |
 | `src/ui/` | Bildschirme und Anzeigen |
+| `public/` | Manifest und Symbole der installierbaren App |
+| `src/pwa.js`, `src/service-worker.js` | Offline-Betrieb und Aktualisierung der App |
 
 Die Speicherschlüssel beginnen mit `cubicle-survivors-`. Früher hieß das Spiel nur „Feierabend“ und speicherte unter `feierabend-` mit deutschen Feldnamen. Gibt es noch keinen neuen Stand, übernimmt das Spiel den alten automatisch.
 
@@ -47,9 +57,9 @@ Mit `#test` am Ende der Adresse stellt das Spiel unter `window.test` Hilfsfunkti
 
 Dafür wird [Node.js](https://nodejs.org) ab Version 22.12 gebraucht. `index.html` per Doppelklick zu öffnen funktioniert nicht, weil Browser ES-Module nur von einem Server laden.
 
-- `npm install` richtet einmalig [Vite](https://vite.dev) und [Prettier](https://prettier.io) ein.
+- `npm install` richtet einmalig [Vite](https://vite.dev), [Prettier](https://prettier.io) und die Schriften ein.
 - `npm run dev` startet das Spiel lokal und zeigt Änderungen sofort.
-- `npm run build` baut die fertige Seite nach `dist/`, `npm run preview` zeigt sie an.
+- `npm run build` baut die fertige Seite nach `dist/`, `npm run preview` zeigt sie an. Nur dort läuft der Service Worker, in der Entwicklung bleibt er aus.
 - `npm run format` formatiert den Code.
 
 Jeder Stand von `main` wird geprüft, gebaut und auf GitHub Pages veröffentlicht.

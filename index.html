@@ -8,10 +8,10 @@
       content="Ein Browserspiel im Büro: ein Survivor-Roguelite wie Vampire Survivors. Man steuert einen müden Angestellten von 9 bis 17 Uhr durch lebende Aktenordner, E-Mails, Telefone und Termine, die Waffen feuern automatisch, bei jedem Levelaufstieg wählt man eine von drei Haftnotizen. Vom Gehalt kauft man im Büro-Shop dauerhafte Verbesserungen und stellt Kollegen als neue Spielfiguren ein. Feueralarm, Stromausfall und Geburtstagskuchen stören den Tag. Dazu Erfolge, ein Serverraum und eine tägliche Schicht zum Teilen. Comic-Figuren auf petrolfarbenem Teppich, Tastatur und Touch."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&family=Kalam:wght@400;700&display=swap"
-    />
+    <meta name="theme-color" content="#2f686b" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -39,6 +39,10 @@
             <svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" /></svg>
           </button>
         </div>
+      </div>
+      <div id="progress" role="img" data-label="progressLabel">
+        <div id="track"><i></i></div>
+        <div id="marks"></div>
       </div>
       <div id="msg" role="status"></div>
       <div id="boss" hidden>

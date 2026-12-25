@@ -1,20 +1,19 @@
 /* Feueralarm, Stromausfall und Geburtstagskuchen. */
 import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.js';
-import { BOSSES, EVENT } from '../data/days.js';
+import { EVENT } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
+import { bossAt } from './schedule.js';
 import { say, earn } from './messages.js';
 import { near, txt, burst } from './combat.js';
-
-const bossAt = (m) => BOSSES[m] || (m > 8 && m % 2 === 0);
 
 export function event(k) {
   if (!k) {
     const q = floor(game.T / 60) + 1;
     if (
-      (bossAt(q) && q * 60 - game.T < 20) ||
+      (bossAt(q, game.place) && q * 60 - game.T < 20) ||
       (game.boss && game.T - game.boss.born < game.boss.calm)
     ) {
       game.evT = 4;

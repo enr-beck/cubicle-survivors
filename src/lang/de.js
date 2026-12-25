@@ -16,6 +16,7 @@ export default {
     languageLabel: 'Sprache',
     soundLabel: 'Ton an oder aus',
     pauseLabel: 'Pause',
+    progressLabel: 'Fortschritt bis zu den nächsten Bossen',
     intro:
       'Acht Stunden Büro in acht Minuten. Halte bis 17:00 Uhr durch, dann will der Chef noch kurz mit dir reden.',
     move: 'Laufen',
