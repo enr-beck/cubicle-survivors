@@ -67,6 +67,7 @@ const test = await load(undefined, storage);
 await import('./bot.js');
 const { loadCareer, isUnlocked } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
+const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
 const { shareText } = await import('../src/ui/result.js');
@@ -734,6 +735,50 @@ const CHECKS = {
     );
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     for (const [, k] of html.matchAll(/data-(?:text|label)="(\w+)"/g)) assert(de.ui[k], k);
+  },
+  'Changelog: Entwicklung und Verweise fallen weg, Text wird sicher ausgegeben'() {
+    const text = [
+      '# Changelog',
+      '## [0.1.2] - 2026-12-25',
+      '### Added',
+      '- Only a test (for development). ([#2](https://example.org/2))',
+      '## [0.1.1] - 2026-12-24',
+      '### Added',
+      '- **New** <b> & `code`. ([#1](https://example.org/1))',
+      '### Changed',
+      '- Tools (for development).',
+    ].join('\n');
+    const versions = parseChangelog(text);
+    assert.deepStrictEqual(versions, [
+      {
+        version: '0.1.1',
+        date: '2026-12-24',
+        groups: [{ title: 'Added', entries: ['**New** <b> & `code`.'] }],
+      },
+    ]);
+    assert.strictEqual(
+      entryHtml(versions[0].groups[0].entries[0]),
+      '<b>New</b> &lt;b&gt; &amp; code.',
+    );
+  },
+  'Changelog: CHANGELOG.de.md enthält alles, was Spieler bemerken'() {
+    const read = (file) =>
+      parseChangelog(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
+    const TITLES = { Added: 'Neu', Changed: 'Geändert', Fixed: 'Behoben', Removed: 'Entfernt' };
+    /* je Version eine Zeile, damit die Meldung gleich zeigt, was fehlt */
+    const lines = (versions, title) =>
+      versions.map(
+        ({ version, date, groups }) =>
+          `${version} (${date}) ` +
+          groups.map((g) => `${title(g.title)}: ${g.entries.length}`).join(', '),
+      );
+    const en = read('CHANGELOG.md');
+    assert(en.length > 0);
+    assert.deepStrictEqual(
+      lines(read('CHANGELOG.de.md'), (k) => k),
+      lines(en, (k) => TITLES[k]),
+      'CHANGELOG.de.md passt nicht zu CHANGELOG.md: Version, Datum, Gruppe oder Zahl der Einträge',
+    );
   },
   'Sprachen: Die Wahl wird gespeichert und ändert die tägliche Schicht nicht'() {
     const shift = day(2027, 3, 3),

@@ -10,6 +10,7 @@ export default {
     back: 'Back',
     clockIn: 'Clock in',
     dailyShift: 'Daily shift',
+    changelog: "What's new?",
     copyResult: 'Copy result',
     shareLabel: 'Result to share',
     languageLabel: 'Language',
