@@ -604,7 +604,7 @@ const CHECKS = {
     const without = measure({}),
       near = (a, b, tolerance = 0.01) => assert(Math.abs(a - b) < tolerance, `${a} statt ${b}`);
     for (const n of [1, 3]) {
-      near(measure({ thermos: n }).heal, without.heal + 0.2 * n);
+      near(measure({ thermos: n }).heal, without.heal + 0.1 * n);
       near(measure({ course: n }).xp, without.xp * (1 + 0.04 * n));
       near(measure({ nametag: n }).reach, without.reach * (1 + 0.1 * n), 1.5);
       near(measure({ protection: n }).pause, without.pause + 0.1 * n);

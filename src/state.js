@@ -72,7 +72,7 @@ export const durationFactor = () => 1 + 0.12 * pl('battery');
 export const extraShots = (k) => (k === 'blaster' ? pl('magazine') : ceil(pl('magazine') / 2));
 /* Heilung pro Sekunde und Umkreis, aus dem Erfahrung angezogen wird */
 export const healing = () =>
-  0.15 + 0.5 * pl('fruit') + 0.2 * shop('thermos') + (game.character.regen || 0);
+  0.15 + 0.5 * pl('fruit') + 0.1 * shop('thermos') + (game.character.regen || 0);
 export const pickupRange = () =>
   62 * (1 + 0.3 * pl('magnet')) * (1 + 0.1 * shop('nametag')) * (game.character.mag || 1);
 /* Essensmarken: Butterbrot und Kuchen heilen mehr */
