@@ -10,7 +10,7 @@ export const GOALS = {
   health: { limit: 0.5 },
   /* den letzten Boss vor diesem Zeitpunkt besiegen, 525 ist 17:45 Uhr */
   early: { limit: 525 },
-  /* mindestens so viele Waffen befördern */
+  /* so viele Waffen befördern, 4 sind alle, die man tragen kann */
   promotions: { limit: 4 },
 };
 export const STAKES = [100, 250, 500];

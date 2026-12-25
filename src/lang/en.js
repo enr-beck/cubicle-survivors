@@ -147,7 +147,7 @@ export default {
     gear: { name: 'Budget cuts', text: (n) => 'At most ' + n + ' different pieces of gear.' },
     health: { name: 'Stay healthy', text: (n) => 'Never drop below ' + n + ' health.' },
     early: { name: 'Out on time', text: (clock) => 'Defeat the final boss before ' + clock + '.' },
-    promotions: { name: 'Promotion round', text: (n) => 'Promote at least ' + n + ' weapons.' },
+    promotions: { name: 'Promotion round', text: (n) => 'Promote all ' + n + ' weapons.' },
   },
   daily: {
     date: 'Date',
