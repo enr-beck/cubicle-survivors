@@ -3,6 +3,8 @@ import { random, TAU, sin, floor, $, min, rnd, abs, cos, atan2, hypot, clamp } f
 import { g, calm, cam, W, H, Z, D, vis } from '../canvas.js';
 import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
+import { OUTFITS } from './outfits.js';
+import { floorPattern } from './floors.js';
 import { put, putEyes, putMid } from './sprites.js';
 import { COPY } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
@@ -61,6 +63,15 @@ FLOORS.server = g.createPattern(
   })(),
   'repeat',
 );
+/* Bild des mitgelieferten Bodens für die Auswahl im Personalbüro */
+export function placePreview(place) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = FLOORS[place];
+  x.fillRect(0, 0, 256, 256);
+  return c.toDataURL();
+}
 const lamp = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -74,12 +85,12 @@ const lamp = (() => {
 })();
 
 function ground(a, b, t) {
-  g.fillStyle =
-    FLOORS[
+  const place =
       game.state === 'title' || game.state === 'shop' || game.state === 'daily'
         ? S.place
-        : game.place
-    ];
+        : game.place,
+    bought = S.looks.floors[place];
+  g.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);
   for (let i = floor((cam.x - a) / 520); i <= (cam.x + a) / 520 + 1; i++)
     for (let j = floor((cam.y - b) / 420); j <= (cam.y + b) / 420 + 1; j++) {
@@ -137,9 +148,10 @@ export function drawTitle(t) {
     g.save();
     g.translate(x, y - (k === 'mail' ? 14 + (calm ? 0 : sin(t * 3) * 5) : 0));
     g.scale(q, q);
+    const outfit = k === 'hero' ? OUTFITS[S.looks.outfit] : undefined;
     if (k === 'hero') k = S.character;
     if (k !== 'desk' && !calm) g.rotate(sin(t * 2.4 + i) * 0.03);
-    ART[k][2](g, f * 0.6);
+    ART[k][2](g, f * 0.6, outfit);
     g.restore();
   }
 }
@@ -445,6 +457,7 @@ export function draw(t) {
           o.fx,
           1,
           o.hurt > 0.1 ? 'white' : '',
+          S.looks.outfit,
         );
     }
   }

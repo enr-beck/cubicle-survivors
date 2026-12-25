@@ -24,6 +24,7 @@ Steuerung:
 - Zehn Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
 - Sechs der zehn Waffen werden durch Erfolge freigeschaltet
 - Ein Büro-Shop mit dauerhaften Verbesserungen
+- Outfits und Böden zum Kaufen, nur fürs Aussehen
 - Zwei Stockwerke mit eigenen Bossen: Großraumbüro und Serverraum
 - Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, und ein Kopierer, der andere Gegner vervielfältigt
 - Zufallsereignisse, Bosse und Erfolge

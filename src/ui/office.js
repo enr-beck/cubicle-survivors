@@ -9,6 +9,7 @@ import { S, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
 import { show, choiceText } from './screens.js';
 import { traits } from './traits.js';
+import { showLooks, connectLooks } from './looks.js';
 
 /* Die Ausstattung wird nur genannt, wenn sie mit der Waffe freigeschaltet wird. */
 function weaponReward(k) {
@@ -35,7 +36,7 @@ export function office() {
         list = traits(k)
           .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
           .join('');
-      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${icon(k)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
+      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${icon(k, S.looks.outfit || undefined)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
     })
     .join('');
   $('places').innerHTML = Object.entries(PLACES)
@@ -48,6 +49,7 @@ export function office() {
     (o, i) =>
       `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${i > S.maxDay ? 'disabled' : ''}><strong>${texts.days[i].name}</strong><span>${i > S.maxDay ? t.surviveDay(texts.days[i - 1].name) : texts.days[i].text}</span><em>${pay(o)}</em></button>`,
   ).join('');
+  showLooks();
   $('upgrades').innerHTML = Object.entries(UPGRADES)
     .map(([k, o]) => {
       const l = upgradeLevel(k),
@@ -99,6 +101,7 @@ const redo = (id) => {
   const b = $(id);
   if (b && !b.disabled) b.focus({ preventScroll: true });
 };
+connectLooks(redo);
 $('people').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;

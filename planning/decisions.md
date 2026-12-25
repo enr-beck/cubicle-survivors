@@ -123,6 +123,13 @@ Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 ## Anzeige im Spiel
 Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es höchstens vier von jeder Sorte gibt.
 
+## Outfits und Böden
+- **Nur fürs Aussehen:** kein Einfluss auf Werte oder Schwierigkeit. Deshalb gelten sie auch in der täglichen Schicht.
+- **Preise:** acht Outfits für zusammen 3.700 €, fünf Böden für 2.600 €. Ein Sieg am normalen Tag bringt rund 680 €, die Krone für 1.500 € ist das Ziel für später.
+- **Outfits** passen jeder Figur, eines zur Zeit. Hüte ersetzen die eigene Kopfbedeckung der Figur.
+- **Böden** werden einmal gekauft und je Stockwerk verlegt.
+- **Gefahren bleiben sichtbar:** Böden sind ähnlich hell wie die mitgelieferten, Muster sind blass und ohne Formen, die an Pfützen oder Kabel erinnern.
+
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.
 
