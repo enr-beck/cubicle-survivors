@@ -57,6 +57,7 @@ const NEW_SAVE = {
   winners: ['hero', 'intern'],
   place: 'server',
   looks: { owned: [], outfit: '', floors: {} },
+  goal: null,
   shift: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
 const OLD_KEY = 'feierabend-karriere',
@@ -83,6 +84,7 @@ const { SWAP } = await import('../src/game/server-bosses.js');
 const { FOE, THEFT, COPY, VIRUS } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
+const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { ART } = await import('../src/graphics/art.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
@@ -566,6 +568,99 @@ const CHECKS = {
     assert(maxHealth({ cushion: 5 }) > maxHealth({}));
     assert.strictEqual(maxHealth({ cushion: 5 }, day(2027, 3, 3)), maxHealth({}, day(2027, 3, 3)));
   },
+  'Zielvereinbarung: Der Einsatz ist beim Start weg und kommt nur nach einem Sieg doppelt zurück'() {
+    const { S } = test;
+    /* Der Lohn stört die Rechnung, deshalb zählt nur der Unterschied zur gleichen Runde ohne Ziel */
+    const money = (goal, win) => {
+      Object.assign(S, { money: 1000, goal });
+      startIdle();
+      const start = S.money;
+      assert.strictEqual(S.goal, null);
+      test.finish(win);
+      return [start, S.money];
+    };
+    const [, lost] = money(null, false),
+      [, won] = money(null, true);
+    const goal = { k: 'weapons', stake: 250 };
+    assert.deepStrictEqual(money(goal, false), [750, lost - 250]);
+    assert.deepStrictEqual(money(goal, true), [750, won + 250]);
+
+    /* Überstunden rechnen nicht noch einmal ab und können nichts mehr verderben */
+    test.finish(false);
+    assert.strictEqual(S.money, won + 250);
+    /* nur für einen Tag vereinbart */
+    startIdle();
+    assert.strictEqual(game.goal, null);
+
+    S.maxDay = 0;
+    /* Der Einsatz ist schon gespeichert, wenn die Seite mitten in der Runde neu lädt */
+    Object.assign(S, { money: 1000, goal });
+    startIdle();
+    const reloaded = loadCareer();
+    assert.deepStrictEqual([reloaded.money, reloaded.goal], [750, null]);
+  },
+  'Zielvereinbarung: Jedes Ziel lässt sich schaffen und verfehlen'() {
+    const { S } = test;
+    const outcome = (k, change) => {
+      Object.assign(S, { money: 1000, goal: { k, stake: 100 } });
+      const p = startIdle();
+      change(p);
+      test.update(1 / 30);
+      test.finish(true);
+      return game.goal.status;
+    };
+    const many = (n, level) =>
+      Object.fromEntries(
+        Object.keys(WEAPONS.WEAP)
+          .slice(0, n)
+          .map((k) => [k, level]),
+      );
+    const { limit } = GOALS.early;
+    for (const [k, reach, miss] of [
+      ['weapons', (p) => (p.w = many(2, 1)), (p) => (p.w = many(3, 1))],
+      [
+        'gear',
+        (p) => (p.p = { fruit: 5, magnet: 1 }),
+        (p) => (p.p = { fruit: 1, magnet: 1, tiepin: 1 }),
+      ],
+      ['health', (p) => (p.hp = p.mh * 0.51), (p) => (p.hp = p.mh * 0.49)],
+      ['early', () => (game.T = limit - 1), () => (game.T = limit)],
+      ['promotions', (p) => (p.w = many(4, 6)), (p) => (p.w = many(3, 6))],
+    ]) {
+      assert.strictEqual(outcome(k, reach), 'done', k);
+      assert.strictEqual(outcome(k, miss), 'failed', k);
+    }
+    assert.strictEqual(Object.keys(GOALS).length, 5);
+  },
+  'Zielvereinbarung: Einmal verfehlt bleibt verfehlt, nach dem letzten Boss kann nichts mehr schiefgehen'() {
+    const { S } = test;
+    for (const won of [false, true]) {
+      Object.assign(S, { money: 1000, goal: { k: 'health', stake: 100 } });
+      const p = startIdle();
+      game.won = won;
+      p.hp = 10;
+      test.update(1 / 30);
+      p.hp = p.mh;
+      test.finish(true);
+      assert.strictEqual(game.goal.status, won ? 'done' : 'failed');
+    }
+  },
+  'Zielvereinbarung: Die tägliche Schicht und zu wenig Geld kosten keinen Einsatz'() {
+    const { S } = test,
+      goal = { k: 'early', stake: 500 };
+    Object.assign(S, { money: 600, goal });
+    test.reset(day(2027, 3, 3));
+    assert.deepStrictEqual([S.money, S.goal, game.goal], [600, goal, null]);
+    S.money = 499;
+    startIdle();
+    assert.deepStrictEqual([S.money, game.goal], [499, null]);
+
+    const load = (goal) => loadSave({ [NEW_KEY]: JSON.stringify({ ...NEW_SAVE, goal }) }).goal;
+    assert.deepStrictEqual(load(goal), goal);
+    for (const bad of [{ k: 'toString', stake: 100 }, { k: 'early', stake: -100 }, 'early'])
+      assert.strictEqual(load(bad), null);
+    assert(STAKES.every((n) => load({ k: 'early', stake: n })));
+  },
   'Neue Gegner: Dieb und Kopierer erscheinen einzeln und mit Pause, sonst kommt eine Haftnotiz'() {
     startIdle();
     for (const k of ['thief', 'copier']) {
@@ -804,6 +899,7 @@ const CHECKS = {
     same(de.upgrades, CAREER.UPGRADES);
     same(de.achievements, CAREER.ACHIEVEMENTS);
     same(de.places, DAYS.PLACES);
+    same(de.goals, GOALS);
     same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
     same(de.looks.floor, { none: 0, ...LOOKS.floor });
     same(OUTFITS, LOOKS.outfit);

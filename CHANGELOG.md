@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.30] - 2026-12-25
+
+### Added
+- Performance targets: before a workday, stake €100, €250 or €500 on one of five targets, such as at most two weapons or defeating the final boss before 17:45. Hit the target and survive the day to get double back, otherwise the stake is gone. ([#29](https://github.com/enr-beck/cubicle-survivors/pull/29))
+- The target and its progress are shown when you level up and in the pause menu. ([#29](https://github.com/enr-beck/cubicle-survivors/pull/29))
+
 ## [0.1.29] - 2026-12-25
 
 ### Added

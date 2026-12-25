@@ -148,6 +148,27 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 - **Böden** werden einmal gekauft und je Stockwerk verlegt.
 - **Gefahren bleiben sichtbar:** Böden sind ähnlich hell wie die mitgelieferten, Muster sind blass und ohne Formen, die an Pfützen oder Kabel erinnern.
 
+## Zielvereinbarung
+Vor dem Arbeitstag setzt man 100, 250 oder 500 € auf ein Ziel. Wer es schafft und den Tag übersteht, bekommt das Doppelte zurück. So bleibt Geld nützlich, wenn alles gekauft ist.
+
+- **Gilt für einen Tag:** Danach wählt man neu, damit niemand aus Versehen weiter Geld einsetzt.
+- **Abbruch und Neuladen:** Der Einsatz wird beim Einstempeln abgebucht und gespeichert. Wer abbricht oder die Seite schließt, verliert ihn, sonst ließe sich jede schlechte Runde retten.
+- **Überstunden:** Abgerechnet wird beim Sieg über den letzten Boss. Danach kann nichts mehr schiefgehen.
+- **Tägliche Schicht:** ohne Zielvereinbarung, weil sie für alle gleich ist. Eine schon gewählte bleibt für den nächsten normalen Tag stehen.
+- **Kein Ziel „ohne Heilung“:** Butterbrote sammelt man beim Laufen aus Versehen ein, das wäre ärgerlich statt schwer.
+
+So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro mit allen Waffen. Neue Upgrades verschieben die rechte Spalte nach oben, dann `limit` in `src/data/goals.js` prüfen. Ab 50 % lohnt sich der Einsatz im Schnitt:
+
+| Ziel | Ohne Upgrades | Alle Upgrades |
+|---|---|---|
+| Höchstens 2 Waffen | 14 von 60 | 71 von 120 |
+| Höchstens 2 Ausstattungen | 17 von 60 | 42 von 60 |
+| Nie unter 50 % Leben | 19 von 60 | 53 von 80 |
+| Letzter Boss vor 17:45 Uhr | 14 von 60 | 40 von 80 |
+| 4 Waffen befördern | 22 von 60 | 49 von 80 |
+
+Verworfen: höchstens eine Waffe (8 von 60 mit allen Upgrades) und höchstens eine Ausstattung (1 von 60 ohne, 15 von 60 mit allen Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
+
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.
 

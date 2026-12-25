@@ -179,6 +179,14 @@ button:focus-visible {
   font: 700 16px/1 var(--head);
   white-space: nowrap;
 }
+/* Strich beim Ziel, nicht unter diesen Anteil zu fallen */
+#hp.goal::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--limit);
+  width: 3px;
+  background: var(--note);
+}
 #lvl {
   font: 700 19px/1.3 var(--head);
   margin-top: 4px;
@@ -416,6 +424,19 @@ dd {
   color: #fff;
   margin: 0;
   text-align: center;
+}
+#levelGoal {
+  max-width: 34em;
+  margin: -8px 0 0;
+  padding: 6px 12px;
+  background: rgba(20, 14, 28, 0.85);
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+:is(#levelGoal, #pauseGoal):empty {
+  display: none;
 }
 #cards {
   display: grid;
@@ -749,7 +770,7 @@ dd {
   margin: 9px 8px 0;
 }
 #people em,
-:is(#days, #places) em {
+:is(#days, #places, #goals) em {
   font: 700 17px/1.2 var(--head);
   font-style: normal;
   margin-top: 9px;
@@ -765,15 +786,15 @@ dd {
   color: #fff;
 }
 #people button:hover:enabled,
-:is(#days, #places) button:hover:enabled {
+:is(#days, #places, #goals) button:hover:enabled {
   background: #fff6d2;
 }
-:is(#days, #places) {
+:is(#days, #places, #goals) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
-:is(#days, #places) button {
+:is(#days, #places, #goals) button {
   background: #fff;
   border: 3px solid var(--ink);
   border-radius: 8px;
@@ -783,14 +804,14 @@ dd {
   flex-direction: column;
   align-items: flex-start;
 }
-:is(#days, #places) button:disabled {
+:is(#days, #places, #goals) button:disabled {
   opacity: 0.6;
   cursor: default;
 }
-:is(#days, #places) strong {
+:is(#days, #places, #goals) strong {
   font: 700 21px/1.1 var(--head);
 }
-:is(#days, #places) span {
+:is(#days, #places, #goals) span {
   font:
     500 14px/1.35 Barlow,
     sans-serif;
@@ -959,6 +980,35 @@ dd {
   margin: 0;
   min-height: 56px;
 }
+#stakes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+#stakes[hidden] {
+  display: none;
+}
+#stakes span {
+  flex: none;
+  font: 700 19px/1 var(--head);
+}
+#stakes button {
+  flex: 0 1 120px;
+  min-width: 0;
+  padding: 0 6px;
+  min-height: 44px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+#stakes button:hover:enabled {
+  background: #fff6d2;
+}
+#stakes button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 #places {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -994,7 +1044,7 @@ dd {
     grid-column: 1 / -1;
   }
   #upgrades,
-  :is(#days, #places),
+  :is(#days, #places, #goals),
   #achievements {
     grid-template-columns: minmax(0, 1fr);
   }

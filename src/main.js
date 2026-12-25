@@ -2,6 +2,7 @@
 import { min, floor } from './util.js';
 import { drawTitle, draw } from './graphics/render.js';
 import { S } from './save.js';
+import { GOALS } from './data/goals.js';
 import { game, outsideRun } from './state.js';
 import { dailyShift } from './game/shift.js';
 import { spawn } from './game/combat.js';
@@ -9,7 +10,7 @@ import { event } from './game/events.js';
 import { update } from './game/update.js';
 import { reset } from './game/run.js';
 import { applyLanguage } from './ui/language.js';
-import { deal, choose, slots } from './ui/offers.js';
+import { deal, choose, decline, slots } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
@@ -86,6 +87,7 @@ if (location.hash === '#test')
         surf: game.surf,
         kills: game.kills,
         won: game.won,
+        goal: game.goal && { ...game.goal, ...GOALS[game.goal.k] },
         dealt: game.dealt,
         gems: game.gems,
         bad: game.bad,
@@ -98,6 +100,10 @@ if (location.hash === '#test')
     choose: (i) => {
       game.lockT = 0;
       choose(i);
+    },
+    decline: () => {
+      game.lockT = 0;
+      decline();
     },
     get deal() {
       return deal;
