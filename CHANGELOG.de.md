@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.35] - 2026-12-26
+
+### Neu
+- Die Kantine hat eigene Gegner: Erbsen, Fliegen, Suppenterrinen, Mikrowellen, Torten, Speisepläne, einen Besteckdieb und ein Waffeleisen. Sie verhalten sich wie ihre Vorbilder im Büro.
+- Eine Suppenterrine hinterlässt beim Zerbrechen eine rutschige Pfütze.
+
+### Geändert
+- Einige Ansagen zur vollen Stunde in der Kantine sind neu.
+
 ## [0.1.34] - 2026-12-26
 
 ### Geändert
