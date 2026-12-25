@@ -6,7 +6,7 @@
 
 ## Sprache
 - **Englisch:** Dateinamen und alle Bezeichner im Code, also Funktionen, Variablen, CSS-Klassen, Element-IDs, interne Kennungen, Speicherfelder und Testoptionen.
-- **Deutsch:** Kommentare, Dokumentation und Commit-Messages.
+- **Deutsch:** Kommentare, Dokumentation und Commit-Messages. Ausnahme ist `CHANGELOG.md` auf Englisch.
 - **Deutsch und Englisch:** alle Spieltexte, getrennt in `src/lang/de.js` und `src/lang/en.js`.
 
 ## Dateien
@@ -56,4 +56,6 @@ In `planning/` liegen `backlog.md`, `decisions.md` und seit der Kantine `plan.md
 ## Arbeitsweise
 - Vor dem Start den aktuellen Stand von `main` holen, dort wird auch direkt gepusht.
 - Änderungen als Pull Request mit einem Thema. Dazu mindestens ein passendes, vorhandenes Label setzen. Fehlt eins, nachfragen statt es anzulegen.
+- **Version und Changelog:** Jeder Pull Request bekommt in `CHANGELOG.md` oben einen eigenen Eintrag mit der nächsten Patch-Version (`0.1.25` → `0.1.26`) und dem Datum, auf Englisch wie in forge-table und quadrant-reign. Was Spieler nicht bemerken, endet auf „(for development)“. Eine neue Minor-Version nur, wenn Enrico es verlangt. Die Nummer steht nur dort, nicht in `package.json`.
+- **Mehrere offene Pull Requests:** Den Eintrag als letzten Schritt schreiben, mit der nächsten freien Nummer nach dem aktuellen `main`. Wer zuerst gemergt wird, behält seine Nummer. Die anderen holen danach `main`, lassen fremde Einträge unverändert und setzen ihren eigenen mit neuer Nummer darüber. Nummern anderer offener Pull Requests nicht reservieren, es soll keine Lücken geben.
 - `README.md` und `planning/` im selben Pull Request aktuell halten: umgesetzte Ideen aus dem Backlog löschen, neue Entscheidungen und Messwerte in `decisions.md` eintragen.
