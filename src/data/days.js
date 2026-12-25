@@ -26,6 +26,12 @@ export const PLACES = {
     bosses: { printer: 'cabinet', meeting: 'hacker', manager: 'update' },
     foes: { note: { k: 'error', chance: 0.6 } },
   },
+  canteen: {
+    money: 1.5,
+    achievement: 'canteen',
+    requires: 'update',
+    bosses: { manager: 'cook' },
+  },
 };
 export const EVENT = {
   fire: { t: 12 },

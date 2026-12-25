@@ -77,6 +77,8 @@ const DAYS = await import('../src/data/days.js');
 const { spawn, hit, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
+const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
+const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
 const { FOE, THEFT, COPY } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
@@ -123,9 +125,9 @@ const maxHealth = (upgrades, shift) => {
 };
 
 const step = () => test.update(1 / 30);
-/* Serverraum mit einem einzigen Boss neben der Spielfigur, ohne Waffen, Nachschub und Ereignisse */
-const fight = (k) => {
-  Object.assign(test.S, { character: 'hero', day: 0, place: 'server', upgrades: {} });
+/* Ein einziger Boss neben der Spielfigur, ohne Waffen, Nachschub und Ereignisse */
+const fight = (k, place = 'server') => {
+  Object.assign(test.S, { character: 'hero', day: 0, place, upgrades: {} });
   test.bot(null);
   test.reset();
   Object.assign(game, { hour: 0, spawnT: 1e6, rushT: 1e6, evT: 1e6 });
@@ -838,6 +840,108 @@ const CHECKS = {
     }
     for (const place of ['roof', 'toString', null]) assert.strictEqual(load(place, []), 'office');
   },
+  'Kantine: In Suppe rutschen Spielfigur und Gegner weiter, statt sofort umzulenken'() {
+    fight('cook', 'canteen');
+    game.foes = [];
+    const { p } = game,
+      moved = (soup) => {
+        /* nach rechts laufen, dann nach links lenken */
+        let way = 1;
+        const walk = () => [way, 0];
+        walk.manual = true;
+        test.bot(walk);
+        Object.assign(p, { x: 0, y: 0, glide: null });
+        game.soup = soup ? [{ x: 0, y: 0, r: 300, t: 60, n: 60 }] : [];
+        run(0.2);
+        way = -1;
+        const { x } = p;
+        run(0.2);
+        return p.x - x;
+      };
+    assert(moved(false) < -20);
+    assert(moved(true) > 10);
+    test.bot(null);
+    /* Der Gegner läuft nach links in die Pfütze, dann steht die Spielfigur plötzlich rechts von ihm */
+    const chase = (soup) => {
+      game.foes = [];
+      Object.assign(p, { x: 0, y: -60 });
+      game.soup = soup ? [{ x: 200, y: -60, r: 150, t: 60, n: 60 }] : [];
+      const e = spawn('note', 200, -60);
+      run(0.1);
+      p.x = 400;
+      const { x } = e;
+      run(0.4);
+      return e.x - x;
+    };
+    assert(chase(false) > 10);
+    assert(chase(true) < -10);
+  },
+  'Kantine: Ein Tablett trifft die Spielfigur einmal pro Fahrt und auch Gegner'() {
+    fight('cook', 'canteen');
+    game.foes = [];
+    const { p } = game;
+    let lane;
+    for (let i = -20; !lane; i += 2) [lane] = props(i, 0).trays;
+    while (trayAt(lane).state !== 1) game.T += 1 / 30;
+    p.x = p.y = 0;
+    const before = p.hits;
+    while (trayAt(lane).state === 1) game.T += 1 / 30;
+    const o = trayAt(lane),
+      e = spawn('binder', o.x + o.dir * 200, o.y);
+    Object.assign(p, { x: o.x + o.dir * 60, y: o.y });
+    const { hp } = e;
+    run(1);
+    assert.strictEqual(p.hits, before + 1);
+    assert(e.hp <= hp - TRAY.foeDm);
+  },
+  'Kantinenchefin: Der Kellenschlag trifft nur, wer im Kreis stehen bleibt, und hinterlässt Suppe'() {
+    for (const [x, hits] of [
+      [0, 1],
+      [LADLE.r + 40, 0],
+    ]) {
+      const { p } = fight('cook', 'canteen');
+      game.foes = [];
+      game.ladles = [{ x: 0, y: 0, t: LADLE.warn }];
+      p.x = x;
+      run(LADLE.warn - 0.1);
+      assert.strictEqual(p.hits, 0);
+      run(0.2);
+      assert.strictEqual(p.hits, hits);
+      assert.deepStrictEqual([game.ladles.length, game.soup.length], [0, 1]);
+    }
+  },
+  'Kantinenchefin: Die Suppenwelle trifft einmal, aber nicht in ihren Lücken'() {
+    for (const [a, hits] of [
+      [0, 0],
+      [Math.PI / SURF.gaps, 1],
+    ]) {
+      const { p } = fight('cook', 'canteen');
+      game.foes = [];
+      const w = { x: p.x - 120, y: p.y, r: 20, a };
+      assert.strictEqual(inGap(w, 0), !hits);
+      game.surf = [w];
+      run(1.5);
+      assert.strictEqual(p.hits, hits);
+      run(3);
+      assert.strictEqual(game.surf.length, 0);
+    }
+  },
+  'Kantinenchefin: Sie greift abwechselnd an, und ihre Niederlage beendet den Tag'() {
+    const { boss } = fight('cook', 'canteen');
+    const seen = new Set();
+    for (let i = 0; i < 300; i++) {
+      /* auf Abstand halten, sonst treffen die Klöße sofort und sind nie zu sehen */
+      boss.x = 300;
+      step();
+      for (const k of ['ladles', 'surf', 'bad']) if (game[k].length) seen.add(k);
+    }
+    assert.deepStrictEqual([...seen], ['ladles', 'surf', 'bad']);
+    hit(boss, 1e9);
+    assert.deepStrictEqual([game.ladles, game.surf, game.won], [[], [], true]);
+    run(1.5);
+    assert.strictEqual(test.s.state, 'end');
+    assert(test.S.achievements.includes('canteen'));
+  },
   'Fortschrittsbalken: Er zeigt genau die Bosse, die dann auch erscheinen'() {
     const idle = () => [0, 0];
     idle.manual = true;
@@ -845,6 +949,7 @@ const CHECKS = {
     for (const [place, ...kinds] of [
       ['office', 'printer', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
+      ['canteen', 'printer', 'meeting', 'cook'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
       assert.deepStrictEqual([from, to], [0, 480]);
@@ -874,10 +979,11 @@ const CHECKS = {
     assert.strictEqual(next(500, false)[1], 480);
     assert.deepStrictEqual(next(610, false), [600, 720, 'random720']);
   },
-  'Der Bot spielt in beiden Stockwerken und Sprachen einen Tag ohne Absturz zu Ende'() {
+  'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
     for (const [place, language] of [
       ['office', 'de'],
       ['server', 'en'],
+      ['canteen', 'de'],
     ]) {
       setLanguage(language);
       Object.assign(test.S, {

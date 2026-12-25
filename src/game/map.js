@@ -1,4 +1,4 @@
-/* Büromöbel, Serverschränke und Kabel. */
+/* Möbel je Stockwerk, dazu Kabel im Serverraum sowie Pfützen und Tablettbahnen in der Kantine. */
 import { hypot, floor, clamp, max } from '../util.js';
 import { game } from '../state.js';
 
@@ -12,7 +12,7 @@ function racks(cx, cy, r) {
   for (const v of [-115, 115]) {
     const x = cx * CS + (v > 0 ? 230 : 0),
       y = cy * CS + v;
-    if (r() < 0.88) a.push({ k: 'rack', x, y, w: 150, h: 56 });
+    if (r() < 0.88) a.push({ k: 'rack', x, y, w: 150, h: 56, wide: true });
     if ((cx || cy) && r() < 0.5) {
       const x = cx * CS + (r() - 0.5) * 380;
       a.cables.push({ x1: x, y1: y + 2, x2: x, y2: y + 172, ph: r() * 6.5 });
@@ -51,7 +51,31 @@ function furniture(cx, cy, r) {
     });
   return a;
 }
-const LAYOUTS = { office: furniture, server: racks };
+/* Kantine: Reihen langer Esstische, dazwischen breite Gänge mit Suppenpfützen und Bahnen, auf denen Tabletts rollen */
+function diningHall(cx, cy, r) {
+  const a = [],
+    X = cx * CS,
+    Y = cy * CS,
+    start = !cx && !cy;
+  a.soup = [];
+  a.trays = [];
+  for (const s of [-1, 1])
+    if (r() < 0.55) a.push({ k: 'table', x: X + s * 115, y: Y + 150, w: 84, h: 46, wide: true });
+  /* Eine Bahn reicht über zwei Felder */
+  if (cx % 2 === 0 && r() < 0.6)
+    a.trays.push({ x1: X - 200, x2: X + 660, y: Y - 170, ph: r() * 28 });
+  if (start) return a;
+  if (r() < 0.35)
+    a.push({ k: 'trolley', x: X + (r() - 0.5) * 340, y: Y - 10 + r() * 60, w: 24, h: 22 });
+  else if (r() < 0.3) a.push({ k: 'plant', x: X + (r() - 0.5) * 380, y: Y + 40, w: 15, h: 16 });
+  for (let i = r() < 0.3 ? 2 : 1; i > 0; i--)
+    if (r() < 0.75) {
+      const q = 48 + r() * 30;
+      a.soup.push({ x: X + (r() - 0.5) * 300, y: Y - 150 + r() * 200, r: q });
+    }
+  return a;
+}
+const LAYOUTS = { office: furniture, server: racks, canteen: diningHall };
 
 /* Stromstoß des Serverschranks: so lange warnen alle Kabel, so lange stehen sie dann unter Strom */
 export const SURGE = { warn: 1.4, live: 1.4 };

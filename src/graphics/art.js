@@ -1397,6 +1397,221 @@ export const ART = {
       dot(c, 0, -119, 5, '#d98d6a', true);
     },
   ],
+  cook: [
+    170,
+    190,
+    (c, f) => {
+      for (const s of [-1, 1]) {
+        line(
+          c,
+          [
+            [s * 17, -36],
+            [s * 18 - f * 7, -8],
+          ],
+          22,
+          '#8c9bb0',
+        );
+        box(c, s * 18 - f * 7 - 13, -11, 26, 11, 5, '#fff');
+      }
+      /* linker Arm, in die Hüfte gestemmt */
+      for (const [w, q] of [
+        [25, INK],
+        [19, '#fff'],
+      ])
+        line(
+          c,
+          [
+            [-44, -92],
+            [-66, -68],
+            [-46, -52],
+          ],
+          w,
+          q,
+        );
+      /* Kittel und Schürze */
+      c.beginPath();
+      c.moveTo(-42, -102);
+      c.quadraticCurveTo(-64, -40, -40, -28);
+      c.lineTo(40, -28);
+      c.quadraticCurveTo(64, -40, 42, -102);
+      c.closePath();
+      c.fillStyle = '#fff';
+      c.fill();
+      c.stroke();
+      box(c, -31, -76, 62, 52, 9, '#dc3a35');
+      box(c, -14, -56, 28, 16, 4, '#b52c2a');
+      dot(c, -20, -34, 5, '#a9c653');
+      dot(c, 21, -66, 4, '#a9c653');
+      for (const s of [-1, 1])
+        line(
+          c,
+          [
+            [s * 20, -76],
+            [s * 27, -100],
+          ],
+          6,
+          '#dc3a35',
+        );
+      /* rechter Arm mit Schöpfkelle */
+      line(
+        c,
+        [
+          [66, -70 + f * 5],
+          [66, -152 + f * 5],
+        ],
+        9,
+      );
+      line(
+        c,
+        [
+          [66, -70 + f * 5],
+          [66, -152 + f * 5],
+        ],
+        4,
+        '#c7d0dc',
+      );
+      c.beginPath();
+      c.arc(66, -160 + f * 5, 16, 0, PI);
+      c.closePath();
+      c.fillStyle = '#c7d0dc';
+      c.fill();
+      c.stroke();
+      dot(c, 66, -160 + f * 5, 16, '#a9c653', true, 5);
+      for (const [w, q] of [
+        [25, INK],
+        [19, '#fff'],
+      ])
+        line(
+          c,
+          [
+            [44, -92],
+            [64, -84 + f * 5],
+          ],
+          w,
+          q,
+        );
+      dot(c, 66, -86 + f * 5, 10, '#f0b795', true);
+      /* Kopf mit Dutt unter der Haube */
+      box(c, -31, -152, 62, 56, 23, '#f0b795');
+      for (const s of [-1, 1]) dot(c, s * 20, -112, 6, '#ea8f7c');
+      eyes(c, 0, -130, 12, 8);
+      line(
+        c,
+        [
+          [-11, -107],
+          [0, -111],
+          [11, -107],
+        ],
+        3.5,
+      );
+      curl(
+        c,
+        '#8c8494',
+        'M-32-132Q-38-152-24-156L24-156Q38-152 32-132Q24-146 0-146Q-24-146-32-132Z',
+      );
+      curl(
+        c,
+        '#fff',
+        'M-28-152Q-46-166-32-178Q-24-190-8-182Q4-192 16-182Q34-188 36-172Q42-160 28-152Z',
+      );
+      box(c, -30, -157, 60, 11, 4, '#e6ebf2');
+    },
+  ],
+  table: [
+    176,
+    100,
+    (c) => {
+      for (const x of [-56, 0, 56]) {
+        box(c, x - 3, -90, 6, 12, 2, '#6d5a4a');
+        dot(c, x, -91, 14, '#dc3a35', true, 6);
+      }
+      box(c, -76, -38, 10, 36, 3, '#6d5a4a');
+      box(c, 66, -38, 10, 36, 3, '#6d5a4a');
+      box(c, -84, -44, 168, 14, 4, '#c9bfa8');
+      box(c, -84, -80, 168, 42, 7, '#fbf6e9');
+      for (const [x, y, q] of [
+        [-54, -60, '#a9c653'],
+        [4, -58, '#e9b04a'],
+      ]) {
+        box(c, x - 23, y - 14, 46, 28, 4, '#5b8fb0');
+        dot(c, x - 5, y, 12, '#fff', true, 9);
+        dot(c, x - 5, y, 7.5, q, false, 5);
+        box(c, x + 11, y - 9, 8, 11, 2, '#b8e8e2');
+      }
+      box(c, 50, -70, 9, 15, 3, '#fff');
+      box(c, 62, -68, 9, 15, 3, '#4b4562');
+      for (const x of [-56, 0, 56]) dot(c, x, -14, 14, '#dc3a35', true, 6);
+    },
+  ],
+  trolley: [
+    64,
+    96,
+    (c) => {
+      for (const x of [-19, 19]) dot(c, x, -5, 5, '#4b4562', true);
+      box(c, -25, -84, 50, 76, 4, '#8c9bb0');
+      for (let i = 0; i < 4; i++) {
+        box(c, -20, -76 + i * 17, 40, 12, 2, '#4b5568');
+        box(c, -18, -70 + i * 17, 36, 5, 2, ['#5b8fb0', '#dc3a35', '#5b8fb0', '#e9b04a'][i]);
+      }
+    },
+  ],
+  tray: [
+    70,
+    52,
+    (c) => {
+      for (const x of [-20, 20]) dot(c, x, -5, 5, '#4b4562', true);
+      box(c, -32, -20, 64, 12, 5, '#3d8ac4');
+      c.beginPath();
+      c.arc(-9, -30, 15, 0, PI);
+      c.closePath();
+      c.fillStyle = '#fff';
+      c.fill();
+      c.stroke();
+      dot(c, -9, -30, 15, '#a9c653', true, 5);
+      box(c, 13, -40, 12, 20, 3, '#ffd94a');
+      box(c, 13, -40, 12, 6, 3, '#fff');
+    },
+  ],
+  ladle: [
+    54,
+    116,
+    (c) => {
+      line(
+        c,
+        [
+          [14, -20],
+          [18, -108],
+        ],
+        11,
+      );
+      line(
+        c,
+        [
+          [14, -20],
+          [18, -108],
+        ],
+        5,
+        '#c7d0dc',
+      );
+      c.beginPath();
+      c.arc(0, -24, 21, 0, PI);
+      c.closePath();
+      c.fillStyle = '#c7d0dc';
+      c.fill();
+      c.stroke();
+      dot(c, 0, -24, 21, '#a9c653', true, 7);
+    },
+  ],
+  dumpling: [
+    30,
+    30,
+    (c) => {
+      dot(c, 0, -14, 12, '#f1dca0', true);
+      dot(c, -4, -18, 3.5, '#fff6d6');
+      dot(c, 4, -12, 2, '#7f9c34');
+      dot(c, -3, -9, 1.6, '#7f9c34');
+    },
+  ],
   desk: [
     170,
     124,

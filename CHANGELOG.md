@@ -4,6 +4,14 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.29] - 2026-12-25
+
+### Added
+- The canteen, a third floor with 50% more pay. Winning in the server room unlocks it. ([#28](https://github.com/enr-beck/cubicle-survivors/pull/28))
+- In the canteen you and your enemies slip on soup puddles, and rolling trays hit everyone in their lane. ([#28](https://github.com/enr-beck/cubicle-survivors/pull/28))
+- The head cook is the canteen’s boss at 17:00. She strikes with her ladle and sends out soup waves with gaps to slip through. ([#28](https://github.com/enr-beck/cubicle-survivors/pull/28))
+- The achievement “Clean plate” with €300 for defeating the head cook. ([#28](https://github.com/enr-beck/cubicle-survivors/pull/28))
+
 ## [0.1.28] - 2026-12-25
 
 ### Added

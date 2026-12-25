@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.29] - 2026-12-25
+
+### Neu
+- Die Kantine, ein drittes Stockwerk mit 50 % mehr Gehalt. Du schaltest sie mit einem Sieg im Serverraum frei.
+- In der Kantine rutschen du und deine Gegner auf Suppenpfützen, und rollende Tabletts treffen jeden auf ihrer Bahn.
+- Die Kantinenchefin ist dort um 17 Uhr der Boss. Sie schlägt mit der Kelle zu und verschickt Suppenwellen mit Lücken zum Durchschlüpfen.
+- Der Erfolg „Aufgegessen“ mit 300 € für den Sieg über die Kantinenchefin.
+
 ## [0.1.28] - 2026-12-25
 
 ### Neu
