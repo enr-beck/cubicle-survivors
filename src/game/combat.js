@@ -1,0 +1,218 @@
+/* Gegner finden, treffen und erscheinen lassen. */
+import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
+import { vis } from '../canvas.js';
+import { FOE } from '../data/foes.js';
+import { sfx } from '../sound.js';
+import { game, mulD, pl } from '../state.js';
+import { say, earn } from './messages.js';
+import { finish } from '../ui/result.js';
+
+const grid = new Map();
+
+export function regrid() {
+  grid.clear();
+  for (const e of game.foes) {
+    const k = floor(e.x / 64) * 100003 + floor(e.y / 64);
+    const a = grid.get(k);
+    a ? a.push(e) : grid.set(k, [e]);
+  }
+}
+
+export function near(x, y, r, fn) {
+  r += 56;
+  for (let i = floor((x - r) / 64); i <= floor((x + r) / 64); i++)
+    for (let j = floor((y - r) / 64); j <= floor((y + r) / 64); j++) {
+      const a = grid.get(i * 100003 + j);
+      if (a) for (const e of a) if (!e.dead && fn(e) === false) return;
+    }
+}
+
+export function target(rng = 560) {
+  let b = null,
+    bd = rng * rng;
+  for (const e of game.foes) {
+    const d = (e.x - game.p.x) ** 2 + (e.y - game.p.y) ** 2;
+    if (d < bd) {
+      bd = d;
+      b = e;
+    }
+  }
+  return b;
+}
+
+export function rim() {
+  const [a, b] = vis(),
+    s = floor(rnd(0, 4)),
+    m = 50;
+  return s < 2
+    ? [game.p.x + rnd(-a, a), game.p.y + (s ? 1 : -1) * (b + m)]
+    : [game.p.x + (s - 2 ? 1 : -1) * (a + m), game.p.y + rnd(-b, b)];
+}
+
+export function spawn(k, x, y) {
+  if (k === 'note' && game.place === 'server' && random() < 0.6) k = 'error';
+  let f = FOE[k];
+  const m = game.T / 60;
+  if (f.cap && game.foes.filter((e) => e.k === k && !e.dead).length >= f.cap) {
+    k = 'note';
+    f = FOE.note;
+  }
+  if (f.intro && !game.seen[k]) {
+    game.seen[k] = 1;
+    say(f.intro);
+  }
+  if (x === undefined) [x, y] = rim();
+  const late = max(0, m - 8);
+  const hp =
+    game.day.hp *
+    (f.boss ? f.hp * (1 + late * 0.4) : f.hp * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
+  const e = {
+    k,
+    f,
+    x,
+    y,
+    hp,
+    mh: hp,
+    r: f.r,
+    v: f.v * game.day.v * rnd(0.9, 1.12) * (1 + late * 0.05),
+    kx: 0,
+    ky: 0,
+    fl: 0,
+    cup: 0,
+    side: random() < 0.5 ? 1 : -1,
+    turn: 0,
+    t: rnd(0, 3),
+    act: 2,
+    n: 0,
+    slow: 0,
+    dash: 0,
+    tele: 0,
+    hits: game.p.hits,
+    born: game.T,
+    calm: rnd(28, 55),
+    lure: random() < 0.6,
+    pan: 0,
+    pt: 0,
+  };
+  game.foes.push(e);
+  return e;
+}
+
+export function txt(x, y, s, c = '#fff', z = 17) {
+  if (game.texts.length < 70) game.texts.push({ x: x + rnd(-8, 8), y, s, c, z, t: 0.7 });
+}
+
+export function burst(x, y, n, cols) {
+  for (let i = 0; i < n && game.bits.length < 260; i++) {
+    const a = rnd(0, TAU),
+      v = rnd(40, 190);
+    game.bits.push({
+      x,
+      y,
+      vx: cos(a) * v,
+      vy: sin(a) * v - 50,
+      t: rnd(0.3, 0.7),
+      c: pick(cols),
+      r: rnd(0, 3),
+      s: rnd(3, 7),
+    });
+  }
+}
+
+export function hit(e, d, src, kx = 0, ky = 0) {
+  if (e.dead) return;
+  d *= mulD();
+  const cr = random() < 0.08;
+  if (cr) d *= 2;
+  d = min(d, e.hp);
+  e.hp -= d;
+  if (e.k === 'update') e.load = max(0, (e.load || 0) - (d / e.mh) * 1.5);
+  e.fl = 0.09;
+  game.dealt[src] = (game.dealt[src] || 0) + d;
+  const kr = e.f.boss ? 0.05 : 1;
+  e.kx += kx * kr;
+  e.ky += ky * kr;
+  if (d >= 1) txt(e.x, e.y - e.r - 10, Math.round(d), cr ? '#ffd94a' : '#fff', cr ? 24 : 17);
+  sfx('hit');
+  if (e.hp <= 0.01) die(e);
+}
+
+function gem(x, y, v) {
+  if (game.gems.length > 300) {
+    pick(game.gems).v += v;
+    return;
+  }
+  game.gems.push({
+    x,
+    y,
+    v,
+    k: v >= 10 ? 'clip3' : v >= 3 ? 'clip2' : 'clip1',
+    go: 0,
+    t: rnd(0, 6),
+  });
+}
+
+function die(e) {
+  e.dead = 1;
+  game.kills++;
+  burst(e.x, e.y, e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
+  if (e.k === 'xls')
+    for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
+      shoot('cell', e.x, e.y, a + (i / 5) * TAU, 190, 7);
+      game.bad[game.bad.length - 1].t = 1.25;
+    }
+  if (e.k === 'cal')
+    for (let i = 0; i < 3; i++) spawn('mini', e.x + rnd(-16, 16), e.y + rnd(-16, 16));
+  if (e.f.boss) {
+    game.bonus += e.f.xp;
+    if (e.k === 'printer') {
+      earn('paperjam');
+      if (e.hits === game.p.hits) earn('paperless');
+    }
+    sfx('boom');
+    game.shake = 14;
+    if (game.boss === e) game.boss = null;
+    for (let i = 0; i < 10; i++) gem(e.x + rnd(-60, 60), e.y + rnd(-60, 60), e.f.xp / 10);
+    game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
+    game.bad = [];
+    if ((e.k === 'manager' || e.k === 'update') && !game.won) {
+      game.won = true;
+      game.winT = 1.1;
+      game.p.inv = 3;
+    }
+  } else {
+    gem(e.x, e.y, e.f.xp);
+    const r = random();
+    if (r < 0.011) game.gems.push({ x: e.x + 12, y: e.y, k: 'bread', t: 0, go: 0 });
+    else if (r < 0.0145) game.gems.push({ x: e.x + 12, y: e.y, k: 'magnet', t: 0, go: 0 });
+  }
+}
+
+export function hurt(d) {
+  if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
+  d *= (1 - 0.07 * pl('thickskin')) * game.day.dm * (game.character.arm || 1);
+  game.p.hp -= d;
+  game.p.hits++;
+  game.p.inv = 0.45;
+  game.p.hurt = 0.2;
+  game.shake = max(game.shake, 6);
+  sfx('hurt');
+  txt(game.p.x, game.p.y - 44, '-' + Math.round(d), '#ff8d80', 22);
+  if (game.p.hp <= 0) {
+    if (game.p.rev > 0) {
+      game.p.rev--;
+      game.p.hp = game.p.mh / 2;
+      game.p.inv = 3;
+      game.waves.push({ x: game.p.x, y: game.p.y, R: 320, r: 10, d: 20, h: new Set() });
+      sfx('win');
+      say('Krankenschein eingereicht. Es geht weiter!');
+    } else {
+      game.p.hp = 0;
+      finish(false);
+    }
+  }
+}
+
+export function shoot(k, x, y, a, v, dm) {
+  game.bad.push({ k, x, y, vx: cos(a) * v, vy: sin(a) * v, dm, t: 5, rot: 0 });
+}

@@ -41,7 +41,6 @@ function element() {
   });
 }
 
-let loads = 0;
 export default async (
   file = path.join(import.meta.dirname, '..', 'src', 'main.js'),
   storage = {},
@@ -79,6 +78,6 @@ export default async (
   };
   for (const [k, value] of Object.entries(global))
     Object.defineProperty(globalThis, k, { value, writable: true, configurable: true });
-  await import(pathToFileURL(path.resolve(file)).href + '?load=' + loads++);
+  await import(pathToFileURL(path.resolve(file)).href);
   return globalThis.test;
 };

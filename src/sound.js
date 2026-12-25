@@ -1,0 +1,102 @@
+/* Musik und Geräusche. */
+import { random, floor, $ } from './util.js';
+import { stored } from './save.js';
+import { game } from './state.js';
+
+let AC = null,
+  out = null,
+  mute = false,
+  beat = 0,
+  nextT = 0;
+const lastS = {};
+try {
+  mute = stored('sound') === '0';
+} catch (e) {}
+
+export function audio() {
+  try {
+    if (!AC) {
+      AC = new (self.AudioContext || self.webkitAudioContext)();
+      out = AC.createGain();
+      out.gain.value = mute ? 0 : 0.5;
+      out.connect(AC.destination);
+    }
+    if (AC.state === 'suspended') AC.resume().catch(() => {});
+  } catch (e) {}
+}
+
+function tone(f, t, d, v, type = 'triangle', f2 = f) {
+  if (!AC) return;
+  const o = AC.createOscillator(),
+    a = AC.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  a.gain.setValueAtTime(v, t);
+  a.gain.exponentialRampToValueAtTime(0.0008, t + d);
+  o.connect(a).connect(out);
+  o.start(t);
+  o.stop(t + d);
+}
+
+export function sfx(k) {
+  if (!AC || mute) return;
+  const t = AC.currentTime;
+  if (t - (lastS[k] || -9) < ({ hit: 0.06, get: 0.05, shot: 0.08 }[k] || 0.1)) return;
+  lastS[k] = t;
+  if (k === 'shot') tone(900, t, 0.05, 0.05, 'square', 300);
+  if (k === 'hit') tone(220, t, 0.06, 0.06, 'square', 110);
+  if (k === 'get') tone(1100 + random() * 250, t, 0.08, 0.08, 'sine', 1700);
+  if (k === 'hurt') tone(180, t, 0.22, 0.28, 'sawtooth', 60);
+  if (k === 'boom') tone(130, t, 0.35, 0.3, 'sawtooth', 35);
+  if (k === 'lvl') [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.08, 0.25, 0.18));
+  if (k === 'boss')
+    [196, 185, 175, 165].forEach((f, i) => tone(f, t + i * 0.2, 0.35, 0.25, 'sawtooth'));
+  if (k === 'siren') {
+    tone(620, t, 0.45, 0.1, 'triangle', 880);
+    tone(880, t + 0.5, 0.45, 0.1, 'triangle', 620);
+  }
+  if (k === 'power') tone(400, t, 0.9, 0.22, 'sawtooth', 30);
+  if (k === 'party')
+    [392, 392, 440, 392, 523, 494].forEach((f, i) =>
+      tone(f, t + [0, 0.15, 0.3, 0.6, 0.9, 1.2][i], 0.3, 0.16),
+    );
+  if (k === 'win')
+    [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.13, 0.4, 0.2));
+}
+const CH = [
+  [48, 64, 67, 71],
+  [45, 60, 64, 67],
+  [50, 65, 69, 72],
+  [43, 59, 65, 69],
+];
+setInterval(() => {
+  if (!AC || mute || game.state !== 'play' || game.ev?.k === 'dark') {
+    nextT = 0;
+    return;
+  }
+  const st = game.boss ? 0.15 : 0.18;
+  if (!nextT) nextT = AC.currentTime + 0.05;
+  while (nextT < AC.currentTime + 0.25) {
+    const b = beat % 16,
+      c = CH[floor(beat / 16) % 4],
+      hz = (n) => 440 * 2 ** ((n - 69) / 12);
+    if (b % 8 === 0 || b % 8 === 6)
+      tone(hz(c[0] - (b % 8 === 6 ? 5 : 0)), nextT, 0.32, 0.2, 'sine');
+    if ([0, 3, 6, 10, 12].includes(b)) for (const n of c.slice(1)) tone(hz(n), nextT, 0.2, 0.04);
+    if ([2, 7, 9, 14].includes(b) && floor(beat / 16) % 2)
+      tone(hz(c[1 + (beat % 3)] + 12), nextT, 0.28, 0.05, 'sine');
+    beat++;
+    nextT += st;
+  }
+}, 80);
+export const sound = () => {
+  mute = !mute;
+  audio();
+  if (out) out.gain.value = mute ? 0 : 0.5;
+  $('waves').style.opacity = mute ? 0 : 1;
+  try {
+    localStorage.setItem('cubicle-survivors-sound', mute ? '0' : '1');
+  } catch (e) {}
+};
+$('waves').style.opacity = mute ? 0 : 1;

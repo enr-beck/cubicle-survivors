@@ -1,0 +1,326 @@
+/* Ein Zeitschritt des Spiels. */
+import { abs, floor, TAU, min, max, sin, cos, hypot, random, rnd, pick, clock } from '../util.js';
+import { vis } from '../canvas.js';
+import { DAY, BOSSES, PLACES } from '../data/days.js';
+import { sfx } from '../sound.js';
+import { game, pl } from '../state.js';
+import { CS, cableState, props, solid } from './map.js';
+import { say, earn } from './messages.js';
+import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
+import { fire } from './attacks.js';
+import { brain } from './behavior.js';
+import { events } from './events.js';
+import { offer } from '../ui/offers.js';
+import { finish } from '../ui/result.js';
+import { input } from '../input.js';
+
+function updateCables() {
+  const cx = floor(game.p.x / CS + 0.5),
+    cy = floor(game.p.y / CS + 0.5);
+  for (let i = -2; i < 3; i++)
+    for (let j = -2; j < 3; j++)
+      for (const q of props(cx + i, cy + j).cables || []) {
+        if (cableState(q) < 2) continue;
+        if (abs(game.p.x - q.x) < game.p.r + 4 && game.p.y > q.y1 && game.p.y < q.y2) hurt(6);
+        if (game.state !== 'play') return;
+        near(q.x, (q.y1 + q.y2) / 2, 95, (e) => {
+          if (
+            !e.f.fly &&
+            !e.f.boss &&
+            !((e.shockedUntil || 0) > game.T) &&
+            abs(e.x - q.x) < e.r + 4 &&
+            e.y > q.y1 &&
+            e.y < q.y2
+          ) {
+            e.shockedUntil = game.T + 0.4;
+            hit(e, 16, 'cable');
+          }
+        });
+      }
+}
+
+export function update(dt) {
+  game.T += dt;
+  if (game.winT > 0 && (game.winT -= dt) <= 0) {
+    finish(true);
+    return;
+  }
+  const m = floor(game.T / 60);
+  if (m !== game.hour) {
+    game.hour = m;
+    if (m === 3) earn('noon');
+    const d = DAY[m];
+    if (d) say(PLACES[game.place].say?.[m] || d[0]);
+    else if (m > 8) say('Überstunden: ' + clock(game.T) + ' Uhr. Niemand dankt es dir.');
+    const b = BOSSES[m] || (m > 8 && m % 2 === 0 ? pick(['printer', 'meeting', 'manager']) : 0);
+    if (b) {
+      game.boss = spawn(b === 'manager' && game.place === 'server' ? 'update' : b);
+      sfx('boss');
+      game.shake = 8;
+    }
+  }
+  /* Nachschub */
+  const kinds = DAY[min(m, 8)][1],
+    want = min(200, 15 + game.T * 0.3) * game.day.count;
+  game.spawnT -= dt;
+  if (game.spawnT <= 0) {
+    game.spawnT = max(0.16, 0.62 - game.T * 0.0011);
+    if (game.foes.length < want)
+      for (let i = 0; i < 1 + floor(game.T / 110); i++) spawn(pick(kinds));
+    else if (game.foes.length < want * 1.35) spawn(pick(kinds));
+  }
+  game.rushT -= dt;
+  if (game.rushT <= 0) {
+    game.rushT = max(22, 40 - m * 2);
+    const [a, b] = vis(),
+      n = 12 + m * 4;
+    if (random() < 0.5 || m < 1)
+      for (let i = 0; i < n; i++) {
+        const w = (i / n) * TAU,
+          R = max(a, b) * 0.95 + 30;
+        spawn('note', game.p.x + cos(w) * R, game.p.y + sin(w) * R);
+      }
+    else {
+      const s = random() < 0.5 ? 1 : -1;
+      for (let i = 0; i < n; i++)
+        spawn('mail', game.p.x + s * (a + 50 + rnd(0, 90)), game.p.y + rnd(-b, b) * 0.6);
+    }
+  }
+  /* Spieler */
+  const [ix, iy] = input(),
+    l = hypot(ix, iy);
+  if (l > 0.12) {
+    const s = min(1, l),
+      v = game.p.v * (1 + 0.08 * pl('sneakers')) * (game.p.slow > 0 ? 0.64 : 1);
+    game.p.dx = ix / l;
+    game.p.dy = iy / l;
+    game.p.x += game.p.dx * v * s * dt;
+    game.p.y += game.p.dy * v * s * dt;
+    game.p.walk += dt * 11;
+    if (abs(ix) > 0.1) game.p.fx = ix < 0 ? -1 : 1;
+  } else game.p.walk = 0;
+  solid(game.p);
+  game.p.inv -= dt;
+  game.p.hurt -= dt;
+  game.p.slow -= dt;
+  game.p.hp = min(game.p.mh, game.p.hp + (0.15 + 0.5 * pl('fruit')) * dt);
+  regrid();
+  events(dt);
+  if (game.place === 'server') {
+    updateCables();
+    if (game.state !== 'play') return;
+  }
+  fire(dt);
+  for (let i = 0, n = game.foes.length; i < n; i++)
+    if (!game.foes[i].dead) {
+      brain(game.foes[i], dt);
+      if (game.state !== 'play') return;
+    }
+  for (const s of game.shots) {
+    s.t -= dt;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    if (s.k === 'dot') {
+      s.vx *= 1 - dt * 2;
+      s.vy *= 1 - dt * 2;
+    }
+    near(s.x, s.y, s.r, (e) => {
+      if (s.h.includes(e)) return;
+      if (hypot(e.x - s.x, e.y - s.y) < e.r + s.r) {
+        s.h.push(e);
+        const q = hypot(s.vx, s.vy) || 1;
+        hit(e, s.d, s.src, (s.vx / q) * 75, (s.vy / q) * 75);
+        if (s.pc-- <= 0) {
+          s.t = 0;
+          return false;
+        }
+      }
+    });
+  }
+  for (const c of game.chairs) {
+    c.t -= dt;
+    c.x += c.vx * dt;
+    c.y += c.vy * dt;
+    c.rot += dt * 3 * (c.vx < 0 ? -1 : 1);
+    const [a, b] = vis();
+    if (c.b > 0) {
+      if (abs(c.x - game.p.x) > a - 20 && (c.x - game.p.x) * c.vx > 0) {
+        c.vx *= -1;
+        c.b--;
+        c.h.clear();
+      }
+      if (abs(c.y - game.p.y) > b - 20 && (c.y - game.p.y) * c.vy > 0) {
+        c.vy *= -1;
+        c.b--;
+        c.h.clear();
+      }
+    } else if (abs(c.x - game.p.x) > a + 60 || abs(c.y - game.p.y) > b + 60) c.t = 0;
+    near(c.x, c.y, c.r, (e) => {
+      if (c.h.has(e) && c.h.get(e) > game.T) return;
+      if (hypot(e.x - c.x, e.y - c.y) < e.r + c.r) {
+        c.h.set(e, game.T + 0.6);
+        hit(e, c.d, 'chair', c.vx * 0.6, c.vy * 0.6);
+      }
+    });
+  }
+  for (const o of game.bands) {
+    o.t -= dt;
+    o.px = o.x;
+    o.py = o.y;
+    o.rot += dt * 14;
+    const retarget = () => {
+      let b = null,
+        d = 52900;
+      near(o.x, o.y, 230, (e) => {
+        const q = (e.x - o.x) ** 2 + (e.y - o.y) ** 2;
+        if (q < d && !o.h.includes(e)) {
+          d = q;
+          b = e;
+        }
+      });
+      o.e = b;
+      if (!b) o.t = 0;
+    };
+    if (o.e.dead) retarget();
+    if (!o.e) continue;
+    const x = o.e.x - o.x,
+      y = o.e.y - o.y,
+      d = hypot(x, y) || 1,
+      m = 620 * dt;
+    if (d < o.e.r + m) {
+      const e = o.e;
+      o.x = e.x;
+      o.y = e.y;
+      o.h.push(e);
+      if (o.h.length > 3) o.h.shift();
+      hit(e, o.d, 'rubberband', (x / d) * 70, (y / d) * 70);
+      if (--o.j <= 0) o.t = 0;
+      else retarget();
+    } else {
+      o.x += (x / d) * m;
+      o.y += (y / d) * m;
+    }
+  }
+  for (const o of game.plants) {
+    o.t -= dt;
+    o.tick -= dt;
+    o.bite -= dt;
+    if (o.tick <= 0) {
+      const c = [];
+      near(o.x, o.y, o.R, (e) => {
+        const d = hypot(e.x - o.x, e.y - o.y);
+        if (d < o.R + e.r) c.push([d, e]);
+      });
+      if (c.length) {
+        c.sort((a, b) => a[0] - b[0]);
+        o.tick = 0.65;
+        o.bite = 0.16;
+        o.b = [];
+        for (const [d, e] of c.slice(0, o.evo ? 5 : 3)) {
+          o.b.push([e.x, e.y]);
+          hit(e, o.d, 'plant', ((o.x - e.x) / (d || 1)) * 30, ((o.y - e.y) / (d || 1)) * 30);
+        }
+      } else o.tick = 0.12;
+    }
+  }
+  for (const o of game.pools) {
+    o.t -= dt;
+    o.tick -= dt;
+    if (o.tick <= 0) {
+      o.tick = 0.35;
+      near(o.x, o.y, o.r, (e) => {
+        if (hypot(e.x - o.x, (e.y + e.r * 0.6 - o.y) * 1.5) < o.r + e.r * 0.4) {
+          if (o.slow) e.slow = 0.5;
+          hit(e, o.d * 0.35, 'spill');
+        }
+      });
+    }
+  }
+  for (const w of game.waves) {
+    w.r += dt * 430;
+    w.x = game.p.x;
+    w.y = game.p.y;
+    near(w.x, w.y, w.r, (e) => {
+      const d = hypot(e.x - w.x, e.y - w.y);
+      if (!w.h.has(e) && d < w.r + e.r) {
+        w.h.add(e);
+        hit(e, w.d, 'mail', ((e.x - w.x) / d) * 330, ((e.y - w.y) / d) * 330);
+      }
+    });
+  }
+  for (const b of game.bad) {
+    b.t -= dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.rot += dt * 4;
+    if (hypot(b.x - game.p.x, b.y - game.p.y) < game.p.r + 7) {
+      b.t = 0;
+      hurt(b.dm);
+      if (game.state !== 'play') return;
+    }
+  }
+  const pr = 62 * (1 + 0.3 * pl('magnet')) * (game.character.mag || 1);
+  let lvl = false,
+    mail = false;
+  for (const q of game.gems) {
+    q.t += dt;
+    const dx = game.p.x - q.x,
+      dy = game.p.y - q.y,
+      d = hypot(dx, dy) || 1;
+    if (d < pr) q.go = max(q.go, 120);
+    if (q.go) {
+      q.go += dt * 900;
+      q.x += (dx / d) * min(d, q.go * dt);
+      q.y += (dy / d) * min(d, q.go * dt);
+    }
+    if (d < 20) {
+      q.dead = 1;
+      if (q.v) {
+        sfx('get');
+        game.p.xp += q.v * (1 + 0.06 * pl('magnet'));
+      } else if (q.k === 'bread') {
+        game.p.hp = min(game.p.mh, game.p.hp + 35);
+        txt(game.p.x, game.p.y - 44, '+35', '#a8f0a0', 22);
+        sfx('get');
+      } else if (q.k === 'magnet') {
+        for (const o of game.gems) if (o.v) o.go = 300;
+        sfx('lvl');
+      } else if (q.k === 'parcel') mail = true;
+    }
+  }
+  for (const b of game.bits) {
+    b.t -= dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.vy += 260 * dt;
+    b.r += dt * 8;
+  }
+  for (const t of game.texts) {
+    t.t -= dt;
+    t.y -= 38 * dt;
+  }
+  game.foes = game.foes.filter((e) => !e.dead);
+  game.shots = game.shots.filter((s) => s.t > 0);
+  game.chairs = game.chairs.filter((s) => s.t > 0);
+  game.pools = game.pools.filter((s) => s.t > 0);
+  game.bands = game.bands.filter((s) => s.t > 0);
+  game.plants = game.plants.filter((s) => s.t > 0);
+  game.waves = game.waves.filter((w) => w.r < w.R);
+  game.bad = game.bad.filter((b) => b.t > 0);
+  game.gems = game.gems.filter((q) => !q.dead);
+  game.bits = game.bits.filter((b) => b.t > 0);
+  game.texts = game.texts.filter((t) => t.t > 0);
+  game.shake = max(0, game.shake - dt * 30);
+  if (mail) {
+    offer('Hauspost für dich');
+    return;
+  }
+  if (game.p.xp >= game.p.need) {
+    game.p.xp -= game.p.need;
+    game.p.lv++;
+    if (game.p.lv === 20) earn('greenthumb');
+    game.p.need = floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
+    game.p.hp = min(game.p.mh, game.p.hp + 4);
+    offer('Level ' + game.p.lv + ': Such dir was aus');
+  }
+}

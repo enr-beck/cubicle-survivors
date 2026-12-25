@@ -1,0 +1,186 @@
+/* Verhalten der Gegner. */
+import { TAU, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
+import { vis } from '../canvas.js';
+import { CHATTER, TALK } from '../data/foes.js';
+import { sfx } from '../sound.js';
+import { game } from '../state.js';
+import { solid } from './map.js';
+import { near, rim, spawn, hurt, shoot } from './combat.js';
+
+export function brain(e, dt) {
+  const dx = game.p.x - e.x,
+    dy = game.p.y - e.y,
+    d = hypot(dx, dy) || 1;
+  let a = atan2(dy, dx),
+    v = e.v;
+  e.act -= dt;
+  e.t += dt;
+  if (e.k === 'phone') {
+    if (d < 220) v = d < 150 ? -v * 0.7 : 0;
+    if (e.act <= 0 && d < 420) {
+      e.act = 3.2;
+      shoot('ring', e.x, e.y - 10, a, 165, 9);
+    }
+  }
+  if (e.k === 'mail') a += sin(e.t * 4) * 0.5;
+  if (e.k === 'consultant') {
+    if (d < 210) v = d < 150 ? -v * 0.7 : 0;
+    near(e.x, e.y, 150, (o) => {
+      if (o !== e && !o.f.boss && hypot(o.x - e.x, o.y - e.y) < 150) o.haste = 0.2;
+    });
+  }
+  if (e.k === 'chatterbox') {
+    if (d < 62) v = 0;
+    if (d < 130) {
+      game.p.slow = 0.12;
+      if (!(e.sayT > 0)) {
+        e.say = pick(CHATTER);
+        e.sayT = 2.4;
+      }
+    }
+  }
+  if (e.haste > 0) {
+    e.haste -= dt;
+    v *= 1.35;
+  }
+  if (!e.f.boss) {
+    if (game.ev?.k === 'fire') {
+      e.pt -= dt;
+      if (e.pt <= 0) {
+        e.pt = rnd(0.7, 1.5);
+        e.pan = rnd(0, TAU);
+      }
+      a = e.pan;
+      v = e.v * 1.5;
+    } else if (game.ev?.k === 'dark') v *= 0.88;
+    if (game.cake && e.lure) {
+      const x = game.cake.x - e.x,
+        y = game.cake.y - e.y,
+        q = hypot(x, y);
+      if (q < 750) {
+        a = atan2(y, x);
+        v = q < 50 ? 0 : e.v;
+      }
+    }
+  }
+  if (e.k === 'printer' && e.act <= 0) {
+    e.n++;
+    const r = e.n % 3 === 0,
+      n = r ? 16 : 7;
+    for (let i = 0; i < n; i++)
+      shoot('sheet', e.x, e.y, r ? (i / n) * TAU : a + (i - 3) * 0.19, r ? 145 : 195, 9);
+    e.act = 2.3;
+  }
+  if (e.k === 'update') {
+    e.load = (e.load || 0) + dt / 9;
+    if (e.load >= 1) {
+      e.load = 0;
+      e.act = 2.2;
+      game.shake = max(game.shake, 10);
+      sfx('boom');
+      e.say = 'Neustart!';
+      e.sayT = 1.6;
+      for (let i = 0; i < 26; i++) shoot('popup', e.x, e.y, (i / 26) * TAU, i % 2 ? 150 : 205, 14);
+      for (let i = 0; i < 5; i++) spawn('error', e.x + rnd(-70, 70), e.y + rnd(-40, 40));
+    } else if (e.act <= 0) {
+      e.n++;
+      const m = e.n % 3;
+      if (m === 1)
+        for (let i = 0; i < 7; i++) shoot('popup', e.x, e.y, a + (i - 3) * 0.21, 215, 13);
+      else if (m === 2)
+        for (let i = 0; i < 6; i++) spawn('error', e.x + rnd(-80, 80), e.y + rnd(-40, 40));
+      else
+        for (let i = 0; i < 3; i++)
+          for (let j = -1; j < 2; j++)
+            shoot(
+              'popup',
+              e.x + cos(a) * i * 26,
+              e.y + sin(a) * i * 26,
+              a + j * 0.5,
+              240 - i * 25,
+              13,
+            );
+      e.act = 2.4;
+    }
+  }
+  if ((e.k === 'meeting' || e.k === 'manager') && e.tele <= 0 && e.dash <= 0 && e.act <= 0) {
+    e.n++;
+    const m = e.n % 3;
+    if (m === 1) {
+      e.tele = 0.75;
+      e.ang = a;
+    } else if (e.k === 'meeting') {
+      for (let i = 0; i < (m ? 6 : 4); i++)
+        spawn(m ? 'mini' : 'cal', e.x + rnd(-70, 70), e.y + rnd(-40, 40));
+    } else {
+      if (m === 2)
+        for (let i = 0; i < 9; i++) shoot('briefcase', e.x, e.y, a + (i - 4) * 0.2, 225, 13);
+      else for (let i = 0; i < 20; i++) shoot('briefcase', e.x, e.y, (i / 20) * TAU + e.n, 160, 13);
+      e.say = pick(TALK);
+      e.sayT = 2.4;
+    }
+    e.act = 2.5;
+  }
+  if (e.sayT > 0) e.sayT -= dt;
+  if (e.tele > 0) {
+    e.tele -= dt;
+    v = 0;
+    if (e.tele <= 0) e.dash = 0.62;
+  }
+  if (e.dash > 0) {
+    e.dash -= dt;
+    a = e.ang;
+    v = 520;
+  }
+  if (e.turn > 0) {
+    e.turn -= dt;
+    if (e.detour == null) a += e.side * 1.25;
+    else if (abs(e.detour - e.x) < 6) {
+      e.turn = 0;
+      e.detour = null;
+    } else a = e.detour > e.x ? 0 : PI;
+  } else e.detour = null;
+  if (e.slow > 0) {
+    e.slow -= dt;
+    v *= 0.45;
+  }
+  e.x += (cos(a) * v + e.kx) * dt;
+  e.y += (sin(a) * v + e.ky) * dt;
+  const q = max(0, 1 - dt * 7);
+  e.kx *= q;
+  e.ky *= q;
+  e.fl -= dt;
+  e.cup -= dt;
+  if (!e.f.boss)
+    near(e.x, e.y, e.r - 30, (o) => {
+      if (o === e || o.f.boss) return;
+      const x = e.x - o.x,
+        y = e.y - o.y,
+        m = (e.r + o.r) * 0.82,
+        l = x * x + y * y;
+      if (l < m * m && l > 0.01) {
+        const s = sqrt(l),
+          u = (m - s) * 0.22;
+        e.x += (x / s) * u;
+        e.y += (y / s) * u;
+      }
+    });
+  if (!e.f.fly && !e.f.boss) {
+    const q = solid(e);
+    if (q && e.turn <= 0) {
+      if (q.k !== 'rack') e.turn = 0.45;
+      else if (abs(e.x - q.x) < q.w) {
+        const m = q.y - q.h / 2;
+        if (e.y > m !== game.p.y > m) {
+          const l = q.x - q.w - e.r - 7,
+            u = q.x + q.w + e.r + 7;
+          e.detour = abs(e.x - l) + abs(game.p.x - l) < abs(e.x - u) + abs(game.p.x - u) ? l : u;
+          e.turn = 4;
+        }
+      } else if (e.y < q.y && e.y > q.y - q.h) e.turn = 0.45;
+    }
+  }
+  if (d < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
+  const [A, B] = vis();
+  if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();
+}

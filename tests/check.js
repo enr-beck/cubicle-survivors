@@ -55,17 +55,18 @@ const NEW_SAVE = {
 };
 const OLD_KEY = 'feierabend-karriere',
   NEW_KEY = 'cubicle-survivors-career';
-const loadSave = async (storage) => JSON.parse(JSON.stringify((await load(undefined, storage)).S));
-const oldStorage = { [OLD_KEY]: JSON.stringify(OLD_SAVE) };
-const fromOld = await loadSave(oldStorage);
-const fromNew = await loadSave({ [NEW_KEY]: JSON.stringify(NEW_SAVE) });
-const fromBoth = await loadSave({
-  [OLD_KEY]: JSON.stringify({ ...OLD_SAVE, geld: 1 }),
-  [NEW_KEY]: JSON.stringify(NEW_SAVE),
-});
 
-const test = await load();
+const storage = {};
+const test = await load(undefined, storage);
 await import('./bot.js');
+const { loadCareer } = await import('../src/save.js');
+
+/* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
+const loadSave = (entries) => {
+  for (const k in storage) delete storage[k];
+  Object.assign(storage, entries);
+  return loadCareer();
+};
 
 const day = (j, m, t) => test.dailyShift(new Date(j, m - 1, t));
 const offersFor = (shift) => {
@@ -93,12 +94,14 @@ const maxHealth = (upgrades, shift) => {
 
 const CHECKS = {
   'Spielstand: alte Stände mit deutschen Namen werden vollständig übernommen'() {
-    assert.deepStrictEqual(fromOld, NEW_SAVE);
-    assert.strictEqual(oldStorage[OLD_KEY], JSON.stringify(OLD_SAVE));
+    assert.deepStrictEqual(loadSave({ [OLD_KEY]: JSON.stringify(OLD_SAVE) }), NEW_SAVE);
+    assert.strictEqual(storage[OLD_KEY], JSON.stringify(OLD_SAVE));
   },
   'Spielstand: neue Stände werden unverändert geladen und haben Vorrang'() {
-    assert.deepStrictEqual(fromNew, NEW_SAVE);
-    assert.deepStrictEqual(fromBoth, NEW_SAVE);
+    const saved = JSON.stringify(NEW_SAVE);
+    assert.deepStrictEqual(loadSave({ [NEW_KEY]: saved }), NEW_SAVE);
+    const old = JSON.stringify({ ...OLD_SAVE, geld: 1 });
+    assert.deepStrictEqual(loadSave({ [OLD_KEY]: old, [NEW_KEY]: saved }), NEW_SAVE);
   },
   'Tägliche Schicht: gleiches Datum, gleiche Bedingungen'() {
     assert.deepStrictEqual(day(2027, 3, 3), day(2027, 3, 3));
