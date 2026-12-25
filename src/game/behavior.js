@@ -6,6 +6,7 @@ import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
+import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hurt, shoot } from './combat.js';
 
 /* Wohin der Dieb läuft: zur nächsten liegenden Erfahrung, mit Beute weg vom Spieler.
@@ -136,6 +137,8 @@ export function brain(e, dt) {
       shoot('sheet', e.x, e.y, r ? (i / n) * TAU : a + (i - 3) * 0.19, r ? 145 : 195, 9);
     e.act = 2.3;
   }
+  if (e.k === 'cabinet') cabinetAttack(e, a);
+  if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;
   if (e.k === 'update') {
     e.load = (e.load || 0) + dt / 9;
     if (e.load >= 1) {

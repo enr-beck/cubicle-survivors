@@ -10,6 +10,7 @@ import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, rangeFactor } from '../state.js';
 import { cableState, CS, props } from '../game/map.js';
+import { SWAP } from '../game/server-bosses.js';
 
 const floorTile = (() => {
   const c = document.createElement('canvas');
@@ -143,11 +144,17 @@ export function drawTitle(t) {
 
 function drawCable(q, t, liveOnly) {
   const s = cableState(q),
-    n = 8;
+    n = 8,
+    l = hypot(q.x2 - q.x1, q.y2 - q.y1),
+    /* quer zum Kabel */
+    u = (q.y2 - q.y1) / l,
+    v = (q.x1 - q.x2) / l;
   if (liveOnly && !s) return;
   const pt = [];
-  for (let i = 0; i <= n; i++)
-    pt.push([q.x + sin(i * 1.7 + q.ph) * 9, q.y1 + ((q.y2 - q.y1) * i) / n]);
+  for (let i = 0; i <= n; i++) {
+    const w = sin(i * 1.7 + q.ph) * 9;
+    pt.push([q.x1 + ((q.x2 - q.x1) * i) / n + u * w, q.y1 + ((q.y2 - q.y1) * i) / n + v * w]);
+  }
   g.lineCap = g.lineJoin = 'round';
   if (!liveOnly) {
     line(g, pt, 9);
@@ -156,7 +163,10 @@ function drawCable(q, t, liveOnly) {
   if (s === 1 && (calm || sin(t * 22) > 0))
     for (let i = 1; i < n; i += 2) dotE(pt[i][0], pt[i][1], 5, 5, '#fff');
   if (s === 2) {
-    const z = pt.map(([x, y], i) => [x + (calm ? (i % 2 ? 7 : -7) : rnd(-11, 11)), y]);
+    const z = pt.map(([x, y], i) => {
+      const w = calm ? (i % 2 ? 7 : -7) : rnd(-11, 11);
+      return [x + u * w, y + v * w];
+    });
     g.globalAlpha = 0.45;
     line(g, z, 15, '#6fd0ff');
     g.globalAlpha = 1;
@@ -238,10 +248,14 @@ export function draw(t) {
     for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
       for (let j = floor((cam.y - b) / CS) - 1; j <= (cam.y + b) / CS + 1; j++)
         for (const q of props(i, j).cables)
-          if (abs(q.x - cam.x) < a + 20) {
+          if (abs(q.x1 - cam.x) < a + 20) {
             visibleCables.push(q);
             drawCable(q, t);
           }
+  for (const q of game.surge?.cables || []) {
+    visibleCables.push(q);
+    drawCable(q, t);
+  }
   const poses = [];
   const L = [];
   for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
@@ -370,7 +384,26 @@ export function draw(t) {
         );
         g.globalAlpha = 1;
       }
+      if (o.port) {
+        /* Der Hacker löst sich auf, sein Ziel ist schon als enger werdender Kreis zu sehen */
+        const q = o.port.t / o.port.n,
+          { x, y: v } = o.port;
+        g.globalAlpha = 0.3;
+        dotE(x, v, o.r, o.r, '#8ff0a8');
+        g.globalAlpha = 1;
+        g.strokeStyle = '#8ff0a8';
+        g.lineWidth = 4;
+        g.setLineDash([12, 8]);
+        g.beginPath();
+        g.arc(x, v, o.r + q * 60, 0, TAU);
+        g.stroke();
+        g.setLineDash([]);
+        g.globalAlpha = 0.5 * (1 - q);
+        put(o.k, f, x, v + o.r);
+        g.globalAlpha = 0.25 + 0.75 * q;
+      }
       put(o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
+      g.globalAlpha = 1;
       poses.push([o, pose]);
       if (o.k === 'update') {
         const u = o.load || 0;
@@ -518,6 +551,7 @@ export function draw(t) {
     g.fillText(q.s, q.x, q.y);
   }
   g.globalAlpha = 1;
+  if (game.swap) swapSign(t);
   const arrow = (o, c) => {
     const q = atan2(o.y - game.p.y, o.x - game.p.x),
       k = min((a - 40) / abs(cos(q) || 0.001), (b - 90) / abs(sin(q) || 0.001));
@@ -549,6 +583,45 @@ export function draw(t) {
     dotE(game.stick.x + game.stick.dx * 40, game.stick.y + game.stick.dy * 40, 24, 24, '#fbf6e9');
     g.globalAlpha = 1;
   }
+}
+
+/* Vertauschte Steuerung: Ring um die Spielfigur. Er füllt sich als Ankündigung und läuft dann ab. */
+function swapSign(t) {
+  const { warn, t: left } = game.swap,
+    on = warn <= 0,
+    color = on ? '#ff9dae' : '#ffd94a',
+    { x, y } = game.p,
+    part = on ? left / SWAP.last : 1 - warn / SWAP.warn,
+    blink = on || calm || sin(t * 18) > -0.3;
+  for (const [w, c] of [
+    [10, INK],
+    [5, color],
+  ]) {
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.beginPath();
+    g.arc(x, y - 14, 52, -TAU / 4, -TAU / 4 + TAU * clamp(part, 0, 1));
+    g.stroke();
+  }
+  /* zwei Pfeile, die in entgegengesetzte Richtungen zeigen */
+  pen(g);
+  for (const s of blink ? [-1, 1] : [])
+    poly(
+      g,
+      [
+        [x + s * 84, y - 14],
+        [x + s * 64, y - 28],
+        [x + s * 64, y],
+      ],
+      color,
+    );
+  g.font = '700 24px "Barlow Condensed",sans-serif';
+  g.lineWidth = 5;
+  g.strokeStyle = INK;
+  const text = on ? texts.swap.on : texts.swap.warn;
+  g.strokeText(text, x, y - 80);
+  g.fillStyle = color;
+  g.fillText(text, x, y - 80);
 }
 
 function dotE(x, y, r, s, f) {

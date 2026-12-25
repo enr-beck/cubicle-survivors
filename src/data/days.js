@@ -13,11 +13,13 @@ export const DAY = [
   ['cal', 'binder', 'copier', 'phone', 'thief', 'xls', 'consultant', 'chatterbox'],
 ];
 export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
+/* bosses: wer die Bosse aus dem Großraumbüro in diesem Stockwerk vertritt */
 export const PLACES = {
   office: { money: 1 },
   server: {
     money: 1.25,
     requires: 'manager',
+    bosses: { printer: 'cabinet', meeting: 'hacker', manager: 'update' },
   },
 };
 export const EVENT = {

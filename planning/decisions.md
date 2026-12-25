@@ -14,8 +14,15 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 |---|---|---|
 | Großraumbüro | klug | 50 von 80 |
 | Großraumbüro | zufällig | 8 von 80 |
+| Serverraum | klug | 108 von 200 |
 
-Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein: Dort gewann der Bot 8 von 24 Runden, er weicht den Kabeln aber nicht aus.
+Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
+
+## Bosse im Serverraum
+- **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
+- **Erfolge:** Der Serverschrank zählt wie der Drucker für „Papierstau behoben“ und „Papierlos“, der Hacker wie das Meeting für „Meeting vertagt“. So lassen sich Gummiband und Rundmail in beiden Stockwerken freischalten.
+- **Vertauschte Steuerung:** 1,6 Sekunden Ankündigung, dann 2,6 Sekunden vertauscht, mit Ring, Pfeilen und Text an der Spielfigur. Der Hacker steht dabei still. Der Bot denkt nach 0,6 Sekunden um.
+- **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann mit Drucker und Meeting 180 von 400 Runden, mit den neuen Bossen 95 von 200. Zusammen mit Dieb und Kopierer waren es danach 108 von 200.
 
 ## Dieb und Kopierer
 Beide ersetzen im Tagesablauf vorhandene Gegner, der Dieb ab 12 Uhr und der Kopierer ab 13 Uhr. Es gibt höchstens einen von jeder Sorte, und nach dem Erscheinen dauert es mindestens 16 beziehungsweise 18 Sekunden bis zum nächsten. Dazwischen kommen Haftnotizen.
@@ -34,7 +41,7 @@ In der ersten Runde (`--weapons start`) gewann der kluge Bot nachher 35 von 80 R
 
 ## Waffen freischalten
 - **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
-- **Bürostuhl:** 300 Gegner in einer Runde erledigen. **Rundmail:** das Meeting besiegen. Turnschuhe und Magnet gibt es trotzdem von Anfang an, weil sie auch ohne die Waffe nützen.
+- **Bürostuhl:** 300 Gegner in einer Runde erledigen. **Rundmail:** das Meeting oder den Hacker besiegen. Turnschuhe und Magnet gibt es trotzdem von Anfang an, weil sie auch ohne die Waffe nützen.
 - **Alte Spielstände:** Wer vor dieser Änderung schon gespielt hat, behält beide Waffen.
 - **Einarbeitungszeit:** Solange Bürostuhl oder Rundmail gesperrt ist, halten Gegner je gesperrter Waffe 20 % weniger aus, außer in der täglichen Schicht. So bleiben die vier Startwaffen und das spätere Spiel unverändert. Die Stärke steht als `TRAINING` in `src/data/days.js`.
 

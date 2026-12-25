@@ -5,40 +5,47 @@ import { DAY } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game, pl } from '../state.js';
-import { CS, cableState, props, solid } from './map.js';
+import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
 import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
+import { updateSwap } from './server-bosses.js';
 import { bossAt, bossIn } from './schedule.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
 import { input } from '../input.js';
 
+/* Berührt o das Kabel q? */
+function touches(q, o) {
+  const x = q.x2 - q.x1,
+    y = q.y2 - q.y1,
+    l = hypot(x, y),
+    along = ((o.x - q.x1) * x + (o.y - q.y1) * y) / l,
+    across = abs((o.x - q.x1) * y - (o.y - q.y1) * x) / l;
+  return along > 0 && along < l && across < o.r + 4;
+}
+
 function updateCables() {
+  if (game.surge && game.T > game.surge.from + SURGE.warn + SURGE.live) game.surge = null;
   const cx = floor(game.p.x / CS + 0.5),
-    cy = floor(game.p.y / CS + 0.5);
+    cy = floor(game.p.y / CS + 0.5),
+    cables = [...(game.surge?.cables || [])];
   for (let i = -2; i < 3; i++)
-    for (let j = -2; j < 3; j++)
-      for (const q of props(cx + i, cy + j).cables || []) {
-        if (cableState(q) < 2) continue;
-        if (abs(game.p.x - q.x) < game.p.r + 4 && game.p.y > q.y1 && game.p.y < q.y2) hurt(6);
-        if (game.state !== 'play') return;
-        near(q.x, (q.y1 + q.y2) / 2, 95, (e) => {
-          if (
-            !e.f.fly &&
-            !e.f.boss &&
-            !((e.shockedUntil || 0) > game.T) &&
-            abs(e.x - q.x) < e.r + 4 &&
-            e.y > q.y1 &&
-            e.y < q.y2
-          ) {
-            e.shockedUntil = game.T + 0.4;
-            hit(e, 16, 'cable');
-          }
-        });
+    for (let j = -2; j < 3; j++) cables.push(...(props(cx + i, cy + j).cables || []));
+  for (const q of cables) {
+    if (cableState(q) < 2) continue;
+    if (touches(q, game.p)) hurt(6);
+    if (game.state !== 'play') return;
+    const reach = hypot(q.x2 - q.x1, q.y2 - q.y1) / 2 + 10;
+    near((q.x1 + q.x2) / 2, (q.y1 + q.y2) / 2, reach, (e) => {
+      if (!e.f.fly && !e.f.boss && !((e.shockedUntil || 0) > game.T) && touches(q, e)) {
+        e.shockedUntil = game.T + 0.4;
+        hit(e, 16, 'cable');
       }
+    });
+  }
 }
 
 export function update(dt) {
@@ -90,6 +97,7 @@ export function update(dt) {
     }
   }
   /* Spieler */
+  updateSwap(dt);
   const [ix, iy] = input(),
     l = hypot(ix, iy);
   if (l > 0.12) {

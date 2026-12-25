@@ -21,7 +21,7 @@ export function reset(d) {
   game.texts = [];
   game.waves = [];
   game.chairs = [];
-  game.boss = null;
+  game.boss = game.surge = game.swap = null;
   game.kills = 0;
   game.dealt = {};
   game.hour = -1;

@@ -197,17 +197,20 @@ function die(e) {
       }
   if (e.f.boss) {
     game.bonus += e.f.xp;
-    if (e.k === 'printer') {
+    /* Die Bosse im Serverraum zählen für dieselben Erfolge wie ihre Kollegen im Büro */
+    if (e.k === 'printer' || e.k === 'cabinet') {
       earn('paperjam');
       if (e.hits === game.p.hits) earn('paperless');
     }
-    if (e.k === 'meeting') earn('meeting');
+    if (e.k === 'meeting' || e.k === 'hacker') earn('meeting');
     sfx('boom');
     game.shake = 14;
     if (game.boss === e) game.boss = null;
     for (let i = 0; i < 10; i++) gem(e.x + rnd(-60, 60), e.y + rnd(-60, 60), e.f.xp / 10);
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
     game.bad = [];
+    if (e.k === 'cabinet') game.surge = null;
+    if (game.swap?.by === e) game.swap = null;
     if ((e.k === 'manager' || e.k === 'update') && !game.won) {
       game.won = true;
       game.winT = 1.1;
