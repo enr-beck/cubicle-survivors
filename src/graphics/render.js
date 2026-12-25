@@ -716,12 +716,16 @@ export function draw(t) {
     g.globalAlpha = 1;
     putMid('rubberband', o.x, o.y, o.rot, 0.55);
   }
-  for (const c of game.chairs) putMid(c.evo ? 'throne' : 'chair', c.x, c.y, c.rot, 1);
+  for (const c of game.chairs) putMid(c.evo ? 'throne' : 'chair', c.x, c.y, c.rot, c.size);
+  for (const c of game.cases) {
+    shade(c.x, c.y + c.r + 8, c.r * 0.8);
+    putMid(c.evo ? 'trolley' : 'salescase', c.x, c.y, c.rot, c.size * 0.9);
+  }
   for (const s of game.shots)
     if (s.k === 'dot') {
-      dotE(s.x, s.y, 5.5, 5.5, INK);
-      dotE(s.x, s.y, 3.6, 3.6, s.c);
-    } else putMid(s.k, s.x, s.y, s.rot, 1);
+      dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
+      dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, s.c);
+    } else putMid(s.k, s.x, s.y, s.rot, s.size);
   for (const s of game.bad)
     putMid(s.k, s.x, s.y, s.k === 'ring' ? 0 : s.rot, s.k === 'ring' ? 1 + sin(t * 12) * 0.12 : 1);
   for (const q of game.bits) {

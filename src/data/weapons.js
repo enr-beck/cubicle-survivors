@@ -134,8 +134,32 @@ export const WEAP = {
       [5, 24, 0.2, 2],
     ],
   },
+  /* Koffer, Schaden, Pause, Wurfweite. Die Superwaffe zieht Gegner auf dem Hinweg mit, siehe BOOMERANG. */
+  briefcase: {
+    i: 'salescase',
+    mate: 'filecart',
+    requires: 'fit',
+    since: '2027-01-01',
+    s: [
+      [1, 24, 1.05, 220],
+      [1, 33, 1, 240],
+      [2, 33, 0.95, 240],
+      [2, 44, 0.9, 265],
+      [3, 48, 0.85, 280],
+      [4, 58, 0.65, 340],
+    ],
+  },
 };
-export const EI = { mugs: 'thermo', chair: 'throne', laser: 'beamer', blaster: 'minigun' };
+export const EI = {
+  mugs: 'thermo',
+  chair: 'throne',
+  laser: 'beamer',
+  blaster: 'minigun',
+  briefcase: 'trolley',
+};
+/* Flug des Aktenkoffers: out Sekunden bis zum Umkehrpunkt, zurück wird er um pull pro Sekunde schneller, höchstens speed.
+   drag: Anteil seines Tempos, mit dem der Rollkoffer Gegner mitzieht. */
+export const BOOMERANG = { out: 0.55, pull: 1500, speed: 640, drag: 0.85 };
 export const PASS = {
   caffeine: { i: 'pills' },
   tiepin: { i: 'pin' },
@@ -160,6 +184,11 @@ export const PASS = {
   magazine: {
     i: 'magazine',
     requires: 'rush',
+    since: '2027-01-01',
+  },
+  filecart: {
+    i: 'filecart',
+    requires: 'fit',
     since: '2027-01-01',
   },
 };

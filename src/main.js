@@ -2,11 +2,11 @@
 import { min, floor } from './util.js';
 import { drawTitle, draw } from './graphics/render.js';
 import { S } from './save.js';
-import { GOALS } from './data/goals.js';
 import { game, outsideRun } from './state.js';
 import { dailyShift } from './game/shift.js';
 import { spawn } from './game/combat.js';
 import { event } from './game/events.js';
+import { goalLimit } from './game/goals.js';
 import { update } from './game/update.js';
 import { reset } from './game/run.js';
 import { applyLanguage } from './ui/language.js';
@@ -60,6 +60,9 @@ if (location.hash === '#test')
     get shots() {
       return game.shots;
     },
+    get cases() {
+      return game.cases;
+    },
     get litter() {
       return game.litter;
     },
@@ -87,7 +90,7 @@ if (location.hash === '#test')
         surf: game.surf,
         kills: game.kills,
         won: game.won,
-        goal: game.goal && { ...game.goal, ...GOALS[game.goal.k] },
+        goal: game.goal && { ...game.goal, limit: goalLimit(game.goal.k) },
         dealt: game.dealt,
         gems: game.gems,
         bad: game.bad,

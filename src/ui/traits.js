@@ -1,6 +1,6 @@
 /* Boni und Mali der Spielfiguren als Text, berechnet aus den Spieldaten. */
 import { texts, formatNumber } from '../i18n.js';
-import { CHARACTERS } from '../data/career.js';
+import { CHARACTERS, SLOTS } from '../data/career.js';
 
 const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));
 const percent = (f) => Math.round((f - 1) * 100);
@@ -22,5 +22,7 @@ export function traits(k) {
     add(field, percent(o[field] || 1));
   add('regen', o.regen || 0);
   add('rolls', o.rolls || 0);
+  add('weapons', (o.weapons || SLOTS) - SLOTS);
+  add('gear', (o.gear || SLOTS) - SLOTS);
   return list;
 }

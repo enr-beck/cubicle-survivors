@@ -2288,6 +2288,59 @@ export const ART = {
       },
     }),
   ],
+  salesrep: [
+    66,
+    74,
+    person({
+      shirt: '#3f5f8f',
+      dim: '#2f4a73',
+      legs: '#2f3a55',
+      skin: '#e8b48c',
+      /* Musterkoffer in der Hand */
+      back: (c, f) => {
+        box(c, -28, -23 - f * 2, 8, 6, 2, '#2a6f66');
+        box(c, -32, -18 - f * 2, 17, 14, 3, '#3fa796');
+      },
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-7, -37],
+            [7, -37],
+            [0, -23],
+          ],
+          '#fff',
+        );
+        poly(
+          c,
+          [
+            [-2, -37],
+            [3, -37],
+            [3, -27],
+            [0, -23],
+            [-2, -27],
+          ],
+          '#ff8a3c',
+        );
+      },
+      /* nach hinten gekämmt */
+      hair: (c) =>
+        curl(c, '#8c8494', 'M-17-47Q-22-66-6-70Q12-73 18-60Q18-54 16-50Q14-59 4-61Q-9-61-17-47Z'),
+      /* Telefon im Ohr, das Mikrofon reicht bis zum Mund */
+      top: (c) => {
+        line(
+          c,
+          [
+            [-15, -47],
+            [-12, -40],
+            [-5, -39],
+          ],
+          3,
+        );
+        box(c, -18, -53, 6, 10, 3, '#3fa796');
+      },
+    }),
+  ],
   stapler: [
     60,
     44,
@@ -2996,6 +3049,80 @@ export const ART = {
       }
       box(c, -10, -47, 13, 7, 2, '#6fd0ff');
       box(c, 2, -47, 9, 7, 3, '#ff8a3c');
+    },
+  ],
+  /* Türkis, damit man ihn nicht mit den braunen Aktenkoffern des Chefs verwechselt */
+  salescase: [
+    52,
+    44,
+    (c) => {
+      box(c, -8, -39, 16, 10, 4, '#2a6f66');
+      box(c, -21, -33, 42, 28, 5, '#3fa796');
+      box(c, -17, -30, 34, 5, 2, '#8fe0d0', false);
+      line(
+        c,
+        [
+          [-21, -20],
+          [21, -20],
+        ],
+        3,
+      );
+      for (const x of [-11, 11]) box(c, x - 4, -24, 8, 8, 2, '#ffd94a');
+    },
+  ],
+  trolley: [
+    60,
+    76,
+    (c) => {
+      line(
+        c,
+        [
+          [-9, -50],
+          [-9, -70],
+          [9, -70],
+          [9, -50],
+        ],
+        5,
+      );
+      for (const x of [-15, 15]) dot(c, x, -6, 5, '#4b4562', true);
+      box(c, -23, -55, 46, 48, 8, '#3fa796');
+      for (const x of [-12, 0, 12])
+        line(
+          c,
+          [
+            [x, -48],
+            [x, -15],
+          ],
+          3,
+          '#2a6f66',
+        );
+      dot(c, 11, -39, 7, '#ffd94a', true);
+      box(c, -17, -26, 14, 9, 2, '#ff8a3c');
+    },
+  ],
+  filecart: [
+    60,
+    56,
+    (c) => {
+      line(
+        c,
+        [
+          [-24, -48],
+          [-18, -44],
+          [-18, -12],
+        ],
+        5,
+      );
+      for (const [x, h, f] of [
+        [-12, 26, '#dc3a35'],
+        [-2, 30, '#3d8ac4'],
+        [8, 24, '#ffd94a'],
+      ]) {
+        box(c, x, -15 - h, 10, h, 2, f);
+        box(c, x + 3, -10 - h, 4, 7, 1, '#fff', false);
+      }
+      box(c, -20, -17, 42, 7, 3, '#8c8494');
+      for (const x of [-13, 15]) dot(c, x, -6, 5, '#4b4562', true);
     },
   ],
   /* zeigt nach oben */
