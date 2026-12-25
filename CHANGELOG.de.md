@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.34] - 2026-12-26
+
+### Geändert
+- Der Startbildschirm zeigt den gewählten Arbeitsplatz mit seinen Möbeln, dem letzten Boss und den Gegnern.
+
 ## [0.1.33] - 2026-12-25
 
 ### Neu
