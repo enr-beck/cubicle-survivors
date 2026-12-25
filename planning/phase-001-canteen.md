@@ -25,7 +25,8 @@ Sie steht an der Stelle des Chefs, ein Sieg über sie beendet den Tag. Kennung i
 
 - **Kellenschlag:** Ein Kreis am Boden zeigt, wo die Kelle einschlägt. Danach bleibt dort eine Suppenpfütze.
 - **Suppenwelle:** Ein Ring läuft von ihr nach außen, mit Lücken zum Durchschlüpfen. Er lässt einige Pfützen zurück.
-- **Leben:** Startwert zwischen Zwangs-Update (18.000) und Chef (20.000), danach nach Messung.
+- **Klöße:** Als dritter Angriff fliegen Klöße im Kreis und gefächert auf die Spielfigur.
+- **Leben:** 17.500, nach Messung etwas weniger als das Zwangs-Update (18.000).
 
 ## Weitere Bosse und Gegner
 | Wer | Wann | Verhalten |
@@ -39,7 +40,7 @@ Eigene Gegner ersetzen vorhandene, statt dazuzukommen.
 
 ## Schwierigkeit
 - **Zielwert:** Der Serverraum hat inzwischen eigene Bosse, sein alter Messwert (8 von 24) gilt danach nicht mehr. Mit ihnen gewann der kluge Bot 108 von 200 Runden. In der Kantine soll er etwa 5 bis 10 Prozentpunkte seltener gewinnen, also in 44 bis 49 % der Runden. Vor dem Ausgleich wird der Serverraum noch einmal gemessen.
-- **Bot:** Er sieht weder Kabel noch Tabletts oder Pfützen. Er schneidet also schlechter ab als ein Mensch, was beim Vergleich zählt. Den letzten Eindruck muss Enrico im Spiel geben.
+- **Bot:** Er weicht dem Kellenschlag aus, sieht aber weder Kabel noch Tabletts, Pfützen oder die Suppenwelle. Er schneidet also schlechter ab als ein Mensch, was beim Vergleich zählt. Den letzten Eindruck muss Enrico im Spiel geben.
 - **Gegenprobe:** Großraumbüro und Serverraum werden nach jedem Pull Request nachgemessen, der gemeinsamen Code ändert.
 
 ## Pull Requests
