@@ -1,102 +1,161 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<title>Cubicle Survivors</title>
-<meta name="claude:search" content="Ein Browserspiel im Büro: ein Survivor-Roguelite wie Vampire Survivors. Man steuert einen müden Angestellten von 9 bis 17 Uhr durch lebende Aktenordner, E-Mails, Telefone und Termine, die Waffen feuern automatisch, bei jedem Levelaufstieg wählt man eine von drei Haftnotizen. Vom Gehalt kauft man im Büro-Shop dauerhafte Verbesserungen und stellt Kollegen als neue Spielfiguren ein. Feueralarm, Stromausfall und Geburtstagskuchen stören den Tag. Dazu Erfolge, ein Serverraum und eine tägliche Schicht zum Teilen. Comic-Figuren auf petrolfarbenem Teppich, Tastatur und Touch.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&family=Kalam:wght@400;700&display=swap">
-<link rel="stylesheet" href="./src/style.css">
-</head>
-<body>
-<canvas id="cv"></canvas>
-<div id="edge"></div>
-<div id="hud" hidden>
-  <div id="xp"><i></i></div>
-  <div id="top">
-    <div><div id="hp"><i></i><b></b></div><div id="lvl"></div></div>
-    <div id="clock">09:00</div>
-    <div id="btns">
-      <button id="snd" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path id="waves" d="M15 8a5 5 0 0 1 0 8v-2a3 3 0 0 0 0-4zm0-4a9 9 0 0 1 0 16v-2a7 7 0 0 0 0-12z"/></svg></button>
-      <button id="pau" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+  <head>
+    <meta charset="utf-8" />
+    <title>Cubicle Survivors</title>
+    <meta
+      name="claude:search"
+      content="Ein Browserspiel im Büro: ein Survivor-Roguelite wie Vampire Survivors. Man steuert einen müden Angestellten von 9 bis 17 Uhr durch lebende Aktenordner, E-Mails, Telefone und Termine, die Waffen feuern automatisch, bei jedem Levelaufstieg wählt man eine von drei Haftnotizen. Vom Gehalt kauft man im Büro-Shop dauerhafte Verbesserungen und stellt Kollegen als neue Spielfiguren ein. Feueralarm, Stromausfall und Geburtstagskuchen stören den Tag. Dazu Erfolge, ein Serverraum und eine tägliche Schicht zum Teilen. Comic-Figuren auf petrolfarbenem Teppich, Tastatur und Touch."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&family=Kalam:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="cv"></canvas>
+    <div id="edge"></div>
+    <div id="hud" hidden>
+      <div id="xp"><i></i></div>
+      <div id="top">
+        <div>
+          <div id="hp"><i></i><b></b></div>
+          <div id="lvl"></div>
+        </div>
+        <div id="clock">09:00</div>
+        <div id="btns">
+          <button id="snd" aria-label="Ton an oder aus">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9v6h4l6 5V4L7 9z" />
+              <path
+                id="waves"
+                d="M15 8a5 5 0 0 1 0 8v-2a3 3 0 0 0 0-4zm0-4a9 9 0 0 1 0 16v-2a7 7 0 0 0 0-12z"
+              />
+            </svg>
+          </button>
+          <button id="pau" aria-label="Pause">
+            <svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="msg" role="status"></div>
+      <div id="boss" hidden>
+        <span></span>
+        <div><i></i></div>
+      </div>
+      <div id="slots"></div>
     </div>
-  </div>
-  <div id="msg" role="status"></div>
-  <div id="boss" hidden><span></span><div><i></i></div></div>
-  <div id="slots"></div>
-</div>
 
-<div class="over" id="title">
-  <div class="card">
-    <h1>Cubicle Survivors</h1>
-    <p>Acht Stunden Büro in acht Minuten. Halte bis 17:00 Uhr durch, dann will der Chef noch kurz mit dir reden.</p>
-    <dl>
-      <div><dt>Laufen</dt><dd>WASD, Pfeiltasten oder Finger ziehen</dd></div>
-      <div><dt>Angreifen</dt><dd>passiert von selbst</dd></div>
-      <div><dt>Bester Arbeitstag</dt><dd id="best">noch keiner</dd></div>
-      <div><dt>Heute</dt><dd id="today"></dd></div>
-    </dl>
-    <button class="go" id="start">Einstempeln</button>
-    <div class="pair"><button class="alt todaily">Tägliche Schicht</button><button class="alt toshop"></button></div>
-  </div>
-</div>
+    <div class="over" id="title">
+      <div class="card">
+        <h1>Cubicle Survivors</h1>
+        <p>
+          Acht Stunden Büro in acht Minuten. Halte bis 17:00 Uhr durch, dann will der Chef noch kurz
+          mit dir reden.
+        </p>
+        <dl>
+          <div>
+            <dt>Laufen</dt>
+            <dd>WASD, Pfeiltasten oder Finger ziehen</dd>
+          </div>
+          <div>
+            <dt>Angreifen</dt>
+            <dd>passiert von selbst</dd>
+          </div>
+          <div>
+            <dt>Bester Arbeitstag</dt>
+            <dd id="best">noch keiner</dd>
+          </div>
+          <div>
+            <dt>Heute</dt>
+            <dd id="today"></dd>
+          </div>
+        </dl>
+        <button class="go" id="start">Einstempeln</button>
+        <div class="pair">
+          <button class="alt todaily">Tägliche Schicht</button><button class="alt toshop"></button>
+        </div>
+      </div>
+    </div>
 
-<div class="over" id="shop" hidden>
-  <div class="card">
-    <div class="head"><h2>Personalbüro</h2><div id="balance" role="status"></div></div>
-    <h3>Wer arbeitet heute?</h3>
-    <div id="people"></div>
-    <h3>Wo wird gearbeitet?</h3>
-    <div id="places"></div>
-    <h3>Was für ein Tag wird das?</h3>
-    <div id="days"></div>
-    <h3>Büro-Shop</h3>
-    <div id="upgrades"></div>
-    <h3 id="achievementsTitle"></h3>
-    <div id="achievements"></div>
-    <div class="foot"><button class="alt" id="back">Zurück</button><button class="go" id="start2">Einstempeln</button></div>
-  </div>
-</div>
+    <div class="over" id="shop" hidden>
+      <div class="card">
+        <div class="head">
+          <h2>Personalbüro</h2>
+          <div id="balance" role="status"></div>
+        </div>
+        <h3>Wer arbeitet heute?</h3>
+        <div id="people"></div>
+        <h3>Wo wird gearbeitet?</h3>
+        <div id="places"></div>
+        <h3>Was für ein Tag wird das?</h3>
+        <div id="days"></div>
+        <h3>Büro-Shop</h3>
+        <div id="upgrades"></div>
+        <h3 id="achievementsTitle"></h3>
+        <div id="achievements"></div>
+        <div class="foot">
+          <button class="alt" id="back">Zurück</button
+          ><button class="go" id="start2">Einstempeln</button>
+        </div>
+      </div>
+    </div>
 
-<div class="over" id="daily" hidden>
-  <div class="card">
-    <h2>Tägliche Schicht</h2>
-    <div id="dchar"><img alt=""><p>Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit.</p></div>
-    <dl id="dl"></dl>
-    <div class="share" hidden><textarea readonly rows="5" aria-label="Ergebnis zum Teilen"></textarea><button class="alt">Ergebnis kopieren</button></div>
-    <button class="go" id="dstart">Schicht antreten</button>
-    <button class="alt" id="dback">Zurück</button>
-  </div>
-</div>
+    <div class="over" id="daily" hidden>
+      <div class="card">
+        <h2>Tägliche Schicht</h2>
+        <div id="dchar">
+          <img alt="" />
+          <p>
+            Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen
+            bereit.
+          </p>
+        </div>
+        <dl id="dl"></dl>
+        <div class="share" hidden>
+          <textarea readonly rows="5" aria-label="Ergebnis zum Teilen"></textarea
+          ><button class="alt">Ergebnis kopieren</button>
+        </div>
+        <button class="go" id="dstart">Schicht antreten</button>
+        <button class="alt" id="dback">Zurück</button>
+      </div>
+    </div>
 
-<div class="over" id="level" hidden>
-  <h2 id="lvh">Beförderung in Sicht</h2>
-  <div id="cards"></div>
-  <div id="deal"><button id="reroll"></button><button id="skip">Ablehnen</button></div>
-</div>
+    <div class="over" id="level" hidden>
+      <h2 id="lvh">Beförderung in Sicht</h2>
+      <div id="cards"></div>
+      <div id="deal"><button id="reroll"></button><button id="skip">Ablehnen</button></div>
+    </div>
 
-<div class="over" id="pause" hidden>
-  <div class="card">
-    <h2>Kaffeepause</h2>
-    <p>Die Akten warten geduldig.</p>
-    <button class="go" id="resume">Weiterarbeiten</button>
-    <button class="alt" id="quit">Tag abbrechen</button>
-  </div>
-</div>
+    <div class="over" id="pause" hidden>
+      <div class="card">
+        <h2>Kaffeepause</h2>
+        <p>Die Akten warten geduldig.</p>
+        <button class="go" id="resume">Weiterarbeiten</button>
+        <button class="alt" id="quit">Tag abbrechen</button>
+      </div>
+    </div>
 
-<div class="over" id="end" hidden>
-  <div class="card">
-    <h2 id="eh"></h2>
-    <p id="ep"></p>
-    <dl id="es"></dl>
-    <div id="bars"></div>
-    <div class="share" hidden><textarea readonly rows="5" aria-label="Ergebnis zum Teilen"></textarea><button class="alt">Ergebnis kopieren</button></div>
-    <button class="go" id="again">Neuer Arbeitstag</button>
-    <button class="alt" id="more" hidden>Überstunden machen</button>
-    <div class="pair"><button class="alt todaily">Tägliche Schicht</button><button class="alt toshop"></button></div>
-  </div>
-</div>
+    <div class="over" id="end" hidden>
+      <div class="card">
+        <h2 id="eh"></h2>
+        <p id="ep"></p>
+        <dl id="es"></dl>
+        <div id="bars"></div>
+        <div class="share" hidden>
+          <textarea readonly rows="5" aria-label="Ergebnis zum Teilen"></textarea
+          ><button class="alt">Ergebnis kopieren</button>
+        </div>
+        <button class="go" id="again">Neuer Arbeitstag</button>
+        <button class="alt" id="more" hidden>Überstunden machen</button>
+        <div class="pair">
+          <button class="alt todaily">Tägliche Schicht</button><button class="alt toshop"></button>
+        </div>
+      </div>
+    </div>
 
-<script type="module" src="./src/main.js"></script>
-</body>
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>
