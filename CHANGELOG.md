@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.36] - 2026-12-26
+## [0.1.37] - 2026-12-26
 
 ### Added
 - The canteen has its own enemies: peas, flies, soup tureens, microwaves, gateaux, menu boards, a cutlery thief and a waffle iron. They behave like their counterparts in the office. ([#35](https://github.com/enr-beck/cubicle-survivors/pull/35))
@@ -12,6 +12,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 
 ### Changed
 - Some of the hourly announcements in the canteen are new. ([#35](https://github.com/enr-beck/cubicle-survivors/pull/35))
+
+## [0.1.36] - 2026-12-26
+
+### Changed
+- The “Promotion round” target now says “Promote 4 weapons” instead of “at least 4”, because you can’t carry more than four. The target itself is unchanged. ([#36](https://github.com/enr-beck/cubicle-survivors/pull/36))
 
 ## [0.1.35] - 2026-12-26
 
