@@ -40,10 +40,27 @@ export function line(c, p, w = 3, col = INK) {
   c.restore();
 }
 
+/* Merkt sich beim Zeichnen, wo die Augen sitzen, damit sie bei Stromausfall genau dort leuchten. */
+let found = null;
+
+export function findEyes(paint) {
+  found = [];
+  paint();
+  const q = found;
+  found = null;
+  return q;
+}
+
+/* Ein Auge: Mitte und Radius, dann Mitte und Radius der Pupille */
+export function eye(c, x, y, r, px, py, pr) {
+  dot(c, x, y, r, '#fff', true);
+  dot(c, px, py, pr, INK);
+  found?.push({ x, y, r, px, py, pr });
+}
+
 export function eyes(c, x, y, d, r, mad = 1) {
   for (const s of [-1, 1]) {
-    dot(c, x + s * d, y, r, '#fff', true);
-    dot(c, x + s * d * 0.8, y + r * 0.15, r * 0.45, INK);
+    eye(c, x + s * d, y, r, x + s * d * 0.8, y + r * 0.15, r * 0.45);
     if (mad)
       line(
         c,
@@ -178,8 +195,7 @@ export function person(o) {
     }
     o.hair(c);
     for (const x of [-4, 8]) {
-      dot(c, x, -48, 4.6, '#fff', true);
-      dot(c, x + 1, -47.5, 2, INK);
+      eye(c, x, -48, 4.6, x + 1, -47.5, 2);
       if (o.bags)
         line(
           c,

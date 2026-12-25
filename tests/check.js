@@ -67,6 +67,8 @@ const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { FOE } = await import('../src/data/foes.js');
+const { ART } = await import('../src/graphics/art.js');
+const { findEyes } = await import('../src/graphics/primitives.js');
 
 /* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
 const loadSave = (entries) => {
@@ -137,6 +139,16 @@ const CHECKS = {
   'Shop-Käufe wirken im normalen Tag, aber nicht in der täglichen Schicht'() {
     assert(maxHealth({ cushion: 5 }) > maxHealth({}));
     assert.strictEqual(maxHealth({ cushion: 5 }, day(2027, 3, 3)), maxHealth({}, day(2027, 3, 3)));
+  },
+  'Stromausfall: Bei jedem Gegner leuchten Augen innerhalb seiner Zeichnung'() {
+    const canvas = document.createElement('canvas').getContext('2d');
+    for (const k in FOE) {
+      const [w, h, paint] = ART[k],
+        found = findEyes(() => paint(canvas, 1));
+      assert(found.length >= 2, k);
+      for (const { x, y, r } of found)
+        assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k);
+    }
   },
   'Sprachen: Deutsch und Englisch haben dieselben Texte'() {
     const { locale: _, ...de } = LANGUAGES.de,
