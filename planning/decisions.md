@@ -76,7 +76,7 @@ Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe:
 
 Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 
-**Ausgleich von Hausmeister und Praktikantin:** Vorher gewann der Hausmeister 123 von 160 Runden (150 Leben, 10 % weniger Schaden) und die Praktikantin 95 von 260 (75 Leben, keine zusätzliche Erfahrung). Die Praktikantin liegt absichtlich etwas unter dem Sachbearbeiter, weil ein Mensch ihr Tempo vermutlich besser nutzt als der Bot. Verworfen:
+**Ausgleich von Hausmeister und Praktikantin:** Vorher gewann der Hausmeister 123 von 160 Runden (150 Leben, 10 % weniger Schaden) und die Praktikantin 95 von 260 (75 Leben, keine zusätzliche Erfahrung). Die Praktikantin liegt absichtlich etwas unter dem Sachbearbeiter, weil ein Mensch ihr Tempo vermutlich besser nutzt als der Bot. Mit Dieb und Kopierer bestätigt sich das: Hausmeister 62 von 100, Praktikantin 53 von 100, Sachbearbeiter 112 von 200. Verworfen:
 
 | Figur | Variante | Gewonnen |
 |---|---|---|
