@@ -1,5 +1,6 @@
 /* Bot, der ganze Arbeitstage spielt. Läuft in Node (siehe simulation.js) und im Browser:
-   index.html#test öffnen, diese Datei laden und in der Konsole playDay(true) aufrufen. */
+   npm run dev starten, die Adresse mit #test öffnen und in der Konsole eingeben:
+   await import('/tests/bot.js'); playDay(true) */
 (() => {
   /* Zu welcher Waffe welches Zubehör gehört: beides zusammen ergibt die Weiterentwicklung. */
   const ACCESSORIES = {

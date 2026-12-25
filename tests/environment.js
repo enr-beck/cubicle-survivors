@@ -1,7 +1,8 @@
 /* Lädt das Spiel in Node. Bildschirm, Ton und Browserspeicher sind Attrappen,
-   die Spiellogik ist die echte aus index.html. Ersetzt globale Funktionen wie setTimeout,
+   die Spiellogik ist die echte aus src/. Ersetzt globale Funktionen wie setTimeout,
    deshalb nur in einem eigenen Prozess verwenden. */
-const fs = require('fs'), path = require('path'), vm = require('vm');
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const noop = () => {};
 const ctx = new Proxy({}, {
@@ -27,7 +28,8 @@ function element() {
   });
 }
 
-module.exports = (file = path.join(__dirname, '..', 'index.html'), storage = {}) => {
+let loads = 0;
+export default async (file = path.join(import.meta.dirname, '..', 'src', 'main.js'), storage = {}) => {
   const elements = {};
   const global = {
     window: globalThis, self: globalThis, navigator: {}, Path2D: class {},
@@ -43,8 +45,6 @@ module.exports = (file = path.join(__dirname, '..', 'index.html'), storage = {})
   };
   for (const [k, value] of Object.entries(global))
     Object.defineProperty(globalThis, k, { value, writable: true, configurable: true });
-  const script = fs.readFileSync(file, 'utf8').match(/<script>\n([\s\S]*)<\/script>/);
-  if (!script) throw new Error('Kein Skript gefunden in ' + file);
-  vm.runInThisContext(script[1], { filename: file });
+  await import(pathToFileURL(path.resolve(file)).href + '?load=' + loads++);
   return globalThis.test;
 };

@@ -1,6 +1,6 @@
 /* Schnelle Prüfungen der Spielregeln: node tests/check.js */
-const assert = require('assert');
-const load = require('./environment.js');
+import assert from 'node:assert';
+import load from './environment.js';
 
 /* Ein Spielstand, wie ihn das Spiel vor der Umstellung auf englische Bezeichner gespeichert hat. */
 const OLD_SAVE = {
@@ -16,14 +16,14 @@ const NEW_SAVE = {
   winners: ['hero', 'intern'], place: 'server', shift: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
 const OLD_KEY = 'feierabend-karriere', NEW_KEY = 'cubicle-survivors-career';
-const loadSave = storage => JSON.parse(JSON.stringify(load(undefined, storage).S));
+const loadSave = async storage => JSON.parse(JSON.stringify((await load(undefined, storage)).S));
 const oldStorage = { [OLD_KEY]: JSON.stringify(OLD_SAVE) };
-const fromOld = loadSave(oldStorage);
-const fromNew = loadSave({ [NEW_KEY]: JSON.stringify(NEW_SAVE) });
-const fromBoth = loadSave({ [OLD_KEY]: JSON.stringify({ ...OLD_SAVE, geld: 1 }), [NEW_KEY]: JSON.stringify(NEW_SAVE) });
+const fromOld = await loadSave(oldStorage);
+const fromNew = await loadSave({ [NEW_KEY]: JSON.stringify(NEW_SAVE) });
+const fromBoth = await loadSave({ [OLD_KEY]: JSON.stringify({ ...OLD_SAVE, geld: 1 }), [NEW_KEY]: JSON.stringify(NEW_SAVE) });
 
-const test = load();
-require('./bot.js');
+const test = await load();
+await import('./bot.js');
 
 const day = (j, m, t) => test.dailyShift(new Date(j, m - 1, t));
 const offersFor = shift => {
