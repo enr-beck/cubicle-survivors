@@ -17,13 +17,15 @@ Ein Büro-Albtraum als Survivors-Spiel für den Browser. Halte von 9 bis 17 Uhr 
 - Zufallsereignisse, Bosse und Erfolge
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren
 
-Offene Ideen und bisherige Entscheidungen stehen in [IDEEN.md](IDEEN.md).
+Offene Ideen und bisherige Entscheidungen stehen in [IDEAS.md](IDEAS.md).
 
 ## Technik
 
 Alles steckt in `index.html`: HTML, CSS und JavaScript ohne Bibliotheken. Grafik entsteht per Canvas 2D, Sounds per Web Audio. Spielstände liegen im `localStorage` des Browsers.
 
-Die Speicherschlüssel beginnen mit `feierabend-`, dem früheren Namen des Spiels. Sie dürfen nicht umbenannt werden, sonst gehen vorhandene Spielstände verloren.
+Die Speicherschlüssel beginnen mit `cubicle-survivors-`. Früher hieß das Spiel „Feierabend“ und speicherte unter `feierabend-` mit deutschen Feldnamen. Gibt es noch keinen neuen Stand, übernimmt das Spiel den alten automatisch.
+
+Bezeichner und Dateinamen sind auf Englisch, Spieltexte, Kommentare und Dokumentation auf Deutsch.
 
 Mit `index.html#test` stellt das Spiel unter `window.test` Hilfsfunktionen zum Testen bereit.
 
@@ -31,7 +33,7 @@ Mit `index.html#test` stellt das Spiel unter `window.test` Hilfsfunktionen zum T
 
 Dafür wird [Node.js](https://nodejs.org) ab Version 14 gebraucht, zu installieren ist sonst nichts.
 
-- `node tests/pruefen.js` prüft in wenigen Sekunden wichtige Spielregeln, zum Beispiel dass die tägliche Schicht für alle gleich ist.
-- `node tests/simulation.js` misst die Schwierigkeit: Ein Bot spielt 40 Arbeitstage, die Ausgabe nennt den Anteil gewonnener Runden. Mit `--runden 100 --ort server --bot zufall` lassen sich Anzahl, Stockwerk und Spielweise ändern, weitere Optionen stehen am Anfang der Datei.
+- `node tests/check.js` prüft in wenigen Sekunden wichtige Spielregeln, zum Beispiel dass die tägliche Schicht für alle gleich ist.
+- `node tests/simulation.js` misst die Schwierigkeit: Ein Bot spielt 40 Arbeitstage, die Ausgabe nennt den Anteil gewonnener Runden. Mit `--rounds 100 --place server --bot random` lassen sich Anzahl, Stockwerk und Spielweise ändern, weitere Optionen stehen am Anfang der Datei.
 
 Einzelne Ergebnisse schwanken stark. Für einen Vergleich vor und nach einer Änderung sind mindestens 100 Runden je Stand sinnvoll. Der Bot weicht den Kabeln im Serverraum nicht aus, dort schneidet er also schlechter ab als ein Mensch.
