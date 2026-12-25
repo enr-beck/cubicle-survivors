@@ -19,7 +19,7 @@ import { vis } from '../canvas.js';
 import { DAY } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, pl } from '../state.js';
+import { game, pl, healing, pickupRange } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
@@ -151,10 +151,7 @@ export function update(dt) {
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;
-  game.p.hp = min(
-    game.p.mh,
-    game.p.hp + (0.15 + 0.5 * pl('fruit') + (game.character.regen || 0)) * dt,
-  );
+  game.p.hp = min(game.p.mh, game.p.hp + healing() * dt);
   regrid();
   events(dt);
   updateCables();
@@ -319,7 +316,7 @@ export function update(dt) {
       if (game.state !== 'play') return;
     }
   }
-  const pr = 62 * (1 + 0.3 * pl('magnet')) * (game.character.mag || 1);
+  const pr = pickupRange();
   let lvl = false,
     mail = false;
   for (const q of game.gems) {

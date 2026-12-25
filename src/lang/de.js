@@ -72,6 +72,9 @@ export default {
     neededFor: (weapon) => 'Nötig, um „' + weapon + '“ zu befördern.',
     evolvesWith: (gear) => 'Danach mit „' + gear + '“ beförderbar.',
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
+    veto: (n) => 'Veto (' + n + ' übrig)',
+    cancelVeto: 'Veto abbrechen',
+    strike: 'Was willst du heute nicht mehr sehen?',
   },
   office: {
     onDuty: 'Heute im Dienst',
@@ -406,6 +409,12 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     council: { name: 'Betriebsrat', text: 'Einmal mehr neu mischen' },
     raise: { name: 'Gehaltserhöhung', text: '10 % mehr Gehalt' },
     sicknote: { name: 'Krankenschein', text: 'Rettet dich einmal pro Tag vor dem Burnout' },
+    veto: {
+      name: 'Veto',
+      text: 'Einmal pro Tag eine Waffe oder Ausstattung aus den Angeboten streichen',
+    },
+    thermos: { name: 'Thermoskanne', text: 'Heilt 0,2 Leben pro Sekunde' },
+    nametag: { name: 'Namensschild mit Magnet', text: '10 % größere Sammelweite' },
   },
   achievements: {
     noon: { name: 'Mittagspause', text: 'Halte bis 12:00 Uhr durch.' },

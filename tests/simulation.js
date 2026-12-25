@@ -1,14 +1,16 @@
 /* Misst die Schwierigkeit: Der Bot spielt viele Arbeitstage, verteilt auf mehrere Prozesse.
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server]
                             [--day 0|1|2] [--character hero|intern|...] [--weapons all|start]
+                            [--upgrades none|all|cushion:5,veto:3]
                             [--file src/main.js]
    Mit --weapons start ist noch nichts freigeschaltet, wie in der ersten Runde.
+   --upgrades legt fest, was im Büro-Shop gekauft ist, normalerweise nichts.
    Alle Figuren stehen in src/data/career.js. */
 import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import load from './environment.js';
-import { CHARACTERS } from '../src/data/career.js';
+import { CHARACTERS, UPGRADES } from '../src/data/career.js';
 import { PLACES } from '../src/data/days.js';
 
 const DEFAULTS = {
@@ -18,6 +20,7 @@ const DEFAULTS = {
   day: '0',
   character: 'hero',
   weapons: 'all',
+  upgrades: 'none',
   file: path.join(import.meta.dirname, '..', 'src', 'main.js'),
 };
 const ALLOWED = {
@@ -27,6 +30,21 @@ const ALLOWED = {
   character: Object.keys(CHARACTERS),
   weapons: ['all', 'start'],
 };
+
+/* Aus „cushion:5,veto:3“ werden die Stufen für den Spielstand */
+function parseUpgrades(s) {
+  if (s === 'none') return {};
+  if (s === 'all')
+    return Object.fromEntries(Object.entries(UPGRADES).map(([k, { p }]) => [k, p.length]));
+  return Object.fromEntries(
+    s.split(',').map((part) => {
+      const [k, level] = part.split(':');
+      if (!Object.hasOwn(UPGRADES, k) || !(+level >= 0 && +level <= UPGRADES[k].p.length))
+        throw new Error('Unbekanntes Upgrade oder falsche Stufe: ' + part);
+      return [k, +level];
+    }),
+  );
+}
 
 function parseOptions(args) {
   const o = { ...DEFAULTS };
@@ -40,6 +58,7 @@ function parseOptions(args) {
     o[k] = v;
   }
   if (!/^[1-9]\d*$/.test(o.rounds)) throw new Error('--rounds muss eine ganze Zahl ab 1 sein');
+  parseUpgrades(o.upgrades);
   return o;
 }
 
@@ -48,12 +67,12 @@ async function runPart(o) {
   await import('./bot.js');
   const results = [];
   for (let i = 0; i < +o.rounds; i++) {
-    /* Jede Runde startet gleich: nichts gekauft, alle oder nur die ersten Waffen freigeschaltet. */
+    /* Jede Runde startet gleich: dieselben Käufe, alle oder nur die ersten Waffen freigeschaltet. */
     Object.assign(test.S, {
       character: o.character,
       day: +o.day,
       place: o.place,
-      upgrades: {},
+      upgrades: parseUpgrades(o.upgrades),
       achievements:
         o.weapons === 'all'
           ? ['noon', 'paperjam', 'greenthumb', 'crowd', 'meeting', 'rush', 'manager']
@@ -93,7 +112,7 @@ async function distribute(o) {
   const times = all.map((e) => e.seconds).sort((a, b) => a - b),
     wins = all.filter((e) => e.won).length;
   console.log(
-    `Bot ${o.bot}, Figur ${o.character}, Ort ${o.place}, Tag ${o.day}, Waffen ${o.weapons}`,
+    `Bot ${o.bot}, Figur ${o.character}, Ort ${o.place}, Tag ${o.day}, Waffen ${o.weapons}, Käufe ${o.upgrades}`,
   );
   console.log(
     `${wins} von ${n} Runden gewonnen (${Math.round((wins / n) * 100)} %), Rundendauer im Median ${times[n >> 1]} s`,

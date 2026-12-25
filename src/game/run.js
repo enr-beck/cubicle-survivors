@@ -49,6 +49,8 @@ export function reset(d) {
   game.day = DAY_TYPES[h.day];
   game.place = h.place;
   game.rolls = 3 + shop('council') + (game.character.rolls || 0);
+  game.vetoes = shop('veto');
+  game.banned = [];
   const mh = game.character.hp + 8 * shop('cushion');
   game.p = {
     k: h.character,

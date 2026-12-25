@@ -9,7 +9,7 @@ import { event } from './game/events.js';
 import { update } from './game/update.js';
 import { reset } from './game/run.js';
 import { applyLanguage } from './ui/language.js';
-import { deal, choose, slots } from './ui/offers.js';
+import { deal, choose, strike, slots } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
@@ -94,6 +94,10 @@ if (location.hash === '#test')
     choose: (i) => {
       game.lockT = 0;
       choose(i);
+    },
+    strike,
+    get vetoes() {
+      return game.vetoes;
     },
     get deal() {
       return deal;

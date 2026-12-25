@@ -99,6 +99,19 @@
     return (p.w[o.k] ? 2.5 + p.w[o.k] * 0.2 : fresh) + Math.random();
   }
 
+  /* Streicht Neues, das zu keiner Waffe passt, sobald er drei Waffen hat. Liefert die Karte oder -1. */
+  function unwanted(deal, p) {
+    if (Object.keys(p.w).length < 3) return -1;
+    return deal.findIndex(
+      (o) =>
+        !o.evo &&
+        !o.x &&
+        (o.ps
+          ? !p.p[o.k] && !Object.keys(p.w).some((weapon) => ACCESSORIES[weapon] === o.k)
+          : !p.w[o.k]),
+    );
+  }
+
   /* Spielt einen Arbeitstag mit 30 Schritten pro Spielsekunde.
      smart: wählt Upgrades mit Plan, sonst zufällig. Was in test.S steht (Figur, Tag, Ort, Shop), gilt. */
   globalThis.playDay = (smart, untilSecond = 800) => {
@@ -109,6 +122,11 @@
     for (let i = 0; i < 60000; i++) {
       const s = test.s;
       if (s.state === 'level') {
+        const strike = smart && test.vetoes > 0 ? unwanted(test.deal, s.p) : -1;
+        if (strike >= 0) {
+          test.strike(strike);
+          continue;
+        }
         const scores = test.deal.map((o) => score(o, s.p, smart));
         test.choose(scores.indexOf(Math.max(...scores)));
         continue;

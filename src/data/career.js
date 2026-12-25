@@ -122,4 +122,7 @@ export const UPGRADES = {
     i: 'sicknote',
     p: [500],
   },
+  veto: { i: 'veto', p: [200, 400, 700] },
+  thermos: { i: 'thermos', p: [150, 300, 500] },
+  nametag: { i: 'nametag', p: [100, 200, 350] },
 };
