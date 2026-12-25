@@ -11,6 +11,9 @@ export function bossAt(m, place) {
 /* Manche Stockwerke haben eigene Bosse, siehe PLACES */
 export const bossIn = (k, place) => PLACES[place].bosses?.[k] || k;
 
+/* Ebenso eigene Gegner. Im Spiel erscheinen sie nur mit der dort genannten Wahrscheinlichkeit. */
+export const foeIn = (k, place) => PLACES[place].foes?.[k]?.k || k;
+
 /* Wen ein Boss vertritt: Der Serverschrank zählt zum Beispiel wie der Drucker */
 export function bossRole(k) {
   for (const { bosses = {} } of Object.values(PLACES))
