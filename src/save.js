@@ -9,6 +9,8 @@ const write = (career) => {
   } catch (e) {}
 };
 export const save = () => write(S);
+/* Ab Version 2 muss man Bürostuhl und Rundmail freischalten. Stände ohne Version sind älter und behalten beide. */
+const VERSION = 2;
 /* Das Spiel hieß früher „Feierabend“, Schlüssel, Feldnamen und Kennungen im Speicher waren deutsch. Solche Stände werden beim Laden übersetzt und bleiben unter dem alten Schlüssel unverändert liegen. */
 const OLD_KEYS = { career: 'karriere', best: 'best', sound: 'ton' };
 export const stored = (k) =>
@@ -66,6 +68,7 @@ function readSave() {
 /* Liest den Spielstand aus dem Browserspeicher, ungültige Werte werden verworfen. */
 export function loadCareer() {
   const S = {
+    version: VERSION,
     money: 0,
     upgrades: {},
     owned: ['hero'],
@@ -115,6 +118,7 @@ export function loadCareer() {
       legacy = [];
     if (S.maxDay > 0) legacy.push('noon', 'paperjam', 'manager');
     else if (b && b.t >= 180) legacy.push('noon');
+    if (stored('career') ? !(readSave()?.version >= 2) : b) legacy.push('crowd', 'meeting');
     const missing = legacy.filter((k) => !S.achievements.includes(k));
     for (const k of missing) {
       S.achievements.push(k);
