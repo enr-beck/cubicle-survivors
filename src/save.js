@@ -3,6 +3,7 @@ import { max, floor, clamp } from './util.js';
 import { DAY_TYPES, PLACES } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 import { LOOKS } from './data/looks.js';
+import { GOALS, STAKES } from './data/goals.js';
 
 const write = (career) => {
   try {
@@ -85,6 +86,8 @@ export function loadCareer() {
     place: 'office',
     /* gekaufte Outfits und Böden, getragenes Outfit und Boden je Stockwerk */
     looks: { owned: [], outfit: '', floors: {} },
+    /* Zielvereinbarung für den nächsten Tag: Ziel k und Einsatz stake */
+    goal: null,
     shift: null,
   };
   try {
@@ -98,6 +101,8 @@ export function loadCareer() {
       S.day = clamp(floor(+o.day) || 0, 0, S.maxDay);
       if (S.owned.includes(o.character)) S.character = o.character;
       S.achievements = Object.keys(ACHIEVEMENTS).filter((k) => o.achievements?.includes(k));
+      if (o.goal && Object.hasOwn(GOALS, o.goal.k) && STAKES.includes(o.goal.stake))
+        S.goal = { k: o.goal.k, stake: o.goal.stake };
       const { owned, outfit, floors } = o.looks || {};
       S.looks.owned = Object.values(LOOKS)
         .flatMap(Object.keys)

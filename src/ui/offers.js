@@ -143,12 +143,13 @@ $('cards').onclick = (e) => {
   const b = e.target.closest('button');
   if (b) choose(+b.dataset.i);
 };
-$('skip').onclick = () => {
+export const decline = () => {
   if (game.state === 'level' && performance.now() > game.lockT) {
     game.p.inv = max(game.p.inv, 0.5);
     show('play');
   }
 };
+$('skip').onclick = decline;
 $('reroll').onclick = () => {
   if (game.rolls > 0) {
     game.rolls--;

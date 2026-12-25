@@ -36,6 +36,8 @@ export default {
     outfitTitle: 'What are you wearing?',
     looksHint: 'Fits every character and only changes how they look.',
     floorHint: 'Buy it once, lay it on any floor. Only changes the look.',
+    goalTitle: 'Performance target',
+    stakeLabel: 'Stake',
     shop: 'Office shop',
     dailyIntro:
       "Today's shift is the same for everyone. Purchases don't count, but every weapon is available.",
@@ -124,6 +126,28 @@ export default {
       playrug: 'Play rug',
       stars: 'Cinema carpet',
     },
+  },
+  /* Zielvereinbarung: Einsatz auf ein Ziel vor dem Arbeitstag */
+  goal: {
+    hint: 'Stake money on a target for your next day. Hit it and survive the day to get double back. Otherwise the stake is gone, even if you quit or close the page.',
+    tooPoor: (money) => 'You need at least ' + money + ' for this.',
+    none: 'No target',
+    noneText: 'Just get on with work.',
+    stake: 'Stake',
+    choice: (name, money) => 'target “' + name + '” for ' + money,
+    started: (name, text) => 'Target “' + name + '”: ' + text,
+    failed: (name) => 'Target “' + name + '” missed.',
+    current: (name, text) => 'Target “' + name + '”: ' + text,
+    progress: (n, limit) => n + ' of ' + limit + ' so far.',
+    quitHint: (money) => 'If you quit, ' + money + ' is gone.',
+    result: (done, money) => (done ? 'hit, ' : 'missed, ') + money,
+  },
+  goals: {
+    weapons: { name: 'Travel light', text: (n) => 'At most ' + n + ' different weapons.' },
+    gear: { name: 'Budget cuts', text: (n) => 'At most ' + n + ' different pieces of gear.' },
+    health: { name: 'Stay healthy', text: (n) => 'Never drop below ' + n + ' health.' },
+    early: { name: 'Out on time', text: (clock) => 'Defeat the final boss before ' + clock + '.' },
+    promotions: { name: 'Promotion round', text: (n) => 'Promote at least ' + n + ' weapons.' },
   },
   daily: {
     date: 'Date',

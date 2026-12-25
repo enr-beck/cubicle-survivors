@@ -53,6 +53,8 @@ export const game = {
   day: DAY_TYPES[0],
   place: 'office',
   dailyRun: null,
+  /* laufende Zielvereinbarung, siehe src/game/goals.js */
+  goal: null,
   offerCount: 0,
   rerollCount: 0,
   eventRandom: random,

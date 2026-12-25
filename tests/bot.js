@@ -97,6 +97,15 @@
     return bot;
   }
 
+  /* Neue Waffe oder Ausstattung, die das Ziel der Zielvereinbarung verfehlen würde */
+  function overLimit(o, p) {
+    const { goal } = test.s,
+      kind = o.ps ? 'gear' : 'weapons',
+      owned = o.ps ? p.p : p.w;
+    if (o.x || owned[o.k] || goal?.k !== kind || goal.status !== 'open') return false;
+    return Object.keys(owned).length >= goal.limit;
+  }
+
   /* Bewertet eine Haftnotiz beim Levelaufstieg. */
   function score(o, p, smart) {
     if (o.evo) return 99;
@@ -120,8 +129,10 @@
     for (let i = 0; i < 60000; i++) {
       const s = test.s;
       if (s.state === 'level') {
-        const scores = test.deal.map((o) => score(o, s.p, smart));
-        test.choose(scores.indexOf(Math.max(...scores)));
+        const scores = test.deal.map((o) => (overLimit(o, s.p) ? -1 : score(o, s.p, smart))),
+          best = Math.max(...scores);
+        if (best < 0) test.decline();
+        else test.choose(scores.indexOf(best));
         continue;
       }
       if (s.state !== 'play' || s.T > untilSecond) break;
@@ -138,6 +149,7 @@
       /* Ältere Fassungen des Spiels, mit denen simulation.js vergleichen kann, melden den Sieg nur als Text */
       won: s.won ?? document.getElementById('eh').textContent.includes('Endlich'),
       seconds: Math.round(s.T),
+      goal: s.goal?.status,
       level: s.p.lv,
       weapons: { ...s.p.w },
       damage: { ...s.dealt },

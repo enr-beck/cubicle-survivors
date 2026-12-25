@@ -17,7 +17,7 @@
 - `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Ton, Helfer
 - `src/changelog.js`: zerlegt `CHANGELOG.md` und `CHANGELOG.de.md` für „Was ist neu?“ im Spiel
 - `src/lang/`: alle Spieltexte, `de.js` und `en.js` mit gleichem Aufbau, `src/i18n.js`: Sprachwahl, Zahlen, Geld und Datum
-- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden und Erfolge als reine Daten
+- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden, Ziele der Zielvereinbarung und Erfolge als reine Daten
 - `src/game/`: Spiellogik, `update.js` ist ein Zeitschritt
 - `src/graphics/`: Figuren (`art.js`), Outfits (`outfits.js`), Böden zum Kaufen (`floors.js`) und Zeichnen (`render.js`)
 - `src/ui/`: Bildschirme und Anzeigen
@@ -39,6 +39,7 @@ Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse)
 - **Spielstände müssen ladbar bleiben.** Wer Speicherschlüssel, Felder oder gespeicherte Kennungen (Figuren, Upgrades, Erfolge, Stockwerke) ändert, übersetzt alte Stände beim Laden und ergänzt eine Prüfung in `tests/check.js`. Auch die Übernahme der alten `feierabend-*`-Stände bleibt erhalten.
 - **Die tägliche Schicht ist für alle gleich.** Figur, Stockwerk, Arbeitstag, Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Zufall dafür kommt aus `seededRandom`, nie aus `Math.random`. Gegner dürfen zufällig erscheinen.
 - **Shop-Käufe zählen in der täglichen Schicht nicht**, dafür sind dort alle Waffen verfügbar.
+- **Einsätze der Zielvereinbarung** werden beim Einstempeln abgebucht und nur einmal abgerechnet, am ersten Ende der Runde.
 - **Neue Spielregel, neue Prüfung** in `tests/check.js`.
 
 ## Prüfen

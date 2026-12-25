@@ -157,7 +157,13 @@ for (const [language, texts] of Object.entries({ de, en }))
     await readable('#daily', texts.ui.dailyIntro);
     await press(page.locator('#dback'));
 
-    await press(page.locator('#start'));
+    /* mit einer Zielvereinbarung, sie steht auch in Auswahl, Pause und Ergebnis */
+    await press(page.locator('#title .toshop'));
+    await press(page.locator('#tab-day'));
+    await press(page.locator('#goal-gear'));
+    await press(page.locator('#stake-500'));
+    await readable('#panel-day', texts.goals.gear.name);
+    await press(page.locator('#start2'));
     await readable('#hud', texts.hud.level(1, 0));
     /* Spät am Tag sind die Zahlen länger. 290 ist das höchste Leben: Hausmeister mit 150,
        dazu 40 aus dem Shop und 100 durch Dickes Fell */
@@ -170,7 +176,7 @@ for (const [language, texts] of Object.entries({ de, en }))
     await readable('#hud', texts.hud.level(24, 1234));
     await page.evaluate(() => (window.test.s.p.lv = 1));
     await press(page.locator('#pau'));
-    await readable('#pause', texts.ui.pauseTitle);
+    await readable('#pause', texts.goals.gear.name);
     await press(page.locator('#resume'));
 
     /* mehrmals mischen, um viele verschiedene Karten zu sehen */
@@ -179,6 +185,7 @@ for (const [language, texts] of Object.entries({ de, en }))
       p.xp = p.need;
     });
     await readable('#level', texts.offers.levelUp(2));
+    await expect(page.locator('#levelGoal')).toContainText(texts.goals.gear.name);
     while (await page.locator('#reroll').isEnabled()) {
       await press(page.locator('#reroll'));
       await readable('#level');
@@ -193,7 +200,8 @@ for (const [language, texts] of Object.entries({ de, en }))
         finish(true);
       }, Object.keys(texts.weapons));
     await win();
-    await readable('#end', texts.result.won);
+    await readable('#end', texts.goals.gear.name);
+    await expect(page.locator('#end')).toContainText(texts.result.won);
     await expect(page.locator('#more')).toBeVisible();
     await press(page.locator('#end .todaily'));
     await press(page.locator('#dstart'));
@@ -256,6 +264,40 @@ test('Personalbüro zeigt immer nur einen Bereich, die Auswahl bleibt sichtbar',
   await expect(page.locator('#choice')).toContainText(de.days[1].name);
   await page.keyboard.press('ArrowRight');
   await expect(panels).toHaveAttribute('id', 'panel-team');
+});
+
+test('Zielvereinbarung: Der Einsatz geht ab, bleibt nach dem Neuladen weg und wird ausgezahlt', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const money = () => page.evaluate(() => window.test.S.money);
+  await press(page.locator('#title .toshop'));
+  await press(page.locator('#tab-day'));
+  await expect(page.locator('#goal-early')).toBeDisabled();
+  await press(page.locator('#back'));
+
+  await page.evaluate(() => (window.test.S.money = 400));
+  const agree = async (stake) => {
+    await press(page.locator('#title .toshop'));
+    await press(page.locator('#tab-day'));
+    await press(page.locator('#goal-early'));
+    await expect(page.locator('#stake-500')).toBeDisabled();
+    await press(page.locator('#stake-' + stake));
+    await expect(page.locator('#choice')).toContainText(de.goals.early.name);
+    await press(page.locator('#start2'));
+    await expect(page.locator('#hud')).toBeVisible();
+  };
+  await agree(250);
+  await page.reload();
+  expect(await money()).toBe(150);
+  await expect(page.locator('#today')).not.toContainText(de.goals.early.name);
+
+  await agree(100);
+  await page.evaluate(() => window.test.finish(true));
+  await expect(page.locator('#es')).toContainText(de.goal.result(true, '+' + de.money(200)));
+  expect(await money()).toBeGreaterThanOrEqual(250);
 });
 
 test('Waffen und Ausstattung stehen getrennt und passen nebeneinander', async ({

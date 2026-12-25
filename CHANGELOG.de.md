@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.30] - 2026-12-25
+
+### Neu
+- Zielvereinbarung: Setz vor dem Arbeitstag 100, 250 oder 500 € auf eines von fünf Zielen, zum Beispiel höchstens zwei Waffen oder den letzten Boss vor 17:45 Uhr besiegen. Schaffst du es und überstehst den Tag, bekommst du das Doppelte zurück, sonst ist der Einsatz weg.
+- Ziel und Zwischenstand stehen beim Levelaufstieg und in der Pause.
+
 ## [0.1.29] - 2026-12-25
 
 ### Neu

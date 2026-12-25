@@ -6,6 +6,7 @@ import { S } from '../save.js';
 import { shop, game } from '../state.js';
 import { show } from '../ui/screens.js';
 import { slots } from '../ui/offers.js';
+import { startGoal } from './goals.js';
 
 export function reset(d) {
   game.dailyRun = d || null;
@@ -81,6 +82,7 @@ export function reset(d) {
     salvo: 0,
     hurt: 0,
   };
+  startGoal();
   show('play');
   slots();
 }
