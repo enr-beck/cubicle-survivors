@@ -80,7 +80,6 @@ export default {
       promote: (weapon) => 'Promote “' + weapon + '”.',
       win: (weapon) => 'Promote “' + weapon + '” and survive the day.',
     },
-    beatManager: 'Defeat the boss first.',
     surviveDay: (day) => 'Survive “' + day + '” first.',
     normalPay: 'Normal pay',
     morePay: (n) => n + '% more pay',
@@ -111,8 +110,6 @@ export default {
     won: 'Finally, time to go home!',
     lostLate: 'Burnout after hours',
     lost: (clock) => 'Burnout at ' + clock,
-    wonOffice: 'The boss is speechless and you are free. See you tomorrow at nine.',
-    wonServer: 'The update was cancelled and you are free. See you tomorrow at nine.',
     dayUnlocked: (day) => ' Newly unlocked: ' + day + '.',
     comfort: [
       'HR wishes you a speedy recovery.',
@@ -151,10 +148,16 @@ ${r.points} points on attempt ${r.attempt}`,
     '17:00. “Got a minute?”',
   ],
   places: {
-    office: { name: 'Open-plan office', text: 'Desks, plants and, at five, the boss.' },
+    office: {
+      name: 'Open-plan office',
+      text: 'Desks, plants and, at five, the boss.',
+      won: 'The boss is speechless and you are free. See you tomorrow at nine.',
+    },
     server: {
       name: 'Server room',
       text: 'Narrow aisles, live cables and, at five, the forced update.',
+      locked: 'Defeat the boss first.',
+      won: 'The update was cancelled and you are free. See you tomorrow at nine.',
       hours: {
         0: 'Welcome to the server room. Mind the cables!',
         3: 'Lunchtime! The server cabinet is overheating.',
@@ -420,6 +423,7 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Defeat the printer or the server cabinet without getting hit.',
     },
     manager: { name: 'Quitting time', text: 'Defeat the boss.' },
+    update: { name: 'Update postponed', text: 'Defeat the forced update in the server room.' },
     triple: { name: 'Nepotism', text: 'Promote three weapons in one run.' },
     worktorule: {
       name: 'Work to rule',

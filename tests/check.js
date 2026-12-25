@@ -672,6 +672,35 @@ const CHECKS = {
       setLanguage('de');
     }
   },
+  'Stockwerke: Jedes hat eigene Texte, und ein Sieg bringt den Erfolg des Stockwerks'() {
+    for (const [place, o] of Object.entries(DAYS.PLACES)) {
+      assert(CAREER.ACHIEVEMENTS[o.achievement], place);
+      for (const { places } of Object.values(LANGUAGES)) {
+        assert(places[place].won, place);
+        assert(!o.requires || places[place].locked, place);
+      }
+      for (const won of [false, true]) {
+        Object.assign(test.S, { character: 'hero', day: 0, place, achievements: [], winners: [] });
+        test.reset();
+        test.finish(won);
+        const earned = Object.values(DAYS.PLACES).filter((q) =>
+          test.S.achievements.includes(q.achievement),
+        );
+        assert.deepStrictEqual(earned, won ? [o] : []);
+      }
+      /* Teamgeist und Betriebsausflug zählen nur im Großraumbüro */
+      assert.deepStrictEqual(test.S.winners, place === 'office' ? ['hero'] : []);
+    }
+  },
+  'Stockwerke: Gespeicherte bleiben gewählt, gesperrte und unbekannte nicht'() {
+    const load = (place, achievements) =>
+      loadSave({ [NEW_KEY]: JSON.stringify({ version: 2, place, achievements }) }).place;
+    for (const [place, { requires }] of Object.entries(DAYS.PLACES)) {
+      assert.strictEqual(load(place, requires ? [requires] : []), place);
+      if (requires) assert.strictEqual(load(place, []), 'office');
+    }
+    for (const place of ['roof', 'toString', null]) assert.strictEqual(load(place, []), 'office');
+  },
   'Fortschrittsbalken: Er zeigt genau die Bosse, die dann auch erscheinen'() {
     const idle = () => [0, 0];
     idle.manual = true;

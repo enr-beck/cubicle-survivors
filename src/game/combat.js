@@ -2,13 +2,14 @@
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { vis } from '../canvas.js';
 import { FOE, THEFT, COPY } from '../data/foes.js';
-import { TRAINING } from '../data/days.js';
+import { PLACES, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
 import { game, mulD, pl } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
+import { bossRole } from './schedule.js';
 import { finish } from '../ui/result.js';
 
 /* So viele Gegner in 60 Sekunden schalten den Schaumstoffblaster frei */
@@ -64,7 +65,8 @@ const training = () =>
 
 /* by: der Kopierer, wenn der neue Gegner eine Kopie ist */
 export function spawn(k, x, y, by = null) {
-  if (k === 'note' && !by && game.place === 'server' && random() < 0.6) k = 'error';
+  const local = PLACES[game.place].foes?.[k];
+  if (local && !by && random() < local.chance) k = local.k;
   let f = FOE[k];
   const m = game.T / 60;
   if (
@@ -205,12 +207,13 @@ function die(e) {
       }
   if (e.f.boss) {
     game.bonus += e.f.xp;
-    /* Die Bosse im Serverraum zählen für dieselben Erfolge wie ihre Kollegen im Büro */
-    if (e.k === 'printer' || e.k === 'cabinet') {
+    /* Bosse anderer Stockwerke zählen für dieselben Erfolge wie ihre Kollegen im Büro */
+    const role = bossRole(e.k);
+    if (role === 'printer') {
       earn('paperjam');
       if (e.hits === game.p.hits) earn('paperless');
     }
-    if (e.k === 'meeting' || e.k === 'hacker') earn('meeting');
+    if (role === 'meeting') earn('meeting');
     sfx('boom');
     game.shake = 14;
     if (game.boss === e) game.boss = null;
@@ -219,7 +222,7 @@ function die(e) {
     game.bad = [];
     if (e.k === 'cabinet') game.surge = null;
     if (game.swap?.by === e) game.swap = null;
-    if ((e.k === 'manager' || e.k === 'update') && !game.won) {
+    if (role === 'manager' && !game.won) {
       game.won = true;
       game.winT = 1.1;
       game.p.inv = 3;

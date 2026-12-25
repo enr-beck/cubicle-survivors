@@ -81,7 +81,6 @@ export default {
       promote: (weapon) => 'Befördere „' + weapon + '“.',
       win: (weapon) => 'Befördere „' + weapon + '“ und überstehe den Tag.',
     },
-    beatManager: 'Erst den Chef besiegen.',
     surviveDay: (day) => 'Erst „' + day + '“ überstehen.',
     normalPay: 'Normales Gehalt',
     morePay: (n) => n + ' % mehr Gehalt',
@@ -112,8 +111,6 @@ export default {
     won: 'Endlich Feierabend!',
     lostLate: 'Burnout nach Dienstschluss',
     lost: (clock) => 'Burnout um ' + clock + ' Uhr',
-    wonOffice: 'Der Chef ist sprachlos und du bist frei. Bis morgen, neun Uhr.',
-    wonServer: 'Das Update ist abgebrochen und du bist frei. Bis morgen, neun Uhr.',
     dayUnlocked: (day) => ' Neu freigeschaltet: ' + day + '.',
     comfort: [
       'Die Personalabteilung wünscht gute Besserung.',
@@ -152,10 +149,16 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     '17:00 Uhr. „Hast du kurz Zeit?“',
   ],
   places: {
-    office: { name: 'Großraumbüro', text: 'Schreibtische, Pflanzen und um fünf der Chef.' },
+    office: {
+      name: 'Großraumbüro',
+      text: 'Schreibtische, Pflanzen und um fünf der Chef.',
+      won: 'Der Chef ist sprachlos und du bist frei. Bis morgen, neun Uhr.',
+    },
     server: {
       name: 'Serverraum',
       text: 'Enge Gänge, Kabel unter Strom und um fünf das Zwangs-Update.',
+      locked: 'Erst den Chef besiegen.',
+      won: 'Das Update ist abgebrochen und du bist frei. Bis morgen, neun Uhr.',
       hours: {
         0: 'Willkommen im Serverraum. Vorsicht, Kabel!',
         3: 'Mahlzeit! Der Serverschrank läuft heiß.',
@@ -423,6 +426,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Besiege den Drucker oder den Serverschrank, ohne getroffen zu werden.',
     },
     manager: { name: 'Endlich Feierabend', text: 'Besiege den Chef.' },
+    update: { name: 'Update verschoben', text: 'Besiege das Zwangs-Update im Serverraum.' },
     triple: { name: 'Vetternwirtschaft', text: 'Befördere drei Waffen in einer Runde.' },
     worktorule: {
       name: 'Dienst nach Vorschrift',

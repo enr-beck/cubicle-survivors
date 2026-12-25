@@ -11,6 +11,13 @@ export function bossAt(m, place) {
 /* Manche Stockwerke haben eigene Bosse, siehe PLACES */
 export const bossIn = (k, place) => PLACES[place].bosses?.[k] || k;
 
+/* Wen ein Boss vertritt: Der Serverschrank zählt zum Beispiel wie der Drucker */
+export function bossRole(k) {
+  for (const { bosses = {} } of Object.values(PLACES))
+    for (const role in bosses) if (bosses[role] === k) return role;
+  return k;
+}
+
 /* Abschnitt des Fortschrittsbalkens: der ganze Arbeitstag, in den Überstunden
    jeweils die zwei Minuten bis zum nächsten Boss. Zeiten in Sekunden. */
 export function daySection(T, place, won) {

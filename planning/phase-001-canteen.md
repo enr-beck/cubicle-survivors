@@ -3,7 +3,7 @@
 Die Kantine wird das dritte Stockwerk. Man rutscht auf Suppenpfützen, weicht rollenden Tabletts aus und trifft um 17 Uhr auf die Kantinenchefin.
 
 ## Entscheidungen
-- **Freischalten:** durch einen Sieg im Serverraum (Enrico, 25.12.2026). Solche Siege speichert das Spiel bisher nicht, auch wer dort schon gewonnen hat, muss es also noch einmal schaffen. Deshalb kommt der Erfolg dafür gleich mit dem ersten Pull Request.
+- **Freischalten:** durch einen Sieg im Serverraum (Enrico, 25.12.2026). Dafür gibt es seit dem ersten Pull Request den Erfolg „Update verschoben“. Frühere Siege dort hat das Spiel nicht gespeichert, sie müssen also wiederholt werden.
 - **Schwierigkeit und Gehalt:** etwas schwerer als der Serverraum, 50 % mehr Gehalt als im Großraumbüro (Enrico, 25.12.2026).
 - **Umfang:** neben der Kantinenchefin zwei eigene Bosse um 12 und 15 Uhr und zwei eigene Gegner (Enrico, 25.12.2026).
 
@@ -38,19 +38,19 @@ Sie steht an der Stelle des Chefs, ein Sieg über sie beendet den Tag. Kennung i
 Eigene Gegner ersetzen vorhandene, statt dazuzukommen.
 
 ## Schwierigkeit
-- **Zielwert:** Der Serverraum bekommt gerade eigene Bosse, sein alter Messwert (8 von 24) gilt danach nicht mehr. Er wird vor dem Ausgleich mit 200 Runden neu gemessen. In der Kantine soll der kluge Bot etwa 5 bis 10 Prozentpunkte seltener gewinnen als dort.
+- **Zielwert:** Der Serverraum hat inzwischen eigene Bosse, sein alter Messwert (8 von 24) gilt danach nicht mehr. Mit ihnen gewann der kluge Bot 108 von 200 Runden. In der Kantine soll er etwa 5 bis 10 Prozentpunkte seltener gewinnen, also in 44 bis 49 % der Runden. Vor dem Ausgleich wird der Serverraum noch einmal gemessen.
 - **Bot:** Er sieht weder Kabel noch Tabletts oder Pfützen. Er schneidet also schlechter ab als ein Mensch, was beim Vergleich zählt. Den letzten Eindruck muss Enrico im Spiel geben.
 - **Gegenprobe:** Großraumbüro und Serverraum werden nach jedem Pull Request nachgemessen, der gemeinsamen Code ändert.
 
 ## Pull Requests
 Jeder Stand auf `main` geht sofort live. Deshalb ist die Kantine erst wählbar, wenn man einen ganzen Tag darin spielen kann.
 
-1. **Stockwerke als Daten:** Bosse, Endboss, Boden, Umgebung, Bedingung zum Freischalten und Texte kommen je Stockwerk aus `PLACES` und `src/lang/`. Bisher fragt der Code an mehreren Stellen direkt nach `server`, etwa in `save.js`, `result.js`, `screens.js`, `render.js` und `schedule.js`. Dazu der Erfolg für den Sieg im Serverraum. Sonst ändert sich im Spiel nichts.
+1. **Stockwerke als Daten:** Bosse, Endboss, Boden, Umgebung, Bedingung zum Freischalten und Texte kommen je Stockwerk aus `PLACES` und `src/lang/`. Möbel und Boden stehen in `LAYOUTS` (`map.js`) und `FLOORS` (`render.js`). Dazu der Erfolg „Update verschoben“ für den Sieg im Serverraum. Sonst ändert sich im Spiel nichts.
 2. **Kantine spielbar:** Umgebung, Kantinenchefin, Auswahl im Personalbüro, Ton und Texte in beiden Sprachen. Um 12 und 15 Uhr kommen vorerst Drucker und Meeting.
 3. **Eigene Bosse:** Spülmaschine und Warteschlange, danach erste Messung.
 4. **Eigene Gegner und Abschluss:** Erbse und Suppenterrine, Ausgleich nach Zielwert, Startdatum für die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
 
-**Reihenfolge mit anderen Arbeiten:** Pull Request 1 beginnt, sobald „Serverschrank und Hacker“ gemergt ist, weil dort dieselben Stellen für die Bosse entstehen. Ausgeglichen wird erst, wenn auch Figuren, Büroklammer-Dieb, Kopierer und Schaumstoffblaster gemergt sind.
+**Reihenfolge mit anderen Arbeiten:** Pull Request 1 beginnt, sobald „Serverschrank und Hacker“ gemergt ist, weil dort dieselben Stellen für die Bosse entstehen (erledigt). Ausgeglichen wird erst, wenn auch Figuren, Büroklammer-Dieb, Kopierer und Schaumstoffblaster gemergt sind.
 
 ## Prüfungen
 - **`tests/check.js`:**

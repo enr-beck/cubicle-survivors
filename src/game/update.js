@@ -157,10 +157,8 @@ export function update(dt) {
   );
   regrid();
   events(dt);
-  if (game.place === 'server') {
-    updateCables();
-    if (game.state !== 'play') return;
-  }
+  updateCables();
+  if (game.state !== 'play') return;
   fire(dt);
   for (let i = 0, n = game.foes.length; i < n; i++)
     if (!game.foes[i].dead) {

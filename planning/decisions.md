@@ -55,6 +55,10 @@ Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons star
 | Gesperrt, 20 % je Waffe | 51 von 120 | 13 von 120 |
 | Gesperrt, 25 % je Waffe | 53 von 120 | 12 von 120 |
 
+## Stockwerke
+- **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
+- **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und wird später die Kantine freischalten.
+
 ## Schaumstoffblaster
 - **Name:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“.
 - **Unterschied zum Tacker:** Er zielt nicht selbst, sondern über die Laufrichtung. Dafür prallen die Pfeile auf andere Gegner ab.

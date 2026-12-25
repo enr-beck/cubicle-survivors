@@ -41,8 +41,8 @@ export function finish(win) {
   if (unlocksDay) S.maxDay++;
   if (win && ti === 2) earn('quarter');
   if (win) unlockCharacters('win');
+  if (win) earn(PLACES[game.place].achievement);
   if (win && game.place === 'office') {
-    earn('manager');
     if (Object.keys(game.p.w).length < 3) earn('worktorule');
     if (!S.winners.includes(game.p.k)) S.winners.push(game.p.k);
     if (FIRST_TEAM.every((k) => S.winners.includes(k))) earn('team');
@@ -55,8 +55,7 @@ export function finish(win) {
   const t = texts.result;
   $('eh').textContent = win ? t.won : game.T > 480 ? t.lostLate : t.lost(clock(game.T));
   $('ep').textContent = win
-    ? (game.place === 'server' ? t.wonServer : t.wonOffice) +
-      (unlocksDay ? t.dayUnlocked(texts.days[S.maxDay].name) : '')
+    ? texts.places[game.place].won + (unlocksDay ? t.dayUnlocked(texts.days[S.maxDay].name) : '')
     : pick(t.comfort);
   const nb = !best || (win && !best.won) || ((win === !!best.won || win) && game.T > best.t);
   if (!game.dailyRun && nb && !(best && best.won && !win)) {
@@ -68,7 +67,10 @@ export function finish(win) {
   showBest();
   $('es').innerHTML = [
     [t.pay, '+' + euro(plus)],
-    [t.day, texts.days[ti].name + (game.place === 'server' ? ', ' + texts.places.server.name : '')],
+    [
+      t.day,
+      texts.days[ti].name + (game.place === 'office' ? '' : ', ' + texts.places[game.place].name),
+    ],
     [t.time, t.clock(clock(game.T))],
     [t.kills, game.kills],
     [t.level, game.p.lv],
