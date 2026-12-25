@@ -18,6 +18,10 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
+## Personalbüro
+- **Vier Bereiche statt einer langen Seite:** Team, Arbeitstag, Shop und Erfolge. Die Bereiche und „Einstempeln“ bleiben beim Scrollen sichtbar, darüber steht die aktuelle Auswahl.
+- **Wohin Neues gehört:** alles zu den Figuren ins Team, alles zur nächsten Runde zum Arbeitstag, dauerhafte Käufe in den Shop. Ein fünfter Bereich passt auf schmalen Handys nicht mehr in die Zeile.
+
 ## Bosse im Serverraum
 - **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
 - **Erfolge:** Der Serverschrank zählt wie der Drucker für „Papierstau behoben“ und „Papierlos“, der Hacker wie das Meeting für „Meeting vertagt“. So lassen sich Gummiband und Rundmail in beiden Stockwerken freischalten.

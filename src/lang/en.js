@@ -25,6 +25,10 @@ export default {
     bestDay: 'Best workday',
     today: 'Today',
     office: 'HR office',
+    tabTeam: 'Team',
+    tabDay: 'Workday',
+    tabShop: 'Shop',
+    tabAchievements: 'Achievements',
     whoWorks: 'Who is working today?',
     whereWork: 'Where are you working?',
     whichDay: 'What kind of day will it be?',
@@ -73,6 +77,7 @@ export default {
     reroll: (n) => 'Reshuffle (' + n + ' left)',
   },
   office: {
+    today: (choice) => 'Today: ' + choice,
     onDuty: 'On duty today',
     choose: 'Select',
     needsAchievement: (name) => 'Earn the achievement “' + name + '” first.',
