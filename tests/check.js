@@ -66,6 +66,7 @@ const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
+const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { FOE } = await import('../src/data/foes.js');
 const { ART } = await import('../src/graphics/art.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
@@ -208,6 +209,46 @@ const CHECKS = {
     } finally {
       setLanguage('de');
     }
+  },
+  'Fortschrittsbalken: Er zeigt genau die Bosse, die dann auch erscheinen'() {
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    for (const [place, last] of [
+      ['office', 'manager'],
+      ['server', 'update'],
+    ]) {
+      const { from, to, bosses } = daySection(0, place, false);
+      assert.deepStrictEqual([from, to], [0, 480]);
+      assert.deepStrictEqual(
+        bosses.map((b) => [b.k, b.t]),
+        [
+          ['printer', 180],
+          ['meeting', 360],
+          [last, 480],
+        ],
+      );
+      Object.assign(test.S, { character: 'hero', day: 0, place });
+      for (let m = 1; m <= 12; m++) {
+        test.reset();
+        test.at(m * 60);
+        test.update(1 / 30);
+        const expected = bossAt(m, place);
+        if (expected === 'random') assert(test.s.boss, `kein Boss in Minute ${m}`);
+        else assert.strictEqual(test.s.boss?.k ?? null, expected);
+      }
+    }
+  },
+  'Fortschrittsbalken: In den Überstunden zählt er bis zum nächsten zufälligen Boss'() {
+    const next = (T, won) => {
+      const { from, to, bosses } = daySection(T, 'office', won);
+      return [from, to, ...bosses.map((b) => b.k + b.t)];
+    };
+    assert.deepStrictEqual(next(500, true), [480, 600, 'random600']);
+    assert.deepStrictEqual(next(600, true), [600, 720, 'random720']);
+    /* solange der Chef noch steht, bleibt der Arbeitstag zu sehen */
+    assert.strictEqual(next(500, false)[1], 480);
+    assert.deepStrictEqual(next(610, false), [600, 720, 'random720']);
   },
   'Der Bot spielt in beiden Stockwerken und Sprachen einen Tag ohne Absturz zu Ende'() {
     for (const [place, language] of [

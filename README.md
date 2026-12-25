@@ -17,6 +17,7 @@ Spielstände bleiben im jeweiligen Browser und gelten nur für die Adresse, unte
 - Vier Spielfiguren und ein Büro-Shop mit dauerhaften Verbesserungen
 - Zwei Stockwerke: Großraumbüro und Serverraum
 - Zufallsereignisse, Bosse und Erfolge
+- Fortschrittsbalken, der zeigt, wann die Bosse erscheinen
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren
 
 Offene Ideen und bisherige Entscheidungen stehen in [IDEAS.md](IDEAS.md).

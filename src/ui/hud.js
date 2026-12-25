@@ -2,6 +2,8 @@
 import { $, min, clamp, clock } from '../util.js';
 import { texts } from '../i18n.js';
 import { game } from '../state.js';
+import { daySection } from '../game/schedule.js';
+import { icon } from '../graphics/sprites.js';
 
 const last = {};
 const set = (k, v, fn) => {
@@ -11,8 +13,24 @@ const set = (k, v, fn) => {
   }
 };
 
+/* Fortschrittsbalken: Füllung bis zur aktuellen Uhrzeit, darauf die Bosse */
+function progress() {
+  const { from, to, bosses } = daySection(game.T, game.place, game.won),
+    percent = (t) => clamp(((t - from) / (to - from)) * 100, 0, 100);
+  set('p', percent(game.T).toFixed(1), (v) => ($('track').firstElementChild.style.width = v + '%'));
+  const marks = bosses.map(({ k, t }) => {
+    const status =
+      game.T < t ? '' : game.foes.some((e) => e.k === k && !e.dead) ? 'fighting' : 'done';
+    return `<div class="${status}" style="left:${percent(t)}%"><span>${
+      k === 'random' ? '?' : `<img src="${icon(k)}" alt="" />`
+    }</span><b>${clock(t)}</b></div>`;
+  });
+  set('m', marks.join(''), (v) => ($('marks').innerHTML = v));
+}
+
 export function hud() {
   set('c', clock(game.T), (v) => ($('clock').textContent = v));
+  progress();
   set('h', Math.ceil(game.p.hp) + ' / ' + game.p.mh, (v) => {
     $('hp').lastChild.textContent = v;
     $('hp').firstChild.style.width = (game.p.hp / game.p.mh) * 100 + '%';
