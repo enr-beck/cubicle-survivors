@@ -13,6 +13,7 @@ import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
 import { cableState, CS, props } from '../game/map.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
+import { STEAM } from '../game/canteen-bosses.js';
 import { SWAP } from '../game/server-bosses.js';
 
 const floorTile = (() => {
@@ -213,18 +214,48 @@ function drawSoup(q) {
   g.globalAlpha = q.n ? min(1, q.t * 2) : 1;
   /* heller Saum, sonst geht sie auf dem gekauften Rasen unter */
   dotE(q.x, q.y, r + 7, r * 0.68 + 7, 'rgba(251,246,233,.75)');
-  dotE(q.x, q.y, r + 3, r * 0.68 + 3, '#4f6420');
-  dotE(q.x, q.y, r, r * 0.68, '#8fae3c');
-  dotE(q.x - r * 0.08, q.y - r * 0.05, r * 0.8, r * 0.52, '#a9c653');
+  const [rim, base, light] = q.water
+    ? ['#2f6f8f', '#7fc4dd', '#b5e3f0']
+    : ['#4f6420', '#8fae3c', '#a9c653'];
+  dotE(q.x, q.y, r + 3, r * 0.68 + 3, rim);
+  dotE(q.x, q.y, r, r * 0.68, base);
+  dotE(q.x - r * 0.08, q.y - r * 0.05, r * 0.8, r * 0.52, light);
   g.strokeStyle = 'rgba(255,255,255,.6)';
   g.lineWidth = 4;
   g.lineCap = 'round';
   g.beginPath();
   g.ellipse(q.x, q.y, r * 0.68, r * 0.42, 0, 3.5, 4.5);
   g.stroke();
-  for (const [i, c] of ['#ff8a3c', '#6d8a2a', '#ff8a3c', '#6d8a2a'].entries())
+  const bits = q.water ? ['#fff', '#fff'] : ['#ff8a3c', '#6d8a2a', '#ff8a3c', '#6d8a2a'];
+  for (const [i, c] of bits.entries())
     dotE(q.x + cos(i * 2.1 + q.x) * r * 0.5, q.y + sin(i * 2.1 + q.x) * r * 0.32, 5, 4, c);
   g.globalAlpha = 1;
+}
+
+/* Dampf der Spülmaschine: erst ein Kreis, der sich füllt, dann Schwaden */
+function drawSteam(o, t) {
+  const { r } = STEAM;
+  if (o.steam > 0) {
+    const k = 1 - o.steam / STEAM.warn;
+    g.globalAlpha = 0.28;
+    dotE(o.x, o.y, r, r, '#dff3ff');
+    g.globalAlpha = 0.4;
+    dotE(o.x, o.y, r * k, r * k, '#fff');
+    g.globalAlpha = 1;
+    g.strokeStyle = calm || sin(t * 20) > -0.2 ? '#dc3a35' : '#fff';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(o.x, o.y, r, 0, TAU);
+    g.stroke();
+  } else {
+    g.globalAlpha = min(1, o.puff * 2.2) * 0.75;
+    for (let i = 0; i < 14; i++) {
+      const q = i * 2.4,
+        l = r * (0.35 + ((i * 37) % 60) / 100);
+      dotE(o.x + cos(q) * l, o.y + sin(q) * l - (0.6 - o.puff) * 30, 40, 34, '#fff');
+    }
+    g.globalAlpha = 1;
+  }
 }
 
 /* Bahn eines Tabletts, blinkt kurz bevor es losrollt */
@@ -334,6 +365,14 @@ export function draw(t) {
   for (const q of game.soup) drawSoup(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const w of game.surf) drawSurf(w);
+  /* Absperrseil durch die Warteschlange, damit man sie im Gedränge erkennt */
+  for (const e of game.foes)
+    if (e.guests) {
+      const rope = [e, ...e.guests.filter((o) => !o.dead)].map((o) => [o.x, o.y + o.r - 6]);
+      g.lineCap = g.lineJoin = 'round';
+      line(g, rope, 13);
+      line(g, rope, 7, '#dc3a35');
+    }
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
@@ -494,6 +533,7 @@ export function draw(t) {
       /* zum Spieler gewandt, nur der fliehende Dieb dreht ihm den Rücken zu */
       const left = o.x > game.p.x !== o.flee > 0;
       const pose = [f, o.x + j, y - up, w * 0.05, left ? -1 : 1, 1 + abs(w) * 0.03];
+      if (o.steam > 0 || o.puff > 0) drawSteam(o, t);
       if (o.k === 'copier' && o.aim) {
         g.globalAlpha = 0.25 + 0.5 * (1 - o.act / COPY.warn);
         g.lineCap = 'round';
@@ -535,7 +575,7 @@ export function draw(t) {
         put(o.k, f, x, v + o.r);
         g.globalAlpha = 0.25 + 0.75 * q;
       }
-      put(o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
+      put(o.look || o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
       g.globalAlpha = 1;
       poses.push([o, pose]);
       if (o.k === 'update') {
@@ -670,7 +710,7 @@ export function draw(t) {
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
     g.globalAlpha = q;
     for (const [e, pose] of poses)
-      if (hypot(e.x - game.p.x, e.y - game.p.y) > 165) putEyes(e.k, ...pose);
+      if (hypot(e.x - game.p.x, e.y - game.p.y) > 165) putEyes(e.look || e.k, ...pose);
     for (const q of visibleCables) drawCable(q, t, true);
     for (const o of trays) if (o.state) drawTray(o, t);
     for (const o of game.bad) if (inV(o)) putMid(o.k, o.x, o.y, o.k === 'ring' ? 0 : o.rot);

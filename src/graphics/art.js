@@ -1,6 +1,26 @@
 /* Alle Figuren und Gegenstände als [Breite, Höhe, Zeichenfunktion]. Ursprung an den Füßen, gezeichnet nach oben. */
 import { TAU, PI } from '../util.js';
-import { INK, box, poly, dot, line, eye, eyes, legs, curl, person, clip } from './primitives.js';
+import {
+  INK,
+  box,
+  poly,
+  dot,
+  line,
+  eye,
+  eyes,
+  legs,
+  curl,
+  person,
+  scaled,
+  clip,
+} from './primitives.js';
+
+/* Tablett mit Teller, wie es die Gäste der Warteschlange vor sich hertragen */
+const servingTray = (c) => {
+  box(c, -17, -25, 34, 7, 3, '#5b8fb0');
+  dot(c, -4, -27, 9, '#fff', true, 4);
+  box(c, 7, -35, 7, 11, 2, '#ffd94a');
+};
 
 export const ART = {
   hero: [
@@ -1395,6 +1415,109 @@ export const ART = {
       c.fill();
       c.stroke();
       dot(c, 0, -119, 5, '#d98d6a', true);
+    },
+  ],
+  queue: [
+    112,
+    136,
+    scaled(
+      1.7,
+      person({
+        shirt: '#e9b04a',
+        dim: '#c98f2e',
+        legs: '#3a3550',
+        skin: '#e5a97f',
+        wide: 5,
+        bags: '#b9809a',
+        front: servingTray,
+        hair: (c) => curl(c, '#2b2430', 'M-17-48Q-21-72 0-71Q21-72 16-48Q14-58 4-58Q-8-56-17-48Z'),
+      }),
+    ),
+  ],
+  guest: [
+    64,
+    76,
+    person({
+      shirt: '#7a9fd4',
+      dim: '#5b80b8',
+      legs: '#3a3550',
+      skin: '#f3c19b',
+      front: servingTray,
+      hair: (c) => curl(c, '#c9822e', 'M-17-50Q-20-71 0-70Q20-70 16-50Q10-58 0-57Q-10-57-17-50Z'),
+    }),
+  ],
+  guest2: [
+    64,
+    78,
+    person({
+      shirt: '#c96f8e',
+      dim: '#a75473',
+      legs: '#35588a',
+      skin: '#a9704a',
+      front: servingTray,
+      hair: (c) => {
+        dot(c, 0, -69, 7, '#2b2430', true);
+        curl(c, '#2b2430', 'M-17-48Q-20-69 0-68Q20-69 16-48Q12-58 0-59Q-12-58-17-48Z');
+      },
+    }),
+  ],
+  guest3: [
+    64,
+    76,
+    person({
+      shirt: '#6fae7d',
+      dim: '#4f8f5f',
+      legs: '#4a3a30',
+      skin: '#eeb08c',
+      front: servingTray,
+      hair: (c) =>
+        curl(
+          c,
+          '#b9b2a4',
+          'M-17-46Q-21-60-15-62Q-8-66 0-65Q10-66 15-61Q20-58 16-46Q13-55 6-58Q-8-59-17-46Z',
+        ),
+    }),
+  ],
+  dishwasher: [
+    150,
+    146,
+    (c, f) => {
+      legs(c, 36, f, 14);
+      box(c, -56, -122, 112, 112, 9, '#c7d0dc');
+      box(c, 30, -119, 23, 106, 7, '#a3aebd', false);
+      box(c, -56, -122, 112, 24, 8, '#8c9bb0');
+      for (const [x, q] of [
+        [-42, '#dc3a35'],
+        [-28, '#ffd94a'],
+        [-14, '#5cae5a'],
+      ])
+        dot(c, x, -110, 4.5, q, true);
+      box(c, 8, -116, 38, 12, 3, '#1f3a44');
+      eyes(c, 0, -76, 19, 11);
+      /* offene Klappe als Maul mit Tellern als Zähnen */
+      box(c, -44, -56, 88, 34, 6, '#1f3a44');
+      for (let i = 0; i < 5; i++) dot(c, -32 + i * 16, -49, 6.5, '#fff', true, 8);
+      for (let i = 0; i < 4; i++) dot(c, -24 + i * 16, -28, 6.5, '#b8e8e2', true, 6);
+      poly(
+        c,
+        [
+          [-46, -24],
+          [46, -24],
+          [54, -8 + f * 2],
+          [-54, -8 + f * 2],
+        ],
+        '#a3aebd',
+      );
+      for (const x of [-22, 4, 26]) dot(c, x, -128 - f * 3 * (x > 0 ? 1 : -1), 6, '#fff', true);
+    },
+  ],
+  plate: [
+    30,
+    30,
+    (c) => {
+      dot(c, 0, -14, 13, '#fff', true);
+      dot(c, 0, -14, 8, '#dfe8f0');
+      dot(c, 3, -11, 3, '#a9c653');
     },
   ],
   cook: [

@@ -98,7 +98,8 @@ function updateTrays(dt) {
       }
 }
 
-const puddle = (x, y, r, t) => game.soup.push({ x, y, r, t, n: t });
+/* water: Spülwasser statt Suppe, genauso rutschig */
+export const puddle = (x, y, r, t, water = false) => game.soup.push({ x, y, r, t, n: t, water });
 
 function updateLadles(dt) {
   for (const q of game.ladles) {
