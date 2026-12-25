@@ -1,7 +1,7 @@
 /* Ein Zeitschritt des Spiels. */
 import { abs, floor, TAU, min, max, sin, cos, hypot, random, rnd, pick, clock } from '../util.js';
 import { vis } from '../canvas.js';
-import { DAY, BOSSES } from '../data/days.js';
+import { DAY } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game, pl } from '../state.js';
@@ -11,6 +11,7 @@ import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
 import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
+import { bossAt, bossIn } from './schedule.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
 import { input } from '../input.js';
@@ -52,9 +53,11 @@ export function update(dt) {
     if (m === 3) earn('noon');
     if (DAY[m]) say(texts.places[game.place].hours?.[m] || texts.hours[m]);
     else if (m > 8) say(texts.messages.overtime(clock(game.T)));
-    const b = BOSSES[m] || (m > 8 && m % 2 === 0 ? pick(['printer', 'meeting', 'manager']) : 0);
+    const b = bossAt(m, game.place);
     if (b) {
-      game.boss = spawn(b === 'manager' && game.place === 'server' ? 'update' : b);
+      game.boss = spawn(
+        b === 'random' ? bossIn(pick(['printer', 'meeting', 'manager']), game.place) : b,
+      );
       sfx('boss');
       game.shake = 8;
     }

@@ -92,6 +92,63 @@ button:focus-visible {
   padding: 6px 14px 8px;
   font-variant-numeric: tabular-nums;
 }
+/* oben und unten Platz für die Boss-Bilder, die über den Balken ragen */
+#progress {
+  position: relative;
+  width: min(480px, calc(100% - 60px));
+  height: 52px;
+  margin: 0 auto;
+}
+#track {
+  position: absolute;
+  inset: 12px 0 auto;
+  height: 12px;
+  background: rgba(20, 14, 28, 0.75);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+}
+#track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #7fd0c4;
+}
+#marks div {
+  position: absolute;
+  top: 0;
+  width: 36px;
+  margin-left: -18px;
+  text-align: center;
+}
+#marks span {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  font: 700 22px/1 var(--head);
+}
+#marks img {
+  width: 26px;
+  height: 26px;
+}
+#marks b {
+  display: block;
+  font: 700 15px/1.1 var(--head);
+  text-shadow: 0 2px 0 var(--ink);
+}
+#marks .fighting span {
+  background: #ff8a3c;
+}
+#marks .done :is(img, b) {
+  opacity: 0.6;
+}
+#marks .done span {
+  background: #8ccf8a;
+}
 #hp {
   position: relative;
   max-width: 230px;
@@ -199,7 +256,7 @@ button:focus-visible {
 }
 #msg {
   position: absolute;
-  top: 104px;
+  top: 158px;
   left: 50%;
   transform: translate(-50%, -14px) rotate(-1deg);
   width: max-content;
@@ -754,6 +811,40 @@ dd {
   }
   #lvl {
     font-size: 16px;
+  }
+}
+/* Handy im Querformat: flacher Balken ohne Uhrzeiten, damit die Meldung nicht auf der Figur liegt */
+@media (max-height: 480px) {
+  #top {
+    padding: 5px 14px;
+  }
+  #clock {
+    font-size: 28px;
+    padding: 4px 10px 5px;
+  }
+  #progress {
+    height: 26px;
+  }
+  #track {
+    top: 7px;
+  }
+  #marks div {
+    width: 26px;
+    margin-left: -13px;
+  }
+  #marks span {
+    height: 26px;
+    font-size: 17px;
+  }
+  #marks img {
+    width: 18px;
+    height: 18px;
+  }
+  #marks b {
+    display: none;
+  }
+  #msg {
+    top: 104px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

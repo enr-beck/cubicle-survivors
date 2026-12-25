@@ -36,6 +36,7 @@ Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste m�
 | Erfolge | Zwölf Stück, die Geld oder Waffen bringen |
 | Serverraum | Enge Gänge, Kabel unter Strom und das Zwangs-Update als Boss, freigeschaltet durch einen Sieg über den Chef |
 | Tägliche Schicht | Gleiche Bedingungen für alle am selben Datum, Ergebnis zum Kopieren |
+| Fortschrittsbalken | Zeigt den Arbeitstag mit Bild und Uhrzeit der drei Bosse, in den Überstunden die Zeit bis zum nächsten zufälligen Boss |
 | Deutsch und Englisch | Sprachschalter auf dem Startbildschirm, die Wahl wird gespeichert |
 
 ## Entscheidungen
