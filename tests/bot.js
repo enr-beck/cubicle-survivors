@@ -1,47 +1,47 @@
 /* Bot, der ganze Arbeitstage spielt. Läuft in Node (siehe simulation.js) und im Browser:
-   index.html#test öffnen, diese Datei laden und in der Konsole spiele(true) aufrufen. */
+   index.html#test öffnen, diese Datei laden und in der Konsole playDay(true) aufrufen. */
 (() => {
   /* Zu welcher Waffe welches Zubehör gehört: beides zusammen ergibt die Weiterentwicklung. */
-  const ZUBEHOER = {
-    tacker: 'koffein', tassen: 'fell', locher: 'nadel', pfuetze: 'obst', stuhl: 'schuhe',
-    mail: 'magnet', laser: 'batterie', gummi: 'kette', pflanze: 'giess',
+  const ACCESSORIES = {
+    stapler: 'caffeine', mugs: 'thickskin', punch: 'tiepin', spill: 'fruit', chair: 'sneakers',
+    mail: 'magnet', laser: 'battery', rubberband: 'clipchain', plant: 'wateringcan',
   };
 
   /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.
      Kabel im Serverraum sieht er nicht. */
-  function steuerung(vorsicht) {
-    let merk = null;
+  function steering(caution) {
+    let memory = null;
     const bot = () => {
       const s = test.s, p = s.p;
       let x = 0, y = 0;
       for (const e of s.foes) {
-        const dx = p.x - e.x, dy = p.y - e.y, mitte = Math.hypot(dx, dy), d = mitte - e.r;
+        const dx = p.x - e.x, dy = p.y - e.y, centerDist = Math.hypot(dx, dy), d = centerDist - e.r;
         if (d >= 170) continue;
-        const w = vorsicht * (e.f.boss ? 5 : 1) * 900 / Math.max(d, 8) ** 1.6;
-        x += dx / mitte * w;
-        y += dy / mitte * w;
+        const w = caution * (e.f.boss ? 5 : 1) * 900 / Math.max(d, 8) ** 1.6;
+        x += dx / centerDist * w;
+        y += dy / centerDist * w;
       }
       for (const b of s.bad) {
         const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy);
-        if (d < 90) { x += dx / d * vorsicht * 8; y += dy / d * vorsicht * 8; }
+        if (d < 90) { x += dx / d * caution * 8; y += dy / d * caution * 8; }
       }
-      let ziel = null, nah = 1e9;
+      let goal = null, nearest = 1e9;
       for (const g of s.gems) {
         const d = Math.hypot(g.x - p.x, g.y - p.y);
-        if (d < nah) { nah = d; ziel = g; }
+        if (d < nearest) { nearest = d; goal = g; }
       }
-      if (ziel) { x += (ziel.x - p.x) / nah * 7; y += (ziel.y - p.y) / nah * 7; }
+      if (goal) { x += (goal.x - p.x) / nearest * 7; y += (goal.y - p.y) / nearest * 7; }
 
       /* Hängt er an einem Möbelstück fest, läuft er kurz zur Seite. */
-      if (!merk || s.T < merk.t) merk = { x: p.x, y: p.y, t: s.T, bis: 0, winkel: 0 };
-      if (s.T - merk.t > .5) {
-        if (Math.hypot(p.x - merk.x, p.y - merk.y) < 25) {
-          merk.bis = s.T + .9;
-          merk.winkel = Math.random() < .5 ? 0 : Math.PI;
+      if (!memory || s.T < memory.t) memory = { x: p.x, y: p.y, t: s.T, until: 0, angle: 0 };
+      if (s.T - memory.t > .5) {
+        if (Math.hypot(p.x - memory.x, p.y - memory.y) < 25) {
+          memory.until = s.T + .9;
+          memory.angle = Math.random() < .5 ? 0 : Math.PI;
         }
-        merk.x = p.x; merk.y = p.y; merk.t = s.T;
+        memory.x = p.x; memory.y = p.y; memory.t = s.T;
       }
-      if (s.T < merk.bis) return [Math.cos(merk.winkel), Math.sin(merk.winkel)];
+      if (s.T < memory.until) return [Math.cos(memory.angle), Math.sin(memory.angle)];
       const l = Math.hypot(x, y) || 1;
       return [x / l, y / l];
     };
@@ -50,49 +50,49 @@
   }
 
   /* Bewertet eine Haftnotiz beim Levelaufstieg. */
-  function wert(o, p, klug) {
+  function score(o, p, smart) {
     if (o.evo) return 99;
-    if (!klug) return Math.random();
+    if (!smart) return Math.random();
     if (o.ps) {
-      const waffe = Object.keys(ZUBEHOER).find(k => ZUBEHOER[k] === o.k);
-      return (p.w[waffe] ? 3 : 1) - (p.p[o.k] || 0) * .4 + Math.random();
+      const weapon = Object.keys(ACCESSORIES).find(k => ACCESSORIES[k] === o.k);
+      return (p.w[weapon] ? 3 : 1) - (p.p[o.k] || 0) * .4 + Math.random();
     }
     if (o.x) return Math.random();
-    const neu = Object.keys(p.w).length < 3 ? 3 : 1.5;
-    return (p.w[o.k] ? 2.5 + p.w[o.k] * .2 : neu) + Math.random();
+    const fresh = Object.keys(p.w).length < 3 ? 3 : 1.5;
+    return (p.w[o.k] ? 2.5 + p.w[o.k] * .2 : fresh) + Math.random();
   }
 
   /* Spielt einen Arbeitstag mit 30 Schritten pro Spielsekunde.
-     klug: wählt Upgrades mit Plan, sonst zufällig. Was in test.S steht (Figur, Tag, Ort, Shop), gilt. */
-  globalThis.spiele = (klug, bisSekunde = 800) => {
-    test.bot(steuerung(1.6));
+     smart: wählt Upgrades mit Plan, sonst zufällig. Was in test.S steht (Figur, Tag, Ort, Shop), gilt. */
+  globalThis.playDay = (smart, untilSecond = 800) => {
+    test.bot(steering(1.6));
     test.reset();
-    const ereignisse = [];
-    let zuletzt = '';
+    const events = [];
+    let lastEvent = '';
     for (let i = 0; i < 60000; i++) {
       const s = test.s;
       if (s.state === 'level') {
-        const werte = test.deal.map(o => wert(o, s.p, klug));
-        test.choose(werte.indexOf(Math.max(...werte)));
+        const scores = test.deal.map(o => score(o, s.p, smart));
+        test.choose(scores.indexOf(Math.max(...scores)));
         continue;
       }
-      if (s.state !== 'play' || s.T > bisSekunde) break;
+      if (s.state !== 'play' || s.T > untilSecond) break;
       test.update(1 / 30);
-      const jetzt = test.ev ? test.ev.k : test.cake ? 'cake' : '';
-      if (jetzt !== zuletzt) {
-        if (jetzt) ereignisse.push(jetzt + Math.round(s.T));
-        zuletzt = jetzt;
+      const current = test.ev ? test.ev.k : test.cake ? 'cake' : '';
+      if (current !== lastEvent) {
+        if (current) events.push(current + Math.round(s.T));
+        lastEvent = current;
       }
     }
     if (test.s.state !== 'end') test.finish(false);
     const s = test.s;
     return {
-      sieg: document.getElementById('eh').textContent.includes('Endlich'),
-      sekunden: Math.round(s.T),
+      won: document.getElementById('eh').textContent.includes('Endlich'),
+      seconds: Math.round(s.T),
       level: s.p.lv,
-      waffen: { ...s.p.w },
-      schaden: { ...s.dealt },
-      ereignisse,
+      weapons: { ...s.p.w },
+      damage: { ...s.dealt },
+      events,
     };
   };
 })();
