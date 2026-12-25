@@ -30,6 +30,7 @@ const OLD_SAVE = {
   schicht: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
 const NEW_SAVE = {
+  version: 2,
   money: 321,
   upgrades: { cushion: 2, insoles: 1, glasses: 3, council: 1, raise: 2, sicknote: 1 },
   owned: ['hero', 'intern', 'janitor', 'it'],
@@ -40,6 +41,8 @@ const NEW_SAVE = {
     'noon',
     'paperjam',
     'greenthumb',
+    'crowd',
+    'meeting',
     'promoted',
     'smokebreak',
     'cake',
@@ -68,6 +71,7 @@ const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
+const { spawn, hit } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { FOE } = await import('../src/data/foes.js');
 const { ART } = await import('../src/graphics/art.js');
@@ -112,7 +116,9 @@ const maxHealth = (upgrades, shift) => {
 
 const CHECKS = {
   'Spielstand: alte Stände mit deutschen Namen werden vollständig übernommen'() {
-    assert.deepStrictEqual(loadSave({ [OLD_KEY]: JSON.stringify(OLD_SAVE) }), NEW_SAVE);
+    const loaded = loadSave({ [OLD_KEY]: JSON.stringify(OLD_SAVE) }),
+      sorted = (o) => ({ ...o, achievements: [...o.achievements].sort() });
+    assert.deepStrictEqual(sorted(loaded), sorted(NEW_SAVE));
     assert.strictEqual(storage[OLD_KEY], JSON.stringify(OLD_SAVE));
   },
   'Spielstand: neue Stände werden unverändert geladen und haben Vorrang'() {
@@ -120,6 +126,68 @@ const CHECKS = {
     assert.deepStrictEqual(loadSave({ [NEW_KEY]: saved }), NEW_SAVE);
     const old = JSON.stringify({ ...OLD_SAVE, geld: 1 });
     assert.deepStrictEqual(loadSave({ [OLD_KEY]: old, [NEW_KEY]: saved }), NEW_SAVE);
+  },
+  'Spielstand: Wer schon gespielt hat, behält Bürostuhl und Rundmail, neue Spieler nicht'() {
+    const weapons = (entries) =>
+      loadSave(entries).achievements.filter((k) => ['crowd', 'meeting'].includes(k));
+    const best = JSON.stringify({ t: 100, k: 50, won: false });
+    assert.deepStrictEqual(weapons({}), []);
+    assert.deepStrictEqual(weapons({ 'cubicle-survivors-best': best }), ['crowd', 'meeting']);
+    assert.deepStrictEqual(weapons({ [NEW_KEY]: '{"money":5}' }), ['crowd', 'meeting']);
+    /* der übernommene Stand bleibt auch beim nächsten Laden so */
+    assert.deepStrictEqual(weapons({ ...storage }), ['crowd', 'meeting']);
+    /* neue Stände bekommen nichts geschenkt, auch nicht mit Bestwert */
+    const fresh = JSON.stringify({ version: 2, money: 5, achievements: ['crowd'] });
+    assert.deepStrictEqual(weapons({ [NEW_KEY]: fresh, 'cubicle-survivors-best': best }), [
+      'crowd',
+    ]);
+  },
+  'Waffen: Bürostuhl und Rundmail werden erst nach ihrer Aufgabe angeboten'() {
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
+    /* Alles, was in 150 Angeboten vorkommt */
+    const offered = (achievements, shift) => {
+      const found = new Set();
+      for (let i = 0; i < 150; i++) {
+        test.S.achievements = [...achievements];
+        test.reset(shift && { ...shift, d: shift.d + i });
+        test.s.p.xp = test.s.p.need;
+        test.update(1 / 30);
+        for (const o of test.deal) found.add(o.k);
+      }
+      return ['chair', 'mail', 'sneakers', 'magnet'].filter((k) => found.has(k));
+    };
+    assert.deepStrictEqual(offered([]), ['sneakers', 'magnet']);
+    assert.deepStrictEqual(offered(['crowd']), ['chair', 'sneakers', 'magnet']);
+    assert.deepStrictEqual(offered(['meeting']), ['mail', 'sneakers', 'magnet']);
+    assert.strictEqual(offered([], day(2027, 3, 3)).length, 4);
+  },
+  'Waffen: 300 Gegner in einer Runde und das besiegte Meeting schalten sie frei'() {
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'office', achievements: [] });
+    test.reset();
+    const defeat = (k) => hit(spawn(k, 900, 900), 1e9);
+    for (let i = 0; i < 299; i++) defeat('note');
+    assert.deepStrictEqual(test.S.achievements, []);
+    defeat('note');
+    assert.deepStrictEqual(test.S.achievements, ['crowd']);
+    defeat('meeting');
+    assert.deepStrictEqual(test.S.achievements, ['crowd', 'meeting']);
+  },
+  'Einarbeitungszeit: Gegner halten je gesperrter Waffe weniger aus, außer in der täglichen Schicht'() {
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
+    const health = (achievements, shift) => {
+      test.S.achievements = achievements;
+      test.reset(shift);
+      return spawn('manager', 900, 900).mh / DAYS.DAY_TYPES[shift?.day ?? 0].hp;
+    };
+    const full = health(['crowd', 'meeting']),
+      part = (n) => full * (1 - n * DAYS.TRAINING.relief);
+    assert.strictEqual(health(['crowd']), part(1));
+    assert.strictEqual(health([]), part(2));
+    assert(part(2) > 0 && part(2) < full);
+    assert.strictEqual(health([], day(2027, 3, 3)), full);
   },
   'Tägliche Schicht: gleiches Datum, gleiche Bedingungen'() {
     assert.deepStrictEqual(day(2027, 3, 3), day(2027, 3, 3));

@@ -17,6 +17,22 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein: Dort gewann der Bot 8 von 24 Runden, er weicht den Kabeln aber nicht aus.
 
+## Waffen freischalten
+- **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
+- **Bürostuhl:** 300 Gegner in einer Runde erledigen. **Rundmail:** das Meeting besiegen. Turnschuhe und Magnet gibt es trotzdem von Anfang an, weil sie auch ohne die Waffe nützen.
+- **Alte Spielstände:** Wer vor dieser Änderung schon gespielt hat, behält beide Waffen.
+- **Einarbeitungszeit:** Solange Bürostuhl oder Rundmail gesperrt ist, halten Gegner je gesperrter Waffe 20 % weniger aus, außer in der täglichen Schicht. So bleiben die vier Startwaffen und das spätere Spiel unverändert. Die Stärke steht als `TRAINING` in `src/data/days.js`.
+
+Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons start`):
+
+| Erste Runde | Bot klug | Bot zufällig |
+|---|---|---|
+| Vorher, Bürostuhl und Rundmail sofort dabei | 106 von 240 | 42 von 240 |
+| Gesperrt, ohne Einarbeitungszeit | 32 von 120 | 4 von 120 |
+| Gesperrt, 12 % je Waffe | 48 von 120 | 11 von 120 |
+| Gesperrt, 20 % je Waffe | 51 von 120 | 13 von 120 |
+| Gesperrt, 25 % je Waffe | 53 von 120 | 12 von 120 |
+
 ## Spielfiguren
 - **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Hausmeister und IT-Kollegin kommen dazu, sobald ihre Waffe befördert ist. Bei den fünf weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte Figuren bleiben erhalten.
 - **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.

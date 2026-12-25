@@ -374,6 +374,8 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     noon: { name: 'Mittagspause', text: 'Halte bis 12:00 Uhr durch.' },
     paperjam: { name: 'Papierstau behoben', text: 'Besiege den Drucker.' },
     greenthumb: { name: 'Grüner Daumen', text: 'Erreiche Level 20 in einer Runde.' },
+    crowd: { name: 'Massenabfertigung', text: 'Erledige 300 Gegner in einer Runde.' },
+    meeting: { name: 'Meeting vertagt', text: 'Besiege das Meeting.' },
     promoted: { name: 'Karriereleiter', text: 'Befördere eine Waffe.' },
     smokebreak: { name: 'Nichtraucherpause', text: 'Überstehe einen Feueralarm ohne Schaden.' },
     cake: {

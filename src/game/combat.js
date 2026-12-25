@@ -2,6 +2,9 @@
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { vis } from '../canvas.js';
 import { FOE } from '../data/foes.js';
+import { TRAINING } from '../data/days.js';
+import { WEAP } from '../data/weapons.js';
+import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
 import { game, mulD, pl } from '../state.js';
 import { texts } from '../i18n.js';
@@ -50,6 +53,12 @@ export function rim() {
     : [game.p.x + (s - 2 ? 1 : -1) * (a + m), game.p.y + rnd(-b, b)];
 }
 
+/* Einarbeitungszeit, siehe TRAINING. In der täglichen Schicht sind alle Waffen verfügbar, dort gilt sie nicht. */
+const training = () =>
+  game.dailyRun
+    ? 1
+    : 1 - TRAINING.relief * TRAINING.weapons.filter((k) => !isUnlocked(WEAP[k])).length;
+
 export function spawn(k, x, y) {
   if (k === 'note' && game.place === 'server' && random() < 0.6) k = 'error';
   let f = FOE[k];
@@ -66,6 +75,7 @@ export function spawn(k, x, y) {
   const late = max(0, m - 8);
   const hp =
     game.day.hp *
+    training() *
     (f.boss ? f.hp * (1 + late * 0.4) : f.hp * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,
@@ -156,6 +166,7 @@ function gem(x, y, v) {
 function die(e) {
   e.dead = 1;
   game.kills++;
+  if (game.kills === 300) earn('crowd');
   burst(e.x, e.y, e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
   if (e.k === 'xls')
     for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
@@ -170,6 +181,7 @@ function die(e) {
       earn('paperjam');
       if (e.hits === game.p.hits) earn('paperless');
     }
+    if (e.k === 'meeting') earn('meeting');
     sfx('boom');
     game.shake = 14;
     if (game.boss === e) game.boss = null;

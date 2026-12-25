@@ -4,6 +4,8 @@ export const ACHIEVEMENTS = {
   noon: { w: 'laser' },
   paperjam: { w: 'rubberband' },
   greenthumb: { w: 'plant' },
+  crowd: { w: 'chair' },
+  meeting: { w: 'mail' },
   promoted: { g: 100 },
   smokebreak: { g: 120 },
   cake: {

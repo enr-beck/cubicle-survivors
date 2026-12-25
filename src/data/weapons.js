@@ -52,6 +52,7 @@ export const WEAP = {
   chair: {
     i: 'chair',
     mate: 'sneakers',
+    requires: 'crowd',
     s: [
       [1, 24, 1],
       [1, 34, 1],
@@ -64,6 +65,7 @@ export const WEAP = {
   mail: {
     i: 'cc',
     mate: 'magnet',
+    requires: 'meeting',
     s: [
       [125, 14, 3.8],
       [148, 18, 3.7],

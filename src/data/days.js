@@ -44,3 +44,6 @@ export const DAY_TYPES = [
     money: 2,
   },
 ];
+/* Einarbeitungszeit: Um diesen Anteil halten Gegner weniger aus, je Waffe, die hier genannt und noch gesperrt ist.
+   Ohne sie wären die ersten Runden ohne Bürostuhl und Rundmail deutlich schwerer. */
+export const TRAINING = { relief: 0.2, weapons: ['chair', 'mail'] };

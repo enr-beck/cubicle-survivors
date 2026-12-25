@@ -372,6 +372,8 @@ ${r.points} points on attempt ${r.attempt}`,
     noon: { name: 'Lunch break', text: 'Hold out until 12:00.' },
     paperjam: { name: 'Paper jam cleared', text: 'Defeat the printer.' },
     greenthumb: { name: 'Green thumb', text: 'Reach level 20 in one run.' },
+    crowd: { name: 'Bulk processing', text: 'Deal with 300 enemies in one run.' },
+    meeting: { name: 'Meeting adjourned', text: 'Defeat the meeting.' },
     promoted: { name: 'Career ladder', text: 'Promote a weapon.' },
     smokebreak: { name: 'Smoke-free break', text: 'Survive a fire alarm without taking damage.' },
     cake: {
