@@ -9,7 +9,7 @@ import { event } from './game/events.js';
 import { update } from './game/update.js';
 import { reset } from './game/run.js';
 import { applyLanguage } from './ui/language.js';
-import { deal, choose } from './ui/offers.js';
+import { deal, choose, slots } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
@@ -51,6 +51,7 @@ if (location.hash === '#test')
       return game.rolls;
     },
     spawn,
+    slots,
     get plants() {
       return game.plants;
     },

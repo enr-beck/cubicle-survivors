@@ -121,21 +121,23 @@ export function choose(i) {
   show('play');
 }
 
+/* Leiste unten links, Waffen und Ausstattung getrennt. Ohne Ausstattung fehlt deren Gruppe. */
 export function slots() {
+  const slot = (image, name, level, evolved) =>
+    `<div class="slot ${evolved ? 'evo' : ''}"><img src="${icon(image)}" alt="${name}"><b>${evolved ? '★' : level}</b></div>`;
+  const group = (id, title, items) =>
+    items.length
+      ? `<section class="${id}"><h3>${title}</h3><div class="row">${items.join('')}</div></section>`
+      : '';
+  const weapons = Object.entries(game.p.w).map(([k, level]) => {
+    const evolved = level > 5;
+    return slot((evolved && EI[k]) || WEAP[k].i, texts.weapons[k].name, level, evolved);
+  });
+  const gear = Object.entries(game.p.p).map(([k, level]) =>
+    slot(PASS[k].i, texts.gear[k].name, level),
+  );
   $('slots').innerHTML =
-    Object.keys(game.p.w)
-      .map((k) => {
-        const e = game.p.w[k] > 5,
-          i = e ? EI[k] || WEAP[k].i : WEAP[k].i;
-        return `<div class="${e ? 'evo' : ''}"><img src="${icon(i)}" alt="${texts.weapons[k].name}"><b>${e ? '★' : game.p.w[k]}</b></div>`;
-      })
-      .join('') +
-    Object.keys(game.p.p)
-      .map(
-        (k) =>
-          `<div><img src="${icon(PASS[k].i)}" alt="${texts.gear[k].name}"><b>${game.p.p[k]}</b></div>`,
-      )
-      .join('');
+    group('weapons', texts.hud.weapons, weapons) + group('gear', texts.hud.gear, gear);
 }
 $('cards').onclick = (e) => {
   const b = e.target.closest('button');
