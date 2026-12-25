@@ -1,5 +1,20 @@
 /* Ein Zeitschritt des Spiels. */
-import { abs, floor, TAU, min, max, sin, cos, hypot, random, rnd, pick, clock } from '../util.js';
+import {
+  abs,
+  floor,
+  TAU,
+  PI,
+  min,
+  max,
+  sin,
+  cos,
+  atan2,
+  hypot,
+  random,
+  rnd,
+  pick,
+  clock,
+} from '../util.js';
 import { vis } from '../canvas.js';
 import { DAY } from '../data/days.js';
 import { texts } from '../i18n.js';
@@ -46,6 +61,28 @@ function updateCables() {
       }
     });
   }
+}
+
+/* Ein Schaumstoffpfeil prallt zum nächsten Gegner ab, den er noch nicht getroffen hat. */
+function ricochet(s) {
+  let b = null,
+    d = 200 ** 2;
+  near(s.x, s.y, 200, (e) => {
+    const q = (e.x - s.x) ** 2 + (e.y - s.y) ** 2;
+    if (q < d && !s.h.includes(e)) {
+      d = q;
+      b = e;
+    }
+  });
+  if (!b) return false;
+  const a = atan2(b.y - s.y, b.x - s.x),
+    v = hypot(s.vx, s.vy);
+  s.vx = cos(a) * v;
+  s.vy = sin(a) * v;
+  s.rot = a + PI / 2;
+  s.t = max(s.t, 0.4);
+  s.bounce--;
+  return true;
 }
 
 export function update(dt) {
@@ -144,11 +181,22 @@ export function update(dt) {
         s.h.push(e);
         const q = hypot(s.vx, s.vy) || 1;
         hit(e, s.d, s.src, (s.vx / q) * 75, (s.vy / q) * 75);
+        if (s.bounce > 0 && ricochet(s)) return false;
         if (s.pc-- <= 0) {
           s.t = 0;
           return false;
         }
       }
+    });
+  }
+  /* Pfeile der Minigun bleiben kurz liegen und bremsen, wer darüber läuft */
+  for (const s of game.shots)
+    if (s.litter && s.t <= 0 && game.litter.length < 120)
+      game.litter.push({ x: s.x, y: s.y + 8, rot: s.rot, t: 1.6 });
+  for (const o of game.litter) {
+    o.t -= dt;
+    near(o.x, o.y, 14, (e) => {
+      if (hypot(e.x - o.x, e.y + e.r * 0.6 - o.y) < e.r + 14) e.slow = max(e.slow, 0.25);
     });
   }
   for (const c of game.chairs) {
@@ -320,6 +368,7 @@ export function update(dt) {
   game.pools = game.pools.filter((s) => s.t > 0);
   game.bands = game.bands.filter((s) => s.t > 0);
   game.plants = game.plants.filter((s) => s.t > 0);
+  game.litter = game.litter.filter((s) => s.t > 0);
   game.waves = game.waves.filter((w) => w.r < w.R);
   game.bad = game.bad.filter((b) => b.t > 0);
   game.gems = game.gems.filter((q) => !q.dead);

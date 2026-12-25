@@ -3,7 +3,7 @@ import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js
 import { vis } from '../canvas.js';
 import { WEAP } from '../data/weapons.js';
 import { sfx } from '../sound.js';
-import { pl, mulC, durationFactor, rangeFactor, game } from '../state.js';
+import { pl, mulC, durationFactor, rangeFactor, extraShots, game } from '../state.js';
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
 
@@ -63,8 +63,9 @@ export function fire(dt) {
         continue;
       }
       const a = atan2(e.y - game.p.y, e.x - game.p.x);
-      for (let i = 0; i < s[0]; i++) {
-        const b = a + (i - (s[0] - 1) / 2) * 0.13;
+      const n = s[0] + extraShots(k);
+      for (let i = 0; i < n; i++) {
+        const b = a + (i - (n - 1) / 2) * 0.13;
         game.shots.push({
           k: 'staple',
           src: k,
@@ -161,7 +162,7 @@ export function fire(dt) {
         game.p.cd[k] = 0.1;
         continue;
       }
-      for (let i = 0; i < s[0]; i++)
+      for (let i = 0; i < s[0] + extraShots(k); i++)
         game.bands.push({
           x: game.p.x,
           y: game.p.y - 8,
@@ -198,6 +199,37 @@ export function fire(dt) {
         game.plants.push(q);
       }
       game.p.cd[k] = s[3] * 0.75 * mulC();
+    }
+    if (k === 'blaster') {
+      const dart = (a) =>
+        game.shots.push({
+          k: 'dart',
+          src: k,
+          x: game.p.x + cos(a) * 14,
+          y: game.p.y - 8 + sin(a) * 14,
+          vx: cos(a) * 600,
+          vy: sin(a) * 600,
+          d: s[1],
+          pc: 0,
+          bounce: s[3],
+          litter: evo,
+          t: evo ? 0.5 : 0.8,
+          r: 8,
+          rot: a + PI / 2,
+          h: [],
+        });
+      if (evo) {
+        const n = s[0] + extraShots(k);
+        game.p.salvo += 0.37;
+        for (let i = 0; i < n; i++) dart(game.p.salvo + (i / n) * TAU);
+        game.p.cd[k] = s[2] * mulC();
+      } else {
+        /* Die Pfeile einer Salve folgen schnell aufeinander, jeder in die gerade gelaufene Richtung */
+        if (game.p.salvo <= 0) game.p.salvo = s[0] + extraShots(k);
+        dart(atan2(game.p.dy, game.p.dx) + rnd(-0.07, 0.07));
+        game.p.cd[k] = --game.p.salvo > 0 ? 0.06 : s[2] * mulC();
+      }
+      sfx('shot');
     }
     if (k === 'mail') {
       game.waves.push({

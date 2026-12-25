@@ -55,7 +55,7 @@ async function runPart(o) {
       upgrades: {},
       achievements:
         o.weapons === 'all'
-          ? ['noon', 'paperjam', 'greenthumb', 'crowd', 'meeting', 'manager']
+          ? ['noon', 'paperjam', 'greenthumb', 'crowd', 'meeting', 'rush', 'manager']
           : [],
     });
     const { won, seconds } = playDay(o.bot === 'smart');

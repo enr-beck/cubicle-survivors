@@ -220,6 +220,11 @@ export function draw(t) {
     }
   }
   g.globalAlpha = 1;
+  for (const o of game.litter) {
+    g.globalAlpha = min(1, o.t * 2.5) * 0.85;
+    putMid('dart', o.x, o.y, o.rot, 0.9);
+  }
+  g.globalAlpha = 1;
   for (const w of game.waves) {
     g.globalAlpha = 1 - (w.r / w.R) * 0.75;
     g.strokeStyle = '#dff3ff';
@@ -491,7 +496,7 @@ export function draw(t) {
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5, 5.5, INK);
       dotE(s.x, s.y, 3.6, 3.6, s.c);
-    } else putMid('staple', s.x, s.y, s.rot, 1);
+    } else putMid(s.k, s.x, s.y, s.rot, 1);
   for (const s of game.bad)
     putMid(s.k, s.x, s.y, s.k === 'ring' ? 0 : s.rot, s.k === 'ring' ? 1 + sin(t * 12) * 0.12 : 1);
   for (const q of game.bits) {

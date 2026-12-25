@@ -1,4 +1,6 @@
-/* Waffen und Ausstattung. Namen und Beschreibungen stehen in src/lang/. */
+/* Waffen und Ausstattung. Namen und Beschreibungen stehen in src/lang/.
+   since: erst ab diesem Datum in der täglichen Schicht, damit schon gespielte Tage dieselben Angebote behalten.
+   Deshalb kommt Neues auch immer ans Ende der Liste. */
 
 export const WEAP = {
   stapler: {
@@ -114,8 +116,23 @@ export const WEAP = {
       [4, 42, 165, 10],
     ],
   },
+  /* Pfeile pro Salve, Schaden, Pause, Abpraller. Die Superwaffe feuert ohne Salven in alle Richtungen. */
+  blaster: {
+    i: 'blaster',
+    mate: 'magazine',
+    requires: 'rush',
+    since: '2027-01-01',
+    s: [
+      [3, 11, 1.15, 1],
+      [4, 12, 1.1, 1],
+      [4, 15, 1.05, 2],
+      [5, 17, 1, 2],
+      [6, 20, 0.95, 3],
+      [5, 24, 0.2, 2],
+    ],
+  },
 };
-export const EI = { mugs: 'thermo', chair: 'throne', laser: 'beamer' };
+export const EI = { mugs: 'thermo', chair: 'throne', laser: 'beamer', blaster: 'minigun' };
 export const PASS = {
   caffeine: { i: 'pills' },
   tiepin: { i: 'pin' },
@@ -134,5 +151,10 @@ export const PASS = {
   wateringcan: {
     i: 'wateringcan',
     requires: 'greenthumb',
+  },
+  magazine: {
+    i: 'magazine',
+    requires: 'rush',
+    since: '2027-01-01',
   },
 };
