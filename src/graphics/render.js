@@ -4,6 +4,7 @@ import { g, calm, cam, W, H, Z, D, vis } from '../canvas.js';
 import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
 import { put, putEyes, putMid } from './sprites.js';
+import { COPY } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
@@ -357,7 +358,32 @@ export function draw(t) {
         g.restore();
       }
       const j = o.tele > 0 ? rnd(-3, 3) : 0;
-      const pose = [f, o.x + j, y - up, w * 0.05, o.x > game.p.x ? -1 : 1, 1 + abs(w) * 0.03];
+      /* zum Spieler gewandt, nur der fliehende Dieb dreht ihm den Rücken zu */
+      const left = o.x > game.p.x !== o.flee > 0;
+      const pose = [f, o.x + j, y - up, w * 0.05, left ? -1 : 1, 1 + abs(w) * 0.03];
+      if (o.k === 'copier' && o.aim) {
+        g.globalAlpha = 0.25 + 0.5 * (1 - o.act / COPY.warn);
+        g.lineCap = 'round';
+        line(
+          g,
+          [
+            [o.x, y - 40],
+            [o.aim.x, o.aim.y],
+          ],
+          13,
+          '#8ff0a8',
+        );
+        line(
+          g,
+          [
+            [o.x, y - 40],
+            [o.aim.x, o.aim.y],
+          ],
+          4,
+          '#fff',
+        );
+        g.globalAlpha = 1;
+      }
       if (o.port) {
         /* Der Hacker löst sich auf, sein Ziel ist schon als enger werdender Kreis zu sehen */
         const q = o.port.t / o.port.n,
@@ -376,7 +402,7 @@ export function draw(t) {
         put(o.k, f, x, v + o.r);
         g.globalAlpha = 0.25 + 0.75 * q;
       }
-      put(o.k, ...pose, o.fl > 0);
+      put(o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
       g.globalAlpha = 1;
       poses.push([o, pose]);
       if (o.k === 'update') {
@@ -412,7 +438,7 @@ export function draw(t) {
           o.walk ? sin(o.walk) * 0.05 : 0,
           o.fx,
           1,
-          o.hurt > 0.1,
+          o.hurt > 0.1 ? 'white' : '',
         );
     }
   }
@@ -546,6 +572,8 @@ export function draw(t) {
     g.restore();
   };
   if (game.boss && !inV(game.boss, -10)) arrow(game.boss, '#ff8a3c');
+  const thief = game.foes.find((e) => e.loot.length);
+  if (thief && !inV(thief, -10)) arrow(thief, '#ffd94a');
   if (game.cake && !inV(game.cake, -10)) arrow(game.cake, '#ff9dae');
   if (game.stick) {
     g.setTransform(D, 0, 0, D, 0, 0);

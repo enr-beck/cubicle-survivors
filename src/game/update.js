@@ -277,6 +277,7 @@ export function update(dt) {
   let lvl = false,
     mail = false;
   for (const q of game.gems) {
+    if (q.dead) continue;
     q.t += dt;
     const dx = game.p.x - q.x,
       dy = game.p.y - q.y,

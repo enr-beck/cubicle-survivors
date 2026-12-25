@@ -1,7 +1,7 @@
 /* Gegner finden, treffen und erscheinen lassen. */
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { vis } from '../canvas.js';
-import { FOE } from '../data/foes.js';
+import { FOE, THEFT, COPY } from '../data/foes.js';
 import { TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
@@ -59,14 +59,20 @@ const training = () =>
     ? 1
     : 1 - TRAINING.relief * TRAINING.weapons.filter((k) => !isUnlocked(WEAP[k])).length;
 
-export function spawn(k, x, y) {
-  if (k === 'note' && game.place === 'server' && random() < 0.6) k = 'error';
+/* by: der Kopierer, wenn der neue Gegner eine Kopie ist */
+export function spawn(k, x, y, by = null) {
+  if (k === 'note' && !by && game.place === 'server' && random() < 0.6) k = 'error';
   let f = FOE[k];
   const m = game.T / 60;
-  if (f.cap && game.foes.filter((e) => e.k === k && !e.dead).length >= f.cap) {
+  if (
+    f.cap &&
+    (game.foes.filter((e) => e.k === k && !e.dead).length >= f.cap ||
+      game.T - game.lastSpawn[k] < f.pause)
+  ) {
     k = 'note';
     f = FOE.note;
   }
+  game.lastSpawn[k] = game.T;
   if (texts.foeIntros[k] && !game.seen[k]) {
     game.seen[k] = 1;
     say(texts.foeIntros[k]);
@@ -76,6 +82,7 @@ export function spawn(k, x, y) {
   const hp =
     game.day.hp *
     training() *
+    (by ? COPY.hp : 1) *
     (f.boss ? f.hp * (1 + late * 0.4) : f.hp * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,
@@ -104,6 +111,10 @@ export function spawn(k, x, y) {
     lure: random() < 0.6,
     pan: 0,
     pt: 0,
+    by,
+    loot: [],
+    flee: 0,
+    aim: null,
   };
   game.foes.push(e);
   return e;
@@ -148,7 +159,8 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   if (e.hp <= 0.01) die(e);
 }
 
-function gem(x, y, v) {
+/* safe: Rückgabe vom Dieb, die kein anderer noch einmal stehlen und verdoppeln kann */
+function gem(x, y, v, safe = false) {
   if (game.gems.length > 300) {
     pick(game.gems).v += v;
     return;
@@ -160,13 +172,14 @@ function gem(x, y, v) {
     k: v >= 10 ? 'clip3' : v >= 3 ? 'clip2' : 'clip1',
     go: 0,
     t: rnd(0, 6),
+    safe,
   });
 }
 
 function die(e) {
   e.dead = 1;
-  game.kills++;
-  if (game.kills === 300) earn('crowd');
+  /* Kopien zählen nicht und lassen nichts fallen, sonst wäre der Kopierer eine Goldgrube */
+  if (!e.by && ++game.kills === 300) earn('crowd');
   burst(e.x, e.y, e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
   if (e.k === 'xls')
     for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
@@ -174,7 +187,14 @@ function die(e) {
       game.bad[game.bad.length - 1].t = 1.25;
     }
   if (e.k === 'cal')
-    for (let i = 0; i < 3; i++) spawn('mini', e.x + rnd(-16, 16), e.y + rnd(-16, 16));
+    for (let i = 0; i < 3; i++) spawn('mini', e.x + rnd(-16, 16), e.y + rnd(-16, 16), e.by);
+  for (const v of e.loot) gem(e.x + rnd(-40, 40), e.y + rnd(-40, 40), v * THEFT.back, true);
+  if (e.k === 'copier')
+    for (const o of game.foes)
+      if (o.by === e && !o.dead) {
+        o.dead = 1;
+        burst(o.x, o.y, 5, ['#fff', '#d8d8d8', '#9a9a9a']);
+      }
   if (e.f.boss) {
     game.bonus += e.f.xp;
     /* Die Bosse im Serverraum zählen für dieselben Erfolge wie ihre Kollegen im Büro */
@@ -196,7 +216,7 @@ function die(e) {
       game.winT = 1.1;
       game.p.inv = 3;
     }
-  } else {
+  } else if (!e.by) {
     gem(e.x, e.y, e.f.xp);
     const r = random();
     if (r < 0.011) game.gems.push({ x: e.x + 12, y: e.y, k: 'bread', t: 0, go: 0 });

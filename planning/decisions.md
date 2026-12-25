@@ -14,7 +14,7 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 |---|---|---|
 | Großraumbüro | klug | 50 von 80 |
 | Großraumbüro | zufällig | 8 von 80 |
-| Serverraum | klug | 95 von 200 |
+| Serverraum | klug | 108 von 200 |
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
@@ -22,7 +22,22 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 - **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
 - **Erfolge:** Der Serverschrank zählt wie der Drucker für „Papierstau behoben“ und „Papierlos“, der Hacker wie das Meeting für „Meeting vertagt“. So lassen sich Gummiband und Rundmail in beiden Stockwerken freischalten.
 - **Vertauschte Steuerung:** 1,6 Sekunden Ankündigung, dann 2,6 Sekunden vertauscht, mit Ring, Pfeilen und Text an der Spielfigur. Der Hacker steht dabei still. Der Bot denkt nach 0,6 Sekunden um.
-- **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann mit Drucker und Meeting 180 von 400 Runden, mit den neuen Bossen 95 von 200.
+- **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann mit Drucker und Meeting 180 von 400 Runden, mit den neuen Bossen 95 von 200. Zusammen mit Dieb und Kopierer waren es danach 108 von 200.
+
+## Dieb und Kopierer
+Beide ersetzen im Tagesablauf vorhandene Gegner, der Dieb ab 12 Uhr und der Kopierer ab 13 Uhr. Es gibt höchstens einen von jeder Sorte, und nach dem Erscheinen dauert es mindestens 16 beziehungsweise 18 Sekunden bis zum nächsten. Dazwischen kommen Haftnotizen.
+
+- **Dieb:** Er stiehlt nur Erfahrung, die auf dem Boden liegt, höchstens sechs Klammern. Auf der Flucht ist er immer langsamer als der Spieler, bleibt in der Nähe und behält die Beute, bis er besiegt ist. Außerhalb des Bildes zeigt ein gelber Pfeil auf ihn. Was er doppelt zurückgibt, kann kein Dieb noch einmal stehlen.
+- **Kopierer:** Höchstens sechs graue Kopien gleichzeitig, mit 80 % der Ausdauer. Sie bringen keine Erfahrung und zählen nicht als erledigt, damit sich das Farmen nicht lohnt. Ist der Kopierer besiegt, verschwinden sie.
+
+Gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro:
+
+| Bot | Vorher | Nachher |
+|---|---|---|
+| klug | 162 von 320 | 170 von 320 |
+| zufällig | 4 von 80 | 10 von 80 |
+
+In der ersten Runde (`--weapons start`) gewann der kluge Bot nachher 35 von 80 Runden, im Serverraum mit allen Waffen 37 von 80.
 
 ## Waffen freischalten
 - **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.

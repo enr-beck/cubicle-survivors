@@ -75,7 +75,7 @@ const { spawn, hit } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY } = await import('../src/data/foes.js');
 const { ART } = await import('../src/graphics/art.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 
@@ -127,6 +127,28 @@ const fight = (k) => {
   p.hp = p.mh = 1e6;
   p.w = {};
   return { p, boss: (game.boss = spawn(k, 200, 0)) };
+};
+/* Eine Runde, in der nichts von selbst passiert: keine Waffen, kein Nachschub, keine Ereignisse. */
+const startIdle = () => {
+  const idle = () => [0, 0];
+  idle.manual = true;
+  test.bot(idle);
+  Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
+  test.S.achievements = [];
+  test.reset();
+  game.spawnT = game.rushT = game.evT = 1e9;
+  game.p.w = {};
+  game.p.hp = game.p.mh = 1e9;
+  game.p.need = 1e9;
+  game.hour = 0;
+  return game.p;
+};
+const run = (seconds) => {
+  for (let i = 0; i < seconds * 30; i++) {
+    /* die Zeit bleibt in der ersten Stunde, damit kein Boss erscheint */
+    game.T = Math.min(game.T, 50);
+    test.update(1 / 30);
+  }
 };
 
 const CHECKS = {
@@ -406,6 +428,82 @@ const CHECKS = {
   'Shop-Käufe wirken im normalen Tag, aber nicht in der täglichen Schicht'() {
     assert(maxHealth({ cushion: 5 }) > maxHealth({}));
     assert.strictEqual(maxHealth({ cushion: 5 }, day(2027, 3, 3)), maxHealth({}, day(2027, 3, 3)));
+  },
+  'Neue Gegner: Dieb und Kopierer erscheinen einzeln und mit Pause, sonst kommt eine Haftnotiz'() {
+    startIdle();
+    for (const k of ['thief', 'copier']) {
+      const first = spawn(k, 900, 900);
+      assert.strictEqual(first.k, k);
+      assert.strictEqual(spawn(k, 900, 900).k, 'note');
+      hit(first, 1e9);
+      assert.strictEqual(spawn(k, 900, 900).k, 'note');
+      game.T += FOE[k].pause;
+      assert.strictEqual(spawn(k, 900, 900).k, k);
+    }
+  },
+  'Dieb: Er sammelt Erfahrung ein, flieht damit und gibt sie besiegt doppelt zurück'() {
+    const p = startIdle();
+    const e = spawn('thief', 300, 0);
+    for (let i = 0; i < 12; i++)
+      game.gems.push({ x: 330 + i * 5, y: 0, v: 3, k: 'clip2', go: 0, t: 0 });
+    run(3);
+    assert.strictEqual(e.loot.length, THEFT.max);
+    assert.strictEqual(game.gems.length, 12 - THEFT.max);
+    /* so nah am Spieler, dass er flieht: langsamer als der Spieler, selbst wenn er angetrieben wird */
+    Object.assign(e, { x: 100, y: 0, haste: 1 });
+    run(0.5);
+    assert(e.x > 110, 'flieht nicht');
+    assert(e.x - 100 < p.v * 0.5, 'zu schnell');
+    game.gems = [];
+    hit(e, 1e9);
+    const back = game.gems.filter((q) => q.safe);
+    assert.deepStrictEqual(
+      back.map((q) => q.v),
+      Array(THEFT.max).fill(3 * THEFT.back),
+    );
+    /* der nächste Dieb lässt die Rückgabe liegen */
+    game.gems = back;
+    game.T += FOE.thief.pause;
+    const next = spawn('thief', back[0].x + 5, back[0].y);
+    run(1);
+    assert.strictEqual(next.loot.length, 0);
+  },
+  'Dieb: Auch ohne Verfolgung bleibt er mit der Beute in Reichweite'() {
+    startIdle();
+    const e = spawn('thief', 200, 0);
+    e.loot = [1, 1];
+    for (let i = 0; i < 40; i++) {
+      run(1);
+      assert(!e.dead && e.loot.length === 2);
+      assert(Math.abs(e.x) < 900 && Math.abs(e.y) < 800, `nach ${i} s bei ${e.x}, ${e.y}`);
+    }
+  },
+  'Kopierer: Kopien sind begrenzt, bringen nichts ein und verschwinden mit ihm'() {
+    startIdle();
+    const e = spawn('copier', 400, 0),
+      copies = () => game.foes.filter((o) => o.by === e && !o.dead);
+    const cal = spawn('cal', 420, 40);
+    let most = 0;
+    for (let i = 0; i < 60; i++) {
+      /* das Original bleibt beim Kopierer stehen */
+      Object.assign(cal, { x: 420, y: 40 });
+      Object.assign(e, { x: 400, y: 0 });
+      for (const o of copies()) Object.assign(o, { x: 420, y: 60 });
+      run(1);
+      most = Math.max(most, copies().length);
+    }
+    assert.strictEqual(most, COPY.max);
+    assert(copies().every((o) => o.k === 'cal' && o.mh < cal.mh));
+    /* auch die Splitter einer Kopie sind Kopien */
+    game.gems = [];
+    const { kills } = game;
+    for (let i = 0; i < 3; i++) for (const o of copies()) hit(o, 1e9);
+    assert.deepStrictEqual([game.gems.length, game.kills, copies().length], [0, kills, 0]);
+    spawn('note', 400, 50, e);
+    hit(e, 1e9);
+    assert.strictEqual(copies().length, 0);
+    assert.strictEqual(game.kills, kills + 1);
+    assert(!cal.dead);
   },
   'Stromausfall: Bei jedem Gegner leuchten Augen innerhalb seiner Zeichnung'() {
     const canvas = document.createElement('canvas').getContext('2d');
