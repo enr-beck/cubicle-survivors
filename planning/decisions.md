@@ -17,6 +17,21 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein: Dort gewann der Bot 8 von 24 Runden, er weicht den Kabeln aber nicht aus.
 
+## Dieb und Kopierer
+Beide ersetzen im Tagesablauf vorhandene Gegner, der Dieb ab 12 Uhr und der Kopierer ab 13 Uhr. Es gibt höchstens einen von jeder Sorte, und nach dem Erscheinen dauert es mindestens 16 beziehungsweise 18 Sekunden bis zum nächsten. Dazwischen kommen Haftnotizen.
+
+- **Dieb:** Er stiehlt nur Erfahrung, die auf dem Boden liegt, höchstens sechs Klammern. Auf der Flucht ist er immer langsamer als der Spieler, bleibt in der Nähe und behält die Beute, bis er besiegt ist. Außerhalb des Bildes zeigt ein gelber Pfeil auf ihn. Was er doppelt zurückgibt, kann kein Dieb noch einmal stehlen.
+- **Kopierer:** Höchstens sechs graue Kopien gleichzeitig, mit 80 % der Ausdauer. Sie bringen keine Erfahrung und zählen nicht als erledigt, damit sich das Farmen nicht lohnt. Ist der Kopierer besiegt, verschwinden sie.
+
+Gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro:
+
+| Bot | Vorher | Nachher |
+|---|---|---|
+| klug | 162 von 320 | 170 von 320 |
+| zufällig | 4 von 80 | 10 von 80 |
+
+In der ersten Runde (`--weapons start`) gewann der kluge Bot nachher 35 von 80 Runden, im Serverraum mit allen Waffen 37 von 80.
+
 ## Waffen freischalten
 - **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
 - **Bürostuhl:** 300 Gegner in einer Runde erledigen. **Rundmail:** das Meeting besiegen. Turnschuhe und Magnet gibt es trotzdem von Anfang an, weil sie auch ohne die Waffe nützen.
@@ -36,7 +51,7 @@ Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons star
 ## Schaumstoffblaster
 - **Name:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“.
 - **Unterschied zum Tacker:** Er zielt nicht selbst, sondern über die Laufrichtung. Dafür prallen die Pfeile auf andere Gegner ab.
-- **Freischalten:** 500 Gegner in einer Minute, zusammen mit dem Ersatzmagazin. Die zuerst geplanten 100 schaffte sogar der zufällige Bot fast immer schon in der ersten Spielminute. An 500 kommt in der ersten Runde der kluge Bot in 21 von 30 Runden, meist kurz vor 14 Uhr, der zufällige in 4 von 30.
+- **Freischalten:** 500 Gegner in einer Minute, zusammen mit dem Ersatzmagazin. Die zuerst geplanten 100 schaffte sogar der zufällige Bot fast immer schon in der ersten Spielminute. Kopien des Kopierers zählen nicht mit. An 500 kommt (gemessen vor Dieb und Kopierer) in der ersten Runde der kluge Bot in 21 von 30 Runden, meist kurz vor 14 Uhr, der zufällige in 4 von 30.
 - **Keine Einarbeitungszeit:** Solange er gesperrt ist, sind die Runden wie vorher, es fehlt also nichts, was auszugleichen wäre.
 - **Ersatzmagazin:** Tacker und Gummiband bekommen nur auf Stufe 1, 3 und 5 einen Schuss mehr. Auf jeder Stufe wäre der Tag für den zufälligen Bot zu leicht geworden.
 
@@ -47,6 +62,7 @@ Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
 | Vorher | 110 von 200 | 25 von 320 |
 | Ersatzmagazin auf jeder Stufe für alle | 104 von 190 | 47 von 320 |
 | Eingebaut | 58 von 100 | 19 von 200 |
+| Eingebaut, dazu Dieb und Kopierer | 53 von 100 | 8 von 100 |
 
 ## Spielfiguren
 - **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Hausmeister und IT-Kollegin kommen dazu, sobald ihre Waffe befördert ist. Bei den sechs weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte Figuren bleiben erhalten.

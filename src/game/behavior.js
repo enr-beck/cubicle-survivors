@@ -1,17 +1,77 @@
 /* Verhalten der Gegner. */
-import { TAU, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
+import { TAU, min, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
 import { vis } from '../canvas.js';
+import { THEFT, COPY } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
 import { near, rim, spawn, hurt, shoot } from './combat.js';
 
+/* Wohin der Dieb läuft: zur nächsten liegenden Erfahrung, mit Beute weg vom Spieler.
+   Er bleibt dabei in Sichtweite und behält die Beute, bis er besiegt ist. */
+function thiefGoal(e, d, dt) {
+  const { p } = game,
+    [A, B] = vis();
+  if (e.loot.length && d < THEFT.shy) e.flee = 2.5;
+  if (abs(p.x - e.x) > A - 20 || abs(p.y - e.y) > B - 20) e.flee = 0;
+  if (e.flee > 0) {
+    e.flee -= dt;
+    return { x: 2 * e.x - p.x, y: 2 * e.y - p.y };
+  }
+  if (e.loot.length >= THEFT.max) return p;
+  let b = null,
+    bd = 600;
+  for (const q of game.gems) {
+    if (!q.v || q.go || q.safe || q.dead || q === e.skip) continue;
+    const l = hypot(q.x - e.x, q.y - e.y);
+    if (l < bd) {
+      bd = l;
+      b = q;
+    }
+  }
+  if (!b) return p;
+  if (bd < e.r + 14) {
+    b.dead = 1;
+    e.loot.push(b.v);
+    e.say = texts.theft;
+    e.sayT = 1.2;
+    sfx('steal');
+  }
+  /* kommt er nicht heran, zum Beispiel wegen eines Möbelstücks, versucht er es woanders */
+  if (b !== e.aim) {
+    e.aim = b;
+    e.chase = 0;
+  } else if ((e.chase += dt) > 6) e.skip = b;
+  return b;
+}
+
+/* Der Kopierer nimmt einen Gegner in seiner Nähe ins Visier und stellt kurz darauf eine Kopie daneben. */
+function copy(e) {
+  const inRange = (o) => !o.dead && hypot(o.x - e.x, o.y - e.y) < COPY.range;
+  if (e.aim) {
+    const o = e.aim;
+    e.aim = null;
+    e.act = COPY.every;
+    if (!inRange(o)) return;
+    spawn(o.k, o.x + rnd(-24, 24), o.y + rnd(-24, 24), e);
+    sfx('copy');
+    return;
+  }
+  e.act = 0.4;
+  if (game.foes.filter((o) => o.by === e && !o.dead).length >= COPY.max) return;
+  const c = game.foes.filter((o) => !o.f.boss && !o.f.cap && !o.by && inRange(o));
+  if (!c.length) return;
+  e.aim = pick(c);
+  e.act = COPY.warn;
+}
+
 export function brain(e, dt) {
   const dx = game.p.x - e.x,
     dy = game.p.y - e.y,
     d = hypot(dx, dy) || 1;
-  let a = atan2(dy, dx),
+  const goal = e.k === 'thief' ? thiefGoal(e, d, dt) : game.p;
+  let a = atan2(goal.y - e.y, goal.x - e.x),
     v = e.v;
   e.act -= dt;
   e.t += dt;
@@ -39,6 +99,10 @@ export function brain(e, dt) {
       }
     }
   }
+  if (e.k === 'copier') {
+    if (d < 230) v = 0;
+    if (e.act <= 0) copy(e);
+  }
   if (e.haste > 0) {
     e.haste -= dt;
     v *= 1.35;
@@ -63,6 +127,7 @@ export function brain(e, dt) {
       }
     }
   }
+  if (e.flee > 0) v = min(v * 1.25, game.p.v * THEFT.speed);
   if (e.k === 'printer' && e.act <= 0) {
     e.n++;
     const r = e.n % 3 === 0,
@@ -171,10 +236,10 @@ export function brain(e, dt) {
       if (q.k !== 'rack') e.turn = 0.45;
       else if (abs(e.x - q.x) < q.w) {
         const m = q.y - q.h / 2;
-        if (e.y > m !== game.p.y > m) {
+        if (e.y > m !== goal.y > m) {
           const l = q.x - q.w - e.r - 7,
             u = q.x + q.w + e.r + 7;
-          e.detour = abs(e.x - l) + abs(game.p.x - l) < abs(e.x - u) + abs(game.p.x - u) ? l : u;
+          e.detour = abs(e.x - l) + abs(goal.x - l) < abs(e.x - u) + abs(goal.x - u) ? l : u;
           e.turn = 4;
         }
       } else if (e.y < q.y && e.y > q.y - q.h) e.turn = 0.45;
