@@ -2,16 +2,16 @@
 
 Die Kantine wird das dritte Stockwerk. Man rutscht auf Suppenpfützen, weicht rollenden Tabletts aus und trifft um 17 Uhr auf die Kantinenchefin.
 
+## Entschieden
+- **Freischalten:** durch einen Sieg im Serverraum (Enrico, 25.12.2026). Solche Siege speichert das Spiel bisher nicht, auch wer dort schon gewonnen hat, muss es also noch einmal schaffen. Deshalb kommt der Erfolg dafür gleich mit dem ersten Pull Request.
+
 ## Offene Entscheidungen
 Solange Enrico nicht entschieden hat, gilt die Empfehlung als Annahme.
 
 | Frage | Empfehlung | Alternativen |
 |---|---|---|
-| Wodurch wird sie freigeschaltet? | Sieg im Serverraum | Sieg im Großraumbüro, also zusammen mit dem Serverraum, oder Sieg am „Montag“ |
 | Wie schwer ist sie, und was zahlt sie? | etwas schwerer als der Serverraum, 50 % mehr Gehalt | so schwer wie der Serverraum mit 25 % mehr, oder zwischen Büro und Serverraum mit 15 % mehr |
 | Was ist außer der Kantinenchefin neu? | zwei eigene Bosse um 12 und 15 Uhr und zwei eigene Gegner | nur die Bosse, oder vorerst nur die Kantinenchefin |
-
-**Siege im Serverraum** speichert das Spiel bisher nicht. Bei der Empfehlung muss also auch dort noch einmal gewinnen, wer es schon geschafft hat. Deshalb kommt der Erfolg dafür gleich mit dem ersten Pull Request.
 
 ## Fest eingeplant
 - **Tägliche Schicht:** Die Kantine kommt ab einem festen Datum nach ihrer Fertigstellung vor. Frühere Tage behalten ihr Stockwerk. Danach ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Dafür wird dieselbe Zufallszahl neu aufgeteilt und keine zusätzliche gezogen, sonst änderten sich andere Werte des Tages. Wie der Serverraum ist die Kantine dort auch spielbar, wenn sie noch gesperrt ist.
