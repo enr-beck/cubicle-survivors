@@ -21,7 +21,7 @@ export const ACHIEVEMENTS = {
   team: { g: 600 },
   allstaff: { g: 1000 },
 };
-/* hp: Leben, v: Tempo, mag: Sammelweite, arm: erlittener Schaden, cd: Ladezeit, dmg: Schaden,
+/* hp: Leben, v: Tempo, mag: Sammelweite, cd: Ladezeit, dmg: Schaden,
    xp: Erfahrung, range: Reichweite, pay: Gehalt, regen: Heilung pro Sekunde, rolls: zusätzliches Mischen.
    unlock: Aufgabe mit der Startwaffe, 'promote' befördert sie, 'win' besiegt damit befördert den Boss um 17 Uhr */
 export const CHARACTERS = {
@@ -34,17 +34,17 @@ export const CHARACTERS = {
   intern: {
     c: '#ff9dae',
     w: 'mugs',
-    hp: 75,
+    hp: 85,
     v: 1.18,
     mag: 1.3,
+    xp: 1.1,
     unlock: 'promote',
   },
   janitor: {
     c: '#9fe0d0',
     w: 'chair',
-    hp: 150,
+    hp: 130,
     v: 0.88,
-    arm: 0.9,
     unlock: 'promote',
   },
   it: {

@@ -38,21 +38,34 @@ Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons star
 - **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.
 - **Erfolge:** „Teamgeist“ verlangt weiterhin nur die ersten vier Figuren, „Betriebsausflug“ alle neun.
 
-Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe von je 80 Runden:
+Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe:
 
 | Figur | Gewonnen |
 |---|---|
-| Hausmeister | 62 |
-| Gärtnerin | 44 |
-| Sachbearbeiter | 42 |
-| IT-Kollegin | 41 |
-| Barista | 38 |
-| Azubi | 33 |
-| Abteilungsleiter | 31 |
-| Buchhalterin | 30 |
-| Praktikantin | 24 |
+| Hausmeister | 124 von 200 |
+| Sachbearbeiter | 206 von 360 |
+| Gärtnerin | 44 von 80 |
+| IT-Kollegin | 41 von 80 |
+| Praktikantin | 100 von 200 |
+| Barista | 38 von 80 |
+| Azubi | 33 von 80 |
+| Abteilungsleiter | 31 von 80 |
+| Buchhalterin | 30 von 80 |
 
 Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
+
+**Ausgleich von Hausmeister und Praktikantin:** Vorher gewann der Hausmeister 123 von 160 Runden (150 Leben, 10 % weniger Schaden) und die Praktikantin 95 von 260 (75 Leben, keine zusätzliche Erfahrung). Die Praktikantin liegt absichtlich etwas unter dem Sachbearbeiter, weil ein Mensch ihr Tempo vermutlich besser nutzt als der Bot. Verworfen:
+
+| Figur | Variante | Gewonnen |
+|---|---|---|
+| Hausmeister | 120 Leben, weiter 10 % weniger Schaden | 74 von 100 |
+| Hausmeister | 120 Leben, kein Schadensbonus | 66 von 100 |
+| Praktikantin | 85 Leben, sonst wie vorher | 132 von 300 |
+| Praktikantin | 90 Leben, sonst wie vorher | 90 von 200 |
+| Praktikantin | 85 Leben, +50 % Sammelweite | 78 von 200 |
+| Praktikantin | 85 Leben, +15 % Erfahrung | 114 von 200 |
+
+100 Runden können täuschen: Die Praktikantin mit +60 % Sammelweite gewann 59 von 100, mit +50 % in 200 Runden war davon nichts zu sehen. Knappe Ergebnisse deshalb mit frischen Runden bestätigen.
 
 ## Tägliche Schicht
 - Ab dem 1. Januar 2027 kommen alle neun Figuren vor. Frühere Tage behalten ihre Figur, damit schon gespielte Ergebnisse stimmen.

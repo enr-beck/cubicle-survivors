@@ -203,7 +203,7 @@ function die(e) {
 
 export function hurt(d) {
   if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
-  d *= (1 - 0.07 * pl('thickskin')) * game.day.dm * (game.character.arm || 1);
+  d *= (1 - 0.07 * pl('thickskin')) * game.day.dm;
   game.p.hp -= d;
   game.p.hits++;
   game.p.inv = 0.45;
