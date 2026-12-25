@@ -1,6 +1,6 @@
 /* Wann welcher Boss erscheint, für den Tagesablauf und den Fortschrittsbalken. */
 import { floor } from '../util.js';
-import { BOSSES } from '../data/days.js';
+import { BOSSES, PLACES } from '../data/days.js';
 
 /* Boss zu Beginn einer Spielminute. In den Überstunden kommt alle zwei Minuten ein zufälliger. */
 export function bossAt(m, place) {
@@ -8,8 +8,8 @@ export function bossAt(m, place) {
   return bossIn(BOSSES[m], place) || null;
 }
 
-/* Im Serverraum vertritt das Zwangs-Update den Chef */
-export const bossIn = (k, place) => (k === 'manager' && place === 'server' ? 'update' : k);
+/* Manche Stockwerke haben eigene Bosse, siehe PLACES */
+export const bossIn = (k, place) => PLACES[place].bosses?.[k] || k;
 
 /* Abschnitt des Fortschrittsbalkens: der ganze Arbeitstag, in den Überstunden
    jeweils die zwei Minuten bis zum nächsten Boss. Zeiten in Sekunden. */

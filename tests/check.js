@@ -73,6 +73,8 @@ const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { spawn, hit, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
+const { SURGE } = await import('../src/game/map.js');
+const { SWAP } = await import('../src/game/server-bosses.js');
 const { FOE, THEFT, COPY } = await import('../src/data/foes.js');
 const { ART } = await import('../src/graphics/art.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
@@ -114,6 +116,18 @@ const maxHealth = (upgrades, shift) => {
   return test.s.p.mh;
 };
 
+const step = () => test.update(1 / 30);
+/* Serverraum mit einem einzigen Boss neben der Spielfigur, ohne Waffen, Nachschub und Ereignisse */
+const fight = (k) => {
+  Object.assign(test.S, { character: 'hero', day: 0, place: 'server', upgrades: {} });
+  test.bot(null);
+  test.reset();
+  Object.assign(game, { hour: 0, spawnT: 1e6, rushT: 1e6, evT: 1e6 });
+  const { p } = game;
+  p.hp = p.mh = 1e6;
+  p.w = {};
+  return { p, boss: (game.boss = spawn(k, 200, 0)) };
+};
 /* Eine Runde, in der nichts von selbst passiert: keine Waffen, kein Nachschub, keine Ereignisse. */
 const startIdle = () => {
   const idle = () => [0, 0];
@@ -197,6 +211,69 @@ const CHECKS = {
     assert.deepStrictEqual(test.S.achievements, ['crowd']);
     defeat('meeting');
     assert.deepStrictEqual(test.S.achievements, ['crowd', 'meeting']);
+  },
+  'Bosse: Serverschrank und Hacker zählen für dieselben Erfolge wie Drucker und Meeting'() {
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'server', achievements: [] });
+    test.reset();
+    const cabinet = spawn('cabinet', 900, 900);
+    test.s.p.hits++;
+    hit(cabinet, 1e9);
+    assert.deepStrictEqual(test.S.achievements, ['paperjam']);
+    hit(spawn('cabinet', 900, 900), 1e9);
+    assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless']);
+    hit(spawn('hacker', 900, 900), 1e9);
+    assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless', 'meeting']);
+  },
+  'Serverschrank: Seine Kabel warnen erst und treffen dann, besiegt schaltet er sie ab'() {
+    const { p, boss } = fight('cabinet');
+    boss.v = 0;
+    /* Die Spielfigur steht genau auf dem Kabel, das auf sie zielt. */
+    while (!test.s.surge) step();
+    const { from } = test.s.surge;
+    p.inv = 0;
+    while (test.s.T < from + SURGE.warn - 0.1) step();
+    assert.strictEqual(p.hits, 0);
+    while (test.s.T < from + SURGE.warn + 0.2) step();
+    assert.strictEqual(p.hits, 1);
+    hit(boss, 1e9);
+    assert.strictEqual(test.s.surge, null);
+  },
+  'Hacker: Er kündigt die vertauschte Steuerung an, sie gilt auch für den Finger und endet von selbst'() {
+    const { p, boss } = fight('hacker');
+    boss.n = 1;
+    game.stick = { dx: 1, dy: 0 };
+    /* Läuft die Figur mit dem Finger nach rechts? */
+    const right = () => {
+      const { x } = p;
+      step();
+      return p.x > x;
+    };
+    while (!test.s.swap) step();
+    const start = test.s.T;
+    while (right());
+    const flipped = test.s.T;
+    assert(Math.abs(flipped - start - SWAP.warn) < 0.1);
+    while (!right());
+    assert(Math.abs(test.s.T - flipped - SWAP.last) < 0.1);
+    /* besiegt gibt er die Steuerung sofort zurück */
+    boss.n = 1;
+    boss.act = 0;
+    while (right());
+    hit(boss, 1e9);
+    assert(right());
+    game.stick = null;
+  },
+  'Hacker: Er taucht erst nach der Ankündigung auf, und zwar genau dort'() {
+    const { p, boss } = fight('hacker');
+    while (!boss.port) step();
+    const { x, y } = boss.port,
+      before = boss.x;
+    assert(Math.hypot(x - p.x, y - p.y) > boss.r + p.r + 50);
+    for (let i = 0; i < 25; i++) step();
+    assert(boss.port && Math.abs(boss.x - before) < 1);
+    while (boss.port) step();
+    assert(Math.hypot(boss.x - x, boss.y - y) < 10);
+    assert.strictEqual(test.s.bad.filter((b) => b.k === 'bit').length, 18);
   },
   'Einarbeitungszeit: Gegner halten je gesperrter Waffe weniger aus, außer in der täglichen Schicht'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
@@ -599,19 +676,15 @@ const CHECKS = {
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
-    for (const [place, last] of [
-      ['office', 'manager'],
-      ['server', 'update'],
+    for (const [place, ...kinds] of [
+      ['office', 'printer', 'meeting', 'manager'],
+      ['server', 'cabinet', 'hacker', 'update'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
       assert.deepStrictEqual([from, to], [0, 480]);
       assert.deepStrictEqual(
         bosses.map((b) => [b.k, b.t]),
-        [
-          ['printer', 180],
-          ['meeting', 360],
-          [last, 480],
-        ],
+        kinds.map((k, i) => [k, [180, 360, 480][i]]),
       );
       Object.assign(test.S, { character: 'hero', day: 0, place });
       for (let m = 1; m <= 12; m++) {
@@ -619,7 +692,7 @@ const CHECKS = {
         test.at(m * 60);
         test.update(1 / 30);
         const expected = bossAt(m, place);
-        if (expected === 'random') assert(test.s.boss, `kein Boss in Minute ${m}`);
+        if (expected === 'random') assert(kinds.includes(test.s.boss?.k), `Minute ${m}`);
         else assert.strictEqual(test.s.boss?.k ?? null, expected);
       }
     }

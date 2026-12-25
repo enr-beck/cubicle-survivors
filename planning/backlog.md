@@ -22,12 +22,10 @@ Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschl�
 - **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
 
 ## Neue Bosse
-Im Serverraum sind die ersten beiden Bosse bisher dieselben wie im Großraumbüro. Der Boss der Chefetage steht oben bei seinem Stockwerk, die der Kantine in [Phase 001](phase-001-canteen.md).
+Der Boss der Chefetage steht oben bei seinem Stockwerk, die der Kantine in [Phase 001](phase-001-canteen.md).
 
 | Boss | Wo und wann | Angriffe |
 |---|---|---|
-| Serverschrank | Serverraum, 12 Uhr statt Drucker | setzt Kabel unter Strom, startet Fehlermeldungen |
-| Hacker | Serverraum, 15 Uhr statt Meeting | teleportiert sich, vertauscht kurz die Steuerung |
 | Kaffeemaschine | Großraumbüro, 12 Uhr im Wechsel mit dem Drucker | heiße Pfützen, Dampfstrahl im Kreis |
 
 ## Neue Waffen

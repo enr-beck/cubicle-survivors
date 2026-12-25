@@ -17,10 +17,11 @@
   };
 
   /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.
-     Kabel im Serverraum sieht er nicht. */
+     Kabel im Serverraum sieht er nicht, auch nicht die des Serverschranks. */
   function steering(caution) {
-    let memory = null;
-    const bot = () => {
+    let memory = null,
+      swappedAt = null;
+    const walk = () => {
       const s = test.s,
         p = s.p;
       let x = 0,
@@ -72,6 +73,14 @@
       if (s.T < memory.until) return [Math.cos(memory.angle), Math.sin(memory.angle)];
       const l = Math.hypot(x, y) || 1;
       return [x / l, y / l];
+    };
+    /* Vertauscht der Hacker die Steuerung, braucht der Bot wie ein Mensch einen Moment, um umzudenken. */
+    const bot = () => {
+      const { swap, T } = test.s,
+        [x, y] = walk();
+      if (!(swap?.warn <= 0)) swappedAt = null;
+      else swappedAt ??= T;
+      return swappedAt !== null && T - swappedAt > 0.6 ? [-x, -y] : [x, y];
     };
     bot.manual = true;
     return bot;
