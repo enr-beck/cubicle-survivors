@@ -14,6 +14,7 @@ import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
 import { hud } from './ui/hud.js';
+import { startServiceWorker } from './pwa.js';
 import './controls.js';
 
 let prev = 0;
@@ -37,6 +38,8 @@ function loop(ms) {
 }
 applyLanguage();
 requestAnimationFrame(loop);
+/* Nur im Build: In der Entwicklung würde der Zwischenspeicher Änderungen verdecken */
+if (import.meta.env?.PROD) startServiceWorker();
 /* Nur für Tests: Adresse mit #test öffnen */
 if (location.hash === '#test')
   window.test = {

@@ -20,6 +20,8 @@
 - `src/game/`: Spiellogik, `update.js` ist ein Zeitschritt
 - `src/graphics/`: Figuren (`art.js`) und Zeichnen (`render.js`)
 - `src/ui/`: Bildschirme und Anzeigen
+- `src/pwa.js`, `src/service-worker.js`: installierbare App, Offline-Betrieb und Aktualisierung. Die Dateiliste setzt `vite.config.js` beim Build ein
+- `public/`: Manifest und App-Symbole, werden unverändert in den Build kopiert
 - `tests/check.js`: schnelle Prüfungen der Spielregeln
 - `tests/simulation.js`: Schwierigkeit messen, mit dem Bot aus `tests/bot.js`
 - `tests/environment.js`: lädt das Spiel in Node, mit Attrappen für Bildschirm, Ton und Speicher
@@ -41,6 +43,7 @@ Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse)
 - **Nach jeder Änderung am Spiel oder an den Tests:** `node tests/check.js` (wenige Sekunden) und `npm run format`. Die CI prüft bei jedem Push Spielregeln, Formatierung und Build.
 - **Nach Änderungen an Gegnern, Waffen, Upgrades oder Ereignissen:** Schwierigkeit vorher und nachher messen, zum Beispiel mit `node tests/simulation.js --rounds 100`, und mit den Richtwerten in `IDEAS.md` vergleichen. Der normale Tag im Großraumbüro soll so schwer bleiben, wie er ist. 40 Runden dauern etwa eine Minute, kleine Unterschiede sind Zufall.
 - **Nach Änderungen an Darstellung oder Bedienung:** mit `npm run dev` im Browser ansehen, auch in Handygröße mit Touch.
+- **Nach Änderungen am Service Worker:** mit `npm run build` und `npm run preview` prüfen, in der Entwicklung ist er aus.
 
 ## Arbeitsweise
 - Vor dem Start den aktuellen Stand von `main` holen, dort wird auch direkt gepusht.

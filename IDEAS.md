@@ -37,6 +37,7 @@ Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste m�
 | Serverraum | Enge Gänge, Kabel unter Strom und das Zwangs-Update als Boss, freigeschaltet durch einen Sieg über den Chef |
 | Tägliche Schicht | Gleiche Bedingungen für alle am selben Datum, Ergebnis zum Kopieren |
 | Deutsch und Englisch | Sprachschalter auf dem Startbildschirm, die Wahl wird gespeichert |
+| Installierbare App | Als PWA installierbar und ohne Netz spielbar |
 
 ## Entscheidungen
 
@@ -62,6 +63,11 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 
 ### Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.
+
+### Installierbare App
+- Die Seite kommt zuerst aus dem Netz, damit neue Versionen sofort ankommen. Die gespeicherte Kopie springt nur ohne Netz ein oder wenn es länger als vier Sekunden braucht.
+- Bleibt die App im Hintergrund offen, lädt sie eine neue Version bei der Rückkehr, aber nur auf dem Startbildschirm und nie während einer Runde.
+- Die Schriften liegen im Build statt bei Google Fonts, damit sie auch ohne Netz da sind.
 
 ### Name
 Das Spiel heißt „Feierabend: Cubicle Survivors“, in beiden Sprachen gleich. Zuerst hieß es nur „Feierabend“, danach nur „Cubicle Survivors“. Der zweite Teil macht Thema und Genre auch auf Englisch sofort klar, und eine Websuche fand kein gleichnamiges Spiel. Eine Markenprüfung gab es nicht.
