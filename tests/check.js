@@ -15,8 +15,12 @@ const NEW_SAVE = {
   achievements: ['noon', 'paperjam', 'greenthumb', 'promoted', 'smokebreak', 'cake', 'paperless', 'manager', 'triple', 'worktorule', 'quarter', 'team'],
   winners: ['hero', 'intern'], place: 'server', shift: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
-const loadSave = save => JSON.parse(JSON.stringify(load(undefined, { 'feierabend-karriere': JSON.stringify(save) }).S));
-const fromOld = loadSave(OLD_SAVE), fromNew = loadSave(NEW_SAVE);
+const OLD_KEY = 'feierabend-karriere', NEW_KEY = 'cubicle-survivors-career';
+const loadSave = storage => JSON.parse(JSON.stringify(load(undefined, storage).S));
+const oldStorage = { [OLD_KEY]: JSON.stringify(OLD_SAVE) };
+const fromOld = loadSave(oldStorage);
+const fromNew = loadSave({ [NEW_KEY]: JSON.stringify(NEW_SAVE) });
+const fromBoth = loadSave({ [OLD_KEY]: JSON.stringify({ ...OLD_SAVE, geld: 1 }), [NEW_KEY]: JSON.stringify(NEW_SAVE) });
 
 const test = load();
 require('./bot.js');
@@ -47,9 +51,11 @@ const maxHealth = (upgrades, shift) => {
 const CHECKS = {
   'Spielstand: alte Stände mit deutschen Namen werden vollständig übernommen'() {
     assert.deepStrictEqual(fromOld, NEW_SAVE);
+    assert.strictEqual(oldStorage[OLD_KEY], JSON.stringify(OLD_SAVE));
   },
-  'Spielstand: neue Stände werden unverändert geladen'() {
+  'Spielstand: neue Stände werden unverändert geladen und haben Vorrang'() {
     assert.deepStrictEqual(fromNew, NEW_SAVE);
+    assert.deepStrictEqual(fromBoth, NEW_SAVE);
   },
   'Tägliche Schicht: gleiches Datum, gleiche Bedingungen'() {
     assert.deepStrictEqual(day(2027, 3, 3), day(2027, 3, 3));

@@ -476,22 +476,24 @@ const UPGRADES={
  sicknote:{n:'Krankenschein',i:'sicknote',d:'Rettet dich einmal pro Tag vor dem Burnout',p:[500]}
 };
 const S={money:0,upgrades:{},owned:['hero'],character:'hero',day:0,maxDay:0,achievements:[],winners:[],place:'office',shift:null};
-const save=()=>{try{localStorage.setItem('feierabend-karriere',JSON.stringify(S))}catch(e){}};
-/* Spielstände aus der Zeit mit deutschen Feldnamen und Kennungen beim Laden übersetzen. Die Tabellen müssen bleiben, solange es solche Stände gibt. */
+const save=()=>{try{localStorage.setItem('cubicle-survivors-career',JSON.stringify(S))}catch(e){}};
+/* Das Spiel hieß früher „Feierabend“, Schlüssel, Feldnamen und Kennungen im Speicher waren deutsch. Solche Stände werden beim Laden übersetzt und bleiben unter dem alten Schlüssel unverändert liegen. */
+const OLD_KEYS={career:'karriere',best:'best',sound:'ton'};
+const stored=k=>localStorage.getItem('cubicle-survivors-'+k)??localStorage.getItem('feierabend-'+OLD_KEYS[k]);
 const OLD_FIELDS={geld:'money',ware:'upgrades',da:'owned',wer:'character',tag:'day',frei:'maxDay',erf:'achievements',siege:'winners',ort:'place',schicht:'shift'};
 const OLD_IDS={prakti:'intern',haus:'janitor',buero:'office',kissen:'cushion',sohlen:'insoles',brille:'glasses',rat:'council',lohn:'raise',schein:'sicknote',
  mittag:'noon',stau:'paperjam',daumen:'greenthumb',befoerdert:'promoted',rauch:'smokebreak',kuchen:'cake',papierlos:'paperless',chef:'manager',drei:'triple',dienst:'worktorule',quartal:'quarter',alle:'team'};
-function readSave(){const o=JSON.parse(localStorage.getItem('feierabend-karriere'));if(!o||!('geld' in o))return o;const id=k=>OLD_IDS[k]||k,n={};
+function readSave(){const o=JSON.parse(stored('career'));if(!o||!('geld' in o))return o;const id=k=>OLD_IDS[k]||k,n={};
  for(const k in OLD_FIELDS)n[OLD_FIELDS[k]]=o[k];
  for(const k of['owned','achievements','winners'])n[k]=n[k]?.map(id);n.character=id(n.character);n.place=id(n.place);n.upgrades=Object.fromEntries(Object.entries(n.upgrades||{}).map(([k,v])=>[id(k),v]));return n}
 try{const o=readSave();
  if(o){S.money=max(0,floor(+o.money)||0);for(const k in UPGRADES)S.upgrades[k]=clamp(floor(+o.upgrades?.[k])||0,0,UPGRADES[k].p.length);for(const k in CHARACTERS)if(k!=='hero'&&o.owned?.includes(k))S.owned.push(k);S.maxDay=clamp(floor(+o.maxDay)||0,0,DAY_TYPES.length-1);S.day=clamp(floor(+o.day)||0,0,S.maxDay);if(S.owned.includes(o.character))S.character=o.character;S.achievements=Object.keys(ACHIEVEMENTS).filter(k=>o.achievements?.includes(k));S.winners=Object.keys(CHARACTERS).filter(k=>o.winners?.includes(k))}
- else if(JSON.parse(localStorage.getItem('feierabend-best'))?.won)S.maxDay=1}catch(e){}
+ else if(JSON.parse(stored('best'))?.won)S.maxDay=1}catch(e){}
 try{const o=readSave();if(o?.place==='server'&&o.achievements?.includes('manager'))S.place='server';const h=o?.shift;if(h&&typeof h.d==='string'&&typeof h.text==='string')S.shift={d:h.d,text:h.text,p:floor(+h.p)||0,n:floor(+h.n)||1}}catch(e){}
 /* bereits Geschafftes aus älteren Spielständen anerkennen */
-try{const b=JSON.parse(localStorage.getItem('feierabend-best')),legacy=[];if(S.maxDay>0)legacy.push('noon','paperjam','manager');else if(b&&b.t>=180)legacy.push('noon');const missing=legacy.filter(k=>!S.achievements.includes(k));for(const k of missing){S.achievements.push(k);S.money+=ACHIEVEMENTS[k].g||0}if(missing.length)save()}catch(e){}
+try{const b=JSON.parse(stored('best')),legacy=[];if(S.maxDay>0)legacy.push('noon','paperjam','manager');else if(b&&b.t>=180)legacy.push('noon');const missing=legacy.filter(k=>!S.achievements.includes(k));for(const k of missing){S.achievements.push(k);S.money+=ACHIEVEMENTS[k].g||0}if(missing.length)save()}catch(e){}
 const isUnlocked=o=>!o.requires||S.achievements.includes(o.requires);
-/* Tägliche Schicht: Zufall aus dem Datum, damit alle dieselben Bedingungen haben. Die Texte 'ereignis' und 'wahl' gehen in den Zufall ein: Wer sie ändert, ändert die Schicht. */
+/* Tägliche Schicht: Zufall aus dem Datum, damit alle dieselben Bedingungen haben */
 function seededRandom(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return()=>{h=h+0x6D2B79F5|0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 function dailyShift(t=new Date()){const j=t.getFullYear(),m=t.getMonth(),q=t.getDate(),d=[j,String(m+1).padStart(2,'0'),String(q).padStart(2,'0')].join('-'),z=seededRandom(d);z();
  return{d,date:q+'.'+(m+1)+'.'+j,character:Object.keys(CHARACTERS)[floor(z()*4)],place:z()<.6?'office':'server',day:m%3===2&&new Date(j,m,q+1).getMonth()!==m?2:t.getDay()===1?1:0}}
@@ -499,7 +501,7 @@ const upgradeLevel=k=>S.upgrades[k]||0,euro=n=>n.toLocaleString('de-DE')+'\u00a0
 
 /* ---------- Ton ---------- */
 let AC=null,out=null,mute=false,beat=0,nextT=0;const lastS={};
-try{mute=localStorage.getItem('feierabend-ton')==='0'}catch(e){}
+try{mute=stored('sound')==='0'}catch(e){}
 function audio(){try{if(!AC){AC=new(self.AudioContext||self.webkitAudioContext)();out=AC.createGain();out.gain.value=mute?0:.5;out.connect(AC.destination)}if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){}}
 function tone(f,t,d,v,type='triangle',f2=f){if(!AC)return;const o=AC.createOscillator(),a=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(f2,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a).connect(out);o.start(t);o.stop(t+d)}
 function sfx(k){if(!AC||mute)return;const t=AC.currentTime;if(t-(lastS[k]||-9)<({hit:.06,get:.05,shot:.08}[k]||.1))return;lastS[k]=t;
@@ -524,11 +526,11 @@ setInterval(()=>{if(!AC||mute||state!=='play'||ev?.k==='dark'){nextT=0;return}co
 
 /* ---------- Zustand ---------- */
 let state='title',T=0,p,foes=[],shots=[],bad=[],pools=[],gems=[],bits=[],texts=[],waves=[],chairs=[],boss=null,kills=0,dealt={},hour=-1,spawnT=0,rushT=0,shake=0,won=false,winT=0,bands=[],plants=[],newAchievements=[],seen={},msgQ=[],ev=null,cake=null,evT=70,bag=[],bonus=0,paid=0,character=CHARACTERS.hero,day=DAY_TYPES[0],place='office',dailyRun=null,today=null,offerCount=0,rerollCount=0,eventRandom=random,rolls=3,clockT=0,cam={x:0,y:0},grid=new Map();
-let best=null;try{best=JSON.parse(localStorage.getItem('feierabend-best'))}catch(e){}
+let best=null;try{best=JSON.parse(stored('best'))}catch(e){}
 const clock=t=>{const m=540+floor(t),h=floor(m/60)%24;return String(h).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const showBest=()=>{$('best').textContent=best?(best.won?'überstanden, ':clock(best.t)+' Uhr, ')+best.k+' erledigt':'noch keiner'};showBest();
 
-function reset(d){dailyRun=d||null;eventRandom=d?seededRandom(d.d+'ereignis'):random;offerCount=rerollCount=0;T=0;foes=[];shots=[];bad=[];pools=[];gems=[];bits=[];texts=[];waves=[];chairs=[];boss=null;kills=0;dealt={};hour=-1;spawnT=0;rushT=35;shake=0;won=false;winT=0;bands=[];plants=[];newAchievements=[];seen={};msgQ=[];ev=cake=null;evT=70;bag=[];bonus=0;paid=0;const h=d||S;character=CHARACTERS[h.character];day=DAY_TYPES[h.day];place=h.place;rolls=3+shop('council');
+function reset(d){dailyRun=d||null;eventRandom=d?seededRandom(d.d+'events'):random;offerCount=rerollCount=0;T=0;foes=[];shots=[];bad=[];pools=[];gems=[];bits=[];texts=[];waves=[];chairs=[];boss=null;kills=0;dealt={};hour=-1;spawnT=0;rushT=35;shake=0;won=false;winT=0;bands=[];plants=[];newAchievements=[];seen={};msgQ=[];ev=cake=null;evT=70;bag=[];bonus=0;paid=0;const h=d||S;character=CHARACTERS[h.character];day=DAY_TYPES[h.day];place=h.place;rolls=3+shop('council');
  const mh=character.hp+8*shop('cushion');p={k:h.character,rev:shop('sicknote'),x:0,y:0,r:13,hp:mh,mh,v:158*character.v*(1+.03*shop('insoles')),lv:1,xp:0,need:6,fx:1,dx:1,dy:0,inv:0,walk:0,slow:0,hits:0,las:0,lasT:0,w:{[character.w]:1},p:{},cd:{},spin:0,hurt:0};show('play');slots()}
 function show(s){state=s;for(const k of['title','shop','daily','level','pause','end'])$(k).hidden=k!==s;$('hud').hidden=s==='title'||s==='shop'||s==='daily';if(s==='title'||s==='end')labels();$('msg').style.visibility=s==='play'?'':'hidden';stick=null;if(s==='play')hudT=0}
 const pl=k=>p.p[k]||0,shop=k=>dailyRun?0:upgradeLevel(k),mulD=()=>(1+.12*pl('tiepin'))*(1+.04*shop('glasses')),mulC=()=>(1-.08*pl('caffeine'))*(character.cd||1),durationFactor=()=>1+.12*pl('battery'),rangeFactor=()=>1+.08*pl('wateringcan');
@@ -669,7 +671,7 @@ function update(dt){T+=dt;if(winT>0&&(winT-=dt)<=0){finish(true);return}const m=
 
 /* ---------- Auswahl ---------- */
 let deal=[],lockT=0;
-function options(){const available=o=>dailyRun||isUnlocked(o),z=dailyRun?seededRandom(dailyRun.d+'wahl'+offerCount+'-'+rerollCount):random;const o=[],nw=Object.keys(p.w).length,np=Object.keys(p.p).length,
+function options(){const available=o=>dailyRun||isUnlocked(o),z=dailyRun?seededRandom(dailyRun.d+'offers'+offerCount+'-'+rerollCount):random;const o=[],nw=Object.keys(p.w).length,np=Object.keys(p.p).length,
   qw=max(1,6-nw)/max(1,Object.keys(WEAP).filter(k=>!p.w[k]&&available(WEAP[k])).length),qp=max(1,6-np)/max(1,Object.keys(PASS).filter(k=>!pl(k)&&available(PASS[k])).length);
  for(const k in WEAP){const l=p.w[k]||0,w=WEAP[k];if(!l){if(nw<4&&available(w))o.push({k,w:(nw<2?2.2:1.1)*qw,t:'Neue Waffe'})}else if(l<5)o.push({k,w:1.5,t:'Stufe '+(l+1)});else if(l===5&&pl(w.mate))o.push({k,w:50,evo:1,t:'Beförderung!'})}
  for(const k in PASS){const l=pl(k);if(!l?np<4&&available(PASS[k]):l<5)o.push({k,ps:1,w:l?.9:qp,t:l?'Stufe '+(l+1):'Neue Ausstattung'})}
@@ -691,7 +693,7 @@ function labels(){for(const b of document.querySelectorAll('.toshop'))b.textCont
 function finish(win){if(win)won=true;const plus=max(0,wage()-paid);paid+=plus;S.money+=plus;const ti=DAY_TYPES.indexOf(day),unlocksDay=win&&ti===S.maxDay&&ti<DAY_TYPES.length-1;if(unlocksDay)S.maxDay++;if(win&&ti===2)earn('quarter');if(win&&place==='office'){earn('manager');if(Object.keys(p.w).length<3)earn('worktorule');if(!S.winners.includes(p.k))S.winners.push(p.k);if(S.winners.length===Object.keys(CHARACTERS).length)earn('team')}save();show('end');$('edge').className='';sfx(win?'win':'boom');
  $('eh').textContent=win?'Endlich Feierabend!':T>480?'Burnout nach Dienstschluss':'Burnout um '+clock(T)+' Uhr';
  $('ep').textContent=win?(place==='server'?'Das Update ist abgebrochen und du bist frei.':'Der Chef ist sprachlos und du bist frei.')+' Bis morgen, neun Uhr.'+(unlocksDay?' Neu freigeschaltet: '+DAY_TYPES[S.maxDay].n+'.':''):pick(['Die Personalabteilung wünscht gute Besserung.','Deine Zimmerpflanze übernimmt vorerst.','Der Drucker hat gewonnen. Wie immer.']);
- const nb=!best||(win&&!best.won)||(win===!!best.won||win)&&(T>best.t);if(!dailyRun&&nb&&!(best&&best.won&&!win)){best={t:T,k:kills,won:win||!!(best&&best.won)};try{localStorage.setItem('feierabend-best',JSON.stringify(best))}catch(e){}}showBest();
+ const nb=!best||(win&&!best.won)||(win===!!best.won||win)&&(T>best.t);if(!dailyRun&&nb&&!(best&&best.won&&!win)){best={t:T,k:kills,won:win||!!(best&&best.won)};try{localStorage.setItem('cubicle-survivors-best',JSON.stringify(best))}catch(e){}}showBest();
  $('es').innerHTML=[['Gehalt','+'+euro(plus)],['Arbeitstag',day.n+(place==='server'?', Serverraum':'')],['Uhrzeit',clock(T)+' Uhr'],['Erledigte Vorgänge',kills],['Level',p.lv],...(newAchievements.length?[['Neue Erfolge',newAchievements.join(', ')]]:[])].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join('');
  const r=Object.entries(dealt).filter(a=>WEAP[a[0]]).sort((a,b)=>b[1]-a[1]),mx=r[0]?.[1]||1;$('bars').innerHTML=r.map(([k,v])=>`<div class="bar"><span>${WEAP[k].n}</span><i style="width:${v/mx*100}%"></i><b>${v>9999?Math.round(v/1000)+' Tsd.':Math.round(v)}</b></div>`).join('');
  $('more').hidden=!win||!!dailyRun;$('again').textContent=dailyRun?'Noch ein Versuch':'Neuer Arbeitstag';if(dailyRun)recordDaily(win);updateShare(!!dailyRun);$('again').focus({preventScroll:true})}
@@ -732,7 +734,7 @@ const keys={};let stick=null;
 function input(){let x=0,y=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyW||keys.ArrowUp)y--;if(keys.KeyS||keys.ArrowDown)y++;if(bot)return bot();if(stick&&!x&&!y)return[stick.dx,stick.dy];return[x,y]}
 let bot=null;
 const toggle=()=>{if(state==='play'){show('pause');$('resume').focus({preventScroll:true})}else if(state==='pause')show('play')};
-const sound=()=>{mute=!mute;audio();if(out)out.gain.value=mute?0:.5;$('waves').style.opacity=mute?0:1;try{localStorage.setItem('feierabend-ton',mute?'0':'1')}catch(e){}};
+const sound=()=>{mute=!mute;audio();if(out)out.gain.value=mute?0:.5;$('waves').style.opacity=mute?0:1;try{localStorage.setItem('cubicle-survivors-sound',mute?'0':'1')}catch(e){}};
 $('waves').style.opacity=mute?0:1;
 addEventListener('keydown',e=>{keys[e.code]=true;if(/^Arrow|Space/.test(e.code)&&state==='play')e.preventDefault();if(e.repeat){if(state==='level')e.preventDefault();return}
  if(e.code==='Escape'&&(state==='shop'||state==='daily'))show('title');else if(e.code==='Escape'||e.code==='KeyP')toggle();if(e.code==='KeyM')sound();

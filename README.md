@@ -23,7 +23,7 @@ Offene Ideen und bisherige Entscheidungen stehen in [IDEAS.md](IDEAS.md).
 
 Alles steckt in `index.html`: HTML, CSS und JavaScript ohne Bibliotheken. Grafik entsteht per Canvas 2D, Sounds per Web Audio. Spielstände liegen im `localStorage` des Browsers.
 
-Die Speicherschlüssel beginnen mit `feierabend-`, dem früheren Namen des Spiels. Sie dürfen nicht umbenannt werden, sonst gehen vorhandene Spielstände verloren. Auch die Feldnamen und Kennungen im Spielstand waren früher deutsch, `readSave` übersetzt solche Stände beim Laden.
+Die Speicherschlüssel beginnen mit `cubicle-survivors-`. Früher hieß das Spiel „Feierabend“ und speicherte unter `feierabend-` mit deutschen Feldnamen. Gibt es noch keinen neuen Stand, übernimmt das Spiel den alten automatisch.
 
 Bezeichner und Dateinamen sind auf Englisch, Spieltexte, Kommentare und Dokumentation auf Deutsch.
 
