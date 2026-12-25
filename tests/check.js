@@ -676,27 +676,47 @@ const CHECKS = {
       assert.strictEqual(spawn(k, 900, 900).k, k);
     }
   },
-  'Serverraum: Jeder Gegner aus dem Büro hat dort einen Vertreter mit gleichen Werten'() {
-    startIdle();
-    game.place = 'server';
+  'Stockwerke: Jeder Gegner aus dem Büro hat dort einen Vertreter mit gleichen Werten'() {
     const people = ['consultant', 'chatterbox'];
-    for (const k of new Set([...DAYS.DAY.flat(), 'mini'])) {
-      const seen = new Set();
-      for (let i = 0; i < 80; i++) {
-        game.lastSpawn = {};
-        game.foes = [];
-        seen.add(spawn(k, 900, 900).k);
+    for (const [place, ...thieves] of [
+      ['server', 'octopus', 'error'],
+      ['canteen', 'cutlery', 'pea'],
+    ]) {
+      startIdle();
+      game.place = place;
+      for (const k of new Set([...DAYS.DAY.flat(), 'mini'])) {
+        const seen = new Set();
+        for (let i = 0; i < 80; i++) {
+          game.lastSpawn = {};
+          game.foes = [];
+          seen.add(spawn(k, 900, 900).k);
+        }
+        assert.strictEqual(seen.has(k), people.includes(k), k);
+        for (const id of seen) if (id !== 'virus') assert.strictEqual(FOE[id].like || id, k);
       }
-      assert.strictEqual(seen.has(k), people.includes(k), k);
-      for (const id of seen) if (id !== 'virus') assert.strictEqual(FOE[id].like || id, k);
+      /* auch wer für einen zweiten Dieb einspringt */
+      game.lastSpawn = {};
+      game.foes = [];
+      assert.deepStrictEqual(
+        [1, 2].map(() => spawn('thief', 900, 900).k),
+        thieves,
+      );
     }
-    /* auch wer für einen zweiten Dieb einspringt */
-    game.lastSpawn = {};
-    game.foes = [];
-    assert.deepStrictEqual(
-      [1, 2].map(() => spawn('thief', 900, 900).k),
-      ['octopus', 'error'],
-    );
+  },
+  'Kantine: Torte und Speiseplan zerfallen in Eigenes, die Terrine hinterlässt Suppe'() {
+    startIdle();
+    game.place = 'canteen';
+    const kinds = (list) => [...new Set(list.map((o) => o.k))];
+    hit(spawn('menu', 600, 0), 1e9);
+    assert.deepStrictEqual(kinds(game.bad), ['price']);
+    hit(spawn('gateau', 600, 0), 1e9);
+    assert.deepStrictEqual(kinds(game.foes.filter((e) => !e.dead)), ['slice']);
+    assert.strictEqual(game.soup.length, 0);
+    hit(spawn('tureen', 600, 0), 1e9);
+    const [q] = game.soup;
+    assert.deepStrictEqual([q.x, q.y, q.r, q.water], [600, 0, FOE.tureen.spill, false]);
+    run(5.1);
+    assert.strictEqual(game.soup.length, 0);
   },
   'Serverraum: Vertreter verhalten sich wie das Original'() {
     startIdle();
@@ -899,6 +919,19 @@ const CHECKS = {
     assert.deepStrictEqual(outline(en).sort(), outline(de).sort());
     assert(!outline(de).some((k) => k.endsWith('leer')));
     assert.doesNotMatch(JSON.stringify(en), /[äöüÄÖÜß„]/);
+  },
+  'Module: Sie importieren sich nicht im Kreis'() {
+    const src = new URL('../src/', import.meta.url),
+      done = new Set();
+    const visit = (url, path) => {
+      assert(!path.includes(url), [...path, url].join(' -> ').replaceAll(src.href, ''));
+      if (done.has(url)) return;
+      const text = readFileSync(new URL(url), 'utf8');
+      for (const [, file] of text.matchAll(/from '(\.[^']+\.js)'/g))
+        visit(new URL(file, url).href, [...path, url]);
+      done.add(url);
+    };
+    visit(new URL('main.js', src).href, []);
   },
   'Sprachen: Zu allen Spieldaten und Beschriftungen gibt es Texte'() {
     const { de } = LANGUAGES,

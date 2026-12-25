@@ -41,6 +41,17 @@ export const PLACES = {
     achievement: 'canteen',
     requires: 'update',
     bosses: { printer: 'dishwasher', meeting: 'queue', manager: 'cook' },
+    foes: {
+      note: { pea: 1 },
+      mail: { fly: 1 },
+      binder: { tureen: 1 },
+      phone: { microwave: 1 },
+      cal: { gateau: 1 },
+      mini: { slice: 1 },
+      xls: { menu: 1 },
+      thief: { cutlery: 1 },
+      copier: { waffle: 1 },
+    },
   },
 };
 export const EVENT = {

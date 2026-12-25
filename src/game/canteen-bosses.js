@@ -4,8 +4,7 @@ import { QUEUE } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
-import { puddle } from './canteen.js';
-import { burst, hurt, shoot, spawn } from './combat.js';
+import { burst, hurt, puddle, shoot, spawn } from './combat.js';
 
 /* Dampf: Radius, Vorwarnung in Sekunden und Schaden */
 export const STEAM = { r: 185, warn: 1.3, dm: 14 };
@@ -119,11 +118,3 @@ export function guestStep(e, dt) {
   e.cup -= dt;
   if (hypot(game.p.x - e.x, game.p.y - e.y) < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
 }
-
-export const disband = (e) => {
-  for (const o of e.guests || []) {
-    if (o.dead) continue;
-    o.dead = 1;
-    burst(o.x, o.y, 8, ['#fff', '#ffd94a', '#5b8fb0']);
-  }
-};

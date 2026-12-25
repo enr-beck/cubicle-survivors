@@ -1,7 +1,8 @@
 /* Gegner. Namen und Sprüche stehen in src/lang/.
    cap: so viele davon gibt es höchstens gleichzeitig, pause: Sekunden bis zum nächsten.
    Was darüber hinausgeht, erscheint als Haftnotiz.
-   shot: womit er schießt, parts: worin er zerfällt */
+   shot: womit er schießt, parts: worin er zerfällt,
+   spill: Radius der Pfütze, die er hinterlässt */
 
 /* Gegner aus dem Großraumbüro. In anderen Stockwerken stehen Vertreter für sie, siehe unten. */
 const OFFICE = {
@@ -56,6 +57,16 @@ export const FOE = {
   backup: like('copier'),
   /* bleibt liegen und explodiert, siehe VIRUS */
   virus: { hp: 44, v: 0, dm: 16, r: 16, xp: 3, cap: 5, pause: 4 },
+  /* Kantine */
+  pea: like('note'),
+  fly: like('mail'),
+  tureen: like('binder', { spill: 48 }),
+  microwave: like('phone'),
+  gateau: like('cal', { parts: 'slice' }),
+  slice: like('mini'),
+  menu: like('xls', { shot: 'price' }),
+  cutlery: like('thief'),
+  waffle: like('copier'),
   printer: { hp: 950, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 3600, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   /* nur im Serverraum: Serverschrank statt Drucker, Hacker statt Meeting */
