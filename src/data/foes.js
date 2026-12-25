@@ -38,6 +38,8 @@ const OFFICE = {
   },
   thief: { hp: 40, v: 100, dm: 6, r: 15, xp: 3, cap: 1, pause: 16 },
   copier: { hp: 90, v: 40, dm: 10, r: 21, xp: 5, cap: 1, pause: 18 },
+  sneezer: { hp: 48, v: 60, dm: 6, r: 15, xp: 6, cap: 2 },
+  micromanager: { hp: 46, v: 62, dm: 6, r: 15, xp: 6, cap: 2 },
 };
 /* Vertreter übernehmen Werte und Verhalten des Originals (like), nur Aussehen und Hinweise sind eigene.
    Welcher wo erscheint, steht in PLACES in days.js. */
@@ -87,6 +89,22 @@ export const THEFT = { max: 6, shy: 240, speed: 0.85, back: 2 };
 /* Kopierer: Reichweite, höchstens max Kopien gleichzeitig, Pause und Vorwarnung in Sekunden,
    hp ist der Anteil an der Ausdauer des Originals */
 export const COPY = { range: 200, max: 6, every: 2.2, warn: 0.7, hp: 0.8 };
+/* Niesen der erkälteten Kollegin: range ist der Abstand, ab dem sie niest, ahead der zur Mitte der Wolke
+   und r deren Radius. Vorwarnung, Dauer und Pause in Sekunden. Gegner trifft die Wolke alle tick Sekunden. */
+export const SNEEZE = {
+  range: 190,
+  ahead: 105,
+  r: 64,
+  warn: 0.9,
+  last: 2.6,
+  every: 4.5,
+  dm: 7,
+  foeDm: 14,
+  tick: 0.4,
+};
+/* Blick der Mikromanagerin: Reichweite, halbe Breite und Drehung pro Sekunde (im Bogenmaß).
+   Solange sie zuschaut, laden Waffen nur mit dem Anteil reload. Zwei von ihnen bremsen nicht stärker. */
+export const GAZE = { range: 300, half: 0.42, turn: 0.45, reload: 0.6 };
 /* Virus-Mail: Kommt die Spielfigur näher als near, explodiert sie nach warn Sekunden im Umkreis r.
    foeDm ist der Schaden an anderen Gegnern, den an der Spielfigur bestimmt dm. */
 export const VIRUS = { near: 90, r: 95, warn: 1, foeDm: 60 };

@@ -82,7 +82,7 @@ const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.j
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, VIRUS, QUEUE } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -695,7 +695,7 @@ const CHECKS = {
     }
   },
   'Stockwerke: Jeder Gegner aus dem Büro hat dort einen Vertreter mit gleichen Werten'() {
-    const people = ['consultant', 'chatterbox'];
+    const people = ['consultant', 'chatterbox', 'sneezer', 'micromanager'];
     for (const [place, ...thieves] of [
       ['server', 'octopus', 'error'],
       ['canteen', 'cutlery', 'pea'],
@@ -858,6 +858,79 @@ const CHECKS = {
     assert.strictEqual(copies().length, 0);
     assert.strictEqual(game.kills, kills + 1);
     assert(!cal.dead);
+  },
+  'Erkältete Kollegin: Sie kündigt das Niesen an, die Wolke schadet der Spielfigur und anderen Gegnern'() {
+    const p = startIdle();
+    const e = spawn('sneezer', 100, 0),
+      binder = spawn('binder', 0, 60),
+      boss = spawn('printer', 40, -90);
+    Object.assign(boss, { v: 0, act: 1e9 });
+    e.act = 0;
+    step();
+    assert(e.inhale);
+    const { x } = e;
+    /* Wer der Ankündigung ausweicht, wird nicht getroffen, denn die Richtung steht fest */
+    p.x = 0;
+    p.y = 400;
+    binder.v = 0;
+    for (let i = 0; i < 40 && !game.clouds.length; i++) {
+      assert(Math.abs(e.x - x) < 0.01, 'bleibt nicht stehen');
+      step();
+    }
+    assert.strictEqual(game.clouds.length, 1);
+    assert(Math.abs(game.clouds[0].x - (x - SNEEZE.ahead)) < 1);
+    run(0.5);
+    assert.strictEqual(p.hits, 0);
+    assert(binder.hp < binder.mh);
+    assert.deepStrictEqual([e.hp, boss.hp], [e.mh, boss.mh]);
+    /* Wer hineinläuft, schon */
+    game.foes = [];
+    Object.assign(p, { x: game.clouds[0].x, y: game.clouds[0].y });
+    step();
+    assert.strictEqual(p.hits, 1);
+    run(SNEEZE.last);
+    assert.strictEqual(game.clouds.length, 0);
+  },
+  'Mikromanagerin: In ihrem Blick laden Waffen langsamer, daneben und bei Ereignissen nicht'() {
+    const p = startIdle();
+    const e = spawn('micromanager', 200, 0),
+      loaded = () => {
+        Object.assign(e, { x: 200, y: 0 });
+        step();
+        p.w = { punch: 1 };
+        p.cd.punch = 10;
+        step();
+        p.w = {};
+        return (10 - p.cd.punch) * 30;
+      },
+      near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a} statt ${b}`);
+    near(loaded(), GAZE.reload);
+    /* zwei bremsen nicht stärker als eine */
+    const second = spawn('micromanager', -200, 0);
+    near(loaded(), GAZE.reload);
+    second.dead = 1;
+    /* sie dreht sich nur langsam mit: Wer um sie herumläuft, entkommt dem Blick, wer stehen bleibt, nicht */
+    Object.assign(p, { x: 200, y: 200 });
+    run(0.2);
+    near(loaded(), 1);
+    for (let i = 0; i < 120; i++) loaded();
+    near(loaded(), GAZE.reload);
+    game.ev = { k: 'dark', t: 9, n: 9, beep: 0, hits: 0 };
+    run(0.2);
+    near(loaded(), 1);
+    /* langsamer als die Spielfigur im üblichen Abstand */
+    assert(GAZE.turn < p.v / 230);
+  },
+  'Neue Kollegen: Sie kommen in jedem Stockwerk vor, höchstens zwei von jeder Sorte'() {
+    for (const place of ['office', 'server', 'canteen']) {
+      startIdle();
+      game.place = place;
+      for (const k of ['sneezer', 'micromanager']) {
+        assert(DAYS.DAY.some((kinds) => kinds.includes(k)));
+        assert.deepStrictEqual([spawn(k).k, spawn(k).k], [k, k]);
+        assert.notStrictEqual(spawn(k).k, k);
+      }
+    }
   },
   'Stromausfall: Bei jedem Gegner leuchten Augen innerhalb seiner Zeichnung'() {
     const canvas = document.createElement('canvas').getContext('2d');

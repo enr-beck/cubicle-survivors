@@ -22,6 +22,8 @@ export const game = {
   /* Stromstoß des Serverschranks und vertauschte Steuerung des Hackers */
   surge: null,
   swap: null,
+  /* Niesen der erkälteten Kollegin */
+  clouds: [],
   /* Suppe, Kellenschläge und Suppenwellen der Kantinenchefin */
   soup: [],
   ladles: [],

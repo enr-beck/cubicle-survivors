@@ -33,7 +33,7 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 - **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann mit Drucker und Meeting 180 von 400 Runden, mit den neuen Bossen 95 von 200. Zusammen mit Dieb und Kopierer waren es danach 108 von 200.
 
 ## Gegner im Serverraum
-Im Serverraum sollen nicht dieselben Gegner erscheinen wie im Büro (Enrico, 26.12.2026). Jeder hat dort einen Vertreter: Fehlermeldung, Datenpaket, Festplatte, Router, Pop-up-Fenster, Logdatei, Datenkrake und Backup-Laufwerk. Nur Berater und Quasselkollege kommen überall vor.
+Im Serverraum sollen nicht dieselben Gegner erscheinen wie im Büro (Enrico, 26.12.2026). Jeder hat dort einen Vertreter: Fehlermeldung, Datenpaket, Festplatte, Router, Pop-up-Fenster, Logdatei, Datenkrake und Backup-Laufwerk. Nur Berater, Quasselkollege, Mikromanagerin und erkältete Kollegin kommen überall vor.
 
 - **Gleiche Werte, gleiches Verhalten:** Vertreter erben beides vom Original (`like` in `src/data/foes.js`). Das Verhalten im Code fragt nach `e.role`, also wen jemand vertritt, Zeichnung und Hinweis nach `e.k`. Anteile je Stockwerk stehen in `PLACES` in `src/data/days.js`.
 - **Keine Haftnotizen mehr:** Vorher ersetzte die Fehlermeldung nur 60 % davon, jetzt alle.
@@ -54,6 +54,20 @@ Gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro:
 | zufällig | 4 von 80 | 10 von 80 |
 
 In der ersten Runde (`--weapons start`) gewann der kluge Bot nachher 35 von 80 Runden, im Serverraum mit allen Waffen 37 von 80.
+
+## Erkältete Kollegin und Mikromanagerin
+Beide zwingen dazu, die Position zu ändern, statt nur mehr Schaden zu machen. Sie kommen in allen Stockwerken vor, höchstens zwei von jeder Sorte gleichzeitig, und ersetzen im Tagesablauf zum Teil Telefon, Dieb und E-Mail.
+
+- **Erkältete Kollegin, ab 14 Uhr:** Sie bleibt stehen und holt 0,9 Sekunden lang Luft, ein roter Kreis zeigt, wohin sie niest. Die Richtung steht dann fest. Die Wolke bleibt 2,6 Sekunden und schadet der Spielfigur und anderen Gegnern, aber weder ihr selbst noch Bossen.
+- **Mikromanagerin, ab 15 Uhr:** In ihrem sichtbaren Blickfeld laden Waffen mit 60 % der Geschwindigkeit, ein Auge über der Spielfigur zeigt es an. Sie dreht sich langsamer, als man um sie herumlaufen kann. Zwei bremsen nicht stärker als eine. Kaffeetassen laden nicht und bleiben unberührt. Bei Feueralarm und Stromausfall schaut sie nicht hin, weil man ihr Blickfeld im Dunkeln nicht sehen würde.
+
+Gemessen mit dem Sachbearbeiter am normalen Tag. Der Bot weicht der Wolke aus, aber weder der Ankündigung noch dem Blick:
+
+| Ort | Bot | Vorher | Nachher |
+|---|---|---|---|
+| Großraumbüro | klug | 169 von 320 | 183 von 320 |
+| Großraumbüro | zufällig | 23 von 240 | 17 von 240 |
+| Serverraum | klug | 176 von 320 | 166 von 320 |
 
 ## Waffen freischalten
 - **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
