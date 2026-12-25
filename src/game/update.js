@@ -19,7 +19,7 @@ import { vis } from '../canvas.js';
 import { DAY } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, pl, healing, pickupRange } from '../state.js';
+import { game, pl, healing, pickupRange, experienceFactor, mealFactor } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
@@ -335,10 +335,11 @@ export function update(dt) {
       q.dead = 1;
       if (q.v) {
         sfx('get');
-        game.p.xp += q.v * (1 + 0.06 * pl('magnet')) * (game.character.xp || 1);
+        game.p.xp += q.v * experienceFactor();
       } else if (q.k === 'bread') {
-        game.p.hp = min(game.p.mh, game.p.hp + 35);
-        txt(game.p.x, game.p.y - 44, '+35', '#a8f0a0', 22);
+        const heal = 35 * mealFactor();
+        game.p.hp = min(game.p.mh, game.p.hp + heal);
+        txt(game.p.x, game.p.y - 44, '+' + heal, '#a8f0a0', 22);
         sfx('get');
       } else if (q.k === 'magnet') {
         for (const o of game.gems) if (o.v) o.go = 300;

@@ -6,7 +6,7 @@ import { PLACES, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { game, mulD, pl } from '../state.js';
+import { game, mulD, pl, hitPause } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
@@ -240,7 +240,7 @@ export function hurt(d) {
   d *= (1 - 0.07 * pl('thickskin')) * game.day.dm;
   game.p.hp -= d;
   game.p.hits++;
-  game.p.inv = 0.45;
+  game.p.inv = hitPause();
   game.p.hurt = 0.2;
   game.shake = max(game.shake, 6);
   sfx('hurt');

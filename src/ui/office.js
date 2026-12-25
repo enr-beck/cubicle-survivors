@@ -1,4 +1,4 @@
-/* Personalbüro. */
+/* Personalbüro, aufgeteilt in die Bereiche Team, Arbeitstag, Shop und Erfolge. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';
@@ -7,8 +7,9 @@ import { PLACES, DAY_TYPES } from '../data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
 import { S, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
-import { show } from './screens.js';
+import { show, choiceText } from './screens.js';
 import { traits } from './traits.js';
+import { showLooks, connectLooks } from './looks.js';
 
 /* Die Ausstattung wird nur genannt, wenn sie mit der Waffe freigeschaltet wird. */
 function weaponReward(k) {
@@ -21,20 +22,19 @@ export function office() {
   const t = texts.office,
     pay = (o) => (o.money === 1 ? t.normalPay : t.morePay(Math.round(o.money * 100 - 100)));
   $('balance').textContent = euro(S.money);
+  $('choice').textContent = t.today(choiceText());
   $('people').innerHTML = Object.entries(CHARACTERS)
     .map(([k, o]) => {
       const owned = S.owned.includes(k),
         active = S.character === k,
         weapon = texts.weapons[o.w].name,
-        requires = WEAP[o.w].requires,
-        task =
-          requires && !S.achievements.includes(requires)
-            ? t.needsAchievement(texts.achievements[requires].name)
-            : t.tasks[o.unlock]?.(weapon),
+        task = isUnlocked(WEAP[o.w])
+          ? t.tasks[o.unlock]?.(weapon)
+          : t.needsAchievement(texts.achievements[WEAP[o.w].requires].name),
         list = traits(k)
           .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
           .join('');
-      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${icon(k)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
+      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${icon(k, S.looks.outfit || undefined)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
     })
     .join('');
   $('places').innerHTML = Object.entries(PLACES)
@@ -47,6 +47,7 @@ export function office() {
     (o, i) =>
       `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${i > S.maxDay ? 'disabled' : ''}><strong>${texts.days[i].name}</strong><span>${i > S.maxDay ? t.surviveDay(texts.days[i - 1].name) : texts.days[i].text}</span><em>${pay(o)}</em></button>`,
   ).join('');
+  showLooks();
   $('upgrades').innerHTML = Object.entries(UPGRADES)
     .map(([k, o]) => {
       const l = upgradeLevel(k),
@@ -65,12 +66,40 @@ export function office() {
     })
     .join('');
 }
+
+/* Neuer Bereich: Knopf und Abschnitt in index.html, Kennung hier. Der zuletzt offene bleibt offen. */
+const TABS = ['team', 'day', 'shop', 'achievements'];
+function openTab(k) {
+  for (const tab of TABS) {
+    const button = $('tab-' + tab),
+      active = tab === k;
+    button.setAttribute('aria-selected', active);
+    button.tabIndex = active ? 0 : -1;
+    $('panel-' + tab).hidden = !active;
+  }
+  $('shop').scrollTop = 0;
+}
+TABS.forEach((k, i) => {
+  const button = $('tab-' + k);
+  button.onclick = () => openTab(k);
+  button.onkeydown = (e) => {
+    const n = TABS.length,
+      to = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    openTab(TABS[to]);
+    $('tab-' + TABS[to]).focus({ preventScroll: true });
+  };
+});
+openTab(TABS[0]);
+
 const redo = (id) => {
   save();
   office();
   const b = $(id);
   if (b && !b.disabled) b.focus({ preventScroll: true });
 };
+connectLooks(redo);
 $('people').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;

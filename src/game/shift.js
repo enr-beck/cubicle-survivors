@@ -2,7 +2,7 @@
 import { floor, seededRandom } from '../util.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
 
-/* Ab diesem Datum kommen alle Figuren vor. Frühere Schichten behalten ihre Figur, damit schon gespielte Ergebnisse stimmen. */
+/* Ab diesem Datum kommen alle Figuren vor, danach darf sich ihre Reihenfolge in CHARACTERS nicht mehr ändern. Frühere Schichten behalten ihre Figur, damit schon gespielte Ergebnisse stimmen. */
 const ALL_CHARACTERS_FROM = '2027-01-01';
 
 /* Tag zur Kennung wie 2026-12-25, mittags, damit die Zeitumstellung ihn nicht verschiebt */

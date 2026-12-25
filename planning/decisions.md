@@ -18,6 +18,10 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
+## Personalbüro
+- **Vier Bereiche statt einer langen Seite:** Team, Arbeitstag, Shop und Erfolge. Die Bereiche und „Einstempeln“ bleiben beim Scrollen sichtbar, darüber steht die aktuelle Auswahl.
+- **Wohin Neues gehört:** alles zu den Figuren ins Team, alles zur nächsten Runde zum Arbeitstag, dauerhafte Käufe in den Shop. Ein fünfter Bereich passt auf schmalen Handys nicht mehr in die Zeile.
+
 ## Bosse im Serverraum
 - **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
 - **Erfolge:** Der Serverschrank zählt wie der Drucker für „Papierstau behoben“ und „Papierlos“, der Hacker wie das Meeting für „Meeting vertagt“. So lassen sich Gummiband und Rundmail in beiden Stockwerken freischalten.
@@ -42,7 +46,9 @@ In der ersten Runde (`--weapons start`) gewann der kluge Bot nachher 35 von 80 R
 ## Waffen freischalten
 - **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
 - **Bürostuhl:** 300 Gegner in einer Runde erledigen. **Rundmail:** das Meeting oder den Hacker besiegen. Turnschuhe und Magnet gibt es trotzdem von Anfang an, weil sie auch ohne die Waffe nützen.
-- **Alte Spielstände:** Wer vor dieser Änderung schon gespielt hat, behält beide Waffen.
+- **Gummiband:** eine Waffe befördern. **Zimmerpflanze:** den Tag im Großraumbüro überstehen. **Schaumstoffblaster:** 500 Gegner in einer Minute, aber erst nach dem ersten Sieg. Vorher reichten für Gummiband und Zimmerpflanze der Drucker und Level 20, dadurch kam fast alles in einer Runde.
+- **Prämien getauscht:** „Karriereleiter“ und „Endlich Feierabend“ schalten jetzt Waffen frei. Ihre 100 € und 200 € gibt es dafür für „Papierstau behoben“ und „Grüner Daumen“.
+- **Alte Spielstände:** Wer vor der Sperre schon gespielt hat, behält Bürostuhl und Rundmail. Wer Gummiband oder Zimmerpflanze nach den früheren Aufgaben hatte, behält sie auch, ohne die neuen Erfolge geschenkt zu bekommen (`formerly` im Spielstand).
 - **Einarbeitungszeit:** Solange Bürostuhl oder Rundmail gesperrt ist, halten Gegner je gesperrter Waffe 20 % weniger aus, außer in der täglichen Schicht. So bleiben die vier Startwaffen und das spätere Spiel unverändert. Die Stärke steht als `TRAINING` in `src/data/days.js`.
 
 Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons start`):
@@ -55,6 +61,19 @@ Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons star
 | Gesperrt, 20 % je Waffe | 51 von 120 | 13 von 120 |
 | Gesperrt, 25 % je Waffe | 53 von 120 | 12 von 120 |
 
+**Neue Reihenfolge:** Die erste Runde ist nicht schwerer geworden, der kluge Bot gewann vorher 51 und nachher 64 von 120, der zufällige 2 und 5 von 60. Über sechs Runden hintereinander gewann der kluge Bot 141 von 240 vorher und 127 nachher, der zufällige 25 und 15 von 150.
+
+Neue Waffen je Runde im Durchschnitt, ohne Käufe, gemessen mit einem Prototyp:
+
+| Bot | Stand | Runde 1 | Runde 2 | Runde 3 |
+|---|---|---|---|---|
+| klug (40 Spielstände) | vorher | 4,9 | 0,9 | 0,2 |
+| klug (40 Spielstände) | nachher | 3,5 | 1,2 | 0,6 |
+| zufällig (25 Spielstände) | vorher | 2,8 | 1,4 | 1,0 |
+| zufällig (25 Spielstände) | nachher | 2,4 | 0,6 | 0,6 |
+
+Wer gleich die erste Runde gewinnt, bekommt weiterhin meist fünf Waffen auf einmal (18 von 40). Dem zufälligen Bot fehlte nach sechs Runden die Zimmerpflanze in 13 von 25 Spielständen und der Schaumstoffblaster in 19, vorher je in einem.
+
 ## Stockwerke
 - **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
 - **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und wird später die Kantine freischalten.
@@ -62,7 +81,7 @@ Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons star
 ## Schaumstoffblaster
 - **Name:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“.
 - **Unterschied zum Tacker:** Er zielt nicht selbst, sondern über die Laufrichtung. Dafür prallen die Pfeile auf andere Gegner ab.
-- **Freischalten:** 500 Gegner in einer Minute, zusammen mit dem Ersatzmagazin. Die zuerst geplanten 100 schaffte sogar der zufällige Bot fast immer schon in der ersten Spielminute. Kopien des Kopierers zählen nicht mit. An 500 kommt (gemessen vor Dieb und Kopierer) in der ersten Runde der kluge Bot in 21 von 30 Runden, meist kurz vor 14 Uhr, der zufällige in 4 von 30.
+- **Freischalten:** 500 Gegner in einer Minute nach dem ersten Sieg, zusammen mit dem Ersatzmagazin. Die zuerst geplanten 100 schaffte sogar der zufällige Bot fast immer schon in der ersten Spielminute. Kopien des Kopierers zählen nicht mit. An 500 kommt (gemessen vor Dieb und Kopierer) in der ersten Runde der kluge Bot in 21 von 30 Runden, meist kurz vor 14 Uhr, der zufällige in 4 von 30.
 - **Keine Einarbeitungszeit:** Solange er gesperrt ist, sind die Runden wie vorher, es fehlt also nichts, was auszugleichen wäre.
 - **Ersatzmagazin:** Tacker und Gummiband bekommen nur auf Stufe 1, 3 und 5 einen Schuss mehr. Auf jeder Stufe wäre der Tag für den zufälligen Bot zu leicht geworden.
 
@@ -76,7 +95,7 @@ Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
 | Eingebaut, dazu Dieb und Kopierer | 53 von 100 | 8 von 100 |
 
 ## Spielfiguren
-- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Hausmeister und IT-Kollegin kommen dazu, sobald ihre Waffe befördert ist. Bei den sechs weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte Figuren bleiben erhalten.
+- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Buchhalterin und Barista kommen dazu, sobald ihre Waffe befördert ist, denn die gibt es von Anfang an. Bei den sechs weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte oder nach alten Aufgaben freigeschaltete Figuren bleiben erhalten.
 - **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.
 - **Erfolge:** „Teamgeist“ verlangt weiterhin nur die ersten vier Figuren, „Betriebsausflug“ alle. Kommt eine Figur dazu, behält ihn, wer ihn schon hat, alle anderen brauchen auch die neue.
 
@@ -111,13 +130,20 @@ Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 100 Runden können täuschen: Die Praktikantin mit +60 % Sammelweite gewann 59 von 100, mit +50 % in 200 Runden war davon nichts zu sehen. Knappe Ergebnisse deshalb mit frischen Runden bestätigen.
 
 ## Tägliche Schicht
-- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster und Ersatzmagazin. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`).
+- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster und Ersatzmagazin. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`). Aus demselben Grund darf sich die Reihenfolge der Figuren in `src/data/career.js` ab dann nicht mehr ändern.
 - Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
 - Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
 - Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.
 
 ## Anzeige im Spiel
 Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es höchstens vier von jeder Sorte gibt.
+
+## Outfits und Böden
+- **Nur fürs Aussehen:** kein Einfluss auf Werte oder Schwierigkeit. Deshalb gelten sie auch in der täglichen Schicht.
+- **Preise:** acht Outfits für zusammen 3.700 €, fünf Böden für 2.600 €. Ein Sieg am normalen Tag bringt rund 680 €, die Krone für 1.500 € ist das Ziel für später.
+- **Outfits** passen jeder Figur, eines zur Zeit. Hüte ersetzen die eigene Kopfbedeckung der Figur.
+- **Böden** werden einmal gekauft und je Stockwerk verlegt.
+- **Gefahren bleiben sichtbar:** Böden sind ähnlich hell wie die mitgelieferten, Muster sind blass und ohne Formen, die an Pfützen oder Kabel erinnern.
 
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.

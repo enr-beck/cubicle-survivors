@@ -4,8 +4,9 @@ import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
 import { shop, game } from '../state.js';
+import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
-import { slots } from '../ui/offers.js';
+import { slots, offer } from '../ui/offers.js';
 
 export function reset(d) {
   game.dailyRun = d || null;
@@ -73,7 +74,7 @@ export function reset(d) {
     hits: 0,
     las: 0,
     lasT: 0,
-    w: { [game.character.w]: 1 },
+    w: { [game.character.w]: 1 + shop('regular') },
     p: {},
     cd: {},
     spin: 0,
@@ -82,4 +83,6 @@ export function reset(d) {
   };
   show('play');
   slots();
+  /* Gleitzeit: die erste Auswahl gibt es schon vor dem ersten Gegner */
+  if (shop('flextime')) offer(texts.offers.flextime);
 }

@@ -1,19 +1,20 @@
 /* Spielfiguren, Büro-Shop und Erfolge. Namen und Beschreibungen stehen in src/lang/. */
 
+/* w: schaltet diese Waffe frei, g: Prämie, after: zählt erst, wenn dieser Erfolg geschafft ist */
 export const ACHIEVEMENTS = {
   noon: { w: 'laser' },
-  paperjam: { w: 'rubberband' },
-  greenthumb: { w: 'plant' },
   crowd: { w: 'chair' },
+  promoted: { w: 'rubberband' },
   meeting: { w: 'mail' },
-  rush: { w: 'blaster' },
-  promoted: { g: 100 },
+  manager: { w: 'plant' },
+  rush: { w: 'blaster', after: 'manager' },
+  paperjam: { g: 100 },
+  greenthumb: { g: 200 },
   smokebreak: { g: 120 },
   cake: {
     g: 150,
   },
   paperless: { g: 200 },
-  manager: { g: 200 },
   update: { g: 250 },
   triple: { g: 250 },
   worktorule: {
@@ -42,21 +43,6 @@ export const CHARACTERS = {
     xp: 1.1,
     unlock: 'promote',
   },
-  janitor: {
-    c: '#9fe0d0',
-    w: 'chair',
-    hp: 130,
-    v: 0.88,
-    unlock: 'promote',
-  },
-  it: {
-    c: '#c9b5ea',
-    w: 'mail',
-    hp: 85,
-    v: 1,
-    cd: 0.86,
-    unlock: 'promote',
-  },
   accountant: {
     c: '#f0b98d',
     w: 'punch',
@@ -64,7 +50,7 @@ export const CHARACTERS = {
     v: 1,
     dmg: 1.2,
     pay: 1.25,
-    unlock: 'win',
+    unlock: 'promote',
   },
   barista: {
     c: '#c3dc9a',
@@ -72,6 +58,21 @@ export const CHARACTERS = {
     hp: 100,
     v: 0.92,
     regen: 0.8,
+    unlock: 'promote',
+  },
+  janitor: {
+    c: '#9fe0d0',
+    w: 'chair',
+    hp: 130,
+    v: 0.88,
+    unlock: 'win',
+  },
+  it: {
+    c: '#c9b5ea',
+    w: 'mail',
+    hp: 85,
+    v: 1,
+    cd: 0.86,
     unlock: 'win',
   },
   lead: {
@@ -125,4 +126,9 @@ export const UPGRADES = {
   veto: { i: 'veto', p: [200, 400, 700] },
   thermos: { i: 'thermos', p: [150, 300, 500] },
   nametag: { i: 'nametag', p: [100, 200, 350] },
+  regular: { i: 'reserved', p: [600] },
+  flextime: { i: 'timeclock', p: [600] },
+  course: { i: 'certificate', p: [150, 300, 500] },
+  protection: { i: 'shield', p: [200, 400, 700] },
+  vouchers: { i: 'voucher', p: [120, 240, 400] },
 };

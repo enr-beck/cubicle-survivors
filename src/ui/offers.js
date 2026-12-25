@@ -5,11 +5,12 @@ import { WEAP, PASS, EI } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { pl, shop, game } from '../state.js';
+import { pl, shop, game, mealFactor } from '../state.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
 
+const SANDWICH = 40;
 export let deal = [];
 let heading = '',
   /* Wählt der Spieler gerade aus, was er streichen will? */
@@ -90,7 +91,7 @@ function paint() {
       if (o.x) {
         n = texts.offers.sandwich;
         ic = 'bread';
-        d = texts.offers.sandwichText;
+        d = texts.offers.sandwichText(SANDWICH * mealFactor());
       } else if (q) {
         n = texts.gear[o.k].name;
         ic = q.i;
@@ -142,7 +143,7 @@ export function choose(i) {
     strike(i);
     return;
   }
-  if (o.x) game.p.hp = min(game.p.mh, game.p.hp + 40);
+  if (o.x) game.p.hp = min(game.p.mh, game.p.hp + SANDWICH * mealFactor());
   else if (o.ps) {
     game.p.p[o.k] = pl(o.k) + 1;
     if (o.k === 'thickskin') {

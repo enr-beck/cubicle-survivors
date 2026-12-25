@@ -14,12 +14,15 @@ export function show(s) {
   if (s === 'play') game.hudT = 0;
 }
 
+/* Gewählte Figur, Stockwerk und Arbeitstag in einer Zeile */
+export const choiceText = () =>
+  texts.characters[S.character].name +
+  ', ' +
+  (S.place === 'office' ? '' : texts.places[S.place].name + ', ') +
+  texts.days[S.day].name;
+
 export function labels() {
   for (const b of document.querySelectorAll('.toshop'))
     b.textContent = texts.title.office(euro(S.money));
-  $('today').textContent =
-    texts.characters[S.character].name +
-    ', ' +
-    (S.place === 'office' ? '' : texts.places[S.place].name + ', ') +
-    texts.days[S.day].name;
+  $('today').textContent = choiceText();
 }

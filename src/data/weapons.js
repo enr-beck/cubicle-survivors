@@ -1,4 +1,5 @@
 /* Waffen und Ausstattung. Namen und Beschreibungen stehen in src/lang/.
+   requires: Erfolg zum Freischalten, formerly: Erfolg, der das vor Version 3 des Spielstands tat.
    since: erst ab diesem Datum in der täglichen Schicht, damit schon gespielte Tage dieselben Angebote behalten.
    Deshalb kommt Neues auch immer ans Ende der Liste. */
 
@@ -93,7 +94,8 @@ export const WEAP = {
   rubberband: {
     i: 'rubberband',
     mate: 'clipchain',
-    requires: 'paperjam',
+    requires: 'promoted',
+    formerly: 'paperjam',
     s: [
       [1, 17, 3, 1.1],
       [1, 21, 4, 1.1],
@@ -106,7 +108,8 @@ export const WEAP = {
   plant: {
     i: 'snap',
     mate: 'wateringcan',
-    requires: 'greenthumb',
+    requires: 'manager',
+    formerly: 'greenthumb',
     s: [
       [1, 17, 100, 6],
       [1, 23, 112, 7],
@@ -146,11 +149,13 @@ export const PASS = {
   },
   clipchain: {
     i: 'clipchain',
-    requires: 'paperjam',
+    requires: 'promoted',
+    formerly: 'paperjam',
   },
   wateringcan: {
     i: 'wateringcan',
-    requires: 'greenthumb',
+    requires: 'manager',
+    formerly: 'greenthumb',
   },
   magazine: {
     i: 'magazine',

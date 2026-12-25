@@ -75,4 +75,10 @@ export const healing = () =>
   0.15 + 0.5 * pl('fruit') + 0.2 * shop('thermos') + (game.character.regen || 0);
 export const pickupRange = () =>
   62 * (1 + 0.3 * pl('magnet')) * (1 + 0.1 * shop('nametag')) * (game.character.mag || 1);
+/* Essensmarken: Butterbrot und Kuchen heilen mehr */
+export const mealFactor = () => 1 + 0.2 * shop('vouchers');
+export const experienceFactor = () =>
+  (1 + 0.06 * pl('magnet')) * (1 + 0.04 * shop('course')) * (game.character.xp || 1);
+/* So viele Sekunden ist man nach einem Treffer unverwundbar */
+export const hitPause = () => 0.45 + 0.1 * shop('protection');
 export const rangeFactor = () => (1 + 0.08 * pl('wateringcan')) * (game.character.range || 1);

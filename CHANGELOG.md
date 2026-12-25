@@ -1,0 +1,188 @@
+# Changelog
+
+All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
+
+## [0.1.26] - 2026-12-25
+
+### Added
+- This changelog, with one version for every earlier pull request and the first commits (for development).
+
+## [0.1.25] - 2026-12-25
+
+### Changed
+- Weapons are unlocked in a new order: the Rubber Band by promoting a weapon, the Potted Plant by surviving the day in the open-plan office, and the Foam Blaster by dealing with 500 enemies within one minute, but only after the first win against the boss. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+- Characters: Intern, Accountant and Barista only need their starting weapon promoted. All others also need to survive the day with it. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+- The rewards of €100 and €200 for “Career ladder” and “Quitting time” moved to “Paper jam cleared” and “Green thumb”. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+- The new order of the characters changes who is on duty in the daily shift from January 1, 2027. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+- Existing saves keep all weapons and characters. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+
+## [0.1.24] - 2026-12-25
+
+### Added
+- Eight outfits to buy with pay in the HR office, from a tie around the head to a crown. They fit every character. ([#22](https://github.com/enr-beck/cubicle-survivors/pull/22))
+- Five floorings to buy, such as parquet, lawn and a play mat. Bought once, they can be laid on each floor separately. ([#22](https://github.com/enr-beck/cubicle-survivors/pull/22))
+- Outfits and floorings only change the look, so they also show in the daily shift. ([#22](https://github.com/enr-beck/cubicle-survivors/pull/22))
+
+## [0.1.23] - 2026-12-25
+
+### Changed
+- The HR office is split into four areas: team, workday, shop and achievements. The areas and “Clock in” stay visible while scrolling, and the current selection is shown above “Clock in”. ([#21](https://github.com/enr-beck/cubicle-survivors/pull/21))
+
+## [0.1.22] - 2026-12-25
+
+### Changed
+- Janitor: 130 instead of 150 health, and no longer takes less damage. ([#19](https://github.com/enr-beck/cubicle-survivors/pull/19))
+- Intern: 85 instead of 75 health, and 10% more experience. ([#19](https://github.com/enr-beck/cubicle-survivors/pull/19))
+
+## [0.1.21] - 2026-12-25
+
+### Added
+- New achievement “Update postponed” for a win in the server room, with a reward of €250. Earlier wins there were not recorded and do not count. ([#18](https://github.com/enr-beck/cubicle-survivors/pull/18))
+
+### Changed
+- Floors are described as data, in preparation for the canteen (for development). ([#18](https://github.com/enr-beck/cubicle-survivors/pull/18))
+
+## [0.1.20] - 2026-12-25
+
+### Changed
+- Weapons and gear are shown in two labelled groups at the bottom left: weapons square and light, gear round and turquoise. ([#20](https://github.com/enr-beck/cubicle-survivors/pull/20))
+
+## [0.1.19] - 2026-12-25
+
+### Added
+- New weapon **Foam Blaster**: fires bursts in the walking direction, and the darts bounce on to other enemies. With the new gear Spare Magazine it can be promoted to the Foam Minigun. ([#16](https://github.com/enr-beck/cubicle-survivors/pull/16))
+- New character Working student, who starts with the Foam Blaster. ([#16](https://github.com/enr-beck/cubicle-survivors/pull/16))
+- New achievement “Rush hour” (500 enemies within one minute) unlocks Foam Blaster and Spare Magazine. Both appear in the daily shift from January 1, 2027. ([#16](https://github.com/enr-beck/cubicle-survivors/pull/16))
+
+### Changed
+- The achievement “Company outing” now also needs the Working student. Whoever has it keeps it. ([#16](https://github.com/enr-beck/cubicle-survivors/pull/16))
+
+## [0.1.18] - 2026-12-25
+
+### Added
+- Two bosses of its own for the server room: the **Server Cabinet** (12:00) puts cables under power, the **Hacker** (15:00) teleports and swaps the controls. They replace printer and meeting there and count for the same achievements. ([#17](https://github.com/enr-beck/cubicle-survivors/pull/17))
+
+## [0.1.17] - 2026-12-25
+
+### Added
+- **Paper clip thief** (from 12:00): collects experience from the floor and runs away with it. Defeating them returns it double. ([#15](https://github.com/enr-beck/cubicle-survivors/pull/15))
+- **Copier** (from 13:00): makes grey copies of enemies nearby, at most six at a time. They disappear when the copier is defeated. ([#15](https://github.com/enr-beck/cubicle-survivors/pull/15))
+
+## [0.1.16] - 2026-12-25
+
+### Added
+- Plan for the canteen as the third floor (for development). ([#14](https://github.com/enr-beck/cubicle-survivors/pull/14))
+
+## [0.1.15] - 2026-12-25
+
+### Added
+- Browser tests with Playwright in desktop and phone size, including a check that all texts are readable (for development). ([#13](https://github.com/enr-beck/cubicle-survivors/pull/13))
+
+### Changed
+- A new version is only published once all checks have passed (for development). ([#13](https://github.com/enr-beck/cubicle-survivors/pull/13))
+
+### Fixed
+- The result of the daily shift no longer gets cut off when the text is long. ([#13](https://github.com/enr-beck/cubicle-survivors/pull/13))
+- On phones, labels no longer stick out of their column, and level and kills no longer run under the clock. ([#13](https://github.com/enr-beck/cubicle-survivors/pull/13))
+- White text on red has more contrast. ([#13](https://github.com/enr-beck/cubicle-survivors/pull/13))
+
+## [0.1.14] - 2026-12-25
+
+### Added
+- Two achievements that unlock weapons: “Bulk processing” (300 enemies in one run) for the Office Chair and “Meeting adjourned” (defeat the meeting) for the Mass Email. ([#12](https://github.com/enr-beck/cubicle-survivors/pull/12))
+
+### Changed
+- Office Chair and Mass Email are no longer available from the start. Existing saves keep both. ([#12](https://github.com/enr-beck/cubicle-survivors/pull/12))
+- While one of these two weapons is locked, enemies are 20% weaker for each of them, so the first runs do not get harder. The daily shift is unchanged. ([#12](https://github.com/enr-beck/cubicle-survivors/pull/12))
+
+## [0.1.13] - 2026-12-25
+
+### Added
+- The foam blaster is documented as an idea for a new weapon (for development). ([#11](https://github.com/enr-beck/cubicle-survivors/pull/11))
+
+## [0.1.12] - 2026-12-25
+
+### Changed
+- `IDEAS.md` is split into `planning/backlog.md` and `planning/decisions.md` (for development). ([#10](https://github.com/enr-beck/cubicle-survivors/pull/10))
+
+## [0.1.11] - 2026-12-25
+
+### Added
+- Ideas for new enemies, bosses and weapons are documented (for development). ([#9](https://github.com/enr-beck/cubicle-survivors/pull/9))
+
+## [0.1.10] - 2026-12-25
+
+### Added
+- Five new characters: Accountant (Hole Punch), Barista (Spilled Coffee), Department head (Laser Pointer), Apprentice (Rubber Band) and Gardener (Potted Plant). They appear in the daily shift from January 1, 2027. ([#8](https://github.com/enr-beck/cubicle-survivors/pull/8))
+- New achievement “Company outing” for a win with all nine characters. ([#8](https://github.com/enr-beck/cubicle-survivors/pull/8))
+- Character cards show bonuses and drawbacks as numbers. ([#8](https://github.com/enr-beck/cubicle-survivors/pull/8))
+
+### Changed
+- Characters are unlocked by tasks with their starting weapon instead of money. Characters already bought stay unlocked. ([#8](https://github.com/enr-beck/cubicle-survivors/pull/8))
+
+## [0.1.9] - 2026-12-25
+
+### Added
+- The game can be installed as an app and then also runs offline. A new version never interrupts a running game. ([#7](https://github.com/enr-beck/cubicle-survivors/pull/7))
+
+### Changed
+- The fonts are part of the game and no longer come from Google Fonts. ([#7](https://github.com/enr-beck/cubicle-survivors/pull/7))
+
+## [0.1.8] - 2026-12-25
+
+### Added
+- A progress bar below the clock shows how far the workday is and when the three bosses appear. During overtime it runs to the next boss. ([#6](https://github.com/enr-beck/cubicle-survivors/pull/6))
+
+## [0.1.7] - 2026-12-25
+
+### Fixed
+- During a power cut, the glowing eyes sit exactly on the eyes of the enemies, in their real size. ([#5](https://github.com/enr-beck/cubicle-survivors/pull/5))
+
+## [0.1.6] - 2026-12-25
+
+### Added
+- The game is available in English. **DE** and **EN** on the start screen switch the language, and the choice is saved. ([#4](https://github.com/enr-beck/cubicle-survivors/pull/4))
+
+### Changed
+- The game is now called “Feierabend: Cubicle Survivors” everywhere. ([#4](https://github.com/enr-beck/cubicle-survivors/pull/4))
+
+## [0.1.5] - 2026-12-25
+
+### Added
+- The game is published on GitHub Pages: <https://enr-beck.github.io/cubicle-survivors/>. ([#3](https://github.com/enr-beck/cubicle-survivors/pull/3))
+
+### Changed
+- HTML, CSS and JavaScript are separate files, the JavaScript is split into ES modules, and Vite builds the page. Opening `index.html` with a double click no longer works, use `npm run dev` instead (for development). ([#3](https://github.com/enr-beck/cubicle-survivors/pull/3))
+
+## [0.1.4] - 2026-12-25
+
+### Added
+- `CLAUDE.md` with the rules for working on the game, and a CI that checks the game rules on every push (for development). ([#2](https://github.com/enr-beck/cubicle-survivors/pull/2))
+
+## [0.1.3] - 2026-12-25
+
+### Changed
+- File names and identifiers in the code are in English (for development). ([#1](https://github.com/enr-beck/cubicle-survivors/pull/1))
+- Saved games are stored under `cubicle-survivors-*`. Older saves are taken over automatically, and the old copy stays untouched. ([#1](https://github.com/enr-beck/cubicle-survivors/pull/1))
+- Events and upgrade offers of the daily shift changed once because of the renaming. ([#1](https://github.com/enr-beck/cubicle-survivors/pull/1))
+
+## [0.1.2] - 2026-12-25
+
+### Added
+- Checks for the game rules, and a bot that plays workdays to measure the difficulty (for development).
+
+## [0.1.1] - 2026-12-25
+
+### Added
+- Ideas, decisions and reference values for the difficulty are documented (for development).
+
+## [0.1.0] - 2026-12-25
+
+### Added
+- **First version:** a survivors game set in an office, for the browser. One workday lasts eight minutes, with a boss at 12:00, 15:00 and 17:00 and overtime afterwards.
+- Four characters, nine weapons with one promotion each, matching gear, and two floors: open-plan office and server room.
+- Three kinds of workday, random events, achievements and the office shop with permanent upgrades.
+- Daily shift with the same conditions for everyone and a result to copy.
+- Keyboard and touch controls.

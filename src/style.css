@@ -565,11 +565,45 @@ dd {
 }
 #shop {
   place-items: start center;
+  padding-block: 0;
+}
+/* immer bildschirmhoch, damit beim Wechsel des Bereichs unten nichts springt */
+#shop .card {
+  display: flex;
+  flex-direction: column;
+  width: min(940px, 100%);
+  min-height: calc(100% - 20px);
+  margin-top: 20px;
   padding-bottom: 0;
 }
-#shop .card {
-  width: min(940px, 100%);
-  padding-bottom: 0;
+#tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  margin: 16px -28px 0;
+  padding: 6px 28px 0;
+  background: var(--paper);
+  border-bottom: 3px solid var(--ink);
+}
+#tabs button {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding: 0 6px;
+  background: #e6dcc4;
+  border-radius: 8px 8px 0 0;
+}
+#tabs button:hover {
+  background: #dacdb0;
+}
+#tabs button[aria-selected='true'] {
+  background: var(--red);
+  color: #fff;
+}
+#tabs button:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -5px;
 }
 #shop h3 {
   font: 700 25px/1.1 var(--head);
@@ -718,6 +752,56 @@ dd {
   margin-top: 4px;
   flex: 1;
 }
+/* Outfits und Böden */
+#shop section > p {
+  margin: 0 0 12px;
+}
+:is(#outfits, #floors) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+:is(#outfits, #floors) button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 10px;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+:is(#outfits, #floors) button:hover:enabled {
+  background: #fff6d2;
+}
+:is(#outfits, #floors) button:disabled {
+  background: #efe7d3;
+  cursor: default;
+}
+:is(#outfits, #floors) img {
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+  background: #cfe3e2;
+}
+#floors img {
+  object-fit: cover;
+}
+:is(#outfits, #floors) button:disabled img {
+  opacity: 0.6;
+}
+:is(#outfits, #floors) strong {
+  flex: 1;
+  margin: 9px 6px 8px;
+  font: 700 18px/1.1 var(--head);
+}
+:is(#outfits, #floors) em {
+  padding: 4px 9px;
+  font: 700 16px/1.2 var(--head);
+  background: #e6dcc4;
+  border-radius: 6px;
+}
 #achievements {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -812,9 +896,19 @@ dd {
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 14px;
-  margin: 18px -28px 0;
-  padding: 14px 28px 22px;
+  margin: auto -28px 0;
+  padding: 10px 28px 22px;
   border-top: 2px solid var(--ink);
+}
+#shop section {
+  padding-bottom: 22px;
+}
+#choice {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
 }
 .foot .alt {
   margin: 0;
@@ -833,9 +927,17 @@ dd {
   #shop .card {
     padding: 20px 16px 0;
   }
+  #tabs {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  #tabs button {
+    font-size: 18px;
+  }
   .foot {
-    margin: 16px -16px 0;
-    padding: 12px 16px 18px;
+    gap: 8px 14px;
+    margin-inline: -16px;
+    padding: 8px 16px 16px;
   }
   .foot .go {
     font-size: 22px;
@@ -907,6 +1009,13 @@ dd {
 }
 /* Handy im Querformat: flacher Balken ohne Uhrzeiten, damit die Meldung nicht auf der Figur liegt */
 @media (max-height: 480px) {
+  .foot {
+    gap: 6px 14px;
+    padding-block: 6px 10px;
+  }
+  .foot button {
+    min-height: 44px !important;
+  }
   #top {
     padding: 5px 14px;
   }

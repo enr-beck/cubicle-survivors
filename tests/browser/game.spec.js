@@ -126,9 +126,17 @@ for (const [language, texts] of Object.entries({ de, en }))
     await press(page.locator(`[data-language=${language}]`));
     await readable('#title', texts.ui.intro);
 
+    /* jeder Bereich des Personalbüros, danach wieder der erste */
+    const officeReadable = async (heading) => {
+      await readable('#shop', heading);
+      for (const k of ['day', 'shop', 'achievements', 'team']) {
+        await press(page.locator('#tab-' + k));
+        await readable('#panel-' + k);
+      }
+    };
     /* Personalbüro am Anfang und mit allem, was man erreichen kann */
     await press(page.locator('#title .toshop'));
-    await readable('#shop', texts.ui.whoWorks);
+    await officeReadable(texts.ui.whoWorks);
     await press(page.locator('#back'));
     await page.evaluate(([achievements, characters, upgrades]) => {
       const { S } = window.test;
@@ -139,7 +147,7 @@ for (const [language, texts] of Object.entries({ de, en }))
       for (const k of upgrades) S.upgrades[k] = 1;
     }, [texts.achievements, texts.characters, texts.upgrades].map(Object.keys));
     await press(page.locator('#title .toshop'));
-    await readable('#shop', texts.office.choose);
+    await officeReadable(texts.office.choose);
     await press(page.locator('#back'));
 
     await press(page.locator('#title .todaily'));
@@ -193,6 +201,37 @@ for (const [language, texts] of Object.entries({ de, en }))
     await press(page.locator('#end .todaily'));
     await readable('#daily', texts.daily.retry);
   });
+
+test('Personalbüro zeigt immer nur einen Bereich, die Auswahl bleibt sichtbar', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  await page.evaluate(() => (window.test.S.maxDay = 2));
+  await press(page.locator('#title .toshop'));
+  const panels = page.locator('#shop [role=tabpanel]:visible');
+  await expect(panels).toHaveAttribute('id', 'panel-team');
+
+  await press(page.locator('#tab-day'));
+  await expect(panels).toHaveAttribute('id', 'panel-day');
+  await press(page.locator('#day-1'));
+  await expect(page.locator('#choice')).toContainText(de.days[1].name);
+
+  /* mit der Tastatur weiter, nach dem letzten Bereich kommt wieder der erste */
+  await page.locator('#tab-day').press('ArrowRight');
+  await expect(page.locator('#tab-shop')).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(panels).toHaveAttribute('id', 'panel-achievements');
+
+  /* Bereiche und Einstempeln bleiben auch am Ende einer langen Liste erreichbar */
+  await page.locator('#achievements > div').last().scrollIntoViewIfNeeded();
+  await expect(page.locator('#tabs')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#start2')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#choice')).toContainText(de.days[1].name);
+  await page.keyboard.press('ArrowRight');
+  await expect(panels).toHaveAttribute('id', 'panel-team');
+});
 
 test('Waffen und Ausstattung stehen getrennt und passen nebeneinander', async ({
   page,
