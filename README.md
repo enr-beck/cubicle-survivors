@@ -1,4 +1,4 @@
-# Cubicle Survivors
+# Feierabend: Cubicle Survivors
 
 Ein Büro-Albtraum als Survivors-Spiel für den Browser. Halte von 9 bis 17 Uhr gegen lebende Aktenordner, E-Mails und Termine durch, dann will der Chef noch kurz mit dir reden. Die Spieltexte sind auf Deutsch.
 
