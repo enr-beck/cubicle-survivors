@@ -5,7 +5,7 @@ Die Kantine wird das dritte Stockwerk. Man rutscht auf Suppenpfützen, weicht ro
 ## Entscheidungen
 - **Freischalten:** durch einen Sieg im Serverraum (Enrico, 25.12.2026). Dafür gibt es seit dem ersten Pull Request den Erfolg „Update verschoben“. Frühere Siege dort hat das Spiel nicht gespeichert, sie müssen also wiederholt werden.
 - **Schwierigkeit und Gehalt:** etwas schwerer als der Serverraum, 50 % mehr Gehalt als im Großraumbüro (Enrico, 25.12.2026).
-- **Umfang:** neben der Kantinenchefin zwei eigene Bosse um 12 und 15 Uhr und zwei eigene Gegner (Enrico, 25.12.2026).
+- **Umfang:** neben der Kantinenchefin zwei eigene Bosse um 12 und 15 Uhr und ursprünglich zwei eigene Gegner, inzwischen acht (Enrico, 25.12.2026).
 
 ## Fest eingeplant
 - **Tägliche Schicht:** Die Kantine kommt ab einem festen Datum nach ihrer Fertigstellung vor. Frühere Tage behalten ihr Stockwerk. Danach ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Dafür wird dieselbe Zufallszahl neu aufgeteilt und keine zusätzliche gezogen, sonst änderten sich andere Werte des Tages. Wie der Serverraum ist die Kantine dort auch spielbar, wenn sie noch gesperrt ist.
@@ -49,7 +49,7 @@ Eigene Gegner ersetzen vorhandene, statt dazuzukommen. Enrico möchte in jedem S
 | Büroklammer-Dieb | Besteckdieb |
 | Kopierer | Waffeleisen |
 
-Wie ein Vertreter vom Original erbt, entsteht im Pull Request „Eigene Gegner für den Serverraum“ und wird hier übernommen.
+Sie erben vom Original wie die Gegner im Serverraum, siehe „Gegner im Serverraum“ in [decisions.md](decisions.md).
 
 ## Schwierigkeit
 - **Zielwert:** Der Serverraum hat inzwischen eigene Bosse, sein alter Messwert (8 von 24) gilt danach nicht mehr. Mit ihnen gewann der kluge Bot 108 von 200 Runden. In der Kantine soll er etwa 5 bis 10 Prozentpunkte seltener gewinnen, also in 44 bis 49 % der Runden. Vor dem Ausgleich wird der Serverraum noch einmal gemessen.
@@ -62,7 +62,7 @@ Jeder Stand auf `main` geht sofort live. Deshalb ist die Kantine erst wählbar, 
 1. **Stockwerke als Daten:** Bosse, Endboss, Boden, Umgebung, Bedingung zum Freischalten und Texte kommen je Stockwerk aus `PLACES` und `src/lang/`. Möbel und Boden stehen in `LAYOUTS` (`map.js`) und `FLOORS` (`render.js`). Dazu der Erfolg „Update verschoben“ für den Sieg im Serverraum. Sonst ändert sich im Spiel nichts.
 2. **Kantine spielbar:** Umgebung, Kantinenchefin, Auswahl im Personalbüro, Ton und Texte in beiden Sprachen. Um 12 und 15 Uhr kommen vorerst Drucker und Meeting.
 3. **Eigene Bosse:** Spülmaschine und Warteschlange, danach erste Messung.
-4. **Eigene Gegner:** die acht Vertreter aus der Tabelle oben, sobald der Serverraum seine eigenen hat.
+4. **Eigene Gegner:** die acht Vertreter aus der Tabelle oben, danach zweite Messung.
 5. **Abschluss:** Ausgleich nach Zielwert, Startdatum für die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
 
 **Reihenfolge mit anderen Arbeiten:** Pull Request 1 beginnt, sobald „Serverschrank und Hacker“ gemergt ist, weil dort dieselben Stellen für die Bosse entstehen (erledigt). Ausgeglichen wird erst, wenn auch Figuren, Büroklammer-Dieb, Kopierer und Schaumstoffblaster gemergt sind.

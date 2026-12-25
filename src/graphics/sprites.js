@@ -4,6 +4,7 @@ import { g } from '../canvas.js';
 import { pen, dot, findEyes } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
+import { BADGES, BADGE_SIZE } from './badges.js';
 
 const SP = {};
 
@@ -88,19 +89,27 @@ export function putMid(k, x, y, rot, s = 1) {
 }
 const icons = {};
 
-/* Mit outfit bleibt über dem Kopf Platz für einen Hut, auch wenn es leer ist */
-export function icon(k, outfit) {
-  const id = k + '/' + outfit;
+/* Quadratisches Bild für die Oberfläche, einmal gezeichnet und dann gemerkt */
+function picture(id, w, h, paint) {
   if (icons[id]) return icons[id];
-  const [w, tall, fn] = ART[k],
-    h = tall + (outfit === undefined ? 0 : 28),
-    c = document.createElement('canvas');
+  const c = document.createElement('canvas');
   c.width = c.height = 152;
   const x = c.getContext('2d'),
     s = 138 / max(w, h);
   x.translate(76, 76 + (h * s) / 2);
   x.scale(s, s);
   pen(x);
-  fn(x, 0, OUTFITS[outfit]);
+  paint(x);
   return (icons[id] = c.toDataURL());
 }
+
+/* Mit outfit bleibt über dem Kopf Platz für einen Hut, auch wenn es leer ist */
+export function icon(k, outfit) {
+  const [w, h, fn] = ART[k];
+  return picture(k + '/' + outfit, w, h + (outfit === undefined ? 0 : 28), (c) =>
+    fn(c, 0, OUTFITS[outfit]),
+  );
+}
+
+/* Bild eines Erfolgs mit Prämie */
+export const badge = (k) => picture('badge/' + k, BADGE_SIZE, BADGE_SIZE, BADGES[k]);

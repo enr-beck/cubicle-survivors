@@ -10,7 +10,6 @@ import { game, mulD, pl } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
-import { disband } from './canteen-bosses.js';
 import { finish } from '../ui/result.js';
 
 /* So viele Gegner in 60 Sekunden schalten den Schaumstoffblaster frei */
@@ -202,6 +201,18 @@ function gem(x, y, v, safe = false) {
   });
 }
 
+/* Pfütze am Boden: Suppe oder Spülwasser (water), beide gleich rutschig, t ist ihre Dauer in Sekunden */
+export const puddle = (x, y, r, t, water = false) => game.soup.push({ x, y, r, t, n: t, water });
+
+/* Mit dem Kopf der Warteschlange gehen auch alle Gäste */
+const disband = (e) => {
+  for (const o of e.guests || []) {
+    if (o.dead) continue;
+    o.dead = 1;
+    burst(o.x, o.y, 8, ['#fff', '#ffd94a', '#5b8fb0']);
+  }
+};
+
 function die(e) {
   e.dead = 1;
   /* Kopien zählen nicht und lassen nichts fallen, sonst wäre der Kopierer eine Goldgrube */
@@ -219,6 +230,10 @@ function die(e) {
     }
   if (e.f.parts)
     for (let i = 0; i < 3; i++) spawn(e.f.parts, e.x + rnd(-16, 16), e.y + rnd(-16, 16), e.by);
+  if (e.f.spill) {
+    puddle(e.x, e.y, e.f.spill, 5);
+    sfx('splash');
+  }
   for (const v of e.loot) gem(e.x + rnd(-40, 40), e.y + rnd(-40, 40), v * THEFT.back, true);
   if (e.role === 'copier')
     for (const o of game.foes)

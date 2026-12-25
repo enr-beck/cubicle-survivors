@@ -15,7 +15,7 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 | Großraumbüro | klug | 50 von 80 |
 | Großraumbüro | zufällig | 8 von 80 |
 | Serverraum | klug | 108 von 200 |
-| Kantine, vorläufig | klug | 46 von 108 |
+| Kantine, vorläufig | klug | 104 von 200 |
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
@@ -27,6 +27,7 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 
 ## Bosse im Serverraum
 - **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
+- **Bilder der Erfolge:** Wer eine Waffe freischaltet, zeigt die Waffe. Alle anderen haben ein eigenes Bild passend zum Namen (`src/graphics/badges.js`) statt eines Geldscheins, die Prämie steht im Text (Enrico, 25.12.2026).
 - **Erfolge:** Der Serverschrank zählt wie der Drucker für „Papierstau behoben“ und „Papierlos“, der Hacker wie das Meeting für „Meeting vertagt“. So lassen sich Gummiband und Rundmail in beiden Stockwerken freischalten.
 - **Vertauschte Steuerung:** 1,6 Sekunden Ankündigung, dann 2,6 Sekunden vertauscht, mit Ring, Pfeilen und Text an der Spielfigur. Der Hacker steht dabei still. Der Bot denkt nach 0,6 Sekunden um.
 - **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann mit Drucker und Meeting 180 von 400 Runden, mit den neuen Bossen 95 von 200. Zusammen mit Dieb und Kopierer waren es danach 108 von 200.
@@ -88,8 +89,8 @@ Wer gleich die erste Runde gewinnt, bekommt weiterhin meist fünf Waffen auf ein
 ## Stockwerke
 - **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
 - **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und schaltet die Kantine frei.
-- **Kantine:** Esstische, Suppe, Tabletts und Kantinenchefin sind fertig, Spülmaschine und Warteschlange ersetzen Drucker und Meeting und zählen für dieselben Erfolge. Sie zahlt 50 % mehr und kommt in der täglichen Schicht noch nicht vor. Suppe schadet nicht, sondern lässt Spielfigur und Gegner rutschen. Tabletts treffen beide.
-- **Schwierigkeit der Kantine:** Mit den ersten Werten gewann der kluge Bot 55 von 160 Runden, mit weniger Tischen, weniger Schaden und einer schwächeren Kantinenchefin 46 von 105. Mit Spülmaschine und Warteschlange blieb es bei 46 von 108. Vor diesen beiden waren es im Großraumbüro 57 von 110. Vor Suppenwelle, Pfützen und Tabletts weicht der Bot nicht aus, dem Kellenschlag schon.
+- **Kantine:** Esstische, Suppe, Tabletts und Kantinenchefin sind fertig, Spülmaschine und Warteschlange ersetzen Drucker und Meeting und zählen für dieselben Erfolge. Sie zahlt 50 % mehr und kommt in der täglichen Schicht noch nicht vor. Suppe schadet nicht, sondern lässt Spielfigur und Gegner rutschen. Tabletts treffen beide. Jeder normale Gegner hat einen Vertreter mit gleichen Werten, nur die Suppenterrine hinterlässt zusätzlich eine kleine Pfütze.
+- **Schwierigkeit der Kantine:** Mit den ersten Werten gewann der kluge Bot 55 von 160 Runden, mit weniger Tischen, weniger Schaden und einer schwächeren Kantinenchefin 46 von 105. Mit Spülmaschine und Warteschlange blieb es bei 46 von 108, mit den eigenen Gegnern waren es 104 von 200 (56 und 48 von je 100). Das liegt etwas über dem Zielwert von 44 bis 49 %, der Ausgleich folgt zum Abschluss. Vor diesen beiden waren es im Großraumbüro 57 von 110. Vor Suppenwelle, Pfützen und Tabletts weicht der Bot nicht aus, dem Kellenschlag schon.
 
 ## Schaumstoffblaster
 - **Name:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“.
