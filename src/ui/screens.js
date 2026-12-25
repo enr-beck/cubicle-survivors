@@ -1,7 +1,6 @@
 /* Wechsel zwischen den Bildschirmen. */
-import { $, euro } from '../util.js';
-import { DAY_TYPES } from '../data/days.js';
-import { CHARACTERS } from '../data/career.js';
+import { $ } from '../util.js';
+import { texts, euro } from '../i18n.js';
 import { S } from '../save.js';
 import { game } from '../state.js';
 
@@ -17,10 +16,10 @@ export function show(s) {
 
 export function labels() {
   for (const b of document.querySelectorAll('.toshop'))
-    b.textContent = 'Personalbüro (' + euro(S.money) + ')';
+    b.textContent = texts.title.office(euro(S.money));
   $('today').textContent =
-    CHARACTERS[S.character].n +
+    texts.characters[S.character].name +
     ', ' +
-    (S.place === 'server' ? 'Serverraum, ' : '') +
-    DAY_TYPES[S.day].n;
+    (S.place === 'server' ? texts.places.server.name + ', ' : '') +
+    texts.days[S.day].name;
 }

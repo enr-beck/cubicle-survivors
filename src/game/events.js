@@ -1,6 +1,7 @@
 /* Feueralarm, Stromausfall und Geburtstagskuchen. */
 import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.js';
 import { BOSSES, EVENT } from '../data/days.js';
+import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
@@ -37,7 +38,7 @@ export function event(k) {
   }
   const o = EVENT[k];
   game.evT = 55 + 20 * game.eventRandom();
-  say(o.s);
+  say(texts.events[k].text);
   if (k === 'cake') {
     const q = { r: 60 };
     let n = 0;

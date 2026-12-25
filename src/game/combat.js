@@ -4,6 +4,7 @@ import { vis } from '../canvas.js';
 import { FOE } from '../data/foes.js';
 import { sfx } from '../sound.js';
 import { game, mulD, pl } from '../state.js';
+import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { finish } from '../ui/result.js';
 
@@ -57,9 +58,9 @@ export function spawn(k, x, y) {
     k = 'note';
     f = FOE.note;
   }
-  if (f.intro && !game.seen[k]) {
+  if (texts.foeIntros[k] && !game.seen[k]) {
     game.seen[k] = 1;
-    say(f.intro);
+    say(texts.foeIntros[k]);
   }
   if (x === undefined) [x, y] = rim();
   const late = max(0, m - 8);
@@ -205,7 +206,7 @@ export function hurt(d) {
       game.p.inv = 3;
       game.waves.push({ x: game.p.x, y: game.p.y, R: 320, r: 10, d: 20, h: new Set() });
       sfx('win');
-      say('Krankenschein eingereicht. Es geht weiter!');
+      say(texts.messages.sicknote);
     } else {
       game.p.hp = 0;
       finish(false);

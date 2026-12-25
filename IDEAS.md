@@ -36,6 +36,7 @@ Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste m�
 | Erfolge | Zwölf Stück, die Geld oder Waffen bringen |
 | Serverraum | Enge Gänge, Kabel unter Strom und das Zwangs-Update als Boss, freigeschaltet durch einen Sieg über den Chef |
 | Tägliche Schicht | Gleiche Bedingungen für alle am selben Datum, Ergebnis zum Kopieren |
+| Deutsch und Englisch | Sprachschalter auf dem Startbildschirm, die Wahl wird gespeichert |
 
 ## Entscheidungen
 
@@ -59,8 +60,11 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 - Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
 - Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.
 
+### Sprache
+Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.
+
 ### Name
-Das Spiel hieß zuerst „Feierabend“. „Cubicle Survivors“ macht Thema und Genre auch auf Englisch sofort klar, und eine Websuche fand kein gleichnamiges Spiel. Eine Markenprüfung gab es nicht.
+Das Spiel heißt „Feierabend: Cubicle Survivors“, in beiden Sprachen gleich. Zuerst hieß es nur „Feierabend“, danach nur „Cubicle Survivors“. Der zweite Teil macht Thema und Genre auch auf Englisch sofort klar, und eine Websuche fand kein gleichnamiges Spiel. Eine Markenprüfung gab es nicht.
 
 - **Schon vergeben:** „Clocking Out“, „Survive Till Five“ und „Office Survivors“
 - **Verworfen:** „Quitting Time“, „Dead by Five“, „Staplegeddon“ und „Overtime Survivors“

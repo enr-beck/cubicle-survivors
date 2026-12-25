@@ -8,7 +8,7 @@ import { spawn } from './game/combat.js';
 import { event } from './game/events.js';
 import { update } from './game/update.js';
 import { reset } from './game/run.js';
-import { labels } from './ui/screens.js';
+import { applyLanguage } from './ui/language.js';
 import { deal, choose } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
@@ -35,7 +35,7 @@ function loop(ms) {
     hud();
   }
 }
-labels();
+applyLanguage();
 requestAnimationFrame(loop);
 /* Nur für Tests: Adresse mit #test öffnen */
 if (location.hash === '#test')
@@ -69,6 +69,7 @@ if (location.hash === '#test')
         foes: game.foes,
         boss: game.boss,
         kills: game.kills,
+        won: game.won,
         dealt: game.dealt,
         gems: game.gems,
         bad: game.bad,

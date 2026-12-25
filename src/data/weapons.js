@@ -1,19 +1,9 @@
-/* Waffen und Ausstattung. */
+/* Waffen und Ausstattung. Namen und Beschreibungen stehen in src/lang/. */
 
 export const WEAP = {
   stapler: {
-    n: 'Tacker',
     i: 'stapler',
     mate: 'caffeine',
-    evo: 'Elektrotacker',
-    d: [
-      'Schießt Klammern auf den nächsten Gegner.',
-      'Eine Klammer mehr.',
-      'Mehr Schaden, Klammern durchschlagen einen Gegner.',
-      'Noch eine Klammer, schnelleres Tackern.',
-      'Vier Klammern, die zwei Gegner durchschlagen.',
-      'Dauerfeuer. Der Betriebsrat ist entsetzt.',
-    ],
     s: [
       [1, 10, 0.68, 0],
       [2, 10, 0.66, 0],
@@ -24,18 +14,8 @@ export const WEAP = {
     ],
   },
   mugs: {
-    n: 'Kaffeetassen',
     i: 'mug',
     mate: 'thickskin',
-    evo: 'Thermoskannen',
-    d: [
-      'Zwei Tassen kreisen um dich.',
-      'Eine dritte Tasse.',
-      'Größerer Kreis, mehr Schaden.',
-      'Eine vierte Tasse.',
-      'Fünf Tassen, größerer Kreis.',
-      'Acht Kannen halten alles auf Abstand.',
-    ],
     s: [
       [2, 10, 66],
       [3, 11, 70],
@@ -46,18 +26,8 @@ export const WEAP = {
     ],
   },
   punch: {
-    n: 'Locher',
     i: 'punch',
     mate: 'tiepin',
-    evo: 'Aktenvernichter',
-    d: [
-      'Streut Konfetti in Laufrichtung.',
-      'Mehr Konfetti.',
-      'Mehr Konfetti, mehr Schaden.',
-      'Breiter und stärker.',
-      'Fünfzehn Schnipsel pro Stoß.',
-      'Schreddert in alle Richtungen.',
-    ],
     s: [
       [7, 10, 1.1],
       [9, 11, 1.05],
@@ -68,18 +38,8 @@ export const WEAP = {
     ],
   },
   spill: {
-    n: 'Verschütteter Kaffee',
     i: 'spill',
     mate: 'fruit',
-    evo: 'Vollautomat',
-    d: [
-      'Heiße Pfützen verbrennen, was hineinläuft.',
-      'Größere Pfützen.',
-      'Zwei Pfützen auf einmal.',
-      'Heißer und größer.',
-      'Drei Pfützen, noch heißer.',
-      'Flutet das Großraumbüro und bremst alle aus.',
-    ],
     s: [
       [1, 48, 18],
       [1, 58, 20],
@@ -90,18 +50,8 @@ export const WEAP = {
     ],
   },
   chair: {
-    n: 'Bürostuhl',
     i: 'chair',
     mate: 'sneakers',
-    evo: 'Chefsessel',
-    d: [
-      'Ein Stuhl rollt durch die Menge und prallt ab.',
-      'Mehr Schaden.',
-      'Ein zweiter Stuhl.',
-      'Prallt öfter ab, mehr Schaden.',
-      'Drei Stühle.',
-      'Massives Leder, massiver Aufprall.',
-    ],
     s: [
       [1, 24, 1],
       [1, 34, 1],
@@ -112,18 +62,8 @@ export const WEAP = {
     ],
   },
   mail: {
-    n: 'Rundmail',
     i: 'cc',
     mate: 'magnet',
-    evo: 'Antwort an alle',
-    d: [
-      'Eine Druckwelle stößt Gegner zurück.',
-      'Größere Reichweite.',
-      'Kommt öfter, mehr Schaden.',
-      'Größer und stärker.',
-      'Noch öfter, noch stärker.',
-      'Das ganze Stockwerk hat es gelesen.',
-    ],
     s: [
       [125, 14, 3.8],
       [148, 18, 3.7],
@@ -134,19 +74,9 @@ export const WEAP = {
     ],
   },
   laser: {
-    n: 'Laserpointer',
     i: 'laser',
     mate: 'battery',
-    evo: 'Beamer',
     requires: 'noon',
-    d: [
-      'Ein Strahl dreht sich um dich und durchdringt alles.',
-      'Längerer Strahl, mehr Schaden.',
-      'Ein zweiter Strahl.',
-      'Stärker, länger und ausdauernder.',
-      'Drei Strahlen.',
-      'Vier Strahlen, die nie ausgehen. Nächste Folie, bitte.',
-    ],
     s: [
       [1, 11, 190, 2.4],
       [1, 15, 210, 2.6],
@@ -157,19 +87,9 @@ export const WEAP = {
     ],
   },
   rubberband: {
-    n: 'Gummiband',
     i: 'rubberband',
     mate: 'clipchain',
-    evo: 'Gummiband-Gatling',
     requires: 'paperjam',
-    d: [
-      'Springt von Gegner zu Gegner.',
-      'Mehr Schaden, ein Sprung mehr.',
-      'Ein zweites Gummiband.',
-      'Mehr Schaden, ein Sprung mehr.',
-      'Drei Gummibänder mit sechs Sprüngen.',
-      'Vier auf einmal, fast ohne Pause. Autsch.',
-    ],
     s: [
       [1, 17, 3, 1.1],
       [1, 21, 4, 1.1],
@@ -180,19 +100,9 @@ export const WEAP = {
     ],
   },
   plant: {
-    n: 'Zimmerpflanze',
     i: 'snap',
     mate: 'wateringcan',
-    evo: 'Dschungelbüro',
     requires: 'greenthumb',
-    d: [
-      'Steht im Weg und schnappt nach Gegnern.',
-      'Mehr Schaden, größere Reichweite.',
-      'Eine zweite Pflanze.',
-      'Stärker und langlebiger.',
-      'Drei Pflanzen, noch bissiger.',
-      'Vier Riesenpflanzen. Wer hat die gegossen?',
-    ],
     s: [
       [1, 17, 100, 6],
       [1, 23, 112, 7],
@@ -205,28 +115,22 @@ export const WEAP = {
 };
 export const EI = { mugs: 'thermo', chair: 'throne', laser: 'beamer' };
 export const PASS = {
-  caffeine: { n: 'Koffeintabletten', i: 'pills', d: 'Waffen laden 8 % schneller.' },
-  tiepin: { n: 'Krawattennadel', i: 'pin', d: '12 % mehr Schaden.' },
-  sneakers: { n: 'Turnschuhe', i: 'shoe', d: 'Du läufst 8 % schneller.' },
-  thickskin: { n: 'Dickes Fell', i: 'skin', d: '20 mehr Leben, 7 % weniger Schaden.' },
-  fruit: { n: 'Obstkorb', i: 'fruit', d: 'Heilt 0,5 Leben pro Sekunde.' },
-  magnet: { n: 'Magnet', i: 'magnet', d: 'Größere Sammelreichweite, 6 % mehr Erfahrung.' },
+  caffeine: { i: 'pills' },
+  tiepin: { i: 'pin' },
+  sneakers: { i: 'shoe' },
+  thickskin: { i: 'skin' },
+  fruit: { i: 'fruit' },
+  magnet: { i: 'magnet' },
   battery: {
-    n: 'Ersatzbatterien',
     i: 'battery',
     requires: 'noon',
-    d: 'Laser, Pfützen und Pflanzen halten 12 % länger.',
   },
   clipchain: {
-    n: 'Büroklammerkette',
     i: 'clipchain',
     requires: 'paperjam',
-    d: 'Ein Treffer mehr für Klammern, Gummis und Stühle.',
   },
   wateringcan: {
-    n: 'Gießkanne',
     i: 'wateringcan',
     requires: 'greenthumb',
-    d: 'Laser, Pfützen, Pflanzen und Rundmails reichen 8 % weiter.',
   },
 };

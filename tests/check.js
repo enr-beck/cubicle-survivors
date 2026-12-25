@@ -1,5 +1,6 @@
 /* Schnelle Prüfungen der Spielregeln: node tests/check.js */
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import load from './environment.js';
 
 /* Ein Spielstand, wie ihn das Spiel vor der Umstellung auf englische Bezeichner gespeichert hat. */
@@ -60,6 +61,12 @@ const storage = {};
 const test = await load(undefined, storage);
 await import('./bot.js');
 const { loadCareer } = await import('../src/save.js');
+const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
+const { shareText } = await import('../src/ui/result.js');
+const WEAPONS = await import('../src/data/weapons.js');
+const CAREER = await import('../src/data/career.js');
+const DAYS = await import('../src/data/days.js');
+const { FOE } = await import('../src/data/foes.js');
 
 /* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
 const loadSave = (entries) => {
@@ -67,6 +74,12 @@ const loadSave = (entries) => {
   Object.assign(storage, entries);
   return loadCareer();
 };
+
+/* Aufbau eines Textbaums: alle Pfade mit Art des Eintrags, bei Funktionen mit Anzahl der Werte */
+const outline = (o, path = '') =>
+  typeof o === 'object'
+    ? Object.keys(o).flatMap((k) => outline(o[k], path + '/' + k))
+    : [path + ' ' + typeof o + (typeof o === 'function' ? o.length : o === '' ? ' leer' : '')];
 
 const day = (j, m, t) => test.dailyShift(new Date(j, m - 1, t));
 const offersFor = (shift) => {
@@ -125,8 +138,71 @@ const CHECKS = {
     assert(maxHealth({ cushion: 5 }) > maxHealth({}));
     assert.strictEqual(maxHealth({ cushion: 5 }, day(2027, 3, 3)), maxHealth({}, day(2027, 3, 3)));
   },
-  'Der Bot spielt in beiden Stockwerken einen Tag ohne Absturz zu Ende'() {
-    for (const place of ['office', 'server']) {
+  'Sprachen: Deutsch und Englisch haben dieselben Texte'() {
+    const { locale: _, ...de } = LANGUAGES.de,
+      { locale: __, ...en } = LANGUAGES.en;
+    assert.deepStrictEqual(outline(en).sort(), outline(de).sort());
+    assert(!outline(de).some((k) => k.endsWith('leer')));
+    assert.doesNotMatch(JSON.stringify(en), /[äöüÄÖÜß„]/);
+  },
+  'Sprachen: Zu allen Spieldaten und Beschriftungen gibt es Texte'() {
+    const { de } = LANGUAGES,
+      same = (texts, data) => assert.deepStrictEqual(Object.keys(texts), Object.keys(data));
+    same(de.weapons, WEAPONS.WEAP);
+    for (const k in WEAPONS.WEAP)
+      assert.strictEqual(de.weapons[k].levels.length, WEAPONS.WEAP[k].s.length);
+    same(de.gear, WEAPONS.PASS);
+    same(de.characters, CAREER.CHARACTERS);
+    same(de.upgrades, CAREER.UPGRADES);
+    same(de.achievements, CAREER.ACHIEVEMENTS);
+    same(de.places, DAYS.PLACES);
+    same(de.events, DAYS.EVENT);
+    same(de.days, DAYS.DAY_TYPES);
+    same(de.hours, DAYS.DAY);
+    assert.deepStrictEqual(
+      Object.keys(de.bosses).sort(),
+      Object.keys(FOE)
+        .filter((k) => FOE[k].boss)
+        .sort(),
+    );
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    for (const [, k] of html.matchAll(/data-(?:text|label)="(\w+)"/g)) assert(de.ui[k], k);
+  },
+  'Sprachen: Die Wahl wird gespeichert und ändert die tägliche Schicht nicht'() {
+    const shift = day(2027, 3, 3),
+      offers = offersFor(shift);
+    try {
+      setLanguage('en');
+      assert.strictEqual(storage['cubicle-survivors-language'], 'en');
+      assert.deepStrictEqual(day(2027, 3, 3), shift);
+      assert.strictEqual(offersFor(shift), offers);
+    } finally {
+      setLanguage('de');
+    }
+  },
+  'Sprachen: Das Ergebnis der täglichen Schicht erscheint in der gewählten Sprache'() {
+    const shift = { d: '2027-03-03', p: 6543, n: 3, run: { t: 490, k: 1234, won: true, n: 2 } };
+    assert.deepStrictEqual(loadSave({ [NEW_KEY]: JSON.stringify({ shift }) }).shift, shift);
+    try {
+      assert.match(
+        shareText(shift),
+        /^Feierabend: Cubicle Survivors\nTägliche Schicht 3\.3\.2027\n/,
+      );
+      assert.match(shareText(shift), /🟩{8}🏆\nFeierabend um 17:10 Uhr, 1\.234 erledigt\n6\.543 /u);
+      setLanguage('en');
+      assert.match(shareText(shift), /^Feierabend: Cubicle Survivors\nDaily shift, 3 Mar 2027\n/);
+      assert.match(shareText(shift), /Clocked out at 17:10, 1,234 dealt with\n6,543 points/);
+      assert.strictEqual(shareText(NEW_SAVE.shift), 'Ergebnis');
+    } finally {
+      setLanguage('de');
+    }
+  },
+  'Der Bot spielt in beiden Stockwerken und Sprachen einen Tag ohne Absturz zu Ende'() {
+    for (const [place, language] of [
+      ['office', 'de'],
+      ['server', 'en'],
+    ]) {
+      setLanguage(language);
       Object.assign(test.S, {
         character: 'hero',
         day: 0,
@@ -138,6 +214,7 @@ const CHECKS = {
       assert(r.seconds > 30, `${place}: schon nach ${r.seconds} s vorbei`);
       assert.strictEqual(test.s.state, 'end');
     }
+    setLanguage('de');
   },
 };
 

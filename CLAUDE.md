@@ -1,12 +1,13 @@
 # CLAUDE.md
 
-**Cubicle Survivors** ist ein Survivors-Spiel im Büro für den Browser, mit Canvas 2D und Web Audio, ohne Server. Überblick und Technik stehen in `README.md`.
+**Feierabend: Cubicle Survivors** ist ein Survivors-Spiel im Büro für den Browser, mit Canvas 2D und Web Audio, ohne Server. Überblick und Technik stehen in `README.md`.
 
 **Vor Vorschlägen und neuen Inhalten `IDEAS.md` lesen:** Dort stehen offene Ideen, getroffene Entscheidungen und Richtwerte zur Schwierigkeit.
 
 ## Sprache
 - **Englisch:** Dateinamen und alle Bezeichner im Code, also Funktionen, Variablen, CSS-Klassen, Element-IDs, interne Kennungen, Speicherfelder und Testoptionen.
-- **Deutsch:** Spieltexte, Kommentare, Dokumentation und Commit-Messages.
+- **Deutsch:** Kommentare, Dokumentation und Commit-Messages.
+- **Deutsch und Englisch:** alle Spieltexte, getrennt in `src/lang/de.js` und `src/lang/en.js`.
 
 ## Dateien
 - `index.html`: Seitengerüst, `src/style.css`: Gestaltung
@@ -14,6 +15,7 @@
 - `src/state.js`: `game`, der veränderliche Zustand der laufenden Runde, den alle Module teilen
 - `src/save.js`: Spielstand laden, übersetzen und speichern
 - `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Ton, Helfer
+- `src/lang/`: alle Spieltexte, `de.js` und `en.js` mit gleichem Aufbau, `src/i18n.js`: Sprachwahl, Zahlen, Geld und Datum
 - `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop und Erfolge als reine Daten
 - `src/game/`: Spiellogik, `update.js` ist ein Zeitschritt
 - `src/graphics/`: Figuren (`art.js`) und Zeichnen (`render.js`)
@@ -28,6 +30,7 @@ Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse)
 
 ## Regeln
 - **Zustand gehört in `game`,** wenn mehr als ein Modul ihn ändert. Importierte Variablen lassen sich nicht neu zuweisen.
+- **Kein Spieltext außerhalb von `src/lang/`.** Neue Texte immer in beiden Sprachen ergänzen, feste Beschriftungen in `index.html` über `data-text` und `data-label`. Texte erst beim Anzeigen aus `texts` lesen und nicht speichern, sonst bleiben sie nach dem Umschalten in der alten Sprache.
 - **Module importieren sich nicht im Kreis.**
 - **Spielstände müssen ladbar bleiben.** Wer Speicherschlüssel, Felder oder gespeicherte Kennungen (Figuren, Upgrades, Erfolge, Stockwerke) ändert, übersetzt alte Stände beim Laden und ergänzt eine Prüfung in `tests/check.js`. Auch die Übernahme der alten `feierabend-*`-Stände bleibt erhalten.
 - **Die tägliche Schicht ist für alle gleich.** Figur, Stockwerk, Arbeitstag, Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Zufall dafür kommt aus `seededRandom`, nie aus `Math.random`. Gegner dürfen zufällig erscheinen.
