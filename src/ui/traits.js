@@ -5,7 +5,7 @@ import { CHARACTERS } from '../data/career.js';
 const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));
 const percent = (f) => Math.round((f - 1) * 100);
 /* Felder, bei denen ein kleinerer Wert besser ist */
-const LESS_IS_BETTER = ['arm', 'cd'];
+const LESS_IS_BETTER = ['cd'];
 
 export function traits(k) {
   const o = CHARACTERS[k],
@@ -18,7 +18,7 @@ export function traits(k) {
     });
   add('hp', o.hp - CHARACTERS.hero.hp);
   add('v', percent(o.v));
-  for (const field of ['dmg', 'cd', 'range', 'arm', 'mag', 'xp', 'pay'])
+  for (const field of ['dmg', 'cd', 'range', 'mag', 'xp', 'pay'])
     add(field, percent(o[field] || 1));
   add('regen', o.regen || 0);
   add('rolls', o.rolls || 0);
