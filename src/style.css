@@ -529,6 +529,42 @@ dd {
 #bars {
   margin: 0 0 20px;
 }
+/* was mit „Einstempeln“ beginnt, jedes Feld führt zu seiner Auswahl */
+#title dl {
+  margin-bottom: 14px;
+}
+#today {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#today button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 48px;
+  padding: 6px 8px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  text-align: left;
+}
+#today button:hover {
+  background: #fff6d2;
+}
+#today button:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 1px;
+}
+#today span {
+  font:
+    500 14px/1.15 Barlow,
+    sans-serif;
+}
+#today strong {
+  font: 700 17px/1.1 var(--head);
+}
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -674,6 +710,8 @@ dd {
 #shop h3 {
   font: 700 25px/1.1 var(--head);
   margin: 24px 0 10px;
+  /* Platz für die mitlaufenden Bereiche darüber */
+  scroll-margin-top: 68px;
 }
 .head {
   display: flex;

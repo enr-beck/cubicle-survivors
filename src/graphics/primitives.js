@@ -51,6 +51,16 @@ export function findEyes(paint) {
   return q;
 }
 
+/* Zeichnet eine Figur q-mal so groß, auch die gemerkten Augen passen dann */
+export const scaled = (q, paint) => (c, f) => {
+  const n = found?.length;
+  c.save();
+  c.scale(q, q);
+  paint(c, f);
+  c.restore();
+  for (const o of found?.slice(n) || []) for (const k in o) o[k] *= q;
+};
+
 /* Ein Auge: Mitte und Radius, dann Mitte und Radius der Pupille */
 export function eye(c, x, y, r, px, py, pr) {
   dot(c, x, y, r, '#fff', true);

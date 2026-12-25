@@ -34,5 +34,18 @@ function goalChoice() {
 export function labels() {
   for (const b of document.querySelectorAll('.toshop'))
     b.textContent = texts.title.office(euro(S.money));
-  $('today').textContent = choiceText();
+  const goal = agreement(),
+    choice = {
+      people: [texts.daily.character, texts.characters[S.character].name],
+      places: [texts.daily.place, texts.places[S.place].name],
+      days: [texts.daily.day, texts.days[S.day].name],
+      goals: [
+        texts.ui.goalTitle,
+        goal ? texts.goals[goal.k].name + ', ' + euro(goal.stake) : texts.goal.none,
+      ],
+    };
+  for (const b of $('today').children) {
+    const [label, value] = choice[b.dataset.list];
+    b.innerHTML = `<span>${label}</span> <strong>${value}</strong>`;
+  }
 }

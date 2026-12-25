@@ -4,4 +4,4 @@
 
 | Phase | Thema | Stand |
 |---|---|---|
-| [001](phase-001-canteen.md) | Kantine als drittes Stockwerk | In Arbeit, Pull Request 2 von 4 |
+| [001](phase-001-canteen.md) | Kantine als drittes Stockwerk | In Arbeit, Pull Request 3 von 5 |

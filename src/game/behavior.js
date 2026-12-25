@@ -7,6 +7,7 @@ import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
 import { cookAttack, slip } from './canteen.js';
+import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hit, hurt, shoot, burst } from './combat.js';
 
@@ -93,6 +94,10 @@ function virus(e, d, dt) {
 }
 
 export function brain(e, dt) {
+  if (e.head) {
+    guestStep(e, dt);
+    return;
+  }
   const dx = game.p.x - e.x,
     dy = game.p.y - e.y,
     d = hypot(dx, dy) || 1;
@@ -164,6 +169,8 @@ export function brain(e, dt) {
     e.act = 2.3;
   }
   if (e.k === 'cabinet') cabinetAttack(e, a);
+  if (e.k === 'dishwasher' && !dishwasherAttack(e, a, dt)) v = 0;
+  if (e.k === 'queue') [a, v] = queueMove(e, a, v, d, dt);
   if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;
   if (e.k === 'update') {
@@ -278,6 +285,7 @@ export function brain(e, dt) {
   }
   /* die Virus-Mail schadet nur durch ihre Explosion */
   if (e.role !== 'virus' && d < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
+  if (e.k === 'queue') queueFollow(e);
   const [A, B] = vis();
   if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();
 }

@@ -4,6 +4,20 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.32] - 2026-12-25
+
+### Changed
+- The start screen shows character, workplace, workday and performance target in four boxes right above “Clock in”. Tap a box to change that choice. ([#31](https://github.com/enr-beck/cubicle-survivors/pull/31))
+
+## [0.1.31] - 2026-12-25
+
+### Added
+- The dishwasher is the canteen’s boss at 12:00. It throws plates and lets off steam that leaves slippery puddles. ([#30](https://github.com/enr-beck/cubicle-survivors/pull/30))
+- The queue is the canteen’s boss at 15:00. It circles you and gets shorter as it takes damage. ([#30](https://github.com/enr-beck/cubicle-survivors/pull/30))
+
+### Changed
+- The dishwasher and the queue count for the same achievements as the printer and the meeting. ([#30](https://github.com/enr-beck/cubicle-survivors/pull/30))
+
 ## [0.1.30] - 2026-12-25
 
 ### Added

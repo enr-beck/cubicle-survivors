@@ -79,9 +79,10 @@ const { spawn, hit, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
+const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, VIRUS } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, VIRUS, QUEUE } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -909,7 +910,7 @@ const CHECKS = {
     assert.deepStrictEqual(
       Object.keys(de.bosses).sort(),
       Object.keys(FOE)
-        .filter((k) => FOE[k].boss)
+        .filter((k) => FOE[k].boss && !FOE[k].part)
         .sort(),
     );
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -1071,6 +1072,50 @@ const CHECKS = {
     assert.strictEqual(p.hits, before + 1);
     assert(e.hp <= hp - TRAY.foeDm);
   },
+  'Spülmaschine: Vor dem Dampf bleibt sie stehen, er trifft nur in der Nähe und hinterlässt Pfützen'() {
+    for (const [x, hits] of [
+      [STEAM.r - 20, 1],
+      [STEAM.r + 40, 0],
+    ]) {
+      const { p, boss } = fight('dishwasher', 'canteen');
+      Object.assign(boss, { x: -x, y: 0, n: 1, act: 0 });
+      step();
+      const at = boss.x;
+      run(STEAM.warn - 0.1);
+      assert.strictEqual(boss.x, at);
+      assert.strictEqual(p.hits, 0);
+      run(0.2);
+      assert.strictEqual(p.hits, hits);
+      assert.strictEqual(game.soup.length, 3);
+    }
+  },
+  'Warteschlange: Gäste folgen dem Kopf, geben Schaden weiter und gehen von hinten nach vorn'() {
+    const { boss } = fight('queue', 'canteen');
+    run(1.9);
+    const guests = () => game.foes.filter((e) => e.head === boss);
+    assert.strictEqual(guests().length, QUEUE.guests);
+    /* aufgereiht: Der letzte ist deutlich weiter weg vom Kopf als der erste */
+    const [first] = guests(),
+      last = guests().at(-1),
+      away = (e) => Math.hypot(e.x - boss.x, e.y - boss.y);
+    assert(away(first) < QUEUE.gap * 2);
+    assert(away(last) > away(first));
+    const kills = game.kills,
+      before = boss.hp;
+    hit(first, 100);
+    assert(boss.hp < before && !first.dead);
+    boss.hp = boss.mh * 0.5;
+    step();
+    assert.deepStrictEqual(
+      guests().map((e) => e.place),
+      Array.from({ length: Math.ceil(QUEUE.guests / 2) }, (_, i) => i + 1),
+    );
+    hit(boss, 1e9);
+    step();
+    assert.strictEqual(guests().length, 0);
+    assert.strictEqual(game.kills, kills + 1);
+    assert(test.S.achievements.includes('meeting'));
+  },
   'Kantinenchefin: Der Kellenschlag trifft nur, wer im Kreis stehen bleibt, und hinterlässt Suppe'() {
     for (const [x, hits] of [
       [0, 1],
@@ -1126,7 +1171,7 @@ const CHECKS = {
     for (const [place, ...kinds] of [
       ['office', 'printer', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
-      ['canteen', 'printer', 'meeting', 'cook'],
+      ['canteen', 'dishwasher', 'queue', 'cook'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
       assert.deepStrictEqual([from, to], [0, 480]);

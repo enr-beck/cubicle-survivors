@@ -40,7 +40,7 @@ export const PLACES = {
     money: 1.5,
     achievement: 'canteen',
     requires: 'update',
-    bosses: { manager: 'cook' },
+    bosses: { printer: 'dishwasher', meeting: 'queue', manager: 'cook' },
   },
 };
 export const EVENT = {

@@ -53,6 +53,8 @@ export function sfx(k) {
     for (const i of [0, 1, 2]) tone(1500 + i * 260, t + i * 0.07, 0.05, 0.03, 'square');
   if (k === 'fuse')
     for (const i of [0, 1, 2, 3]) tone(1250 + i * 90, t + i * 0.24, 0.08, 0.06, 'square');
+  if (k === 'steam')
+    for (let i = 0; i < 6; i++) tone(2600 - i * 330, t + i * 0.05, 0.16, 0.035, 'sawtooth', 900);
   if (k === 'splash') tone(420, t, 0.28, 0.16, 'sine', 90);
   if (k === 'hurt') tone(180, t, 0.22, 0.28, 'sawtooth', 60);
   if (k === 'boom') tone(130, t, 0.35, 0.3, 'sawtooth', 35);
