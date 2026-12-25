@@ -1,0 +1,59 @@
+/* Zustand der laufenden Runde und daraus berechnete Werte. */
+import { random } from './util.js';
+import { DAY_TYPES } from './data/days.js';
+import { CHARACTERS } from './data/career.js';
+import { upgradeLevel } from './save.js';
+
+/* Alles, was sich im laufenden Spiel ändert. Die Module teilen sich dieses eine Objekt. */
+export const game = {
+  state: 'title',
+  T: 0,
+  p: null,
+  foes: [],
+  shots: [],
+  bad: [],
+  pools: [],
+  gems: [],
+  bits: [],
+  texts: [],
+  waves: [],
+  chairs: [],
+  boss: null,
+  kills: 0,
+  dealt: {},
+  hour: -1,
+  spawnT: 0,
+  rushT: 0,
+  shake: 0,
+  won: false,
+  winT: 0,
+  bands: [],
+  plants: [],
+  newAchievements: [],
+  seen: {},
+  msgQ: [],
+  ev: null,
+  cake: null,
+  evT: 70,
+  bag: [],
+  bonus: 0,
+  paid: 0,
+  character: CHARACTERS.hero,
+  day: DAY_TYPES[0],
+  place: 'office',
+  dailyRun: null,
+  offerCount: 0,
+  rerollCount: 0,
+  eventRandom: random,
+  rolls: 3,
+  lockT: 0,
+  stick: null,
+  bot: null,
+  hudT: 0,
+};
+export const pl = (k) => game.p.p[k] || 0;
+export const shop = (k) => (game.dailyRun ? 0 : upgradeLevel(k));
+export const mulD = () => (1 + 0.12 * pl('tiepin')) * (1 + 0.04 * shop('glasses'));
+export const mulC = () => (1 - 0.08 * pl('caffeine')) * (game.character.cd || 1);
+export const durationFactor = () => 1 + 0.12 * pl('battery');
+export const rangeFactor = () => 1 + 0.08 * pl('wateringcan');

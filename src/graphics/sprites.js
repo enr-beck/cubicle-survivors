@@ -1,0 +1,71 @@
+/* Vorgezeichnete Bilder der Figuren und Symbole für die Oberfläche. */
+import { max } from '../util.js';
+import { g } from '../canvas.js';
+import { pen } from './primitives.js';
+import { ART } from './art.js';
+
+const SP = {};
+
+function sprite(k, f = 0) {
+  const id = k + f;
+  if (SP[id]) return SP[id];
+  const [w, h, fn] = ART[k],
+    S = 3,
+    P = 6,
+    mk = () => {
+      const c = document.createElement('canvas');
+      c.width = (w + P * 2) * S;
+      c.height = (h + P * 2) * S;
+      return c;
+    };
+  const a = mk(),
+    c = a.getContext('2d');
+  c.scale(S, S);
+  c.translate(w / 2 + P, h + P);
+  pen(c);
+  fn(c, f);
+  const b = mk(),
+    d = b.getContext('2d');
+  d.drawImage(a, 0, 0);
+  d.globalCompositeOperation = 'source-in';
+  d.fillStyle = '#fff';
+  d.fillRect(0, 0, b.width, b.height);
+  return (SP[id] = { a, b, x: -w / 2 - P, y: -h - P, w: w + P * 2, h: h + P * 2 });
+}
+
+export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, white = false) {
+  const s = sprite(k, f);
+  g.save();
+  g.translate(x, y);
+  if (rot) g.rotate(rot);
+  if (sx !== 1 || sy !== 1) g.scale(sx, sy);
+  g.drawImage(white ? s.b : s.a, s.x, s.y, s.w, s.h);
+  g.restore();
+}
+
+/* um die Mitte gedreht, für Geschosse und Symbole */
+export function putMid(k, x, y, rot, s = 1) {
+  const h = ART[k][1];
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.scale(s, s);
+  const q = sprite(k);
+  g.drawImage(q.a, q.x, q.y + h / 2, q.w, q.h);
+  g.restore();
+}
+const icons = {};
+
+export function icon(k) {
+  if (icons[k]) return icons[k];
+  const [w, h, fn] = ART[k],
+    c = document.createElement('canvas');
+  c.width = c.height = 152;
+  const x = c.getContext('2d'),
+    s = 138 / max(w, h);
+  x.translate(76, 76 + (h * s) / 2);
+  x.scale(s, s);
+  pen(x);
+  fn(x, 0);
+  return (icons[k] = c.toDataURL());
+}

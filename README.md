@@ -4,7 +4,9 @@ Ein Büro-Albtraum als Survivors-Spiel für den Browser. Halte von 9 bis 17 Uhr 
 
 ## Spielen
 
-`index.html` im Browser öffnen. Es gibt keine Installation und keinen Build-Schritt. Eine Internetverbindung wird nur für die Schriften gebraucht, ohne sie erscheinen Ersatzschriften.
+**<https://enr-beck.github.io/cubicle-survivors/>**
+
+Spielstände bleiben im jeweiligen Browser und gelten nur für die Adresse, unter der gespielt wurde.
 
 - **Laufen:** WASD, Pfeiltasten oder Finger ziehen
 - **Angreifen:** passiert von selbst
@@ -21,17 +23,38 @@ Offene Ideen und bisherige Entscheidungen stehen in [IDEAS.md](IDEAS.md).
 
 ## Technik
 
-Alles steckt in `index.html`: HTML, CSS und JavaScript ohne Bibliotheken. Grafik entsteht per Canvas 2D, Sounds per Web Audio. Spielstände liegen im `localStorage` des Browsers.
+HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`. Grafik entsteht per Canvas 2D, Sounds per Web Audio. Spielstände liegen im `localStorage` des Browsers. Aus dem Netz kommen nur die Schriften, ohne Verbindung erscheinen Ersatzschriften.
+
+| Ort | Inhalt |
+|---|---|
+| `index.html`, `src/style.css` | Seitengerüst und Gestaltung |
+| `src/main.js` | Einstieg mit der Spielschleife |
+| `src/state.js`, `src/save.js` | Zustand der laufenden Runde und Spielstand |
+| `src/data/` | Waffen, Gegner, Tagesablauf, Figuren, Shop und Erfolge |
+| `src/game/` | Spiellogik |
+| `src/graphics/` | Figuren und Zeichnen |
+| `src/ui/` | Bildschirme und Anzeigen |
 
 Die Speicherschlüssel beginnen mit `cubicle-survivors-`. Früher hieß das Spiel „Feierabend“ und speicherte unter `feierabend-` mit deutschen Feldnamen. Gibt es noch keinen neuen Stand, übernimmt das Spiel den alten automatisch.
 
 Bezeichner und Dateinamen sind auf Englisch, Spieltexte, Kommentare und Dokumentation auf Deutsch.
 
-Mit `index.html#test` stellt das Spiel unter `window.test` Hilfsfunktionen zum Testen bereit.
+Mit `#test` am Ende der Adresse stellt das Spiel unter `window.test` Hilfsfunktionen zum Testen bereit.
+
+## Entwickeln
+
+Dafür wird [Node.js](https://nodejs.org) ab Version 22.12 gebraucht. `index.html` per Doppelklick zu öffnen funktioniert nicht, weil Browser ES-Module nur von einem Server laden.
+
+- `npm install` richtet einmalig [Vite](https://vite.dev) und [Prettier](https://prettier.io) ein.
+- `npm run dev` startet das Spiel lokal und zeigt Änderungen sofort.
+- `npm run build` baut die fertige Seite nach `dist/`, `npm run preview` zeigt sie an.
+- `npm run format` formatiert den Code.
+
+Jeder Stand von `main` wird geprüft, gebaut und auf GitHub Pages veröffentlicht.
 
 ## Testen
 
-Dafür wird [Node.js](https://nodejs.org) ab Version 14 gebraucht, zu installieren ist sonst nichts.
+Die Tests laufen auch ohne `npm install`.
 
 - `node tests/check.js` prüft in wenigen Sekunden wichtige Spielregeln, zum Beispiel dass die tägliche Schicht für alle gleich ist.
 - `node tests/simulation.js` misst die Schwierigkeit: Ein Bot spielt 40 Arbeitstage, die Ausgabe nennt den Anteil gewonnener Runden. Mit `--rounds 100 --place server --bot random` lassen sich Anzahl, Stockwerk und Spielweise ändern, weitere Optionen stehen am Anfang der Datei.

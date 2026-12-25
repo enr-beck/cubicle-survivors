@@ -1,0 +1,96 @@
+/* Feueralarm, Stromausfall und Geburtstagskuchen. */
+import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.js';
+import { BOSSES, EVENT } from '../data/days.js';
+import { sfx } from '../sound.js';
+import { game } from '../state.js';
+import { solid } from './map.js';
+import { say, earn } from './messages.js';
+import { near, txt, burst } from './combat.js';
+
+const bossAt = (m) => BOSSES[m] || (m > 8 && m % 2 === 0);
+
+export function event(k) {
+  if (!k) {
+    const q = floor(game.T / 60) + 1;
+    if (
+      (bossAt(q) && q * 60 - game.T < 20) ||
+      (game.boss && game.T - game.boss.born < game.boss.calm)
+    ) {
+      game.evT = 4;
+      return;
+    }
+    if (!game.bag.length) {
+      /* gezogen wird von hinten: Kuchen kommt in der Hälfte der Fälle zuerst, das hält den Vormittag fair */
+      game.bag = game.eventRandom() < 0.5 ? ['fire', 'dark'] : ['dark', 'fire'];
+      const q = game.eventRandom();
+      game.bag.splice(q < 0.5 ? 2 : q < 0.75 ? 1 : 0, 0, 'cake');
+    }
+    /* im Bosskampf bleibt das Licht an, damit seine Angriffe sichtbar sind */
+    let i = game.bag.length - 1;
+    while (i >= 0 && game.boss && game.bag[i] === 'dark') i--;
+    if (i < 0) {
+      game.bag = [...game.bag, 'fire', 'cake'];
+      game.evT = 1;
+      return;
+    }
+    k = game.bag.splice(i, 1)[0];
+  }
+  const o = EVENT[k];
+  game.evT = 55 + 20 * game.eventRandom();
+  say(o.s);
+  if (k === 'cake') {
+    const q = { r: 60 };
+    let n = 0;
+    do {
+      const a = rnd(0, TAU),
+        d = rnd(250, 360);
+      q.x = game.p.x + cos(a) * d;
+      q.y = game.p.y + sin(a) * d;
+    } while (solid(q) && n++ < 12);
+    game.cake = { x: q.x, y: q.y, hp: 60, t: o.t };
+    sfx('party');
+  } else {
+    game.ev = { k, t: o.t, n: o.t, beep: 0, hits: game.p.hits };
+    if (k === 'dark') sfx('power');
+  }
+}
+
+export function events(dt) {
+  game.evT -= dt;
+  if (game.evT <= 0 && !game.ev && !game.cake) event();
+  if (game.ev) {
+    if (game.ev.k === 'fire' && (game.ev.beep -= dt) <= 0) {
+      game.ev.beep = 1.5;
+      sfx('siren');
+    }
+    if ((game.ev.t -= dt) <= 0) {
+      if (game.ev.k === 'fire' && game.ev.hits === game.p.hits) earn('smokebreak');
+      game.ev = null;
+    }
+  }
+  if (game.cake) {
+    let n = 0;
+    near(game.cake.x, game.cake.y, 20, (e) => {
+      if (!e.f.boss && hypot(e.x - game.cake.x, e.y - game.cake.y) < 75) n++;
+    });
+    game.cake.hp -= min(4, n * 0.5) * dt;
+    if (n) game.cake.foe = 1;
+    if (game.p.hp < game.p.mh && hypot(game.p.x - game.cake.x, game.p.y - game.cake.y) < 95) {
+      const h = min(8 * dt, game.p.mh - game.p.hp, max(0, game.cake.hp));
+      game.p.hp += h;
+      game.cake.hp -= h;
+      game.cake.eaten = (game.cake.eaten || 0) + h;
+      if (!game.cake.foe && game.cake.eaten >= 30) earn('cake');
+      game.cake.heal = (game.cake.heal || 0) + h;
+      if (game.cake.heal >= 4) {
+        game.cake.heal -= 4;
+        txt(game.p.x, game.p.y - 44, '+4', '#a8f0a0', 20);
+        sfx('get');
+      }
+    }
+    if ((game.cake.t -= dt) <= 0 || game.cake.hp <= 0) {
+      burst(game.cake.x, game.cake.y - 30, 24, ['#ff9dae', '#fff', '#ffd94a']);
+      game.cake = null;
+    }
+  }
+}

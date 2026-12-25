@@ -1,0 +1,78 @@
+/* Beginn einer neuen Runde. */
+import { random, seededRandom } from '../util.js';
+import { DAY_TYPES } from '../data/days.js';
+import { CHARACTERS } from '../data/career.js';
+import { S } from '../save.js';
+import { shop, game } from '../state.js';
+import { show } from '../ui/screens.js';
+import { slots } from '../ui/offers.js';
+
+export function reset(d) {
+  game.dailyRun = d || null;
+  game.eventRandom = d ? seededRandom(d.d + 'events') : random;
+  game.offerCount = game.rerollCount = 0;
+  game.T = 0;
+  game.foes = [];
+  game.shots = [];
+  game.bad = [];
+  game.pools = [];
+  game.gems = [];
+  game.bits = [];
+  game.texts = [];
+  game.waves = [];
+  game.chairs = [];
+  game.boss = null;
+  game.kills = 0;
+  game.dealt = {};
+  game.hour = -1;
+  game.spawnT = 0;
+  game.rushT = 35;
+  game.shake = 0;
+  game.won = false;
+  game.winT = 0;
+  game.bands = [];
+  game.plants = [];
+  game.newAchievements = [];
+  game.seen = {};
+  game.msgQ = [];
+  game.ev = game.cake = null;
+  game.evT = 70;
+  game.bag = [];
+  game.bonus = 0;
+  game.paid = 0;
+  const h = d || S;
+  game.character = CHARACTERS[h.character];
+  game.day = DAY_TYPES[h.day];
+  game.place = h.place;
+  game.rolls = 3 + shop('council');
+  const mh = game.character.hp + 8 * shop('cushion');
+  game.p = {
+    k: h.character,
+    rev: shop('sicknote'),
+    x: 0,
+    y: 0,
+    r: 13,
+    hp: mh,
+    mh,
+    v: 158 * game.character.v * (1 + 0.03 * shop('insoles')),
+    lv: 1,
+    xp: 0,
+    need: 6,
+    fx: 1,
+    dx: 1,
+    dy: 0,
+    inv: 0,
+    walk: 0,
+    slow: 0,
+    hits: 0,
+    las: 0,
+    lasT: 0,
+    w: { [game.character.w]: 1 },
+    p: {},
+    cd: {},
+    spin: 0,
+    hurt: 0,
+  };
+  show('play');
+  slots();
+}

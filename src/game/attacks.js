@@ -1,0 +1,214 @@
+/* Angriffe der Waffen. */
+import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
+import { vis } from '../canvas.js';
+import { WEAP } from '../data/weapons.js';
+import { sfx } from '../sound.js';
+import { pl, mulC, durationFactor, rangeFactor, game } from '../state.js';
+import { solid } from './map.js';
+import { near, target, hit } from './combat.js';
+
+export function fire(dt) {
+  for (const k in game.p.w) {
+    const L = game.p.w[k] - 1,
+      s = WEAP[k].s[L],
+      evo = L === 5;
+    game.p.cd[k] = (game.p.cd[k] ?? 0.3) - dt;
+    if (k === 'mugs') {
+      game.p.spin += dt * (evo ? 3.6 : 2.9);
+      for (let i = 0; i < s[0]; i++) {
+        const a = game.p.spin + (i / s[0]) * TAU,
+          x = game.p.x + cos(a) * s[2],
+          y = game.p.y + sin(a) * s[2];
+        near(x, y, 16, (e) => {
+          if (e.cup <= 0 && hypot(e.x - x, e.y - y) < e.r + 15) {
+            e.cup = 0.42;
+            hit(e, s[1], k, cos(a) * 130, sin(a) * 130);
+          }
+        });
+      }
+      continue;
+    }
+    if (k === 'laser') {
+      game.p.las += dt * 3.2;
+      if (evo) game.p.lasT = 1;
+      if (game.p.lasT > 0) {
+        game.p.lasT -= dt;
+        const R = s[2] * rangeFactor();
+        for (let i = 0; i < s[0]; i++) {
+          const a = game.p.las + (i / s[0]) * TAU,
+            c = cos(a),
+            q = sin(a);
+          near(game.p.x, game.p.y, R, (e) => {
+            if ((e.las || 0) > game.T) return;
+            const x = e.x - game.p.x,
+              y = e.y - game.p.y,
+              l = x * c + y * q;
+            if (l > 0 && l < R + e.r && abs(y * c - x * q) < e.r + 6) {
+              e.las = game.T + 0.25;
+              hit(e, s[1], k, c * 45, q * 45);
+            }
+          });
+        }
+      } else if (game.p.cd[k] <= 0) {
+        game.p.lasT = s[3] * durationFactor();
+        game.p.cd[k] = game.p.lasT + 2.4 * mulC();
+      }
+      continue;
+    }
+    if (game.p.cd[k] > 0) continue;
+    if (k === 'stapler') {
+      const e = target();
+      if (!e) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      const a = atan2(e.y - game.p.y, e.x - game.p.x);
+      for (let i = 0; i < s[0]; i++) {
+        const b = a + (i - (s[0] - 1) / 2) * 0.13;
+        game.shots.push({
+          k: 'staple',
+          src: k,
+          x: game.p.x,
+          y: game.p.y - 8,
+          vx: cos(b) * 540,
+          vy: sin(b) * 540,
+          d: s[1],
+          pc: s[3] + pl('clipchain'),
+          t: 1.1,
+          r: 7,
+          rot: b + PI / 2,
+          h: [],
+        });
+      }
+      sfx('shot');
+      game.p.cd[k] = s[2] * mulC();
+    }
+    if (k === 'punch') {
+      const a = atan2(game.p.dy, game.p.dx);
+      for (let i = 0; i < s[0]; i++) {
+        const b = evo ? (i / s[0]) * TAU + game.p.spin : a + rnd(-0.5, 0.5),
+          v = rnd(330, 500);
+        game.shots.push({
+          k: 'dot',
+          c: pick(['#ffd94a', '#ff9dae', '#fff', '#9fe0d0']),
+          src: k,
+          x: game.p.x,
+          y: game.p.y - 6,
+          vx: cos(b) * v,
+          vy: sin(b) * v,
+          d: s[1],
+          pc: evo ? 2 : 1,
+          t: rnd(0.4, 0.62),
+          r: 6,
+          rot: 0,
+          h: [],
+        });
+      }
+      game.p.cd[k] = s[2] * mulC();
+    }
+    if (k === 'spill') {
+      for (let i = 0; i < s[0]; i++) {
+        const [a, b] = vis(),
+          c = game.foes.filter(
+            (e) => abs(e.x - game.p.x) < min(a, 330) && abs(e.y - game.p.y) < min(b, 330),
+          ),
+          e = c.length ? pick(c) : { x: game.p.x + rnd(-150, 150), y: game.p.y + rnd(-150, 150) };
+        game.pools.push({
+          x: e.x,
+          y: e.y,
+          r: s[1] * rangeFactor(),
+          d: s[2],
+          t: (evo ? 4 : 3.2) * durationFactor(),
+          n: (evo ? 4 : 3.2) * durationFactor(),
+          tick: 0,
+          slow: evo,
+          a: rnd(0, 6),
+        });
+      }
+      game.p.cd[k] = 3 * mulC();
+    }
+    if (k === 'chair') {
+      for (let i = 0; i < s[0]; i++) {
+        const e = game.foes.length ? pick(game.foes) : null,
+          a = e ? atan2(e.y - game.p.y, e.x - game.p.x) : rnd(0, TAU);
+        game.chairs.push({
+          x: game.p.x,
+          y: game.p.y,
+          vx: cos(a) * 390,
+          vy: sin(a) * 390,
+          d: s[1],
+          b: s[2] + pl('clipchain'),
+          evo,
+          r: evo ? 38 : 22,
+          t: 6,
+          rot: 0,
+          h: new Map(),
+        });
+      }
+      game.p.cd[k] = 2.9 * mulC();
+    }
+    if (k === 'rubberband') {
+      const c = game.foes
+        .filter((e) => (e.x - game.p.x) ** 2 + (e.y - game.p.y) ** 2 < 230400)
+        .sort(
+          (a, b) =>
+            (a.x - game.p.x) ** 2 +
+            (a.y - game.p.y) ** 2 -
+            (b.x - game.p.x) ** 2 -
+            (b.y - game.p.y) ** 2,
+        );
+      if (!c.length) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      for (let i = 0; i < s[0]; i++)
+        game.bands.push({
+          x: game.p.x,
+          y: game.p.y - 8,
+          e: c[i % c.length],
+          d: s[1],
+          j: s[2] + pl('clipchain'),
+          h: [],
+          t: 4,
+          px: game.p.x,
+          py: game.p.y,
+          rot: rnd(0, 6),
+        });
+      sfx('shot');
+      game.p.cd[k] = s[3] * mulC();
+    }
+    if (k === 'plant') {
+      const a0 = rnd(0, TAU);
+      for (let i = 0; i < s[0]; i++) {
+        const a = a0 + (i / s[0]) * TAU,
+          w = evo ? rnd(85, 120) : rnd(50, 85),
+          q = {
+            x: game.p.x + cos(a) * w,
+            y: game.p.y + sin(a) * w,
+            r: 14,
+            R: s[2] * rangeFactor(),
+            d: s[1],
+            t: s[3] * durationFactor(),
+            tick: rnd(0.1, 0.5),
+            evo,
+            bite: 0,
+            born: game.T,
+          };
+        solid(q);
+        game.plants.push(q);
+      }
+      game.p.cd[k] = s[3] * 0.75 * mulC();
+    }
+    if (k === 'mail') {
+      game.waves.push({
+        x: game.p.x,
+        y: game.p.y,
+        R: s[0] * rangeFactor(),
+        r: 10,
+        d: s[1],
+        h: new Set(),
+      });
+      game.p.cd[k] = s[2] * mulC();
+    }
+  }
+}

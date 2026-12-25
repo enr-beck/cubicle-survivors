@@ -1,0 +1,98 @@
+/* Einstieg: startet die Spielschleife. */
+import { min, floor } from './util.js';
+import { drawTitle, draw } from './graphics/render.js';
+import { S } from './save.js';
+import { game } from './state.js';
+import { dailyShift } from './game/shift.js';
+import { spawn } from './game/combat.js';
+import { event } from './game/events.js';
+import { update } from './game/update.js';
+import { reset } from './game/run.js';
+import { labels } from './ui/screens.js';
+import { deal, choose } from './ui/offers.js';
+import { finish } from './ui/result.js';
+import { daily } from './ui/daily.js';
+import { office } from './ui/office.js';
+import { hud } from './ui/hud.js';
+import './controls.js';
+
+let prev = 0;
+
+function loop(ms) {
+  requestAnimationFrame(loop);
+  const dt = min(0.05, (ms - prev) / 1000 || 0);
+  prev = ms;
+  if (game.state === 'title' || game.state === 'shop' || game.state === 'daily') {
+    drawTitle(ms / 1000);
+    return;
+  }
+  if (game.state === 'play' && !(game.bot && game.bot.manual)) {
+    update(dt);
+  }
+  draw(ms / 1000);
+  if (ms - game.hudT > 70 || game.state !== 'play') {
+    game.hudT = ms;
+    hud();
+  }
+}
+labels();
+requestAnimationFrame(loop);
+/* Nur für Tests: Adresse mit #test öffnen */
+if (location.hash === '#test')
+  window.test = {
+    S,
+    office,
+    dailyShift,
+    daily,
+    get rolls() {
+      return game.rolls;
+    },
+    spawn,
+    get plants() {
+      return game.plants;
+    },
+    get bands() {
+      return game.bands;
+    },
+    event,
+    get ev() {
+      return game.ev;
+    },
+    get cake() {
+      return game.cake;
+    },
+    get s() {
+      return {
+        state: game.state,
+        T: game.T,
+        p: game.p,
+        foes: game.foes,
+        boss: game.boss,
+        kills: game.kills,
+        dealt: game.dealt,
+        gems: game.gems,
+        bad: game.bad,
+      };
+    },
+    bot(f) {
+      game.bot = f;
+    },
+    update,
+    choose: (i) => {
+      game.lockT = 0;
+      choose(i);
+    },
+    get deal() {
+      return deal;
+    },
+    reset,
+    at(t) {
+      game.T = t;
+      game.hour = floor(t / 60) - 1;
+    },
+    draw() {
+      draw(1);
+      hud();
+    },
+    finish,
+  };

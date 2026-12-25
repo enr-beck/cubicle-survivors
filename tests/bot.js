@@ -1,10 +1,18 @@
 /* Bot, der ganze Arbeitstage spielt. Läuft in Node (siehe simulation.js) und im Browser:
-   index.html#test öffnen, diese Datei laden und in der Konsole playDay(true) aufrufen. */
+   npm run dev starten, die Adresse mit #test öffnen und in der Konsole eingeben:
+   await import('/tests/bot.js'); playDay(true) */
 (() => {
   /* Zu welcher Waffe welches Zubehör gehört: beides zusammen ergibt die Weiterentwicklung. */
   const ACCESSORIES = {
-    stapler: 'caffeine', mugs: 'thickskin', punch: 'tiepin', spill: 'fruit', chair: 'sneakers',
-    mail: 'magnet', laser: 'battery', rubberband: 'clipchain', plant: 'wateringcan',
+    stapler: 'caffeine',
+    mugs: 'thickskin',
+    punch: 'tiepin',
+    spill: 'fruit',
+    chair: 'sneakers',
+    mail: 'magnet',
+    laser: 'battery',
+    rubberband: 'clipchain',
+    plant: 'wateringcan',
   };
 
   /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.
@@ -12,34 +20,53 @@
   function steering(caution) {
     let memory = null;
     const bot = () => {
-      const s = test.s, p = s.p;
-      let x = 0, y = 0;
+      const s = test.s,
+        p = s.p;
+      let x = 0,
+        y = 0;
       for (const e of s.foes) {
-        const dx = p.x - e.x, dy = p.y - e.y, centerDist = Math.hypot(dx, dy), d = centerDist - e.r;
+        const dx = p.x - e.x,
+          dy = p.y - e.y,
+          centerDist = Math.hypot(dx, dy),
+          d = centerDist - e.r;
         if (d >= 170) continue;
-        const w = caution * (e.f.boss ? 5 : 1) * 900 / Math.max(d, 8) ** 1.6;
-        x += dx / centerDist * w;
-        y += dy / centerDist * w;
+        const w = (caution * (e.f.boss ? 5 : 1) * 900) / Math.max(d, 8) ** 1.6;
+        x += (dx / centerDist) * w;
+        y += (dy / centerDist) * w;
       }
       for (const b of s.bad) {
-        const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy);
-        if (d < 90) { x += dx / d * caution * 8; y += dy / d * caution * 8; }
+        const dx = p.x - b.x,
+          dy = p.y - b.y,
+          d = Math.hypot(dx, dy);
+        if (d < 90) {
+          x += (dx / d) * caution * 8;
+          y += (dy / d) * caution * 8;
+        }
       }
-      let goal = null, nearest = 1e9;
+      let goal = null,
+        nearest = 1e9;
       for (const g of s.gems) {
         const d = Math.hypot(g.x - p.x, g.y - p.y);
-        if (d < nearest) { nearest = d; goal = g; }
+        if (d < nearest) {
+          nearest = d;
+          goal = g;
+        }
       }
-      if (goal) { x += (goal.x - p.x) / nearest * 7; y += (goal.y - p.y) / nearest * 7; }
+      if (goal) {
+        x += ((goal.x - p.x) / nearest) * 7;
+        y += ((goal.y - p.y) / nearest) * 7;
+      }
 
       /* Hängt er an einem Möbelstück fest, läuft er kurz zur Seite. */
       if (!memory || s.T < memory.t) memory = { x: p.x, y: p.y, t: s.T, until: 0, angle: 0 };
-      if (s.T - memory.t > .5) {
+      if (s.T - memory.t > 0.5) {
         if (Math.hypot(p.x - memory.x, p.y - memory.y) < 25) {
-          memory.until = s.T + .9;
-          memory.angle = Math.random() < .5 ? 0 : Math.PI;
+          memory.until = s.T + 0.9;
+          memory.angle = Math.random() < 0.5 ? 0 : Math.PI;
         }
-        memory.x = p.x; memory.y = p.y; memory.t = s.T;
+        memory.x = p.x;
+        memory.y = p.y;
+        memory.t = s.T;
       }
       if (s.T < memory.until) return [Math.cos(memory.angle), Math.sin(memory.angle)];
       const l = Math.hypot(x, y) || 1;
@@ -54,12 +81,12 @@
     if (o.evo) return 99;
     if (!smart) return Math.random();
     if (o.ps) {
-      const weapon = Object.keys(ACCESSORIES).find(k => ACCESSORIES[k] === o.k);
-      return (p.w[weapon] ? 3 : 1) - (p.p[o.k] || 0) * .4 + Math.random();
+      const weapon = Object.keys(ACCESSORIES).find((k) => ACCESSORIES[k] === o.k);
+      return (p.w[weapon] ? 3 : 1) - (p.p[o.k] || 0) * 0.4 + Math.random();
     }
     if (o.x) return Math.random();
     const fresh = Object.keys(p.w).length < 3 ? 3 : 1.5;
-    return (p.w[o.k] ? 2.5 + p.w[o.k] * .2 : fresh) + Math.random();
+    return (p.w[o.k] ? 2.5 + p.w[o.k] * 0.2 : fresh) + Math.random();
   }
 
   /* Spielt einen Arbeitstag mit 30 Schritten pro Spielsekunde.
@@ -72,7 +99,7 @@
     for (let i = 0; i < 60000; i++) {
       const s = test.s;
       if (s.state === 'level') {
-        const scores = test.deal.map(o => score(o, s.p, smart));
+        const scores = test.deal.map((o) => score(o, s.p, smart));
         test.choose(scores.indexOf(Math.max(...scores)));
         continue;
       }

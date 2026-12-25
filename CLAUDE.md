@@ -9,23 +9,35 @@
 - **Deutsch:** Spieltexte, Kommentare, Dokumentation und Commit-Messages.
 
 ## Dateien
-- `index.html`: das Spiel
+- `index.html`: Seitengerüst, `src/style.css`: Gestaltung
+- `src/main.js`: Einstieg mit der Spielschleife
+- `src/state.js`: `game`, der veränderliche Zustand der laufenden Runde, den alle Module teilen
+- `src/save.js`: Spielstand laden, übersetzen und speichern
+- `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Ton, Helfer
+- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop und Erfolge als reine Daten
+- `src/game/`: Spiellogik, `update.js` ist ein Zeitschritt
+- `src/graphics/`: Figuren (`art.js`) und Zeichnen (`render.js`)
+- `src/ui/`: Bildschirme und Anzeigen
 - `tests/check.js`: schnelle Prüfungen der Spielregeln
 - `tests/simulation.js`: Schwierigkeit messen, mit dem Bot aus `tests/bot.js`
 - `tests/environment.js`: lädt das Spiel in Node, mit Attrappen für Bildschirm, Ton und Speicher
 
-Die Tests steuern das Spiel über `window.test` (nur bei `index.html#test`). Wer dort etwas umbenennt, passt die Tests mit an.
+Vite baut das Spiel nach `dist/`, veröffentlicht wird jeder Stand von `main` über `.github/workflows/pages.yml`. Das Spiel selbst kommt ohne Bibliotheken aus.
+
+Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse). Wer dort etwas umbenennt, passt die Tests mit an.
 
 ## Regeln
+- **Zustand gehört in `game`,** wenn mehr als ein Modul ihn ändert. Importierte Variablen lassen sich nicht neu zuweisen.
+- **Module importieren sich nicht im Kreis.**
 - **Spielstände müssen ladbar bleiben.** Wer Speicherschlüssel, Felder oder gespeicherte Kennungen (Figuren, Upgrades, Erfolge, Stockwerke) ändert, übersetzt alte Stände beim Laden und ergänzt eine Prüfung in `tests/check.js`. Auch die Übernahme der alten `feierabend-*`-Stände bleibt erhalten.
 - **Die tägliche Schicht ist für alle gleich.** Figur, Stockwerk, Arbeitstag, Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Zufall dafür kommt aus `seededRandom`, nie aus `Math.random`. Gegner dürfen zufällig erscheinen.
 - **Shop-Käufe zählen in der täglichen Schicht nicht**, dafür sind dort alle Waffen verfügbar.
 - **Neue Spielregel, neue Prüfung** in `tests/check.js`.
 
 ## Prüfen
-- **Nach jeder Änderung am Spiel oder an den Tests:** `node tests/check.js` (wenige Sekunden). Die CI führt es bei jedem Push aus.
+- **Nach jeder Änderung am Spiel oder an den Tests:** `node tests/check.js` (wenige Sekunden) und `npm run format`. Die CI prüft bei jedem Push Spielregeln, Formatierung und Build.
 - **Nach Änderungen an Gegnern, Waffen, Upgrades oder Ereignissen:** Schwierigkeit vorher und nachher messen, zum Beispiel mit `node tests/simulation.js --rounds 100`, und mit den Richtwerten in `IDEAS.md` vergleichen. Der normale Tag im Großraumbüro soll so schwer bleiben, wie er ist. 40 Runden dauern etwa eine Minute, kleine Unterschiede sind Zufall.
-- **Nach Änderungen an Darstellung oder Bedienung:** im Browser ansehen, auch in Handygröße mit Touch.
+- **Nach Änderungen an Darstellung oder Bedienung:** mit `npm run dev` im Browser ansehen, auch in Handygröße mit Touch.
 
 ## Arbeitsweise
 - Vor dem Start den aktuellen Stand von `main` holen, dort wird auch direkt gepusht.

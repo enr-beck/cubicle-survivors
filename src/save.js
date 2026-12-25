@@ -1,0 +1,118 @@
+/* Spielstand im Browserspeicher. */
+import { max, floor, clamp } from './util.js';
+import { DAY_TYPES } from './data/days.js';
+import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
+
+const write = (career) => {
+  try {
+    localStorage.setItem('cubicle-survivors-career', JSON.stringify(career));
+  } catch (e) {}
+};
+export const save = () => write(S);
+/* Das Spiel hieß früher „Feierabend“, Schlüssel, Feldnamen und Kennungen im Speicher waren deutsch. Solche Stände werden beim Laden übersetzt und bleiben unter dem alten Schlüssel unverändert liegen. */
+const OLD_KEYS = { career: 'karriere', best: 'best', sound: 'ton' };
+export const stored = (k) =>
+  localStorage.getItem('cubicle-survivors-' + k) ??
+  localStorage.getItem('feierabend-' + OLD_KEYS[k]);
+const OLD_FIELDS = {
+  geld: 'money',
+  ware: 'upgrades',
+  da: 'owned',
+  wer: 'character',
+  tag: 'day',
+  frei: 'maxDay',
+  erf: 'achievements',
+  siege: 'winners',
+  ort: 'place',
+  schicht: 'shift',
+};
+const OLD_IDS = {
+  prakti: 'intern',
+  haus: 'janitor',
+  buero: 'office',
+  kissen: 'cushion',
+  sohlen: 'insoles',
+  brille: 'glasses',
+  rat: 'council',
+  lohn: 'raise',
+  schein: 'sicknote',
+  mittag: 'noon',
+  stau: 'paperjam',
+  daumen: 'greenthumb',
+  befoerdert: 'promoted',
+  rauch: 'smokebreak',
+  kuchen: 'cake',
+  papierlos: 'paperless',
+  chef: 'manager',
+  drei: 'triple',
+  dienst: 'worktorule',
+  quartal: 'quarter',
+  alle: 'team',
+};
+
+function readSave() {
+  const o = JSON.parse(stored('career'));
+  if (!o || !('geld' in o)) return o;
+  const id = (k) => OLD_IDS[k] || k,
+    n = {};
+  for (const k in OLD_FIELDS) n[OLD_FIELDS[k]] = o[k];
+  for (const k of ['owned', 'achievements', 'winners']) n[k] = n[k]?.map(id);
+  n.character = id(n.character);
+  n.place = id(n.place);
+  n.upgrades = Object.fromEntries(Object.entries(n.upgrades || {}).map(([k, v]) => [id(k), v]));
+  return n;
+}
+
+/* Liest den Spielstand aus dem Browserspeicher, ungültige Werte werden verworfen. */
+export function loadCareer() {
+  const S = {
+    money: 0,
+    upgrades: {},
+    owned: ['hero'],
+    character: 'hero',
+    day: 0,
+    maxDay: 0,
+    achievements: [],
+    winners: [],
+    place: 'office',
+    shift: null,
+  };
+  try {
+    const o = readSave();
+    if (o) {
+      S.money = max(0, floor(+o.money) || 0);
+      for (const k in UPGRADES)
+        S.upgrades[k] = clamp(floor(+o.upgrades?.[k]) || 0, 0, UPGRADES[k].p.length);
+      for (const k in CHARACTERS) if (k !== 'hero' && o.owned?.includes(k)) S.owned.push(k);
+      S.maxDay = clamp(floor(+o.maxDay) || 0, 0, DAY_TYPES.length - 1);
+      S.day = clamp(floor(+o.day) || 0, 0, S.maxDay);
+      if (S.owned.includes(o.character)) S.character = o.character;
+      S.achievements = Object.keys(ACHIEVEMENTS).filter((k) => o.achievements?.includes(k));
+      S.winners = Object.keys(CHARACTERS).filter((k) => o.winners?.includes(k));
+    } else if (JSON.parse(stored('best'))?.won) S.maxDay = 1;
+  } catch (e) {}
+  try {
+    const o = readSave();
+    if (o?.place === 'server' && o.achievements?.includes('manager')) S.place = 'server';
+    const h = o?.shift;
+    if (h && typeof h.d === 'string' && typeof h.text === 'string')
+      S.shift = { d: h.d, text: h.text, p: floor(+h.p) || 0, n: floor(+h.n) || 1 };
+  } catch (e) {}
+  /* bereits Geschafftes aus älteren Spielständen anerkennen. */
+  try {
+    const b = JSON.parse(stored('best')),
+      legacy = [];
+    if (S.maxDay > 0) legacy.push('noon', 'paperjam', 'manager');
+    else if (b && b.t >= 180) legacy.push('noon');
+    const missing = legacy.filter((k) => !S.achievements.includes(k));
+    for (const k of missing) {
+      S.achievements.push(k);
+      S.money += ACHIEVEMENTS[k].g || 0;
+    }
+    if (missing.length) write(S);
+  } catch (e) {}
+  return S;
+}
+export const S = loadCareer();
+export const isUnlocked = (o) => !o.requires || S.achievements.includes(o.requires);
+export const upgradeLevel = (k) => S.upgrades[k] || 0;
