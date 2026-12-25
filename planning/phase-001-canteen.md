@@ -2,21 +2,15 @@
 
 Die Kantine wird das dritte Stockwerk. Man rutscht auf Suppenpfützen, weicht rollenden Tabletts aus und trifft um 17 Uhr auf die Kantinenchefin.
 
-## Entschieden
+## Entscheidungen
 - **Freischalten:** durch einen Sieg im Serverraum (Enrico, 25.12.2026). Solche Siege speichert das Spiel bisher nicht, auch wer dort schon gewonnen hat, muss es also noch einmal schaffen. Deshalb kommt der Erfolg dafür gleich mit dem ersten Pull Request.
-
-## Offene Entscheidungen
-Solange Enrico nicht entschieden hat, gilt die Empfehlung als Annahme.
-
-| Frage | Empfehlung | Alternativen |
-|---|---|---|
-| Wie schwer ist sie, und was zahlt sie? | etwas schwerer als der Serverraum, 50 % mehr Gehalt | so schwer wie der Serverraum mit 25 % mehr, oder zwischen Büro und Serverraum mit 15 % mehr |
-| Was ist außer der Kantinenchefin neu? | zwei eigene Bosse um 12 und 15 Uhr und zwei eigene Gegner | nur die Bosse, oder vorerst nur die Kantinenchefin |
+- **Schwierigkeit und Gehalt:** etwas schwerer als der Serverraum, 50 % mehr Gehalt als im Großraumbüro (Enrico, 25.12.2026).
+- **Umfang:** neben der Kantinenchefin zwei eigene Bosse um 12 und 15 Uhr und zwei eigene Gegner (Enrico, 25.12.2026).
 
 ## Fest eingeplant
 - **Tägliche Schicht:** Die Kantine kommt ab einem festen Datum nach ihrer Fertigstellung vor. Frühere Tage behalten ihr Stockwerk. Danach ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Dafür wird dieselbe Zufallszahl neu aufgeteilt und keine zusätzliche gezogen, sonst änderten sich andere Werte des Tages. Wie der Serverraum ist die Kantine dort auch spielbar, wenn sie noch gesperrt ist.
 - **Büro bleibt gleich:** Tagesablauf und Werte der anderen Stockwerke ändern sich nicht.
-- **Erfolge für das Großraumbüro** wie „Teamgeist“ und „Betriebsausflug“ zählen weiterhin nur dort. Die Rundmail schaltet man weiterhin über das Meeting frei, also nicht in der Kantine, falls diese eigene Bosse bekommt.
+- **Erfolge für das Großraumbüro** wie „Teamgeist“ und „Betriebsausflug“ zählen weiterhin nur dort. Die Rundmail schaltet man weiterhin über das Meeting frei, also nicht in der Kantine.
 
 ## Umgebung
 Alles hier trifft auch Gegner, damit man die Umgebung für sich nutzen kann, so wie die Kabel im Serverraum.
@@ -34,8 +28,6 @@ Sie steht an der Stelle des Chefs, ein Sieg über sie beendet den Tag. Kennung i
 - **Leben:** Startwert zwischen Zwangs-Update (18.000) und Chef (20.000), danach nach Messung.
 
 ## Weitere Bosse und Gegner
-Umfang je nach Entscheidung.
-
 | Wer | Wann | Verhalten |
 |---|---|---|
 | Spülmaschine | 12 Uhr statt Drucker | wirft Teller im Fächer, stößt danach Dampf im Kreis aus und hinterlässt eine Pfütze |
@@ -46,7 +38,7 @@ Umfang je nach Entscheidung.
 Eigene Gegner ersetzen vorhandene, statt dazuzukommen.
 
 ## Schwierigkeit
-- **Zielwert:** Der Serverraum bekommt gerade eigene Bosse, sein alter Messwert (8 von 24) gilt danach nicht mehr. Er wird vor dem Ausgleich mit 200 Runden neu gemessen. Bei der Empfehlung soll der kluge Bot in der Kantine etwa 5 bis 10 Prozentpunkte seltener gewinnen.
+- **Zielwert:** Der Serverraum bekommt gerade eigene Bosse, sein alter Messwert (8 von 24) gilt danach nicht mehr. Er wird vor dem Ausgleich mit 200 Runden neu gemessen. In der Kantine soll der kluge Bot etwa 5 bis 10 Prozentpunkte seltener gewinnen als dort.
 - **Bot:** Er sieht weder Kabel noch Tabletts oder Pfützen. Er schneidet also schlechter ab als ein Mensch, was beim Vergleich zählt. Den letzten Eindruck muss Enrico im Spiel geben.
 - **Gegenprobe:** Großraumbüro und Serverraum werden nach jedem Pull Request nachgemessen, der gemeinsamen Code ändert.
 
