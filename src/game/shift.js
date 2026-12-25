@@ -8,6 +8,13 @@ const ALL_CHARACTERS_FROM = '2027-01-01';
 /* Tag zur Kennung wie 2026-12-25, mittags, damit die Zeitumstellung ihn nicht verschiebt */
 export const shiftDate = (d) => new Date(d + 'T12:00');
 
+/* Ab diesem Datum gehört die Kantine dazu. Verteilt wird dieselbe Zufallszahl r, eine zusätzliche würde andere Werte des Tages ändern. */
+const CANTEEN_FROM = '2027-01-01';
+const placeOn = (d, r) => {
+  if (d < CANTEEN_FROM) return r < 0.6 ? 'office' : 'server';
+  return r < 0.5 ? 'office' : r < 0.75 ? 'server' : 'canteen';
+};
+
 export function dailyShift(t = new Date()) {
   const j = t.getFullYear(),
     m = t.getMonth(),
@@ -19,7 +26,7 @@ export function dailyShift(t = new Date()) {
   return {
     d,
     character: team[floor(z() * team.length)],
-    place: z() < 0.6 ? 'office' : 'server',
+    place: placeOn(d, z()),
     day: m % 3 === 2 && new Date(j, m, q + 1).getMonth() !== m ? 2 : t.getDay() === 1 ? 1 : 0,
   };
 }

@@ -78,7 +78,7 @@ export const FOE = {
   dishwasher: { hp: 950, v: 44, dm: 15, r: 46, xp: 40, boss: true },
   queue: { hp: 3600, v: 140, dm: 18, r: 30, xp: 80, boss: true },
   guest: { hp: 1, v: 0, dm: 13, r: 17, xp: 0, boss: true, part: true },
-  cook: { hp: 17500, v: 56, dm: 24, r: 46, xp: 120, boss: true },
+  cook: { hp: 19500, v: 56, dm: 24, r: 46, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
 /* Büroklammer-Dieb: trägt höchstens max Klammern, flieht unterhalb des Abstands shy und
