@@ -13,7 +13,8 @@ import { show } from './screens.js';
 export let deal = [];
 
 function options() {
-  const available = (o) => game.dailyRun || isUnlocked(o),
+  /* In der täglichen Schicht ist alles verfügbar, was es an dem Tag schon gab */
+  const available = (o) => (game.dailyRun ? !(o.since > game.dailyRun.d) : isUnlocked(o)),
     z = game.dailyRun
       ? seededRandom(game.dailyRun.d + 'offers' + game.offerCount + '-' + game.rerollCount)
       : random;

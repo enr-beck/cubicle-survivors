@@ -33,20 +33,17 @@ Jede Waffe bekommt eine Ausstattung, eine Superwaffe, eine eigene Figur und eine
 
 | Waffe | Wirkung | Ausstattung | Superwaffe | Figur |
 |---|---|---|---|---|
-| Schaumstoffblaster | verschießt schnelle Salven in Laufrichtung, die Pfeile prallen von Gegnern auf andere ab | Ersatzmagazin: ein Schuss mehr pro Salve, auch für Tacker und Gummiband | Schaumstoff-Minigun: Dauerfeuer in alle Richtungen, die Pfeile bleiben kurz liegen und bremsen Gegner | Werkstudent: schießt schneller, macht aber weniger Schaden pro Treffer |
 | Haftnotizen | kleben an Gegnern, bremsen sie und platzen dann | Textmarker: mehr kritische Treffer | Zettelwirtschaft: springt auf Nachbarn über | Projektmanagerin |
 | Aktenkoffer | fliegt als Bumerang hin und zurück | Aktenwagen: Geschosse werden größer | Rollkoffer: zieht Gegner mit | Außendienstler |
 | Ventilator | bläst Gegner in einem Kegel weg | Verlängerungskabel: stärkerer Rückstoß | Klimaanlage: friert Gegner kurz ein | Haustechnikerin |
 
 | Waffe | Mögliche Aufgabe zum Freischalten |
 |---|---|
-| Schaumstoffblaster | 100 Gegner in einer Minute erledigen |
 | Haftnotizen | drei Ausstattungen auf Stufe 5 bringen |
 | Aktenkoffer | den Chef im Großraumbüro ohne Krankenschein besiegen |
 | Ventilator | im Serverraum gewinnen |
 
-- **Schaumstoffblaster:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“. Anders als der Tacker zielt er nicht selbst, sondern über die Laufrichtung, dafür trifft er mehr Gegner.
-- **Reihenfolge:** eine Waffe nach der anderen, jeweils mit dem Bot nachgemessen. Vorschlag: mit dem Schaumstoffblaster anfangen.
+- **Reihenfolge:** eine Waffe nach der anderen, jeweils mit dem Bot nachgemessen.
 - **Zu beachten:** Je mehr Waffen es gibt, desto seltener taucht die passende Ausstattung auf. Das muss ausgeglichen werden.
 
 ## Gemeinsame Bestenliste für die tägliche Schicht

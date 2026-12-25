@@ -325,6 +325,18 @@ ${r.points} points on attempt ${r.attempt}`,
         'Four giant plants. Who watered these?',
       ],
     },
+    blaster: {
+      name: 'Foam Blaster',
+      evolved: 'Foam Minigun',
+      levels: [
+        'Fires bursts the way you walk, darts bounce on to other enemies.',
+        'One more dart per burst, more damage.',
+        'More damage, darts bounce twice.',
+        'Five darts per burst, more damage.',
+        'Six darts that bounce three times.',
+        'Non-stop fire in every direction. Fallen darts slow enemies down.',
+      ],
+    },
   },
   gear: {
     caffeine: { name: 'Caffeine Pills', text: 'Weapons recharge 8% faster.' },
@@ -345,6 +357,10 @@ ${r.points} points on attempt ${r.attempt}`,
       name: 'Watering Can',
       text: 'Lasers, puddles, plants and mass emails reach 8% further.',
     },
+    magazine: {
+      name: 'Spare Magazine',
+      text: 'One more shot for the blaster, at levels 1, 3 and 5 for stapler and rubber band too.',
+    },
   },
 
   characters: {
@@ -360,6 +376,10 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Starts with the rubber band. Wants to leave on time.',
     },
     gardener: { name: 'Gardener', text: 'Starts with the potted plant. Good things take time.' },
+    student: {
+      name: 'Working student',
+      text: 'Starts with the foam blaster. Has a lecture to catch.',
+    },
   },
   /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
   traits: {
@@ -389,6 +409,7 @@ ${r.points} points on attempt ${r.attempt}`,
     greenthumb: { name: 'Green thumb', text: 'Reach level 20 in one run.' },
     crowd: { name: 'Bulk processing', text: 'Deal with 300 enemies in one run.' },
     meeting: { name: 'Meeting adjourned', text: 'Defeat the meeting or the hacker.' },
+    rush: { name: 'Rush hour', text: 'Deal with 500 enemies within one minute.' },
     promoted: { name: 'Career ladder', text: 'Promote a weapon.' },
     smokebreak: { name: 'Smoke-free break', text: 'Survive a fire alarm without taking damage.' },
     cake: {
@@ -411,6 +432,6 @@ ${r.points} points on attempt ${r.attempt}`,
       name: 'Team spirit',
       text: 'Defeat the boss with the office clerk, intern, janitor and IT colleague.',
     },
-    allstaff: { name: 'Company outing', text: 'Defeat the boss with all nine characters.' },
+    allstaff: { name: 'Company outing', text: 'Defeat the boss with every character.' },
   },
 };

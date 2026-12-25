@@ -6,6 +6,7 @@ export const ACHIEVEMENTS = {
   greenthumb: { w: 'plant' },
   crowd: { w: 'chair' },
   meeting: { w: 'mail' },
+  rush: { w: 'blaster' },
   promoted: { g: 100 },
   smokebreak: { g: 120 },
   cake: {
@@ -97,6 +98,15 @@ export const CHARACTERS = {
     v: 1,
     range: 1.25,
     cd: 1.2,
+    unlock: 'win',
+  },
+  student: {
+    c: '#e3c7a0',
+    w: 'blaster',
+    hp: 100,
+    v: 1,
+    cd: 0.75,
+    dmg: 0.85,
     unlock: 'win',
   },
 };
