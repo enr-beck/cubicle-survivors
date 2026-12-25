@@ -2,7 +2,7 @@
 import { min, floor } from './util.js';
 import { drawTitle, draw } from './graphics/render.js';
 import { S } from './save.js';
-import { game } from './state.js';
+import { game, outsideRun } from './state.js';
 import { dailyShift } from './game/shift.js';
 import { spawn } from './game/combat.js';
 import { event } from './game/events.js';
@@ -14,6 +14,7 @@ import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
 import { hud } from './ui/hud.js';
+import './ui/changelog.js';
 import { startServiceWorker } from './pwa.js';
 import './controls.js';
 
@@ -23,7 +24,7 @@ function loop(ms) {
   requestAnimationFrame(loop);
   const dt = min(0.05, (ms - prev) / 1000 || 0);
   prev = ms;
-  if (game.state === 'title' || game.state === 'shop' || game.state === 'daily') {
+  if (outsideRun()) {
     drawTitle(ms / 1000);
     return;
   }

@@ -10,7 +10,7 @@ import { COPY } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
-import { game, rangeFactor } from '../state.js';
+import { game, outsideRun, rangeFactor } from '../state.js';
 import { cableState, CS, props } from '../game/map.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { SWAP } from '../game/server-bosses.js';
@@ -105,10 +105,7 @@ const lamp = (() => {
 })();
 
 function ground(a, b, t) {
-  const place =
-      game.state === 'title' || game.state === 'shop' || game.state === 'daily'
-        ? S.place
-        : game.place,
+  const place = outsideRun() ? S.place : game.place,
     bought = S.looks.floors[place];
   g.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);

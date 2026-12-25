@@ -2,12 +2,13 @@
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { S } from '../save.js';
-import { game } from '../state.js';
+import { game, outsideRun } from '../state.js';
 
 export function show(s) {
   game.state = s;
-  for (const k of ['title', 'shop', 'daily', 'level', 'pause', 'end']) $(k).hidden = k !== s;
-  $('hud').hidden = s === 'title' || s === 'shop' || s === 'daily';
+  for (const k of ['title', 'changelog', 'shop', 'daily', 'level', 'pause', 'end'])
+    $(k).hidden = k !== s;
+  $('hud').hidden = outsideRun();
   if (s === 'title' || s === 'end') labels();
   $('msg').style.visibility = s === 'play' ? '' : 'hidden';
   game.stick = null;

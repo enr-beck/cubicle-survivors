@@ -11,6 +11,7 @@ export default {
     back: 'Zurück',
     clockIn: 'Einstempeln',
     dailyShift: 'Tägliche Schicht',
+    changelog: 'Was ist neu?',
     copyResult: 'Ergebnis kopieren',
     shareLabel: 'Ergebnis zum Teilen',
     languageLabel: 'Sprache',

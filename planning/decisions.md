@@ -151,6 +151,9 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.
 
+## Changelog im Spiel
+„Was ist neu?“ auf dem Startbildschirm zeigt alle Versionen, in denen sich für Spieler etwas geändert hat. Die englischen Texte kommen unverändert aus `CHANGELOG.md`, die deutschen aus `CHANGELOG.de.md`. So gibt es keine dritte Fassung zu pflegen, und eine vergessene Übersetzung fällt in `tests/check.js` auf.
+
 ## Installierbare App
 - Die Seite kommt zuerst aus dem Netz, damit neue Versionen sofort ankommen. Die gespeicherte Kopie springt nur ohne Netz ein oder wenn es länger als vier Sekunden braucht.
 - Bleibt die App im Hintergrund offen, lädt sie eine neue Version bei der Rückkehr, aber nur auf dem Startbildschirm und nie während einer Runde.
