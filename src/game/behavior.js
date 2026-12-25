@@ -1,14 +1,14 @@
 /* Verhalten der Gegner. */
 import { TAU, min, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
 import { vis } from '../canvas.js';
-import { THEFT, COPY } from '../data/foes.js';
+import { THEFT, COPY, VIRUS } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
 import { cookAttack, slip } from './canteen.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
-import { near, rim, spawn, hurt, shoot } from './combat.js';
+import { near, rim, spawn, hit, hurt, shoot, burst } from './combat.js';
 
 /* Wohin der Dieb läuft: zur nächsten liegenden Erfahrung, mit Beute weg vom Spieler.
    Er bleibt dabei in Sichtweite und behält die Beute, bis er besiegt ist. */
@@ -68,30 +68,54 @@ function copy(e) {
   e.act = COPY.warn;
 }
 
+/* Die Virus-Mail liegt still. Kommt die Spielfigur zu nah, zündet sie und trifft alle ringsum.
+   Wer sie vorher erledigt, entschärft sie. */
+function virus(e, d, dt) {
+  if (e.fuse === undefined) {
+    if (d < VIRUS.near) {
+      e.fuse = VIRUS.warn;
+      sfx('fuse');
+    }
+    return;
+  }
+  if ((e.fuse -= dt) > 0) return;
+  e.dead = 1;
+  burst(e.x, e.y, 24, ['#c6f24a', '#6d8a2a', '#ff8a3c', '#fff']);
+  sfx('boom');
+  game.shake = max(game.shake, 9);
+  near(e.x, e.y, VIRUS.r, (o) => {
+    const x = o.x - e.x,
+      y = o.y - e.y,
+      l = hypot(x, y) || 1;
+    if (l < VIRUS.r + o.r) hit(o, VIRUS.foeDm, 'virus', (x / l) * 300, (y / l) * 300);
+  });
+  if (d < VIRUS.r + game.p.r) hurt(e.f.dm * (1 + game.T / 600));
+}
+
 export function brain(e, dt) {
   const dx = game.p.x - e.x,
     dy = game.p.y - e.y,
     d = hypot(dx, dy) || 1;
-  const goal = e.k === 'thief' ? thiefGoal(e, d, dt) : game.p;
+  const goal = e.role === 'thief' ? thiefGoal(e, d, dt) : game.p;
   let a = atan2(goal.y - e.y, goal.x - e.x),
     v = e.v;
   e.act -= dt;
   e.t += dt;
-  if (e.k === 'phone') {
+  if (e.role === 'phone') {
     if (d < 220) v = d < 150 ? -v * 0.7 : 0;
     if (e.act <= 0 && d < 420) {
       e.act = 3.2;
-      shoot('ring', e.x, e.y - 10, a, 165, 9);
+      shoot(e.f.shot, e.x, e.y - 10, a, 165, 9);
     }
   }
-  if (e.k === 'mail') a += sin(e.t * 4) * 0.5;
-  if (e.k === 'consultant') {
+  if (e.role === 'mail') a += sin(e.t * 4) * 0.5;
+  if (e.role === 'consultant') {
     if (d < 210) v = d < 150 ? -v * 0.7 : 0;
     near(e.x, e.y, 150, (o) => {
       if (o !== e && !o.f.boss && hypot(o.x - e.x, o.y - e.y) < 150) o.haste = 0.2;
     });
   }
-  if (e.k === 'chatterbox') {
+  if (e.role === 'chatterbox') {
     if (d < 62) v = 0;
     if (d < 130) {
       game.p.slow = 0.12;
@@ -101,10 +125,11 @@ export function brain(e, dt) {
       }
     }
   }
-  if (e.k === 'copier') {
+  if (e.role === 'copier') {
     if (d < 230) v = 0;
     if (e.act <= 0) copy(e);
   }
+  if (e.role === 'virus') virus(e, d, dt);
   if (e.haste > 0) {
     e.haste -= dt;
     v *= 1.35;
@@ -251,7 +276,8 @@ export function brain(e, dt) {
       } else if (e.y < q.y && e.y > q.y - q.h) e.turn = 0.45;
     }
   }
-  if (d < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
+  /* die Virus-Mail schadet nur durch ihre Explosion */
+  if (e.role !== 'virus' && d < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
   const [A, B] = vis();
   if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();
 }

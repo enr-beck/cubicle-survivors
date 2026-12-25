@@ -80,7 +80,7 @@ const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, VIRUS } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
@@ -577,6 +577,87 @@ const CHECKS = {
       game.T += FOE[k].pause;
       assert.strictEqual(spawn(k, 900, 900).k, k);
     }
+  },
+  'Serverraum: Jeder Gegner aus dem Büro hat dort einen Vertreter mit gleichen Werten'() {
+    startIdle();
+    game.place = 'server';
+    const people = ['consultant', 'chatterbox'];
+    for (const k of new Set([...DAYS.DAY.flat(), 'mini'])) {
+      const seen = new Set();
+      for (let i = 0; i < 80; i++) {
+        game.lastSpawn = {};
+        game.foes = [];
+        seen.add(spawn(k, 900, 900).k);
+      }
+      assert.strictEqual(seen.has(k), people.includes(k), k);
+      for (const id of seen) if (id !== 'virus') assert.strictEqual(FOE[id].like || id, k);
+    }
+    /* auch wer für einen zweiten Dieb einspringt */
+    game.lastSpawn = {};
+    game.foes = [];
+    assert.deepStrictEqual(
+      [1, 2].map(() => spawn('thief', 900, 900).k),
+      ['octopus', 'error'],
+    );
+  },
+  'Serverraum: Vertreter verhalten sich wie das Original'() {
+    startIdle();
+    const kinds = (list) => [...new Set(list.map((o) => o.k))];
+    spawn('router', 300, 0);
+    run(2.5);
+    assert.deepStrictEqual(kinds(game.bad), ['ring']);
+    game.foes = [];
+    game.bad = [];
+    hit(spawn('log', 600, 0), 1e9);
+    assert.deepStrictEqual(kinds(game.bad), ['logline']);
+    hit(spawn('ad', 600, 0), 1e9);
+    game.foes = game.foes.filter((e) => !e.dead);
+    assert.deepStrictEqual(kinds(game.foes), ['miniad']);
+    game.foes = [];
+    const thief = spawn('octopus', 300, 0);
+    game.gems = [{ x: 330, y: 0, v: 3, k: 'clip2', go: 0, t: 0 }];
+    run(1);
+    assert.deepStrictEqual(thief.loot, [3]);
+    game.foes = [];
+    const backup = spawn('backup', 400, 0);
+    spawn('packet', 420, 40);
+    run(3.2);
+    assert.strictEqual(game.foes.find((o) => o.by === backup)?.k, 'packet');
+  },
+  'Virus-Mail: Sie bleibt liegen, zündet in der Nähe und trifft alle ringsum'() {
+    const p = startIdle();
+    const lit = () => {
+      game.foes = [];
+      game.lastSpawn = {};
+      Object.assign(p, { x: 0, y: 0, inv: 0 });
+      return spawn('virus', VIRUS.near - 10, 0);
+    };
+    const far = spawn('virus', 300, 0);
+    run(3);
+    assert.deepStrictEqual([far.x, far.y, far.fuse], [300, 0, undefined]);
+    /* wer stehen bleibt, wird getroffen, andere Gegner auch */
+    let e = lit();
+    const other = spawn('binder', e.x + 60, 0);
+    other.v = 0;
+    let { hits } = p;
+    const { kills } = game;
+    run(VIRUS.warn - 0.2);
+    assert.deepStrictEqual([!!e.dead, p.hits], [false, hits]);
+    run(0.4);
+    assert.deepStrictEqual([e.dead, p.hits, game.kills], [1, hits + 1, kills + 1]);
+    assert(other.dead);
+    /* wer wegläuft oder sie vorher erledigt, nicht */
+    e = lit();
+    ({ hits } = p);
+    run(0.3);
+    p.x = -VIRUS.r;
+    run(1);
+    assert.deepStrictEqual([e.dead, p.hits], [1, hits]);
+    e = lit();
+    run(0.3);
+    hit(e, 1e9);
+    run(1);
+    assert.strictEqual(p.hits, hits);
   },
   'Dieb: Er sammelt Erfahrung ein, flieht damit und gibt sie besiegt doppelt zurück'() {
     const p = startIdle();

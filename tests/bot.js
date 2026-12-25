@@ -46,8 +46,8 @@
           y += (dy / d) * caution * 8;
         }
       }
-      /* aus den angezeigten Kreisen des Kellenschlags läuft er heraus */
-      for (const q of s.ladles || []) {
+      /* aus den angezeigten Kreisen von Kellenschlag und Virus-Mail läuft er heraus */
+      for (const q of [...(s.ladles || []), ...s.foes.filter((e) => e.fuse > 0)]) {
         const dx = p.x - q.x || 0.1,
           dy = p.y - q.y,
           d = Math.hypot(dx, dy);

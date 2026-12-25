@@ -15,7 +15,7 @@ export const DAY = [
 export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
 /* Stockwerke. money: Gehalt, achievement: Erfolg für einen Sieg hier, requires: Erfolg zum Freischalten,
    bosses: wer hier die Bosse aus dem Großraumbüro vertritt,
-   foes: welcher Gegner hier einen anderen mit dieser Wahrscheinlichkeit ersetzt.
+   foes: wer hier für einen Gegner aus dem Großraumbüro erscheint und zu welchem Anteil. Was bis 1 fehlt, bleibt das Original.
    Möbel stehen in src/game/map.js, der Boden in src/graphics/render.js. */
 export const PLACES = {
   office: { money: 1, achievement: 'manager' },
@@ -24,7 +24,17 @@ export const PLACES = {
     achievement: 'update',
     requires: 'manager',
     bosses: { printer: 'cabinet', meeting: 'hacker', manager: 'update' },
-    foes: { note: { k: 'error', chance: 0.6 } },
+    foes: {
+      note: { error: 1 },
+      mail: { packet: 1 },
+      binder: { drive: 0.75, virus: 0.25 },
+      phone: { router: 1 },
+      cal: { ad: 1 },
+      mini: { miniad: 1 },
+      xls: { log: 1 },
+      thief: { octopus: 1 },
+      copier: { backup: 1 },
+    },
   },
   canteen: {
     money: 1.5,
