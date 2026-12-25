@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  # Nur für PRs aus Forks (siehe "if"): Bei eigenen Branches prüft schon der Push denselben Stand.
+  pull_request:
+
+permissions:
+  contents: read
+
+# Ein neuer Push bricht den laufenden älteren ab, nur auf main wird jeder Stand zu Ende geprüft.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Spielregeln prüfen
+        run: node tests/check.js
