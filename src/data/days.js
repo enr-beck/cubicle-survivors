@@ -7,10 +7,10 @@ export const DAY = [
   ['note', 'mail', 'binder'],
   ['note', 'thief', 'binder', 'mail'],
   ['thief', 'copier', 'mail', 'mail', 'binder', 'binder', 'phone', 'phone', 'chatterbox'],
-  ['mail', 'thief', 'binder', 'cal', 'xls'],
-  ['cal', 'binder', 'phone', 'mail', 'copier', 'xls', 'chatterbox'],
-  ['cal', 'binder', 'mail', 'thief', 'phone', 'xls', 'consultant'],
-  ['cal', 'binder', 'copier', 'phone', 'thief', 'xls', 'consultant', 'chatterbox'],
+  ['mail', 'thief', 'binder', 'cal', 'xls', 'sneezer'],
+  ['cal', 'binder', 'micromanager', 'mail', 'copier', 'xls', 'chatterbox'],
+  ['cal', 'binder', 'sneezer', 'thief', 'phone', 'xls', 'consultant'],
+  ['cal', 'binder', 'copier', 'micromanager', 'sneezer', 'xls', 'consultant', 'chatterbox'],
 ];
 export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
 /* Stockwerke. money: Gehalt, achievement: Erfolg für einen Sieg hier, requires: Erfolg zum Freischalten,
