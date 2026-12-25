@@ -2,6 +2,7 @@
 import { max, floor, clamp } from './util.js';
 import { DAY_TYPES, PLACES } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
+import { LOOKS } from './data/looks.js';
 
 const write = (career) => {
   try {
@@ -78,6 +79,8 @@ export function loadCareer() {
     achievements: [],
     winners: [],
     place: 'office',
+    /* gekaufte Outfits und Böden, getragenes Outfit und Boden je Stockwerk */
+    looks: { owned: [], outfit: '', floors: {} },
     shift: null,
   };
   try {
@@ -91,6 +94,13 @@ export function loadCareer() {
       S.day = clamp(floor(+o.day) || 0, 0, S.maxDay);
       if (S.owned.includes(o.character)) S.character = o.character;
       S.achievements = Object.keys(ACHIEVEMENTS).filter((k) => o.achievements?.includes(k));
+      const { owned, outfit, floors } = o.looks || {};
+      S.looks.owned = Object.values(LOOKS)
+        .flatMap(Object.keys)
+        .filter((k) => owned?.includes?.(k));
+      const usable = (kind, k) => Object.hasOwn(LOOKS[kind], k) && S.looks.owned.includes(k);
+      if (usable('outfit', outfit)) S.looks.outfit = outfit;
+      for (const k in PLACES) if (usable('floor', floors?.[k])) S.looks.floors[k] = floors[k];
       S.winners = Object.keys(CHARACTERS).filter((k) => o.winners?.includes(k));
     } else if (JSON.parse(stored('best'))?.won) S.maxDay = 1;
   } catch (e) {}

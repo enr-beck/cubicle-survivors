@@ -102,7 +102,9 @@ export const curl = (c, f, d) => {
 
 export function person(o) {
   const w = o.wide || 0;
-  return (c, f) => {
+  /* outfit: aus outfits.js, darf die eigene Kopfbedeckung ersetzen */
+  return (c, f, outfit) => {
+    outfit?.back?.(c, f);
     if (o.back) o.back(c, f);
     line(
       c,
@@ -194,6 +196,7 @@ export function person(o) {
       c.restore();
     }
     o.hair(c);
+    if (!outfit?.hat) o.hat?.(c);
     for (const x of [-4, 8]) {
       eye(c, x, -48, 4.6, x + 1, -47.5, 2);
       if (o.bags)
@@ -208,6 +211,7 @@ export function person(o) {
         );
     }
     if (o.top) o.top(c);
+    outfit?.top?.(c, f);
   };
 }
 

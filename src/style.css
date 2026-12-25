@@ -745,6 +745,56 @@ dd {
   margin-top: 4px;
   flex: 1;
 }
+/* Outfits und Böden */
+#shop section > p {
+  margin: 0 0 12px;
+}
+:is(#outfits, #floors) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+:is(#outfits, #floors) button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 10px;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+:is(#outfits, #floors) button:hover:enabled {
+  background: #fff6d2;
+}
+:is(#outfits, #floors) button:disabled {
+  background: #efe7d3;
+  cursor: default;
+}
+:is(#outfits, #floors) img {
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+  background: #cfe3e2;
+}
+#floors img {
+  object-fit: cover;
+}
+:is(#outfits, #floors) button:disabled img {
+  opacity: 0.6;
+}
+:is(#outfits, #floors) strong {
+  flex: 1;
+  margin: 9px 6px 8px;
+  font: 700 18px/1.1 var(--head);
+}
+:is(#outfits, #floors) em {
+  padding: 4px 9px;
+  font: 700 16px/1.2 var(--head);
+  background: #e6dcc4;
+  border-radius: 6px;
+}
 #achievements {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

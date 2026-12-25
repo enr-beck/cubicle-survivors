@@ -3,15 +3,17 @@ import { max } from '../util.js';
 import { g } from '../canvas.js';
 import { pen, dot, findEyes } from './primitives.js';
 import { ART } from './art.js';
+import { OUTFITS } from './outfits.js';
 
 const SP = {};
 
-function sprite(k, f = 0) {
-  const id = k + f;
+function sprite(k, f = 0, outfit = '') {
+  const id = k + f + outfit;
   if (SP[id]) return SP[id];
   const [w, h, fn] = ART[k],
     S = 3,
-    P = 6,
+    /* Hüte ragen über die Figur hinaus */
+    P = outfit ? 34 : 6,
     mk = () => {
       const c = document.createElement('canvas');
       c.width = (w + P * 2) * S;
@@ -23,7 +25,7 @@ function sprite(k, f = 0) {
   c.scale(S, S);
   c.translate(w / 2 + P, h + P);
   pen(c);
-  const eyes = findEyes(() => fn(c, f));
+  const eyes = findEyes(() => fn(c, f, OUTFITS[outfit]));
   const b = mk(),
     d = b.getContext('2d');
   d.drawImage(a, 0, 0);
@@ -50,8 +52,8 @@ function grayscale(s) {
 }
 
 /* look: 'white' beim Treffer, 'gray' für Kopien */
-export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '') {
-  const s = sprite(k, f);
+export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '') {
+  const s = sprite(k, f, outfit);
   g.save();
   g.translate(x, y);
   if (rot) g.rotate(rot);
@@ -86,9 +88,12 @@ export function putMid(k, x, y, rot, s = 1) {
 }
 const icons = {};
 
-export function icon(k) {
-  if (icons[k]) return icons[k];
-  const [w, h, fn] = ART[k],
+/* Mit outfit bleibt über dem Kopf Platz für einen Hut, auch wenn es leer ist */
+export function icon(k, outfit) {
+  const id = k + '/' + outfit;
+  if (icons[id]) return icons[id];
+  const [w, tall, fn] = ART[k],
+    h = tall + (outfit === undefined ? 0 : 28),
     c = document.createElement('canvas');
   c.width = c.height = 152;
   const x = c.getContext('2d'),
@@ -96,6 +101,6 @@ export function icon(k) {
   x.translate(76, 76 + (h * s) / 2);
   x.scale(s, s);
   pen(x);
-  fn(x, 0);
-  return (icons[k] = c.toDataURL());
+  fn(x, 0, OUTFITS[outfit]);
+  return (icons[id] = c.toDataURL());
 }

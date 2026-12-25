@@ -16,9 +16,9 @@
 - `src/save.js`: Spielstand laden, übersetzen und speichern
 - `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Ton, Helfer
 - `src/lang/`: alle Spieltexte, `de.js` und `en.js` mit gleichem Aufbau, `src/i18n.js`: Sprachwahl, Zahlen, Geld und Datum
-- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop und Erfolge als reine Daten
+- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden und Erfolge als reine Daten
 - `src/game/`: Spiellogik, `update.js` ist ein Zeitschritt
-- `src/graphics/`: Figuren (`art.js`) und Zeichnen (`render.js`)
+- `src/graphics/`: Figuren (`art.js`), Outfits (`outfits.js`), Böden zum Kaufen (`floors.js`) und Zeichnen (`render.js`)
 - `src/ui/`: Bildschirme und Anzeigen
 - `src/pwa.js`, `src/service-worker.js`: installierbare App, Offline-Betrieb und Aktualisierung. Die Dateiliste setzt `vite.config.js` beim Build ein
 - `public/`: Manifest und App-Symbole, werden unverändert in den Build kopiert

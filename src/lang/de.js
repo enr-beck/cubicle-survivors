@@ -33,6 +33,9 @@ export default {
     whoWorks: 'Wer arbeitet heute?',
     whereWork: 'Wo wird gearbeitet?',
     whichDay: 'Was für ein Tag wird das?',
+    outfitTitle: 'Was ziehst du an?',
+    looksHint: 'Passt jeder Figur und ändert nur das Aussehen.',
+    floorHint: 'Einmal kaufen, in jedem Stockwerk verlegen. Ändert nur das Aussehen.',
     shop: 'Büro-Shop',
     dailyIntro:
       'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit.',
@@ -97,6 +100,30 @@ export default {
     done: 'Geschafft: ',
     reward: 'Belohnung: ',
     weaponWithGear: (weapon, gear) => weapon + ' mit ' + gear,
+  },
+  /* Outfits und Böden */
+  looks: {
+    floorTitle: (place) => 'Welcher Boden liegt hier? (' + place + ')',
+    active: { outfit: 'Angezogen', floor: 'Verlegt' },
+    outfit: {
+      none: 'Dienstkleidung',
+      headband: 'Krawatte um den Kopf',
+      partyhat: 'Partyhut',
+      shades: 'Sonnenbrille',
+      santahat: 'Weihnachtsmütze',
+      propeller: 'Propellermütze',
+      cape: 'Heldenumhang',
+      wizardhat: 'Zauberhut',
+      crown: 'Krone',
+    },
+    floor: {
+      none: 'Wie geliefert',
+      parquet: 'Parkett',
+      chess: 'Schachbrett',
+      lawn: 'Rasen',
+      playrug: 'Spielteppich',
+      stars: 'Kinoteppich',
+    },
   },
   daily: {
     date: 'Datum',

@@ -55,6 +55,7 @@ const NEW_SAVE = {
   ],
   winners: ['hero', 'intern'],
   place: 'server',
+  looks: { owned: [], outfit: '', floors: {} },
   shift: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
 const OLD_KEY = 'feierabend-karriere',
@@ -76,6 +77,9 @@ const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
 const { FOE, THEFT, COPY } = await import('../src/data/foes.js');
+const { LOOKS } = await import('../src/data/looks.js');
+const { pickLook, currentLook } = await import('../src/game/looks.js');
+const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { ART } = await import('../src/graphics/art.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 
@@ -613,6 +617,59 @@ const CHECKS = {
         assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k);
     }
   },
+  'Outfits und Böden: Einmal bezahlt, danach frei wählbar, Böden je Stockwerk'() {
+    const { S } = test;
+    Object.assign(S, { money: 400, place: 'office', looks: { owned: [], outfit: '', floors: {} } });
+    assert.strictEqual(pickLook('outfit', 'crown'), null);
+    assert.strictEqual(currentLook('outfit'), '');
+    assert.strictEqual(pickLook('outfit', 'headband'), 'bought');
+    assert.strictEqual(pickLook('outfit', ''), 'chosen');
+    assert.strictEqual(pickLook('outfit', 'headband'), 'chosen');
+    assert.strictEqual(pickLook('floor', 'chess'), 'bought');
+    assert.strictEqual(S.money, 0);
+    S.place = 'server';
+    assert.strictEqual(currentLook('floor'), '');
+    assert.strictEqual(pickLook('floor', 'chess'), 'chosen');
+    assert.strictEqual(S.money, 0);
+    const looks = { owned: ['headband', 'chess'], outfit: 'headband' };
+    looks.floors = { office: 'chess', server: 'chess' };
+    assert.deepStrictEqual(S.looks, looks);
+    S.place = 'office';
+
+    /* nicht Gekauftes und Unbekanntes fällt beim Laden weg */
+    const load = (looks) => loadSave({ [NEW_KEY]: JSON.stringify({ ...NEW_SAVE, looks }) }).looks;
+    assert.deepStrictEqual(load(looks), looks);
+    assert.deepStrictEqual(
+      load({
+        owned: ['cape', 'gone'],
+        outfit: 'crown',
+        floors: { office: 'lawn', server: 'cape', gone: 'chess' },
+      }),
+      { owned: ['cape'], outfit: '', floors: {} },
+    );
+    S.looks = { owned: [], outfit: '', floors: {} };
+  },
+  'Outfits und Böden: Sie ändern die Werte der Figur nicht'() {
+    const { S } = test,
+      start = () => {
+        test.reset();
+        return JSON.stringify(game.p);
+      };
+    const plain = start();
+    S.looks = { owned: ['cape', 'lawn'], outfit: 'cape', floors: { office: 'lawn' } };
+    assert.strictEqual(start(), plain);
+    S.looks = { owned: [], outfit: '', floors: {} };
+  },
+  'Böden: Sie sind so hell wie die mitgelieferten, damit Gefahren erkennbar bleiben'() {
+    const brightness = (hex) =>
+      [0.2126, 0.7152, 0.0722].reduce((sum, w, i) => {
+        const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+        return sum + w * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      }, 0);
+    /* Serverraum 0,12, Großraumbüro 0,16 */
+    for (const [k, { c }] of Object.entries(LOOKS.floor))
+      for (const q of c) assert(brightness(q) > 0.1 && brightness(q) < 0.21, k + ' ' + q);
+  },
   'Sprachen: Deutsch und Englisch haben dieselben Texte'() {
     const { locale: _, ...de } = LANGUAGES.de,
       { locale: __, ...en } = LANGUAGES.en;
@@ -631,6 +688,9 @@ const CHECKS = {
     same(de.upgrades, CAREER.UPGRADES);
     same(de.achievements, CAREER.ACHIEVEMENTS);
     same(de.places, DAYS.PLACES);
+    same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
+    same(de.looks.floor, { none: 0, ...LOOKS.floor });
+    same(OUTFITS, LOOKS.outfit);
     same(de.events, DAYS.EVENT);
     same(de.days, DAYS.DAY_TYPES);
     same(de.hours, DAYS.DAY);
