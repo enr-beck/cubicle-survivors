@@ -1,7 +1,7 @@
 /* Gegner finden, treffen und erscheinen lassen. */
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { vis } from '../canvas.js';
-import { FOE, THEFT, COPY } from '../data/foes.js';
+import { FOE, THEFT, COPY, QUEUE } from '../data/foes.js';
 import { PLACES, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
@@ -10,6 +10,7 @@ import { game, mulD, pl } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
+import { disband } from './canteen-bosses.js';
 import { finish } from '../ui/result.js';
 
 /* So viele Gegner in 60 Sekunden schalten den Schaumstoffblaster frei */
@@ -148,6 +149,11 @@ export function burst(x, y, n, cols) {
 
 export function hit(e, d, src, kx = 0, ky = 0) {
   if (e.dead) return;
+  if (e.head) {
+    e.fl = 0.09;
+    hit(e.head, d * QUEUE.share, src);
+    return;
+  }
   d *= mulD();
   const cr = random() < 0.08;
   if (cr) d *= 2;
@@ -221,6 +227,7 @@ function die(e) {
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
     game.bad = [];
     if (e.k === 'cabinet') game.surge = null;
+    if (e.k === 'queue') disband(e);
     if (e.k === 'cook') {
       game.ladles = [];
       game.surf = [];

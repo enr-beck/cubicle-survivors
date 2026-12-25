@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.31] - 2026-12-25
+
+### Neu
+- Die Spülmaschine ist in der Kantine der Boss um 12 Uhr. Sie wirft Teller und lässt Dampf ab, der rutschige Pfützen hinterlässt.
+- Die Warteschlange ist in der Kantine der Boss um 15 Uhr. Sie kreist dich ein und wird kürzer, je mehr Schaden sie nimmt.
+
+### Geändert
+- Spülmaschine und Warteschlange zählen für dieselben Erfolge wie Drucker und Meeting.
+
 ## [0.1.30] - 2026-12-25
 
 ### Neu
