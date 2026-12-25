@@ -10,8 +10,11 @@ const write = (career) => {
   } catch (e) {}
 };
 export const save = () => write(S);
-/* Ab Version 2 muss man Bürostuhl und Rundmail freischalten. Stände ohne Version sind älter und behalten beide. */
-const VERSION = 2;
+/* Ab Version 2 muss man Bürostuhl und Rundmail freischalten. Stände ohne Version sind älter und behalten beide.
+   Ab Version 3 gehören Gummiband und Zimmerpflanze zu anderen Erfolgen. Wer die früheren schon hatte, behält die Waffen:
+   Diese Erfolge stehen in formerly, passend zum gleichnamigen Feld in src/data/weapons.js. */
+const VERSION = 3;
+const FORMER = ['paperjam', 'greenthumb'];
 /* Das Spiel hieß früher „Feierabend“, Schlüssel, Feldnamen und Kennungen im Speicher waren deutsch. Solche Stände werden beim Laden übersetzt und bleiben unter dem alten Schlüssel unverändert liegen. */
 const OLD_KEYS = { career: 'karriere', best: 'best', sound: 'ton' };
 export const stored = (k) =>
@@ -77,6 +80,7 @@ export function loadCareer() {
     day: 0,
     maxDay: 0,
     achievements: [],
+    formerly: [],
     winners: [],
     place: 'office',
     /* gekaufte Outfits und Böden, getragenes Outfit und Boden je Stockwerk */
@@ -137,10 +141,14 @@ export function loadCareer() {
       S.achievements.push(k);
       S.money += ACHIEVEMENTS[k].g || 0;
     }
+    const o = readSave(),
+      kept = o?.version >= 3 ? o.formerly : S.achievements;
+    S.formerly = FORMER.filter((k) => kept?.includes(k));
     if (missing.length) write(S);
   } catch (e) {}
   return S;
 }
 export const S = loadCareer();
-export const isUnlocked = (o) => !o.requires || S.achievements.includes(o.requires);
+export const isUnlocked = (o) =>
+  !o.requires || S.achievements.includes(o.requires) || S.formerly.includes(o.formerly);
 export const upgradeLevel = (k) => S.upgrades[k] || 0;

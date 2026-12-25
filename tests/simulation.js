@@ -8,7 +8,7 @@ import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import load from './environment.js';
-import { CHARACTERS } from '../src/data/career.js';
+import { ACHIEVEMENTS, CHARACTERS } from '../src/data/career.js';
 import { PLACES } from '../src/data/days.js';
 
 const DEFAULTS = {
@@ -55,9 +55,7 @@ async function runPart(o) {
       place: o.place,
       upgrades: {},
       achievements:
-        o.weapons === 'all'
-          ? ['noon', 'paperjam', 'greenthumb', 'crowd', 'meeting', 'rush', 'manager']
-          : [],
+        o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
     const { won, seconds } = playDay(o.bot === 'smart');
     results.push({ won, seconds });

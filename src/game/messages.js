@@ -29,6 +29,7 @@ function next() {
 export function earn(k) {
   if (S.achievements.includes(k)) return;
   const o = ACHIEVEMENTS[k];
+  if (o.after && !S.achievements.includes(o.after)) return;
   S.achievements.push(k);
   S.money += o.g || 0;
   save();

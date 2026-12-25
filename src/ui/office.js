@@ -28,11 +28,9 @@ export function office() {
       const owned = S.owned.includes(k),
         active = S.character === k,
         weapon = texts.weapons[o.w].name,
-        requires = WEAP[o.w].requires,
-        task =
-          requires && !S.achievements.includes(requires)
-            ? t.needsAchievement(texts.achievements[requires].name)
-            : t.tasks[o.unlock]?.(weapon),
+        task = isUnlocked(WEAP[o.w])
+          ? t.tasks[o.unlock]?.(weapon)
+          : t.needsAchievement(texts.achievements[WEAP[o.w].requires].name),
         list = traits(k)
           .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
           .join('');

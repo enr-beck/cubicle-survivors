@@ -30,7 +30,7 @@ const OLD_SAVE = {
   schicht: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
 const NEW_SAVE = {
-  version: 2,
+  version: 3,
   money: 321,
   upgrades: { cushion: 2, insoles: 1, glasses: 3, council: 1, raise: 2, sicknote: 1 },
   owned: ['hero', 'intern', 'janitor', 'it'],
@@ -39,20 +39,21 @@ const NEW_SAVE = {
   maxDay: 2,
   achievements: [
     'noon',
+    'crowd',
+    'promoted',
+    'meeting',
+    'manager',
     'paperjam',
     'greenthumb',
-    'crowd',
-    'meeting',
-    'promoted',
     'smokebreak',
     'cake',
     'paperless',
-    'manager',
     'triple',
     'worktorule',
     'quarter',
     'team',
   ],
+  formerly: ['paperjam', 'greenthumb'],
   winners: ['hero', 'intern'],
   place: 'server',
   looks: { owned: [], outfit: '', floors: {} },
@@ -64,7 +65,7 @@ const OLD_KEY = 'feierabend-karriere',
 const storage = {};
 const test = await load(undefined, storage);
 await import('./bot.js');
-const { loadCareer } = await import('../src/save.js');
+const { loadCareer, isUnlocked } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
@@ -183,6 +184,24 @@ const CHECKS = {
       'crowd',
     ]);
   },
+  'Spielstand: Wer Gummiband und Zimmerpflanze schon hatte, behält sie, sonst gelten die neuen Aufgaben'() {
+    const { rubberband, plant } = WEAPONS.WEAP,
+      { clipchain, wateringcan } = WEAPONS.PASS;
+    const unlocked = (version, achievements, formerly) => {
+      const saved = JSON.stringify({ version, achievements, formerly });
+      Object.assign(test.S, loadSave({ [NEW_KEY]: saved }));
+      const both = [rubberband, plant].map(isUnlocked);
+      assert.deepStrictEqual([clipchain, wateringcan].map(isUnlocked), both);
+      return both;
+    };
+    assert.deepStrictEqual(unlocked(2, ['paperjam', 'greenthumb']), [true, true]);
+    assert.strictEqual(isUnlocked(DAYS.PLACES.server), false);
+    /* bleibt auch nach dem Speichern so */
+    assert.deepStrictEqual(unlocked(3, ['paperjam', 'greenthumb'], ['paperjam']), [true, false]);
+    assert.deepStrictEqual(unlocked(3, ['paperjam', 'greenthumb'], []), [false, false]);
+    assert.deepStrictEqual(unlocked(2, ['promoted', 'manager']), [true, true]);
+    test.S.formerly = [];
+  },
   'Waffen: Bürostuhl und Rundmail werden erst nach ihrer Aufgabe angeboten'() {
     const idle = () => [0, 0];
     idle.manual = true;
@@ -296,8 +315,8 @@ const CHECKS = {
   'Waffen: Den Schaumstoffblaster gibt es für 500 Gegner in einer Minute'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
     /* Erledigt die Gegner gleichmäßig über so viele Sekunden verteilt */
-    const earned = (seconds) => {
-      test.S.achievements = ['crowd'];
+    const earned = (seconds, before = ['crowd', 'manager']) => {
+      test.S.achievements = before;
       test.reset();
       for (let i = 0; i < RUSH_KILLS; i++) {
         test.at(100 + (seconds * i) / (RUSH_KILLS - 1));
@@ -307,6 +326,8 @@ const CHECKS = {
     };
     assert.strictEqual(earned(61), false);
     assert.strictEqual(earned(59), true);
+    /* erst nach dem ersten Sieg */
+    assert.strictEqual(earned(59, ['crowd']), false);
     for (const { achievements } of [LANGUAGES.de, LANGUAGES.en])
       assert(achievements.rush.text.includes(RUSH_KILLS));
   },
@@ -444,10 +465,21 @@ const CHECKS = {
       return [early, test.S.owned.slice(1).join()];
     };
     assert.deepStrictEqual(unlocked('mugs', false), ['intern', 'intern']);
-    assert.deepStrictEqual(unlocked('punch', false), ['', '']);
-    assert.deepStrictEqual(unlocked('punch', true), ['', 'accountant']);
-    assert.deepStrictEqual(unlocked('plant', true, ['greenthumb']), ['', 'gardener']);
+    assert.deepStrictEqual(unlocked('punch', false), ['accountant', 'accountant']);
+    assert.deepStrictEqual(unlocked('spill', false), ['barista', 'barista']);
+    assert.deepStrictEqual(unlocked('chair', false, ['crowd']), ['', '']);
+    assert.deepStrictEqual(unlocked('chair', true, ['crowd']), ['', 'janitor']);
+    assert.deepStrictEqual(unlocked('plant', true, ['manager']), ['', 'gardener']);
     assert.deepStrictEqual(unlocked('plant', true, [], day(2027, 3, 3)), ['', '']);
+  },
+  'Figuren: Wer mit einer Waffe von Anfang an startet, braucht nur eine Beförderung und steht vorn'() {
+    const list = Object.values(CAREER.CHARACTERS).slice(1),
+      tasks = list.map((o) => (WEAPONS.WEAP[o.w].requires ? 'win' : 'promote'));
+    assert.deepStrictEqual(
+      list.map((o) => o.unlock),
+      tasks,
+    );
+    assert.deepStrictEqual(tasks, [...tasks].sort());
   },
   'Figuren: Gesperrte lassen sich im Personalbüro nicht auswählen, auch nicht mit viel Geld'() {
     const people = document.getElementById('people'),
