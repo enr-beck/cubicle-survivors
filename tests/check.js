@@ -1,7 +1,26 @@
 /* Schnelle Prüfungen der Spielregeln: node tests/check.js */
 import assert from 'node:assert';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import load from './environment.js';
+
+/* Ganze Arbeitstage dauern am längsten. Sie laufen deshalb gleichzeitig in eigenen Prozessen,
+   während hier die übrigen Prüfungen laufen. */
+const days = [
+  ['office', 'de'],
+  ['server', 'en'],
+  ['canteen', 'de'],
+].map(
+  (options) =>
+    new Promise((ok) =>
+      execFile(
+        process.execPath,
+        [path.join(import.meta.dirname, 'day.js'), ...options],
+        (e, _, output) => ok({ error: e && `${options.join(', ')}: ${output || e.message}` }),
+      ),
+    ),
+);
 
 /* Ein Spielstand, wie ihn das Spiel vor der Umstellung auf englische Bezeichner gespeichert hat. */
 const OLD_SAVE = {
@@ -65,7 +84,6 @@ const OLD_KEY = 'feierabend-karriere',
 
 const storage = {};
 const test = await load(undefined, storage);
-await import('./bot.js');
 const { loadCareer, isUnlocked } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
@@ -1256,32 +1274,15 @@ const CHECKS = {
     assert.strictEqual(next(500, false)[1], 480);
     assert.deepStrictEqual(next(610, false), [600, 720, 'random720']);
   },
-  'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
-    for (const [place, language] of [
-      ['office', 'de'],
-      ['server', 'en'],
-      ['canteen', 'de'],
-    ]) {
-      setLanguage(language);
-      Object.assign(test.S, {
-        character: 'hero',
-        day: 0,
-        place,
-        achievements: ['manager'],
-        upgrades: {},
-      });
-      const r = playDay(true);
-      assert(r.seconds > 30, `${place}: schon nach ${r.seconds} s vorbei`);
-      assert.strictEqual(test.s.state, 'end');
-    }
-    setLanguage('de');
+  async 'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
+    for (const { error } of await Promise.all(days)) assert(!error, error);
   },
 };
 
 let failures = 0;
 for (const [name, f] of Object.entries(CHECKS)) {
   try {
-    f();
+    await f();
     console.log('ok      ' + name);
   } catch (e) {
     failures++;
