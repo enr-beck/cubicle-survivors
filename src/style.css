@@ -417,7 +417,7 @@ dd {
 }
 
 #level {
-  align-content: center;
+  align-content: safe center;
   gap: 18px;
 }
 #level h2 {
