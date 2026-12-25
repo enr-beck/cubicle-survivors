@@ -9,6 +9,8 @@ import { S, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
 import { show, choiceText } from './screens.js';
 import { traits } from './traits.js';
+import { GOALS, STAKES } from '../data/goals.js';
+import { agreement, goalText } from '../game/goals.js';
 import { showLooks, connectLooks } from './looks.js';
 
 /* Die Ausstattung wird nur genannt, wenn sie mit der Waffe freigeschaltet wird. */
@@ -16,6 +18,27 @@ function weaponReward(k) {
   const { mate } = WEAP[k],
     name = texts.weapons[k].name;
   return PASS[mate].requires ? texts.office.weaponWithGear(name, texts.gear[mate].name) : name;
+}
+
+/* Zielvereinbarung: erst das Ziel, dann der Einsatz. Ohne genug Geld ist nichts wählbar. */
+function showGoals() {
+  const t = texts.goal,
+    goal = agreement(),
+    poor = S.money < STAKES[0];
+  $('goalHint').textContent = poor ? t.tooPoor(euro(STAKES[0])) : t.hint;
+  $('goals').innerHTML = ['', ...Object.keys(GOALS)]
+    .map((k) => {
+      const active = k === (goal?.k || '');
+      return `<button id="goal-${k || 'none'}" data-k="${k}" aria-pressed="${active}" ${k && poor ? 'disabled' : ''}><strong>${k ? texts.goals[k].name : t.none}</strong><span>${k ? goalText(k) : t.noneText}</span></button>`;
+    })
+    .join('');
+  $('stakes').hidden = !goal;
+  $('stakes').innerHTML =
+    `<span>${t.stake}</span>` +
+    STAKES.map(
+      (n) =>
+        `<button id="stake-${n}" data-stake="${n}" aria-pressed="${n === goal?.stake}" ${S.money < n ? 'disabled' : ''}>${euro(n)}</button>`,
+    ).join('');
 }
 
 export function office() {
@@ -47,6 +70,7 @@ export function office() {
     (o, i) =>
       `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${i > S.maxDay ? 'disabled' : ''}><strong>${texts.days[i].name}</strong><span>${i > S.maxDay ? t.surviveDay(texts.days[i - 1].name) : texts.days[i].text}</span><em>${pay(o)}</em></button>`,
   ).join('');
+  showGoals();
   showLooks();
   $('upgrades').innerHTML = Object.entries(UPGRADES)
     .map(([k, o]) => {
@@ -116,6 +140,20 @@ $('places').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   S.place = b.dataset.k;
+  redo(b.id);
+};
+$('goals').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const { k } = b.dataset;
+  S.goal = k ? { k, stake: agreement()?.stake || STAKES[0] } : null;
+  redo(b.id);
+};
+$('stakes').onclick = (e) => {
+  const b = e.target.closest('button'),
+    goal = agreement();
+  if (!b || b.disabled || !goal) return;
+  S.goal = { k: goal.k, stake: +b.dataset.stake };
   redo(b.id);
 };
 $('upgrades').onclick = (e) => {

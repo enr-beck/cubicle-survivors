@@ -36,6 +36,8 @@ export default {
     outfitTitle: 'Was ziehst du an?',
     looksHint: 'Passt jeder Figur und ändert nur das Aussehen.',
     floorHint: 'Einmal kaufen, in jedem Stockwerk verlegen. Ändert nur das Aussehen.',
+    goalTitle: 'Zielvereinbarung',
+    stakeLabel: 'Einsatz',
     shop: 'Büro-Shop',
     dailyIntro:
       'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit.',
@@ -123,6 +125,37 @@ export default {
       lawn: 'Rasen',
       playrug: 'Spielteppich',
       stars: 'Kinoteppich',
+    },
+  },
+  /* Zielvereinbarung: Einsatz auf ein Ziel vor dem Arbeitstag */
+  goal: {
+    hint: 'Setz Geld auf ein Ziel für den nächsten Tag. Schaffst du es und überstehst den Tag, bekommst du das Doppelte zurück. Sonst ist der Einsatz weg, auch wenn du abbrichst oder die Seite schließt.',
+    tooPoor: (money) => 'Dafür brauchst du mindestens ' + money + '.',
+    none: 'Kein Ziel',
+    noneText: 'Einfach nur arbeiten.',
+    stake: 'Einsatz',
+    choice: (name, money) => 'Ziel „' + name + '“ für ' + money,
+    started: (name, text) => 'Ziel „' + name + '“: ' + text,
+    failed: (name) => 'Ziel „' + name + '“ verfehlt.',
+    current: (name, text) => 'Ziel „' + name + '“: ' + text,
+    progress: (n, limit) => 'Bisher ' + n + ' von ' + limit + '.',
+    quitHint: (money) => 'Brichst du ab, sind ' + money + ' weg.',
+    result: (done, money) => (done ? 'geschafft, ' : 'verfehlt, ') + money,
+  },
+  goals: {
+    weapons: { name: 'Leichtes Gepäck', text: (n) => 'Höchstens ' + n + ' verschiedene Waffen.' },
+    gear: {
+      name: 'Sparkurs',
+      text: (n) => 'Höchstens ' + n + ' verschiedene Ausstattungen.',
+    },
+    health: { name: 'Gesund bleiben', text: (n) => 'Nie unter ' + n + ' Leben fallen.' },
+    early: {
+      name: 'Pünktlich raus',
+      text: (clock) => 'Den letzten Boss vor ' + clock + ' Uhr besiegen.',
+    },
+    promotions: {
+      name: 'Beförderungsrunde',
+      text: (n) => 'Mindestens ' + n + ' Waffen befördern.',
     },
   },
   daily: {

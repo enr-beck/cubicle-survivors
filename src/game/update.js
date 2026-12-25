@@ -27,6 +27,7 @@ import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
 import { updateSwap } from './server-bosses.js';
+import { checkGoal } from './goals.js';
 import { bossAt, bossIn } from './schedule.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
@@ -155,6 +156,7 @@ export function update(dt) {
     game.p.mh,
     game.p.hp + (0.15 + 0.5 * pl('fruit') + (game.character.regen || 0)) * dt,
   );
+  checkGoal();
   regrid();
   events(dt);
   updateCables();

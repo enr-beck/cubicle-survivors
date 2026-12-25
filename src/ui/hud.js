@@ -1,6 +1,7 @@
 /* Anzeigen während des Spiels. */
 import { $, min, clamp, clock } from '../util.js';
 import { texts } from '../i18n.js';
+import { GOALS } from '../data/goals.js';
 import { game } from '../state.js';
 import { daySection } from '../game/schedule.js';
 import { icon } from '../graphics/sprites.js';
@@ -40,6 +41,11 @@ export function hud() {
     Math.round((game.p.xp / game.p.need) * 200) / 2,
     (v) => ($('xp').firstChild.style.width = min(100, v) + '%'),
   );
+  /* Strich auf dem Lebensbalken beim Ziel, nicht zu tief zu fallen */
+  set('g', game.goal?.k === 'health' && game.goal.status === 'open', (v) => {
+    $('hp').className = v ? 'goal' : '';
+    $('hp').style.setProperty('--limit', GOALS.health.limit * 100 + '%');
+  });
   set('l', texts.hud.level(game.p.lv, game.kills), (v) => ($('lvl').textContent = v));
   set('w', game.p.hp < game.p.mh * 0.3, (v) => ($('edge').className = v ? 'low' : ''));
   set(

@@ -2,6 +2,7 @@
 import { $, clock, max, pick, min, floor } from '../util.js';
 import { texts, euro, formatNumber, formatDate } from '../i18n.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
+import { PAYOUT } from '../data/goals.js';
 import { WEAP } from '../data/weapons.js';
 import { PLACES, DAY_TYPES } from '../data/days.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
@@ -9,6 +10,7 @@ import { stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
 import { shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
+import { settleGoal } from '../game/goals.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
 
@@ -31,11 +33,15 @@ const wage = () =>
       (1 + 0.1 * shop('raise')),
   );
 
+const goalMoney = ({ status, stake }) =>
+  status === 'done' ? '+' + euro(stake * PAYOUT) : '−' + euro(stake);
+
 export function finish(win) {
   if (win) game.won = true;
   const plus = max(0, wage() - game.paid);
   game.paid += plus;
   S.money += plus;
+  const goal = settleGoal(win);
   const ti = DAY_TYPES.indexOf(game.day),
     unlocksDay = win && ti === S.maxDay && ti < DAY_TYPES.length - 1;
   if (unlocksDay) S.maxDay++;
@@ -67,6 +73,9 @@ export function finish(win) {
   showBest();
   $('es').innerHTML = [
     [t.pay, '+' + euro(plus)],
+    ...(goal
+      ? [[texts.goals[goal.k].name, texts.goal.result(goal.status === 'done', goalMoney(goal))]]
+      : []),
     [
       t.day,
       texts.days[ti].name + (game.place === 'office' ? '' : ', ' + texts.places[game.place].name),
