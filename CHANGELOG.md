@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.35] - 2026-12-26
 
 ### Changed
-- The “Promotion round” target now says “Promote all 4 weapons”, because you can’t carry more than four. The target itself is unchanged. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
+- The “Promotion round” target now says “Promote all 4 weapons”, because you can’t carry more than four. The target itself is unchanged. ([#36](https://github.com/enr-beck/cubicle-survivors/pull/36))
 
 ## [0.1.34] - 2026-12-26
 
