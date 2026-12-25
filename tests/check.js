@@ -609,11 +609,11 @@ const CHECKS = {
     };
     const without = measure({}),
       near = (a, b, tolerance = 0.01) => assert(Math.abs(a - b) < tolerance, `${a} statt ${b}`);
-    for (const n of [1, 3]) {
+    for (const n of [1, 2]) {
       near(measure({ thermos: n }).heal, without.heal + 0.1 * n);
-      near(measure({ course: n }).xp, without.xp * (1 + 0.04 * n));
+      near(measure({ course: n }).xp, without.xp * (1 + 0.03 * n));
       near(measure({ nametag: n }).reach, without.reach * (1 + 0.1 * n), 1.5);
-      near(measure({ protection: n }).pause, without.pause + 0.1 * n);
+      near(measure({ protection: n }).pause, without.pause + 0.05 * n);
     }
   },
   'Shop: Mit Essensmarken heilen Butterbrot und Kuchen mehr, der Kuchen reicht gleich lang'() {
@@ -630,9 +630,9 @@ const CHECKS = {
       return [bread, p.hp - 100, 60 - game.cake.hp];
     };
     const [bread, cake, used] = eat(0),
-      more = eat(3);
-    assert(Math.abs(more[0] - bread * 1.6) < 0.01);
-    assert(Math.abs(more[1] - 0.15 - (cake - 0.15) * 1.6) < 0.01);
+      more = eat(2);
+    assert(Math.abs(more[0] - bread * 1.3) < 0.01);
+    assert(Math.abs(more[1] - 0.15 - (cake - 0.15) * 1.3) < 0.01);
     assert(Math.abs(more[2] - used) < 0.01);
   },
   'Shop: Stammplatz und Gleitzeit geben einen Vorsprung, aber nicht in der täglichen Schicht'() {
@@ -650,9 +650,9 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'play');
     assert.deepStrictEqual(start({ regular: 1, flextime: 1 }, day(2027, 3, 3)), [1, 'play']);
   },
-  'Veto: Gestrichenes kommt an diesem Tag nicht wieder, die anderen Karten bleiben'() {
+  'Streichen: Gestrichenes kommt an diesem Tag nicht wieder, die anderen Karten bleiben'() {
     startIdle();
-    test.S.upgrades = { veto: 2 };
+    test.S.upgrades = { veto: 1 };
     test.reset();
     game.p.need = game.p.xp = 1;
     step();
@@ -675,15 +675,38 @@ const CHECKS = {
       assert(!test.deal.some((o) => banned.includes(o.k)));
       test.choose(0);
     }
-    /* am nächsten Tag ist alles wieder da, in der täglichen Schicht gibt es kein Veto */
+    /* am nächsten Tag ist alles wieder da */
     test.reset();
     assert.deepStrictEqual([test.vetoes, game.banned], [2, []]);
-    test.reset(day(2027, 3, 3));
-    assert.strictEqual(test.vetoes, 0);
   },
-  'Veto: Eine Beförderung und das Butterbrot lassen sich nicht streichen'() {
+  'Streichen: Einmal am Tag darf es jeder, in der täglichen Schicht zählt das Veto nicht'() {
     startIdle();
-    test.S.upgrades = { veto: 3 };
+    const shift = day(2027, 3, 3);
+    const strikes = (upgrades, d) => {
+      test.S.upgrades = upgrades;
+      test.reset(d);
+      return test.vetoes;
+    };
+    assert.deepStrictEqual([strikes({}), strikes({ veto: 2 })], [1, 3]);
+    assert.strictEqual(strikes({ veto: 2 }, shift), 1);
+    /* wer dasselbe streicht, bekommt auch danach dieselben Angebote */
+    const offers = () => {
+      test.reset(shift);
+      const list = [];
+      for (let i = 0; i < 5; i++) {
+        game.p.xp = game.p.need = 1;
+        step();
+        if (i === 1) test.strike(2);
+        list.push(test.deal.map((o) => o.k));
+        test.choose(0);
+      }
+      return list;
+    };
+    assert.deepStrictEqual(offers(), offers());
+  },
+  'Streichen: Eine Beförderung und das Butterbrot lassen sich nicht streichen'() {
+    startIdle();
+    test.S.upgrades = { veto: 2 };
     test.reset();
     /* nur noch die Beförderung ist übrig, der Rest ist voll */
     const full = Object.keys(WEAPONS.WEAP).slice(0, 4);

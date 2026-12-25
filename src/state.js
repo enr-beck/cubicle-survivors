@@ -59,7 +59,7 @@ export const game = {
   rerollCount: 0,
   eventRandom: random,
   rolls: 3,
-  /* Vetos: wie viele noch übrig sind und was heute nicht mehr angeboten wird */
+  /* Streichen: wie oft es noch geht und was heute nicht mehr angeboten wird */
   vetoes: 0,
   banned: [],
   lockT: 0,
@@ -84,9 +84,9 @@ export const healing = () =>
 export const pickupRange = () =>
   62 * (1 + 0.3 * pl('magnet')) * (1 + 0.1 * shop('nametag')) * (game.character.mag || 1);
 /* Essensmarken: Butterbrot und Kuchen heilen mehr */
-export const mealFactor = () => 1 + 0.2 * shop('vouchers');
+export const mealFactor = () => 1 + 0.15 * shop('vouchers');
 export const experienceFactor = () =>
-  (1 + 0.06 * pl('magnet')) * (1 + 0.04 * shop('course')) * (game.character.xp || 1);
+  (1 + 0.06 * pl('magnet')) * (1 + 0.03 * shop('course')) * (game.character.xp || 1);
 /* So viele Sekunden ist man nach einem Treffer unverwundbar */
-export const hitPause = () => 0.45 + 0.1 * shop('protection');
+export const hitPause = () => 0.45 + 0.05 * shop('protection');
 export const rangeFactor = () => (1 + 0.08 * pl('wateringcan')) * (game.character.range || 1);

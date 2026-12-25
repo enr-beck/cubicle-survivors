@@ -5,7 +5,7 @@ import { WEAP, PASS, EI } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { pl, shop, game, mealFactor } from '../state.js';
+import { pl, game, mealFactor } from '../state.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
@@ -18,12 +18,14 @@ let heading = '',
 
 /* shown: was schon auf den anderen Karten steht, wenn nur eine ersetzt wird */
 function options(shown = []) {
+  /* Die Ersatzkarte nach dem Streichen wird in der täglichen Schicht eigens ausgelost, aber für alle gleich */
+  const redraw = shown.length ? '-' + game.banned.length : '';
   /* In der täglichen Schicht ist alles verfügbar, was es an dem Tag schon gab */
   const unlocked = (o) => (game.dailyRun ? !(o.since > game.dailyRun.d) : isUnlocked(o)),
     /* Gestrichenes zählt nicht mit, sonst käme danach insgesamt seltener etwas Neues */
     available = (k) => unlocked(WEAP[k] || PASS[k]) && !game.banned.includes(k),
     z = game.dailyRun
-      ? seededRandom(game.dailyRun.d + 'offers' + game.offerCount + '-' + game.rerollCount)
+      ? seededRandom(game.dailyRun.d + 'offers' + game.offerCount + '-' + game.rerollCount + redraw)
       : random;
   let o = [];
   const nw = Object.keys(game.p.w).length,
@@ -110,12 +112,11 @@ function paint() {
     .join('');
   $('reroll').textContent = texts.offers.reroll(game.rolls);
   $('reroll').disabled = !game.rolls;
-  $('veto').hidden = !shop('veto');
   $('veto').textContent = striking ? texts.offers.cancelVeto : texts.offers.veto(game.vetoes);
   $('veto').disabled = !game.vetoes || !deal.some(strikable);
 }
 
-/* Veto: streicht das Angebot für den Rest des Tages und ersetzt nur diese Karte */
+/* Streicht das Angebot für den Rest des Tages und ersetzt nur diese Karte */
 export function strike(i) {
   const o = deal[i];
   if (game.state !== 'level' || !o || !strikable(o) || !game.vetoes) return;
