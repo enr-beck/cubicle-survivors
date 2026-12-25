@@ -44,7 +44,7 @@ Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse)
 - **Nach jeder Änderung am Spiel oder an den Tests:** `node tests/check.js` (wenige Sekunden) und `npm run format`. Die CI prüft bei jedem Push Formatierung, Spielregeln und den Build im Browser.
 - **Nach Änderungen an Gegnern, Waffen, Upgrades oder Ereignissen:** Schwierigkeit vorher und nachher messen, zum Beispiel mit `node tests/simulation.js --rounds 100`, und mit den Richtwerten in `planning/decisions.md` vergleichen. Der normale Tag im Großraumbüro soll so schwer bleiben, wie er ist. 40 Runden dauern etwa eine Minute, kleine Unterschiede sind Zufall.
 - **Nach Änderungen an Darstellung oder Bedienung:** mit `npm run dev` im Browser ansehen, auch in Handygröße mit Touch. Danach `npm run test:browser` (etwa 20 Sekunden), einmalig vorher `npx playwright install chromium`.
-- **Neuer Bildschirm:** in den Test „Alle Bildschirme passen“ in `tests/browser/game.spec.js` aufnehmen.
+- **Neuer Bildschirm:** in den Test „Alle Bildschirme sind lesbar“ in `tests/browser/game.spec.js` aufnehmen.
 - **Nach Änderungen am Service Worker:** `npm run test:browser` ausführen und mit `npm run build` und `npm run preview` ansehen, in der Entwicklung ist er aus.
 
 ## Planung

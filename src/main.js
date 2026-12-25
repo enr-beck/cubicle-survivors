@@ -94,6 +94,9 @@ if (location.hash === '#test')
       game.T = t;
       game.hour = floor(t / 60) - 1;
     },
+    setKills(n) {
+      game.kills = n;
+    },
     draw() {
       draw(1);
       hud();

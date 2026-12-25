@@ -68,7 +68,7 @@ Jeder Push wird geprüft. Auf `main` wird der Build danach auf GitHub Pages ver�
 ## Testen
 
 - `node tests/check.js` prüft in wenigen Sekunden wichtige Spielregeln, zum Beispiel dass die tägliche Schicht für alle gleich ist.
-- `npm run test:browser` baut das Spiel und bedient es in einem echten Browser, in Desktop- und Handygröße: Start einer Runde, Levelaufstieg, Neuladen, alle Bildschirme in beiden Sprachen sowie Offline-Start und Aktualisierung der App. Der Browser dafür wird einmalig mit `npx playwright install chromium` geladen.
+- `npm run test:browser` baut das Spiel und bedient es in einem echten Browser, in Desktop- und Handygröße: Start einer Runde, Levelaufstieg, Neuladen, alle Bildschirme in beiden Sprachen (ragt Text heraus, ist er verdeckt, zu klein oder zu blass?) sowie Offline-Start und Aktualisierung der App. Der Browser dafür wird einmalig mit `npx playwright install chromium` geladen.
 - `node tests/simulation.js` misst die Schwierigkeit: Ein Bot spielt 40 Arbeitstage, die Ausgabe nennt den Anteil gewonnener Runden. Mit `--rounds 100 --place server --bot random` lassen sich Anzahl, Stockwerk und Spielweise ändern, weitere Optionen stehen am Anfang der Datei.
 
 Die beiden Befehle mit `node` laufen auch ohne `npm install`.

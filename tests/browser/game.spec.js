@@ -3,6 +3,7 @@
 import { test, expect } from './fixtures.js';
 import de from '../../src/lang/de.js';
 import en from '../../src/lang/en.js';
+import { findTextProblems } from './readability.js';
 
 test('Spiel startet, die Runde läuft und die Figur bewegt sich', async ({
   page,
@@ -98,47 +99,12 @@ test('Spielstand und Sprache bleiben nach dem Neuladen erhalten', async ({
   await expect(page.locator('#best')).toContainText('11:');
 });
 
-/* Läuft im Browser: sucht sichtbare Texte, die seitlich aus dem Bild oder aus einem Element
-   ragen, in dem sie stehen, oder oben und unten aus ihrem Knopf. */
-async function findTextProblems(selector) {
-  await document.fonts.ready;
-  const screen = document.querySelector(selector);
-  const problems = [];
-  const texts = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT);
-  while (texts.nextNode()) {
-    const text = texts.currentNode.textContent.trim();
-    const parent = texts.currentNode.parentElement;
-    if (!text || !parent.checkVisibility()) continue;
-    if (/undefined|NaN|\[object/.test(text)) problems.push('Platzhalter: ' + text);
-    const range = document.createRange();
-    range.selectNodeContents(texts.currentNode);
-    const r = range.getBoundingClientRect();
-    if (r.left < -1 || r.right > innerWidth + 1) problems.push('aus dem Bild: ' + text);
-    /* Die Uhrzeiten der Bosse stehen mittig unter ihrer Marke und dürfen über den Balken ragen */
-    if (parent.closest('#marks')) continue;
-    for (let e = parent; e !== screen; e = e.parentElement) {
-      const box = e.getBoundingClientRect();
-      const outside =
-        r.left < box.left - 1 ||
-        r.right > box.right + 1 ||
-        (e.matches('button') && (r.top < box.top - 1 || r.bottom > box.bottom + 1));
-      if (outside) {
-        problems.push(`aus <${e.localName} id="${e.id}" class="${e.className}">: ${text}`);
-        break;
-      }
-    }
-  }
-  for (const area of screen.querySelectorAll('textarea'))
-    if (
-      area.checkVisibility() &&
-      (area.scrollHeight > area.clientHeight || area.scrollWidth > area.clientWidth)
-    )
-      problems.push('aus dem Textfeld: ' + area.value);
-  return problems;
-}
-
 for (const [language, texts] of Object.entries({ de, en }))
-  test(`Alle Bildschirme passen in der Sprache ${language}`, async ({ page, server, press }) => {
+  test(`Alle Bildschirme sind lesbar in der Sprache ${language}`, async ({
+    page,
+    server,
+    press,
+  }) => {
     /* Gleicher Zufall und gleiches Datum bei jedem Lauf, sonst wechseln die angezeigten Texte */
     await page.addInitScript(() => {
       let seed = 1;
@@ -150,7 +116,7 @@ for (const [language, texts] of Object.entries({ de, en }))
         }
       };
     });
-    const fits = async (selector, heading) => {
+    const readable = async (selector, heading) => {
       await expect(page.locator(selector)).toBeVisible();
       if (heading) await expect(page.locator(selector)).toContainText(heading);
       expect.soft(await page.evaluate(findTextProblems, selector), selector).toEqual([]);
@@ -158,11 +124,11 @@ for (const [language, texts] of Object.entries({ de, en }))
 
     await page.goto(server.url + '#test');
     await press(page.locator(`[data-language=${language}]`));
-    await fits('#title', texts.ui.intro);
+    await readable('#title', texts.ui.intro);
 
     /* Personalbüro am Anfang und mit allem, was man erreichen kann */
     await press(page.locator('#title .toshop'));
-    await fits('#shop', texts.ui.whoWorks);
+    await readable('#shop', texts.ui.whoWorks);
     await press(page.locator('#back'));
     await page.evaluate(([achievements, characters, upgrades]) => {
       const { S } = window.test;
@@ -173,17 +139,27 @@ for (const [language, texts] of Object.entries({ de, en }))
       for (const k of upgrades) S.upgrades[k] = 1;
     }, [texts.achievements, texts.characters, texts.upgrades].map(Object.keys));
     await press(page.locator('#title .toshop'));
-    await fits('#shop', texts.office.choose);
+    await readable('#shop', texts.office.choose);
     await press(page.locator('#back'));
 
     await press(page.locator('#title .todaily'));
-    await fits('#daily', texts.ui.dailyIntro);
+    await readable('#daily', texts.ui.dailyIntro);
     await press(page.locator('#dback'));
 
     await press(page.locator('#start'));
-    await fits('#hud', texts.hud.level(1, 0));
+    await readable('#hud', texts.hud.level(1, 0));
+    /* Spät am Tag sind die Zahlen länger. 290 ist das höchste Leben: Hausmeister mit 150,
+       dazu 40 aus dem Shop und 100 durch Dickes Fell */
+    await page.evaluate(() => {
+      const { s, setKills } = window.test;
+      s.p.hp = s.p.mh = 290;
+      s.p.lv = 24;
+      setKills(1234);
+    });
+    await readable('#hud', texts.hud.level(24, 1234));
+    await page.evaluate(() => (window.test.s.p.lv = 1));
     await press(page.locator('#pau'));
-    await fits('#pause', texts.ui.pauseTitle);
+    await readable('#pause', texts.ui.pauseTitle);
     await press(page.locator('#resume'));
 
     /* mehrmals mischen, um viele verschiedene Karten zu sehen */
@@ -191,10 +167,10 @@ for (const [language, texts] of Object.entries({ de, en }))
       const { p } = window.test.s;
       p.xp = p.need;
     });
-    await fits('#level', texts.offers.levelUp(2));
+    await readable('#level', texts.offers.levelUp(2));
     while (await page.locator('#reroll').isEnabled()) {
       await press(page.locator('#reroll'));
-      await fits('#level');
+      await readable('#level');
     }
 
     /* Ende mit allen Waffen im Vergleich, erst am normalen Tag, dann in der täglichen Schicht */
@@ -206,14 +182,14 @@ for (const [language, texts] of Object.entries({ de, en }))
         finish(true);
       }, Object.keys(texts.weapons));
     await win();
-    await fits('#end', texts.result.won);
+    await readable('#end', texts.result.won);
     await expect(page.locator('#more')).toBeVisible();
     await press(page.locator('#end .todaily'));
     await press(page.locator('#dstart'));
     await expect(page.locator('#hud')).toBeVisible();
     await win();
-    await fits('#end', texts.result.points);
+    await readable('#end', texts.result.points);
     await expect(page.locator('#end textarea')).toBeVisible();
     await press(page.locator('#end .todaily'));
-    await fits('#daily', texts.daily.retry);
+    await readable('#daily', texts.daily.retry);
   });
