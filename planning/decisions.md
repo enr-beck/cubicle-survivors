@@ -68,6 +68,7 @@ Gemessen mit dem Sachbearbeiter am normalen Tag. Der Bot weicht der Wolke aus, a
 | Großraumbüro | klug | 169 von 320 | 183 von 320 |
 | Großraumbüro | zufällig | 23 von 240 | 17 von 240 |
 | Serverraum | klug | 176 von 320 | 166 von 320 |
+| Kantine | klug | 98 von 200 | 101 von 200 |
 
 ## Waffen freischalten
 - **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
@@ -212,6 +213,7 @@ Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt 
 - **Lesbare Texte:** mindestens 12 Pixel und Kontrast 4,5 zu 1 (WCAG AA), für große Schrift und gesperrte Knöpfe 3 zu 1. Text, der auf die Spielfläche gezeichnet wird, sehen die Tests nicht.
 - **Keine Screenshot-Vergleiche:** Sie schlagen bei jeder kleinen Grafikänderung an.
 - **Keine ganzen Arbeitstage im Browser:** Die spielt der Bot in Node viel schneller.
+- **Laufzeit der CI:** Spielregeln und Browser-Tests laufen in zwei Jobs gleichzeitig, veröffentlicht wird erst nach beiden. Mehr als zwei Browser-Tests gleichzeitig bringen auf den Rechnern von GitHub nichts, gemessen je zweimal: 22 bis 23 s mit zwei, 20 bis 26 s mit drei und 22 bis 26 s mit vier.
 - Getestet wird nur mit Chromium. Playwright ist auf Version 1.63.0 festgelegt, weil dazu der Browser passt, der in Claudes Arbeitsumgebung installiert ist.
 
 ## Name

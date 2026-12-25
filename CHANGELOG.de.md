@@ -2,11 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.39] - 2026-12-26
+## [0.1.40] - 2026-12-26
 
 ### Neu
 - Ab 14 Uhr mischt sich eine erkältete Kollegin unter die Gegner. Ein roter Kreis zeigt, wohin sie gleich niest, und die Wolke schadet dir und anderen Gegnern.
 - Ab 15 Uhr schaut dir die Mikromanagerin aus einigem Abstand zu. Solange du in ihrem Blickfeld stehst, laden deine Waffen langsamer.
+
+## [0.1.39] - 2026-12-26
+
+### Behoben
+- Auf kleinen Handys konnte beim Levelaufstieg mit Zielvereinbarung die Überschrift über den Haftnotizen oben abgeschnitten sein.
 
 ## [0.1.38] - 2026-12-26
 
