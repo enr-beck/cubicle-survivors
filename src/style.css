@@ -348,6 +348,10 @@ dl div {
   padding: 7px 0;
   border-bottom: 1px solid #cfc5ae;
 }
+/* ganze Wörter, auch wenn der Wert daneben lang ist */
+dt {
+  min-width: min-content;
+}
 dd {
   margin: 0;
   text-align: right;
@@ -494,7 +498,9 @@ dd {
 .share textarea {
   display: block;
   width: 100%;
-  height: 158px;
+  /* wächst mit dem Text, ältere Browser zeigen stattdessen einen Rollbalken */
+  field-sizing: content;
+  min-height: 158px;
   resize: none;
   border: 2px solid var(--ink);
   border-radius: 8px;
@@ -793,7 +799,7 @@ dd {
     grid-template-columns: minmax(0, 1fr);
   }
   .share textarea {
-    height: 184px;
+    min-height: 184px;
   }
   #shop .card {
     padding: 20px 16px 0;

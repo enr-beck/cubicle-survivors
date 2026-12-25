@@ -1,24 +1,27 @@
 name: CI
 
+# Prüft jeden Push. Auf main wird danach genau der geprüfte Build veröffentlicht,
+# unter https://enr-beck.github.io/cubicle-survivors/
 on:
   push:
     branches: ['**']
   # Nur für PRs aus Forks (siehe "if"): Bei eigenen Branches prüft schon der Push denselben Stand.
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# Ein neuer Push bricht den laufenden älteren ab, nur auf main wird jeder Stand zu Ende geprüft.
+# Ein neuer Push bricht den laufenden älteren ab, nur auf main wird jeder begonnene Lauf zu Ende geführt.
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,5 +33,35 @@ jobs:
         run: npm run format:check
       - name: Spielregeln prüfen
         run: npm test
-      - name: Build prüfen
-        run: npm run build
+      - name: Browser installieren
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Bauen und im Browser prüfen
+        run: npm run test:browser
+      - name: Bilder und Aufzeichnungen fehlgeschlagener Tests sichern
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Build für die Veröffentlichung sichern
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

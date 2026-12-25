@@ -58,18 +58,19 @@ Mit `#test` am Ende der Adresse stellt das Spiel unter `window.test` Hilfsfunkti
 
 Dafür wird [Node.js](https://nodejs.org) ab Version 22.12 gebraucht. `index.html` per Doppelklick zu öffnen funktioniert nicht, weil Browser ES-Module nur von einem Server laden.
 
-- `npm install` richtet einmalig [Vite](https://vite.dev), [Prettier](https://prettier.io) und die Schriften ein.
+- `npm install` richtet einmalig [Vite](https://vite.dev), [Prettier](https://prettier.io), [Playwright](https://playwright.dev) und die Schriften ein.
 - `npm run dev` startet das Spiel lokal und zeigt Änderungen sofort.
 - `npm run build` baut die fertige Seite nach `dist/`, `npm run preview` zeigt sie an. Nur dort läuft der Service Worker, in der Entwicklung bleibt er aus.
 - `npm run format` formatiert den Code.
 
-Jeder Stand von `main` wird geprüft, gebaut und auf GitHub Pages veröffentlicht.
+Jeder Push wird geprüft. Auf `main` wird der Build danach auf GitHub Pages veröffentlicht, aber nur, wenn alle Prüfungen bestanden sind.
 
 ## Testen
 
-Die Tests laufen auch ohne `npm install`.
-
 - `node tests/check.js` prüft in wenigen Sekunden wichtige Spielregeln, zum Beispiel dass die tägliche Schicht für alle gleich ist.
+- `npm run test:browser` baut das Spiel und bedient es in einem echten Browser, in Desktop- und Handygröße: Start einer Runde, Levelaufstieg, Neuladen, alle Bildschirme in beiden Sprachen sowie Offline-Start und Aktualisierung der App. Der Browser dafür wird einmalig mit `npx playwright install chromium` geladen.
 - `node tests/simulation.js` misst die Schwierigkeit: Ein Bot spielt 40 Arbeitstage, die Ausgabe nennt den Anteil gewonnener Runden. Mit `--rounds 100 --place server --bot random` lassen sich Anzahl, Stockwerk und Spielweise ändern, weitere Optionen stehen am Anfang der Datei.
 
-Einzelne Ergebnisse schwanken stark. Für einen Vergleich vor und nach einer Änderung sind mindestens 100 Runden je Stand sinnvoll. Der Bot weicht den Kabeln im Serverraum nicht aus, dort schneidet er also schlechter ab als ein Mensch.
+Die beiden Befehle mit `node` laufen auch ohne `npm install`.
+
+Einzelne Ergebnisse der Simulation schwanken stark. Für einen Vergleich vor und nach einer Änderung sind mindestens 100 Runden je Stand sinnvoll. Der Bot weicht den Kabeln im Serverraum nicht aus, dort schneidet er also schlechter ab als ein Mensch.

@@ -10,6 +10,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node tests/check.js",
+    "test:browser": "npm run build && playwright test",
     "simulation": "node tests/simulation.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -18,6 +19,7 @@
     "@fontsource/barlow": "^6.0.0",
     "@fontsource/barlow-condensed": "^6.0.0",
     "@fontsource/kalam": "^6.0.0",
+    "@playwright/test": "1.63.0",
     "prettier": "^3.10.3",
     "vite": "^8.4.6"
   }
