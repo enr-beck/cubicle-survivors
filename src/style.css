@@ -9,7 +9,7 @@
   color-scheme: light;
   --ink: #1f1a24;
   --paper: #fbf6e9;
-  --red: #dc3a35;
+  --red: #d93833;
   --note: #ffd94a;
   --carpet: #2f686b;
   --head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -177,6 +177,7 @@ button:focus-visible {
   display: grid;
   place-items: center;
   font: 700 16px/1 var(--head);
+  white-space: nowrap;
 }
 #lvl {
   font: 700 19px/1.3 var(--head);
@@ -348,6 +349,10 @@ dl div {
   padding: 7px 0;
   border-bottom: 1px solid #cfc5ae;
 }
+/* ganze Wörter, auch wenn der Wert daneben lang ist */
+dt {
+  min-width: min-content;
+}
 dd {
   margin: 0;
   text-align: right;
@@ -494,7 +499,9 @@ dd {
 .share textarea {
   display: block;
   width: 100%;
-  height: 158px;
+  /* wächst mit dem Text, ältere Browser zeigen stattdessen einen Rollbalken */
+  field-sizing: content;
+  min-height: 158px;
   resize: none;
   border: 2px solid var(--ink);
   border-radius: 8px;
@@ -793,7 +800,7 @@ dd {
     grid-template-columns: minmax(0, 1fr);
   }
   .share textarea {
-    height: 184px;
+    min-height: 184px;
   }
   #shop .card {
     padding: 20px 16px 0;
@@ -855,6 +862,19 @@ dd {
   }
   #lvl {
     font-size: 16px;
+  }
+}
+/* Handy im Hochformat: Level und Zahl der Erledigten passen nicht immer in eine Zeile neben die Uhr.
+   Der Platz für die zweite Zeile bleibt frei, damit beim Umbruch nichts springt. */
+@media (max-width: 460px) {
+  #lvl {
+    min-height: 2.2em;
+    line-height: 1.1;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  #msg {
+    top: 172px;
   }
 }
 /* Handy im Querformat: flacher Balken ohne Uhrzeiten, damit die Meldung nicht auf der Figur liegt */

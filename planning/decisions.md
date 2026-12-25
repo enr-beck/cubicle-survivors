@@ -68,6 +68,14 @@ Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt 
 - Bleibt die App im Hintergrund offen, lädt sie eine neue Version bei der Rückkehr, aber nur auf dem Startbildschirm und nie während einer Runde.
 - Die Schriften liegen im Build statt bei Google Fonts, damit sie auch ohne Netz da sind.
 
+## Tests und Veröffentlichung
+- Veröffentlicht wird nur, wenn alle Prüfungen bestanden sind, und zwar genau der geprüfte Build.
+- Wenige Browser-Tests mit Playwright prüfen, was `tests/check.js` mit seinen Attrappen nicht sehen kann: Start, Bedienung, Speicher, Platz für Texte und die installierte App.
+- **Lesbare Texte:** mindestens 12 Pixel und Kontrast 4,5 zu 1 (WCAG AA), für große Schrift und gesperrte Knöpfe 3 zu 1. Text, der auf die Spielfläche gezeichnet wird, sehen die Tests nicht.
+- **Keine Screenshot-Vergleiche:** Sie schlagen bei jeder kleinen Grafikänderung an.
+- **Keine ganzen Arbeitstage im Browser:** Die spielt der Bot in Node viel schneller.
+- Getestet wird nur mit Chromium. Playwright ist auf Version 1.63.0 festgelegt, weil dazu der Browser passt, der in Claudes Arbeitsumgebung installiert ist.
+
 ## Name
 Das Spiel heißt „Feierabend: Cubicle Survivors“, in beiden Sprachen gleich. Zuerst hieß es nur „Feierabend“, danach nur „Cubicle Survivors“. Der zweite Teil macht Thema und Genre auch auf Englisch sofort klar, und eine Websuche fand kein gleichnamiges Spiel. Eine Markenprüfung gab es nicht.
 
