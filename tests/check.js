@@ -73,6 +73,7 @@ const NEW_SAVE = {
   winners: ['hero', 'intern'],
   place: 'server',
   looks: { owned: [], outfit: '', floors: {} },
+  goal: null,
   shift: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
 const OLD_KEY = 'feierabend-karriere',
@@ -83,6 +84,7 @@ const test = await load(undefined, storage);
 await import('./bot.js');
 const { loadCareer, isUnlocked } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
+const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
 const { shareText } = await import('../src/ui/result.js');
@@ -92,10 +94,14 @@ const DAYS = await import('../src/data/days.js');
 const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
+const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
+const { STEAM } = await import('../src/game/canteen-bosses.js');
+const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, QUEUE } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
+const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { ART } = await import('../src/graphics/art.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
@@ -138,9 +144,9 @@ const maxHealth = (upgrades, shift) => {
 };
 
 const step = () => test.update(1 / 30);
-/* Serverraum mit einem einzigen Boss neben der Spielfigur, ohne Waffen, Nachschub und Ereignisse */
-const fight = (k) => {
-  Object.assign(test.S, { character: 'hero', day: 0, place: 'server', upgrades: {} });
+/* Ein einziger Boss neben der Spielfigur, ohne Waffen, Nachschub und Ereignisse */
+const fight = (k, place = 'server') => {
+  Object.assign(test.S, { character: 'hero', day: 0, place, upgrades: {} });
   test.bot(null);
   test.reset();
   Object.assign(game, { hour: 0, spawnT: 1e6, rushT: 1e6, evT: 1e6 });
@@ -692,6 +698,99 @@ const CHECKS = {
     for (const i of [0, 1]) test.strike(i);
     assert.deepStrictEqual([test.vetoes, test.deal.length], [3, 2]);
   },
+  'Zielvereinbarung: Der Einsatz ist beim Start weg und kommt nur nach einem Sieg doppelt zurück'() {
+    const { S } = test;
+    /* Der Lohn stört die Rechnung, deshalb zählt nur der Unterschied zur gleichen Runde ohne Ziel */
+    const money = (goal, win) => {
+      Object.assign(S, { money: 1000, goal });
+      startIdle();
+      const start = S.money;
+      assert.strictEqual(S.goal, null);
+      test.finish(win);
+      return [start, S.money];
+    };
+    const [, lost] = money(null, false),
+      [, won] = money(null, true);
+    const goal = { k: 'weapons', stake: 250 };
+    assert.deepStrictEqual(money(goal, false), [750, lost - 250]);
+    assert.deepStrictEqual(money(goal, true), [750, won + 250]);
+
+    /* Überstunden rechnen nicht noch einmal ab und können nichts mehr verderben */
+    test.finish(false);
+    assert.strictEqual(S.money, won + 250);
+    /* nur für einen Tag vereinbart */
+    startIdle();
+    assert.strictEqual(game.goal, null);
+
+    S.maxDay = 0;
+    /* Der Einsatz ist schon gespeichert, wenn die Seite mitten in der Runde neu lädt */
+    Object.assign(S, { money: 1000, goal });
+    startIdle();
+    const reloaded = loadCareer();
+    assert.deepStrictEqual([reloaded.money, reloaded.goal], [750, null]);
+  },
+  'Zielvereinbarung: Jedes Ziel lässt sich schaffen und verfehlen'() {
+    const { S } = test;
+    const outcome = (k, change) => {
+      Object.assign(S, { money: 1000, goal: { k, stake: 100 } });
+      const p = startIdle();
+      change(p);
+      test.update(1 / 30);
+      test.finish(true);
+      return game.goal.status;
+    };
+    const many = (n, level) =>
+      Object.fromEntries(
+        Object.keys(WEAPONS.WEAP)
+          .slice(0, n)
+          .map((k) => [k, level]),
+      );
+    const { limit } = GOALS.early;
+    for (const [k, reach, miss] of [
+      ['weapons', (p) => (p.w = many(2, 1)), (p) => (p.w = many(3, 1))],
+      [
+        'gear',
+        (p) => (p.p = { fruit: 5, magnet: 1 }),
+        (p) => (p.p = { fruit: 1, magnet: 1, tiepin: 1 }),
+      ],
+      ['health', (p) => (p.hp = p.mh * 0.51), (p) => (p.hp = p.mh * 0.49)],
+      ['early', () => (game.T = limit - 1), () => (game.T = limit)],
+      ['promotions', (p) => (p.w = many(4, 6)), (p) => (p.w = many(3, 6))],
+    ]) {
+      assert.strictEqual(outcome(k, reach), 'done', k);
+      assert.strictEqual(outcome(k, miss), 'failed', k);
+    }
+    assert.strictEqual(Object.keys(GOALS).length, 5);
+  },
+  'Zielvereinbarung: Einmal verfehlt bleibt verfehlt, nach dem letzten Boss kann nichts mehr schiefgehen'() {
+    const { S } = test;
+    for (const won of [false, true]) {
+      Object.assign(S, { money: 1000, goal: { k: 'health', stake: 100 } });
+      const p = startIdle();
+      game.won = won;
+      p.hp = 10;
+      test.update(1 / 30);
+      p.hp = p.mh;
+      test.finish(true);
+      assert.strictEqual(game.goal.status, won ? 'done' : 'failed');
+    }
+  },
+  'Zielvereinbarung: Die tägliche Schicht und zu wenig Geld kosten keinen Einsatz'() {
+    const { S } = test,
+      goal = { k: 'early', stake: 500 };
+    Object.assign(S, { money: 600, goal });
+    test.reset(day(2027, 3, 3));
+    assert.deepStrictEqual([S.money, S.goal, game.goal], [600, goal, null]);
+    S.money = 499;
+    startIdle();
+    assert.deepStrictEqual([S.money, game.goal], [499, null]);
+
+    const load = (goal) => loadSave({ [NEW_KEY]: JSON.stringify({ ...NEW_SAVE, goal }) }).goal;
+    assert.deepStrictEqual(load(goal), goal);
+    for (const bad of [{ k: 'toString', stake: 100 }, { k: 'early', stake: -100 }, 'early'])
+      assert.strictEqual(load(bad), null);
+    assert(STAKES.every((n) => load({ k: 'early', stake: n })));
+  },
   'Neue Gegner: Dieb und Kopierer erscheinen einzeln und mit Pause, sonst kommt eine Haftnotiz'() {
     startIdle();
     for (const k of ['thief', 'copier']) {
@@ -849,6 +948,7 @@ const CHECKS = {
     same(de.upgrades, CAREER.UPGRADES);
     same(de.achievements, CAREER.ACHIEVEMENTS);
     same(de.places, DAYS.PLACES);
+    same(de.goals, GOALS);
     same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
     same(de.looks.floor, { none: 0, ...LOOKS.floor });
     same(OUTFITS, LOOKS.outfit);
@@ -858,11 +958,55 @@ const CHECKS = {
     assert.deepStrictEqual(
       Object.keys(de.bosses).sort(),
       Object.keys(FOE)
-        .filter((k) => FOE[k].boss)
+        .filter((k) => FOE[k].boss && !FOE[k].part)
         .sort(),
     );
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     for (const [, k] of html.matchAll(/data-(?:text|label)="(\w+)"/g)) assert(de.ui[k], k);
+  },
+  'Changelog: Entwicklung und Verweise fallen weg, Text wird sicher ausgegeben'() {
+    const text = [
+      '# Changelog',
+      '## [0.1.2] - 2026-12-25',
+      '### Added',
+      '- Only a test (for development). ([#2](https://example.org/2))',
+      '## [0.1.1] - 2026-12-24',
+      '### Added',
+      '- **New** <b> & `code`. ([#1](https://example.org/1))',
+      '### Changed',
+      '- Tools (for development).',
+    ].join('\n');
+    const versions = parseChangelog(text);
+    assert.deepStrictEqual(versions, [
+      {
+        version: '0.1.1',
+        date: '2026-12-24',
+        groups: [{ title: 'Added', entries: ['**New** <b> & `code`.'] }],
+      },
+    ]);
+    assert.strictEqual(
+      entryHtml(versions[0].groups[0].entries[0]),
+      '<b>New</b> &lt;b&gt; &amp; code.',
+    );
+  },
+  'Changelog: CHANGELOG.de.md enthält alles, was Spieler bemerken'() {
+    const read = (file) =>
+      parseChangelog(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
+    const TITLES = { Added: 'Neu', Changed: 'Geändert', Fixed: 'Behoben', Removed: 'Entfernt' };
+    /* je Version eine Zeile, damit die Meldung gleich zeigt, was fehlt */
+    const lines = (versions, title) =>
+      versions.map(
+        ({ version, date, groups }) =>
+          `${version} (${date}) ` +
+          groups.map((g) => `${title(g.title)}: ${g.entries.length}`).join(', '),
+      );
+    const en = read('CHANGELOG.md');
+    assert(en.length > 0);
+    assert.deepStrictEqual(
+      lines(read('CHANGELOG.de.md'), (k) => k),
+      lines(en, (k) => TITLES[k]),
+      'CHANGELOG.de.md passt nicht zu CHANGELOG.md: Version, Datum, Gruppe oder Zahl der Einträge',
+    );
   },
   'Sprachen: Die Wahl wird gespeichert und ändert die tägliche Schicht nicht'() {
     const shift = day(2027, 3, 3),
@@ -922,6 +1066,152 @@ const CHECKS = {
     }
     for (const place of ['roof', 'toString', null]) assert.strictEqual(load(place, []), 'office');
   },
+  'Kantine: In Suppe rutschen Spielfigur und Gegner weiter, statt sofort umzulenken'() {
+    fight('cook', 'canteen');
+    game.foes = [];
+    const { p } = game,
+      moved = (soup) => {
+        /* nach rechts laufen, dann nach links lenken */
+        let way = 1;
+        const walk = () => [way, 0];
+        walk.manual = true;
+        test.bot(walk);
+        Object.assign(p, { x: 0, y: 0, glide: null });
+        game.soup = soup ? [{ x: 0, y: 0, r: 300, t: 60, n: 60 }] : [];
+        run(0.2);
+        way = -1;
+        const { x } = p;
+        run(0.2);
+        return p.x - x;
+      };
+    assert(moved(false) < -20);
+    assert(moved(true) > 10);
+    test.bot(null);
+    /* Der Gegner läuft nach links in die Pfütze, dann steht die Spielfigur plötzlich rechts von ihm */
+    const chase = (soup) => {
+      game.foes = [];
+      Object.assign(p, { x: 0, y: -60 });
+      game.soup = soup ? [{ x: 200, y: -60, r: 150, t: 60, n: 60 }] : [];
+      const e = spawn('note', 200, -60);
+      run(0.1);
+      p.x = 400;
+      const { x } = e;
+      run(0.4);
+      return e.x - x;
+    };
+    assert(chase(false) > 10);
+    assert(chase(true) < -10);
+  },
+  'Kantine: Ein Tablett trifft die Spielfigur einmal pro Fahrt und auch Gegner'() {
+    fight('cook', 'canteen');
+    game.foes = [];
+    const { p } = game;
+    let lane;
+    for (let i = -20; !lane; i += 2) [lane] = props(i, 0).trays;
+    while (trayAt(lane).state !== 1) game.T += 1 / 30;
+    p.x = p.y = 0;
+    const before = p.hits;
+    while (trayAt(lane).state === 1) game.T += 1 / 30;
+    const o = trayAt(lane),
+      e = spawn('binder', o.x + o.dir * 200, o.y);
+    Object.assign(p, { x: o.x + o.dir * 60, y: o.y });
+    const { hp } = e;
+    run(1);
+    assert.strictEqual(p.hits, before + 1);
+    assert(e.hp <= hp - TRAY.foeDm);
+  },
+  'Spülmaschine: Vor dem Dampf bleibt sie stehen, er trifft nur in der Nähe und hinterlässt Pfützen'() {
+    for (const [x, hits] of [
+      [STEAM.r - 20, 1],
+      [STEAM.r + 40, 0],
+    ]) {
+      const { p, boss } = fight('dishwasher', 'canteen');
+      Object.assign(boss, { x: -x, y: 0, n: 1, act: 0 });
+      step();
+      const at = boss.x;
+      run(STEAM.warn - 0.1);
+      assert.strictEqual(boss.x, at);
+      assert.strictEqual(p.hits, 0);
+      run(0.2);
+      assert.strictEqual(p.hits, hits);
+      assert.strictEqual(game.soup.length, 3);
+    }
+  },
+  'Warteschlange: Gäste folgen dem Kopf, geben Schaden weiter und gehen von hinten nach vorn'() {
+    const { boss } = fight('queue', 'canteen');
+    run(1.9);
+    const guests = () => game.foes.filter((e) => e.head === boss);
+    assert.strictEqual(guests().length, QUEUE.guests);
+    /* aufgereiht: Der letzte ist deutlich weiter weg vom Kopf als der erste */
+    const [first] = guests(),
+      last = guests().at(-1),
+      away = (e) => Math.hypot(e.x - boss.x, e.y - boss.y);
+    assert(away(first) < QUEUE.gap * 2);
+    assert(away(last) > away(first));
+    const kills = game.kills,
+      before = boss.hp;
+    hit(first, 100);
+    assert(boss.hp < before && !first.dead);
+    boss.hp = boss.mh * 0.5;
+    step();
+    assert.deepStrictEqual(
+      guests().map((e) => e.place),
+      Array.from({ length: Math.ceil(QUEUE.guests / 2) }, (_, i) => i + 1),
+    );
+    hit(boss, 1e9);
+    step();
+    assert.strictEqual(guests().length, 0);
+    assert.strictEqual(game.kills, kills + 1);
+    assert(test.S.achievements.includes('meeting'));
+  },
+  'Kantinenchefin: Der Kellenschlag trifft nur, wer im Kreis stehen bleibt, und hinterlässt Suppe'() {
+    for (const [x, hits] of [
+      [0, 1],
+      [LADLE.r + 40, 0],
+    ]) {
+      const { p } = fight('cook', 'canteen');
+      game.foes = [];
+      game.ladles = [{ x: 0, y: 0, t: LADLE.warn }];
+      p.x = x;
+      run(LADLE.warn - 0.1);
+      assert.strictEqual(p.hits, 0);
+      run(0.2);
+      assert.strictEqual(p.hits, hits);
+      assert.deepStrictEqual([game.ladles.length, game.soup.length], [0, 1]);
+    }
+  },
+  'Kantinenchefin: Die Suppenwelle trifft einmal, aber nicht in ihren Lücken'() {
+    for (const [a, hits] of [
+      [0, 0],
+      [Math.PI / SURF.gaps, 1],
+    ]) {
+      const { p } = fight('cook', 'canteen');
+      game.foes = [];
+      const w = { x: p.x - 120, y: p.y, r: 20, a };
+      assert.strictEqual(inGap(w, 0), !hits);
+      game.surf = [w];
+      run(1.5);
+      assert.strictEqual(p.hits, hits);
+      run(3);
+      assert.strictEqual(game.surf.length, 0);
+    }
+  },
+  'Kantinenchefin: Sie greift abwechselnd an, und ihre Niederlage beendet den Tag'() {
+    const { boss } = fight('cook', 'canteen');
+    const seen = new Set();
+    for (let i = 0; i < 300; i++) {
+      /* auf Abstand halten, sonst treffen die Klöße sofort und sind nie zu sehen */
+      boss.x = 300;
+      step();
+      for (const k of ['ladles', 'surf', 'bad']) if (game[k].length) seen.add(k);
+    }
+    assert.deepStrictEqual([...seen], ['ladles', 'surf', 'bad']);
+    hit(boss, 1e9);
+    assert.deepStrictEqual([game.ladles, game.surf, game.won], [[], [], true]);
+    run(1.5);
+    assert.strictEqual(test.s.state, 'end');
+    assert(test.S.achievements.includes('canteen'));
+  },
   'Fortschrittsbalken: Er zeigt genau die Bosse, die dann auch erscheinen'() {
     const idle = () => [0, 0];
     idle.manual = true;
@@ -929,6 +1219,7 @@ const CHECKS = {
     for (const [place, ...kinds] of [
       ['office', 'printer', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
+      ['canteen', 'dishwasher', 'queue', 'cook'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
       assert.deepStrictEqual([from, to], [0, 480]);
@@ -958,10 +1249,11 @@ const CHECKS = {
     assert.strictEqual(next(500, false)[1], 480);
     assert.deepStrictEqual(next(610, false), [600, 720, 'random720']);
   },
-  'Der Bot spielt in beiden Stockwerken und Sprachen einen Tag ohne Absturz zu Ende'() {
+  'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
     for (const [place, language] of [
       ['office', 'de'],
       ['server', 'en'],
+      ['canteen', 'de'],
     ]) {
       setLanguage(language);
       Object.assign(test.S, {

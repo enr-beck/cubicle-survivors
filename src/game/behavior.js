@@ -6,6 +6,8 @@ import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
+import { cookAttack, slip } from './canteen.js';
+import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hurt, shoot } from './combat.js';
 
@@ -68,6 +70,10 @@ function copy(e) {
 }
 
 export function brain(e, dt) {
+  if (e.head) {
+    guestStep(e, dt);
+    return;
+  }
   const dx = game.p.x - e.x,
     dy = game.p.y - e.y,
     d = hypot(dx, dy) || 1;
@@ -138,6 +144,9 @@ export function brain(e, dt) {
     e.act = 2.3;
   }
   if (e.k === 'cabinet') cabinetAttack(e, a);
+  if (e.k === 'dishwasher' && !dishwasherAttack(e, a, dt)) v = 0;
+  if (e.k === 'queue') [a, v] = queueMove(e, a, v, d, dt);
+  if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;
   if (e.k === 'update') {
     e.load = (e.load || 0) + dt / 9;
@@ -212,6 +221,7 @@ export function brain(e, dt) {
     e.slow -= dt;
     v *= 0.45;
   }
+  if (!e.f.fly && !e.f.boss) [a, v] = slip(e, a, v, dt);
   e.x += (cos(a) * v + e.kx) * dt;
   e.y += (sin(a) * v + e.ky) * dt;
   const q = max(0, 1 - dt * 7);
@@ -236,7 +246,7 @@ export function brain(e, dt) {
   if (!e.f.fly && !e.f.boss) {
     const q = solid(e);
     if (q && e.turn <= 0) {
-      if (q.k !== 'rack') e.turn = 0.45;
+      if (!q.wide) e.turn = 0.45;
       else if (abs(e.x - q.x) < q.w) {
         const m = q.y - q.h / 2;
         if (e.y > m !== goal.y > m) {
@@ -249,6 +259,7 @@ export function brain(e, dt) {
     }
   }
   if (d < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
+  if (e.k === 'queue') queueFollow(e);
   const [A, B] = vis();
   if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();
 }

@@ -1,0 +1,161 @@
+# Changelog auf Deutsch
+
+Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
+
+## [0.1.31] - 2026-12-25
+
+### Neu
+- Die Spülmaschine ist in der Kantine der Boss um 12 Uhr. Sie wirft Teller und lässt Dampf ab, der rutschige Pfützen hinterlässt.
+- Die Warteschlange ist in der Kantine der Boss um 15 Uhr. Sie kreist dich ein und wird kürzer, je mehr Schaden sie nimmt.
+
+### Geändert
+- Spülmaschine und Warteschlange zählen für dieselben Erfolge wie Drucker und Meeting.
+
+## [0.1.30] - 2026-12-25
+
+### Neu
+- Zielvereinbarung: Setz vor dem Arbeitstag 100, 250 oder 500 € auf eines von fünf Zielen, zum Beispiel höchstens zwei Waffen oder den letzten Boss vor 17:45 Uhr besiegen. Schaffst du es und überstehst den Tag, bekommst du das Doppelte zurück, sonst ist der Einsatz weg.
+- Ziel und Zwischenstand stehen beim Levelaufstieg und in der Pause.
+
+## [0.1.29] - 2026-12-25
+
+### Neu
+- Die Kantine, ein drittes Stockwerk mit 50 % mehr Gehalt. Du schaltest sie mit einem Sieg im Serverraum frei.
+- In der Kantine rutschen du und deine Gegner auf Suppenpfützen, und rollende Tabletts treffen jeden auf ihrer Bahn.
+- Die Kantinenchefin ist dort um 17 Uhr der Boss. Sie schlägt mit der Kelle zu und verschickt Suppenwellen mit Lücken zum Durchschlüpfen.
+- Der Erfolg „Aufgegessen“ mit 300 € für den Sieg über die Kantinenchefin.
+
+## [0.1.28] - 2026-12-25
+
+### Neu
+- „Was ist neu?“ auf dem Startbildschirm zeigt auf Deutsch und Englisch, was sich in jeder Version geändert hat.
+
+## [0.1.25] - 2026-12-25
+
+### Geändert
+- Waffen werden in neuer Reihenfolge freigeschaltet: das Gummiband, wenn du eine Waffe beförderst, die Zimmerpflanze, wenn du den Tag im Großraumbüro überstehst, und der Schaumstoffblaster mit 500 erledigten Gegnern innerhalb einer Minute, aber erst nach dem ersten Sieg gegen den Chef.
+- Figuren: Für Praktikantin, Buchhalterin und Barista musst du nur ihre Startwaffe befördern. Bei allen anderen musst du damit auch den Tag überstehen.
+- Die Belohnungen von 100 € und 200 € für „Karriereleiter“ und „Endlich Feierabend“ gibt es jetzt für „Papierstau behoben“ und „Grüner Daumen“.
+- Durch die neue Reihenfolge der Figuren ändert sich ab dem 1. Januar 2027, wer in der täglichen Schicht Dienst hat.
+- Vorhandene Spielstände behalten alle Waffen und Figuren.
+
+## [0.1.24] - 2026-12-25
+
+### Neu
+- Acht Outfits, die du im Personalbüro von deinem Gehalt kaufen kannst, von der Krawatte um den Kopf bis zur Krone. Sie passen jeder Figur.
+- Fünf Böden zum Kaufen, zum Beispiel Parkett, Rasen und Spielteppich. Einmal gekauft, lassen sie sich in jedem Stockwerk einzeln verlegen.
+- Outfits und Böden ändern nur das Aussehen, deshalb sind sie auch in der täglichen Schicht zu sehen.
+
+## [0.1.23] - 2026-12-25
+
+### Geändert
+- Das Personalbüro ist in vier Bereiche aufgeteilt: Team, Arbeitstag, Shop und Erfolge. Die Bereiche und „Einstempeln“ bleiben beim Scrollen sichtbar, und über „Einstempeln“ steht die aktuelle Auswahl.
+
+## [0.1.22] - 2026-12-25
+
+### Geändert
+- Hausmeister: 130 statt 150 Leben, und er steckt nicht mehr weniger Schaden ein.
+- Praktikantin: 85 statt 75 Leben und 10 % mehr Erfahrung.
+
+## [0.1.21] - 2026-12-25
+
+### Neu
+- Neuer Erfolg „Update verschoben“ für einen Sieg im Serverraum, mit 250 € Belohnung. Frühere Siege dort wurden nicht gespeichert und zählen nicht.
+
+## [0.1.20] - 2026-12-25
+
+### Geändert
+- Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis.
+
+## [0.1.19] - 2026-12-25
+
+### Neu
+- Neue Waffe **Schaumstoffblaster**: feuert Salven in Laufrichtung, und die Pfeile prallen auf andere Gegner ab. Mit der neuen Ausstattung Ersatzmagazin lässt er sich zur Schaumstoff-Minigun befördern.
+- Neue Figur Werkstudent, die mit dem Schaumstoffblaster startet.
+- Der neue Erfolg „Stoßzeit“ (500 Gegner innerhalb einer Minute) schaltet Schaumstoffblaster und Ersatzmagazin frei. In der täglichen Schicht gibt es beide ab dem 1. Januar 2027.
+
+### Geändert
+- Für den Erfolg „Betriebsausflug“ brauchst du jetzt auch den Werkstudenten. Wer ihn schon hat, behält ihn.
+
+## [0.1.18] - 2026-12-25
+
+### Neu
+- Zwei eigene Bosse für den Serverraum: Der **Serverschrank** (12:00 Uhr) setzt Kabel unter Strom, der **Hacker** (15:00 Uhr) teleportiert sich und vertauscht die Steuerung. Sie ersetzen dort Drucker und Meeting und zählen für dieselben Erfolge.
+
+## [0.1.17] - 2026-12-25
+
+### Neu
+- **Büroklammer-Dieb** (ab 12:00 Uhr): sammelt Erfahrung vom Boden auf und rennt damit weg. Besiegst du ihn, bekommst du sie doppelt zurück.
+- **Kopierer** (ab 13:00 Uhr): macht graue Kopien von Gegnern in der Nähe, höchstens sechs auf einmal. Sie verschwinden, wenn der Kopierer besiegt ist.
+
+## [0.1.15] - 2026-12-25
+
+### Behoben
+- Das Ergebnis der täglichen Schicht wird bei langem Text nicht mehr abgeschnitten.
+- Auf Handys ragen Beschriftungen nicht mehr aus ihrer Spalte, und Level und Erledigte laufen nicht mehr unter die Uhr.
+- Weißer Text auf Rot hat mehr Kontrast.
+
+## [0.1.14] - 2026-12-25
+
+### Neu
+- Zwei Erfolge, die Waffen freischalten: „Massenabfertigung“ (300 Gegner in einer Runde) für den Bürostuhl und „Meeting vertagt“ (das Meeting besiegen) für die Rundmail.
+
+### Geändert
+- Bürostuhl und Rundmail sind nicht mehr von Anfang an verfügbar. Vorhandene Spielstände behalten beide.
+- Solange eine dieser beiden Waffen gesperrt ist, sind Gegner je Waffe 20 % schwächer, damit die ersten Runden nicht schwerer werden. Die tägliche Schicht bleibt gleich.
+
+## [0.1.10] - 2026-12-25
+
+### Neu
+- Fünf neue Figuren: Buchhalterin (Locher), Barista (Verschütteter Kaffee), Abteilungsleiter (Laserpointer), Azubi (Gummiband) und Gärtnerin (Zimmerpflanze). In der täglichen Schicht sind sie ab dem 1. Januar 2027 dabei.
+- Neuer Erfolg „Betriebsausflug“ für einen Sieg mit allen neun Figuren.
+- Die Karten der Figuren zeigen Vorteile und Nachteile als Zahlen.
+
+### Geändert
+- Figuren werden durch Aufgaben mit ihrer Startwaffe freigeschaltet statt mit Geld. Schon gekaufte Figuren bleiben freigeschaltet.
+
+## [0.1.9] - 2026-12-25
+
+### Neu
+- Das Spiel lässt sich als App installieren und läuft dann auch ohne Netz. Eine neue Version unterbricht nie eine laufende Runde.
+
+### Geändert
+- Die Schriften gehören zum Spiel und kommen nicht mehr von Google Fonts.
+
+## [0.1.8] - 2026-12-25
+
+### Neu
+- Ein Fortschrittsbalken unter der Uhr zeigt, wie weit der Arbeitstag ist und wann die drei Bosse erscheinen. In den Überstunden läuft er bis zum nächsten Boss.
+
+## [0.1.7] - 2026-12-25
+
+### Behoben
+- Bei Stromausfall sitzen die leuchtenden Augen genau auf den Augen der Gegner, in ihrer echten Größe.
+
+## [0.1.6] - 2026-12-25
+
+### Neu
+- Das Spiel gibt es auch auf Englisch. **DE** und **EN** auf dem Startbildschirm schalten die Sprache um, und die Wahl wird gespeichert.
+
+### Geändert
+- Das Spiel heißt jetzt überall „Feierabend: Cubicle Survivors“.
+
+## [0.1.5] - 2026-12-25
+
+### Neu
+- Das Spiel ist auf GitHub Pages veröffentlicht: <https://enr-beck.github.io/cubicle-survivors/>.
+
+## [0.1.3] - 2026-12-25
+
+### Geändert
+- Spielstände werden unter `cubicle-survivors-*` gespeichert. Ältere werden automatisch übernommen, die alte Kopie bleibt unverändert.
+- Ereignisse und Upgrade-Angebote der täglichen Schicht haben sich durch die Umbenennung einmalig geändert.
+
+## [0.1.0] - 2026-12-25
+
+### Neu
+- **Erste Version:** ein Survivors-Spiel im Büro für den Browser. Ein Arbeitstag dauert acht Minuten, mit einem Boss um 12:00, 15:00 und 17:00 Uhr und danach Überstunden.
+- Vier Figuren, neun Waffen mit je einer Beförderung, passende Ausstattung und zwei Stockwerke: Großraumbüro und Serverraum.
+- Drei Arten von Arbeitstagen, Zufallsereignisse, Erfolge und der Büro-Shop mit dauerhaften Upgrades.
+- Tägliche Schicht mit gleichen Bedingungen für alle und einem Ergebnis zum Kopieren.
+- Steuerung mit Tastatur und Touch.

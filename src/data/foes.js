@@ -41,6 +41,12 @@ export const FOE = {
   hacker: { hp: 3600, v: 56, dm: 20, r: 40, xp: 80, boss: true },
   error: { hp: 9, v: 70, dm: 6, r: 13, xp: 1 },
   update: { hp: 18000, v: 54, dm: 24, r: 50, xp: 120, boss: true },
+  /* nur in der Kantine: Spülmaschine statt Drucker, Warteschlange statt Meeting, Kantinenchefin statt Chef.
+     guest ist ein Gast der Warteschlange, sein Schaden geht an ihren Kopf (part: Teil eines Bosses). */
+  dishwasher: { hp: 950, v: 44, dm: 15, r: 46, xp: 40, boss: true },
+  queue: { hp: 3600, v: 140, dm: 18, r: 30, xp: 80, boss: true },
+  guest: { hp: 1, v: 0, dm: 13, r: 17, xp: 0, boss: true, part: true },
+  cook: { hp: 17500, v: 56, dm: 24, r: 46, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
 /* Büroklammer-Dieb: trägt höchstens max Klammern, flieht unterhalb des Abstands shy und
@@ -49,3 +55,15 @@ export const THEFT = { max: 6, shy: 240, speed: 0.85, back: 2 };
 /* Kopierer: Reichweite, höchstens max Kopien gleichzeitig, Pause und Vorwarnung in Sekunden,
    hp ist der Anteil an der Ausdauer des Originals */
 export const COPY = { range: 200, max: 6, every: 2.2, warn: 0.7, hp: 0.8 };
+/* Warteschlange: so viele Gäste im Abstand gap, ihre Spur wird alle step Pixel gemerkt. turn ist die
+   Lenkung im Bogenmaß pro Sekunde, orbit der Abstand, in dem sie kreist, share der Anteil des Schadens,
+   der von einem Gast beim Kopf ankommt. Flächenschaden trifft viele Gäste auf einmal. */
+export const QUEUE = {
+  guests: 11,
+  gap: 42,
+  step: 6,
+  turn: 2.4,
+  orbit: 150,
+  share: 0.35,
+  looks: ['guest', 'guest2', 'guest3'],
+};

@@ -4,6 +4,39 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.31] - 2026-12-25
+
+### Added
+- The dishwasher is the canteen’s boss at 12:00. It throws plates and lets off steam that leaves slippery puddles. ([#30](https://github.com/enr-beck/cubicle-survivors/pull/30))
+- The queue is the canteen’s boss at 15:00. It circles you and gets shorter as it takes damage. ([#30](https://github.com/enr-beck/cubicle-survivors/pull/30))
+
+### Changed
+- The dishwasher and the queue count for the same achievements as the printer and the meeting. ([#30](https://github.com/enr-beck/cubicle-survivors/pull/30))
+
+## [0.1.30] - 2026-12-25
+
+### Added
+- Performance targets: before a workday, stake €100, €250 or €500 on one of five targets, such as at most two weapons or defeating the final boss before 17:45. Hit the target and survive the day to get double back, otherwise the stake is gone. ([#29](https://github.com/enr-beck/cubicle-survivors/pull/29))
+- The target and its progress are shown when you level up and in the pause menu. ([#29](https://github.com/enr-beck/cubicle-survivors/pull/29))
+
+## [0.1.29] - 2026-12-25
+
+### Added
+- The canteen, a third floor with 50% more pay. Winning in the server room unlocks it. ([#28](https://github.com/enr-beck/cubicle-survivors/pull/28))
+- In the canteen you and your enemies slip on soup puddles, and rolling trays hit everyone in their lane. ([#28](https://github.com/enr-beck/cubicle-survivors/pull/28))
+- The head cook is the canteen’s boss at 17:00. She strikes with her ladle and sends out soup waves with gaps to slip through. ([#28](https://github.com/enr-beck/cubicle-survivors/pull/28))
+- The achievement “Clean plate” with €300 for defeating the head cook. ([#28](https://github.com/enr-beck/cubicle-survivors/pull/28))
+
+## [0.1.28] - 2026-12-25
+
+### Added
+- “What's new?” on the start screen shows what has changed in each version, in German and English. ([#26](https://github.com/enr-beck/cubicle-survivors/pull/26))
+
+## [0.1.27] - 2026-12-25
+
+### Added
+- Notes on a possible Steam release in the backlog: recommended technology, missing features and what Steam requires (for development).
+
 ## [0.1.26] - 2026-12-25
 
 ### Added

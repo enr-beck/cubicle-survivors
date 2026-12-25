@@ -49,7 +49,29 @@ Jede Waffe bekommt eine Ausstattung, eine Superwaffe, eine eigene Figur und eine
 ## Gemeinsame Bestenliste für die tägliche Schicht
 Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste müsste die Ergebnisse zentral speichern, das Spiel bräuchte also zum ersten Mal einen Server.
 
+## Veröffentlichung auf Steam
+Enrico möchte das Spiel vielleicht später auf Steam veröffentlichen. Beauftragt ist davon noch nichts, die Angaben stammen vom 25.12.2026.
+
+**Empfehlung zur Technik:** beim Webspiel bleiben und es mit Electron als Programm verpacken. [Vampire Survivors](https://en.wikipedia.org/wiki/Vampire_Survivors) begann ebenfalls als Webspiel, mit dem Framework Phaser, und [wechselte erst 2023 zu Unity](https://pcgamer.com/vampire-survivors-set-for-hefty-fps-boost-as-its-new-engine-finally-gets-a-release-date-its-like-a-completely-different-game), vor allem wegen der Geschwindigkeit. Ein Neubau beträfe fast den ganzen Code, und Browserversion, installierbare App und Bot-Tests gingen erst einmal verloren.
+
+Neu zu überlegen wäre das in zwei Fällen:
+- **Konsolen:** Dort ist ein Webspiel vermutlich schwierig, Godot oder Unity würden besser passen. Das ist eine Einschätzung und nicht nachgeprüft.
+- **Ruckeln bei vielen Gegnern:** Dann zuerst nur die Grafikausgabe von Canvas 2D auf WebGL umstellen.
+
+**Was im Spiel noch fehlt,** in der vorgeschlagenen Reihenfolge:
+1. **Controller-Steuerung**, auch für das Steam Deck und für alle Menüs. Sie hilft schon im Browser. Dabei auch messen, wie flüssig das Spiel mit sehr vielen Gegnern läuft.
+2. **Vollbild und Auswahl der Auflösung**
+3. **Verpackung als Programm** mit Electron
+4. **Spielstände als Datei** statt im Browserspeicher. Steam kann solche Dateien [ohne eigenen Code abgleichen](https://partner.steamgames.com/doc/features/cloud) (Auto-Cloud).
+5. **Steam-Erfolge**, zum Beispiel über [steamworks.js](https://www.npmjs.com/package/steamworks.js), das Erfolge und das Steam-Overlay in Electron unterstützt
+
+**Was Steam verlangt:**
+- **Gebühr:** [100 US-Dollar pro Spiel](https://partner.steamgames.com/doc/gettingstarted/appfee). Ab 1.000 US-Dollar Umsatz zahlt Steam sie zurück.
+- **Angaben zu KI:** [Mit KI erstellte Inhalte](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) müssen angegeben werden, das trifft auf dieses Spiel zu. Laut [GamingOnLinux](https://gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players) geht es seit Januar 2026 um Inhalte, die Spieler sehen oder hören, wie Grafik, Ton und Texte, und nicht um Werkzeuge bei der Entwicklung. Vor der Veröffentlichung noch einmal nachsehen.
+- **Name:** Eine [Markenprüfung](decisions.md#name) gab es noch nicht. Sie sollte vor einem Verkauf nachgeholt werden.
+
 ## Noch zu prüfen
 - **Sounds:** Musik und Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
 - **Handy:** Getestet ist nur die Handyansicht im Desktop-Browser, kein echtes Gerät.
 - **Montag und Quartalsabschluss:** Dazu gibt es erst wenige Messrunden (siehe [Schwierigkeit](decisions.md#schwierigkeit)).
+- **Geschwindigkeit:** Wie flüssig das Spiel mit sehr vielen Gegnern läuft, wurde noch nicht gemessen.

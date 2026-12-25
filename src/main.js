@@ -2,18 +2,20 @@
 import { min, floor } from './util.js';
 import { drawTitle, draw } from './graphics/render.js';
 import { S } from './save.js';
-import { game } from './state.js';
+import { GOALS } from './data/goals.js';
+import { game, outsideRun } from './state.js';
 import { dailyShift } from './game/shift.js';
 import { spawn } from './game/combat.js';
 import { event } from './game/events.js';
 import { update } from './game/update.js';
 import { reset } from './game/run.js';
 import { applyLanguage } from './ui/language.js';
-import { deal, choose, strike, slots } from './ui/offers.js';
+import { deal, choose, strike, decline, slots } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
 import { hud } from './ui/hud.js';
+import './ui/changelog.js';
 import { startServiceWorker } from './pwa.js';
 import './controls.js';
 
@@ -23,7 +25,7 @@ function loop(ms) {
   requestAnimationFrame(loop);
   const dt = min(0.05, (ms - prev) / 1000 || 0);
   prev = ms;
-  if (game.state === 'title' || game.state === 'shop' || game.state === 'daily') {
+  if (outsideRun()) {
     drawTitle(ms / 1000);
     return;
   }
@@ -80,8 +82,12 @@ if (location.hash === '#test')
         boss: game.boss,
         surge: game.surge,
         swap: game.swap,
+        soup: game.soup,
+        ladles: game.ladles,
+        surf: game.surf,
         kills: game.kills,
         won: game.won,
+        goal: game.goal && { ...game.goal, ...GOALS[game.goal.k] },
         dealt: game.dealt,
         gems: game.gems,
         bad: game.bad,
@@ -98,6 +104,10 @@ if (location.hash === '#test')
     strike,
     get vetoes() {
       return game.vetoes;
+    },
+    decline: () => {
+      game.lockT = 0;
+      decline();
     },
     get deal() {
       return deal;

@@ -7,6 +7,7 @@ import { shop, game } from '../state.js';
 import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
 import { slots, offer } from '../ui/offers.js';
+import { startGoal } from './goals.js';
 
 export function reset(d) {
   game.dailyRun = d || null;
@@ -21,6 +22,9 @@ export function reset(d) {
   game.bits = [];
   game.texts = [];
   game.waves = [];
+  game.soup = [];
+  game.ladles = [];
+  game.surf = [];
   game.chairs = [];
   game.boss = game.surge = game.swap = null;
   game.kills = 0;
@@ -81,6 +85,7 @@ export function reset(d) {
     salvo: 0,
     hurt: 0,
   };
+  startGoal();
   show('play');
   slots();
   /* Gleitzeit: die erste Auswahl gibt es schon vor dem ersten Gegner */

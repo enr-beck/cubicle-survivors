@@ -25,21 +25,35 @@ Sie steht an der Stelle des Chefs, ein Sieg über sie beendet den Tag. Kennung i
 
 - **Kellenschlag:** Ein Kreis am Boden zeigt, wo die Kelle einschlägt. Danach bleibt dort eine Suppenpfütze.
 - **Suppenwelle:** Ein Ring läuft von ihr nach außen, mit Lücken zum Durchschlüpfen. Er lässt einige Pfützen zurück.
-- **Leben:** Startwert zwischen Zwangs-Update (18.000) und Chef (20.000), danach nach Messung.
+- **Klöße:** Als dritter Angriff fliegen Klöße im Kreis und gefächert auf die Spielfigur.
+- **Leben:** 17.500, nach Messung etwas weniger als das Zwangs-Update (18.000).
 
 ## Weitere Bosse und Gegner
 | Wer | Wann | Verhalten |
 |---|---|---|
-| Spülmaschine | 12 Uhr statt Drucker | wirft Teller im Fächer, stößt danach Dampf im Kreis aus und hinterlässt eine Pfütze |
-| Warteschlange | 15 Uhr statt Meeting | eine Kette hungriger Kollegen, die sich wie eine Schlange bewegt und den Spieler einkreist, mit jedem Treffer am Ende wird sie kürzer |
+| Spülmaschine | 12 Uhr statt Drucker | wirft Teller im Fächer und im Kreis, bleibt dann stehen und stößt nach einer Ankündigung Dampf aus, der Pfützen hinterlässt |
+| Warteschlange | 15 Uhr statt Meeting | eine Kette hungriger Kollegen, die sich wie eine Schlange bewegt und den Spieler einkreist, vorprescht und Teller wirft. Schaden an den Gästen geht zum Teil an den Kopf, je weniger Leben, desto kürzer |
 | Erbse | ab 9 Uhr statt eines Teils der Haftnotizen | gleiche Werte wie die Haftnotiz, wie die Fehlermeldung im Serverraum |
 | Suppenterrine | ab 11 Uhr statt eines Teils der Ordner | hinterlässt eine Suppenpfütze, wenn sie zerbricht |
 
-Eigene Gegner ersetzen vorhandene, statt dazuzukommen.
+Eigene Gegner ersetzen vorhandene, statt dazuzukommen. Enrico möchte in jedem Stockwerk eigene (25.12.2026), deshalb bekommt jeder normale Gegner in der Kantine einen Vertreter. Werte und Verhalten bleiben wie beim Original, nur die Suppenterrine hinterlässt zusätzlich eine Pfütze. Berater und Quasselstrippe sind Kollegen und kommen überall vor.
+
+| Im Büro | In der Kantine |
+|---|---|
+| Haftnotiz | Erbse |
+| E-Mail | Fliege |
+| Ordner | Suppenterrine |
+| Telefon | Mikrowelle |
+| Kalender | Torte, zerfällt in Stücke |
+| Tabelle | Speiseplan |
+| Büroklammer-Dieb | Besteckdieb |
+| Kopierer | Waffeleisen |
+
+Wie ein Vertreter vom Original erbt, entsteht im Pull Request „Eigene Gegner für den Serverraum“ und wird hier übernommen.
 
 ## Schwierigkeit
 - **Zielwert:** Der Serverraum hat inzwischen eigene Bosse, sein alter Messwert (8 von 24) gilt danach nicht mehr. Mit ihnen gewann der kluge Bot 108 von 200 Runden. In der Kantine soll er etwa 5 bis 10 Prozentpunkte seltener gewinnen, also in 44 bis 49 % der Runden. Vor dem Ausgleich wird der Serverraum noch einmal gemessen.
-- **Bot:** Er sieht weder Kabel noch Tabletts oder Pfützen. Er schneidet also schlechter ab als ein Mensch, was beim Vergleich zählt. Den letzten Eindruck muss Enrico im Spiel geben.
+- **Bot:** Er weicht dem Kellenschlag aus, sieht aber weder Kabel noch Tabletts, Pfützen oder die Suppenwelle. Er schneidet also schlechter ab als ein Mensch, was beim Vergleich zählt. Den letzten Eindruck muss Enrico im Spiel geben.
 - **Gegenprobe:** Großraumbüro und Serverraum werden nach jedem Pull Request nachgemessen, der gemeinsamen Code ändert.
 
 ## Pull Requests
@@ -48,7 +62,8 @@ Jeder Stand auf `main` geht sofort live. Deshalb ist die Kantine erst wählbar, 
 1. **Stockwerke als Daten:** Bosse, Endboss, Boden, Umgebung, Bedingung zum Freischalten und Texte kommen je Stockwerk aus `PLACES` und `src/lang/`. Möbel und Boden stehen in `LAYOUTS` (`map.js`) und `FLOORS` (`render.js`). Dazu der Erfolg „Update verschoben“ für den Sieg im Serverraum. Sonst ändert sich im Spiel nichts.
 2. **Kantine spielbar:** Umgebung, Kantinenchefin, Auswahl im Personalbüro, Ton und Texte in beiden Sprachen. Um 12 und 15 Uhr kommen vorerst Drucker und Meeting.
 3. **Eigene Bosse:** Spülmaschine und Warteschlange, danach erste Messung.
-4. **Eigene Gegner und Abschluss:** Erbse und Suppenterrine, Ausgleich nach Zielwert, Startdatum für die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
+4. **Eigene Gegner:** die acht Vertreter aus der Tabelle oben, sobald der Serverraum seine eigenen hat.
+5. **Abschluss:** Ausgleich nach Zielwert, Startdatum für die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
 
 **Reihenfolge mit anderen Arbeiten:** Pull Request 1 beginnt, sobald „Serverschrank und Hacker“ gemergt ist, weil dort dieselben Stellen für die Bosse entstehen (erledigt). Ausgeglichen wird erst, wenn auch Figuren, Büroklammer-Dieb, Kopierer und Schaumstoffblaster gemergt sind.
 

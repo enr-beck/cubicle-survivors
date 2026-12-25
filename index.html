@@ -83,6 +83,15 @@
           <button class="alt todaily" data-text="dailyShift"></button
           ><button class="alt toshop"></button>
         </div>
+        <button id="news" data-text="changelog"></button>
+      </div>
+    </div>
+
+    <div class="over" id="changelog" hidden>
+      <div class="card">
+        <h2 data-text="changelog"></h2>
+        <div id="versions"></div>
+        <div class="foot"><button class="alt" id="newsBack" data-text="back"></button></div>
       </div>
     </div>
 
@@ -115,6 +124,10 @@
           <div id="places"></div>
           <h3 data-text="whichDay"></h3>
           <div id="days"></div>
+          <h3 data-text="goalTitle"></h3>
+          <p id="goalHint"></p>
+          <div id="goals"></div>
+          <div id="stakes" role="group" data-label="stakeLabel" hidden></div>
           <h3 id="floorTitle"></h3>
           <p data-text="floorHint"></p>
           <div id="floors"></div>
@@ -154,6 +167,7 @@
 
     <div class="over" id="level" hidden>
       <h2 id="lvh"></h2>
+      <p id="levelGoal"></p>
       <div id="cards"></div>
       <div id="deal">
         <button id="reroll"></button><button id="veto" hidden></button
@@ -165,6 +179,7 @@
       <div class="card">
         <h2 data-text="pauseTitle"></h2>
         <p data-text="pauseText"></p>
+        <p id="pauseGoal"></p>
         <button class="go" id="resume" data-text="resume"></button>
         <button class="alt" id="quit" data-text="quit"></button>
       </div>

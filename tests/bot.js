@@ -17,7 +17,8 @@
   };
 
   /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.
-     Kabel im Serverraum sieht er nicht, auch nicht die des Serverschranks. */
+     Kabel im Serverraum sieht er nicht, auch nicht die des Serverschranks. In der Kantine
+     weicht er dem Kellenschlag aus, aber weder Pfützen und Tabletts noch der Suppenwelle. */
   function steering(caution) {
     let memory = null,
       swappedAt = null;
@@ -43,6 +44,16 @@
         if (d < 90) {
           x += (dx / d) * caution * 8;
           y += (dy / d) * caution * 8;
+        }
+      }
+      /* aus den angezeigten Kreisen des Kellenschlags läuft er heraus */
+      for (const q of s.ladles || []) {
+        const dx = p.x - q.x || 0.1,
+          dy = p.y - q.y,
+          d = Math.hypot(dx, dy);
+        if (d < 110) {
+          x += (dx / d) * caution * 12;
+          y += (dy / d) * caution * 12;
         }
       }
       let goal = null,
@@ -86,6 +97,15 @@
     return bot;
   }
 
+  /* Neue Waffe oder Ausstattung, die das Ziel der Zielvereinbarung verfehlen würde */
+  function overLimit(o, p) {
+    const { goal } = test.s,
+      kind = o.ps ? 'gear' : 'weapons',
+      owned = o.ps ? p.p : p.w;
+    if (o.x || owned[o.k] || goal?.k !== kind || goal.status !== 'open') return false;
+    return Object.keys(owned).length >= goal.limit;
+  }
+
   /* Bewertet eine Haftnotiz beim Levelaufstieg. */
   function score(o, p, smart) {
     if (o.evo) return 99;
@@ -127,8 +147,10 @@
           test.strike(strike);
           continue;
         }
-        const scores = test.deal.map((o) => score(o, s.p, smart));
-        test.choose(scores.indexOf(Math.max(...scores)));
+        const scores = test.deal.map((o) => (overLimit(o, s.p) ? -1 : score(o, s.p, smart))),
+          best = Math.max(...scores);
+        if (best < 0) test.decline();
+        else test.choose(scores.indexOf(best));
         continue;
       }
       if (s.state !== 'play' || s.T > untilSecond) break;
@@ -145,6 +167,7 @@
       /* Ältere Fassungen des Spiels, mit denen simulation.js vergleichen kann, melden den Sieg nur als Text */
       won: s.won ?? document.getElementById('eh').textContent.includes('Endlich'),
       seconds: Math.round(s.T),
+      goal: s.goal?.status,
       level: s.p.lv,
       weapons: { ...s.p.w },
       damage: { ...s.dealt },

@@ -2,7 +2,7 @@
 import { $, hypot } from './util.js';
 import { cv } from './canvas.js';
 import { sound, audio } from './sound.js';
-import { game } from './state.js';
+import { game, outsideRun } from './state.js';
 import { reset } from './game/run.js';
 import { show } from './ui/screens.js';
 import { choose, cancelVeto } from './ui/offers.js';
@@ -23,7 +23,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (e.code === 'Escape' && game.state === 'level') cancelVeto();
-  else if (e.code === 'Escape' && (game.state === 'shop' || game.state === 'daily')) show('title');
+  else if (e.code === 'Escape' && outsideRun()) show('title');
   else if (e.code === 'Escape' || e.code === 'KeyP') toggle();
   if (e.code === 'KeyM') sound();
   if (game.state === 'level') {
