@@ -156,7 +156,7 @@ export default {
     },
     promotions: {
       name: 'Beförderungsrunde',
-      text: (n) => 'Alle ' + n + ' Waffen befördern.',
+      text: (n) => n + ' Waffen befördern.',
     },
   },
   daily: {

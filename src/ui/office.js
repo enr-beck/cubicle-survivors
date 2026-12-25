@@ -1,7 +1,7 @@
 /* Personalbüro, aufgeteilt in die Bereiche Team, Arbeitstag, Shop und Erfolge. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
-import { icon } from '../graphics/sprites.js';
+import { icon, badge } from '../graphics/sprites.js';
 import { WEAP, PASS } from '../data/weapons.js';
 import { PLACES, DAY_TYPES } from '../data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
@@ -86,7 +86,7 @@ export function office() {
   $('achievements').innerHTML = Object.entries(ACHIEVEMENTS)
     .map(([k, o]) => {
       const done = S.achievements.includes(k);
-      return `<div class="${done ? 'done' : ''}"><img src="${icon(o.w ? WEAP[o.w].i : 'money')}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? weaponReward(o.w) : euro(o.g)}</b></span></div></div>`;
+      return `<div class="${done ? 'done' : ''}"><img src="${o.w ? icon(WEAP[o.w].i) : badge(k)}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? weaponReward(o.w) : euro(o.g)}</b></span></div></div>`;
     })
     .join('');
 }
