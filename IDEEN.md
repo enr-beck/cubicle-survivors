@@ -1,0 +1,67 @@
+# Ideen und Entscheidungen
+
+Stand: 25. Dezember 2026. Hier steht, was für das Spiel besprochen wurde, was davon umgesetzt ist und was noch offen ist.
+
+## Offene Ideen
+
+### Kantine (Stockwerk)
+- **Umgebung:** rutschige Suppenpfützen und rollende Tabletts
+- **Boss:** die Kantinenchefin mit Schöpfkelle
+
+### Chefetage (Stockwerk)
+- **Umgebung:** Teppich, Marmor und Drehtüren
+- **Boss:** der Vorstand, drei Gegner auf einmal
+
+Beide Stockwerke sollten folgen, wenn der Serverraum gut ankommt. Wie er sollen sie im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
+
+### Gemeinsame Bestenliste für die tägliche Schicht
+Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste müsste die Ergebnisse zentral speichern, das Spiel bräuchte also zum ersten Mal einen Server.
+
+## Noch zu prüfen
+- **Sounds:** Musik und Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
+- **Handy:** Getestet ist nur die Handyansicht im Desktop-Browser, kein echtes Gerät.
+- **Montag und Quartalsabschluss:** Dazu gibt es erst wenige Messrunden (siehe unten).
+
+## Umgesetzt
+
+| Idee | Inhalt |
+|---|---|
+| Grundspiel | Arbeitstag von 9 bis 17 Uhr, eine Stunde dauert eine Minute. Bosse sind der Drucker (12 Uhr), das Meeting (15 Uhr) und der Chef (17 Uhr), danach freiwillige Überstunden |
+| Gehalt und Büro-Shop | Jede Runde bringt Geld für sechs dauerhafte Verbesserungen |
+| Härtere Tage | Montag und Quartalsabschluss, jeweils durch einen Sieg am vorigen Tag freigeschaltet |
+| Spielbare Kollegen | Praktikantin, Hausmeister und IT-Kollegin mit eigener Startwaffe und Eigenheit |
+| Zufallsereignisse | Feueralarm, Stromausfall und Geburtstagskuchen |
+| Neue Waffen | Laserpointer, Gummiband und Zimmerpflanze, freigeschaltet durch Erfolge |
+| Neue Gegner | Quasselkollege, Excel-Tabelle und Berater |
+| Erfolge | Zwölf Stück, die Geld oder Waffen bringen |
+| Serverraum | Enge Gänge, Kabel unter Strom und das Zwangs-Update als Boss, freigeschaltet durch einen Sieg über den Chef |
+| Tägliche Schicht | Gleiche Bedingungen für alle am selben Datum, Ergebnis zum Kopieren |
+
+## Entscheidungen
+
+### Genre und Thema
+Ein Survivors-Spiel, weil es im Browser ohne Server läuft, mit Tastatur und Touch funktioniert und sich gut erweitern lässt. Beim Thema hat sich der Büro-Albtraum gegen eine Tiefsee-Variante durchgesetzt.
+
+### Schwierigkeit
+Der normale Tag im Großraumbüro soll so schwer bleiben, wie er ist. Nach jeder Änderung an Gegnern, Waffen oder Ereignissen wird mit dem Bot nachgemessen. Neue Waffen werden an die Stärke der vorhandenen angeglichen.
+
+Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
+
+| Ort | Bot | Gewonnen |
+|---|---|---|
+| Großraumbüro | klug | 50 von 80 |
+| Großraumbüro | zufällig | 8 von 80 |
+
+Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein: Dort gewann der Bot 8 von 24 Runden, er weicht den Kabeln aber nicht aus.
+
+### Tägliche Schicht
+- Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
+- Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
+- Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.
+
+### Name
+Das Spiel hieß zuerst „Feierabend“. „Cubicle Survivors“ macht Thema und Genre auch auf Englisch sofort klar, und eine Websuche fand kein gleichnamiges Spiel. Eine Markenprüfung gab es nicht.
+
+- **Schon vergeben:** „Clocking Out“, „Survive Till Five“ und „Office Survivors“
+- **Verworfen:** „Quitting Time“, „Dead by Five“, „Staplegeddon“ und „Overtime Survivors“
+- **Möglicher Untertitel:** „Make It to Five“
