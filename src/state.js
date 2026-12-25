@@ -19,6 +19,9 @@ export const game = {
   waves: [],
   chairs: [],
   boss: null,
+  /* Stromstoß des Serverschranks und vertauschte Steuerung des Hackers */
+  surge: null,
+  swap: null,
   kills: 0,
   dealt: {},
   hour: -1,
@@ -32,6 +35,7 @@ export const game = {
   newAchievements: [],
   newCharacters: [],
   seen: {},
+  lastSpawn: {},
   msgQ: [],
   ev: null,
   cake: null,

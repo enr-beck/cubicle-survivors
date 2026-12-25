@@ -65,7 +65,7 @@ const test = await load(undefined, storage);
 await import('./bot.js');
 const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
-const { mulD, rangeFactor } = await import('../src/state.js');
+const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
@@ -73,7 +73,9 @@ const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { spawn, hit } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
-const { FOE } = await import('../src/data/foes.js');
+const { SURGE } = await import('../src/game/map.js');
+const { SWAP } = await import('../src/game/server-bosses.js');
+const { FOE, THEFT, COPY } = await import('../src/data/foes.js');
 const { ART } = await import('../src/graphics/art.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 
@@ -112,6 +114,41 @@ const maxHealth = (upgrades, shift) => {
   Object.assign(test.S, { character: 'hero', day: 0, place: 'office', achievements: [], upgrades });
   test.reset(shift);
   return test.s.p.mh;
+};
+
+const step = () => test.update(1 / 30);
+/* Serverraum mit einem einzigen Boss neben der Spielfigur, ohne Waffen, Nachschub und Ereignisse */
+const fight = (k) => {
+  Object.assign(test.S, { character: 'hero', day: 0, place: 'server', upgrades: {} });
+  test.bot(null);
+  test.reset();
+  Object.assign(game, { hour: 0, spawnT: 1e6, rushT: 1e6, evT: 1e6 });
+  const { p } = game;
+  p.hp = p.mh = 1e6;
+  p.w = {};
+  return { p, boss: (game.boss = spawn(k, 200, 0)) };
+};
+/* Eine Runde, in der nichts von selbst passiert: keine Waffen, kein Nachschub, keine Ereignisse. */
+const startIdle = () => {
+  const idle = () => [0, 0];
+  idle.manual = true;
+  test.bot(idle);
+  Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
+  test.S.achievements = [];
+  test.reset();
+  game.spawnT = game.rushT = game.evT = 1e9;
+  game.p.w = {};
+  game.p.hp = game.p.mh = 1e9;
+  game.p.need = 1e9;
+  game.hour = 0;
+  return game.p;
+};
+const run = (seconds) => {
+  for (let i = 0; i < seconds * 30; i++) {
+    /* die Zeit bleibt in der ersten Stunde, damit kein Boss erscheint */
+    game.T = Math.min(game.T, 50);
+    test.update(1 / 30);
+  }
 };
 
 const CHECKS = {
@@ -174,6 +211,69 @@ const CHECKS = {
     assert.deepStrictEqual(test.S.achievements, ['crowd']);
     defeat('meeting');
     assert.deepStrictEqual(test.S.achievements, ['crowd', 'meeting']);
+  },
+  'Bosse: Serverschrank und Hacker zählen für dieselben Erfolge wie Drucker und Meeting'() {
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'server', achievements: [] });
+    test.reset();
+    const cabinet = spawn('cabinet', 900, 900);
+    test.s.p.hits++;
+    hit(cabinet, 1e9);
+    assert.deepStrictEqual(test.S.achievements, ['paperjam']);
+    hit(spawn('cabinet', 900, 900), 1e9);
+    assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless']);
+    hit(spawn('hacker', 900, 900), 1e9);
+    assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless', 'meeting']);
+  },
+  'Serverschrank: Seine Kabel warnen erst und treffen dann, besiegt schaltet er sie ab'() {
+    const { p, boss } = fight('cabinet');
+    boss.v = 0;
+    /* Die Spielfigur steht genau auf dem Kabel, das auf sie zielt. */
+    while (!test.s.surge) step();
+    const { from } = test.s.surge;
+    p.inv = 0;
+    while (test.s.T < from + SURGE.warn - 0.1) step();
+    assert.strictEqual(p.hits, 0);
+    while (test.s.T < from + SURGE.warn + 0.2) step();
+    assert.strictEqual(p.hits, 1);
+    hit(boss, 1e9);
+    assert.strictEqual(test.s.surge, null);
+  },
+  'Hacker: Er kündigt die vertauschte Steuerung an, sie gilt auch für den Finger und endet von selbst'() {
+    const { p, boss } = fight('hacker');
+    boss.n = 1;
+    game.stick = { dx: 1, dy: 0 };
+    /* Läuft die Figur mit dem Finger nach rechts? */
+    const right = () => {
+      const { x } = p;
+      step();
+      return p.x > x;
+    };
+    while (!test.s.swap) step();
+    const start = test.s.T;
+    while (right());
+    const flipped = test.s.T;
+    assert(Math.abs(flipped - start - SWAP.warn) < 0.1);
+    while (!right());
+    assert(Math.abs(test.s.T - flipped - SWAP.last) < 0.1);
+    /* besiegt gibt er die Steuerung sofort zurück */
+    boss.n = 1;
+    boss.act = 0;
+    while (right());
+    hit(boss, 1e9);
+    assert(right());
+    game.stick = null;
+  },
+  'Hacker: Er taucht erst nach der Ankündigung auf, und zwar genau dort'() {
+    const { p, boss } = fight('hacker');
+    while (!boss.port) step();
+    const { x, y } = boss.port,
+      before = boss.x;
+    assert(Math.hypot(x - p.x, y - p.y) > boss.r + p.r + 50);
+    for (let i = 0; i < 25; i++) step();
+    assert(boss.port && Math.abs(boss.x - before) < 1);
+    while (boss.port) step();
+    assert(Math.hypot(boss.x - x, boss.y - y) < 10);
+    assert.strictEqual(test.s.bad.filter((b) => b.k === 'bit').length, 18);
   },
   'Einarbeitungszeit: Gegner halten je gesperrter Waffe weniger aus, außer in der täglichen Schicht'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
@@ -329,6 +429,82 @@ const CHECKS = {
     assert(maxHealth({ cushion: 5 }) > maxHealth({}));
     assert.strictEqual(maxHealth({ cushion: 5 }, day(2027, 3, 3)), maxHealth({}, day(2027, 3, 3)));
   },
+  'Neue Gegner: Dieb und Kopierer erscheinen einzeln und mit Pause, sonst kommt eine Haftnotiz'() {
+    startIdle();
+    for (const k of ['thief', 'copier']) {
+      const first = spawn(k, 900, 900);
+      assert.strictEqual(first.k, k);
+      assert.strictEqual(spawn(k, 900, 900).k, 'note');
+      hit(first, 1e9);
+      assert.strictEqual(spawn(k, 900, 900).k, 'note');
+      game.T += FOE[k].pause;
+      assert.strictEqual(spawn(k, 900, 900).k, k);
+    }
+  },
+  'Dieb: Er sammelt Erfahrung ein, flieht damit und gibt sie besiegt doppelt zurück'() {
+    const p = startIdle();
+    const e = spawn('thief', 300, 0);
+    for (let i = 0; i < 12; i++)
+      game.gems.push({ x: 330 + i * 5, y: 0, v: 3, k: 'clip2', go: 0, t: 0 });
+    run(3);
+    assert.strictEqual(e.loot.length, THEFT.max);
+    assert.strictEqual(game.gems.length, 12 - THEFT.max);
+    /* so nah am Spieler, dass er flieht: langsamer als der Spieler, selbst wenn er angetrieben wird */
+    Object.assign(e, { x: 100, y: 0, haste: 1 });
+    run(0.5);
+    assert(e.x > 110, 'flieht nicht');
+    assert(e.x - 100 < p.v * 0.5, 'zu schnell');
+    game.gems = [];
+    hit(e, 1e9);
+    const back = game.gems.filter((q) => q.safe);
+    assert.deepStrictEqual(
+      back.map((q) => q.v),
+      Array(THEFT.max).fill(3 * THEFT.back),
+    );
+    /* der nächste Dieb lässt die Rückgabe liegen */
+    game.gems = back;
+    game.T += FOE.thief.pause;
+    const next = spawn('thief', back[0].x + 5, back[0].y);
+    run(1);
+    assert.strictEqual(next.loot.length, 0);
+  },
+  'Dieb: Auch ohne Verfolgung bleibt er mit der Beute in Reichweite'() {
+    startIdle();
+    const e = spawn('thief', 200, 0);
+    e.loot = [1, 1];
+    for (let i = 0; i < 40; i++) {
+      run(1);
+      assert(!e.dead && e.loot.length === 2);
+      assert(Math.abs(e.x) < 900 && Math.abs(e.y) < 800, `nach ${i} s bei ${e.x}, ${e.y}`);
+    }
+  },
+  'Kopierer: Kopien sind begrenzt, bringen nichts ein und verschwinden mit ihm'() {
+    startIdle();
+    const e = spawn('copier', 400, 0),
+      copies = () => game.foes.filter((o) => o.by === e && !o.dead);
+    const cal = spawn('cal', 420, 40);
+    let most = 0;
+    for (let i = 0; i < 60; i++) {
+      /* das Original bleibt beim Kopierer stehen */
+      Object.assign(cal, { x: 420, y: 40 });
+      Object.assign(e, { x: 400, y: 0 });
+      for (const o of copies()) Object.assign(o, { x: 420, y: 60 });
+      run(1);
+      most = Math.max(most, copies().length);
+    }
+    assert.strictEqual(most, COPY.max);
+    assert(copies().every((o) => o.k === 'cal' && o.mh < cal.mh));
+    /* auch die Splitter einer Kopie sind Kopien */
+    game.gems = [];
+    const { kills } = game;
+    for (let i = 0; i < 3; i++) for (const o of copies()) hit(o, 1e9);
+    assert.deepStrictEqual([game.gems.length, game.kills, copies().length], [0, kills, 0]);
+    spawn('note', 400, 50, e);
+    hit(e, 1e9);
+    assert.strictEqual(copies().length, 0);
+    assert.strictEqual(game.kills, kills + 1);
+    assert(!cal.dead);
+  },
   'Stromausfall: Bei jedem Gegner leuchten Augen innerhalb seiner Zeichnung'() {
     const canvas = document.createElement('canvas').getContext('2d');
     for (const k in FOE) {
@@ -402,19 +578,15 @@ const CHECKS = {
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
-    for (const [place, last] of [
-      ['office', 'manager'],
-      ['server', 'update'],
+    for (const [place, ...kinds] of [
+      ['office', 'printer', 'meeting', 'manager'],
+      ['server', 'cabinet', 'hacker', 'update'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
       assert.deepStrictEqual([from, to], [0, 480]);
       assert.deepStrictEqual(
         bosses.map((b) => [b.k, b.t]),
-        [
-          ['printer', 180],
-          ['meeting', 360],
-          [last, 480],
-        ],
+        kinds.map((k, i) => [k, [180, 360, 480][i]]),
       );
       Object.assign(test.S, { character: 'hero', day: 0, place });
       for (let m = 1; m <= 12; m++) {
@@ -422,7 +594,7 @@ const CHECKS = {
         test.at(m * 60);
         test.update(1 / 30);
         const expected = bossAt(m, place);
-        if (expected === 'random') assert(test.s.boss, `kein Boss in Minute ${m}`);
+        if (expected === 'random') assert(kinds.includes(test.s.boss?.k), `Minute ${m}`);
         else assert.strictEqual(test.s.boss?.k ?? null, expected);
       }
     }

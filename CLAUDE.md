@@ -48,7 +48,7 @@ Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse)
 - **Nach Änderungen am Service Worker:** `npm run test:browser` ausführen und mit `npm run build` und `npm run preview` ansehen, in der Entwicklung ist er aus.
 
 ## Planung
-In `planning/` liegen `backlog.md` und `decisions.md`. Weitere Dateien entstehen erst, wenn sie gebraucht werden:
+In `planning/` liegen `backlog.md`, `decisions.md` und seit der Kantine `plan.md` mit den Phasendateien. Weitere Dateien entstehen erst, wenn sie gebraucht werden:
 - **`phase-NNN-<thema>.md`:** nur wenn eine Arbeit mehrere Pull Requests braucht oder vorher Entscheidungen von Enrico nötig sind, zum Beispiel für ein neues Stockwerk. Sonst reicht der Eintrag im Backlog.
 - **`plan.md`:** kurze Übersicht der Phasen, zusammen mit der ersten Phasendatei.
 - **`learnings.md`:** mit der ersten Erkenntnis, die spätere Arbeit betrifft und nicht in Code, Tests oder `decisions.md` steht.

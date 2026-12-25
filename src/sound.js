@@ -47,6 +47,8 @@ export function sfx(k) {
   if (k === 'shot') tone(900, t, 0.05, 0.05, 'square', 300);
   if (k === 'hit') tone(220, t, 0.06, 0.06, 'square', 110);
   if (k === 'get') tone(1100 + random() * 250, t, 0.08, 0.08, 'sine', 1700);
+  if (k === 'steal') tone(1300, t, 0.12, 0.09, 'sine', 500);
+  if (k === 'copy') tone(260, t, 0.3, 0.05, 'triangle', 620);
   if (k === 'hurt') tone(180, t, 0.22, 0.28, 'sawtooth', 60);
   if (k === 'boom') tone(130, t, 0.35, 0.3, 'sawtooth', 35);
   if (k === 'lvl') [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.08, 0.25, 0.18));

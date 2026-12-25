@@ -1,5 +1,5 @@
 /* Büromöbel, Serverschränke und Kabel. */
-import { hypot, floor, clamp } from '../util.js';
+import { hypot, floor, clamp, max } from '../util.js';
 import { game } from '../state.js';
 
 const chunks = new Map();
@@ -13,14 +13,23 @@ function racks(cx, cy, r) {
     const x = cx * CS + (v > 0 ? 230 : 0),
       y = cy * CS + v;
     if (r() < 0.88) a.push({ k: 'rack', x, y, w: 150, h: 56 });
-    if ((cx || cy) && r() < 0.5)
-      a.cables.push({ x: cx * CS + (r() - 0.5) * 380, y1: y + 2, y2: y + 172, ph: r() * 6.5 });
+    if ((cx || cy) && r() < 0.5) {
+      const x = cx * CS + (r() - 0.5) * 380;
+      a.cables.push({ x1: x, y1: y + 2, x2: x, y2: y + 172, ph: r() * 6.5 });
+    }
   }
   return a;
 }
+/* Stromstoß des Serverschranks: so lange warnen alle Kabel, so lange stehen sie dann unter Strom */
+export const SURGE = { warn: 1.4, live: 1.4 };
+const surgeState = () => {
+  const t = game.surge ? game.T - game.surge.from : Infinity;
+  return t < SURGE.warn ? 1 : t < SURGE.warn + SURGE.live ? 2 : 0;
+};
+/* 0: aus, 1: warnt, 2: unter Strom. Die Kabel des Serverschranks (own) laufen nicht im Takt mit. */
 export const cableState = (q) => {
-  const t = (game.T + q.ph) % 6.5;
-  return t < 3.6 ? 0 : t < 4.9 ? 1 : 2;
+  const t = q.own ? 0 : (game.T + q.ph) % 6.5;
+  return max(surgeState(), t < 3.6 ? 0 : t < 4.9 ? 1 : 2);
 };
 
 export function props(cx, cy) {

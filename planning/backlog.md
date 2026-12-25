@@ -3,11 +3,7 @@
 Offene Ideen und was noch zu prüfen ist. Umgesetztes wird hier gelöscht, Entscheidungen und Messwerte stehen in [decisions.md](decisions.md).
 
 ## Neue Stockwerke
-Kantine und Chefetage sollten folgen, wenn der Serverraum gut ankommt. Wie er sollen sie im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
-
-### Kantine
-- **Umgebung:** rutschige Suppenpfützen und rollende Tabletts
-- **Boss:** die Kantinenchefin mit Schöpfkelle, Angriffe Kellenschlag und Suppenwelle
+Die Kantine ist in Arbeit, siehe [Phase 001](phase-001-canteen.md). Die Chefetage sollte folgen, wenn die Kantine gut ankommt. Auch sie soll im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
 
 ### Chefetage
 - **Umgebung:** Teppich, Marmor und Drehtüren
@@ -18,23 +14,18 @@ Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschl�
 
 | Gegner | Verhalten | Ab etwa |
 |---|---|---|
-| Büroklammer-Dieb | klaut Erfahrung und läuft weg, besiegt gibt er alles doppelt zurück | 12 Uhr |
-| Kopierer | stellt Kopien von Gegnern in seiner Nähe her, also zuerst ausschalten | 13 Uhr |
 | Praktikumsbericht | dicker Papierstapel, wird mit jedem Treffer kleiner und schneller | 11 Uhr |
 | Drehstuhl-Raser | nimmt Anlauf und rast geradeaus, prallt an Möbeln ab | 14 Uhr |
 | Betriebsprüfer | trägt einen Aktenschild und ist nur von hinten oder durch Pfützen und Pflanzen verwundbar | 15 Uhr |
 | Virus-Mail (nur Serverraum) | bleibt liegen und explodiert, wenn man ihr zu nah kommt | 11 Uhr |
 
-- **Reihenfolge:** Dieb und Kopierer zuerst, weil beide zwingen, das Ziel zu wechseln, statt nur auszuweichen. Danach die Bosse Serverschrank und Hacker.
 - **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
 
 ## Neue Bosse
-Im Serverraum sind die ersten beiden Bosse bisher dieselben wie im Großraumbüro. Die Bosse für Kantine und Chefetage stehen oben bei ihren Stockwerken.
+Der Boss der Chefetage steht oben bei seinem Stockwerk, die der Kantine in [Phase 001](phase-001-canteen.md).
 
 | Boss | Wo und wann | Angriffe |
 |---|---|---|
-| Serverschrank | Serverraum, 12 Uhr statt Drucker | setzt Kabel unter Strom, startet Fehlermeldungen |
-| Hacker | Serverraum, 15 Uhr statt Meeting | teleportiert sich, vertauscht kurz die Steuerung |
 | Kaffeemaschine | Großraumbüro, 12 Uhr im Wechsel mit dem Drucker | heiße Pfützen, Dampfstrahl im Kreis |
 
 ## Neue Waffen

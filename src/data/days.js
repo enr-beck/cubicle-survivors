@@ -5,19 +5,21 @@ export const DAY = [
   ['note'],
   ['note', 'note', 'mail'],
   ['note', 'mail', 'binder'],
-  ['note', 'note', 'binder', 'mail'],
-  ['note', 'note', 'mail', 'mail', 'binder', 'binder', 'phone', 'phone', 'chatterbox'],
-  ['mail', 'note', 'binder', 'cal', 'xls'],
-  ['cal', 'binder', 'phone', 'mail', 'note', 'xls', 'chatterbox'],
-  ['cal', 'binder', 'mail', 'mail', 'phone', 'xls', 'consultant'],
-  ['cal', 'binder', 'mail', 'phone', 'note', 'xls', 'consultant', 'chatterbox'],
+  ['note', 'thief', 'binder', 'mail'],
+  ['thief', 'copier', 'mail', 'mail', 'binder', 'binder', 'phone', 'phone', 'chatterbox'],
+  ['mail', 'thief', 'binder', 'cal', 'xls'],
+  ['cal', 'binder', 'phone', 'mail', 'copier', 'xls', 'chatterbox'],
+  ['cal', 'binder', 'mail', 'thief', 'phone', 'xls', 'consultant'],
+  ['cal', 'binder', 'copier', 'phone', 'thief', 'xls', 'consultant', 'chatterbox'],
 ];
 export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
+/* bosses: wer die Bosse aus dem Großraumbüro in diesem Stockwerk vertritt */
 export const PLACES = {
   office: { money: 1 },
   server: {
     money: 1.25,
     requires: 'manager',
+    bosses: { printer: 'cabinet', meeting: 'hacker', manager: 'update' },
   },
 };
 export const EVENT = {
