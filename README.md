@@ -21,7 +21,8 @@ Steuerung:
 
 ## Inhalt
 
-- Vier Spielfiguren und ein Büro-Shop mit dauerhaften Verbesserungen
+- Neun Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
+- Ein Büro-Shop mit dauerhaften Verbesserungen
 - Zwei Stockwerke: Großraumbüro und Serverraum
 - Zufallsereignisse, Bosse und Erfolge
 - Fortschrittsbalken, der zeigt, wann die Bosse erscheinen

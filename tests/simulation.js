@@ -1,10 +1,12 @@
 /* Misst die Schwierigkeit: Der Bot spielt viele Arbeitstage, verteilt auf mehrere Prozesse.
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server]
-                            [--day 0|1|2] [--character hero|intern|janitor|it] [--file src/main.js] */
+                            [--day 0|1|2] [--character hero|intern|...] [--file src/main.js]
+   Alle Figuren stehen in src/data/career.js. */
 import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import load from './environment.js';
+import { CHARACTERS } from '../src/data/career.js';
 
 const DEFAULTS = {
   rounds: '40',
@@ -18,7 +20,7 @@ const ALLOWED = {
   bot: ['smart', 'random'],
   place: ['office', 'server'],
   day: ['0', '1', '2'],
-  character: ['hero', 'intern', 'janitor', 'it'],
+  character: Object.keys(CHARACTERS),
 };
 
 function parseOptions(args) {

@@ -62,6 +62,8 @@ const test = await load(undefined, storage);
 await import('./bot.js');
 const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
+const { mulD, rangeFactor } = await import('../src/state.js');
+const { traits } = await import('../src/ui/traits.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
@@ -136,6 +138,124 @@ const CHECKS = {
   'Tägliche Schicht: gleiche Upgrade-Angebote am selben Tag, andere am nächsten'() {
     assert.strictEqual(offersFor(day(2027, 3, 3)), offersFor(day(2027, 3, 3)));
     assert.notStrictEqual(offersFor(day(2027, 3, 3)), offersFor(day(2027, 3, 4)));
+  },
+  'Tägliche Schicht: Ab 2027 kommen alle Figuren vor, frühere Schichten bleiben gleich'() {
+    const figures = (j) =>
+      new Set(Array.from({ length: 365 }, (_, i) => day(j, 1, i + 1).character));
+    assert.deepStrictEqual([...figures(2026)].sort(), [...CAREER.FIRST_TEAM].sort());
+    assert.deepStrictEqual([...figures(2027)].sort(), Object.keys(CAREER.CHARACTERS).sort());
+    assert.strictEqual(day(2026, 12, 25).character, 'hero');
+  },
+  'Figuren: Zu jeder Waffe gehört genau eine Figur, alle außer der ersten haben eine Aufgabe'() {
+    const list = Object.values(CAREER.CHARACTERS);
+    assert.deepStrictEqual(list.map((o) => o.w).sort(), Object.keys(WEAPONS.WEAP).sort());
+    for (const o of list.slice(1)) assert(LANGUAGES.de.office.tasks[o.unlock], o.w);
+  },
+  'Figuren: Freigeschaltet wird durch Aufgaben mit der Startwaffe'() {
+    /* Spielt mit einer beförderten Waffe und liefert die neuen Figuren nach Beförderung und nach dem Ende */
+    const unlocked = (weapon, win, achievements = [], shift) => {
+      Object.assign(test.S, { owned: ['hero'], character: 'hero', day: 0, place: 'office' });
+      test.S.achievements = achievements;
+      test.reset(shift);
+      const p = test.s.p;
+      p.w[weapon] = 5;
+      p.p[WEAPONS.WEAP[weapon].mate] = 1;
+      p.hp = p.mh = 1e6;
+      for (let i = 0; i < 50 && p.w[weapon] < 6; i++) {
+        p.lv = 1;
+        p.xp = p.need;
+        test.update(1 / 30);
+        test.choose(
+          Math.max(
+            0,
+            test.deal.findIndex((o) => o.evo && o.k === weapon),
+          ),
+        );
+      }
+      assert.strictEqual(p.w[weapon], 6);
+      const early = test.S.owned.slice(1).join();
+      test.finish(win);
+      return [early, test.S.owned.slice(1).join()];
+    };
+    assert.deepStrictEqual(unlocked('mugs', false), ['intern', 'intern']);
+    assert.deepStrictEqual(unlocked('punch', false), ['', '']);
+    assert.deepStrictEqual(unlocked('punch', true), ['', 'accountant']);
+    assert.deepStrictEqual(unlocked('plant', true, ['greenthumb']), ['', 'gardener']);
+    assert.deepStrictEqual(unlocked('plant', true, [], day(2027, 3, 3)), ['', '']);
+  },
+  'Figuren: Gesperrte lassen sich im Personalbüro nicht auswählen, auch nicht mit viel Geld'() {
+    const people = document.getElementById('people'),
+      disabled = (k) =>
+        / disabled /.test(
+          people.innerHTML.match(new RegExp(`<button id="character-${k}"[^>]*>`))[0],
+        );
+    Object.assign(test.S, { money: 1e6, owned: ['hero', 'lead'], character: 'hero' });
+    test.office();
+    for (const k in CAREER.CHARACTERS)
+      assert.strictEqual(disabled(k), !test.S.owned.includes(k), k);
+  },
+  'Figuren: Boni und Mali stehen mit Vorzeichen in beiden Sprachen da'() {
+    const list = (k) => traits(k).map((o) => (o.good ? 'gut ' : 'schlecht ') + o.text);
+    assert.deepStrictEqual(list('hero'), []);
+    assert.deepStrictEqual(list('it'), ['schlecht −15 Leben', 'gut −14 % Ladezeit']);
+    assert(list('intern').includes('gut +18 % Geschwindigkeit'));
+    try {
+      setLanguage('en');
+      assert(list('barista').includes('gut +0.8 health per second'));
+    } finally {
+      setLanguage('de');
+    }
+  },
+  'Figuren: Neue Figuren werden gespeichert und wieder geladen'() {
+    const all = Object.keys(CAREER.CHARACTERS),
+      saved = { ...NEW_SAVE, owned: all, winners: all, character: 'gardener' };
+    assert.deepStrictEqual(loadSave({ [NEW_KEY]: JSON.stringify(saved) }), saved);
+  },
+  'Figuren: Eigenheiten wirken in der Runde'() {
+    Object.assign(test.S, { day: 0, place: 'office', achievements: [], upgrades: {} });
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    /* Heilung und Erfahrung in einem Zeitschritt, Schaden eines Treffers, Mischen und Gehalt */
+    const measure = (character) => {
+      test.S.character = character;
+      test.reset();
+      const p = test.s.p,
+        r = { rolls: test.rolls };
+      p.hp = 10;
+      p.need = 1e6;
+      p.cd[CAREER.CHARACTERS[character].w] = 1e6;
+      test.s.gems.push({ x: 0, y: 0, v: 100, k: 'clip3', go: 0, t: 0 });
+      test.update(0.1);
+      r.heal = p.hp - 10;
+      r.xp = p.xp;
+      r.damage = mulD();
+      r.range = rangeFactor();
+      const money = (test.S.money = 0);
+      test.at(480);
+      test.finish(false);
+      r.pay = test.S.money - money;
+      return r;
+    };
+    const hero = measure('hero');
+    assert(measure('barista').heal > hero.heal * 2);
+    assert(measure('lead').xp < hero.xp);
+    assert(measure('lead').damage > hero.damage);
+    assert(measure('gardener').range > hero.range);
+    assert.strictEqual(measure('apprentice').rolls, hero.rolls + 1);
+    assert.strictEqual(measure('accountant').pay, hero.pay * 1.25);
+  },
+  'Erfolge: „Teamgeist“ braucht die ersten vier Figuren, „Betriebsausflug“ alle neun'() {
+    const win = (character, winners) => {
+      Object.assign(test.S, { character, day: 0, place: 'office', winners, achievements: [] });
+      test.reset();
+      test.finish(true);
+      return ['team', 'allstaff'].filter((k) => test.S.achievements.includes(k));
+    };
+    const all = Object.keys(CAREER.CHARACTERS);
+    assert.deepStrictEqual(win('it', ['hero', 'intern', 'janitor']), ['team']);
+    assert.deepStrictEqual(win('barista', ['hero', 'intern', 'janitor']), []);
+    assert.deepStrictEqual(win('gardener', all.slice(0, -1)), ['team', 'allstaff']);
   },
   'Shop-Käufe wirken im normalen Tag, aber nicht in der täglichen Schicht'() {
     assert(maxHealth({ cushion: 5 }) > maxHealth({}));

@@ -30,6 +30,7 @@ export const game = {
   bands: [],
   plants: [],
   newAchievements: [],
+  newCharacters: [],
   seen: {},
   msgQ: [],
   ev: null,
@@ -53,7 +54,8 @@ export const game = {
 };
 export const pl = (k) => game.p.p[k] || 0;
 export const shop = (k) => (game.dailyRun ? 0 : upgradeLevel(k));
-export const mulD = () => (1 + 0.12 * pl('tiepin')) * (1 + 0.04 * shop('glasses'));
+export const mulD = () =>
+  (1 + 0.12 * pl('tiepin')) * (1 + 0.04 * shop('glasses')) * (game.character.dmg || 1);
 export const mulC = () => (1 - 0.08 * pl('caffeine')) * (game.character.cd || 1);
 export const durationFactor = () => 1 + 0.12 * pl('battery');
-export const rangeFactor = () => 1 + 0.08 * pl('wateringcan');
+export const rangeFactor = () => (1 + 0.08 * pl('wateringcan')) * (game.character.range || 1);

@@ -1,7 +1,6 @@
 /* Personalbüro. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
-import { calm } from '../canvas.js';
 import { icon } from '../graphics/sprites.js';
 import { WEAP } from '../data/weapons.js';
 import { PLACES, DAY_TYPES } from '../data/days.js';
@@ -9,6 +8,7 @@ import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
 import { S, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
 import { show } from './screens.js';
+import { traits } from './traits.js';
 
 export function office() {
   const t = texts.office,
@@ -17,8 +17,17 @@ export function office() {
   $('people').innerHTML = Object.entries(CHARACTERS)
     .map(([k, o]) => {
       const owned = S.owned.includes(k),
-        active = S.character === k;
-      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" style="--c:${o.c}"><img src="${icon(k)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span><em>${active ? t.onDuty : owned ? t.choose : S.money >= o.price ? t.hire(euro(o.price)) : t.costs(euro(o.price))}</em></button>`;
+        active = S.character === k,
+        weapon = texts.weapons[o.w].name,
+        requires = WEAP[o.w].requires,
+        task =
+          requires && !S.achievements.includes(requires)
+            ? t.needsAchievement(texts.achievements[requires].name)
+            : t.tasks[o.unlock]?.(weapon),
+        list = traits(k)
+          .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
+          .join('');
+      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${icon(k)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
     })
     .join('');
   $('places').innerHTML = Object.entries(PLACES)
@@ -57,29 +66,8 @@ const redo = (id) => {
 };
 $('people').onclick = (e) => {
   const b = e.target.closest('button');
-  if (!b) return;
-  const k = b.dataset.k,
-    o = CHARACTERS[k];
-  if (!S.owned.includes(k)) {
-    if (S.money < o.price) {
-      $('balance').animate?.(
-        calm
-          ? []
-          : [
-              { transform: 'translateX(-6px)' },
-              { transform: 'translateX(6px)' },
-              { transform: 'none' },
-            ],
-        { duration: 90, iterations: 3 },
-      );
-      return;
-    }
-    S.money -= o.price;
-    S.owned.push(k);
-    audio();
-    sfx('lvl');
-  }
-  S.character = k;
+  if (!b || b.disabled) return;
+  S.character = b.dataset.k;
   redo(b.id);
 };
 $('days').onclick = (e) => {

@@ -7,6 +7,7 @@ import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
 import { pl, game } from '../state.js';
 import { say, earn } from '../game/messages.js';
+import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
 
 export let deal = [];
@@ -111,6 +112,7 @@ export function choose(i) {
     game.shake = 10;
     say(texts.messages.evolved(texts.weapons[o.k].name, texts.weapons[o.k].evolved));
     earn('promoted');
+    unlockCharacters('promote');
     if (Object.values(game.p.w).filter((l) => l > 5).length > 2) earn('triple');
   }
   game.p.inv = max(game.p.inv, 0.5);

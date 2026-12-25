@@ -54,6 +54,7 @@ export default {
     evolved: (name, evolved) => name + ' got promoted: ' + evolved + '!',
     sicknote: 'Sick note handed in. On we go!',
     overtime: (clock) => 'Overtime: ' + clock + '. Nobody will thank you.',
+    newCharacter: (name) => 'New on the team: ' + name + '!',
   },
   offers: {
     levelUp: (level) => 'Level ' + level + ': take your pick',
@@ -72,8 +73,11 @@ export default {
   office: {
     onDuty: 'On duty today',
     choose: 'Select',
-    hire: (money) => 'Hire for ' + money,
-    costs: (money) => 'Costs ' + money,
+    needsAchievement: (name) => 'Earn the achievement “' + name + '” first.',
+    tasks: {
+      promote: (weapon) => 'Promote “' + weapon + '”.',
+      win: (weapon) => 'Promote “' + weapon + '” and survive the day.',
+    },
     beatManager: 'Defeat the boss first.',
     surviveDay: (day) => 'Survive “' + day + '” first.',
     normalPay: 'Normal pay',
@@ -90,6 +94,7 @@ export default {
   daily: {
     date: 'Date',
     character: 'Character',
+    traits: 'Traits',
     place: 'Workplace',
     day: 'Workday',
     best: 'Your best today',
@@ -119,6 +124,7 @@ export default {
     kills: 'Items dealt with',
     level: 'Level',
     achievements: 'New achievements',
+    characters: 'New on the team',
     newDay: 'New workday',
     points: 'Points',
     dailyBest: 'Best today',
@@ -328,15 +334,31 @@ ${r.points} points on attempt ${r.attempt}`,
 
   characters: {
     hero: { name: 'Office clerk', text: 'Starts with the stapler. Can do a bit of everything.' },
-    intern: {
-      name: 'Intern',
-      text: 'Starts with coffee mugs. Very fast, wider pickup range, less resilient.',
+    intern: { name: 'Intern', text: 'Starts with coffee mugs. Wants to be everywhere at once.' },
+    janitor: { name: 'Janitor', text: 'Starts with the office chair. Hard to bring down.' },
+    it: { name: 'IT colleague', text: 'Starts with the mass email. Has automated everything.' },
+    accountant: { name: 'Accountant', text: 'Starts with the hole punch. Drives a hard bargain.' },
+    barista: { name: 'Barista', text: 'Starts with spilled coffee. Drinks whatever is left.' },
+    lead: { name: 'Department head', text: 'Starts with the laser pointer. Knows it all already.' },
+    apprentice: {
+      name: 'Apprentice',
+      text: 'Starts with the rubber band. Wants to leave on time.',
     },
-    janitor: {
-      name: 'Janitor',
-      text: 'Starts with the office chair. Slow, but hard to bring down.',
-    },
-    it: { name: 'IT colleague', text: 'Starts with the mass email. Her weapons recharge faster.' },
+    gardener: { name: 'Gardener', text: 'Starts with the potted plant. Good things take time.' },
+  },
+  /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
+  traits: {
+    hp: (n) => n + ' health',
+    v: (n) => n + '% speed',
+    dmg: (n) => n + '% damage',
+    cd: (n) => n + '% recharge time',
+    range: (n) => n + '% area reach',
+    arm: (n) => n + '% damage taken',
+    mag: (n) => n + '% pickup range',
+    xp: (n) => n + '% experience',
+    pay: (n) => n + '% pay',
+    regen: (n) => n + ' health per second',
+    rolls: (n) => n + ' reshuffle',
   },
   upgrades: {
     cushion: { name: 'Seat cushion', text: '8 more health' },
@@ -364,6 +386,10 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Defeat the boss with no more than two weapons.',
     },
     quarter: { name: 'In the black', text: 'Survive the end of the quarter.' },
-    team: { name: 'Team spirit', text: 'Defeat the boss with all four characters.' },
+    team: {
+      name: 'Team spirit',
+      text: 'Defeat the boss with the office clerk, intern, janitor and IT colleague.',
+    },
+    allstaff: { name: 'Company outing', text: 'Defeat the boss with all nine characters.' },
   },
 };

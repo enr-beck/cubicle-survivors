@@ -106,7 +106,10 @@ export function update(dt) {
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;
-  game.p.hp = min(game.p.mh, game.p.hp + (0.15 + 0.5 * pl('fruit')) * dt);
+  game.p.hp = min(
+    game.p.mh,
+    game.p.hp + (0.15 + 0.5 * pl('fruit') + (game.character.regen || 0)) * dt,
+  );
   regrid();
   events(dt);
   if (game.place === 'server') {
@@ -280,7 +283,7 @@ export function update(dt) {
       q.dead = 1;
       if (q.v) {
         sfx('get');
-        game.p.xp += q.v * (1 + 0.06 * pl('magnet'));
+        game.p.xp += q.v * (1 + 0.06 * pl('magnet')) * (game.character.xp || 1);
       } else if (q.k === 'bread') {
         game.p.hp = min(game.p.mh, game.p.hp + 35);
         txt(game.p.x, game.p.y - 44, '+35', '#a8f0a0', 22);
