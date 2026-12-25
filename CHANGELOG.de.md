@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.32] - 2026-12-25
+
+### Geändert
+- Der Startbildschirm zeigt Figur, Arbeitsplatz, Arbeitstag und Zielvereinbarung in vier Feldern direkt über „Einstempeln“. Tippst du ein Feld an, kannst du die Auswahl ändern.
+
 ## [0.1.31] - 2026-12-25
 
 ### Neu

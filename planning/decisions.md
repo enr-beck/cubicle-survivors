@@ -22,6 +22,7 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 ## Personalbüro
 - **Vier Bereiche statt einer langen Seite:** Team, Arbeitstag, Shop und Erfolge. Die Bereiche und „Einstempeln“ bleiben beim Scrollen sichtbar, darüber steht die aktuelle Auswahl.
 - **Wohin Neues gehört:** alles zu den Figuren ins Team, alles zur nächsten Runde zum Arbeitstag, dauerhafte Käufe in den Shop. Ein fünfter Bereich passt auf schmalen Handys nicht mehr in die Zeile.
+- **Auswahl auf dem Startbildschirm:** vier Felder über „Einstempeln“ für Figur, Arbeitsplatz, Arbeitstag und Zielvereinbarung, auch bei Großraumbüro und „Kein Ziel“. Jedes führt direkt zu seiner Auswahl im Personalbüro.
 
 ## Bosse im Serverraum
 - **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
