@@ -33,7 +33,9 @@ Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste m�
 | Zufallsereignisse | Feueralarm, Stromausfall und Geburtstagskuchen |
 | Neue Waffen | Laserpointer, Gummiband und Zimmerpflanze, freigeschaltet durch Erfolge |
 | Neue Gegner | Quasselkollege, Excel-Tabelle und Berater |
-| Erfolge | Zwölf Stück, die Geld oder Waffen bringen |
+| Eine Figur pro Waffe | Buchhalterin, Barista, Abteilungsleiter, Azubi und Gärtnerin. Boni und Mali stehen als Werte auf den Karten |
+| Figuren durch Aufgaben | Figuren kosten kein Geld mehr, siehe Entscheidungen |
+| Erfolge | Dreizehn Stück, die Geld oder Waffen bringen |
 | Serverraum | Enge Gänge, Kabel unter Strom und das Zwangs-Update als Boss, freigeschaltet durch einen Sieg über den Chef |
 | Tägliche Schicht | Gleiche Bedingungen für alle am selben Datum, Ergebnis zum Kopieren |
 | Deutsch und Englisch | Sprachschalter auf dem Startbildschirm, die Wahl wird gespeichert |
@@ -55,7 +57,29 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein: Dort gewann der Bot 8 von 24 Runden, er weicht den Kabeln aber nicht aus.
 
+### Spielfiguren
+- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Hausmeister und IT-Kollegin kommen dazu, sobald ihre Waffe befördert ist. Bei den fünf weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte Figuren bleiben erhalten.
+- **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.
+- **Erfolge:** „Teamgeist“ verlangt weiterhin nur die ersten vier Figuren, „Betriebsausflug“ alle neun.
+
+Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe von je 80 Runden:
+
+| Figur | Gewonnen |
+|---|---|
+| Hausmeister | 62 |
+| Gärtnerin | 44 |
+| Sachbearbeiter | 42 |
+| IT-Kollegin | 41 |
+| Barista | 38 |
+| Azubi | 33 |
+| Abteilungsleiter | 31 |
+| Buchhalterin | 30 |
+| Praktikantin | 24 |
+
+Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
+
 ### Tägliche Schicht
+- Ab dem 1. Januar 2027 kommen alle neun Figuren vor. Frühere Tage behalten ihre Figur, damit schon gespielte Ergebnisse stimmen.
 - Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
 - Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
 - Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.

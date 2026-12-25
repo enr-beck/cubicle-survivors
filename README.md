@@ -14,7 +14,8 @@ Spielstände bleiben im jeweiligen Browser und gelten nur für die Adresse, unte
 
 ## Inhalt
 
-- Vier Spielfiguren und ein Büro-Shop mit dauerhaften Verbesserungen
+- Neun Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
+- Ein Büro-Shop mit dauerhaften Verbesserungen
 - Zwei Stockwerke: Großraumbüro und Serverraum
 - Zufallsereignisse, Bosse und Erfolge
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren

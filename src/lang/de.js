@@ -54,6 +54,7 @@ export default {
     evolved: (name, evolved) => name + ' wurde befördert: ' + evolved + '!',
     sicknote: 'Krankenschein eingereicht. Es geht weiter!',
     overtime: (clock) => 'Überstunden: ' + clock + ' Uhr. Niemand dankt es dir.',
+    newCharacter: (name) => 'Neu im Team: ' + name + '!',
   },
   offers: {
     levelUp: (level) => 'Level ' + level + ': Such dir was aus',
@@ -72,8 +73,11 @@ export default {
   office: {
     onDuty: 'Heute im Dienst',
     choose: 'Auswählen',
-    hire: (money) => 'Einstellen für ' + money,
-    costs: (money) => 'Kostet ' + money,
+    needsAchievement: (name) => 'Schaffe zuerst den Erfolg „' + name + '“.',
+    tasks: {
+      promote: (weapon) => 'Befördere „' + weapon + '“.',
+      win: (weapon) => 'Befördere „' + weapon + '“ und überstehe den Tag.',
+    },
     beatManager: 'Erst den Chef besiegen.',
     surviveDay: (day) => 'Erst „' + day + '“ überstehen.',
     normalPay: 'Normales Gehalt',
@@ -90,6 +94,7 @@ export default {
   daily: {
     date: 'Datum',
     character: 'Figur',
+    traits: 'Eigenheiten',
     place: 'Arbeitsplatz',
     day: 'Arbeitstag',
     best: 'Dein Bestwert heute',
@@ -119,6 +124,7 @@ export default {
     kills: 'Erledigte Vorgänge',
     level: 'Level',
     achievements: 'Neue Erfolge',
+    characters: 'Neu im Team',
     newDay: 'Neuer Arbeitstag',
     points: 'Punkte',
     dailyBest: 'Tagesbestwert',
@@ -329,15 +335,31 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
 
   characters: {
     hero: { name: 'Sachbearbeiter', text: 'Startet mit dem Tacker. Kann alles ein bisschen.' },
-    intern: {
-      name: 'Praktikantin',
-      text: 'Startet mit Kaffeetassen. Sehr schnell, sammelt weiter, hält weniger aus.',
+    intern: { name: 'Praktikantin', text: 'Startet mit Kaffeetassen. Will überall dabei sein.' },
+    janitor: { name: 'Hausmeister', text: 'Startet mit dem Bürostuhl. Kaum kleinzukriegen.' },
+    it: { name: 'IT-Kollegin', text: 'Startet mit der Rundmail. Hat alles automatisiert.' },
+    accountant: { name: 'Buchhalterin', text: 'Startet mit dem Locher. Verhandelt gut.' },
+    barista: { name: 'Barista', text: 'Startet mit verschüttetem Kaffee. Trinkt den Rest selbst.' },
+    lead: { name: 'Abteilungsleiter', text: 'Startet mit dem Laserpointer. Weiß schon alles.' },
+    apprentice: { name: 'Azubi', text: 'Startet mit dem Gummiband. Will pünktlich nach Hause.' },
+    gardener: {
+      name: 'Gärtnerin',
+      text: 'Startet mit der Zimmerpflanze. Gut Ding will Weile haben.',
     },
-    janitor: {
-      name: 'Hausmeister',
-      text: 'Startet mit dem Bürostuhl. Langsam, aber kaum kleinzukriegen.',
-    },
-    it: { name: 'IT-Kollegin', text: 'Startet mit der Rundmail. Ihre Waffen laden schneller.' },
+  },
+  /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
+  traits: {
+    hp: (n) => n + ' Leben',
+    v: (n) => n + ' % Geschwindigkeit',
+    dmg: (n) => n + ' % Schaden',
+    cd: (n) => n + ' % Ladezeit',
+    range: (n) => n + ' % Flächenreichweite',
+    arm: (n) => n + ' % erlittener Schaden',
+    mag: (n) => n + ' % Sammelweite',
+    xp: (n) => n + ' % Erfahrung',
+    pay: (n) => n + ' % Gehalt',
+    regen: (n) => n + ' Leben pro Sekunde',
+    rolls: (n) => n + ' Mal neu mischen',
   },
   upgrades: {
     cushion: { name: 'Sitzkissen', text: '8 mehr Leben' },
@@ -365,6 +387,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Besiege den Chef mit höchstens zwei Waffen.',
     },
     quarter: { name: 'Schwarze Zahlen', text: 'Überstehe den Quartalsabschluss.' },
-    team: { name: 'Teamgeist', text: 'Besiege den Chef mit allen vier Figuren.' },
+    team: {
+      name: 'Teamgeist',
+      text: 'Besiege den Chef mit Sachbearbeiter, Praktikantin, Hausmeister und IT-Kollegin.',
+    },
+    allstaff: { name: 'Betriebsausflug', text: 'Besiege den Chef mit allen neun Figuren.' },
   },
 };

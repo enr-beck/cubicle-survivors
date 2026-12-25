@@ -8,6 +8,7 @@ import { audio } from '../sound.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
 import { reset } from '../game/run.js';
 import { show } from './screens.js';
+import { traits } from './traits.js';
 import { updateShare } from './result.js';
 
 let today = null;
@@ -16,12 +17,16 @@ export function daily() {
   today = dailyShift();
   const t = texts.daily,
     played = S.shift?.d === today.d,
+    special = traits(today.character)
+      .map((o) => o.text)
+      .join(', '),
     b = $('dchar').firstElementChild;
   b.src = icon(today.character);
   b.style.background = CHARACTERS[today.character].c;
   $('dl').innerHTML = [
     [t.date, formatDate(shiftDate(today.d))],
     [t.character, texts.characters[today.character].name],
+    ...(special ? [[t.traits, special]] : []),
     [t.place, texts.places[today.place].name],
     [t.day, texts.days[today.day].name],
     [t.best, played ? t.points(formatNumber(S.shift.p)) : t.noBest],

@@ -17,7 +17,11 @@ export const ACHIEVEMENTS = {
   },
   quarter: { g: 500 },
   team: { g: 600 },
+  allstaff: { g: 1000 },
 };
+/* hp: Leben, v: Tempo, mag: Sammelweite, arm: erlittener Schaden, cd: Ladezeit, dmg: Schaden,
+   xp: Erfahrung, range: Reichweite, pay: Gehalt, regen: Heilung pro Sekunde, rolls: zusätzliches Mischen.
+   unlock: Aufgabe mit der Startwaffe, 'promote' befördert sie, 'win' besiegt damit befördert den Boss um 17 Uhr */
 export const CHARACTERS = {
   hero: {
     c: '#ffd94a',
@@ -31,7 +35,7 @@ export const CHARACTERS = {
     hp: 75,
     v: 1.18,
     mag: 1.3,
-    price: 250,
+    unlock: 'promote',
   },
   janitor: {
     c: '#9fe0d0',
@@ -39,7 +43,7 @@ export const CHARACTERS = {
     hp: 150,
     v: 0.88,
     arm: 0.9,
-    price: 400,
+    unlock: 'promote',
   },
   it: {
     c: '#c9b5ea',
@@ -47,9 +51,54 @@ export const CHARACTERS = {
     hp: 85,
     v: 1,
     cd: 0.86,
-    price: 600,
+    unlock: 'promote',
+  },
+  accountant: {
+    c: '#f0b98d',
+    w: 'punch',
+    hp: 90,
+    v: 1,
+    dmg: 1.2,
+    pay: 1.25,
+    unlock: 'win',
+  },
+  barista: {
+    c: '#c3dc9a',
+    w: 'spill',
+    hp: 100,
+    v: 0.92,
+    regen: 0.8,
+    unlock: 'win',
+  },
+  lead: {
+    c: '#a9cdf0',
+    w: 'laser',
+    hp: 100,
+    v: 1,
+    dmg: 1.25,
+    xp: 0.85,
+    unlock: 'win',
+  },
+  apprentice: {
+    c: '#ffc48a',
+    w: 'rubberband',
+    hp: 65,
+    v: 1.24,
+    rolls: 1,
+    unlock: 'win',
+  },
+  gardener: {
+    c: '#f2e08a',
+    w: 'plant',
+    hp: 100,
+    v: 1,
+    range: 1.25,
+    cd: 1.2,
+    unlock: 'win',
   },
 };
+/* Die Figuren der ersten Fassung. Der Erfolg „Teamgeist“ verlangt nur sie. */
+export const FIRST_TEAM = ['hero', 'intern', 'janitor', 'it'];
 export const UPGRADES = {
   cushion: { i: 'cushion', p: [60, 110, 180, 270, 380] },
   insoles: { i: 'shoe', p: [80, 160, 280] },

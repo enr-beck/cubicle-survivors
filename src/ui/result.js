@@ -4,11 +4,12 @@ import { texts, euro, formatNumber, formatDate } from '../i18n.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
 import { WEAP } from '../data/weapons.js';
 import { PLACES, DAY_TYPES } from '../data/days.js';
-import { CHARACTERS } from '../data/career.js';
+import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
 import { stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
 import { shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
+import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
 
 let best = null;
@@ -26,6 +27,7 @@ const wage = () =>
     (game.T / 6 + game.kills / 40 + game.bonus + (game.won ? 150 : 0)) *
       game.day.money *
       PLACES[game.place].money *
+      (game.character.pay || 1) *
       (1 + 0.1 * shop('raise')),
   );
 
@@ -38,11 +40,13 @@ export function finish(win) {
     unlocksDay = win && ti === S.maxDay && ti < DAY_TYPES.length - 1;
   if (unlocksDay) S.maxDay++;
   if (win && ti === 2) earn('quarter');
+  if (win) unlockCharacters('win');
   if (win && game.place === 'office') {
     earn('manager');
     if (Object.keys(game.p.w).length < 3) earn('worktorule');
     if (!S.winners.includes(game.p.k)) S.winners.push(game.p.k);
-    if (S.winners.length === Object.keys(CHARACTERS).length) earn('team');
+    if (FIRST_TEAM.every((k) => S.winners.includes(k))) earn('team');
+    if (Object.keys(CHARACTERS).every((k) => S.winners.includes(k))) earn('allstaff');
   }
   save();
   show('end');
@@ -70,6 +74,9 @@ export function finish(win) {
     [t.level, game.p.lv],
     ...(game.newAchievements.length
       ? [[t.achievements, game.newAchievements.map((k) => texts.achievements[k].name).join(', ')]]
+      : []),
+    ...(game.newCharacters.length
+      ? [[t.characters, game.newCharacters.map((k) => texts.characters[k].name).join(', ')]]
       : []),
   ]
     .map((a) => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`)
