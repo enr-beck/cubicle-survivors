@@ -26,7 +26,7 @@ Steuerung:
 - Ein Büro-Shop mit dauerhaften Verbesserungen
 - Outfits und Böden zum Kaufen, nur fürs Aussehen
 - Zielvereinbarung: vor dem Arbeitstag Geld auf ein Ziel setzen und doppelt zurückbekommen
-- Drei Stockwerke mit eigenen Bossen: Großraumbüro, Serverraum und Kantine
+- Drei Stockwerke mit eigenen Bossen: Großraumbüro, Serverraum und Kantine, im Serverraum auch mit eigenen Gegnern
 - Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, und ein Kopierer, der andere Gegner vervielfältigt
 - Zufallsereignisse, Bosse und Erfolge
 - Fortschrittsbalken, der zeigt, wann die Bosse erscheinen

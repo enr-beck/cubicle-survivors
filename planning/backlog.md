@@ -17,7 +17,6 @@ Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschl�
 | Praktikumsbericht | dicker Papierstapel, wird mit jedem Treffer kleiner und schneller | 11 Uhr |
 | Drehstuhl-Raser | nimmt Anlauf und rast geradeaus, prallt an Möbeln ab | 14 Uhr |
 | Betriebsprüfer | trägt einen Aktenschild und ist nur von hinten oder durch Pfützen und Pflanzen verwundbar | 15 Uhr |
-| Virus-Mail (nur Serverraum) | bleibt liegen und explodiert, wenn man ihr zu nah kommt | 11 Uhr |
 
 - **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
 

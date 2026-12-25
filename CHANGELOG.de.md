@@ -2,6 +2,20 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.33] - 2026-12-25
+
+### Neu
+- Der Serverraum hat eigene Gegner: Datenpaket, Festplatte, Router, Pop-up-Fenster, Logdatei, Datenkrake und Backup-Laufwerk. Sie verhalten sich wie ihre Vorbilder im Büro.
+- Ab 11 Uhr liegen im Serverraum Virus-Mails herum. Kommst du ihnen zu nah, explodieren sie und treffen auch Gegner. Erledigst du sie vorher, sind sie entschärft.
+
+### Geändert
+- Statt Haftnotizen kommen im Serverraum nur noch Fehlermeldungen, und einige Ansagen zur vollen Stunde sind neu.
+
+## [0.1.32] - 2026-12-25
+
+### Geändert
+- Der Startbildschirm zeigt Figur, Arbeitsplatz, Arbeitstag und Zielvereinbarung in vier Feldern direkt über „Einstempeln“. Tippst du ein Feld an, kannst du die Auswahl ändern.
+
 ## [0.1.31] - 2026-12-25
 
 ### Neu

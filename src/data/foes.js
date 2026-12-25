@@ -1,13 +1,15 @@
 /* Gegner. Namen und Sprüche stehen in src/lang/.
    cap: so viele davon gibt es höchstens gleichzeitig, pause: Sekunden bis zum nächsten.
-   Was darüber hinausgeht, erscheint als Haftnotiz. */
+   Was darüber hinausgeht, erscheint als Haftnotiz.
+   shot: womit er schießt, parts: worin er zerfällt */
 
-export const FOE = {
+/* Gegner aus dem Großraumbüro. In anderen Stockwerken stehen Vertreter für sie, siehe unten. */
+const OFFICE = {
   note: { hp: 9, v: 66, dm: 6, r: 13, xp: 1 },
   mail: { hp: 13, v: 98, dm: 7, r: 14, xp: 1, fly: 1 },
   binder: { hp: 44, v: 46, dm: 12, r: 19, xp: 3 },
-  phone: { hp: 32, v: 54, dm: 8, r: 17, xp: 3 },
-  cal: { hp: 58, v: 52, dm: 12, r: 20, xp: 4 },
+  phone: { hp: 32, v: 54, dm: 8, r: 17, xp: 3, shot: 'ring' },
+  cal: { hp: 58, v: 52, dm: 12, r: 20, xp: 4, parts: 'mini' },
   mini: { hp: 14, v: 88, dm: 6, r: 10, xp: 1 },
   xls: {
     hp: 50,
@@ -15,6 +17,7 @@ export const FOE = {
     dm: 11,
     r: 18,
     xp: 4,
+    shot: 'cell',
   },
   consultant: {
     hp: 42,
@@ -34,12 +37,30 @@ export const FOE = {
   },
   thief: { hp: 40, v: 100, dm: 6, r: 15, xp: 3, cap: 1, pause: 16 },
   copier: { hp: 90, v: 40, dm: 10, r: 21, xp: 5, cap: 1, pause: 18 },
+};
+/* Vertreter übernehmen Werte und Verhalten des Originals (like), nur Aussehen und Hinweise sind eigene.
+   Welcher wo erscheint, steht in PLACES in days.js. */
+const like = (k, own) => ({ ...OFFICE[k], like: k, ...own });
+
+export const FOE = {
+  ...OFFICE,
+  /* Serverraum */
+  error: like('note', { v: 70 }),
+  packet: like('mail'),
+  drive: like('binder'),
+  router: like('phone'),
+  ad: like('cal', { parts: 'miniad' }),
+  miniad: like('mini'),
+  log: like('xls', { shot: 'logline' }),
+  octopus: like('thief'),
+  backup: like('copier'),
+  /* bleibt liegen und explodiert, siehe VIRUS */
+  virus: { hp: 44, v: 0, dm: 16, r: 16, xp: 3, cap: 5, pause: 4 },
   printer: { hp: 950, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 3600, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   /* nur im Serverraum: Serverschrank statt Drucker, Hacker statt Meeting */
   cabinet: { hp: 950, v: 44, dm: 15, r: 46, xp: 40, boss: true },
   hacker: { hp: 3600, v: 56, dm: 20, r: 40, xp: 80, boss: true },
-  error: { hp: 9, v: 70, dm: 6, r: 13, xp: 1 },
   update: { hp: 18000, v: 54, dm: 24, r: 50, xp: 120, boss: true },
   /* nur in der Kantine: Spülmaschine statt Drucker, Warteschlange statt Meeting, Kantinenchefin statt Chef.
      guest ist ein Gast der Warteschlange, sein Schaden geht an ihren Kopf (part: Teil eines Bosses). */
@@ -55,6 +76,9 @@ export const THEFT = { max: 6, shy: 240, speed: 0.85, back: 2 };
 /* Kopierer: Reichweite, höchstens max Kopien gleichzeitig, Pause und Vorwarnung in Sekunden,
    hp ist der Anteil an der Ausdauer des Originals */
 export const COPY = { range: 200, max: 6, every: 2.2, warn: 0.7, hp: 0.8 };
+/* Virus-Mail: Kommt die Spielfigur näher als near, explodiert sie nach warn Sekunden im Umkreis r.
+   foeDm ist der Schaden an anderen Gegnern, den an der Spielfigur bestimmt dm. */
+export const VIRUS = { near: 90, r: 95, warn: 1, foeDm: 60 };
 /* Warteschlange: so viele Gäste im Abstand gap, ihre Spur wird alle step Pixel gemerkt. turn ist die
    Lenkung im Bogenmaß pro Sekunde, orbit der Abstand, in dem sie kreist, share der Anteil des Schadens,
    der von einem Gast beim Kopf ankommt. Flächenschaden trifft viele Gäste auf einmal. */

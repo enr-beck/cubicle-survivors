@@ -174,4 +174,17 @@ for (const b of document.querySelectorAll('.toshop'))
     show('shop');
     $('shop').scrollTop = 0;
   };
+/* Vom Startbildschirm direkt zur Überschrift der Auswahl, die man ändern will */
+$('today').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  office();
+  show('shop');
+  openTab(b.dataset.tab);
+  const list = $(b.dataset.list);
+  let heading = list;
+  while (!heading.matches('h3')) heading = heading.previousElementSibling;
+  heading.scrollIntoView();
+  list.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+};
 $('back').onclick = () => show('title');
