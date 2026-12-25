@@ -1,12 +1,26 @@
 /* Zeichnet Titelbild und Spielfeld. */
-import { random, TAU, sin, floor, $, min, rnd, abs, cos, atan2, hypot, clamp } from '../util.js';
+import {
+  random,
+  TAU,
+  sin,
+  floor,
+  $,
+  min,
+  rnd,
+  abs,
+  cos,
+  atan2,
+  hypot,
+  clamp,
+  max,
+} from '../util.js';
 import { g, calm, cam, W, H, Z, D, vis } from '../canvas.js';
 import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
 import { put, putEyes, putMid } from './sprites.js';
-import { COPY } from '../data/foes.js';
+import { COPY, VIRUS } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
@@ -305,18 +319,37 @@ function drawSurf(w) {
 }
 
 /* Wo die Kelle gleich einschlägt */
-function drawLadleMark(q) {
-  const k = 1 - q.t / LADLE.warn;
+const drawLadleMark = (q) => drawMark(q.x, q.y, LADLE.r, LADLE.r * 0.68, 1 - q.t / LADLE.warn);
+
+/* Kreis am Boden, der sich bis zum Einschlag füllt, k läuft von 0 bis 1 */
+function drawMark(x, y, rx, ry, k) {
   g.globalAlpha = 0.35;
-  dotE(q.x, q.y, LADLE.r, LADLE.r * 0.68, '#dc3a35');
+  dotE(x, y, rx, ry, '#dc3a35');
   g.globalAlpha = 0.5;
-  dotE(q.x, q.y, LADLE.r * k, LADLE.r * 0.68 * k, '#dc3a35');
+  dotE(x, y, rx * k, ry * k, '#dc3a35');
   g.globalAlpha = 1;
   g.strokeStyle = '#fff';
   g.lineWidth = 4;
   g.beginPath();
-  g.ellipse(q.x, q.y, LADLE.r, LADLE.r * 0.68, 0, 0, TAU);
+  g.ellipse(x, y, rx, ry, 0, 0, TAU);
   g.stroke();
+}
+
+/* Virus-Mail: gestrichelt, wie nah man ihr kommen darf, nach dem Zünden die Reichweite der Explosion */
+function drawVirusMark(e) {
+  if (e.fuse !== undefined) {
+    drawMark(e.x, e.y, VIRUS.r, VIRUS.r, 1 - max(0, e.fuse) / VIRUS.warn);
+    return;
+  }
+  g.globalAlpha = 0.5;
+  g.strokeStyle = '#c6f24a';
+  g.lineWidth = 2.5;
+  g.setLineDash([8, 10]);
+  g.beginPath();
+  g.arc(e.x, e.y, VIRUS.near, 0, TAU);
+  g.stroke();
+  g.setLineDash([]);
+  g.globalAlpha = 1;
 }
 
 export function draw(t) {
@@ -364,6 +397,7 @@ export function draw(t) {
     }
   for (const q of game.soup) drawSoup(q);
   for (const q of game.ladles) drawLadleMark(q);
+  for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
   for (const w of game.surf) drawSurf(w);
   /* Absperrseil durch die Warteschlange, damit man sie im Gedränge erkennt */
   for (const e of game.foes)
@@ -503,7 +537,7 @@ export function draw(t) {
       g.fillStyle = '#ff9dae';
       g.fillRect(o.x - 31, y - 107, 62 * clamp(o.hp / 60, 0, 1), 5);
     } else if (k === 2) {
-      if (o.k === 'consultant') {
+      if (o.role === 'consultant') {
         g.globalAlpha = 0.16;
         dotE(o.x, o.y, 150, 150, '#ffd94a');
         g.globalAlpha = 0.55;
@@ -516,7 +550,8 @@ export function draw(t) {
         g.setLineDash([]);
         g.globalAlpha = 1;
       }
-      const w = sin(o.t * (o.f.boss ? 7 : 11)),
+      /* wer liegt, wippt nicht */
+      const w = o.f.v ? sin(o.t * (o.f.boss ? 7 : 11)) : 0,
         f = w > 0 ? 1 : -1,
         up = o.f.fly ? 12 + sin(o.t * 5) * 4 : 0;
       shade(o.x, y, o.r * 0.95);
@@ -534,7 +569,7 @@ export function draw(t) {
       const left = o.x > game.p.x !== o.flee > 0;
       const pose = [f, o.x + j, y - up, w * 0.05, left ? -1 : 1, 1 + abs(w) * 0.03];
       if (o.steam > 0 || o.puff > 0) drawSteam(o, t);
-      if (o.k === 'copier' && o.aim) {
+      if (o.role === 'copier' && o.aim) {
         g.globalAlpha = 0.25 + 0.5 * (1 - o.act / COPY.warn);
         g.lineCap = 'round';
         line(

@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.33] - 2026-12-25
+
+### Added
+- The server room has its own enemies: data packets, hard drives, routers, pop-ups, log files, a data octopus and a backup drive. They behave like their counterparts in the office. ([#32](https://github.com/enr-beck/cubicle-survivors/pull/32))
+- Virus mail lies in wait in the server room from 11:00. Get too close and it blows up, hitting enemies as well. Take it out first to defuse it. ([#32](https://github.com/enr-beck/cubicle-survivors/pull/32))
+
+### Changed
+- Error messages now replace all sticky notes in the server room, and some of the hourly announcements there are new. ([#32](https://github.com/enr-beck/cubicle-survivors/pull/32))
+
 ## [0.1.32] - 2026-12-25
 
 ### Changed
