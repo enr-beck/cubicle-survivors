@@ -325,6 +325,18 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
         'Vier Riesenpflanzen. Wer hat die gegossen?',
       ],
     },
+    blaster: {
+      name: 'Schaumstoffblaster',
+      evolved: 'Schaumstoff-Minigun',
+      levels: [
+        'Feuert Salven in Laufrichtung, die Pfeile prallen auf andere Gegner ab.',
+        'Ein Pfeil mehr pro Salve, mehr Schaden.',
+        'Mehr Schaden, Pfeile prallen zweimal ab.',
+        'Fünf Pfeile pro Salve, mehr Schaden.',
+        'Sechs Pfeile, die dreimal abprallen.',
+        'Dauerfeuer in alle Richtungen. Liegende Pfeile bremsen Gegner.',
+      ],
+    },
   },
   gear: {
     caffeine: { name: 'Koffeintabletten', text: 'Waffen laden 8 % schneller.' },
@@ -345,6 +357,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Gießkanne',
       text: 'Laser, Pfützen, Pflanzen und Rundmails reichen 8 % weiter.',
     },
+    magazine: {
+      name: 'Ersatzmagazin',
+      text: 'Ein Schuss mehr für den Blaster, auf Stufe 1, 3 und 5 auch für Tacker und Gummiband.',
+    },
   },
 
   characters: {
@@ -359,6 +375,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     gardener: {
       name: 'Gärtnerin',
       text: 'Startet mit der Zimmerpflanze. Gut Ding will Weile haben.',
+    },
+    student: {
+      name: 'Werkstudent',
+      text: 'Startet mit dem Schaumstoffblaster. Muss gleich zur Vorlesung.',
     },
   },
   /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
@@ -388,6 +408,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     greenthumb: { name: 'Grüner Daumen', text: 'Erreiche Level 20 in einer Runde.' },
     crowd: { name: 'Massenabfertigung', text: 'Erledige 300 Gegner in einer Runde.' },
     meeting: { name: 'Meeting vertagt', text: 'Besiege das Meeting oder den Hacker.' },
+    rush: { name: 'Stoßzeit', text: 'Erledige 500 Gegner in einer Minute.' },
     promoted: { name: 'Karriereleiter', text: 'Befördere eine Waffe.' },
     smokebreak: { name: 'Nichtraucherpause', text: 'Überstehe einen Feueralarm ohne Schaden.' },
     cake: {
@@ -409,6 +430,6 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Teamgeist',
       text: 'Besiege den Chef mit Sachbearbeiter, Praktikantin, Hausmeister und IT-Kollegin.',
     },
-    allstaff: { name: 'Betriebsausflug', text: 'Besiege den Chef mit allen neun Figuren.' },
+    allstaff: { name: 'Betriebsausflug', text: 'Besiege den Chef mit allen Figuren.' },
   },
 };

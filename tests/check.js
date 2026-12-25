@@ -71,7 +71,7 @@ const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
-const { spawn, hit } = await import('../src/game/combat.js');
+const { spawn, hit, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
@@ -289,6 +289,100 @@ const CHECKS = {
     assert(part(2) > 0 && part(2) < full);
     assert.strictEqual(health([], day(2027, 3, 3)), full);
   },
+  'Waffen: Den Schaumstoffblaster gibt es für 500 Gegner in einer Minute'() {
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
+    /* Erledigt die Gegner gleichmäßig über so viele Sekunden verteilt */
+    const earned = (seconds) => {
+      test.S.achievements = ['crowd'];
+      test.reset();
+      for (let i = 0; i < RUSH_KILLS; i++) {
+        test.at(100 + (seconds * i) / (RUSH_KILLS - 1));
+        hit(spawn('note', 900, 900), 1e9);
+      }
+      return test.S.achievements.includes('rush');
+    };
+    assert.strictEqual(earned(61), false);
+    assert.strictEqual(earned(59), true);
+    for (const { achievements } of [LANGUAGES.de, LANGUAGES.en])
+      assert(achievements.rush.text.includes(RUSH_KILLS));
+  },
+  'Schaumstoffblaster: Er schießt in Laufrichtung, und die Pfeile prallen auf andere Gegner ab'() {
+    Object.assign(test.S, { character: 'student', day: 0, place: 'office', upgrades: {} });
+    /* Ein Gegner rechts und einer schräg dahinter, neben der Schusslinie. Liefert, wer getroffen wurde. */
+    const struck = (direction) => {
+      const walk = () => direction;
+      walk.manual = true;
+      test.bot(walk);
+      test.reset();
+      const foes = [spawn('binder', 140, 0), spawn('binder', 200, 130)];
+      for (const e of foes) e.v = 0;
+      for (let i = 0; i < 25; i++) {
+        test.s.p.x = test.s.p.y = 0;
+        test.update(1 / 30);
+      }
+      return foes.map((e) => e.hp < e.mh);
+    };
+    assert.deepStrictEqual(struck([1, 0]), [true, true]);
+    assert.deepStrictEqual(struck([-1, 0]), [false, false]);
+  },
+  'Schaumstoff-Minigun: Liegende Pfeile bremsen Gegner'() {
+    Object.assign(test.S, { character: 'student', day: 0, place: 'office', upgrades: {} });
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    test.reset();
+    test.s.p.w.blaster = 6;
+    for (let i = 0; i < 40; i++) test.update(1 / 30);
+    assert(test.litter.length > 0);
+    const { x, y } = test.litter.at(-1),
+      e = spawn('binder', x, y);
+    test.update(1 / 30);
+    assert(e.slow > 0);
+  },
+  'Ersatzmagazin: Der Blaster schießt auf jeder Stufe einmal mehr, Tacker und Gummiband auf jeder zweiten'() {
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    /* Zählt, was die Waffe in einer Salve abfeuert */
+    const count = (weapon, magazine) => {
+      test.reset();
+      const p = test.s.p;
+      p.w = { [weapon]: 1 };
+      p.p = { magazine };
+      spawn('manager', 420, 0).v = 0;
+      for (let i = 0; i < 21; i++) test.update(1 / 30);
+      return test.shots.length + test.bands.length;
+    };
+    for (const [weapon, extra] of [
+      ['stapler', [1, 1, 2]],
+      ['rubberband', [1, 1, 2]],
+      ['blaster', [1, 2, 3]],
+    ])
+      assert.deepStrictEqual(
+        [1, 2, 3].map((level) => count(weapon, level) - count(weapon, 0)),
+        extra,
+        weapon,
+      );
+  },
+  'Tägliche Schicht: Neue Waffen kommen erst ab ihrem Startdatum vor'() {
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    Object.assign(test.S, { achievements: [], upgrades: {} });
+    const offered = (from) => {
+      const found = new Set();
+      for (let i = 0; i < 300; i++) {
+        test.reset(day(from.getFullYear(), from.getMonth() + 1, from.getDate() - i));
+        test.s.p.xp = test.s.p.need;
+        test.update(1 / 30);
+        for (const o of test.deal) found.add(o.k);
+      }
+      return ['blaster', 'magazine'].filter((k) => found.has(k));
+    };
+    assert.deepStrictEqual(offered(new Date(2026, 11, 31)), []);
+    assert.deepStrictEqual(offered(new Date(2027, 11, 31)), ['blaster', 'magazine']);
+  },
   'Tägliche Schicht: gleiches Datum, gleiche Bedingungen'() {
     assert.deepStrictEqual(day(2027, 3, 3), day(2027, 3, 3));
   },
@@ -413,7 +507,7 @@ const CHECKS = {
     assert.strictEqual(measure('apprentice').rolls, hero.rolls + 1);
     assert.strictEqual(measure('accountant').pay, hero.pay * 1.25);
   },
-  'Erfolge: „Teamgeist“ braucht die ersten vier Figuren, „Betriebsausflug“ alle neun'() {
+  'Erfolge: „Teamgeist“ braucht die ersten vier Figuren, „Betriebsausflug“ alle'() {
     const win = (character, winners) => {
       Object.assign(test.S, { character, day: 0, place: 'office', winners, achievements: [] });
       test.reset();
@@ -423,7 +517,11 @@ const CHECKS = {
     const all = Object.keys(CAREER.CHARACTERS);
     assert.deepStrictEqual(win('it', ['hero', 'intern', 'janitor']), ['team']);
     assert.deepStrictEqual(win('barista', ['hero', 'intern', 'janitor']), []);
-    assert.deepStrictEqual(win('gardener', all.slice(0, -1)), ['team', 'allstaff']);
+    assert.deepStrictEqual(win('student', all.slice(0, -1)), ['team', 'allstaff']);
+    assert.deepStrictEqual(win('student', all.slice(0, -2)), ['team']);
+    /* wer den Erfolg schon mit weniger Figuren geschafft hat, behält ihn */
+    const saved = JSON.stringify({ version: 2, achievements: ['allstaff'], winners: ['hero'] });
+    assert.deepStrictEqual(loadSave({ [NEW_KEY]: saved }).achievements, ['allstaff']);
   },
   'Shop-Käufe wirken im normalen Tag, aber nicht in der täglichen Schicht'() {
     assert(maxHealth({ cushion: 5 }) > maxHealth({}));

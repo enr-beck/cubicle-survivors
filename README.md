@@ -21,8 +21,8 @@ Steuerung:
 
 ## Inhalt
 
-- Neun Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
-- Fünf der neun Waffen werden durch Erfolge freigeschaltet
+- Zehn Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
+- Sechs der zehn Waffen werden durch Erfolge freigeschaltet
 - Ein Büro-Shop mit dauerhaften Verbesserungen
 - Zwei Stockwerke mit eigenen Bossen: Großraumbüro und Serverraum
 - Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, und ein Kopierer, der andere Gegner vervielfältigt

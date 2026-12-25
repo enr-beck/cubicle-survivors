@@ -11,6 +11,9 @@ import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { finish } from '../ui/result.js';
 
+/* So viele Gegner in 60 Sekunden schalten den Schaumstoffblaster frei */
+export const RUSH_KILLS = 500;
+
 const grid = new Map();
 
 export function regrid() {
@@ -179,7 +182,12 @@ function gem(x, y, v, safe = false) {
 function die(e) {
   e.dead = 1;
   /* Kopien zählen nicht und lassen nichts fallen, sonst wäre der Kopierer eine Goldgrube */
-  if (!e.by && ++game.kills === 300) earn('crowd');
+  if (!e.by) {
+    if (++game.kills === 300) earn('crowd');
+    game.killTimes.push(game.T);
+    if (game.killTimes.length > RUSH_KILLS) game.killTimes.shift();
+    if (game.killTimes.length === RUSH_KILLS && game.T - game.killTimes[0] <= 60) earn('rush');
+  }
   burst(e.x, e.y, e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
   if (e.k === 'xls')
     for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
