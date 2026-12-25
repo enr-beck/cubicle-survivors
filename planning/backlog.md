@@ -3,7 +3,7 @@
 Offene Ideen und was noch zu prüfen ist. Umgesetztes wird hier gelöscht, Entscheidungen und Messwerte stehen in [decisions.md](decisions.md).
 
 ## Neue Stockwerke
-Die Kantine ist in Arbeit, siehe [Phase 001](phase-001-canteen.md). Die Chefetage sollte folgen, wenn die Kantine gut ankommt. Auch sie soll im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
+Die Kantine ist fertig, siehe [Phase 001](phase-001-canteen.md). Die Chefetage sollte folgen, wenn die Kantine gut ankommt. Auch sie soll im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
 
 ### Chefetage
 - **Umgebung:** Teppich, Marmor und Drehtüren

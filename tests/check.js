@@ -459,6 +459,24 @@ const CHECKS = {
     assert.deepStrictEqual([...figures(2027)].sort(), Object.keys(CAREER.CHARACTERS).sort());
     assert.strictEqual(day(2026, 12, 25).character, 'hero');
   },
+  'Tägliche Schicht: Ab 2027 kommt die Kantine an etwa jedem vierten Tag vor, frühere bleiben gleich'() {
+    const share = (j) => {
+      const n = {};
+      for (let i = 0; i < 365; i++) {
+        const { place } = day(j, 1, i + 1);
+        n[place] = (n[place] || 0) + 1 / 365;
+      }
+      return n;
+    };
+    /* so verteilten sich die Tage, bevor es die Kantine gab */
+    const december = Array.from({ length: 31 }, (_, i) => day(2026, 12, i + 1).place[0]).join('');
+    assert.strictEqual(december, 'oososssoosooooooososososoosooss');
+    assert.strictEqual(share(2026).canteen, undefined);
+    const { office, server, canteen } = share(2027);
+    assert(Math.abs(office - 0.5) < 0.08);
+    assert(Math.abs(server - 0.25) < 0.08);
+    assert(Math.abs(canteen - 0.25) < 0.08);
+  },
   'Figuren: Zu jeder Waffe gehört genau eine Figur, alle außer der ersten haben eine Aufgabe'() {
     const list = Object.values(CAREER.CHARACTERS);
     assert.deepStrictEqual(list.map((o) => o.w).sort(), Object.keys(WEAPONS.WEAP).sort());

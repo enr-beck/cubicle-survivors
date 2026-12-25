@@ -15,7 +15,7 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 | Großraumbüro | klug | 50 von 80 |
 | Großraumbüro | zufällig | 8 von 80 |
 | Serverraum | klug | 108 von 200 |
-| Kantine, vorläufig | klug | 104 von 200 |
+| Kantine | klug | 98 von 200 |
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
@@ -89,8 +89,8 @@ Wer gleich die erste Runde gewinnt, bekommt weiterhin meist fünf Waffen auf ein
 ## Stockwerke
 - **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
 - **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und schaltet die Kantine frei.
-- **Kantine:** Esstische, Suppe, Tabletts und Kantinenchefin sind fertig, Spülmaschine und Warteschlange ersetzen Drucker und Meeting und zählen für dieselben Erfolge. Sie zahlt 50 % mehr und kommt in der täglichen Schicht noch nicht vor. Suppe schadet nicht, sondern lässt Spielfigur und Gegner rutschen. Tabletts treffen beide. Jeder normale Gegner hat einen Vertreter mit gleichen Werten, nur die Suppenterrine hinterlässt zusätzlich eine kleine Pfütze.
-- **Schwierigkeit der Kantine:** Mit den ersten Werten gewann der kluge Bot 55 von 160 Runden, mit weniger Tischen, weniger Schaden und einer schwächeren Kantinenchefin 46 von 105. Mit Spülmaschine und Warteschlange blieb es bei 46 von 108, mit den eigenen Gegnern waren es 104 von 200 (56 und 48 von je 100). Das liegt etwas über dem Zielwert von 44 bis 49 %, der Ausgleich folgt zum Abschluss. Vor diesen beiden waren es im Großraumbüro 57 von 110. Vor Suppenwelle, Pfützen und Tabletts weicht der Bot nicht aus, dem Kellenschlag schon.
+- **Kantine:** Esstische, Suppe, Tabletts und Kantinenchefin sind fertig, Spülmaschine und Warteschlange ersetzen Drucker und Meeting und zählen für dieselben Erfolge. Sie zahlt 50 % mehr und kommt ab dem 1. Januar 2027 an etwa einem Viertel der täglichen Schichten vor. Suppe schadet nicht, sondern lässt Spielfigur und Gegner rutschen. Tabletts treffen beide. Jeder normale Gegner hat einen Vertreter mit gleichen Werten, nur die Suppenterrine hinterlässt zusätzlich eine kleine Pfütze.
+- **Schwierigkeit der Kantine:** Mit den ersten Werten gewann der kluge Bot 55 von 160 Runden, mit weniger Tischen, weniger Schaden und einer schwächeren Kantinenchefin 46 von 105. Mit Spülmaschine und Warteschlange blieb es bei 46 von 108, mit den eigenen Gegnern waren es 104 von 200 (56 und 48 von je 100). Mit 19.500 statt 17.500 Leben für die Kantinenchefin sind es 98 von 200, also etwa 6 Prozentpunkte weniger als im Serverraum (176 von 320). Vor Suppenwelle, Pfützen und Tabletts weicht der Bot nicht aus, dem Kellenschlag schon.
 
 ## Schaumstoffblaster
 - **Name:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“.
@@ -146,6 +146,7 @@ Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 ## Tägliche Schicht
 - Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster und Ersatzmagazin. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`). Aus demselben Grund darf sich die Reihenfolge der Figuren in `src/data/career.js` ab dann nicht mehr ändern.
 - Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
+- Ab dem 1. Januar 2027 ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Man kann beide dort auch spielen, solange sie sonst noch gesperrt sind.
 - Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
 - Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.
 
