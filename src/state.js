@@ -1,5 +1,5 @@
 /* Zustand der laufenden Runde und daraus berechnete Werte. */
-import { random } from './util.js';
+import { random, ceil } from './util.js';
 import { DAY_TYPES } from './data/days.js';
 import { CHARACTERS } from './data/career.js';
 import { upgradeLevel } from './save.js';
@@ -29,6 +29,8 @@ export const game = {
   winT: 0,
   bands: [],
   plants: [],
+  litter: [],
+  killTimes: [],
   newAchievements: [],
   newCharacters: [],
   seen: {},
@@ -58,4 +60,7 @@ export const mulD = () =>
   (1 + 0.12 * pl('tiepin')) * (1 + 0.04 * shop('glasses')) * (game.character.dmg || 1);
 export const mulC = () => (1 - 0.08 * pl('caffeine')) * (game.character.cd || 1);
 export const durationFactor = () => 1 + 0.12 * pl('battery');
+/* Ersatzmagazin: zusätzliche Schüsse pro Salve. Der Blaster bekommt auf jeder Stufe einen,
+   Tacker und Gummiband nur auf Stufe 1, 3 und 5, sonst wird der Tag zu leicht. */
+export const extraShots = (k) => (k === 'blaster' ? pl('magazine') : ceil(pl('magazine') / 2));
 export const rangeFactor = () => (1 + 0.08 * pl('wateringcan')) * (game.character.range || 1);

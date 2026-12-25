@@ -13,6 +13,7 @@
     laser: 'battery',
     rubberband: 'clipchain',
     plant: 'wateringcan',
+    blaster: 'magazine',
   };
 
   /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.

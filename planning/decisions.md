@@ -33,16 +33,32 @@ Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons star
 | Gesperrt, 20 % je Waffe | 51 von 120 | 13 von 120 |
 | Gesperrt, 25 % je Waffe | 53 von 120 | 12 von 120 |
 
+## Schaumstoffblaster
+- **Name:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“.
+- **Unterschied zum Tacker:** Er zielt nicht selbst, sondern über die Laufrichtung. Dafür prallen die Pfeile auf andere Gegner ab.
+- **Freischalten:** 500 Gegner in einer Minute, zusammen mit dem Ersatzmagazin. Die zuerst geplanten 100 schaffte sogar der zufällige Bot fast immer schon in der ersten Spielminute. An 500 kommt in der ersten Runde der kluge Bot in 21 von 30 Runden, meist kurz vor 14 Uhr, der zufällige in 4 von 30.
+- **Keine Einarbeitungszeit:** Solange er gesperrt ist, sind die Runden wie vorher, es fehlt also nichts, was auszugleichen wäre.
+- **Ersatzmagazin:** Tacker und Gummiband bekommen nur auf Stufe 1, 3 und 5 einen Schuss mehr. Auf jeder Stufe wäre der Tag für den zufälligen Bot zu leicht geworden.
+
+Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
+
+| Stand | Bot klug | Bot zufällig |
+|---|---|---|
+| Vorher | 110 von 200 | 25 von 320 |
+| Ersatzmagazin auf jeder Stufe für alle | 104 von 190 | 47 von 320 |
+| Eingebaut | 58 von 100 | 19 von 200 |
+
 ## Spielfiguren
-- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Hausmeister und IT-Kollegin kommen dazu, sobald ihre Waffe befördert ist. Bei den fünf weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte Figuren bleiben erhalten.
+- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Hausmeister und IT-Kollegin kommen dazu, sobald ihre Waffe befördert ist. Bei den sechs weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte Figuren bleiben erhalten.
 - **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.
-- **Erfolge:** „Teamgeist“ verlangt weiterhin nur die ersten vier Figuren, „Betriebsausflug“ alle neun.
+- **Erfolge:** „Teamgeist“ verlangt weiterhin nur die ersten vier Figuren, „Betriebsausflug“ alle. Kommt eine Figur dazu, behält ihn, wer ihn schon hat, alle anderen brauchen auch die neue.
 
 Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe von je 80 Runden:
 
 | Figur | Gewonnen |
 |---|---|
 | Hausmeister | 62 |
+| Werkstudent | 49 |
 | Gärtnerin | 44 |
 | Sachbearbeiter | 42 |
 | IT-Kollegin | 41 |
@@ -55,7 +71,7 @@ Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe von je 8
 Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 
 ## Tägliche Schicht
-- Ab dem 1. Januar 2027 kommen alle neun Figuren vor. Frühere Tage behalten ihre Figur, damit schon gespielte Ergebnisse stimmen.
+- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster und Ersatzmagazin. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`).
 - Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
 - Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
 - Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.

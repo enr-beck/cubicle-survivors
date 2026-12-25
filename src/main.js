@@ -54,6 +54,12 @@ if (location.hash === '#test')
     get plants() {
       return game.plants;
     },
+    get shots() {
+      return game.shots;
+    },
+    get litter() {
+      return game.litter;
+    },
     get bands() {
       return game.bands;
     },

@@ -32,6 +32,8 @@ export function reset(d) {
   game.winT = 0;
   game.bands = [];
   game.plants = [];
+  game.litter = [];
+  game.killTimes = [];
   game.newAchievements = [];
   game.newCharacters = [];
   game.seen = {};
@@ -72,6 +74,7 @@ export function reset(d) {
     p: {},
     cd: {},
     spin: 0,
+    salvo: 0,
     hurt: 0,
   };
   show('play');
