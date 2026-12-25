@@ -32,6 +32,7 @@ export const game = {
   newAchievements: [],
   newCharacters: [],
   seen: {},
+  lastSpawn: {},
   msgQ: [],
   ev: null,
   cake: null,
