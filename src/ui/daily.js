@@ -1,11 +1,11 @@
 /* Bildschirm der täglichen Schicht. */
-import { $, formatNumber } from '../util.js';
+import { $ } from '../util.js';
+import { texts, formatNumber, formatDate } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';
-import { PLACES, DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
 import { audio } from '../sound.js';
-import { dailyShift } from '../game/shift.js';
+import { dailyShift, shiftDate } from '../game/shift.js';
 import { reset } from '../game/run.js';
 import { show } from './screens.js';
 import { updateShare } from './result.js';
@@ -14,21 +14,21 @@ let today = null;
 
 export function daily() {
   today = dailyShift();
-  const o = CHARACTERS[today.character],
+  const t = texts.daily,
     played = S.shift?.d === today.d,
     b = $('dchar').firstElementChild;
   b.src = icon(today.character);
-  b.style.background = o.c;
+  b.style.background = CHARACTERS[today.character].c;
   $('dl').innerHTML = [
-    ['Datum', today.date],
-    ['Figur', o.n],
-    ['Arbeitsplatz', PLACES[today.place].n],
-    ['Arbeitstag', DAY_TYPES[today.day].n],
-    ['Dein Bestwert heute', played ? formatNumber(S.shift.p) + ' Punkte' : 'noch keiner'],
+    [t.date, formatDate(shiftDate(today.d))],
+    [t.character, texts.characters[today.character].name],
+    [t.place, texts.places[today.place].name],
+    [t.day, texts.days[today.day].name],
+    [t.best, played ? t.points(formatNumber(S.shift.p)) : t.noBest],
   ]
     .map((a) => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`)
     .join('');
-  $('dstart').textContent = played ? 'Noch ein Versuch' : 'Schicht antreten';
+  $('dstart').textContent = played ? t.retry : t.start;
   updateShare(played);
   show('daily');
   $('daily').scrollTop = 0;
@@ -53,6 +53,6 @@ for (const b of document.querySelectorAll('.share button'))
         ok = document.execCommand('copy');
       } catch (_) {}
     }
-    b.textContent = ok ? 'Kopiert' : 'Text ist markiert, bitte selbst kopieren';
-    setTimeout(() => (b.textContent = 'Ergebnis kopieren'), 2200);
+    b.textContent = ok ? texts.daily.copied : texts.daily.copyFailed;
+    setTimeout(() => (b.textContent = texts.ui.copyResult), 2200);
   };

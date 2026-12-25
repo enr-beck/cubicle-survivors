@@ -1,6 +1,6 @@
 # Feierabend: Cubicle Survivors
 
-Ein Büro-Albtraum als Survivors-Spiel für den Browser. Halte von 9 bis 17 Uhr gegen lebende Aktenordner, E-Mails und Termine durch, dann will der Chef noch kurz mit dir reden. Die Spieltexte sind auf Deutsch.
+Ein Büro-Albtraum als Survivors-Spiel für den Browser. Halte von 9 bis 17 Uhr gegen lebende Aktenordner, E-Mails und Termine durch, dann will der Chef noch kurz mit dir reden. Das Spiel gibt es auf Deutsch und Englisch, umschalten lässt es sich mit **DE** und **EN** auf dem Startbildschirm.
 
 ## Spielen
 
@@ -30,14 +30,15 @@ HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`
 | `index.html`, `src/style.css` | Seitengerüst und Gestaltung |
 | `src/main.js` | Einstieg mit der Spielschleife |
 | `src/state.js`, `src/save.js` | Zustand der laufenden Runde und Spielstand |
-| `src/data/` | Waffen, Gegner, Tagesablauf, Figuren, Shop und Erfolge |
+| `src/lang/`, `src/i18n.js` | Spieltexte auf Deutsch (`de.js`) und Englisch (`en.js`), Sprachwahl |
+| `src/data/` | Werte zu Waffen, Gegnern, Tagesablauf, Figuren, Shop und Erfolgen |
 | `src/game/` | Spiellogik |
 | `src/graphics/` | Figuren und Zeichnen |
 | `src/ui/` | Bildschirme und Anzeigen |
 
-Die Speicherschlüssel beginnen mit `cubicle-survivors-`. Früher hieß das Spiel „Feierabend“ und speicherte unter `feierabend-` mit deutschen Feldnamen. Gibt es noch keinen neuen Stand, übernimmt das Spiel den alten automatisch.
+Die Speicherschlüssel beginnen mit `cubicle-survivors-`. Früher hieß das Spiel nur „Feierabend“ und speicherte unter `feierabend-` mit deutschen Feldnamen. Gibt es noch keinen neuen Stand, übernimmt das Spiel den alten automatisch.
 
-Bezeichner und Dateinamen sind auf Englisch, Spieltexte, Kommentare und Dokumentation auf Deutsch.
+Bezeichner und Dateinamen sind auf Englisch, Kommentare und Dokumentation auf Deutsch.
 
 Mit `#test` am Ende der Adresse stellt das Spiel unter `window.test` Hilfsfunktionen zum Testen bereit.
 

@@ -1,6 +1,6 @@
 /* Anzeigen während des Spiels. */
 import { $, min, clamp, clock } from '../util.js';
-import { EVENT } from '../data/days.js';
+import { texts } from '../i18n.js';
 import { game } from '../state.js';
 
 const last = {};
@@ -22,15 +22,17 @@ export function hud() {
     Math.round((game.p.xp / game.p.need) * 200) / 2,
     (v) => ($('xp').firstChild.style.width = min(100, v) + '%'),
   );
-  set(
-    'l',
-    'Level ' + game.p.lv + ', ' + game.kills + ' erledigt',
-    (v) => ($('lvl').textContent = v),
-  );
+  set('l', texts.hud.level(game.p.lv, game.kills), (v) => ($('lvl').textContent = v));
   set('w', game.p.hp < game.p.mh * 0.3, (v) => ($('edge').className = v ? 'low' : ''));
   set(
     'b',
-    game.boss ? game.boss.f.boss : game.ev ? EVENT[game.ev.k].n : game.cake ? EVENT.cake.n : '',
+    game.boss
+      ? texts.bosses[game.boss.k]
+      : game.ev
+        ? texts.events[game.ev.k].name
+        : game.cake
+          ? texts.events.cake.name
+          : '',
     (v) => {
       $('boss').hidden = !v;
       $('boss').firstElementChild.textContent = v;

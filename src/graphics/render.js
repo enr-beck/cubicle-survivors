@@ -5,6 +5,7 @@ import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
 import { put, putMid } from './sprites.js';
 import { WEAP } from '../data/weapons.js';
+import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, rangeFactor } from '../state.js';
 import { cableState, CS, props } from '../game/map.js';
@@ -349,7 +350,7 @@ export function draw(t) {
         g.font = '700 15px "Barlow Condensed",sans-serif';
         g.textAlign = 'center';
         g.fillStyle = '#fff';
-        g.fillText(floor(u * 100) + ' %', o.x + j, y - 44);
+        g.fillText(texts.percent(floor(u * 100)), o.x + j, y - 44);
       }
       if (o.sayT > 0)
         bubble(

@@ -1,7 +1,7 @@
 /* Verhalten der Gegner. */
 import { TAU, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
 import { vis } from '../canvas.js';
-import { CHATTER, TALK } from '../data/foes.js';
+import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
@@ -34,7 +34,7 @@ export function brain(e, dt) {
     if (d < 130) {
       game.p.slow = 0.12;
       if (!(e.sayT > 0)) {
-        e.say = pick(CHATTER);
+        e.say = pick(texts.chatter);
         e.sayT = 2.4;
       }
     }
@@ -78,7 +78,7 @@ export function brain(e, dt) {
       e.act = 2.2;
       game.shake = max(game.shake, 10);
       sfx('boom');
-      e.say = 'Neustart!';
+      e.say = texts.restart;
       e.sayT = 1.6;
       for (let i = 0; i < 26; i++) shoot('popup', e.x, e.y, (i / 26) * TAU, i % 2 ? 150 : 205, 14);
       for (let i = 0; i < 5; i++) spawn('error', e.x + rnd(-70, 70), e.y + rnd(-40, 40));
@@ -116,7 +116,7 @@ export function brain(e, dt) {
       if (m === 2)
         for (let i = 0; i < 9; i++) shoot('briefcase', e.x, e.y, a + (i - 4) * 0.2, 225, 13);
       else for (let i = 0; i < 20; i++) shoot('briefcase', e.x, e.y, (i / 20) * TAU + e.n, 160, 13);
-      e.say = pick(TALK);
+      e.say = pick(texts.managerTalk);
       e.sayT = 2.4;
     }
     e.act = 2.5;

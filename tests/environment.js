@@ -60,6 +60,7 @@ export default async (
       createElement: element,
       querySelectorAll: () => [],
       addEventListener: noop,
+      documentElement: element(),
       hidden: false,
     },
     localStorage: {

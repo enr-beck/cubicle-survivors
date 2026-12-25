@@ -95,8 +95,19 @@ export function loadCareer() {
     const o = readSave();
     if (o?.place === 'server' && o.achievements?.includes('manager')) S.place = 'server';
     const h = o?.shift;
-    if (h && typeof h.d === 'string' && typeof h.text === 'string')
-      S.shift = { d: h.d, text: h.text, p: floor(+h.p) || 0, n: floor(+h.n) || 1 };
+    if (h && typeof h.d === 'string' && (h.run || typeof h.text === 'string')) {
+      S.shift = { d: h.d, p: floor(+h.p) || 0, n: floor(+h.n) || 1 };
+      const r = h.run;
+      if (r)
+        S.shift.run = {
+          t: max(0, +r.t || 0),
+          k: floor(+r.k) || 0,
+          won: !!r.won,
+          n: floor(+r.n) || 1,
+        };
+      /* ältere Stände enthalten statt der Werte den fertigen deutschen Text */
+      else S.shift.text = h.text;
+    }
   } catch (e) {}
   /* bereits Geschafftes aus älteren Spielständen anerkennen. */
   try {

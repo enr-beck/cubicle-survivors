@@ -1,5 +1,7 @@
 /* Ende einer Runde: Gehalt, Bestwerte und Ergebnis zum Teilen. */
-import { $, clock, max, pick, euro, min, floor, formatNumber } from '../util.js';
+import { $, clock, max, pick, min, floor } from '../util.js';
+import { texts, euro, formatNumber, formatDate } from '../i18n.js';
+import { dailyShift, shiftDate } from '../game/shift.js';
 import { WEAP } from '../data/weapons.js';
 import { PLACES, DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
@@ -13,12 +15,11 @@ let best = null;
 try {
   best = JSON.parse(stored('best'));
 } catch (e) {}
-const showBest = () => {
+export const showBest = () => {
   $('best').textContent = best
-    ? (best.won ? 'überstanden, ' : clock(best.t) + ' Uhr, ') + best.k + ' erledigt'
-    : 'noch keiner';
+    ? texts.title.best(best.won, clock(best.t), best.k)
+    : texts.title.noBest;
 };
-showBest();
 /* Gesamtlohn der Runde, bereits Ausgezahltes wird abgezogen, damit Überstunden nicht doppelt zählen */
 const wage = () =>
   Math.round(
@@ -47,22 +48,12 @@ export function finish(win) {
   show('end');
   $('edge').className = '';
   sfx(win ? 'win' : 'boom');
-  $('eh').textContent = win
-    ? 'Endlich Feierabend!'
-    : game.T > 480
-      ? 'Burnout nach Dienstschluss'
-      : 'Burnout um ' + clock(game.T) + ' Uhr';
+  const t = texts.result;
+  $('eh').textContent = win ? t.won : game.T > 480 ? t.lostLate : t.lost(clock(game.T));
   $('ep').textContent = win
-    ? (game.place === 'server'
-        ? 'Das Update ist abgebrochen und du bist frei.'
-        : 'Der Chef ist sprachlos und du bist frei.') +
-      ' Bis morgen, neun Uhr.' +
-      (unlocksDay ? ' Neu freigeschaltet: ' + DAY_TYPES[S.maxDay].n + '.' : '')
-    : pick([
-        'Die Personalabteilung wünscht gute Besserung.',
-        'Deine Zimmerpflanze übernimmt vorerst.',
-        'Der Drucker hat gewonnen. Wie immer.',
-      ]);
+    ? (game.place === 'server' ? t.wonServer : t.wonOffice) +
+      (unlocksDay ? t.dayUnlocked(texts.days[S.maxDay].name) : '')
+    : pick(t.comfort);
   const nb = !best || (win && !best.won) || ((win === !!best.won || win) && game.T > best.t);
   if (!game.dailyRun && nb && !(best && best.won && !win)) {
     best = { t: game.T, k: game.kills, won: win || !!(best && best.won) };
@@ -72,12 +63,14 @@ export function finish(win) {
   }
   showBest();
   $('es').innerHTML = [
-    ['Gehalt', '+' + euro(plus)],
-    ['Arbeitstag', game.day.n + (game.place === 'server' ? ', Serverraum' : '')],
-    ['Uhrzeit', clock(game.T) + ' Uhr'],
-    ['Erledigte Vorgänge', game.kills],
-    ['Level', game.p.lv],
-    ...(game.newAchievements.length ? [['Neue Erfolge', game.newAchievements.join(', ')]] : []),
+    [t.pay, '+' + euro(plus)],
+    [t.day, texts.days[ti].name + (game.place === 'server' ? ', ' + texts.places.server.name : '')],
+    [t.time, t.clock(clock(game.T))],
+    [t.kills, game.kills],
+    [t.level, game.p.lv],
+    ...(game.newAchievements.length
+      ? [[t.achievements, game.newAchievements.map((k) => texts.achievements[k].name).join(', ')]]
+      : []),
   ]
     .map((a) => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`)
     .join('');
@@ -88,11 +81,11 @@ export function finish(win) {
   $('bars').innerHTML = r
     .map(
       ([k, v]) =>
-        `<div class="bar"><span>${WEAP[k].n}</span><i style="width:${(v / mx) * 100}%"></i><b>${v > 9999 ? Math.round(v / 1000) + ' Tsd.' : Math.round(v)}</b></div>`,
+        `<div class="bar"><span>${texts.weapons[k].name}</span><i style="width:${(v / mx) * 100}%"></i><b>${v > 9999 ? texts.thousands(Math.round(v / 1000)) : Math.round(v)}</b></div>`,
     )
     .join('');
   $('more').hidden = !win || !!game.dailyRun;
-  $('again').textContent = game.dailyRun ? 'Noch ein Versuch' : 'Neuer Arbeitstag';
+  $('again').textContent = game.dailyRun ? texts.daily.retry : t.newDay;
   if (game.dailyRun) recordDaily(win);
   updateShare(!!game.dailyRun);
   $('again').focus({ preventScroll: true });
@@ -107,47 +100,50 @@ function recordDaily(win) {
       (win ? 2000 + max(0, floor((720 - game.T) * 10)) : 0),
     previous = S.shift?.d === q.d ? S.shift : null,
     n = (previous?.n || 0) + 1;
-  let z = '';
-  for (let i = 0; i < 8; i++) z += game.T >= (i + 1) * 60 ? '🟩' : game.T >= i * 60 ? '🟥' : '⬜';
-  z += win ? '🏆' : game.T >= 480 ? '🟥' : '⬜';
-  const text =
-    'Cubicle Survivors, tägliche Schicht ' +
-    q.date +
-    '\n' +
-    CHARACTERS[q.character].n +
-    ', ' +
-    PLACES[q.place].n +
-    ', ' +
-    DAY_TYPES[q.day].n +
-    '\n' +
-    z +
-    '\n' +
-    (win ? 'Feierabend' : 'Burnout') +
-    ' um ' +
-    clock(game.T) +
-    ' Uhr, ' +
-    formatNumber(game.kills) +
-    ' erledigt\n' +
-    formatNumber(points) +
-    ' Punkte im ' +
-    n +
-    '. Versuch';
-  const improved = !previous || points > previous.p;
-  S.shift = { d: q.d, p: improved ? points : previous.p, text: improved ? text : previous.text, n };
+  /* gespeichert werden nur die Werte, der Text dazu entsteht beim Anzeigen in der gewählten Sprache */
+  S.shift =
+    !previous || points > previous.p
+      ? { d: q.d, p: points, n, run: { t: game.T, k: game.kills, won: win, n } }
+      : { ...previous, n };
   save();
   $('es').insertAdjacentHTML(
     'beforeend',
-    '<div><dt>Punkte</dt><dd>' +
+    '<div><dt>' +
+      texts.result.points +
+      '</dt><dd>' +
       formatNumber(points) +
-      '</dd></div><div><dt>Tagesbestwert</dt><dd>' +
+      '</dd></div><div><dt>' +
+      texts.result.dailyBest +
+      '</dt><dd>' +
       formatNumber(S.shift.p) +
       '</dd></div>',
   );
 }
 
+export function shareText({ d, p, run, text }) {
+  /* Ergebnisse aus älteren Spielständen gibt es nur als fertigen Text */
+  if (!run) return text;
+  const q = dailyShift(shiftDate(d));
+  let marks = '';
+  for (let i = 0; i < 8; i++) marks += run.t >= (i + 1) * 60 ? '🟩' : run.t >= i * 60 ? '🟥' : '⬜';
+  marks += run.won ? '🏆' : run.t >= 480 ? '🟥' : '⬜';
+  return texts.result.share({
+    date: formatDate(shiftDate(d)),
+    character: texts.characters[q.character].name,
+    place: texts.places[q.place].name,
+    day: texts.days[q.day].name,
+    marks,
+    won: run.won,
+    clock: clock(run.t),
+    kills: formatNumber(run.k),
+    points: formatNumber(p),
+    attempt: run.n,
+  });
+}
+
 export function updateShare(visible) {
   for (const b of document.querySelectorAll('.share')) {
     b.hidden = !visible;
-    if (visible) b.firstElementChild.value = S.shift.text;
+    if (visible) b.firstElementChild.value = shareText(S.shift);
   }
 }

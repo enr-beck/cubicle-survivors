@@ -18,10 +18,8 @@ export function seededRandom(t) {
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
 }
-export const euro = (n) => n.toLocaleString('de-DE') + '\u00a0€';
 export const clock = (t) => {
   const m = 540 + floor(t),
     h = floor(m / 60) % 24;
   return String(h).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 };
-export const formatNumber = (n) => n.toLocaleString('de-DE');

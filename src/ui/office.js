@@ -1,8 +1,9 @@
 /* Personalbüro. */
-import { $, euro } from '../util.js';
+import { $ } from '../util.js';
+import { texts, euro } from '../i18n.js';
 import { calm } from '../canvas.js';
 import { icon } from '../graphics/sprites.js';
-import { WEAP, PASS } from '../data/weapons.js';
+import { WEAP } from '../data/weapons.js';
 import { PLACES, DAY_TYPES } from '../data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
 import { S, isUnlocked, upgradeLevel, save } from '../save.js';
@@ -10,37 +11,41 @@ import { audio, sfx } from '../sound.js';
 import { show } from './screens.js';
 
 export function office() {
+  const t = texts.office,
+    pay = (o) => (o.money === 1 ? t.normalPay : t.morePay(Math.round(o.money * 100 - 100)));
   $('balance').textContent = euro(S.money);
   $('people').innerHTML = Object.entries(CHARACTERS)
     .map(([k, o]) => {
       const owned = S.owned.includes(k),
         active = S.character === k;
-      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" style="--c:${o.c}"><img src="${icon(k)}" alt=""><strong>${o.n}</strong><span>${o.d}</span><em>${active ? 'Heute im Dienst' : owned ? 'Auswählen' : S.money >= o.price ? 'Einstellen für ' + euro(o.price) : 'Kostet ' + euro(o.price)}</em></button>`;
+      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" style="--c:${o.c}"><img src="${icon(k)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span><em>${active ? t.onDuty : owned ? t.choose : S.money >= o.price ? t.hire(euro(o.price)) : t.costs(euro(o.price))}</em></button>`;
     })
     .join('');
   $('places').innerHTML = Object.entries(PLACES)
     .map(
       ([k, o]) =>
-        `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}><strong>${o.n}</strong><span>${isUnlocked(o) ? o.d : 'Erst den Chef besiegen.'}</span><em>${o.money === 1 ? 'Normales Gehalt' : Math.round(o.money * 100 - 100) + ' % mehr Gehalt'}</em></button>`,
+        `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}><strong>${texts.places[k].name}</strong><span>${isUnlocked(o) ? texts.places[k].text : t.beatManager}</span><em>${pay(o)}</em></button>`,
     )
     .join('');
   $('days').innerHTML = DAY_TYPES.map(
     (o, i) =>
-      `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${i > S.maxDay ? 'disabled' : ''}><strong>${o.n}</strong><span>${i > S.maxDay ? 'Erst „' + DAY_TYPES[i - 1].n + '“ überstehen.' : o.d}</span><em>${o.money === 1 ? 'Normales Gehalt' : Math.round(o.money * 100 - 100) + ' % mehr Gehalt'}</em></button>`,
+      `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${i > S.maxDay ? 'disabled' : ''}><strong>${texts.days[i].name}</strong><span>${i > S.maxDay ? t.surviveDay(texts.days[i - 1].name) : texts.days[i].text}</span><em>${pay(o)}</em></button>`,
   ).join('');
   $('upgrades').innerHTML = Object.entries(UPGRADES)
     .map(([k, o]) => {
       const l = upgradeLevel(k),
         p = o.p[l];
-      return `<div><img src="${icon(o.i)}" alt=""><div><strong>${o.n}</strong><span>${o.d}${o.p.length > 1 ? ' pro Stufe' : ''}</span><div class="pips" role="img" aria-label="Stufe ${l} von ${o.p.length}">${o.p.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div><button id="buy-${k}" data-k="${k}" aria-label="${o.n} kaufen" ${p === undefined || S.money < p ? 'disabled' : ''}>${p === undefined ? 'Voll' : euro(p)}</button></div>`;
+      return `<div><img src="${icon(o.i)}" alt=""><div><strong>${texts.upgrades[k].name}</strong><span>${texts.upgrades[k].text}${o.p.length > 1 ? t.perLevel : ''}</span><div class="pips" role="img" aria-label="${t.levelOf(l, o.p.length)}">${o.p.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div><button id="buy-${k}" data-k="${k}" aria-label="${t.buy(texts.upgrades[k].name)}" ${p === undefined || S.money < p ? 'disabled' : ''}>${p === undefined ? t.full : euro(p)}</button></div>`;
     })
     .join('');
-  $('achievementsTitle').textContent =
-    'Erfolge (' + S.achievements.length + ' von ' + Object.keys(ACHIEVEMENTS).length + ')';
+  $('achievementsTitle').textContent = t.achievements(
+    S.achievements.length,
+    Object.keys(ACHIEVEMENTS).length,
+  );
   $('achievements').innerHTML = Object.entries(ACHIEVEMENTS)
     .map(([k, o]) => {
       const done = S.achievements.includes(k);
-      return `<div class="${done ? 'done' : ''}"><img src="${icon(o.w ? WEAP[o.w].i : 'money')}" alt=""><div><strong>${o.n}</strong><span>${o.d}</span><span><b>${done ? 'Geschafft: ' : 'Belohnung: '}${o.w ? WEAP[o.w].n + ' mit ' + PASS[WEAP[o.w].mate].n : euro(o.g)}</b></span></div></div>`;
+      return `<div class="${done ? 'done' : ''}"><img src="${icon(o.w ? WEAP[o.w].i : 'money')}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? t.weaponWithGear(texts.weapons[o.w].name, texts.gear[WEAP[o.w].mate].name) : euro(o.g)}</b></span></div></div>`;
     })
     .join('');
 }

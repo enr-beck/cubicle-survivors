@@ -1,4 +1,4 @@
-/* Gegner und ihre Sprüche. */
+/* Gegner. Namen und Sprüche stehen in src/lang/. */
 
 export const FOE = {
   note: { hp: 9, v: 66, dm: 6, r: 13, xp: 1 },
@@ -13,7 +13,6 @@ export const FOE = {
     dm: 11,
     r: 18,
     xp: 4,
-    intro: 'Excel-Tabelle! Sie zerfällt in fliegende Zellen.',
   },
   consultant: {
     hp: 42,
@@ -22,7 +21,6 @@ export const FOE = {
     r: 15,
     xp: 6,
     cap: 2,
-    intro: 'Der Berater treibt alle an. Schalte ihn zuerst aus!',
   },
   chatterbox: {
     hp: 56,
@@ -31,26 +29,10 @@ export const FOE = {
     r: 16,
     xp: 6,
     cap: 2,
-    intro: 'Der Quasselkollege hält dich auf. Bloß weg!',
   },
-  printer: { hp: 950, v: 46, dm: 15, r: 46, xp: 40, boss: 'Der Drucker (Papierstau)' },
-  meeting: { hp: 3600, v: 50, dm: 22, r: 54, xp: 80, boss: 'Das Meeting' },
+  printer: { hp: 950, v: 46, dm: 15, r: 46, xp: 40, boss: true },
+  meeting: { hp: 3600, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   error: { hp: 9, v: 70, dm: 6, r: 13, xp: 1 },
-  update: { hp: 18000, v: 54, dm: 24, r: 50, xp: 120, boss: 'Das Zwangs-Update' },
-  manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: 'Der Chef' },
+  update: { hp: 18000, v: 54, dm: 24, r: 50, xp: 120, boss: true },
+  manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
-export const CHATTER = [
-  'Also, am Wochenende …',
-  'Weißt du, wen ich traf?',
-  'Apropos Urlaub …',
-  'Und dann sagt der …',
-  'Hast du kurz? Also …',
-];
-export const TALK = [
-  'Hast du kurz Zeit?',
-  'Nur eine Kleinigkeit!',
-  'Das brauche ich bis gestern.',
-  'Wir sind hier wie eine Familie.',
-  'Kannst du Samstag?',
-  'Halber Tag Urlaub heute?',
-];

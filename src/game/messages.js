@@ -1,6 +1,6 @@
 /* Meldungen und Erfolge. */
-import { $, euro } from '../util.js';
-import { WEAP } from '../data/weapons.js';
+import { $ } from '../util.js';
+import { texts, euro } from '../i18n.js';
 import { ACHIEVEMENTS } from '../data/career.js';
 import { save, S } from '../save.js';
 import { sfx } from '../sound.js';
@@ -32,7 +32,13 @@ export function earn(k) {
   S.achievements.push(k);
   S.money += o.g || 0;
   save();
-  game.newAchievements.push(o.n);
+  game.newAchievements.push(k);
   sfx('lvl');
-  say('Erfolg „' + o.n + '“: ' + (o.w ? WEAP[o.w].n + ' freigeschaltet!' : euro(o.g) + ' Prämie!'));
+  const m = texts.messages;
+  say(
+    m.achievement(
+      texts.achievements[k].name,
+      o.w ? m.unlocked(texts.weapons[o.w].name) : m.bonus(euro(o.g)),
+    ),
+  );
 }

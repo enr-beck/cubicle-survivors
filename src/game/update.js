@@ -1,7 +1,8 @@
 /* Ein Zeitschritt des Spiels. */
 import { abs, floor, TAU, min, max, sin, cos, hypot, random, rnd, pick, clock } from '../util.js';
 import { vis } from '../canvas.js';
-import { DAY, BOSSES, PLACES } from '../data/days.js';
+import { DAY, BOSSES } from '../data/days.js';
+import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game, pl } from '../state.js';
 import { CS, cableState, props, solid } from './map.js';
@@ -49,9 +50,8 @@ export function update(dt) {
   if (m !== game.hour) {
     game.hour = m;
     if (m === 3) earn('noon');
-    const d = DAY[m];
-    if (d) say(PLACES[game.place].say?.[m] || d[0]);
-    else if (m > 8) say('Überstunden: ' + clock(game.T) + ' Uhr. Niemand dankt es dir.');
+    if (DAY[m]) say(texts.places[game.place].hours?.[m] || texts.hours[m]);
+    else if (m > 8) say(texts.messages.overtime(clock(game.T)));
     const b = BOSSES[m] || (m > 8 && m % 2 === 0 ? pick(['printer', 'meeting', 'manager']) : 0);
     if (b) {
       game.boss = spawn(b === 'manager' && game.place === 'server' ? 'update' : b);
@@ -60,7 +60,7 @@ export function update(dt) {
     }
   }
   /* Nachschub */
-  const kinds = DAY[min(m, 8)][1],
+  const kinds = DAY[min(m, 8)],
     want = min(200, 15 + game.T * 0.3) * game.day.count;
   game.spawnT -= dt;
   if (game.spawnT <= 0) {
@@ -312,7 +312,7 @@ export function update(dt) {
   game.texts = game.texts.filter((t) => t.t > 0);
   game.shake = max(0, game.shake - dt * 30);
   if (mail) {
-    offer('Hauspost für dich');
+    offer(texts.offers.parcel);
     return;
   }
   if (game.p.xp >= game.p.need) {
@@ -321,6 +321,6 @@ export function update(dt) {
     if (game.p.lv === 20) earn('greenthumb');
     game.p.need = floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
     game.p.hp = min(game.p.mh, game.p.hp + 4);
-    offer('Level ' + game.p.lv + ': Such dir was aus');
+    offer(texts.offers.levelUp(game.p.lv));
   }
 }

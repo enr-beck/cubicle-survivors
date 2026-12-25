@@ -114,7 +114,8 @@
     if (test.s.state !== 'end') test.finish(false);
     const s = test.s;
     return {
-      won: document.getElementById('eh').textContent.includes('Endlich'),
+      /* Ältere Fassungen des Spiels, mit denen simulation.js vergleichen kann, melden den Sieg nur als Text */
+      won: s.won ?? document.getElementById('eh').textContent.includes('Endlich'),
       seconds: Math.round(s.T),
       level: s.p.lv,
       weapons: { ...s.p.w },
