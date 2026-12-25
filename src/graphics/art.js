@@ -859,6 +859,361 @@ export const ART = {
       );
     },
   ],
+  /* Kantine: Vertreter für die Gegner aus dem Büro */
+  pea: [
+    42,
+    42,
+    (c, f) => {
+      legs(c, 6, f);
+      dot(c, 0, -21, 14.5, '#7cc04b', true);
+      dot(c, -6, -29, 3.2, '#b5e48a');
+      line(
+        c,
+        [
+          [1, -35],
+          [3, -40],
+          [8, -40],
+        ],
+        3,
+        '#3f7a2c',
+      );
+      eyes(c, 0, -23, 6, 4.4);
+      line(
+        c,
+        [
+          [-4, -12],
+          [0, -14],
+          [4, -12],
+        ],
+        2.5,
+      );
+    },
+  ],
+  fly: [
+    68,
+    50,
+    (c, f) => {
+      const w = f * 9;
+      for (const s of [-1, 1]) {
+        c.save();
+        c.translate(s * 11, -29);
+        c.rotate(s * (-0.45 - w * 0.05));
+        dot(c, s * 9, 0, 13, '#d5ecf5', true, 7);
+        c.restore();
+        for (const x of [5, 11])
+          line(
+            c,
+            [
+              [s * x, -13],
+              [s * (x + 3), -5],
+            ],
+            2.5,
+          );
+      }
+      dot(c, 0, -20, 14, '#4d5670', true, 11);
+      line(
+        c,
+        [
+          [-6, -12],
+          [6, -12],
+        ],
+        2.5,
+        '#8893b3',
+      );
+      for (const s of [-1, 1]) {
+        dot(c, s * 8, -27, 7.5, '#dc3a35', true);
+        eye(c, s * 7.5, -26, 4.4, s * 6.5, -25.5, 2);
+        line(
+          c,
+          [
+            [s * 15, -35],
+            [s * 4, -31],
+          ],
+          3,
+        );
+      }
+    },
+  ],
+  tureen: [
+    60,
+    64,
+    (c, f) => {
+      legs(c, 9, f, 9);
+      for (const s of [-1, 1]) dot(c, s * 21, -29, 5, '#d9d2e2', true, 6);
+      curl(c, '#fbf6e9', 'M-21-38L21-38Q22-9 8-8L-8-8Q-22-9-21-38Z');
+      line(
+        c,
+        [
+          [-17, -16],
+          [17, -16],
+        ],
+        3,
+        '#5b8fb0',
+      );
+      /* Suppe läuft über den Rand */
+      curl(
+        c,
+        '#8fae3c',
+        'M-20-38L20-38Q19-29 14-33Q10-22 6-32Q-1-28-6-33Q-13-24-14-33Q-19-30-20-38Z',
+      );
+      c.save();
+      c.translate(0, -39 - Math.abs(f) * 3);
+      c.rotate(f * 0.08);
+      curl(c, '#fbf6e9', 'M-23 0Q-20-15 0-15Q20-15 23 0Z');
+      dot(c, 0, -17, 4, '#5b8fb0', true);
+      c.restore();
+      eyes(c, 0, -24, 8, 4.8);
+    },
+  ],
+  microwave: [
+    64,
+    56,
+    (c, f) => {
+      legs(c, 13, f, 9);
+      box(c, -25, -44, 50, 36, 5, '#dfe4ea');
+      box(c, -21, -40, 32, 28, 4, '#ffcf6b');
+      eyes(c, -5, -28, 7, 4.6);
+      line(
+        c,
+        [
+          [-10, -17],
+          [0, -17],
+        ],
+        2.5,
+      );
+      box(c, 14, -40, 8, 6, 1, '#8ff0a8', false);
+      for (const y of [-29, -23]) dot(c, 18, y, 2, '#5b6488');
+      dot(c, 18, -15, 3.4, '#dc3a35', true);
+    },
+  ],
+  gateau: [
+    64,
+    70,
+    (c, f) => {
+      legs(c, 9, f, 10);
+      box(c, -23, -40, 46, 32, 5, '#d79a63');
+      box(c, -23, -20, 46, 5, 0, '#fff', false);
+      box(c, -23, -40, 46, 32, 5, 'transparent');
+      curl(
+        c,
+        '#ff9dae',
+        'M-24-37Q-25-49-16-49L16-49Q25-49 24-37Q20-29 15-37Q10-31 5-37Q0-30-5-37Q-10-31-15-37Q-20-29-24-37Z',
+      );
+      for (const x of [-14, 0, 14]) dot(c, x, -52, 5, '#dc3a35', true);
+      eyes(c, 0, -28, 8, 5);
+      curl(c, INK, 'M-11-17L11-17L7-10L3.5-14L0-10L-3.5-14L-7-10Z');
+    },
+  ],
+  slice: [
+    36,
+    40,
+    (c, f) => {
+      legs(c, 5, f, 6);
+      poly(
+        c,
+        [
+          [-12, -24],
+          [12, -28],
+          [12, -6],
+          [-12, -6],
+        ],
+        '#d79a63',
+      );
+      line(
+        c,
+        [
+          [-10, -11],
+          [10, -11],
+        ],
+        3,
+        '#fff',
+      );
+      poly(
+        c,
+        [
+          [-13, -23],
+          [12, -32],
+          [13, -24],
+          [-12, -18],
+        ],
+        '#ff9dae',
+      );
+      dot(c, 5, -33, 3.6, '#dc3a35', true);
+      eyes(c, 1, -16, 5, 3.4, 0);
+    },
+  ],
+  menu: [
+    54,
+    64,
+    (c, f) => {
+      legs(c, 8, f, 9);
+      box(c, -20, -54, 40, 46, 3, '#9a6238');
+      box(c, -16, -50, 32, 38, 1, '#2f4a40');
+      line(
+        c,
+        [
+          [-8, -45],
+          [8, -45],
+        ],
+        2.5,
+        '#ffd94a',
+      );
+      eyes(c, 0, -34, 8, 5);
+      for (const [y, w] of [
+        [-24, 9],
+        [-19, 5],
+      ]) {
+        line(
+          c,
+          [
+            [-12, y],
+            [-12 + w, y],
+          ],
+          2,
+          '#fff',
+        );
+        line(
+          c,
+          [
+            [8, y],
+            [12, y],
+          ],
+          2,
+          '#ffd94a',
+        );
+      }
+      line(
+        c,
+        [
+          [-5, -16],
+          [0, -18],
+          [5, -16],
+        ],
+        2.5,
+        '#fff',
+      );
+    },
+  ],
+  cutlery: [
+    80,
+    82,
+    person({
+      shirt: '#fbf6e9',
+      dim: '#d8cfba',
+      legs: '#5b6488',
+      skin: '#e0b48f',
+      back: (c) => {
+        /* Gabel und Löffel ragen aus dem Beutel */
+        line(
+          c,
+          [
+            [-27, -36],
+            [-31, -58],
+          ],
+          6,
+        );
+        line(
+          c,
+          [
+            [-27, -36],
+            [-31, -58],
+          ],
+          2.6,
+          '#d5dce5',
+        );
+        for (const x of [-36, -32, -28])
+          line(
+            c,
+            [
+              [x, -66],
+              [x + 1.5, -57],
+            ],
+            3.2,
+            '#8c98a6',
+          );
+        line(
+          c,
+          [
+            [-20, -36],
+            [-20, -56],
+          ],
+          6,
+        );
+        line(
+          c,
+          [
+            [-20, -36],
+            [-20, -56],
+          ],
+          2.6,
+          '#d5dce5',
+        );
+        dot(c, -20, -60, 4.5, '#d5dce5', true, 6);
+        curl(c, '#5b8fb0', 'M-14-41Q-22-46-28-41Q-38-28-32-17Q-20-10-12-17Z');
+        line(
+          c,
+          [
+            [-28, -39],
+            [-15, -39],
+          ],
+          3.5,
+          '#ffd94a',
+        );
+      },
+      front: (c) => {
+        for (const y of [-32, -25, -18]) box(c, -12, y, 24, 3.5, 0, '#5b8fb0', false);
+      },
+      hair: (c) => {
+        curl(c, '#5b8fb0', 'M-16-54Q-17-73 0-73Q17-73 16-54Z');
+        box(c, -17, -57, 34, 5, 2, '#ffd94a');
+        box(c, -15, -53, 30, 11, 2, INK, false);
+      },
+    }),
+  ],
+  waffle: [
+    78,
+    68,
+    (c, f) => {
+      legs(c, 13, f, 9);
+      box(c, -24, -31, 48, 23, 8, '#5b6488');
+      line(
+        c,
+        [
+          [24, -24],
+          [31, -24],
+        ],
+        7,
+      );
+      eyes(c, 0, -21, 9, 5);
+      line(
+        c,
+        [
+          [-5, -12],
+          [5, -12],
+        ],
+        2.5,
+      );
+      box(c, -21, -38, 42, 8, 3, '#e9b257');
+      for (const x of [-12, -4, 4, 12])
+        line(
+          c,
+          [
+            [x, -36],
+            [x, -32],
+          ],
+          2,
+          '#a9702a',
+        );
+      /* offener Deckel mit Waffelmuster */
+      c.save();
+      c.translate(-23, -39);
+      c.rotate(-0.16 - f * 0.03);
+      box(c, 0, -15, 47, 14, 6, '#7a84ac');
+      box(c, 5, -5, 37, 5, 1, '#3a3450', false);
+      dot(c, 38, -9, 2.4, '#ff5a4d');
+      c.restore();
+    },
+  ],
   printer: [
     150,
     140,
@@ -1252,6 +1607,343 @@ export const ART = {
         ],
         2.5,
       );
+    },
+  ],
+  /* Datenpaket: Karton aus Nullen und Einsen mit Flügeln */
+  packet: [
+    64,
+    48,
+    (c, f) => {
+      const w = f * 9;
+      for (const s of [-1, 1])
+        poly(
+          c,
+          [
+            [s * 15, -22],
+            [s * 28, -32 - w],
+            [s * 27, -22 - w * 0.4],
+            [s * 24, -18],
+          ],
+          '#8fe3ff',
+        );
+      poly(
+        c,
+        [
+          [-16, -31],
+          [-10, -40],
+          [20, -40],
+          [15, -31],
+        ],
+        '#a8c4ff',
+      );
+      poly(
+        c,
+        [
+          [15, -31],
+          [20, -40],
+          [20, -16],
+          [15, -8],
+        ],
+        '#2c4f9e',
+      );
+      box(c, -16, -31, 31, 23, 2, '#4f7fe0');
+      eyes(c, -1, -23, 7, 4.4);
+      /* 1 0 1 */
+      for (const x of [-9, 8])
+        line(
+          c,
+          [
+            [x, -15.5],
+            [x, -11.5],
+          ],
+          2.2,
+          '#fff',
+        );
+      c.save();
+      c.lineWidth = 2;
+      c.strokeStyle = '#fff';
+      c.beginPath();
+      c.ellipse(-0.5, -13.5, 2.4, 2.2, 0, 0, TAU);
+      c.stroke();
+      c.restore();
+    },
+  ],
+  /* Festplatte: Scheibe und Schreibarm liegen offen */
+  drive: [
+    54,
+    68,
+    (c, f) => {
+      legs(c, 9, f, 10);
+      box(c, -20, -62, 40, 54, 5, '#aab4c4');
+      box(c, 13, -59, 5, 48, 2, '#8290a5', false);
+      dot(c, -1, -42, 15, '#e8eef6', true);
+      dot(c, -1, -42, 10.5, '#cfd9e6');
+      for (const x of [-16, 16]) for (const y of [-58, -12]) dot(c, x, y, 1.6, INK);
+      eyes(c, -1, -43, 7, 5);
+      box(c, -14, -22, 26, 10, 2, '#2f8f6b');
+      for (const x of [-9, -2, 5]) box(c, x, -19.5, 4, 5, 1, '#ffd94a', false);
+      line(
+        c,
+        [
+          [14, -25],
+          [5 + f * 2, -33],
+        ],
+        4,
+      );
+    },
+  ],
+  router: [
+    62,
+    56,
+    (c, f) => {
+      legs(c, 10, f);
+      for (const s of [-1, 1]) {
+        const x = s * (20 + f * s * 1.5);
+        line(
+          c,
+          [
+            [s * 14, -27],
+            [x, -48],
+          ],
+          7,
+        );
+        line(
+          c,
+          [
+            [s * 14, -27],
+            [x, -48],
+          ],
+          2.5,
+          '#5b6488',
+        );
+        dot(c, x, -49, 3.6, '#dc3a35', true);
+      }
+      box(c, -23, -31, 46, 23, 6, '#3b4260');
+      box(c, -19, -14, 38, 4, 1, '#262b42', false);
+      for (let i = 0; i < 4; i++)
+        dot(c, -12 + i * 8, -12, 1.8, i % 2 === (f > 0 ? 1 : 0) ? '#8ff0a8' : '#ffd94a');
+      eyes(c, 0, -22, 8, 5);
+      /* Funkwellen */
+      c.save();
+      for (const [w, q] of [
+        [6, INK],
+        [3, '#6fd0ff'],
+      ]) {
+        c.lineWidth = w;
+        c.strokeStyle = q;
+        for (const r of [6, 13]) {
+          c.beginPath();
+          c.arc(0, -36, r, PI * 1.25, PI * 1.75);
+          c.stroke();
+        }
+      }
+      c.restore();
+    },
+  ],
+  /* Pop-up-Fenster mit Werbung, dahinter schon das nächste */
+  ad: [
+    66,
+    66,
+    (c, f) => {
+      legs(c, 9, f, 10);
+      box(c, -17, -61, 44, 40, 3, '#ffd94a');
+      box(c, -17, -61, 44, 9, 3, '#3d6fd1');
+      box(c, -25, -53, 46, 45, 3, '#fff');
+      box(c, -25, -53, 46, 12, 3, '#3d6fd1');
+      box(c, 10, -51, 8, 8, 1, '#dc3a35', false);
+      for (const s of [-1, 1])
+        line(
+          c,
+          [
+            [14 - s * 2, -49],
+            [14 + s * 2, -45],
+          ],
+          1.8,
+          '#fff',
+        );
+      eyes(c, -2, -31, 8, 5.2);
+      /* der Knopf, den man besser nicht drückt */
+      box(c, -16, -20, 28, 8, 3, '#5cae5a');
+      line(
+        c,
+        [
+          [-9, -16],
+          [5, -16],
+        ],
+        2,
+        '#fff',
+      );
+    },
+  ],
+  miniad: [
+    36,
+    38,
+    (c, f) => {
+      legs(c, 5, f, 6);
+      box(c, -12, -28, 24, 22, 2, '#ffd94a');
+      box(c, -12, -28, 24, 8, 2, '#3d6fd1');
+      box(c, 5, -26, 4, 4, 0, '#dc3a35', false);
+      eyes(c, 0, -14, 5, 3.4);
+    },
+  ],
+  /* Logdatei: Terminal voller Zeilen */
+  log: [
+    52,
+    62,
+    (c, f) => {
+      legs(c, 8, f, 9);
+      box(c, -19, -53, 38, 45, 3, '#1d2433');
+      box(c, -19, -53, 38, 8, 3, '#8c98a6');
+      for (const [x, q] of [
+        [-14, '#dc3a35'],
+        [-9, '#ffd94a'],
+        [-4, '#5cae5a'],
+      ])
+        dot(c, x, -49, 1.7, q);
+      for (const [y, a, q] of [
+        [-41, 9, '#8ff0a8'],
+        [-22, 13, '#8ff0a8'],
+        [-17.5, 4, '#ff9dae'],
+        [-13, 10, '#8ff0a8'],
+      ])
+        line(
+          c,
+          [
+            [-14, y],
+            [a, y],
+          ],
+          2,
+          q,
+        );
+      eyes(c, 0, -31, 8, 5);
+    },
+  ],
+  /* Datenkrake: hält Büroklammern in den Armen */
+  octopus: [
+    76,
+    76,
+    (c, f) => {
+      for (const s of [-1, 1])
+        for (const [w, q] of [
+          [10, INK],
+          [5.5, '#8a5cc0'],
+        ]) {
+          c.save();
+          c.lineWidth = w;
+          c.strokeStyle = q;
+          c.beginPath();
+          c.moveTo(s * 5, -20);
+          c.quadraticCurveTo(s * 7, -6, s * (13 + f * s * 2), -5);
+          c.moveTo(s * 12, -22);
+          c.quadraticCurveTo(s * 16, -9, s * (26 - f * s * 2), -9);
+          c.moveTo(s * 14, -28);
+          c.quadraticCurveTo(s * 29, -20, s * 29, -34 + f * s * 2);
+          c.stroke();
+          c.restore();
+        }
+      for (const [s, q] of [
+        [-1, '#6fd0ff'],
+        [1, '#ffd94a'],
+      ]) {
+        c.save();
+        c.translate(s * 29, -32 + f * s * 2);
+        clip(c, q);
+        c.restore();
+      }
+      curl(c, '#a274d8', 'M-20-24Q-28-68 0-69Q28-68 20-24Q0-14-20-24Z');
+      dot(c, 11, -57, 3, '#c9a5f0');
+      dot(c, 4, -62, 2, '#c9a5f0');
+      eyes(c, 0, -41, 8, 5.6);
+      line(
+        c,
+        [
+          [-5, -28],
+          [0, -26],
+          [6, -30],
+        ],
+        2.5,
+      );
+    },
+  ],
+  /* Backup-Laufwerk: Bandkassette hinter einer Klappe, oben kommt die Sicherung heraus */
+  backup: [
+    66,
+    66,
+    (c, f) => {
+      legs(c, 14, f, 9);
+      box(c, -10, -60 - f, 26, 16, 2, '#f1a33c');
+      box(c, -5, -57 - f, 16, 5, 1, '#fff', false);
+      box(c, -26, -50, 52, 42, 4, '#4d5a78');
+      box(c, 17, -48, 7, 38, 2, '#36405a', false);
+      box(c, -17, -50, 36, 5, 1, INK, false);
+      box(c, -20, -21, 32, 9, 4, '#1d2433');
+      for (const x of [-13, 5]) {
+        dot(c, x, -16.5, 3.4, '#e8eef6');
+        dot(c, x + f * 0.8, -16.5, 1.3, INK);
+      }
+      dot(c, 20.5, -42, 2.2, '#8ff0a8');
+      dot(c, 20.5, -35, 2.2, '#8ff0a8');
+      eyes(c, -4, -34, 8, 5);
+    },
+  ],
+  /* Virus-Mail: liegender Umschlag, aus dem ein Virus schaut */
+  virus: [
+    64,
+    52,
+    (c, f) => {
+      poly(
+        c,
+        [
+          [-22, -24],
+          [0, -40],
+          [22, -24],
+        ],
+        '#a99fc4',
+      );
+      for (let i = 0; i < 7; i++) {
+        const a = PI + (i / 6) * PI,
+          x = Math.cos(a) * (18 + f),
+          y = -24 + Math.sin(a) * (18 + f);
+        line(
+          c,
+          [
+            [0, -24],
+            [x, y],
+          ],
+          3.5,
+        );
+        dot(c, x, y, 3, '#6d8a2a', true);
+      }
+      dot(c, 0, -24, 13.5, '#a6d63a', true);
+      eyes(c, 0, -26, 5.5, 4.2);
+      poly(
+        c,
+        [
+          [-22, -24],
+          [0, -11],
+          [22, -24],
+          [22, -2],
+          [-22, -2],
+        ],
+        '#e6def5',
+      );
+      line(
+        c,
+        [
+          [-21, -3],
+          [-5, -13],
+        ],
+        2.5,
+      );
+      line(
+        c,
+        [
+          [21, -3],
+          [5, -13],
+        ],
+        2.5,
+      );
+      dot(c, 0, -9, 4.5, '#dc3a35', true);
     },
   ],
   rack: [
@@ -2966,6 +3658,49 @@ export const ART = {
     (c) => {
       box(c, -9, -17, 18, 12, 2, '#fff');
       box(c, -9, -17, 5, 12, 1, '#2f9e5b', false);
+    },
+  ],
+  logline: [
+    28,
+    20,
+    (c) => {
+      box(c, -12, -15, 24, 10, 2, '#1d2433');
+      line(
+        c,
+        [
+          [-7, -10],
+          [6, -10],
+        ],
+        2.5,
+        '#8ff0a8',
+      );
+    },
+  ],
+  price: [
+    30,
+    22,
+    (c) => {
+      poly(
+        c,
+        [
+          [-12, -10],
+          [-6, -16],
+          [12, -16],
+          [12, -4],
+          [-6, -4],
+        ],
+        '#ffd94a',
+      );
+      dot(c, -5, -10, 1.8, INK);
+      line(
+        c,
+        [
+          [1, -10],
+          [8, -10],
+        ],
+        2.5,
+        '#dc3a35',
+      );
     },
   ],
   briefcase: [

@@ -1,6 +1,6 @@
 /* Spielfiguren, Büro-Shop und Erfolge. Namen und Beschreibungen stehen in src/lang/. */
 
-/* w: schaltet diese Waffe frei, g: Prämie, after: zählt erst, wenn dieser Erfolg geschafft ist */
+/* w: schaltet diese Waffe frei, g: Prämie (braucht ein Bild in src/graphics/badges.js), after: zählt erst, wenn dieser Erfolg geschafft ist */
 export const ACHIEVEMENTS = {
   noon: { w: 'laser' },
   crowd: { w: 'chair' },

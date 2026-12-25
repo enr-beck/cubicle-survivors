@@ -10,7 +10,6 @@ import { game, mulD, pl, hitPause } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
-import { disband } from './canteen-bosses.js';
 import { finish } from '../ui/result.js';
 
 /* So viele Gegner in 60 Sekunden schalten den Schaumstoffblaster frei */
@@ -64,21 +63,35 @@ const training = () =>
     ? 1
     : 1 - TRAINING.relief * TRAINING.weapons.filter((k) => !isUnlocked(WEAP[k])).length;
 
+/* Wer im aktuellen Stockwerk für den Gegner k erscheint, siehe PLACES */
+function localFoe(k) {
+  let r = random();
+  for (const [id, share] of Object.entries(PLACES[game.place].foes?.[k] || {}))
+    if ((r -= share) < 0) return id;
+  return k;
+}
+
+/* Wessen Verhalten ein Gegner hat: Das Datenpaket verhält sich zum Beispiel wie die E-Mail */
+const roleOf = (k) => FOE[k].like || k;
+
+const tooMany = (k) => {
+  const { cap, pause } = FOE[k],
+    role = roleOf(k);
+  return (
+    cap &&
+    (game.foes.filter((e) => e.role === role && !e.dead).length >= cap ||
+      game.T - game.lastSpawn[role] < pause)
+  );
+};
+
 /* by: der Kopierer, wenn der neue Gegner eine Kopie ist */
 export function spawn(k, x, y, by = null) {
-  const local = PLACES[game.place].foes?.[k];
-  if (local && !by && random() < local.chance) k = local.k;
-  let f = FOE[k];
-  const m = game.T / 60;
-  if (
-    f.cap &&
-    (game.foes.filter((e) => e.k === k && !e.dead).length >= f.cap ||
-      game.T - game.lastSpawn[k] < f.pause)
-  ) {
-    k = 'note';
-    f = FOE.note;
-  }
-  game.lastSpawn[k] = game.T;
+  if (!by) k = localFoe(k);
+  if (tooMany(k)) k = localFoe('note');
+  const f = FOE[k],
+    role = roleOf(k),
+    m = game.T / 60;
+  game.lastSpawn[role] = game.T;
   if (texts.foeIntros[k] && !game.seen[k]) {
     game.seen[k] = 1;
     say(texts.foeIntros[k]);
@@ -92,6 +105,7 @@ export function spawn(k, x, y, by = null) {
     (f.boss ? f.hp * (1 + late * 0.4) : f.hp * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,
+    role,
     f,
     x,
     y,
@@ -187,6 +201,18 @@ function gem(x, y, v, safe = false) {
   });
 }
 
+/* Pfütze am Boden: Suppe oder Spülwasser (water), beide gleich rutschig, t ist ihre Dauer in Sekunden */
+export const puddle = (x, y, r, t, water = false) => game.soup.push({ x, y, r, t, n: t, water });
+
+/* Mit dem Kopf der Warteschlange gehen auch alle Gäste */
+const disband = (e) => {
+  for (const o of e.guests || []) {
+    if (o.dead) continue;
+    o.dead = 1;
+    burst(o.x, o.y, 8, ['#fff', '#ffd94a', '#5b8fb0']);
+  }
+};
+
 function die(e) {
   e.dead = 1;
   /* Kopien zählen nicht und lassen nichts fallen, sonst wäre der Kopierer eine Goldgrube */
@@ -197,15 +223,19 @@ function die(e) {
     if (game.killTimes.length === RUSH_KILLS && game.T - game.killTimes[0] <= 60) earn('rush');
   }
   burst(e.x, e.y, e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
-  if (e.k === 'xls')
+  if (e.role === 'xls')
     for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
-      shoot('cell', e.x, e.y, a + (i / 5) * TAU, 190, 7);
+      shoot(e.f.shot, e.x, e.y, a + (i / 5) * TAU, 190, 7);
       game.bad[game.bad.length - 1].t = 1.25;
     }
-  if (e.k === 'cal')
-    for (let i = 0; i < 3; i++) spawn('mini', e.x + rnd(-16, 16), e.y + rnd(-16, 16), e.by);
+  if (e.f.parts)
+    for (let i = 0; i < 3; i++) spawn(e.f.parts, e.x + rnd(-16, 16), e.y + rnd(-16, 16), e.by);
+  if (e.f.spill) {
+    puddle(e.x, e.y, e.f.spill, 5);
+    sfx('splash');
+  }
   for (const v of e.loot) gem(e.x + rnd(-40, 40), e.y + rnd(-40, 40), v * THEFT.back, true);
-  if (e.k === 'copier')
+  if (e.role === 'copier')
     for (const o of game.foes)
       if (o.by === e && !o.dead) {
         o.dead = 1;

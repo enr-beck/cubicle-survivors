@@ -3,7 +3,7 @@
 Offene Ideen und was noch zu prüfen ist. Umgesetztes wird hier gelöscht, Entscheidungen und Messwerte stehen in [decisions.md](decisions.md).
 
 ## Neue Stockwerke
-Die Kantine ist in Arbeit, siehe [Phase 001](phase-001-canteen.md). Die Chefetage sollte folgen, wenn die Kantine gut ankommt. Auch sie soll im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
+Die Kantine ist fertig, siehe [Phase 001](phase-001-canteen.md). Die Chefetage sollte folgen, wenn die Kantine gut ankommt. Auch sie soll im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
 
 ### Chefetage
 - **Umgebung:** Teppich, Marmor und Drehtüren
@@ -17,7 +17,6 @@ Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschl�
 | Praktikumsbericht | dicker Papierstapel, wird mit jedem Treffer kleiner und schneller | 11 Uhr |
 | Drehstuhl-Raser | nimmt Anlauf und rast geradeaus, prallt an Möbeln ab | 14 Uhr |
 | Betriebsprüfer | trägt einen Aktenschild und ist nur von hinten oder durch Pfützen und Pflanzen verwundbar | 15 Uhr |
-| Virus-Mail (nur Serverraum) | bleibt liegen und explodiert, wenn man ihr zu nah kommt | 11 Uhr |
 
 - **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
 

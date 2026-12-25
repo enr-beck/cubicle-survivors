@@ -4,7 +4,7 @@ import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { CS, props } from './map.js';
-import { near, hit, hurt, shoot, burst } from './combat.js';
+import { near, hit, hurt, shoot, burst, puddle } from './combat.js';
 
 /* grip: wie schnell die Spielfigur in Suppe die Richtung wechselt, je kleiner, desto rutschiger.
    Gegner rutschen höchstens last Sekunden geradeaus, um den Faktor speed schneller. */
@@ -97,9 +97,6 @@ function updateTrays(dt) {
         });
       }
 }
-
-/* water: Spülwasser statt Suppe, genauso rutschig */
-export const puddle = (x, y, r, t, water = false) => game.soup.push({ x, y, r, t, n: t, water });
 
 function updateLadles(dt) {
   for (const q of game.ladles) {

@@ -1,0 +1,341 @@
+/* Bilder der Erfolge mit Prämie, unter der Kennung des Erfolgs. Erfolge, die eine Waffe
+   freischalten, zeigen stattdessen die Waffe. Alle sind 56 x 56 groß, x von -28 bis 28,
+   y von -56 bis 0. */
+import { TAU, PI } from '../util.js';
+import { INK, box, poly, dot, line, curl } from './primitives.js';
+
+export const BADGE_SIZE = 56;
+
+const star = (c, x, y, r) =>
+  poly(
+    c,
+    Array.from({ length: 10 }, (_, i) => {
+      const a = (i * PI) / 5 - PI / 2,
+        q = i % 2 ? r * 0.48 : r;
+      return [x + Math.cos(a) * q, y + Math.sin(a) * q];
+    }),
+    '#ffd94a',
+  );
+
+/* Kopf mit Schultern, hair ist ein Pfad um die Mitte des Kopfes */
+const colleague = (c, x, y, shirt, skin, color, hair) => {
+  c.save();
+  c.translate(x, y);
+  c.lineWidth = 2.5;
+  box(c, -11, 7, 22, 15, 6, shirt);
+  box(c, -9.5, -9, 19, 18, 7, skin);
+  curl(c, color, hair);
+  for (const s of [-1, 1]) dot(c, s * 3.8, 1, 1.8, INK);
+  c.restore();
+};
+
+export const BADGES = {
+  /* Drucker mit zerknittertem Blatt */
+  paperjam: (c) => {
+    poly(
+      c,
+      [
+        [-14, -26],
+        [-17, -37],
+        [-11, -43],
+        [-14, -53],
+        [-4, -49],
+        [4, -54],
+        [9, -48],
+        [16, -50],
+        [13, -40],
+        [17, -34],
+        [14, -26],
+      ],
+      '#fff',
+    );
+    line(
+      c,
+      [
+        [-7, -41],
+        [0, -36],
+        [6, -42],
+      ],
+      2.5,
+    );
+    box(c, -26, -31, 52, 24, 5, '#c9c4cf');
+    box(c, -18, -15, 36, 12, 2, '#4b4562');
+    dot(c, 18, -23, 2.8, '#dc3a35');
+    line(
+      c,
+      [
+        [-18, -23],
+        [-4, -23],
+      ],
+      3,
+    );
+  },
+  /* Daumen hoch, in Grün und mit Blatt */
+  greenthumb: (c) => {
+    curl(c, '#4fa65b', 'M4-42Q6-55 23-54Q23-39 8-38Z');
+    line(
+      c,
+      [
+        [8, -42],
+        [16, -49],
+      ],
+      2.5,
+    );
+    curl(
+      c,
+      '#8ccf8a',
+      'M-12-26L-3-37Q-4-47 2-47Q9-46 7-31L20-31Q25-30 24-25Q26-21 23-18Q24-13 21-11Q20-5 15-5L-12-5Z',
+    );
+    for (const y of [-24.5, -17.5, -11])
+      line(
+        c,
+        [
+          [13, y],
+          [21, y],
+        ],
+        2,
+      );
+    box(c, -25, -29, 13, 26, 3, '#3d72b8');
+  },
+  /* Zigarette im Verbotsschild */
+  smokebreak: (c) => {
+    dot(c, 0, -28, 25, '#fff', true);
+    box(c, -16, -28, 22, 8, 1, '#fff');
+    box(c, -16, -28, 9, 8, 1, '#ff8a3c');
+    box(c, 6, -28, 7, 8, 1, '#8b8494');
+    c.save();
+    c.lineWidth = 2.5;
+    c.stroke(new Path2D('M10-33Q6-37 10-40Q14-43 10-46'));
+    c.restore();
+    for (const [w, color] of [
+      [9, INK],
+      [5, '#dc3a35'],
+    ]) {
+      line(
+        c,
+        [
+          [-15, -43],
+          [15, -13],
+        ],
+        w,
+        color,
+      );
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.beginPath();
+      c.arc(0, -28, 22.5, 0, TAU);
+      c.stroke();
+      c.restore();
+    }
+  },
+  /* Tortenstück mit Kirsche */
+  cake: (c) => {
+    dot(c, 0, -7, 27, '#fff', true, 5);
+    poly(
+      c,
+      [
+        [-22, -30],
+        [20, -37],
+        [20, -9],
+        [-22, -9],
+      ],
+      '#e9b872',
+    );
+    line(
+      c,
+      [
+        [-20, -19],
+        [18, -21],
+      ],
+      5,
+      '#dc3a35',
+    );
+    curl(c, '#ff9dae', 'M-23-29Q-10-43 15-43Q21-43 21-35L21-31Q17-26 13-31Q8-25 3-29Q-2-23-7-28Z');
+    dot(c, 8, -46, 5.5, '#dc3a35', true);
+  },
+  /* Aktenvernichter */
+  paperless: (c) => {
+    box(c, -14, -54, 28, 28, 2, '#fff');
+    for (const y of [-47, -40])
+      line(
+        c,
+        [
+          [-7, y],
+          [7, y],
+        ],
+        2.5,
+        '#8b8494',
+      );
+    for (const x of [-15, -7.5, 0, 7.5]) box(c, x, -20, 7.5, 17 - (x % 2 ? 3 : 0), 1, '#fff');
+    box(c, -26, -33, 52, 15, 5, '#4b4562');
+    dot(c, 19, -25.5, 2.8, '#8ccf8a');
+  },
+  /* Bildschirm mit Update-Pfeil */
+  update: (c) => {
+    box(c, -5, -14, 10, 9, 0, '#8b8494');
+    box(c, -14, -7, 28, 5, 2, '#8b8494');
+    box(c, -27, -53, 54, 40, 5, '#3d8ac4');
+    c.save();
+    c.lineWidth = 4.5;
+    c.strokeStyle = '#fff';
+    c.beginPath();
+    c.arc(0, -33, 11, -0.2, PI * 1.55);
+    c.stroke();
+    c.restore();
+    poly(
+      c,
+      [
+        [-1, -51],
+        [9, -43.5],
+        [-1, -37],
+      ],
+      '#fff',
+      false,
+    );
+  },
+  /* leerer Teller mit Besteck */
+  canteen: (c) => {
+    dot(c, 0, -28, 17, '#fff', true);
+    dot(c, 0, -28, 10, '#e4e9f2');
+    for (const [x, y] of [
+      [-4, -25],
+      [3, -31],
+      [4, -23],
+    ])
+      dot(c, x, y, 1.6, '#a8672f');
+    for (const [w, color] of [
+      [6.5, INK],
+      [2.5, '#c9d3e0'],
+    ]) {
+      line(
+        c,
+        [
+          [-23, -40],
+          [-23, -8],
+        ],
+        w,
+        color,
+      );
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.stroke(new Path2D('M-26.5-50L-26.5-42Q-23-37-19.5-42L-19.5-50'));
+      c.restore();
+    }
+    curl(c, '#c9d3e0', 'M21-52Q28-44 26-27L21-27Z');
+    box(c, 20.5, -27, 5, 20, 2, '#4b4562');
+  },
+  /* drei Sterne wie bei beförderten Waffen */
+  triple: (c) => {
+    star(c, -14, -17, 14);
+    star(c, 14, -17, 14);
+    star(c, 0, -38, 16);
+  },
+  /* Vorschriftenbuch */
+  worktorule: (c) => {
+    box(c, -21, -53, 42, 50, 4, '#a82a2a');
+    box(c, -17, -12, 38, 7, 1, '#fff');
+    box(c, -21, -53, 42, 42, 4, '#dc3a35');
+    box(c, -21, -53, 8, 42, 3, '#a82a2a');
+    c.save();
+    c.fillStyle = '#fff';
+    c.strokeStyle = '#fff';
+    c.lineWidth = 4;
+    c.stroke(
+      new Path2D(
+        'M10-42Q9-47 4-47Q-2-47-2-42.500Q-2-39 4-36.500Q10-34 10-30Q10-26.500 5-26M-2-22Q-1-17 4-17Q10-17 10-21.500Q10-25 4-27.500Q-2-30-2-34Q-2-37.500 3-38',
+      ),
+    );
+    c.restore();
+  },
+  /* schwarze Balken, es geht aufwärts */
+  quarter: (c) => {
+    box(c, -26, -54, 52, 51, 4, '#fff');
+    [10, 16, 23].forEach((h, i) => box(c, -19 + i * 14, -9 - h, 9, h, 1, INK, false));
+    line(
+      c,
+      [
+        [-18, -27],
+        [-5, -34],
+        [2, -32],
+        [14, -44],
+      ],
+      4,
+      '#4fa65b',
+    );
+    poly(
+      c,
+      [
+        [8, -48],
+        [19, -49],
+        [18, -38],
+      ],
+      '#4fa65b',
+      false,
+    );
+  },
+  /* Sachbearbeiter, Praktikantin, Hausmeister und IT-Kollegin */
+  team: (c) => {
+    colleague(
+      c,
+      -13,
+      -44,
+      '#3d72b8',
+      '#eeb08c',
+      '#dc3a35',
+      'M-11-3Q-11-11 0-11Q11-11 11-3L14-3L14 0L-11-3Z',
+    );
+    colleague(
+      c,
+      13,
+      -44,
+      '#6a4c93',
+      '#f0c9a4',
+      '#28202f',
+      'M-11 8Q-13-12 0-12Q13-12 11 8Q8 2 8-4Q0-3-7-6Q-7 3-11 8Z',
+    );
+    colleague(
+      c,
+      -13,
+      -23,
+      '#fff',
+      '#f3c19b',
+      '#5a3825',
+      'M-11-1Q-13-12-2-11Q12-13 11-1Q5-6 0-5Q-6-5-11-1Z',
+    );
+    colleague(
+      c,
+      13,
+      -23,
+      '#8fd9c4',
+      '#c98a5f',
+      '#d5542b',
+      'M-11 2Q-14-12 0-12Q13-12 11 2Q9-5 4-7Q-2-1-11 2Z',
+    );
+  },
+  /* Reisebus mit Kollegen */
+  allstaff: (c) => {
+    box(c, -27, -48, 54, 38, 7, '#ffd94a');
+    box(c, -27, -21, 54, 6, 0, '#dc3a35', false);
+    box(c, -27, -48, 54, 38, 7, 'transparent');
+    [
+      ['#f3c19b', '#5a3825'],
+      ['#c98a5f', '#d5542b'],
+      ['#f0c9a4', '#28202f'],
+    ].forEach(([skin, hair], i) => {
+      const x = -22 + i * 15.5;
+      box(c, x, -42, 13, 17, 2, '#bfe6fb', false);
+      dot(c, x + 6.5, -30, 5, skin);
+      box(c, x + 1.5, -37, 10, 5, 2.5, hair, false);
+      c.save();
+      c.lineWidth = 2.5;
+      box(c, x, -42, 13, 17, 2, 'transparent');
+      c.restore();
+    });
+    for (const x of [-14, 14]) {
+      dot(c, x, -9, 7.5, '#4b4562', true);
+      dot(c, x, -9, 2.5, '#fff');
+    }
+  },
+};

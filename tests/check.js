@@ -1,7 +1,26 @@
 /* Schnelle Prüfungen der Spielregeln: node tests/check.js */
 import assert from 'node:assert';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import load from './environment.js';
+
+/* Ganze Arbeitstage dauern am längsten. Sie laufen deshalb gleichzeitig in eigenen Prozessen,
+   während hier die übrigen Prüfungen laufen. */
+const days = [
+  ['office', 'de'],
+  ['server', 'en'],
+  ['canteen', 'de'],
+].map(
+  (options) =>
+    new Promise((ok) =>
+      execFile(
+        process.execPath,
+        [path.join(import.meta.dirname, 'day.js'), ...options],
+        (e, _, output) => ok({ error: e && `${options.join(', ')}: ${output || e.message}` }),
+      ),
+    ),
+);
 
 /* Ein Spielstand, wie ihn das Spiel vor der Umstellung auf englische Bezeichner gespeichert hat. */
 const OLD_SAVE = {
@@ -81,7 +100,6 @@ const OLD_KEY = 'feierabend-karriere',
 
 const storage = {};
 const test = await load(undefined, storage);
-await import('./bot.js');
 const { loadCareer, isUnlocked } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
@@ -98,12 +116,14 @@ const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.j
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, QUEUE } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, VIRUS, QUEUE } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
+const { BADGES } = await import('../src/graphics/badges.js');
 const { ART } = await import('../src/graphics/art.js');
+const { titleCast } = await import('../src/graphics/render.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 
 /* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
@@ -454,6 +474,24 @@ const CHECKS = {
     assert.deepStrictEqual([...figures(2026)].sort(), [...CAREER.FIRST_TEAM].sort());
     assert.deepStrictEqual([...figures(2027)].sort(), Object.keys(CAREER.CHARACTERS).sort());
     assert.strictEqual(day(2026, 12, 25).character, 'hero');
+  },
+  'Tägliche Schicht: Ab 2027 kommt die Kantine an etwa jedem vierten Tag vor, frühere bleiben gleich'() {
+    const share = (j) => {
+      const n = {};
+      for (let i = 0; i < 365; i++) {
+        const { place } = day(j, 1, i + 1);
+        n[place] = (n[place] || 0) + 1 / 365;
+      }
+      return n;
+    };
+    /* so verteilten sich die Tage, bevor es die Kantine gab */
+    const december = Array.from({ length: 31 }, (_, i) => day(2026, 12, i + 1).place[0]).join('');
+    assert.strictEqual(december, 'oososssoosooooooososososoosooss');
+    assert.strictEqual(share(2026).canteen, undefined);
+    const { office, server, canteen } = share(2027);
+    assert(Math.abs(office - 0.5) < 0.08);
+    assert(Math.abs(server - 0.25) < 0.08);
+    assert(Math.abs(canteen - 0.25) < 0.08);
   },
   'Figuren: Zu jeder Waffe gehört genau eine Figur, alle außer der ersten haben eine Aufgabe'() {
     const list = Object.values(CAREER.CHARACTERS);
@@ -826,6 +864,107 @@ const CHECKS = {
       assert.strictEqual(spawn(k, 900, 900).k, k);
     }
   },
+  'Stockwerke: Jeder Gegner aus dem Büro hat dort einen Vertreter mit gleichen Werten'() {
+    const people = ['consultant', 'chatterbox'];
+    for (const [place, ...thieves] of [
+      ['server', 'octopus', 'error'],
+      ['canteen', 'cutlery', 'pea'],
+    ]) {
+      startIdle();
+      game.place = place;
+      for (const k of new Set([...DAYS.DAY.flat(), 'mini'])) {
+        const seen = new Set();
+        for (let i = 0; i < 80; i++) {
+          game.lastSpawn = {};
+          game.foes = [];
+          seen.add(spawn(k, 900, 900).k);
+        }
+        assert.strictEqual(seen.has(k), people.includes(k), k);
+        for (const id of seen) if (id !== 'virus') assert.strictEqual(FOE[id].like || id, k);
+      }
+      /* auch wer für einen zweiten Dieb einspringt */
+      game.lastSpawn = {};
+      game.foes = [];
+      assert.deepStrictEqual(
+        [1, 2].map(() => spawn('thief', 900, 900).k),
+        thieves,
+      );
+    }
+  },
+  'Kantine: Torte und Speiseplan zerfallen in Eigenes, die Terrine hinterlässt Suppe'() {
+    startIdle();
+    game.place = 'canteen';
+    const kinds = (list) => [...new Set(list.map((o) => o.k))];
+    hit(spawn('menu', 600, 0), 1e9);
+    assert.deepStrictEqual(kinds(game.bad), ['price']);
+    hit(spawn('gateau', 600, 0), 1e9);
+    assert.deepStrictEqual(kinds(game.foes.filter((e) => !e.dead)), ['slice']);
+    assert.strictEqual(game.soup.length, 0);
+    hit(spawn('tureen', 600, 0), 1e9);
+    const [q] = game.soup;
+    assert.deepStrictEqual([q.x, q.y, q.r, q.water], [600, 0, FOE.tureen.spill, false]);
+    run(5.1);
+    assert.strictEqual(game.soup.length, 0);
+  },
+  'Serverraum: Vertreter verhalten sich wie das Original'() {
+    startIdle();
+    const kinds = (list) => [...new Set(list.map((o) => o.k))];
+    spawn('router', 300, 0);
+    run(2.5);
+    assert.deepStrictEqual(kinds(game.bad), ['ring']);
+    game.foes = [];
+    game.bad = [];
+    hit(spawn('log', 600, 0), 1e9);
+    assert.deepStrictEqual(kinds(game.bad), ['logline']);
+    hit(spawn('ad', 600, 0), 1e9);
+    game.foes = game.foes.filter((e) => !e.dead);
+    assert.deepStrictEqual(kinds(game.foes), ['miniad']);
+    game.foes = [];
+    const thief = spawn('octopus', 300, 0);
+    game.gems = [{ x: 330, y: 0, v: 3, k: 'clip2', go: 0, t: 0 }];
+    run(1);
+    assert.deepStrictEqual(thief.loot, [3]);
+    game.foes = [];
+    const backup = spawn('backup', 400, 0);
+    spawn('packet', 420, 40);
+    run(3.2);
+    assert.strictEqual(game.foes.find((o) => o.by === backup)?.k, 'packet');
+  },
+  'Virus-Mail: Sie bleibt liegen, zündet in der Nähe und trifft alle ringsum'() {
+    const p = startIdle();
+    const lit = () => {
+      game.foes = [];
+      game.lastSpawn = {};
+      Object.assign(p, { x: 0, y: 0, inv: 0 });
+      return spawn('virus', VIRUS.near - 10, 0);
+    };
+    const far = spawn('virus', 300, 0);
+    run(3);
+    assert.deepStrictEqual([far.x, far.y, far.fuse], [300, 0, undefined]);
+    /* wer stehen bleibt, wird getroffen, andere Gegner auch */
+    let e = lit();
+    const other = spawn('binder', e.x + 60, 0);
+    other.v = 0;
+    let { hits } = p;
+    const { kills } = game;
+    run(VIRUS.warn - 0.2);
+    assert.deepStrictEqual([!!e.dead, p.hits], [false, hits]);
+    run(0.4);
+    assert.deepStrictEqual([e.dead, p.hits, game.kills], [1, hits + 1, kills + 1]);
+    assert(other.dead);
+    /* wer wegläuft oder sie vorher erledigt, nicht */
+    e = lit();
+    ({ hits } = p);
+    run(0.3);
+    p.x = -VIRUS.r;
+    run(1);
+    assert.deepStrictEqual([e.dead, p.hits], [1, hits]);
+    e = lit();
+    run(0.3);
+    hit(e, 1e9);
+    run(1);
+    assert.strictEqual(p.hits, hits);
+  },
   'Dieb: Er sammelt Erfahrung ein, flieht damit und gibt sie besiegt doppelt zurück'() {
     const p = startIdle();
     const e = spawn('thief', 300, 0);
@@ -900,6 +1039,15 @@ const CHECKS = {
         assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k);
     }
   },
+  'Erfolge: Jeder zeigt seine Waffe oder ein eigenes Bild'() {
+    const rewarded = Object.entries(CAREER.ACHIEVEMENTS).filter(([, o]) => !o.w);
+    assert.deepStrictEqual(
+      Object.keys(BADGES),
+      rewarded.map(([k]) => k),
+    );
+    const canvas = document.createElement('canvas').getContext('2d');
+    for (const k in BADGES) BADGES[k](canvas);
+  },
   'Outfits und Böden: Einmal bezahlt, danach frei wählbar, Böden je Stockwerk'() {
     const { S } = test;
     Object.assign(S, { money: 400, place: 'office', looks: { owned: [], outfit: '', floors: {} } });
@@ -959,6 +1107,19 @@ const CHECKS = {
     assert.deepStrictEqual(outline(en).sort(), outline(de).sort());
     assert(!outline(de).some((k) => k.endsWith('leer')));
     assert.doesNotMatch(JSON.stringify(en), /[äöüÄÖÜß„]/);
+  },
+  'Module: Sie importieren sich nicht im Kreis'() {
+    const src = new URL('../src/', import.meta.url),
+      done = new Set();
+    const visit = (url, path) => {
+      assert(!path.includes(url), [...path, url].join(' -> ').replaceAll(src.href, ''));
+      if (done.has(url)) return;
+      const text = readFileSync(new URL(url), 'utf8');
+      for (const [, file] of text.matchAll(/from '(\.[^']+\.js)'/g))
+        visit(new URL(file, url).href, [...path, url]);
+      done.add(url);
+    };
+    visit(new URL('main.js', src).href, []);
   },
   'Sprachen: Zu allen Spieldaten und Beschriftungen gibt es Texte'() {
     const { de } = LANGUAGES,
@@ -1235,6 +1396,17 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
+  'Titelbild: Es zeigt Boss, Gegner und Möbel des gewählten Stockwerks'() {
+    const stand = (place) => titleCast(place).map((o) => o.k);
+    for (const place in DAYS.PLACES) {
+      for (const { k, q } of titleCast(place)) assert(ART[k] && q > 0, place + ' ' + k);
+      assert(stand(place).includes(bossAt(8, place)), place);
+    }
+    assert(stand('office').includes('note'));
+    assert(stand('server').includes('error') && !stand('server').includes('note'));
+    assert(stand('server').includes('drive') && !stand('server').includes('binder'));
+    assert(stand('server').includes('rack') && !stand('server').includes('desk'));
+  },
   'Fortschrittsbalken: Er zeigt genau die Bosse, die dann auch erscheinen'() {
     const idle = () => [0, 0];
     idle.manual = true;
@@ -1272,32 +1444,15 @@ const CHECKS = {
     assert.strictEqual(next(500, false)[1], 480);
     assert.deepStrictEqual(next(610, false), [600, 720, 'random720']);
   },
-  'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
-    for (const [place, language] of [
-      ['office', 'de'],
-      ['server', 'en'],
-      ['canteen', 'de'],
-    ]) {
-      setLanguage(language);
-      Object.assign(test.S, {
-        character: 'hero',
-        day: 0,
-        place,
-        achievements: ['manager'],
-        upgrades: {},
-      });
-      const r = playDay(true);
-      assert(r.seconds > 30, `${place}: schon nach ${r.seconds} s vorbei`);
-      assert.strictEqual(test.s.state, 'end');
-    }
-    setLanguage('de');
+  async 'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
+    for (const { error } of await Promise.all(days)) assert(!error, error);
   },
 };
 
 let failures = 0;
 for (const [name, f] of Object.entries(CHECKS)) {
   try {
-    f();
+    await f();
     console.log('ok      ' + name);
   } catch (e) {
     failures++;
