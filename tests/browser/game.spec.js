@@ -266,6 +266,42 @@ test('Personalbüro zeigt immer nur einen Bereich, die Auswahl bleibt sichtbar',
   await expect(panels).toHaveAttribute('id', 'panel-team');
 });
 
+test('Startbildschirm zeigt die Auswahl für „Einstempeln“ und führt dorthin', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const field = (list) => page.locator(`#today [data-list=${list}]`);
+  await expect(field('people')).toContainText(de.characters.hero.name);
+  await expect(field('places')).toContainText(de.places.office.name);
+  await expect(field('days')).toContainText(de.days[0].name);
+  await expect(field('goals')).toContainText(de.goal.none);
+
+  await page.evaluate(() => Object.assign(window.test.S, { maxDay: 2, money: 500 }));
+  /* jedes Feld öffnet seinen Bereich an der passenden Stelle */
+  const change = async (list, panel, option) => {
+    await press(field(list));
+    await expect(page.locator('#panel-' + panel)).toBeVisible();
+    await expect(page.locator(`#${list} [aria-pressed=true]`)).toBeInViewport();
+    await expect(page.locator(`#${list} [aria-pressed=true]`)).toBeFocused();
+    if (option) await press(page.locator(option));
+    await press(page.locator('#back'));
+  };
+  await change('people', 'team');
+  await change('places', 'day');
+  await change('days', 'day', '#day-2');
+  await change('goals', 'day', '#goal-early');
+  await expect(field('days')).toContainText(de.days[2].name);
+  await expect(field('goals')).toContainText(de.goals.early.name);
+  await expect(field('goals')).toContainText(de.money(100));
+  expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
+
+  await press(page.locator('#start'));
+  const goal = await page.evaluate(() => window.test.s.goal);
+  expect(goal).toMatchObject({ k: 'early', stake: 100 });
+});
+
 test('Zielvereinbarung: Der Einsatz geht ab, bleibt nach dem Neuladen weg und wird ausgezahlt', async ({
   page,
   server,
