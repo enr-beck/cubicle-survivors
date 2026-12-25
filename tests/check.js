@@ -87,6 +87,7 @@ const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
+const { BADGES } = await import('../src/graphics/badges.js');
 const { ART } = await import('../src/graphics/art.js');
 const { titleCast } = await import('../src/graphics/render.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
@@ -849,6 +850,15 @@ const CHECKS = {
       for (const { x, y, r } of found)
         assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k);
     }
+  },
+  'Erfolge: Jeder zeigt seine Waffe oder ein eigenes Bild'() {
+    const rewarded = Object.entries(CAREER.ACHIEVEMENTS).filter(([, o]) => !o.w);
+    assert.deepStrictEqual(
+      Object.keys(BADGES),
+      rewarded.map(([k]) => k),
+    );
+    const canvas = document.createElement('canvas').getContext('2d');
+    for (const k in BADGES) BADGES[k](canvas);
   },
   'Outfits und Böden: Einmal bezahlt, danach frei wählbar, Böden je Stockwerk'() {
     const { S } = test;
