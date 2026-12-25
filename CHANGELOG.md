@@ -4,10 +4,19 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.25] - 2026-12-25
+## [0.1.26] - 2026-12-25
 
 ### Added
 - This changelog, with one version for every earlier pull request and the first commits (for development).
+
+## [0.1.25] - 2026-12-25
+
+### Changed
+- Weapons are unlocked in a new order: the Rubber Band by promoting a weapon, the Potted Plant by surviving the day in the open-plan office, and the Foam Blaster by dealing with 500 enemies within one minute, but only after the first win against the boss. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+- Characters: Intern, Accountant and Barista only need their starting weapon promoted. All others also need to survive the day with it. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+- The rewards of €100 and €200 for “Career ladder” and “Quitting time” moved to “Paper jam cleared” and “Green thumb”. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+- The new order of the characters changes who is on duty in the daily shift from January 1, 2027. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
+- Existing saves keep all weapons and characters. ([#23](https://github.com/enr-beck/cubicle-survivors/pull/23))
 
 ## [0.1.24] - 2026-12-25
 
