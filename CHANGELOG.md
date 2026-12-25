@@ -4,10 +4,17 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.24] - 2026-12-25
+## [0.1.25] - 2026-12-25
 
 ### Added
 - This changelog, with one version for every earlier pull request and the first commits (for development).
+
+## [0.1.24] - 2026-12-25
+
+### Added
+- Eight outfits to buy with pay in the HR office, from a tie around the head to a crown. They fit every character. ([#22](https://github.com/enr-beck/cubicle-survivors/pull/22))
+- Five floorings to buy, such as parquet, lawn and a play mat. Bought once, they can be laid on each floor separately. ([#22](https://github.com/enr-beck/cubicle-survivors/pull/22))
+- Outfits and floorings only change the look, so they also show in the daily shift. ([#22](https://github.com/enr-beck/cubicle-survivors/pull/22))
 
 ## [0.1.23] - 2026-12-25
 
