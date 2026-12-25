@@ -125,6 +125,9 @@ for (const [language, texts] of Object.entries({ de, en }))
     await page.goto(server.url + '#test');
     await press(page.locator(`[data-language=${language}]`));
     await readable('#title', texts.ui.intro);
+    await press(page.locator('#news'));
+    await readable('#changelog', texts.ui.changelog);
+    await press(page.locator('#newsBack'));
 
     /* jeder Bereich des Personalbüros, danach wieder der erste */
     const officeReadable = async (heading) => {
@@ -201,6 +204,28 @@ for (const [language, texts] of Object.entries({ de, en }))
     await press(page.locator('#end .todaily'));
     await readable('#daily', texts.daily.retry);
   });
+
+test('„Was ist neu?“ zeigt die Versionen in der gewählten Sprache', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url);
+  const first = page.locator('#versions section').last();
+  await press(page.locator('#news'));
+  await expect(first).toContainText('Erste Version:');
+  await expect(page.locator('#versions')).not.toContainText('for development');
+  /* zurück geht es auch vom Ende der langen Liste */
+  await first.scrollIntoViewIfNeeded();
+  await expect(page.locator('#newsBack')).toBeInViewport({ ratio: 1 });
+  await press(page.locator('#newsBack'));
+
+  await press(page.locator('[data-language=en]'));
+  await press(page.locator('#news'));
+  await expect(first).toContainText('First version:');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#title')).toBeVisible();
+});
 
 test('Personalbüro zeigt immer nur einen Bereich, die Auswahl bleibt sichtbar', async ({
   page,
