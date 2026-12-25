@@ -20,7 +20,7 @@ import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
 import { put, putEyes, putMid } from './sprites.js';
-import { COPY, VIRUS } from '../data/foes.js';
+import { COPY, FOE, VIRUS } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
@@ -28,6 +28,7 @@ import { game, outsideRun, rangeFactor } from '../state.js';
 import { cableState, CS, props } from '../game/map.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { STEAM } from '../game/canteen-bosses.js';
+import { bossIn, foeIn } from '../game/schedule.js';
 import { SWAP } from '../game/server-bosses.js';
 
 const floorTile = (() => {
@@ -139,6 +140,40 @@ const shade = (x, y, r) => {
   g.fill();
 };
 
+/* Möbel auf dem Titelbild: Bild, x, y, Größe */
+const TITLE_FURNITURE = {
+  office: [
+    ['desk', -118, -88, 1.15],
+    ['plant', 148, -92, 1.3],
+  ],
+  server: [
+    ['rack', -108, -96, 0.7],
+    ['rack', 108, -96, 0.7],
+  ],
+  canteen: [
+    ['table', -118, -84, 1.1],
+    ['trolley', 158, -88, 1.2],
+  ],
+};
+/* Figuren auf dem Titelbild, wie sie im Großraumbüro stehen */
+const TITLE_CAST = [
+  ['manager', 28, -52, 1.2],
+  ['cal', -140, -18, 1.35],
+  ['mail', 152, -6, 1.4],
+  ['hero', 4, 84, 2.1],
+  ['phone', 138, 104, 1.4],
+  ['binder', -128, 122, 1.45],
+  ['note', -48, 146, 1.25],
+  ['note', 74, 152, 1.35],
+];
+/* Titelbild für ein Stockwerk. Boss und Gegner sind die Vertreter aus PLACES, höchstens so hoch
+   wie ihr Vorbild (role). Neue Vertreter erscheinen also von selbst. */
+export const titleCast = (place) =>
+  [...TITLE_FURNITURE[place], ...TITLE_CAST].map(([role, x, y, q]) => {
+    const k = role === 'hero' ? S.character : bossIn(foeIn(role, place), place);
+    return { k, role, x, y, q: role === 'hero' ? q : q * min(1, ART[role][1] / ART[k][1]) };
+  });
+
 export function drawTitle(t) {
   g.setTransform(D * Z, 0, 0, D * Z, (W * D) / 2, (H * D) / 2);
   cam.x = cam.y = 0;
@@ -157,32 +192,16 @@ export function drawTitle(t) {
     (wide ? H * 0.6 : ah * 0.64) * D,
   );
   pen(g);
-  const cast = [
-    ['desk', -118, -88, 1.15],
-    ['plant', 148, -92, 1.3],
-    ['manager', 28, -52, 1.2],
-    ['cal', -140, -18, 1.35],
-    ['mail', 152, -6, 1.4],
-    ['hero', 4, 84, 2.1],
-    ['phone', 138, 104, 1.4],
-    ['binder', -128, 122, 1.45],
-    ['note', -48, 146, 1.25],
-    ['note', 74, 152, 1.35],
-  ];
-  for (let [i, [k, x, y, q]] of cast.entries()) {
+  for (const [i, { k, role, x, y, q }] of titleCast(S.place).entries()) {
+    const alive = role in FOE || role === 'hero',
+      flies = FOE[role]?.fly;
     shade(x, y, ART[k][0] * 0.38 * q);
-    const f =
-      calm || k === 'desk' || k === 'plant'
-        ? 0
-        : sin(t * (k === 'mail' ? 14 : 5) + i * 2) > 0
-          ? 1
-          : -1;
+    const f = calm || !alive ? 0 : sin(t * (flies ? 14 : 5) + i * 2) > 0 ? 1 : -1;
     g.save();
-    g.translate(x, y - (k === 'mail' ? 14 + (calm ? 0 : sin(t * 3) * 5) : 0));
+    g.translate(x, y - (flies ? 14 + (calm ? 0 : sin(t * 3) * 5) : 0));
     g.scale(q, q);
-    const outfit = k === 'hero' ? OUTFITS[S.looks.outfit] : undefined;
-    if (k === 'hero') k = S.character;
-    if (k !== 'desk' && !calm) g.rotate(sin(t * 2.4 + i) * 0.03);
+    const outfit = role === 'hero' ? OUTFITS[S.looks.outfit] : undefined;
+    if (alive && !calm) g.rotate(sin(t * 2.4 + i) * 0.03);
     ART[k][2](g, f * 0.6, outfit);
     g.restore();
   }

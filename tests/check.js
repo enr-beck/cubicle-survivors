@@ -88,6 +88,7 @@ const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { ART } = await import('../src/graphics/art.js');
+const { titleCast } = await import('../src/graphics/render.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 
 /* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
@@ -1196,6 +1197,17 @@ const CHECKS = {
     run(1.5);
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
+  },
+  'Titelbild: Es zeigt Boss, Gegner und Möbel des gewählten Stockwerks'() {
+    const stand = (place) => titleCast(place).map((o) => o.k);
+    for (const place in DAYS.PLACES) {
+      for (const { k, q } of titleCast(place)) assert(ART[k] && q > 0, place + ' ' + k);
+      assert(stand(place).includes(bossAt(8, place)), place);
+    }
+    assert(stand('office').includes('note'));
+    assert(stand('server').includes('error') && !stand('server').includes('note'));
+    assert(stand('server').includes('drive') && !stand('server').includes('binder'));
+    assert(stand('server').includes('rack') && !stand('server').includes('desk'));
   },
   'Fortschrittsbalken: Er zeigt genau die Bosse, die dann auch erscheinen'() {
     const idle = () => [0, 0];
