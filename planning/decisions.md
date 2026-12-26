@@ -359,10 +359,33 @@ Measured in the open-plan office with all weapons, office clerk:
 | With the briefcase | 60 of 100 | 18 of 160 |
 | plus the colleague with a cold and micromanager | 43 of 70 | not measured |
 
+## Sticky notes
+Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The constants are in `STICKY` in `src/data/weapons.js`.
+
+- **What they do:** Each note flies to another enemy, preferably one without a note, slows it down and bursts after 1.2 seconds. The burst also hits everyone nearby. If the enemy is defeated beforehand, the note bursts right away, so no shot is wasted.
+- **Bosses:** are hurt but not slowed down, otherwise they would be slow all the time. Several notes can stick to one.
+- **Paper Chaos:** every burst sends two notes on to neighbours. Those do not spread again, and there are never more than 90 notes.
+- **Highlighter:** 6 percentage points more chance of critical hits per level, on top of the 8% everyone has. It helps every weapon, at level 5 by about 28% more damage on average, about half as much as the Tie Pin.
+- **Colour:** pink, so that nobody takes them for the yellow sticky notes among the enemies.
+- **Unlocking:** three pieces of gear at level 5 in one run, with the achievement "Fully equipped". The smart bot managed it in 12 of 30 runs in the open-plan office, the random one in 3.
+- **Status effects:** Being stuck is the first one. Which weapons should benefit from it is in the [backlog](backlog.md#status-effects).
+
+Measured with the smart bot and the office clerk, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
+
+| Place | Before | After |
+|---|---|---|
+| Open-plan office | 45 of 100 | 51 of 100 |
+| Server room | 68 of 160 | 45 of 120 |
+| Canteen | 50 of 160 | 68 of 260 |
+| Mail room | 80 of 320 | 37 of 120 |
+| Executive floor | 73 of 320 | 31 of 120 |
+
+The run in the open-plan office still had the first values, with 4 to 9% more damage at levels 1 to 3. With them and with 90 health and 10% critical hits, the project manager won 50 of 80 runs. Built in with 85 health and 8%, it is 69 of 120 (57%), between office clerk and janitor.
+
 ## Characters
 - **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.js`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
 - **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
-- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the seven others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
+- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the eight others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
 - **Bonuses and penalties:** The displayed values are calculated from `src/data/career.js`, compared with the office clerk.
 - **Achievements:** "Team spirit" still only requires the first four characters, "Company outing" all of them. If a character is added, anyone who already has it keeps it, everyone else needs the new one too.
 

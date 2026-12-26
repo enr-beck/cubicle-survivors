@@ -130,9 +130,9 @@ export const CHARACTERS = {
   projectlead: {
     c: '#eaa6dc',
     w: 'sticky',
-    hp: 90,
+    hp: 85,
     v: 1,
-    crit: 10,
+    crit: 8,
     unlock: 'win',
   },
 };

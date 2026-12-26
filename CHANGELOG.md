@@ -4,6 +4,17 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.89] - 2026-12-26
+
+### Added
+- Sticky notes as a new weapon: they stick to enemies, slow them down and burst after a moment. Promoted to Paper Chaos, every burst sends more notes to the neighbours. The achievement "Fully equipped" unlocks them, for three pieces of gear at level 5 in one run. ([#88](https://github.com/enr-beck/cubicle-survivors/pull/88))
+- Highlighter as new gear: 6% more chance of critical hits per level, for all weapons. ([#88](https://github.com/enr-beck/cubicle-survivors/pull/88))
+- The project manager as the twelfth character. She starts with sticky notes and lands critical hits more often, but has less health. ([#88](https://github.com/enr-beck/cubicle-survivors/pull/88))
+- Plan for status effects in the backlog (for development). ([#88](https://github.com/enr-beck/cubicle-survivors/pull/88))
+
+### Changed
+- "Company outing" now also needs a win with the project manager. If you already have the achievement, you keep it. ([#88](https://github.com/enr-beck/cubicle-survivors/pull/88))
+
 ## [0.1.88] - 2026-12-26
 
 ### Added

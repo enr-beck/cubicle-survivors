@@ -23,6 +23,7 @@
 - `src/game/`: game logic, `update.js` is one time step
 - `src/game/mailroom.js`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.js`: pneumatic tube and guard dog
 - `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder and golf cart, the executive board
+- `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.js`
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`
 - `src/game/marathon.js`: boss marathon, values in `MARATHON` in `src/data/days.js`
