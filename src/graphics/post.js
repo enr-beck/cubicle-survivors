@@ -1,9 +1,8 @@
-/* Versuch: Das fertige Bild läuft zusätzlich durch die Grafikkarte. Dort kommt dazu, was Canvas 2D nicht kann:
+/* Bei „Effekte: voll“ läuft das fertige Bild zusätzlich durch die Grafikkarte. Dort kommt dazu, was Canvas 2D nicht kann:
    echtes Überstrahlen heller Stellen und Verzerrungen durch Druckwelle, Hitze und Hacker.
    Gezeichnet wird weiter mit Canvas 2D, ohne WebGL bleibt einfach dessen Bild stehen. */
 import { $, min, max, sin, ceil, TAU } from '../util.js';
 import { cv, calm, cam, W, H, Z } from '../canvas.js';
-import { settings } from '../settings.js';
 import { game } from '../state.js';
 import { allEffects } from './level.js';
 import { drawGlowMap } from './effects.js';
@@ -103,8 +102,20 @@ function texture() {
 const target = () => ({ t: texture(), f: gl.createFramebuffer(), w: 0, h: 0 });
 
 function start() {
-  gl = screen.getContext('webgl', { alpha: false, antialias: false, depth: false });
+  gl = screen.getContext('webgl', {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    failIfMajorPerformanceCaveat: true,
+  });
   if (!gl) throw new Error('kein WebGL');
+  /* Wo nur der Prozessor eine Grafikkarte nachahmt, wäre es zu langsam. Nicht jeder Browser lehnt das von selbst ab. */
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  if (
+    info &&
+    /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+  )
+    throw new Error('keine echte Grafikkarte');
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
@@ -182,10 +193,9 @@ function disturbances() {
   return o;
 }
 
-export const canPost = () => !failed;
 /* Nach jedem Bild der Runde aufrufen. t ist die Zeit in Sekunden. */
 export function post(t, active) {
-  const on = active && settings.webgl && allEffects() && !failed;
+  const on = active && allEffects() && !failed;
   if (screen.hidden === on) screen.hidden = !on;
   if (!on) return;
   try {

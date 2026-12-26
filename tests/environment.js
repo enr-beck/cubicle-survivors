@@ -5,11 +5,22 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const noop = () => {};
+/* Wie im Browser: Eine ungültige Farbe im Verlauf bricht das Zeichnen ab */
+const gradient = {
+  addColorStop(at, color) {
+    if (!/^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|rgba?\([^)]+\)|[a-z]+)$/i.test(color))
+      throw new SyntaxError('Ungültige Farbe ' + color);
+  },
+};
 const ctx = new Proxy(
   {},
   {
     get: (_, k) =>
-      k === 'measureText' ? () => ({ width: 50 }) : () => new Proxy({}, { get: () => noop }),
+      k.endsWith?.('Gradient')
+        ? () => gradient
+        : k === 'measureText'
+          ? () => ({ width: 50 })
+          : () => new Proxy({}, { get: () => noop }),
     set: () => true,
   },
 );
