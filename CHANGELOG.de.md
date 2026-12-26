@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.69] - 2026-12-26
+
+### Neu
+- Große Porträts aller elf Figuren im Personalbüro, auch mit dem gekauften Outfit.
+- Jeder Boss zeigt beim Auftritt sein Porträt in einer Ecke des Bildschirms. Es stört die Steuerung nicht und verschwindet, wenn dahinter Gefahr droht. Bei „Effekte: Aus“ gibt es kein Porträt.
+
 ## [0.1.67] - 2026-12-26
 
 ### Neu
