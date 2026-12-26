@@ -78,6 +78,8 @@ export const game = {
   /* Defeated guard dogs on their way out, only for show */
   strays: [],
   kills: 0,
+  /* Enemies dealt with until 17:00, only these bring points in the daily shift */
+  countedKills: 0,
   dealt: {},
   hour: -1,
   spawnT: 0,

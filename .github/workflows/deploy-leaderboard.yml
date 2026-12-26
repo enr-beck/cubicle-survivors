@@ -1,0 +1,51 @@
+name: Deploy leaderboard
+
+# Brings the leaderboard (server/) to the server of Quadrant Reign when something in it changes on main.
+# The steps on the server are in server/deploy/deploy.sh, the setup in server/README.md.
+# Does nothing until these settings exist (Settings → Secrets and variables → Actions):
+#   variable LEADERBOARD_HOST         address of the server
+#   secret   LEADERBOARD_SSH_KEY      private key of the user deploy-cubicle
+#   secret   LEADERBOARD_KNOWN_HOSTS  host key of the server
+on:
+  push:
+    branches: [main]
+    paths:
+      ['server/**', 'src/game/points.js', '.github/workflows/deploy-leaderboard.yml', '!**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-leaderboard
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.LEADERBOARD_HOST != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: leaderboard
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Check the leaderboard
+        run: node tests/server.js
+      - name: Package
+        run: |
+          echo "$GITHUB_SHA" > VERSION
+          git archive --format=tar --add-file=VERSION HEAD package.json server src/game/points.js | gzip > release.tgz
+      - name: Upload and switch over
+        env:
+          HOST: deploy-cubicle@${{ vars.LEADERBOARD_HOST }}
+          SSH_KEY: ${{ secrets.LEADERBOARD_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.LEADERBOARD_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          archive="incoming/$GITHUB_SHA.tgz"
+          scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
+          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$GITHUB_SHA" "$archive" < server/deploy/deploy.sh

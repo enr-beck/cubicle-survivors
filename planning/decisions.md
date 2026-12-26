@@ -714,6 +714,11 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - **"All screens are readable" draws the game at 50% resolution without effects:** It made up about 60% of the test time, mostly for drawing without a graphics card, and only looks at texts. Locally it takes 17 instead of 30 s. Turning off the effects alone hardly helps.
 - Testing is done with Chromium only. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
 
+## Points of the daily shift
+- **What brings points:** 10 per second until 17:00, 1 per enemy, 10 times the experience of every boss, 2,000 for a win and up to 2,400 more for a fast one.
+- **Enemies only count until 17:00** (Enrico, 2026-12-27). Before, it paid to let the last boss live: the bonus for a fast win falls by 10 points per second, but the bot dealt with more than 20 enemies per second at that time.
+- **Still possible:** Bosses in overtime count, and after 21:00 the bonus cannot fall any further. Anyone who survives that long gets up to 1,200 points more every two hours.
+
 ## Name
 The game is called "Feierabend: Cubicle Survivors", the same in all languages. At first it was just "Feierabend", then just "Cubicle Survivors". The second part makes the theme and genre immediately clear in English too, and a web search found no game of the same name. There has been no trademark check.
 

@@ -93,6 +93,7 @@ const { NEAR, field, resize, vis } = await import('../src/canvas.js');
 const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
+const { CLOSING, dailyPoints } = await import('../src/game/points.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { BASE, critChance, game, mulD, pushFactor, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
@@ -2306,6 +2307,21 @@ const CHECKS = {
     spawn('packet', 420, 40);
     run(3.2);
     assert.strictEqual(game.foes.find((o) => o.by === backup)?.k, 'packet');
+  },
+  'Daily shift: enemies only bring points until 17:00, bosses and a quick win also later'() {
+    startIdle();
+    const points = (T) => {
+      game.T = T;
+      hit(spawn('note', 900, 900), 1e9);
+      const { countedKills: kills, bonus } = game;
+      return [game.kills, dailyPoints({ time: T, kills, bonus, won: false })];
+    };
+    game.kills = game.countedKills = game.bonus = 0;
+    assert.deepStrictEqual(points(CLOSING - 1), [1, (CLOSING - 1) * 10 + 1]);
+    assert.deepStrictEqual(points(CLOSING), [2, CLOSING * 10 + 1]);
+    assert.deepStrictEqual(points(CLOSING + 100), [3, CLOSING * 10 + 1]);
+    const at = (time) => dailyPoints({ time, kills: 0, bonus: 0, won: true });
+    assert.strictEqual(at(500) - at(510), 100);
   },
   'Virus mail: it stays where it is, is triggered nearby and hits everyone around'() {
     const p = startIdle();

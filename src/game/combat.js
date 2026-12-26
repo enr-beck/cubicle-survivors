@@ -1,4 +1,5 @@
 /* Finding, hitting and spawning enemies. */
+import { CLOSING } from './points.js';
 import { floor, rnd, max, random, TAU, PI, sin, cos, atan2, abs, pick, min } from '../util.js';
 import { field } from '../canvas.js';
 import { FOE, THEFT, COPY, QUEUE, BOARD, DOG, COMPANY_CAR, AUDIT } from '../data/foes.js';
@@ -275,6 +276,7 @@ function die(e) {
   if (!e.by) {
     recordDefeat(e.k);
     if (++game.kills === 300) earn('crowd');
+    if (game.T < CLOSING) game.countedKills++;
     game.killTimes.push(game.T);
     if (game.killTimes.length > RUSH_KILLS) game.killTimes.shift();
     if (game.killTimes.length === RUSH_KILLS && game.T - game.killTimes[0] <= 60) earn('rush');

@@ -77,7 +77,7 @@ export default {
     marathonIntro:
       'Veintidós jefes, uno detrás de otro, y nadie más. El ascensor te lleva de planta en planta. Tus compras cuentan. La jornada, el estrés y el objetivo de rendimiento no se aplican aquí.',
     dailyIntro:
-      'Hoy el turno es igual para todo el mundo. Las compras no cuentan, pero tienes todas las armas a tu disposición.',
+      'Hoy el turno es igual para todo el mundo. Las compras no cuentan, pero tienes todas las armas a tu disposición. A partir de las 17:00 solo dan puntos los jefes y una victoria rápida.',
     decline: 'Rechazar',
     pauseTitle: 'Pausa para el café',
     pauseText: 'Los expedientes esperan con paciencia.',

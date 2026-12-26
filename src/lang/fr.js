@@ -78,7 +78,7 @@ export default {
     marathonIntro:
       'Vingt-deux boss à la suite, et personne d’autre. L’ascenseur t’emmène d’étage en étage. Tes achats comptent. Journée, stress et objectif de performance ne s’appliquent pas ici.',
     dailyIntro:
-      'Aujourd’hui, le service est le même pour tout le monde. Les achats ne comptent pas, mais toutes les armes sont disponibles.',
+      'Aujourd’hui, le service est le même pour tout le monde. Les achats ne comptent pas, mais toutes les armes sont disponibles. À partir de 17:00, seuls les boss et une victoire rapide rapportent des points.',
     decline: 'Refuser',
     pauseTitle: 'Pause café',
     pauseText: 'Les dossiers attendent patiemment.',
