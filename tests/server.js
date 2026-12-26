@@ -1,0 +1,464 @@
+/* Checks of the leaderboard in server/: node tests/server.js */
+import assert from 'node:assert';
+import { execFileSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createApp } from '../server/app.js';
+import { backup, listBackups } from '../server/backup.js';
+import { BACKUP, DAY, LIMITS, readConfig } from '../server/config.js';
+import { addressGroup, limiter } from '../server/limiter.js';
+import { checkName, checkResult, checkToday, maxKills } from '../server/rules.js';
+import { openStore } from '../server/store.js';
+
+const ORIGIN = 'https://game.example',
+  NOW = Date.parse('2027-01-05T12:00:00Z'),
+  DATE = '2027-01-05',
+  SHIFT = 'hero/office/0',
+  key = (n) => String(n).padStart(40, 'k');
+
+/* A running service with a clock of its own */
+async function service(work, env = {}) {
+  const store = openStore(':memory:'),
+    clock = { now: NOW };
+  const app = createApp({
+    store,
+    config: readConfig({ ALLOWED_ORIGINS: ORIGIN, TRUST_PROXY: 'true', ...env }),
+    now: () => clock.now,
+  });
+  await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${app.address().port}`;
+  const call = async (method, target, { player, body, address = '192.0.2.1', headers } = {}) => {
+    const response = await fetch(url + target, {
+      method,
+      headers: {
+        Origin: ORIGIN,
+        'X-Forwarded-For': address,
+        ...(player && { Authorization: `Bearer ${key(player)}` }),
+        ...headers,
+      },
+      body: typeof body === 'object' ? JSON.stringify(body) : body,
+    });
+    const text = await response.text();
+    return {
+      status: response.status,
+      headers: response.headers,
+      body: text ? JSON.parse(text) : null,
+    };
+  };
+  const join = (player, name) => call('PUT', '/v1/player', { player, body: { name } });
+  const start = (player, date = DATE, conditions = SHIFT) =>
+    call('POST', '/v1/runs', { player, body: { date, conditions } });
+  /* Plays a run: start, wait, submit */
+  const play = async (player, result, conditions) => {
+    const { run } = (await start(player, DATE, conditions)).body;
+    clock.now += result.time * 1000;
+    return call('POST', '/v1/results', { player, body: { run, ...result } });
+  };
+  const board = (player, conditions = SHIFT) =>
+    call('GET', `/v1/board?date=${DATE}&conditions=${conditions}`, { player });
+  try {
+    await work({ store, clock, call, join, start, play, board });
+  } finally {
+    app.closeAllConnections();
+    await new Promise((ok) => app.close(ok));
+    store.close();
+  }
+}
+const lost = (time, kills) => ({ time, kills, bonus: 0, won: false });
+const refused = (code) => (e) => e.code === code;
+
+const folder = (work) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'leaderboard-'));
+  const clean = () => rmSync(dir, { recursive: true, force: true });
+  return Promise.resolve()
+    .then(() => work(dir))
+    .finally(clean);
+};
+
+const CHECKS = {
+  'Names: letters of all languages, no control characters or markup'() {
+    for (const [value, name] of [
+      ['  Änne   Müller ', 'Änne Müller'],
+      ['Zoé_7', 'Zoé_7'],
+      ['Ирина', 'Ирина'],
+      ['ＡＢＣ', 'ABC'],
+    ])
+      assert.strictEqual(checkName(value), name);
+    for (const value of [
+      '',
+      'a',
+      '12345',
+      'x'.repeat(17),
+      '<b>bold</b>',
+      'a\u202Eb',
+      'a\u200Bb',
+      'Z\u0351\u0352\u0353algo',
+      null,
+      7,
+      ['ab'],
+    ])
+      assert.throws(() => checkName(value), refused('name'), JSON.stringify(value));
+  },
+  'Date: only days it is somewhere on earth right now'() {
+    assert.strictEqual(checkToday('2027-01-05', NOW), '2027-01-05');
+    /* at 12:00 UTC it is already the 6th in the far east */
+    assert.strictEqual(checkToday('2027-01-06', NOW), '2027-01-06');
+    for (const date of ['2027-01-04', '2027-01-07', '2027-02-30', '2027-1-5', '', null])
+      assert.throws(() => checkToday(date, NOW), refused('date'), String(date));
+  },
+  'Results: everything the bot reached in real runs is accepted'() {
+    /* seconds, enemies, bonus, won */
+    for (const [time, kills, bonus, won] of [
+      [557, 9026, 240, true],
+      [575, 10491, 240, true],
+      [683, 16381, 320, true],
+      [566, 13060, 240, true],
+      [491, 6354, 120, false],
+      [299, 1437, 40, false],
+      [135, 370, 0, false],
+      [0.4, 0, 0, false],
+    ])
+      assert(checkResult({ time, kills, bonus, won }, time).points >= kills);
+  },
+  'Results: points are calculated here, impossible values are rejected'() {
+    const good = { time: 600, kills: 5000, bonus: 240, won: true };
+    assert.strictEqual(
+      checkResult({ ...good, points: 1e9 }, 600).points,
+      4800 + 5000 + 2400 + 2000 + 1200,
+    );
+    for (const change of [
+      { time: 700 },
+      { time: -1 },
+      { time: NaN },
+      { time: '600' },
+      { kills: 1.5 },
+      { kills: Math.ceil(maxKills(600)) + 1 },
+      { bonus: 400 },
+      { bonus: 0 },
+      { won: 1 },
+      { time: 400, bonus: 120 },
+    ])
+      assert.throws(
+        () => checkResult({ ...good, ...change }, 600),
+        refused('result'),
+        JSON.stringify(change),
+      );
+  },
+  'Addresses: an IPv6 network counts as one address, limits end with their window'() {
+    assert.strictEqual(addressGroup('192.0.2.7'), '192.0.2.7');
+    assert.strictEqual(addressGroup('::ffff:192.0.2.7'), '192.0.2.7');
+    assert.strictEqual(
+      addressGroup('2001:db8:0:1::5'),
+      addressGroup('2001:0db8:0000:0001:a:b:c:d'),
+    );
+    assert.notStrictEqual(addressGroup('2001:db8:0:1::5'), addressGroup('2001:db8:0:2::5'));
+    const allow = limiter({ max: 2, per: 1000 });
+    assert.deepStrictEqual(
+      [0, 1, 2, 1000].map((t) => allow('a', t)),
+      [true, true, false, true],
+    );
+    assert(allow('b', 2));
+  },
+
+  'Board: best attempt per player, own place marked'() {
+    return service(async ({ join, play, board }) => {
+      await join(1, 'Anna');
+      await join(2, 'Ben');
+      const first = await play(1, lost(100, 200));
+      assert.deepStrictEqual(
+        [first.status, first.body.points, first.body.improved, first.body.own.rank],
+        [200, 1200, true, 1],
+      );
+      assert.strictEqual((await play(2, lost(120, 300))).body.own.rank, 1);
+      const worse = await play(1, lost(50, 10));
+      assert.deepStrictEqual(
+        [worse.body.improved, worse.body.own.points, worse.body.own.rank],
+        [false, 1200, 2],
+      );
+      const { body } = await board(1);
+      assert.strictEqual(body.total, 2);
+      assert.deepStrictEqual(
+        body.rows.map((r) => [r.name, r.points, r.own]),
+        [
+          ['Ben', 1500, false],
+          ['Anna', 1200, true],
+        ],
+      );
+      /* Without a key nobody is marked, and nothing internal gets out */
+      const [row] = (await board()).body.rows;
+      assert.deepStrictEqual(Object.keys(row).sort(), [
+        'kills',
+        'name',
+        'own',
+        'points',
+        'time',
+        'won',
+      ]);
+      assert.strictEqual((await board()).body.own, null);
+    });
+  },
+  'Board: in case of a tie the earlier result is ahead, also for the own place'() {
+    return service(async ({ join, play, board }) => {
+      for (const n of [1, 2, 3]) {
+        await join(n, 'Player ' + n);
+        await play(n, lost(100, 50));
+      }
+      const { rows } = (await board()).body;
+      assert.deepStrictEqual(
+        rows.map((r) => r.name),
+        ['Player 1', 'Player 2', 'Player 3'],
+      );
+      for (const n of [1, 2, 3]) assert.strictEqual((await board(n)).body.own.rank, n);
+    });
+  },
+  'Board: other conditions on the same day are a board of their own'() {
+    return service(async ({ join, play, board }) => {
+      await join(1, 'Anna');
+      await play(1, lost(100, 50));
+      await play(1, lost(60, 50), 'hero/server/0');
+      assert.strictEqual((await board()).body.rows[0].points, 1050);
+      assert.strictEqual((await board(1, 'hero/server/0')).body.rows[0].points, 650);
+      assert.strictEqual((await board(1, 'hero/canteen/0')).body.total, 0);
+    });
+  },
+  'Board: the own place is included even below the visible rows'() {
+    return service(async ({ store, clock, join, play }) => {
+      for (let i = 0; i < LIMITS.rows + 5; i++) {
+        const id = store.addPlayer(key('p' + i), 'Player', clock.now);
+        const run = { date: DATE, conditions: SHIFT };
+        store.finishRun('x', id, run, { ...lost(200, 100), points: 5000 + i }, clock.now);
+      }
+      await join(1, 'Anna');
+      const { body } = await play(1, lost(10, 1));
+      assert.deepStrictEqual(
+        [body.rows.length, body.own.rank, body.total],
+        [LIMITS.rows, LIMITS.rows + 6, LIMITS.rows + 6],
+      );
+    });
+  },
+  'Runs: only once, only the own, not faster than the clock and not after a day'() {
+    return service(async ({ clock, call, join, start }) => {
+      await join(1, 'Anna');
+      await join(2, 'Ben');
+      const submit = (player, run, result) =>
+        call('POST', '/v1/results', { player, body: { run, ...result } });
+      let { run } = (await start(1)).body;
+      assert.strictEqual((await submit(1, run, lost(100, 5))).body.error, 'result');
+      clock.now += 100e3;
+      assert.strictEqual((await submit(2, run, lost(100, 5))).body.error, 'run');
+      assert.strictEqual((await submit(1, run, lost(100, 5))).status, 200);
+      assert.strictEqual((await submit(1, run, lost(100, 5))).body.error, 'run');
+      ({ run } = (await start(1)).body);
+      clock.now += DAY + 1;
+      assert.strictEqual((await submit(1, run, lost(100, 5))).body.error, 'run');
+      assert.strictEqual((await start(1, '2027-01-01')).body.error, 'date');
+      assert.strictEqual((await start(1, '2027-01-06', 'hero/../0')).body.error, 'conditions');
+      assert.strictEqual((await start(3)).body.error, 'player');
+    });
+  },
+  'Players: rename, delete everything, block'() {
+    return service(async ({ store, join, play, board, call }) => {
+      await join(1, 'Anna');
+      await join(2, 'Ben');
+      await play(1, lost(100, 200));
+      await play(2, lost(100, 100));
+      await join(1, 'Anne');
+      assert.strictEqual((await board()).body.rows[0].name, 'Anne');
+      const [anne] = store.find('ann');
+      assert.deepStrictEqual([anne.results, anne.best], [1, 1200]);
+      store.block(anne.id, true);
+      /* The blocked player notices nothing, for the others they are gone */
+      assert.strictEqual((await board(1)).body.own.points, 1200);
+      assert.deepStrictEqual([(await board(2)).body.total, (await board(2)).body.own.rank], [1, 1]);
+      assert.strictEqual((await call('DELETE', '/v1/player', { player: 2 })).status, 200);
+      assert.strictEqual((await board()).body.total, 0);
+      assert.strictEqual((await call('DELETE', '/v1/player', { player: 2 })).status, 401);
+    });
+  },
+  'The key is only stored as a hash'() {
+    return service(async ({ store, join }) => {
+      await join(1, 'Anna');
+      assert(store.player(key(1)));
+      assert(!JSON.stringify(store.find('')).includes(key(1)));
+    });
+  },
+  'Requests: foreign pages, broken and oversized bodies, unknown addresses'() {
+    return service(async ({ call }) => {
+      const status = async (...a) => (await call(...a)).status;
+      const foreign = await call('GET', '/health', { headers: { Origin: 'https://evil.example' } });
+      assert.strictEqual(foreign.status, 403);
+      assert.strictEqual(foreign.headers.get('access-control-allow-origin'), null);
+      const preflight = await call('OPTIONS', '/v1/player');
+      assert.strictEqual(preflight.status, 204);
+      assert.strictEqual(preflight.headers.get('access-control-allow-origin'), ORIGIN);
+      assert.match(preflight.headers.get('access-control-allow-headers'), /Authorization/);
+      assert.strictEqual(await status('PUT', '/v1/player', { player: 1, body: '{' }), 400);
+      assert.strictEqual(await status('PUT', '/v1/player', { player: 1, body: '[1]' }), 400);
+      assert.strictEqual(
+        await status('PUT', '/v1/player', { player: 1, body: { name: 'x'.repeat(5000) } }),
+        413,
+      );
+      assert.strictEqual(await status('PUT', '/v1/player', { body: { name: 'Anna' } }), 401);
+      assert.strictEqual(await status('GET', '/v1/board'), 400);
+      assert.strictEqual(await status('GET', '/toString'), 404);
+      const health = await call('GET', '/health');
+      assert.deepStrictEqual(
+        [health.status, health.body.status, health.body.version],
+        [200, 'ok', 'dev'],
+      );
+    });
+  },
+  'Limits count per visitor, a forged header does not help'() {
+    return service(async ({ call }) => {
+      let n = 100;
+      const join = (address) =>
+        call('PUT', '/v1/player', { player: n++, body: { name: 'Anna' }, address });
+      for (let i = 0; i < LIMITS.players.max; i++)
+        assert.strictEqual((await join(`10.0.0.${i}, 192.0.2.1`)).status, 200);
+      assert.strictEqual((await join('10.9.9.9, 192.0.2.1')).status, 429);
+      assert.strictEqual((await join('192.0.2.2')).status, 200);
+    });
+  },
+  'Cleaning up: old results and players without results go, blocked ones stay'() {
+    const store = openStore(':memory:');
+    const add = (n, at) => {
+      const id = store.addPlayer(key(n), 'Player ' + n, at);
+      store.finishRun(
+        'x',
+        id,
+        { date: DATE, conditions: SHIFT },
+        { ...lost(9, 1), points: 91 },
+        at,
+      );
+      return id;
+    };
+    add(1, NOW - LIMITS.keep - 1);
+    store.block(add(2, NOW - LIMITS.keep - 1), true);
+    add(3, NOW - DAY);
+    store.cleanUp(NOW);
+    assert.deepStrictEqual(
+      store.find('').map((p) => [p.name, p.results]),
+      [
+        ['Player 3', 1],
+        ['Player 2', 0],
+      ],
+    );
+    store.close();
+  },
+  'Backup: complete copy that can be opened, only the newest stay'() {
+    return folder((dir) => {
+      const store = openStore(path.join(dir, 'live.db'));
+      store.addPlayer(key(1), 'Anna', NOW);
+      writeFileSync(path.join(dir, 'note.txt'), '');
+      for (let i = 0; i < BACKUP.keep + 2; i++) backup(store, dir, NOW + i * DAY);
+      const files = listBackups(dir);
+      assert.strictEqual(files.length, BACKUP.keep);
+      assert.strictEqual(files[0], 'leaderboard-2027-01-13T12-00-00Z.db');
+      assert(existsSync(path.join(dir, 'note.txt')));
+      store.close();
+      const copy = openStore(path.join(dir, files[0]));
+      assert.strictEqual(copy.player(key(1)).name, 'Anna');
+      copy.close();
+    });
+  },
+
+  'Deployment: switches over, goes back if the new version is broken, keeps three'() {
+    if (process.platform === 'win32') return;
+    return folder(async (dir) => {
+      const app = path.join(dir, 'opt/cubicle-survivors'),
+        bin = path.join(dir, 'bin'),
+        current = path.join(app, 'current');
+      mkdirSync(path.join(app, 'releases'), { recursive: true });
+      mkdirSync(bin);
+      const stub = (name, code) => {
+        writeFileSync(path.join(bin, name), code);
+        chmodSync(path.join(bin, name), 0o755);
+      };
+      /* sudo -n systemctl restart: "starts" the release by noting its version, a broken one answers nothing */
+      stub(
+        'sudo',
+        `#!/bin/sh\nif [ -f "${current}/broken" ]; then echo none; else cat "${current}/VERSION"; fi > "${dir}/running"\n`,
+      );
+      stub('journalctl', '#!/bin/sh\necho "(log)"\n');
+      const health = createServer((_, response) => {
+        const version = existsSync(path.join(dir, 'running'))
+          ? readFileSync(path.join(dir, 'running'), 'utf8').trim()
+          : '';
+        response.end(JSON.stringify({ status: 'ok', version }));
+      });
+      await new Promise((ok) => health.listen(0, '127.0.0.1', ok));
+      const { execFile } = await import('node:child_process');
+      const deploy = (version, broken) => {
+        const source = path.join(dir, 'source-' + version),
+          archive = path.join(dir, version + '.tgz');
+        mkdirSync(path.join(source, 'server'), { recursive: true });
+        writeFileSync(path.join(source, 'VERSION'), version + '\n');
+        writeFileSync(path.join(source, 'package.json'), '{"type":"module"}');
+        writeFileSync(path.join(source, 'server/app.js'), '');
+        if (broken) writeFileSync(path.join(source, 'broken'), '');
+        execFileSync('tar', ['-czf', archive, '-C', source, '.']);
+        return new Promise((ok) =>
+          execFile(
+            'bash',
+            [path.join(import.meta.dirname, '../server/deploy/deploy.sh'), version, archive],
+            {
+              env: {
+                ...process.env,
+                PATH: bin + ':' + process.env.PATH,
+                DEPLOY_TEST_ROOT: dir,
+                DEPLOY_TEST_PORT: String(health.address().port),
+                DEPLOY_TEST_WAIT: '2',
+              },
+            },
+            (e, out, err) => ok({ failed: !!e, output: out + err }),
+          ),
+        );
+      };
+      const active = () => readFileSync(path.join(current, 'VERSION'), 'utf8').trim();
+      try {
+        const first = await deploy('aaaaaaa1');
+        assert(!first.failed, first.output);
+        assert.strictEqual(active(), 'aaaaaaa1');
+        const before = readlinkSync(current);
+        const broken = await deploy('bbbbbbb2', true);
+        assert(broken.failed, broken.output);
+        assert.strictEqual(readlinkSync(current), before);
+        assert.strictEqual(readFileSync(path.join(dir, 'running'), 'utf8').trim(), 'aaaaaaa1');
+        assert.strictEqual(readdirSync(path.join(app, 'releases')).length, 1);
+        for (const v of ['ccccccc3', 'ddddddd4', 'eeeeeee5']) {
+          const r = await deploy(v);
+          assert(!r.failed, r.output);
+        }
+        assert.strictEqual(active(), 'eeeeeee5');
+        assert.strictEqual(readdirSync(path.join(app, 'releases')).length, 3);
+        assert((await deploy('../evil')).failed);
+      } finally {
+        await new Promise((ok) => health.close(ok));
+      }
+    });
+  },
+};
+
+let failures = 0;
+for (const [name, f] of Object.entries(CHECKS)) {
+  try {
+    await f();
+    console.log('ok      ' + name);
+  } catch (e) {
+    failures++;
+    console.log('FAILED  ' + name + '\n        ' + e.stack.split('\n').join('\n        '));
+  }
+}
+process.exitCode = failures ? 1 : 0;

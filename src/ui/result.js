@@ -1,6 +1,7 @@
 /* End of a run: pay, best values and result to share. */
-import { $, clock, duration, max, pick, min, floor } from '../util.js';
+import { $, clock, duration, max, pick } from '../util.js';
 import { texts, euro, formatNumber, formatDate } from '../i18n.js';
+import { dailyPoints } from '../game/points.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
 import { PAYOUT } from '../data/goals.js';
 import { WEAP } from '../data/weapons.js';
@@ -185,11 +186,7 @@ export function finish(win) {
 
 function recordDaily(win) {
   const q = game.dailyRun,
-    points =
-      floor(min(game.T, 480)) * 10 +
-      game.kills +
-      game.bonus * 10 +
-      (win ? 2000 + max(0, floor((720 - game.T) * 10)) : 0),
+    points = dailyPoints({ time: game.T, kills: game.kills, bonus: game.bonus, won: win }),
     previous = S.shift?.d === q.d ? S.shift : null,
     n = (previous?.n || 0) + 1;
   /* only the values are stored, the text for them is created when displayed in the selected language */

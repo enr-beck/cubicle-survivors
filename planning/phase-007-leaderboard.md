@@ -23,6 +23,9 @@ The game runs in the browser, so a skilled cheater cannot be stopped. The servic
 - Values that cannot occur in the game are rejected, for example a win before 17:00.
 - Requests are limited per address.
 
+## Open question
+**Delaying the last boss pays off:** From 17:00 on, enemies come so fast that they bring more points than the win bonus loses. The bonus falls by 10 points per second, the bot dealt with more than 20 enemies per second at that time. Its best run took 683 seconds and dealt with 16,381 enemies, wins after 516 to 575 seconds had between 6,211 and 13,060. To be decided before step 2, for example by only counting enemies until 17:00 or by raising the bonus for a fast win.
+
 ## Privacy
 - **Stored:** name, hash of the key, results. **Deleted:** results after 90 days, players without results along with them. Players can delete everything from the game.
 - **IP addresses** are only kept in memory for the limits and are not logged. Caddy writes no access log.
