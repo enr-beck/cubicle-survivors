@@ -4,11 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.63] - 2026-12-26
+## [0.1.64] - 2026-12-26
 
 ### Added
 - Backlog lists the order of all seven places to work, with ideas for a mail room, a basement archive, an underground car park and closing credits (for development). ([#62](https://github.com/enr-beck/cubicle-survivors/pull/62))
 - Backlog has three more ideas: a boss marathon, status effects and a workshop for starting weapons (for development). ([#62](https://github.com/enr-beck/cubicle-survivors/pull/62))
+
+## [0.1.63] - 2026-12-26
+
+### Added
+- Pictures of all three floors and all eleven characters in the README, with a short paragraph in English (for development). ([#60](https://github.com/enr-beck/cubicle-survivors/pull/60))
 
 ## [0.1.62] - 2026-12-26
 
