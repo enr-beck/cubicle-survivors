@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.81] - 2026-12-26
+
+### Added
+- The README shows whether the latest CI run passed (for development). ([#81](https://github.com/enr-beck/cubicle-survivors/pull/81))
+
 ## [0.1.80] - 2026-12-26
 
 ### Added
