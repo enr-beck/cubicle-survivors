@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.73] - 2026-12-26
 
 ### Added
-- Overview of enemies in the HR office under Achievements: who appears on which floor, with health, damage, speed and how often you have defeated them there. Anyone you have never defeated is only a shadow. ([#PRNUM](https://github.com/enr-beck/cubicle-survivors/pull/PRNUM))
+- Overview of enemies in the HR office under Achievements: who appears on which floor, with health, damage, speed and how often you have defeated them there. Anyone you have never defeated is only a shadow. ([#74](https://github.com/enr-beck/cubicle-survivors/pull/74))
 
 ## [0.1.72] - 2026-12-26
 
