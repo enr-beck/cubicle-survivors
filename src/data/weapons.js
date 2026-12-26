@@ -2,13 +2,17 @@
    requires: Erfolg zum Freischalten, formerly: Erfolg, der das vor Version 3 des Spielstands tat.
    since: erst ab diesem Datum in der täglichen Schicht, damit schon gespielte Tage dieselben Angebote behalten.
    Deshalb kommt Neues auch immer ans Ende der Liste.
-   s: Werte je Stufe, zuerst Anzahl und Schaden. Wo das nicht stimmt, sagen count und damage, an welcher Stelle sie stehen.
+   s: Werte je Stufe, die sechste ist die Beförderung. fields: was an welcher Stelle steht. Daraus entstehen beim
+   Levelaufstieg die Angaben, was sich ändert, deshalb gehört hier alles hinein, was von der Stufe abhängt.
+   cd: Pause in Sekunden, reach: Radius oder Reichweite, size: Radius des Geschosses, spin: Drehung pro Sekunde,
+   targets: Gegner pro Biss. Dem Beamer fehlt die Dauer, weil er nie ausgeht.
    perSecond: Der Schaden gilt pro Sekunde statt pro Treffer. */
 
 export const WEAP = {
   stapler: {
     i: 'stapler',
     mate: 'caffeine',
+    fields: ['count', 'dmg', 'cd', 'pierce'],
     s: [
       [1, 10, 0.68, 0],
       [2, 10, 0.66, 0],
@@ -21,59 +25,62 @@ export const WEAP = {
   mugs: {
     i: 'mug',
     mate: 'thickskin',
+    fields: ['count', 'dmg', 'reach', 'spin'],
     s: [
-      [2, 10, 66],
-      [3, 11, 70],
-      [3, 15, 80],
-      [4, 17, 86],
-      [5, 20, 95],
-      [8, 30, 122],
+      [2, 10, 66, 2.9],
+      [3, 11, 70, 2.9],
+      [3, 15, 80, 2.9],
+      [4, 17, 86, 2.9],
+      [5, 20, 95, 2.9],
+      [8, 30, 122, 3.6],
     ],
   },
   punch: {
     i: 'punch',
     mate: 'tiepin',
+    fields: ['count', 'dmg', 'cd', 'pierce'],
     s: [
-      [7, 10, 1.1],
-      [9, 11, 1.05],
-      [11, 13, 1],
-      [13, 16, 0.95],
-      [15, 20, 0.9],
-      [32, 25, 0.65],
+      [7, 10, 1.1, 1],
+      [9, 11, 1.05, 1],
+      [11, 13, 1, 1],
+      [13, 16, 0.95, 1],
+      [15, 20, 0.9, 1],
+      [32, 25, 0.65, 2],
     ],
   },
   spill: {
     i: 'spill',
-    damage: 2,
     perSecond: true,
     mate: 'fruit',
+    fields: ['count', 'reach', 'dmg', 'duration'],
     s: [
-      [1, 48, 18],
-      [1, 58, 20],
-      [2, 58, 22],
-      [2, 66, 30],
-      [3, 68, 36],
-      [4, 90, 52],
+      [1, 48, 18, 3.2],
+      [1, 58, 20, 3.2],
+      [2, 58, 22, 3.2],
+      [2, 66, 30, 3.2],
+      [3, 68, 36, 3.2],
+      [4, 90, 52, 4],
     ],
   },
   chair: {
     i: 'chair',
     mate: 'sneakers',
     requires: 'crowd',
+    fields: ['count', 'dmg', 'bounces', 'size'],
     s: [
-      [1, 24, 1],
-      [1, 34, 1],
-      [2, 34, 2],
-      [2, 44, 3],
-      [3, 50, 3],
-      [3, 90, 5],
+      [1, 24, 1, 22],
+      [1, 34, 1, 22],
+      [2, 34, 2, 22],
+      [2, 44, 3, 22],
+      [3, 50, 3, 22],
+      [3, 90, 5, 38],
     ],
   },
   mail: {
     i: 'cc',
-    count: null,
     mate: 'magnet',
     requires: 'meeting',
+    fields: ['reach', 'dmg', 'cd'],
     s: [
       [125, 14, 3.8],
       [148, 18, 3.7],
@@ -87,13 +94,14 @@ export const WEAP = {
     i: 'laser',
     mate: 'battery',
     requires: 'noon',
+    fields: ['count', 'dmg', 'reach', 'duration'],
     s: [
       [1, 11, 190, 2.4],
       [1, 15, 210, 2.6],
       [2, 14, 210, 2.6],
       [2, 18, 235, 2.9],
       [3, 19, 255, 3.2],
-      [4, 20, 330, 9],
+      [4, 20, 330],
     ],
   },
   rubberband: {
@@ -101,6 +109,7 @@ export const WEAP = {
     mate: 'clipchain',
     requires: 'promoted',
     formerly: 'paperjam',
+    fields: ['count', 'dmg', 'jumps', 'cd'],
     s: [
       [1, 17, 3, 1.1],
       [1, 21, 4, 1.1],
@@ -115,21 +124,23 @@ export const WEAP = {
     mate: 'wateringcan',
     requires: 'manager',
     formerly: 'greenthumb',
+    fields: ['count', 'dmg', 'reach', 'duration', 'targets'],
     s: [
-      [1, 17, 100, 6],
-      [1, 23, 112, 7],
-      [2, 23, 112, 7],
-      [2, 31, 124, 8],
-      [3, 35, 134, 8],
-      [4, 42, 165, 10],
+      [1, 17, 100, 6, 3],
+      [1, 23, 112, 7, 3],
+      [2, 23, 112, 7, 3],
+      [2, 31, 124, 8, 3],
+      [3, 35, 134, 8, 3],
+      [4, 42, 165, 10, 5],
     ],
   },
-  /* Pfeile pro Salve, Schaden, Pause, Abpraller. Die Superwaffe feuert ohne Salven in alle Richtungen. */
+  /* count: Pfeile pro Salve. Die Superwaffe feuert ohne Salven in alle Richtungen. */
   blaster: {
     i: 'blaster',
     mate: 'magazine',
     requires: 'rush',
     since: '2027-01-01',
+    fields: ['count', 'dmg', 'cd', 'bounces'],
     s: [
       [3, 11, 1.15, 1],
       [4, 12, 1.1, 1],
@@ -139,19 +150,20 @@ export const WEAP = {
       [5, 24, 0.2, 2],
     ],
   },
-  /* Koffer, Schaden, Pause, Wurfweite. Die Superwaffe zieht Gegner auf dem Hinweg mit, siehe BOOMERANG. */
+  /* Die Superwaffe zieht Gegner auf dem Hinweg mit, siehe BOOMERANG. */
   briefcase: {
     i: 'salescase',
     mate: 'filecart',
     requires: 'fit',
     since: '2027-01-01',
+    fields: ['count', 'dmg', 'cd', 'reach', 'size'],
     s: [
-      [1, 24, 1.05, 220],
-      [1, 33, 1, 240],
-      [2, 33, 0.95, 240],
-      [2, 44, 0.9, 265],
-      [3, 48, 0.85, 280],
-      [4, 58, 0.65, 340],
+      [1, 24, 1.05, 220, 17],
+      [1, 33, 1, 240, 17],
+      [2, 33, 0.95, 240, 17],
+      [2, 44, 0.9, 265, 17],
+      [3, 48, 0.85, 280, 17],
+      [4, 58, 0.65, 340, 26],
     ],
   },
 };

@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.57] - 2026-12-26
+
+### Changed
+- Level-up cards show exactly what changes, such as “+40% damage” or “+1 mug” instead of “More damage”. Drawbacks are marked in red, and promotions list their values too. ([#58](https://github.com/enr-beck/cubicle-survivors/pull/58))
+- The magnet states its pickup range: 30% larger per level. ([#58](https://github.com/enr-beck/cubicle-survivors/pull/58))
+
 ## [0.1.56] - 2026-12-26
 
 ### Added
