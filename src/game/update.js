@@ -337,7 +337,7 @@ export function update(dt) {
         o.tick = 0.65;
         o.bite = 0.16;
         o.b = [];
-        for (const [d, e] of c.slice(0, o.evo ? 5 : 3)) {
+        for (const [d, e] of c.slice(0, o.targets)) {
           o.b.push([e.x, e.y]);
           hit(e, o.d, 'plant', ((o.x - e.x) / (d || 1)) * 30, ((o.y - e.y) / (d || 1)) * 30);
         }

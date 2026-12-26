@@ -507,7 +507,7 @@ dd {
   padding: 18px 18px 20px;
   text-align: left;
   display: grid;
-  grid-template-rows: auto auto auto 1fr;
+  align-content: start;
   gap: 5px;
   min-height: 270px;
   box-shadow: 0 12px 14px -6px rgba(10, 4, 20, 0.55);
@@ -555,6 +555,9 @@ dd {
 }
 #cards span {
   font: 400 17px/1.35 var(--hand);
+}
+#cards .traits {
+  margin: 3px 0;
 }
 #deal {
   display: flex;
@@ -1337,14 +1340,13 @@ dd {
   #cards button {
     min-height: 0;
     grid-template-columns: 62px 1fr;
-    grid-template-rows: auto auto auto;
     column-gap: 14px;
     padding: 12px 16px;
   }
   #cards img {
     width: 62px;
     height: 62px;
-    grid-row: 1/4;
+    grid-row: 1 / span 5;
   }
   #clock {
     font-size: 30px;
