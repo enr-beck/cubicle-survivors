@@ -3,7 +3,7 @@
 Open ideas and things still to be checked. Implemented items are deleted here, decisions and measurements are in [decisions.md](decisions.md).
 
 ## New floors
-Seven floors are intended, each with a special feature of its own in the room. More would probably only differ in looks. The three new ones are suggestions by Claude that Enrico had added to the backlog on 2026-12-26. The mail room and the archive were commissioned on the same day, the car park has not been yet.
+Seven floors are intended, each with a special feature of its own in the room. More would probably only differ in looks. The three new ones are suggestions by Claude that Enrico had added to the backlog on 2026-12-26. All three were commissioned on the same day.
 
 | Position | Floor | Special feature | Final boss | Status |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Seven floors are intended, each with a special feature of its own in the room. M
 | 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | finished, see [phase 003](phase-003-mail-room.md) |
 | 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | playable, see [phase 004](phase-004-archive.md) |
 | 6 | Executive floor | revolving doors and marble | Executive board | done |
-| 7 | Underground car park | moving cars and barriers | The boss's company car | idea |
+| 7 | Underground car park | moving cars and barriers | The boss's company car | planned, see [phase 005](phase-005-car-park.md) |
 
 - **Underground car park as the finale:** The board is defeated, now it is only a matter of getting to the car and going home.
 - **Closing credits:** Winning in the underground car park is followed by short closing credits with the real end of the workday.
