@@ -99,6 +99,16 @@ export const FOE = {
   inventory: like('xls', { shot: 'shelfmark' }),
   mouse: like('thief'),
   fax: like('copier'),
+  /* car park */
+  ticket: like('note'),
+  exhaust: like('mail'),
+  jerrycan: like('binder'),
+  caralarm: like('phone'),
+  tyrestack: like('cal', { parts: 'tyre' }),
+  tyre: like('mini'),
+  satnav: like('xls', { shot: 'turnarrow' }),
+  marten: like('thief'),
+  charger: like('copier'),
   printer: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   /* open-plan office only, in turn with the printer, see COFFEE */
   coffeemaker: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },

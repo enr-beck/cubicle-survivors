@@ -4421,6 +4421,246 @@ export const ART = {
       dot(c, 21, -36, 2.6, '#5cae5a');
     },
   ],
+  /* Parking ticket in its plastic sleeve */
+  ticket: [
+    50,
+    48,
+    (c, f) => {
+      legs(c, 8, f);
+      box(c, -19, -43, 38, 34, 2, '#fff');
+      box(c, -19, -43, 38, 9, 2, '#3d6f9e');
+      trace(c, 'M-12-38.5h11M5-38.5h7', '#fff', 2.2);
+      eyes(c, 0, -26, 6.5, 4.8);
+      trace(c, 'M-4-16.5q4-2.5 8 0', INK, 2.2);
+      trace(c, 'M-14-12.5h6M8-12.5h6', '#dc3a35', 2);
+    },
+  ],
+  /* Exhaust cloud, flies and puffs */
+  exhaust: [
+    82,
+    58,
+    (c, f) => {
+      const w = f * 2;
+      for (const [x, y, r, q] of [
+        [-29, -20 + w, 7, '#6f6a7c'],
+        [28, -37 - w, 6, '#6f6a7c'],
+        [-17, -23, 13, '#7d7889'],
+        [18, -23, 13 + w * 0.4, '#7d7889'],
+        [-7, -35 - w * 0.4, 13, '#8c8796'],
+        [9, -34, 12, '#8c8796'],
+      ])
+        dot(c, x, y, r, q, true);
+      dot(c, 0, -25, 16, '#8c8796', false);
+      for (const [x, y] of [
+        [-9, -40],
+        [9, -39],
+      ])
+        dot(c, x, y, 4, 'rgba(255,255,255,.3)', false);
+      eyes(c, 0, -28, 7.5, 5.2);
+      trace(c, 'M-5-16q5-4 10 0', INK, 2.6);
+    },
+  ],
+  /* Jerrycan with a handle and spout */
+  jerrycan: [
+    72,
+    72,
+    (c, f) => {
+      legs(c, 13, f, 9);
+      line(
+        c,
+        [
+          [17, -52],
+          [27, -62],
+        ],
+        11,
+      );
+      line(
+        c,
+        [
+          [17, -52],
+          [27, -62],
+        ],
+        5.5,
+        '#ffd94a',
+      );
+      box(c, -17, -62, 24, 13, 4, '#a82a2a');
+      box(c, -11, -57, 12, 6, 2, '#28213a');
+      curl(c, '#dc3a35', 'M-25-46Q-25-53-18-53H14L25-43V-12Q25-7 20-7H-20Q-25-7-25-12Z');
+      trace(c, 'M-18-46V-15', 'rgba(255,255,255,.45)', 2.4);
+      trace(c, 'M-13-13L13-13', '#a82a2a', 2.6);
+      eyes(c, 0, -34, 8, 5.4);
+      trace(c, 'M-6-21q6-4 12 0', INK, 2.8);
+    },
+  ],
+  /* Car alarm: a flashing light on a siren horn */
+  caralarm: [
+    72,
+    72,
+    (c, f) => {
+      legs(c, 11, f, 8);
+      for (const s of [-1, 1]) trace(c, `M${s * 27}-${36 + f * 2}q${s * 5} 7 0 14`, '#ff8a3c', 3);
+      box(c, -22, -42, 44, 34, 6, '#4b4562');
+      box(c, -14, -61, 28, 20, 9, f > 0 ? '#ffd94a' : '#ff8a3c');
+      box(c, -18, -45, 36, 6, 2, '#c7d0dc');
+      trace(c, 'M-7-55v7', 'rgba(255,255,255,.75)', 3);
+      eyes(c, 0, -30, 8, 5.4);
+      dot(c, 0, -16, 5.5, '#17131d', false);
+      dot(c, 0, -15, 2.6, '#dc3a35', false);
+    },
+  ],
+  /* Stack of three tyres */
+  tyrestack: [
+    72,
+    72,
+    (c, f) => {
+      legs(c, 12, f, 8);
+      for (const [x, y] of [
+        [1, -23],
+        [-2, -39],
+        [2, -55],
+      ]) {
+        box(c, x - 26, y, 52, 16, 8, '#4a4458');
+        for (let i = 0; i < 6; i++)
+          trace(c, `M${x - 19 + i * 7.6} ${y + 11}l2.5 3`, 'rgba(12,8,20,.7)', 2.4);
+        trace(c, `M${x - 18} ${y + 4.5}h16`, 'rgba(255,255,255,.35)', 2);
+      }
+      box(c, -10, -59, 24, 5, 2, '#17131d', false);
+      eyes(c, 0, -34, 9, 6);
+      trace(c, 'M-6-18q6-4 12 0', '#fff', 2.8);
+    },
+  ],
+  /* Single tyre with its rim as a face */
+  tyre: [
+    36,
+    38,
+    (c, f) => {
+      legs(c, 5, f, 6);
+      dot(c, 0, -19, 14, '#4a4458', true);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU + f * 0.3;
+        trace(
+          c,
+          `M${cos(a) * 11} ${-19 + sin(a) * 11}L${cos(a) * 13.5} ${-19 + sin(a) * 13.5}`,
+          'rgba(12,8,20,.8)',
+          2.2,
+        );
+      }
+      dot(c, 0, -19, 9, '#c7d0dc', false);
+      eyes(c, 0, -20, 4.4, 3.4, 0);
+      trace(c, 'M-2.5-14h5', INK, 1.8);
+    },
+  ],
+  /* Satnav with a map, sure of itself and wrong */
+  satnav: [
+    70,
+    72,
+    (c, f) => {
+      legs(c, 11, f, 8);
+      box(c, -28, -56, 56, 47, 7, '#28213a');
+      box(c, -23, -51, 46, 37, 3, '#a9d99a');
+      c.save();
+      c.beginPath();
+      c.rect(-22, -50, 44, 35);
+      c.clip();
+      trace(c, 'M-26-22H2V-54M2-30H26', '#fff', 9);
+      trace(c, 'M-26-22H2V-54', '#3d8ac4', 4);
+      c.restore();
+      eyes(c, 0, -36, 8.5, 5.8);
+      trace(c, 'M-5-22q5-3.5 10 0', INK, 2.8);
+      poly(
+        c,
+        [
+          [15, -26],
+          [21, -16],
+          [15, -19],
+          [9, -16],
+        ],
+        '#dc3a35',
+      );
+      box(c, -6, -62, 12, 7, 3, '#5b6488');
+    },
+  ],
+  /* Turn arrow, what the satnav bursts into */
+  turnarrow: [
+    34,
+    30,
+    (c) => {
+      box(c, -14, -25, 28, 22, 5, '#3d6fd0');
+      trace(c, 'M-6-7V-14Q-6-17-3-17H5M1-21.5L6-17L1-12.5', '#fff', 3);
+    },
+  ],
+  /* Marten, facing right, with a cable it has bitten through */
+  marten: [
+    88,
+    52,
+    (c, f) => {
+      for (const [s, x] of [
+        [-1, -14],
+        [1, 10],
+      ]) {
+        const [u, v] = stride(s, f, 5, 3);
+        line(
+          c,
+          [
+            [x, -14],
+            [x + u, -4 + v],
+          ],
+          8,
+          '#5c3d28',
+        );
+      }
+      curl(
+        c,
+        '#5c3d28',
+        `M-18-24Q-30-20-36 ${-34 - f * 3}Q-42 ${-46 - f * 3}-33 ${-44 - f * 3}Q-24 ${-42 - f * 2}-14-30Z`,
+      );
+      curl(c, '#7a5236', 'M-24-14Q-28-32-8-31Q8-33 18-28Q24-16 14-11Q-8-7-24-14Z');
+      curl(c, '#fff3d6', 'M10-27Q20-26 20-16Q12-9 7-14Z');
+      for (const x of [9, 24]) {
+        dot(c, x, -41, 5.5, '#7a5236', true);
+        dot(c, x, -40.5, 2.6, '#e8b9a0', false);
+      }
+      curl(c, '#7a5236', 'M4-32Q6-43 18-42Q30-41 37-29Q38-24 32-22Q12-17 4-32Z');
+      eyes(c, 19, -33, 5.6, 4.4);
+      dot(c, 36.5, -28, 2.6, INK);
+      /* cable in its mouth */
+      trace(c, 'M26-22Q34-18 30-10Q27-5 35-4', INK, 6);
+      trace(c, 'M26-22Q34-18 30-10Q27-5 35-4', '#dc3a35', 3);
+      trace(c, 'M35-4l4-3M35-4l5 0M35-4l4 3', '#ffc93c', 1.6);
+    },
+  ],
+  /* Charging station with cable and plug */
+  charger: [
+    76,
+    80,
+    (c, f) => {
+      legs(c, 11, f, 8);
+      box(c, -20, -66, 40, 58, 7, '#e8edf2');
+      box(c, 11, -62, 8, 50, 3, '#c3ccd6', false);
+      box(c, -20, -66, 40, 10, 5, '#3d8a6a');
+      box(c, -14, -52, 27, 21, 3, '#28324a');
+      eyes(c, -0.5, -41, 6.8, 4.9);
+      trace(c, 'M-5-26q5-3.5 10 0', INK, 2.6);
+      poly(
+        c,
+        [
+          [1, -22],
+          [-6, -14],
+          [-1, -14],
+          [-3, -9],
+          [5, -17],
+          [0, -17],
+        ],
+        '#8ccf8a',
+        false,
+      );
+      const y = -34 + f * 2;
+      trace(c, `M19-20Q34-10 32 ${y + 8}`, INK, 6);
+      trace(c, `M19-20Q34-10 32 ${y + 8}`, '#5b6488', 3);
+      box(c, 26, y - 4, 12, 14, 3, '#3d8a6a');
+      for (const x of [28.5, 33.5]) box(c, x, y - 10, 2.4, 6, 0, '#c7d0dc', false);
+    },
+  ],
   /* Rolling shelf: a mobile shelf on rails, the hand wheel turns while it moves */
   rollshelf: [
     150,
@@ -7478,6 +7718,7 @@ for (const k of [
   'rollshelf privacy archivist shelf cardcabinet readingtable stepstool',
   'car car2 car3 convoycar longcar parkedcar parkedcar2 parkedcar3 companycar wreck pillar cones',
   'paystation attendant clamp towtruck',
+  'ticket exhaust jerrycan caralarm tyrestack tyre satnav marten charger',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);
