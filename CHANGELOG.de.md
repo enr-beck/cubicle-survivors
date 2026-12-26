@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.69] - 2026-12-26
+
+### Neu
+- Spielfiguren, Gegner und Bosse blinzeln ab und zu, Haare und Taschen schwingen beim Laufen mit. Wünscht dein Gerät weniger Bewegung, bleibt beides ruhig.
+
+### Geändert
+- Laufen sieht flüssiger aus: zwölf statt zwei Bilder je Bewegung, bei Spielfigur, Gegnern und Bossen. Die Füße gehen gegeneinander und heben vom Boden ab.
+
 ## [0.1.67] - 2026-12-26
 
 ### Neu

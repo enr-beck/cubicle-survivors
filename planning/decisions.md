@@ -350,6 +350,16 @@ First in the open-plan office, after the comparison also in the server room and 
 - **Desks:** three variants with the same size and in the same places as before, so the difficulty stays the same.
 - **Performance:** Without a graphics card, a frame with 220 enemies took around 23.5 milliseconds before and 25.6 after, in the canteen 26.1 and 27.5.
 
+## Movement of the figures
+Commissioned by Enrico on 2026-12-26. Only for the eye: rules, bot and daily shift are unchanged.
+
+- **Twelve frames per walking cycle** instead of two (`STEPS` in `src/graphics/motion.js`). The feet move against each other, and the one moving forward is lifted.
+- **No extra work for new figures:** anything built from `person()`, `legs()` and `eye()` walks, swings and blinks by itself. In `person()`, `back` is a bag, `tail` is hair hanging behind the head, and `stiff` keeps beards and masks in place. Figures with their own legs use `stride()`.
+- **Blinking:** about every four seconds, at a different moment for each enemy. During a power cut the glowing eyes blink too. Closed eyes use only half the frames.
+- **Reduced motion:** more frames when walking, but no blinking and no swinging hair or bags.
+- **Memory:** frames are drawn when first needed, only as sharp as the screen shows, and discarded at the start of the next run. The white shape after a hit is stored small. With ten kinds of enemies, a boss and an outfit, all pictures together take 29 MB instead of 25 on a phone and a normal screen, and 61 instead of 25 on a sharp large screen.
+- **Speed:** A picture with 220 enemies takes as long as before, 28.9 milliseconds on the desktop and 24.6 instead of 25.2 in phone size (without a graphics card).
+
 ## Outfits and floor coverings
 - **Only for looks:** no influence on values or difficulty. That is why they also apply in the daily shift.
 - **Prices:** eight outfits for €3,700 in total, five floor coverings for €2,600. A win on the normal day brings around €680, the crown for €1,500 is the goal for later.
