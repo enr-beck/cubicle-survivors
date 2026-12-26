@@ -331,7 +331,7 @@ Measured on 2026-12-26 with the smart bot and the office clerk on the normal day
 
 | Place | Before | After |
 |---|---|---|
-| Open-plan office | 82 of 160 (51%) | 52 of 100 (52%) |
+| Open-plan office | 82 of 160 (51%) | 129 of 260 (50%) |
 | Server room | 68 of 160 (43%) | 66 of 160 (41%) |
 | Canteen | 53 of 160 (33%) | 53 of 160 (33%) |
 | Mail room | 80 of 320 (25%) | 48 of 160 (30%) |
