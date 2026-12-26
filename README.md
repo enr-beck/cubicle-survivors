@@ -2,6 +2,18 @@
 
 Ein Büro-Albtraum als Survivors-Spiel für den Browser. Halte von 9 bis 17 Uhr gegen lebende Aktenordner, E-Mails und Termine durch, dann will der Chef noch kurz mit dir reden. Das Spiel gibt es auf Deutsch und Englisch, umschalten lässt es sich mit **DE** und **EN** auf dem Startbildschirm.
 
+![Großraumbüro: Die Buchhalterin mit Laserpointer gegen E-Mails, Telefone und den Drucker](docs/images/office.webp)
+
+| Serverraum | Kantine |
+|---|---|
+| ![Serverraum: Der Abteilungsleiter gegen den Hacker, der gleich die Steuerung vertauscht](docs/images/server-room.webp) | ![Kantine: Die Gärtnerin mit ihren Pflanzen gegen die Spülmaschine](docs/images/canteen.webp) |
+
+Jede der elf Figuren startet mit einer eigenen Waffe:
+
+![Alle elf Spielfiguren mit ihrer Waffe: Sachbearbeiter, Praktikantin, Buchhalterin, Barista, Hausmeister, IT-Kollegin, Abteilungsleiter, Azubi, Gärtnerin, Werkstudent und Außendienstler](docs/images/characters.webp)
+
+**In English:** An office nightmare as a survivors game for your browser. Hold out from 9 to 5 against living binders, emails and meetings, then the boss just wants a quick word. Eleven characters, three floors, playable with keyboard, controller or touch. It is free and needs no account: [play it here](https://enr-beck.github.io/cubicle-survivors/) and press **EN** on the start screen. The rest of this page is in German, the full [changelog](CHANGELOG.md) is in English.
+
 ## Spielen
 
 **<https://enr-beck.github.io/cubicle-survivors/>**
@@ -19,6 +31,7 @@ Steuerung:
 - **Ausweichen:** Leertaste, A am Controller oder der Knopf unten rechts auf dem Handy. Du rollst auf dem Bürostuhl ein kurzes Stück und bist dabei unverwundbar
 - **Angreifen:** passiert von selbst
 - **Levelaufstieg:** eine von drei Haftnotizen wählen, neu mischen oder einmal pro Runde etwas für den Rest des Tages streichen
+- **Pause und Ton:** Esc oder P macht Pause, M schaltet den Ton. Beides geht auch über die Knöpfe oben rechts
 - **Controller in Menüs:** Stick oder Steuerkreuz zum Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt, Back schaltet den Ton
 
 ## Inhalt
