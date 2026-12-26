@@ -229,6 +229,7 @@ const SHINING = {
 const FOE_LIGHTS = {
   microwave: [-6, -26, 44, '#ffc44a'],
   doorbell: [0, -20, 34, '#ffd94a'],
+  microfilm: [0, -38, 40, '#bff0dc'],
   spider: [0, -34, 34, '#8ff0a8'],
   log: [0, -28, 40, '#8ff0a8'],
   router: [0, -14, 34, '#ffd94a'],

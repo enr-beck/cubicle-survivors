@@ -1,20 +1,14 @@
 /* Conditions of the daily shift. */
 import { floor, seededRandom } from '../util.js';
 import { CHARACTERS } from '../data/career.js';
+import { PLACES } from '../data/days.js';
 
 /* Day for an ID like 2026-12-25, at noon, so that daylight saving time does not shift it */
 export const shiftDate = (d) => new Date(d + 'T12:00');
 
-const placeOn = (r) =>
-  r < 0.4
-    ? 'office'
-    : r < 0.55
-      ? 'server'
-      : r < 0.7
-        ? 'canteen'
-        : r < 0.85
-          ? 'mailroom'
-          : 'executive';
+/* The open-plan office takes 40% of the days, the other floors share the rest equally */
+const OTHERS = Object.keys(PLACES).filter((k) => k !== 'office');
+const placeOn = (r) => (r < 0.4 ? 'office' : OTHERS[floor(((r - 0.4) / 0.6) * OTHERS.length)]);
 
 export function dailyShift(t = new Date()) {
   const j = t.getFullYear(),

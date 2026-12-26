@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.93] - 2026-12-26
+
+### Added
+- The archive has its own enemies: index card, bat, archive box, microfilm reader, bundle of files with loose sheets, inventory list, archive mouse and fax machine. They are as strong as their counterparts in the open-plan office. ([#PRNUM](https://github.com/enr-beck/cubicle-survivors/pull/PRNUM))
+- Picture of the archive in the README (for development). ([#PRNUM](https://github.com/enr-beck/cubicle-survivors/pull/PRNUM))
+
+### Changed
+- The archive now takes part in the daily shift. The open-plan office still appears on about 40% of the days, the five other floors on 12% each. ([#PRNUM](https://github.com/enr-beck/cubicle-survivors/pull/PRNUM))
+- Enemies in the archive deal 4% less damage. ([#PRNUM](https://github.com/enr-beck/cubicle-survivors/pull/PRNUM))
+
 ## [0.1.92] - 2026-12-26
 
 ### Added

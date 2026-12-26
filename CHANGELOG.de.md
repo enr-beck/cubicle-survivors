@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.93] - 2026-12-26
+
+### Neu
+- Das Archiv hat eigene Gegner: Karteikarte, Fledermaus, Archivkarton, Mikrofilm-Lesegerät, Aktenbündel mit losen Blättern, Inventarliste, Archivmaus und Faxgerät. Sie sind so stark wie ihre Gegenstücke im Großraumbüro.
+
+### Geändert
+- Das Archiv kommt jetzt in der täglichen Schicht vor. Das Großraumbüro ist weiter an etwa 40 % der Tage dran, die fünf anderen Stockwerke an je 12 %.
+- Gegner im Archiv machen 4 % weniger Schaden.
+
 ## [0.1.92] - 2026-12-26
 
 ### Neu

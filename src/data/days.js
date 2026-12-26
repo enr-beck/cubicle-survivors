@@ -80,11 +80,22 @@ export const PLACES = {
   },
   archive: {
     money: 2,
-    dm: 1.37,
+    dm: 1.32,
     count: 1.32,
     achievement: 'archive',
     requires: 'mailroom',
     bosses: { printer: 'rollshelf', meeting: 'privacy', manager: 'archivist' },
+    foes: {
+      note: { indexcard: 1 },
+      mail: { bat: 1 },
+      binder: { archivebox: 1 },
+      phone: { microfilm: 1 },
+      cal: { bundle: 1 },
+      mini: { leaf: 1 },
+      xls: { inventory: 1 },
+      thief: { mouse: 1 },
+      copier: { fax: 1 },
+    },
   },
   executive: {
     money: 2.25,

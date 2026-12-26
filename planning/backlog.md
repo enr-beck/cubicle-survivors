@@ -11,7 +11,7 @@ Seven floors are intended, each with a special feature of its own in the room. M
 | 2 | Server room | live cables | Forced update | done |
 | 3 | Canteen | slippery soup | Head cook | done |
 | 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | finished, see [phase 003](phase-003-mail-room.md) |
-| 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | playable, see [phase 004](phase-004-archive.md) |
+| 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | finished, see [phase 004](phase-004-archive.md) |
 | 6 | Executive floor | revolving doors and marble | Executive board | done |
 | 7 | Underground car park | moving cars and barriers | The boss's company car | idea |
 

@@ -7,4 +7,4 @@ Overview of work that needs several pull requests. Individual ideas are in the [
 | [001](phase-001-canteen.md) | Canteen as the third floor | Done, results in [decisions.md](decisions.md) |
 | [002](phase-002-executive-floor.md) | Executive floor as the fourth floor | Done, results in [decisions.md](decisions.md) |
 | [003](phase-003-mail-room.md) | Mail room as the fourth floor, before the executive floor | Done |
-| [004](phase-004-archive.md) | Basement archive as the fifth floor, before the executive floor | In progress, steps 1 and 2 of 3 done |
+| [004](phase-004-archive.md) | Basement archive as the fifth floor, before the executive floor | Done |

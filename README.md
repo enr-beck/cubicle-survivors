@@ -10,9 +10,11 @@ An office nightmare as a survivors game for your browser. Hold out from 9 to 5 a
 |---|---|
 | ![Server room: the department head against the hacker, who is about to swap the controls](docs/images/server-room.webp) | ![Canteen: the gardener with their plants against the dishwasher](docs/images/canteen.webp) |
 
-| Mail room | Executive floor |
+| Mail room | Archive |
 |---|---|
-| ![Mail room: the barista has to guess which opening the pneumatic tube will come out of](docs/images/mail-room.webp) | ![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp) |
+| ![Mail room: the barista has to guess which opening the pneumatic tube will come out of](docs/images/mail-room.webp) | ![Archive: the project manager has to get to the gap in the shelf wall that the rolling shelf sends through the dark](docs/images/archive.webp) |
+
+![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp)
 
 Each of the twelve characters starts with a weapon of their own:
 
@@ -48,7 +50,7 @@ Controls:
 - Outfits and floor coverings to buy, only for looks
 - Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back
-- Six floors: open-plan office, server room, canteen, mail room, archive and executive floor. Each has its own enemies and bosses, the archive so far only its own bosses
+- Six floors: open-plan office, server room, canteen, mail room, archive and executive floor. Each has its own enemies and bosses
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
 - 30 music tracks, five per floor, shuffled anew in every run
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, and a micromanager under whose gaze weapons reload more slowly

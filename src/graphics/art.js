@@ -3923,6 +3923,245 @@ export const ART = {
   dog: [220, 170, guardDog('angry')],
   tireddog: [220, 170, guardDog('tired')],
   bonedog: [220, 170, guardDog('bone')],
+  /* Index card with a tab, a red line and a punched hole */
+  indexcard: [
+    50,
+    46,
+    (c, f) => {
+      legs(c, 8, f);
+      box(c, 3, -43, 13, 9, 2, '#8fb4d8');
+      box(c, -20, -38, 40, 29, 2, '#fbf6e9');
+      trace(c, 'M-18-32H18', '#dc3a35', 2);
+      trace(c, 'M-14-16.5h7M9-16.5h5', 'rgba(60,90,140,.45)', 1.6);
+      eyes(c, 0, -24, 6.5, 4.6);
+      trace(c, 'M-4-15q4-2.5 8 0', INK, 2.2);
+      dot(c, 0, -11.5, 1.4, INK);
+    },
+  ],
+  /* Bat, the wings beat */
+  bat: [
+    84,
+    52,
+    (c, f) => {
+      const w = f * 6;
+      for (const s of [-1, 1]) {
+        curl(
+          c,
+          '#5a4568',
+          `M${s * 9}-30Q${s * 22} ${-46 - w} ${s * 38} ${-37 - w}Q${s * 37} ${-26 - w} ${s * 33} ${-17 - w * 0.6}Q${s * 28}-24 ${s * 24} ${-14 - w * 0.4}Q${s * 18}-21 ${s * 8}-13Z`,
+        );
+        trace(
+          c,
+          `M${s * 12}-27Q${s * 24} ${-38 - w * 0.8} ${s * 36} ${-36 - w}M${s * 14}-26L${s * 24} ${-16 - w * 0.4}`,
+          'rgba(20,10,34,.4)',
+          1.8,
+        );
+        poly(
+          c,
+          [
+            [s * 3, -36],
+            [s * 12, -49],
+            [s * 13, -32],
+          ],
+          '#7a5f8a',
+        );
+      }
+      dot(c, 0, -26, 14.5, '#7a5f8a', true);
+      dot(c, 0, -18, 6.5, '#a98bb5', false);
+      eyes(c, 0, -28, 6.5, 4.8);
+      /* fangs */
+      for (const x of [-3.5, 3.5])
+        poly(
+          c,
+          [
+            [x - 2, -18],
+            [x + 2, -18],
+            [x, -13],
+          ],
+          '#fff',
+          false,
+        );
+      trace(c, 'M-6-18H6', INK, 2.2);
+    },
+  ],
+  /* Archive box with a lid, a handle hole as a mouth and a label */
+  archivebox: [
+    70,
+    66,
+    (c, f) => {
+      legs(c, 13, f, 9);
+      box(c, -25, -44, 50, 37, 2, '#c9966a');
+      box(c, 16, -41, 8, 32, 1, '#a87648', false);
+      box(c, -29, -55, 58, 14, 3, '#dcae80');
+      trace(c, 'M-24-51.5H14', 'rgba(255,255,255,.5)', 2);
+      eyes(c, 0, -32, 8, 5.4);
+      box(c, -9, -21, 18, 6, 3, '#28213a');
+      box(c, -21, -15, 14, 6, 1, '#fff');
+      trace(c, 'M-18.5-12h8', '#dc3a35', 1.5);
+    },
+  ],
+  /* Microfilm reader: a screen under a hood with a reel at the side */
+  microfilm: [
+    70,
+    72,
+    (c, f) => {
+      legs(c, 11, f, 8);
+      box(c, -22, -22, 44, 14, 3, '#66707d');
+      poly(
+        c,
+        [
+          [-24, -58],
+          [24, -58],
+          [20, -21],
+          [-20, -21],
+        ],
+        '#8c98a6',
+      );
+      box(c, -27, -63, 54, 10, 4, '#aeb8c4');
+      box(c, -17, -50, 34, 25, 3, '#bff0dc');
+      box(c, -17, -50, 34, 5, 2, 'rgba(20,50,60,.25)', false);
+      eyes(c, 0, -39, 7.5, 5);
+      trace(c, 'M-5-29.5q5-3 10 0', INK, 2.4);
+      for (const x of [-27, 27]) {
+        dot(c, x, -33, 6.5, '#28213a');
+        for (let i = 0; i < 3; i++) {
+          const a = (i / 3) * TAU + f * 0.5;
+          dot(c, x + cos(a) * 3.2, -33 + sin(a) * 3.2, 1.4, '#c7d0dc', false);
+        }
+      }
+      dot(c, 14, -15, 2.4, '#ff8a3c');
+    },
+  ],
+  /* Bundle of files tied up with string */
+  bundle: [
+    70,
+    70,
+    (c, f) => {
+      legs(c, 12, f, 8);
+      for (const [y, x, w, q] of [
+        [-17, -25, 50, '#8fb4d8'],
+        [-27, -23, 48, '#fbf6e9'],
+        [-37, -26, 50, '#d9b98a'],
+        [-47, -23, 47, '#c9705c'],
+        [-56, -21, 43, '#fbf6e9'],
+      ])
+        box(c, x, y, w, 10, 2, q);
+      trace(c, 'M16-55V-8', '#7a4a1a', 3);
+      trace(c, 'M16-57q-10-9-9-2t9 2q10-9 9-2t-9 2', '#7a4a1a', 2.6);
+      eyes(c, -3, -36, 8, 5.4);
+      trace(c, 'M-9-22q6-4 12 0', INK, 2.8);
+    },
+  ],
+  /* Loose sheet from the bundle */
+  leaf: [
+    34,
+    36,
+    (c, f) => {
+      legs(c, 5, f, 6);
+      curl(c, '#fbf6e9', 'M-11-29L6-29L12-23L12-6L-11-6Z');
+      poly(
+        c,
+        [
+          [6, -29],
+          [12, -23],
+          [6, -23],
+        ],
+        '#d9b98a',
+      );
+      eyes(c, 0, -17, 5, 3.6, 0);
+      trace(c, 'M-6-9.5H7', '#8c8494', 1.6);
+    },
+  ],
+  /* Inventory list on endless paper with a hook at the top */
+  inventory: [
+    60,
+    74,
+    (c, f) => {
+      legs(c, 10, f, 8);
+      box(c, -21, -60, 42, 53, 2, '#fbf6e9');
+      for (let i = 0; i < 6; i++)
+        box(c, -20, -54 + i * 8, 40, 4, 0, i % 2 ? '#dfe9d2' : '#eef3e4', false);
+      for (const x of [-17.5, 17.5])
+        for (let i = 0; i < 6; i++) dot(c, x, -53 + i * 8, 1.3, '#8c8494');
+      box(c, -13, -66, 26, 9, 3, '#7d8794');
+      dot(c, 0, -62, 2, '#28213a');
+      eyes(c, 0, -42, 7.5, 5);
+      trace(c, 'M-5-32q5-3.5 10 0', INK, 2.6);
+      /* ticked off, one is missing */
+      for (const [x, d, q] of [
+        [-9, 'l2 2 4-5', '#3f8f4f'],
+        [2, 'l2 2 4-5', '#3f8f4f'],
+      ])
+        trace(c, `M${x}-22${d}`, q, 2.4);
+      trace(c, 'M-9-15l5 5m0-5l-5 5M2-12.5h9', '#dc3a35', 2.2);
+    },
+  ],
+  /* Shelf mark, what the inventory list bursts into */
+  shelfmark: [
+    32,
+    26,
+    (c) => {
+      box(c, -13, -21, 26, 17, 3, '#fff');
+      box(c, -13, -21, 26, 5, 2, '#3d8a7a', false);
+      trace(c, 'M-8-8.5l3-6 3 6M-7-10.5h4M2-14.5v6h5', INK, 1.8);
+    },
+  ],
+  /* Archive mouse, facing right, with a sack made of a file */
+  mouse: [
+    84,
+    56,
+    (c, f) => {
+      for (const s of [-1, 1]) {
+        const [x, y] = stride(s, f, 5, 3);
+        trace(c, `M${s * 8}-10L${s * 8 + x} ${-3 + y}l6 0`, '#e8a0a0', 3.6);
+      }
+      trace(c, `M-20-15Q-34-12-33 ${-24 - f * 3}Q-32 ${-34 - f * 3}-38-34`, INK, 6);
+      trace(c, `M-20-15Q-34-12-33 ${-24 - f * 3}Q-32 ${-34 - f * 3}-38-34`, '#e8a0a0', 3);
+      curl(c, '#9a938c', 'M-22-10Q-26-34-2-34Q22-32 24-10Q2-4-22-10Z');
+      dot(c, 11, -39, 9, '#9a938c', true);
+      dot(c, 11, -39, 5, '#e8a0a0', false);
+      curl(c, '#aaa39b', 'M6-34Q18-42 28-30Q38-22 36-19Q28-12 14-14Q2-20 6-34Z');
+      dot(c, 23, -41, 8, '#aaa39b', true);
+      dot(c, 23, -41, 4.4, '#e8a0a0', false);
+      eyes(c, 20, -27, 5.5, 4.4);
+      dot(c, 36, -20, 2.8, '#e2544c');
+      trace(c, 'M29-17l9 3M29-19l10-1', 'rgba(42,22,74,.6)', 1.2);
+      /* loot on its back */
+      box(c, -19, -43, 20, 15, 2, '#d9b98a');
+      box(c, -19, -46, 9, 5, 1, '#d9b98a');
+      trace(c, 'M-10-43l0-6q2.5-3 5 0l0 5', '#3d8ac4', 2);
+      trace(c, 'M-15-28L-10-14', '#7a4a1a', 2.6);
+    },
+  ],
+  /* Fax machine with a receiver on top, a copy comes out */
+  fax: [
+    82,
+    74,
+    (c, f) => {
+      legs(c, 15, f, 9);
+      poly(
+        c,
+        [
+          [-14, -62 - f],
+          [16, -62 - f],
+          [18, -40],
+          [-16, -40],
+        ],
+        '#fff',
+      );
+      trace(c, `M-9 ${-57 - f}h19M-10 ${-52 - f}h13`, '#8c8494', 1.8);
+      box(c, -30, -44, 60, 36, 6, '#d8d2c4');
+      box(c, 19, -41, 9, 30, 4, '#b7b0a2', false);
+      box(c, -19, -46, 40, 5, 2, '#28213a');
+      eyes(c, 5, -30, 8, 5.4);
+      trace(c, 'M0-18q5-3.5 10 0', INK, 2.6);
+      /* receiver */
+      box(c, -29, -42, 10, 30, 5, '#5b6488');
+      for (const y of [-42, -20]) box(c, -32, y, 14, 9, 3, '#454d6e');
+      for (const x of [18, 23]) for (const y of [-19, -14]) dot(c, x, y, 1.6, '#fff', false);
+      dot(c, 21, -36, 2.6, '#5cae5a');
+    },
+  ],
   /* Rolling shelf: a mobile shelf on rails, the hand wheel turns while it moves */
   rollshelf: [
     150,
@@ -6744,6 +6983,7 @@ for (const k of [
   'card share safe spider orgchart orgbox slides piggybank autopen',
   'stamp airmail crate doorbell mailbag letter customs pigeon franker',
   'tube dog tireddog bonedog sorter fragile pigeonholes parcels mailcart packingtable',
+  'indexcard bat archivebox microfilm bundle leaf inventory mouse fax',
   'rollshelf privacy archivist shelf cardcabinet readingtable stepstool',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
