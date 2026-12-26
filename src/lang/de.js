@@ -77,11 +77,30 @@ export default {
     level: (n) => 'Stufe ' + n,
     evolution: 'Beförderung!',
     instant: 'Sofort',
+    extra: 'Kleiner Bonus',
     sandwich: 'Butterbrot',
     sandwichText: 'Heilt 40 Leben.',
     neededFor: (weapon) => 'Nötig, um „' + weapon + '“ zu befördern.',
     evolvesWith: (gear) => 'Danach mit „' + gear + '“ beförderbar.',
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
+  },
+  /* Kleine Boni, wenn es nichts anderes mehr gibt */
+  extras: {
+    praise: {
+      name: 'Fleißsternchen',
+      text: (n) => n + ' % mehr Schaden.',
+      total: (n) => 'Zusammen dann ' + n + ' %.',
+    },
+    shortcut: {
+      name: 'Kurzer Dienstweg',
+      text: (n) => 'Du läufst ' + n + ' % schneller.',
+      total: (n) => 'Zusammen dann ' + n + ' %.',
+    },
+    cookie: {
+      name: 'Nervenkeks',
+      text: (n) => n + ' mehr Leben.',
+      total: (n) => 'Zusammen dann ' + n + '.',
+    },
   },
   office: {
     today: (choice) => 'Heute: ' + choice,

@@ -103,6 +103,14 @@ Neue Waffen je Runde im Durchschnitt, ohne Käufe, gemessen mit einem Prototyp:
 
 Wer gleich die erste Runde gewinnt, bekommt weiterhin meist fünf Waffen auf einmal (18 von 40). Dem zufälligen Bot fehlte nach sechs Runden die Zimmerpflanze in 13 von 25 Spielständen und der Schaumstoffblaster in 19, vorher je in einem.
 
+## Kleine Boni
+Mit vier Waffen, vier Ausstattungen und allen Beförderungen ist etwa ab Level 44 alles voll. Danach gab es bei jedem Aufstieg nur noch das Butterbrot.
+
+- **Drei Boni ohne Obergrenze:** Fleißsternchen (2 % Schaden), Kurzer Dienstweg (1 % Tempo) und Nervenkeks (5 Leben). Sie gelten nur für die laufende Runde und zählen zusammen, nicht aufeinander.
+- **Nur zum Auffüllen:** Sie kommen erst, wenn weniger als zwei normale Angebote übrig sind. Das Butterbrot bleibt immer als letzte Karte dabei.
+- **Tägliche Schicht:** erst ab dem 1. Januar 2027, damit schon gespielte Tage dieselben Angebote behalten.
+- **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann im Großraumbüro vorher 59 und nachher 55 von 100 Runden. Er sammelt an einem normalen Tag höchstens sieben Boni und meist gar keinen, mehr werden es erst in den Überstunden.
+
 ## Stockwerke
 - **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
 - **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und schaltet die Kantine frei.

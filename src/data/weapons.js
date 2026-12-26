@@ -192,3 +192,11 @@ export const PASS = {
     since: '2027-01-01',
   },
 };
+
+/* Kleine Boni ohne Obergrenze, wenn Waffen und Ausstattung nichts mehr hergeben.
+   n: Wirkung je Stück, in Prozent oder als Leben */
+export const EXTRAS = {
+  praise: { i: 'star', n: 2, since: '2027-01-01' },
+  shortcut: { i: 'shortcut', n: 1, since: '2027-01-01' },
+  cookie: { i: 'cookie', n: 5, since: '2027-01-01' },
+};

@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.42] - 2026-12-26
+## [0.1.43] - 2026-12-26
 
 ### Neu
 - Neue Waffe **Aktenkoffer**: fliegt zum nächsten Gegner und kommt zurück, trifft also auf beiden Wegen. Mit der neuen Ausstattung Aktenwagen, die Geschosse größer macht, lässt er sich zum Rollkoffer befördern, der Gegner von dir wegzieht.
@@ -12,6 +12,11 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Für den Erfolg „Betriebsausflug“ brauchst du jetzt auch den Außendienstler. Wer ihn schon hat, behält ihn.
 - Die „Beförderungsrunde“ verlangt vom Außendienstler nur drei statt vier Waffen, denn mehr kann er nicht befördern.
+
+## [0.1.42] - 2026-12-26
+
+### Neu
+- Sind Waffen und Ausstattung voll ausgebaut, gibt es beim Levelaufstieg kleine Boni, die sich unbegrenzt stapeln: 2 % mehr Schaden, 1 % mehr Tempo oder 5 mehr Leben. In der täglichen Schicht gibt es sie ab dem 1. Januar 2027.
 
 ## [0.1.41] - 2026-12-26
 

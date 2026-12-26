@@ -554,6 +554,86 @@ const CHECKS = {
     assert.deepStrictEqual(offered(new Date(2026, 11, 31)), []);
     assert.deepStrictEqual(offered(new Date(2027, 11, 31)), added);
   },
+  'Kleine Boni: Sie kommen erst, wenn Waffen und Ausstattung voll sind, und stapeln sich'() {
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
+    test.S.achievements = [];
+    const EXTRAS = Object.keys(WEAPONS.EXTRAS),
+      weapons = ['stapler', 'mugs', 'punch', 'spill'];
+    /* Alles befördert und voll, nur einem Stück Ausstattung fehlen noch Stufen */
+    const full = (missing, shift) => {
+      test.reset(shift);
+      const { p } = game;
+      p.w = Object.fromEntries(weapons.map((k) => [k, 6]));
+      p.p = Object.fromEntries(weapons.map((k) => [WEAPONS.WEAP[k].mate, 5]));
+      p.p.fruit -= missing;
+      return p;
+    };
+    const levelUp = () => {
+      game.p.xp = game.p.need;
+      test.update(1 / 30);
+      assert.strictEqual(game.state, 'level');
+      return test.deal.map((o) => o.k);
+    };
+    const pick = (k) => {
+      for (let i = 0; i < 200; i++) {
+        const found = levelUp().indexOf(k);
+        test.choose(Math.max(found, 0));
+        if (found >= 0) return;
+      }
+      assert.fail(k + ' kam nie vor');
+    };
+
+    test.reset();
+    assert(!levelUp().some((k) => EXTRAS.includes(k)), 'Boni schon am Anfang');
+
+    full(1);
+    const last = levelUp();
+    assert.strictEqual(last[0], 'fruit');
+    assert(EXTRAS.includes(last[1]));
+    assert.strictEqual(last[2], 'bread');
+
+    for (let i = 0; i < 20; i++) {
+      full(0);
+      const [first, second, third] = levelUp();
+      assert(EXTRAS.includes(first) && EXTRAS.includes(second) && first !== second);
+      assert.strictEqual(third, 'bread');
+    }
+
+    const p = full(0),
+      damage = mulD(),
+      health = p.mh;
+    for (const k of EXTRAS) for (let i = 0; i < 8; i++) pick(k);
+    for (const k of EXTRAS) assert(p.extras[k] >= 8);
+    assert(Math.abs(mulD() / damage - 1 - p.extras.praise * 0.02) < 1e-9);
+    assert.strictEqual(p.mh, health + p.extras.cookie * 5);
+    /* Sie belegen keinen Platz und gelten nur für diese Runde */
+    assert.strictEqual(Object.keys(p.p).length, 4);
+    test.reset();
+    assert.deepStrictEqual(game.p.extras, {});
+
+    /* Tempo */
+    const distance = (extras) => {
+      const right = () => [1, 0];
+      right.manual = true;
+      test.bot(right);
+      test.reset();
+      Object.assign(game.p, { extras });
+      const x = game.p.x;
+      test.update(1 / 30);
+      return game.p.x - x;
+    };
+    assert(Math.abs(distance({ shortcut: 10 }) / distance({}) - 1.1) < 1e-6);
+    test.bot(idle);
+
+    /* Schon gespielte tägliche Schichten behalten ihre Angebote, spätere sind für alle gleich */
+    const daily = (shift) => (full(0, shift), levelUp());
+    assert.deepStrictEqual(daily(day(2026, 12, 31)), ['bread']);
+    assert.strictEqual(daily(day(2027, 1, 1)).length, 3);
+    assert.deepStrictEqual(daily(day(2027, 3, 3)), daily(day(2027, 3, 3)));
+  },
   'Tägliche Schicht: gleiches Datum, gleiche Bedingungen'() {
     assert.deepStrictEqual(day(2027, 3, 3), day(2027, 3, 3));
   },

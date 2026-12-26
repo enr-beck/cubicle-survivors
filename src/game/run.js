@@ -80,6 +80,7 @@ export function reset(d) {
     lasT: 0,
     w: { [game.character.w]: 1 },
     p: {},
+    extras: {},
     cd: {},
     spin: 0,
     salvo: 0,
