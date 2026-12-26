@@ -29,7 +29,7 @@ function element() {
   const values = {
     style: {},
     dataset: {},
-    classList: { add: noop, remove: noop },
+    classList: { add: noop, remove: noop, toggle: noop },
     textContent: '',
     innerHTML: '',
     hidden: false,

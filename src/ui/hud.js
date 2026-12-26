@@ -7,6 +7,7 @@ import { game } from '../state.js';
 import { canRoll } from '../game/roll.js';
 import { daySection } from '../game/schedule.js';
 import { icon } from '../graphics/sprites.js';
+import { showEntrance } from './entrance.js';
 
 const last = {};
 const set = (k, v, fn) => {
@@ -42,6 +43,7 @@ function rollButton() {
 }
 
 export function hud() {
+  showEntrance();
   rollButton();
   set('c', clock(game.T), (v) => ($('clock').textContent = v));
   progress();

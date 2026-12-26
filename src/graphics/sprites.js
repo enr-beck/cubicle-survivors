@@ -5,6 +5,7 @@ import { pen, dot, findEyes } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { BADGES, BADGE_SIZE } from './badges.js';
+import { paintPortrait } from './portraits.js';
 
 const SP = {};
 
@@ -129,6 +130,17 @@ export function icon(k, outfit) {
   return picture(k + '/' + outfit, w, h + (outfit === undefined ? 0 : 28), (c) =>
     fn(c, 0, OUTFITS[outfit]),
   );
+}
+
+/* Large picture of a character for the HR office. Only those with the current outfit are kept,
+   otherwise trying on every outfit would pile up pictures. */
+const portraits = {};
+export function portrait(k, outfit = '') {
+  if (portraits[k]?.outfit === outfit) return portraits[k].url;
+  const c = document.createElement('canvas');
+  c.width = c.height = 400;
+  paintPortrait(c.getContext('2d'), k, outfit, 400);
+  return (portraits[k] = { outfit, url: c.toDataURL() }).url;
 }
 
 /* Bild eines Erfolgs mit Prämie */
