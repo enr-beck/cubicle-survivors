@@ -82,6 +82,9 @@ Neu zu überlegen wäre das in zwei Fällen:
 - **Angaben zu KI:** [Mit KI erstellte Inhalte](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) müssen angegeben werden, das trifft auf dieses Spiel zu. Laut [GamingOnLinux](https://gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players) geht es seit Januar 2026 um Inhalte, die Spieler sehen oder hören, wie Grafik, Ton und Texte, und nicht um Werkzeuge bei der Entwicklung. Vor der Veröffentlichung noch einmal nachsehen.
 - **Name:** Eine [Markenprüfung](decisions.md#name) gab es noch nicht. Sie sollte vor einem Verkauf nachgeholt werden.
 
+## Upgrade für die Ausweichrolle
+Ein dauerhaftes Upgrade im Büro-Shop könnte die Ladezeit der [Ausweichrolle](decisions.md#ausweichrolle) verkürzen. Vorher messen, denn wer alles gekauft hat, hat es schon jetzt leicht.
+
 ## Noch zu prüfen
 - **Sounds:** Musik und Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
 - **Handy:** Getestet ist nur die Handyansicht im Desktop-Browser, kein echtes Gerät.

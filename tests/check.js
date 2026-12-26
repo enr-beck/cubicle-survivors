@@ -424,7 +424,7 @@ const CHECKS = {
     /* Bosse bleiben bei ihren vollen Tausendern */
     const [can, start, foe, boss] = rules(later);
     assert.deepStrictEqual([can, start, boss], [true, true, hp]);
-    assert(Math.abs(foe - hp * ROLL.foeHp) < 1e-9);
+    assert(Math.abs(foe - hp * ROLL.foeHp[later.place]) < 1e-9);
   },
   'Einarbeitungszeit: Gegner halten je gesperrter Waffe weniger aus, außer in der täglichen Schicht'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });

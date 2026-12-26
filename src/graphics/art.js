@@ -4403,6 +4403,6 @@ export const ART = {
 for (const k of [
   'hero intern janitor it accountant barista lead apprentice gardener student salesrep',
   'note mail binder phone cal mini xls consultant chatterbox thief copier sneezer micromanager',
-  'printer meeting manager desk desk2 desk3 plant cooler',
+  'rollchair printer meeting manager desk desk2 desk3 plant cooler',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

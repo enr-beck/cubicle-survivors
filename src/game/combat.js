@@ -105,7 +105,9 @@ export function spawn(k, x, y, by = null) {
     (by ? COPY.hp : 1) *
     (f.boss
       ? f.hp * (1 + late * 0.4)
-      : f.hp * (canRoll() ? ROLL.foeHp : 1) * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
+      : f.hp *
+        (canRoll() ? ROLL.foeHp[game.place] : 1) *
+        (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,
     role,
