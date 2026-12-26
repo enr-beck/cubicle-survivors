@@ -19,6 +19,38 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
+## Streichen
+- **Für alle:** Einmal pro Runde darf jeder eine Waffe oder Ausstattung aus den Angeboten streichen, auch in der täglichen Schicht. Das Upgrade „Veto“ gibt weitere Male dazu, dort zählt es wie alle Käufe nicht.
+- **Was passiert:** Das Gestrichene kommt an diesem Tag nicht wieder, nur seine Karte wird ersetzt. Die übrigen neuen Waffen oder Ausstattungen rücken nach, sonst käme insgesamt seltener etwas Neues. Was man schon trägt, bleibt, wird aber nicht mehr verbessert. Eine Beförderung und das Butterbrot lassen sich nicht streichen.
+- **Schwierigkeit:** Der normale Tag wird etwas leichter. Ohne Käufe gewann der kluge Bot vorher 105 von 200 Runden, mit einmal Streichen 125 von 200.
+
+## Upgrades im Büro-Shop
+Die acht neueren Upgrades (Veto, Thermoskanne, Namensschild, Stammplatz, Gleitzeit, Fortbildung, Kündigungsschutz, Essensmarken) kosten zusammen 5.950 €. Der erste Entwurf war stärker. Gemessen mit klugem Bot und Sachbearbeiter:
+
+| Nur dieses Upgrade voll ausgebaut, erster Entwurf, normaler Tag im Großraumbüro | Gewonnen |
+|---|---|
+| Nichts | 105 von 200 |
+| Thermoskanne, dreimal 0,2 Leben pro Sekunde | 75 von 100 |
+| Thermoskanne, dreimal 0,1 Leben pro Sekunde | 59 von 100 |
+| Gleitzeit | 73 von 100 |
+| Stammplatz | 72 von 100 |
+| Fortbildung, dreimal 4 % | 71 von 100 |
+| Veto, dreimal streichen | 63 von 100 |
+| Kündigungsschutz, dreimal 0,1 Sekunden | 63 von 100 |
+| Namensschild, dreimal 10 % | 62 von 100 |
+| Essensmarken, dreimal 20 % | 62 von 100 |
+
+Mit allen damaligen sechs Upgrades gewann der Bot den normalen Tag schon vorher 95 von 100 Mal. Aussagekräftiger ist deshalb der Quartalsabschluss im Serverraum, gemessen vor dessen eigenen Gegnern:
+
+| Gekauft | Gewonnen |
+|---|---|
+| Die ersten sechs Upgrades, ohne Streichen | 27 von 60 |
+| Die ersten sechs Upgrades, einmal Streichen | 40 von 60 |
+| Alle, erster Entwurf | 59 von 60 |
+| Alle, eingebaut | 56 von 60 |
+
+Die Abschwächung ändert also wenig: Wer alles gekauft hat, hat es auch am schwersten Tag leicht. Weitere Upgrades sollten deshalb keine Stärke mehr dazugeben.
+
 ## Personalbüro
 - **Vier Bereiche statt einer langen Seite:** Team, Arbeitstag, Shop und Erfolge. Die Bereiche und „Einstempeln“ bleiben beim Scrollen sichtbar, darüber steht die aktuelle Auswahl.
 - **Wohin Neues gehört:** alles zu den Figuren ins Team, alles zur nächsten Runde zum Arbeitstag, dauerhafte Käufe in den Shop. Ein fünfter Bereich passt auf schmalen Handys nicht mehr in die Zeile.
