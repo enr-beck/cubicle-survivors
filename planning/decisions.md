@@ -357,6 +357,16 @@ Requested by Enrico on 2026-12-26, details chosen by Claude.
 - **Boss entrance:** about three seconds in a lower corner, on the desktop on the side the boss does not come from. On touch screens always on the left, because the button for the dodge roll is on the right. It does not block the clock or the controls and disappears early if the boss, or an enemy or shot close to the player, is behind it. With "Effects: off" there is no portrait.
 - **New characters and bosses:** a new character needs a portrait, `tests/check.js` checks this. A new boss without one shows its figure from the game until it gets an entry in `boss-portraits.js`.
 
+## Movement of the figures
+Commissioned by Enrico on 2026-12-26. Only for the eye: rules, bot and daily shift are unchanged.
+
+- **Twelve frames per walking cycle** instead of two (`STEPS` in `src/graphics/motion.js`). The feet move against each other, and the one moving forward is lifted.
+- **No extra work for new figures:** anything built from `person()`, `legs()` and `eye()` walks, swings and blinks by itself. In `person()`, `back` is a bag, `tail` is hair hanging behind the head, and `stiff` keeps beards and masks in place. Figures with their own legs use `stride()`.
+- **Blinking:** about every four seconds, at a different moment for each enemy. During a power cut the glowing eyes blink too. Closed eyes use only half the frames.
+- **Reduced motion:** more frames when walking, but no blinking and no swinging hair or bags.
+- **Memory:** frames are drawn when first needed, only as sharp as the screen shows, and discarded at the start of the next run. The white shape after a hit is stored small. With ten kinds of enemies, a boss and an outfit, all pictures together take 29 MB instead of 25 on a phone and a normal screen, and 61 instead of 25 on a sharp large screen.
+- **Speed:** A picture with 220 enemies takes as long as before, 28.9 milliseconds on the desktop and 24.6 instead of 25.2 in phone size (without a graphics card).
+
 ## Outfits and floor coverings
 - **Only for looks:** no influence on values or difficulty. That is why they also apply in the daily shift.
 - **Prices:** eight outfits for €3,700 in total, five floor coverings for €2,600. A win on the normal day brings around €680, the crown for €1,500 is the goal for later.

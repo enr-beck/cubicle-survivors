@@ -101,7 +101,7 @@ export const OUTFITS = {
         ],
         4,
       );
-      const w = f ? 17 : 10;
+      const w = 10 + 7 * Math.abs(f);
       dot(c, -w / 2 - 1, -85 + f, w / 2 + 1, '#ffd94a', true, 3.5);
       dot(c, w / 2 + 1, -85 - f, w / 2 + 1, '#8ff0a8', true, 3.5);
       curl(c, '#3d8ac4', 'M-17-58Q-18-77 0-77Q18-77 17-58Z');

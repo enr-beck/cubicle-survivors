@@ -1,50 +1,74 @@
 /* Vorgezeichnete Bilder der Figuren und Symbole für die Oberfläche. */
 import { ceil, clamp, max, min } from '../util.js';
-import { g, D, Z } from '../canvas.js';
+import { g, calm, D, Z } from '../canvas.js';
 import { pen, dot, findEyes } from './primitives.js';
+import { framePose, posed } from './motion.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { BADGES, BADGE_SIZE } from './badges.js';
 import { paintPortrait } from './portraits.js';
 
-const SP = {};
+/* Sprites are drawn once per figure, frame and outfit, the first time they are needed */
+let sprites = {},
+  scale = 0;
 
-function sprite(k, f = 0, outfit = '') {
-  /* 3 is enough for the normal camera. The near one on a sharp screen needs more, or figures look blurry. */
-  const S = ceil(clamp(D * Z, 3, 4)),
-    id = k + f + outfit + S;
-  if (SP[id]) return SP[id];
+export const clearSprites = () => {
+  sprites = {};
+};
+
+/* Pixels per unit: as sharp as this screen shows. A phone needs less than half the memory of 3,
+   only the near camera on a sharp screen needs more. */
+const sharpness = () => clamp(ceil(D * Z * 2) / 2, 2, 4);
+
+function canvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = ceil(w);
+  c.height = ceil(h);
+  return [c, c.getContext('2d')];
+}
+
+/* frame: see frameAt in motion.js */
+function sprite(k, frame = 0, outfit = '') {
+  if (scale !== sharpness()) {
+    scale = sharpness();
+    clearSprites();
+  }
+  const id = k + '/' + frame + '/' + outfit;
+  if (sprites[id]) return sprites[id];
   const [w, h, fn] = ART[k],
     /* Hüte ragen über die Figur hinaus */
     P = outfit ? 34 : 6,
-    mk = () => {
-      const c = document.createElement('canvas');
-      c.width = (w + P * 2) * S;
-      c.height = (h + P * 2) * S;
-      return c;
-    };
-  const a = mk(),
-    c = a.getContext('2d');
-  c.scale(S, S);
+    [a, c] = canvas((w + P * 2) * scale, (h + P * 2) * scale);
+  c.scale(scale, scale);
   c.translate(w / 2 + P, h + P);
   pen(c);
-  const eyes = findEyes(() => fn(c, f, OUTFITS[outfit]));
-  const b = mk(),
-    d = b.getContext('2d');
-  d.drawImage(a, 0, 0);
+  const eyes = findEyes(() => posed(framePose(frame, !calm), (f) => fn(c, f, OUTFITS[outfit])));
+  return (sprites[id] = {
+    a,
+    eyes,
+    x: -w / 2 - P,
+    y: -h - P,
+    /* the canvas has whole pixels, so its size can differ a little */
+    w: a.width / scale,
+    h: a.height / scale,
+  });
+}
+
+/* White shape for the moment of a hit. It is that short that a coarse one is enough. */
+function silhouette(s) {
+  if (s.white) return s.white;
+  const [b, d] = canvas(s.w, s.h);
+  d.drawImage(s.a, 0, 0, b.width, b.height);
   d.globalCompositeOperation = 'source-in';
   d.fillStyle = '#fff';
   d.fillRect(0, 0, b.width, b.height);
-  return (SP[id] = { a, b, eyes, x: -w / 2 - P, y: -h - P, w: w + P * 2, h: h + P * 2 });
+  return (s.white = b);
 }
 
 /* Schwarz-Weiß-Fassung für die Kopien des Kopierers, erst bei Bedarf gezeichnet */
 function grayscale(s) {
   if (s.gray) return s.gray;
-  const c = document.createElement('canvas');
-  c.width = s.a.width;
-  c.height = s.a.height;
-  const x = c.getContext('2d');
+  const [c, x] = canvas(s.a.width, s.a.height);
   x.drawImage(s.a, 0, 0);
   x.globalCompositeOperation = 'saturation';
   x.fillStyle = '#808080';
@@ -61,7 +85,13 @@ export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '')
   g.translate(x, y);
   if (rot) g.rotate(rot);
   if (sx !== 1 || sy !== 1) g.scale(sx, sy);
-  g.drawImage(look === 'white' ? s.b : look === 'gray' ? grayscale(s) : s.a, s.x, s.y, s.w, s.h);
+  g.drawImage(
+    look === 'white' ? silhouette(s) : look === 'gray' ? grayscale(s) : s.a,
+    s.x,
+    s.y,
+    s.w,
+    s.h,
+  );
   g.restore();
 }
 
@@ -92,6 +122,7 @@ export function putEyes(k, f, x, y, rot = 0, sx = 1, sy = 1) {
   g.rotate(rot);
   g.scale(sx, sy);
   for (const q of sprite(k, f).eyes) {
+    if (q.shut) continue;
     dot(g, q.x, q.y, max(q.r, 3.6), '#fff');
     dot(g, q.px, q.py, max(q.pr, 1.7), '#dc3a35');
   }
