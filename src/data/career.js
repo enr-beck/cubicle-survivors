@@ -8,6 +8,7 @@ export const ACHIEVEMENTS = {
   meeting: { w: 'mail' },
   manager: { w: 'plant' },
   rush: { w: 'blaster', after: 'manager' },
+  fit: { w: 'briefcase' },
   paperjam: { g: 100 },
   greenthumb: { g: 200 },
   smokebreak: { g: 120 },
@@ -26,8 +27,10 @@ export const ACHIEVEMENTS = {
   allstaff: { g: 1000 },
 };
 /* hp: Leben, v: Tempo, mag: Sammelweite, cd: Ladezeit, dmg: Schaden,
-   xp: Erfahrung, range: Reichweite, pay: Gehalt, regen: Heilung pro Sekunde, rolls: zusätzliches Mischen.
+   xp: Erfahrung, range: Reichweite, pay: Gehalt, regen: Heilung pro Sekunde, rolls: zusätzliches Mischen,
+   weapons und gear: Plätze für Waffen und Ausstattung, wenn es nicht SLOTS sind.
    unlock: Aufgabe mit der Startwaffe, 'promote' befördert sie, 'win' besiegt damit befördert den Boss um 17 Uhr */
+export const SLOTS = 4;
 export const CHARACTERS = {
   hero: {
     c: '#ffd94a',
@@ -111,6 +114,15 @@ export const CHARACTERS = {
     dmg: 0.85,
     unlock: 'win',
   },
+  salesrep: {
+    c: '#b8c6da',
+    w: 'briefcase',
+    hp: 100,
+    v: 1,
+    weapons: 5,
+    gear: 3,
+    unlock: 'win',
+  },
 };
 /* Die Figuren der ersten Fassung. Der Erfolg „Teamgeist“ verlangt nur sie. */
 export const FIRST_TEAM = ['hero', 'intern', 'janitor', 'it'];
@@ -124,4 +136,12 @@ export const UPGRADES = {
     i: 'sicknote',
     p: [500],
   },
+  veto: { i: 'veto', p: [250, 500] },
+  thermos: { i: 'thermos', p: [200, 400] },
+  nametag: { i: 'nametag', p: [200, 400] },
+  regular: { i: 'reserved', p: [800] },
+  flextime: { i: 'timeclock', p: [800] },
+  course: { i: 'certificate', p: [300, 600] },
+  protection: { i: 'shield', p: [300, 600] },
+  vouchers: { i: 'voucher', p: [200, 400] },
 };

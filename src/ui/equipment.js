@@ -3,7 +3,7 @@
 import { $, clamp, min, max } from '../util.js';
 import { icon } from '../graphics/sprites.js';
 import { WEAP, PASS, EI } from '../data/weapons.js';
-import { CHARACTERS } from '../data/career.js';
+import { CHARACTERS, SLOTS } from '../data/career.js';
 import { texts, formatNumber } from '../i18n.js';
 import {
   game,
@@ -13,15 +13,21 @@ import {
   mulC,
   speedFactor,
   armorFactor,
-  pickupFactor,
-  xpFactor,
+  sizeFactor,
+  healing,
+  hitPause,
+  mealFactor,
+  pickupRange,
+  experienceFactor,
   payFactor,
-  regeneration,
+  weaponSlots,
+  gearSlots,
+  shop,
   extraRolls,
   extraShots,
   durationFactor,
   rangeFactor,
-  BASE_SPEED,
+  BASE,
 } from '../state.js';
 import { bonusList, percent } from './traits.js';
 
@@ -50,24 +56,33 @@ export function slots() {
   $('slots').innerHTML = groups('div');
 }
 
+/* ohne Rechenfehler der Kommazahlen, sonst stünde manchmal „+0“ da */
+const rounded = (n) => Math.round(n * 100) / 100;
+
 /* Summe aus Figur, Shop, Ausstattung und kleinen Boni, verglichen mit dem Sachbearbeiter am ersten Tag */
 export const currentBonuses = () => [
   ...bonusList({
     hp: game.p.mh - CHARACTERS.hero.hp,
-    regen: regeneration(),
+    regen: rounded(healing() - BASE.healing),
+    meal: percent(mealFactor()),
     armor: percent(armorFactor()),
-    v: percent((game.p.v / BASE_SPEED) * speedFactor()),
+    hitPause: rounded(hitPause() - BASE.hitPause),
+    v: percent((game.p.v / BASE.speed) * speedFactor()),
     dmg: percent(mulD()),
     cd: percent(mulC()),
     range: percent(rangeFactor()),
     duration: percent(durationFactor()),
+    size: percent(sizeFactor()),
     pierce: fromGear('pierce'),
     blasterShots: extraShots('blaster'),
     shots: extraShots('stapler'),
-    mag: percent(pickupFactor()),
-    xp: percent(xpFactor()),
+    mag: percent(pickupRange() / BASE.pickup),
+    xp: percent(experienceFactor()),
     pay: percent(payFactor()),
     rolls: extraRolls(),
+    vetoes: shop('veto'),
+    weapons: weaponSlots() - SLOTS,
+    gear: gearSlots() - SLOTS,
   }),
   ...(game.p.rev ? [{ text: texts.upgrades.sicknote.name, good: true }] : []),
 ];
@@ -124,13 +139,23 @@ export function hideTip() {
   $('tip').hidden = true;
 }
 
-/* neben der Seitenleiste. Fehlt dort der Platz, unter dem Symbol oder darüber */
+/* das Symbol, das gerade erklärt wird */
+let explained = null;
+
 function showTip(slot) {
+  explained = slot;
+  $('tip').innerHTML = explain(slot.dataset.k);
+  $('tip').hidden = false;
+  placeTip();
+}
+
+/* neben der Seitenleiste. Fehlt dort der Platz, unter dem Symbol oder darüber */
+function placeTip() {
+  if ($('tip').hidden) return;
   const tip = $('tip'),
-    gap = 10;
-  tip.innerHTML = explain(slot.dataset.k);
-  tip.hidden = false;
-  const at = slot.getBoundingClientRect(),
+    slot = explained,
+    gap = 10,
+    at = slot.getBoundingClientRect(),
     bar = slot.closest('.equipment').getBoundingClientRect(),
     { width, height } = tip.getBoundingClientRect(),
     beside = bar.right + gap + width + gap <= innerWidth,
@@ -159,6 +184,6 @@ for (const screen of ['level', 'pause']) {
   $(screen).addEventListener('focusout', hideTip);
   /* zuletzt beim Antippen, dort gibt es kein Überfahren */
   $(screen).addEventListener('click', show);
-  /* scroll steigt nicht auf, deshalb schon auf dem Weg nach unten abfangen */
-  $(screen).addEventListener('scroll', hideTip, true);
+  /* Auch der Sprung mit der Tabulatortaste rollt. scroll steigt nicht auf, deshalb auf dem Weg nach unten abfangen */
+  $(screen).addEventListener('scroll', placeTip, true);
 }

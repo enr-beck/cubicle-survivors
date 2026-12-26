@@ -3,8 +3,10 @@ import { random, seededRandom } from '../util.js';
 import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
-import { shop, game, extraRolls, BASE_SPEED } from '../state.js';
+import { shop, game, extraRolls, BASE } from '../state.js';
+import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
+import { offer } from '../ui/offers.js';
 import { slots } from '../ui/equipment.js';
 import { startGoal } from './goals.js';
 
@@ -26,6 +28,7 @@ export function reset(d) {
   game.ladles = [];
   game.surf = [];
   game.chairs = [];
+  game.cases = [];
   game.boss = game.surge = game.swap = null;
   game.kills = 0;
   game.dealt = {};
@@ -54,6 +57,9 @@ export function reset(d) {
   game.day = DAY_TYPES[h.day];
   game.place = h.place;
   game.rolls = 3 + extraRolls();
+  /* Einmal streichen darf jeder, auch in der täglichen Schicht */
+  game.vetoes = 1 + shop('veto');
+  game.banned = [];
   const mh = game.character.hp + 8 * shop('cushion');
   game.p = {
     k: h.character,
@@ -63,7 +69,7 @@ export function reset(d) {
     r: 13,
     hp: mh,
     mh,
-    v: BASE_SPEED * game.character.v * (1 + 0.03 * shop('insoles')),
+    v: BASE.speed * game.character.v * (1 + 0.03 * shop('insoles')),
     lv: 1,
     xp: 0,
     need: 6,
@@ -77,7 +83,7 @@ export function reset(d) {
     hits: 0,
     las: 0,
     lasT: 0,
-    w: { [game.character.w]: 1 },
+    w: { [game.character.w]: 1 + shop('regular') },
     p: {},
     extras: {},
     cd: {},
@@ -88,4 +94,6 @@ export function reset(d) {
   startGoal();
   show('play');
   slots();
+  /* Gleitzeit: die erste Auswahl gibt es schon vor dem ersten Gegner */
+  if (shop('flextime')) offer(texts.offers.flextime);
 }

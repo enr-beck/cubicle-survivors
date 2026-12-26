@@ -139,9 +139,33 @@ export const WEAP = {
       [5, 24, 0.2, 2],
     ],
   },
+  /* Koffer, Schaden, Pause, Wurfweite. Die Superwaffe zieht Gegner auf dem Hinweg mit, siehe BOOMERANG. */
+  briefcase: {
+    i: 'salescase',
+    mate: 'filecart',
+    requires: 'fit',
+    since: '2027-01-01',
+    s: [
+      [1, 24, 1.05, 220],
+      [1, 33, 1, 240],
+      [2, 33, 0.95, 240],
+      [2, 44, 0.9, 265],
+      [3, 48, 0.85, 280],
+      [4, 58, 0.65, 340],
+    ],
+  },
 };
-export const EI = { mugs: 'thermo', chair: 'throne', laser: 'beamer', blaster: 'minigun' };
-/* gives: Wirkung je Stufe, in Prozent bei cd, dmg, v, armor (erlittener Schaden), mag, xp, duration und range,
+export const EI = {
+  mugs: 'thermo',
+  chair: 'throne',
+  laser: 'beamer',
+  blaster: 'minigun',
+  briefcase: 'trolley',
+};
+/* Flug des Aktenkoffers: out Sekunden bis zum Umkehrpunkt, zurück wird er um pull pro Sekunde schneller, höchstens speed.
+   drag: Anteil seines Tempos, mit dem der Rollkoffer Gegner mitzieht. */
+export const BOOMERANG = { out: 0.55, pull: 1500, speed: 640, drag: 0.85 };
+/* gives: Wirkung je Stufe, in Prozent bei cd, dmg, v, armor (erlittener Schaden), mag, xp, duration, range und size (Geschosse),
    sonst als Anzahl oder Leben. blasterShots gilt für den Blaster, shots für Tacker und Gummiband. */
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
@@ -171,6 +195,12 @@ export const PASS = {
     i: 'magazine',
     gives: { blasterShots: 1, shots: 0.5 },
     requires: 'rush',
+    since: '2027-01-01',
+  },
+  filecart: {
+    i: 'filecart',
+    gives: { size: 10 },
+    requires: 'fit',
     since: '2027-01-01',
   },
 };

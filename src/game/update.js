@@ -17,9 +17,10 @@ import {
 } from '../util.js';
 import { vis } from '../canvas.js';
 import { DAY } from '../data/days.js';
+import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, speedFactor, regeneration, pickupFactor, xpFactor } from '../state.js';
+import { game, speedFactor, healing, pickupRange, experienceFactor, mealFactor } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
@@ -86,6 +87,46 @@ function ricochet(s) {
   s.t = max(s.t, 0.4);
   s.bounce--;
   return true;
+}
+
+/* Aktenkoffer: fliegt bis zum Umkehrpunkt immer langsamer, dann zurück zur Spielfigur. Er trifft
+   jeden Gegner auf beiden Wegen einmal. Der Rollkoffer trifft öfter und zieht Gegner mit, aber nur
+   auf dem Hinweg, sonst brächte er sie der Spielfigur direkt vor die Füße. */
+function flyCases(dt) {
+  const { out, pull, speed, drag } = BOOMERANG;
+  for (const c of game.cases) {
+    c.t += dt;
+    c.rot += dt * 13;
+    let a = c.a,
+      v = max(0, (2 * c.reach * (1 - c.t / out)) / out);
+    if (c.t >= out) {
+      if (!c.back) {
+        c.back = true;
+        c.h.clear();
+      }
+      a = atan2(game.p.y - c.y, game.p.x - c.x);
+      v = min(speed, (c.t - out) * pull);
+      if (hypot(game.p.x - c.x, game.p.y - c.y) < 16 + v * dt) {
+        c.caught = true;
+        continue;
+      }
+    }
+    const x = cos(a) * v,
+      y = sin(a) * v;
+    c.x += x * dt;
+    c.y += y * dt;
+    near(c.x, c.y, c.r, (e) => {
+      if (hypot(e.x - c.x, e.y - c.y) >= e.r + c.r) return;
+      if (c.evo && !c.back && !e.f.boss) {
+        e.x += x * dt * drag;
+        e.y += y * dt * drag;
+      }
+      if (c.h.get(e) > game.T) return;
+      c.h.set(e, c.evo ? game.T + 0.3 : Infinity);
+      const push = c.back ? 0 : 0.25;
+      hit(e, c.d, 'briefcase', x * push, y * push);
+    });
+  }
 }
 
 export function update(dt) {
@@ -160,7 +201,7 @@ export function update(dt) {
   game.p.hurt -= dt;
   game.p.slow -= dt;
   game.p.watched -= dt;
-  game.p.hp = min(game.p.mh, game.p.hp + (0.15 + regeneration()) * dt);
+  game.p.hp = min(game.p.mh, game.p.hp + healing() * dt);
   checkGoal();
   regrid();
   events(dt);
@@ -234,6 +275,7 @@ export function update(dt) {
       }
     });
   }
+  flyCases(dt);
   for (const o of game.bands) {
     o.t -= dt;
     o.px = o.x;
@@ -330,7 +372,7 @@ export function update(dt) {
       if (game.state !== 'play') return;
     }
   }
-  const pr = 62 * pickupFactor();
+  const pr = pickupRange();
   let lvl = false,
     mail = false;
   for (const q of game.gems) {
@@ -349,10 +391,11 @@ export function update(dt) {
       q.dead = 1;
       if (q.v) {
         sfx('get');
-        game.p.xp += q.v * xpFactor();
+        game.p.xp += q.v * experienceFactor();
       } else if (q.k === 'bread') {
-        game.p.hp = min(game.p.mh, game.p.hp + 35);
-        txt(game.p.x, game.p.y - 44, '+35', '#a8f0a0', 22);
+        const heal = 35 * mealFactor();
+        game.p.hp = min(game.p.mh, game.p.hp + heal);
+        txt(game.p.x, game.p.y - 44, '+' + heal, '#a8f0a0', 22);
         sfx('get');
       } else if (q.k === 'magnet') {
         for (const o of game.gems) if (o.v) o.go = 300;
@@ -374,6 +417,7 @@ export function update(dt) {
   game.foes = game.foes.filter((e) => !e.dead);
   game.shots = game.shots.filter((s) => s.t > 0);
   game.chairs = game.chairs.filter((s) => s.t > 0);
+  game.cases = game.cases.filter((c) => !c.caught);
   game.pools = game.pools.filter((s) => s.t > 0);
   game.bands = game.bands.filter((s) => s.t > 0);
   game.plants = game.plants.filter((s) => s.t > 0);

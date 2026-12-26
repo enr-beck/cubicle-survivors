@@ -83,6 +83,7 @@ export default {
   },
   offers: {
     levelUp: (level) => 'Level ' + level + ': Such dir was aus',
+    flextime: 'Gleitzeit: Such dir vorab was aus',
     parcel: 'Hauspost für dich',
     newWeapon: 'Neue Waffe',
     newGear: 'Neue Ausstattung',
@@ -91,10 +92,13 @@ export default {
     instant: 'Sofort',
     extra: 'Kleiner Bonus',
     sandwich: 'Butterbrot',
-    sandwichText: 'Heilt 40 Leben.',
+    sandwichText: (n) => 'Heilt ' + n + ' Leben.',
     neededFor: (weapon) => 'Nötig, um „' + weapon + '“ zu befördern.',
     evolvesWith: (gear) => 'Danach mit „' + gear + '“ beförderbar.',
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
+    veto: (n) => 'Streichen (' + n + ' übrig)',
+    cancelVeto: 'Nichts streichen',
+    strike: 'Was willst du heute nicht mehr sehen?',
   },
   /* Kleine Boni, wenn es nichts anderes mehr gibt */
   extras: {
@@ -178,7 +182,8 @@ export default {
     weapons: { name: 'Leichtes Gepäck', text: (n) => 'Höchstens ' + n + ' verschiedene Waffen.' },
     gear: {
       name: 'Sparkurs',
-      text: (n) => 'Höchstens ' + n + ' verschiedene Ausstattungen.',
+      text: (n) =>
+        n === 1 ? 'Höchstens eine Ausstattung.' : 'Höchstens ' + n + ' verschiedene Ausstattungen.',
     },
     health: { name: 'Gesund bleiben', text: (n) => 'Nie unter ' + n + ' Leben fallen.' },
     early: {
@@ -486,6 +491,18 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
         'Dauerfeuer in alle Richtungen. Liegende Pfeile bremsen Gegner.',
       ],
     },
+    briefcase: {
+      name: 'Aktenkoffer',
+      evolved: 'Rollkoffer',
+      levels: [
+        'Fliegt zum nächsten Gegner und kommt zurück. Trifft auf beiden Wegen.',
+        'Mehr Schaden, fliegt weiter.',
+        'Ein zweiter Koffer, der nach hinten fliegt.',
+        'Mehr Schaden, fliegt weiter.',
+        'Drei Koffer in alle Richtungen.',
+        'Vier große Koffer, die Gegner von dir wegziehen.',
+      ],
+    },
   },
   gear: {
     caffeine: { name: 'Koffeintabletten', text: 'Waffen laden 8 % schneller.' },
@@ -510,6 +527,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Ersatzmagazin',
       text: 'Ein Schuss mehr für den Blaster, auf Stufe 1, 3 und 5 auch für Tacker und Gummiband.',
     },
+    filecart: {
+      name: 'Aktenwagen',
+      text: 'Koffer, Stühle, Klammern, Pfeile und Konfetti werden 10 % größer.',
+    },
   },
 
   characters: {
@@ -529,6 +550,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Werkstudent',
       text: 'Startet mit dem Schaumstoffblaster. Muss gleich zur Vorlesung.',
     },
+    salesrep: {
+      name: 'Außendienstler',
+      text: 'Startet mit dem Aktenkoffer. Hat für alles ein Muster dabei.',
+    },
   },
   /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
   traits: {
@@ -547,6 +572,12 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     pierce: (n) => n + ' Treffer je Geschoss',
     blasterShots: (n) => n + ' Schuss (Blaster)',
     shots: (n) => n + ' Schuss (Tacker, Gummiband)',
+    size: (n) => n + ' % Geschossgröße',
+    meal: (n) => n + ' % Heilung durch Essen',
+    hitPause: (n) => n + ' s unverwundbar nach Treffern',
+    vetoes: (n) => n + ' Mal streichen',
+    weapons: (n) => n + ' Waffenplatz',
+    gear: (n) => n + ' Ausstattungsplatz',
   },
   upgrades: {
     cushion: { name: 'Sitzkissen', text: '8 mehr Leben' },
@@ -555,6 +586,20 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     council: { name: 'Betriebsrat', text: 'Einmal mehr neu mischen' },
     raise: { name: 'Gehaltserhöhung', text: '10 % mehr Gehalt' },
     sicknote: { name: 'Krankenschein', text: 'Rettet dich einmal pro Tag vor dem Burnout' },
+    veto: {
+      name: 'Veto',
+      text: 'Einmal mehr pro Tag etwas aus den Angeboten streichen',
+    },
+    thermos: { name: 'Thermoskanne', text: 'Heilt jede Sekunde 0,1 Leben' },
+    nametag: { name: 'Namensschild mit Magnet', text: '10 % größere Sammelweite' },
+    regular: { name: 'Stammplatz', text: 'Deine Startwaffe beginnt auf Stufe 2' },
+    flextime: { name: 'Gleitzeit', text: 'Du darfst dir gleich zu Beginn etwas aussuchen' },
+    course: { name: 'Fortbildung', text: '3 % mehr Erfahrung' },
+    protection: {
+      name: 'Kündigungsschutz',
+      text: 'Nach einem Treffer 0,05 Sekunden länger unverwundbar',
+    },
+    vouchers: { name: 'Essensmarken', text: 'Butterbrot und Kuchen heilen 15 % mehr' },
   },
   achievements: {
     noon: { name: 'Mittagspause', text: 'Halte bis 12:00 Uhr durch.' },
@@ -568,6 +613,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     rush: {
       name: 'Stoßzeit',
       text: 'Erledige nach dem ersten Sieg über den Chef 500 Gegner in einer Minute.',
+    },
+    fit: {
+      name: 'Kerngesund',
+      text: 'Besiege den Chef, ohne den Krankenschein zu brauchen.',
     },
     paperjam: {
       name: 'Papierstau behoben',

@@ -475,6 +475,13 @@ dd {
   background: #fff;
   outline: 5px solid var(--red);
 }
+#cards.striking strong {
+  text-decoration: line-through 3px var(--red);
+}
+#cards button:disabled {
+  filter: grayscale(1) brightness(0.8);
+  cursor: default;
+}
 #cards img {
   width: 76px;
   height: 76px;
@@ -581,12 +588,13 @@ dd {
     position: fixed;
     left: 14px;
     top: 92px;
-    width: 236px;
+    /* fünf Waffen nebeneinander */
+    width: 268px;
     max-height: calc(100% - 106px);
     overflow: auto;
   }
   #level {
-    padding-inline: 270px 20px;
+    padding-inline: 302px 20px;
   }
 }
 .bar {

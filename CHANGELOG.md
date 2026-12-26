@@ -4,11 +4,31 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.43] - 2026-12-26
+## [0.1.45] - 2026-12-26
 
 ### Added
 - When you level up or pause, a sidebar shows your weapons, your gear and the sum of all your current bonuses. ([#44](https://github.com/enr-beck/cubicle-survivors/pull/44))
 - Hover over a weapon or gear icon there, or tap it on a phone, to see what it does and how much it gives you. ([#44](https://github.com/enr-beck/cubicle-survivors/pull/44))
+
+## [0.1.44] - 2026-12-26
+
+### Added
+- Dismiss: once per run, strike a weapon or piece of gear from the offers when you level up, and it stays away for the rest of the day. This also works in the daily shift. ([#43](https://github.com/enr-beck/cubicle-survivors/pull/43))
+- Eight new upgrades in the shop: more dismissals, slow healing, larger pickup range, a starting weapon at level 2, a pick right at the start, more experience, longer invulnerability after a hit, and more healing from sandwiches and cake. ([#43](https://github.com/enr-beck/cubicle-survivors/pull/43))
+
+### Changed
+- Two performance targets are stricter: at most one instead of two pieces of gear, and never below 70% instead of 50% health. ([#43](https://github.com/enr-beck/cubicle-survivors/pull/43))
+
+## [0.1.43] - 2026-12-26
+
+### Added
+- New weapon **Briefcase**: flies to the nearest enemy and comes back, hitting both ways. With the new File Cart, which makes projectiles bigger, it can be promoted to the Wheeled Suitcase, which drags enemies away from you. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+- New character Sales rep, who carries five weapons but only three pieces of gear. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+- The new achievement “Clean bill of health” (defeat the boss without needing the sick note) unlocks the briefcase and the file cart. The daily shift has both from 1 January 2027. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+
+### Changed
+- You now also need the sales rep for the achievement “Company outing”. If you already have it, you keep it. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+- The “Promotion round” target asks the sales rep for three weapons instead of four, which is all they can promote. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
 
 ## [0.1.42] - 2026-12-26
 

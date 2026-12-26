@@ -2,11 +2,31 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.43] - 2026-12-26
+## [0.1.45] - 2026-12-26
 
 ### Neu
 - Beim Levelaufstieg und in der Pause zeigt eine Seitenleiste deine Waffen, deine Ausstattung und die Summe aller aktuellen Boni.
 - Fährst du dort mit der Maus über das Symbol einer Waffe oder Ausstattung oder tippst es auf dem Handy an, siehst du, was sie bewirkt und wie viel sie dir bringt.
+
+## [0.1.44] - 2026-12-26
+
+### Neu
+- Streichen: Einmal pro Runde kannst du beim Levelaufstieg eine Waffe oder Ausstattung aus den Angeboten streichen, sie kommt dann den ganzen Tag nicht wieder. Das geht auch in der täglichen Schicht.
+- Acht neue Upgrades im Shop: öfter streichen, langsame Heilung, größere Sammelweite, Startwaffe auf Stufe 2, eine Auswahl gleich zu Beginn, mehr Erfahrung, nach einem Treffer länger unverwundbar und mehr Heilung durch Butterbrot und Kuchen.
+
+### Geändert
+- Zwei Ziele der Zielvereinbarung sind strenger: höchstens eine statt zwei Ausstattungen und nie unter 70 % statt 50 % Leben.
+
+## [0.1.43] - 2026-12-26
+
+### Neu
+- Neue Waffe **Aktenkoffer**: fliegt zum nächsten Gegner und kommt zurück, trifft also auf beiden Wegen. Mit der neuen Ausstattung Aktenwagen, die Geschosse größer macht, lässt er sich zum Rollkoffer befördern, der Gegner von dir wegzieht.
+- Neue Figur Außendienstler, die fünf Waffen trägt, aber nur drei Ausstattungen.
+- Der neue Erfolg „Kerngesund“ (den Chef besiegen, ohne den Krankenschein zu brauchen) schaltet Aktenkoffer und Aktenwagen frei. In der täglichen Schicht gibt es beide ab dem 1. Januar 2027.
+
+### Geändert
+- Für den Erfolg „Betriebsausflug“ brauchst du jetzt auch den Außendienstler. Wer ihn schon hat, behält ihn.
+- Die „Beförderungsrunde“ verlangt vom Außendienstler nur drei statt vier Waffen, denn mehr kann er nicht befördern.
 
 ## [0.1.42] - 2026-12-26
 

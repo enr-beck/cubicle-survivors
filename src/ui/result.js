@@ -8,7 +8,7 @@ import { PLACES, DAY_TYPES } from '../data/days.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
 import { stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
-import { payFactor, game } from '../state.js';
+import { payFactor, shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
 import { settleGoal } from '../game/goals.js';
 import { unlockCharacters } from '../game/unlocks.js';
@@ -49,6 +49,7 @@ export function finish(win) {
   if (win) earn(PLACES[game.place].achievement);
   if (win && game.place === 'office') {
     if (Object.keys(game.p.w).length < 3) earn('worktorule');
+    if (game.p.rev === shop('sicknote')) earn('fit');
     if (!S.winners.includes(game.p.k)) S.winners.push(game.p.k);
     if (FIRST_TEAM.every((k) => S.winners.includes(k))) earn('team');
     if (Object.keys(CHARACTERS).every((k) => S.winners.includes(k))) earn('allstaff');

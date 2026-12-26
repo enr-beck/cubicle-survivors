@@ -82,6 +82,7 @@ export default {
   },
   offers: {
     levelUp: (level) => 'Level ' + level + ': take your pick',
+    flextime: 'Flexitime: take an early pick',
     parcel: 'Internal mail for you',
     newWeapon: 'New weapon',
     newGear: 'New gear',
@@ -90,10 +91,13 @@ export default {
     instant: 'Instant',
     extra: 'Small bonus',
     sandwich: 'Sandwich',
-    sandwichText: 'Restores 40 health.',
+    sandwichText: (n) => 'Restores ' + n + ' health.',
     neededFor: (weapon) => 'Needed to promote “' + weapon + '”.',
     evolvesWith: (gear) => 'After that, “' + gear + '” lets you promote it.',
     reroll: (n) => 'Reshuffle (' + n + ' left)',
+    veto: (n) => 'Dismiss (' + n + ' left)',
+    cancelVeto: 'Keep them all',
+    strike: 'What do you never want to see again today?',
   },
   /* Kleine Boni, wenn es nichts anderes mehr gibt */
   extras: {
@@ -175,7 +179,10 @@ export default {
   },
   goals: {
     weapons: { name: 'Travel light', text: (n) => 'At most ' + n + ' different weapons.' },
-    gear: { name: 'Budget cuts', text: (n) => 'At most ' + n + ' different pieces of gear.' },
+    gear: {
+      name: 'Budget cuts',
+      text: (n) => 'At most ' + n + (n === 1 ? ' piece of gear.' : ' different pieces of gear.'),
+    },
     health: { name: 'Stay healthy', text: (n) => 'Never drop below ' + n + ' health.' },
     early: { name: 'Out on time', text: (clock) => 'Defeat the final boss before ' + clock + '.' },
     promotions: { name: 'Promotion round', text: (n) => 'Promote ' + n + ' weapons.' },
@@ -474,6 +481,18 @@ ${r.points} points on attempt ${r.attempt}`,
         'Non-stop fire in every direction. Fallen darts slow enemies down.',
       ],
     },
+    briefcase: {
+      name: 'Briefcase',
+      evolved: 'Wheeled Suitcase',
+      levels: [
+        'Flies to the nearest enemy and comes back. Hits both ways.',
+        'More damage, flies further.',
+        'A second briefcase that flies backwards.',
+        'More damage, flies further.',
+        'Three briefcases in all directions.',
+        'Four big suitcases that drag enemies away from you.',
+      ],
+    },
   },
   gear: {
     caffeine: { name: 'Caffeine Pills', text: 'Weapons recharge 8% faster.' },
@@ -498,6 +517,10 @@ ${r.points} points on attempt ${r.attempt}`,
       name: 'Spare Magazine',
       text: 'One more shot for the blaster, at levels 1, 3 and 5 for stapler and rubber band too.',
     },
+    filecart: {
+      name: 'File Cart',
+      text: 'Cases, chairs, staples, darts and confetti get 10% bigger.',
+    },
   },
 
   characters: {
@@ -517,6 +540,10 @@ ${r.points} points on attempt ${r.attempt}`,
       name: 'Working student',
       text: 'Starts with the foam blaster. Has a lecture to catch.',
     },
+    salesrep: {
+      name: 'Sales rep',
+      text: 'Starts with the briefcase. Has a sample of everything.',
+    },
   },
   /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
   traits: {
@@ -535,6 +562,12 @@ ${r.points} points on attempt ${r.attempt}`,
     pierce: (n) => n + (n === '+1' ? ' hit' : ' hits') + ' per projectile',
     blasterShots: (n) => n + ' blaster ammo',
     shots: (n) => n + ' stapler and rubber band ammo',
+    size: (n) => n + '% projectile size',
+    meal: (n) => n + '% healing from food',
+    hitPause: (n) => n + ' s invulnerable after hits',
+    vetoes: (n) => n + (n === '+1' ? ' dismissal' : ' dismissals'),
+    weapons: (n) => n + ' weapon slot',
+    gear: (n) => n + ' gear slot',
   },
   upgrades: {
     cushion: { name: 'Seat cushion', text: '8 more health' },
@@ -543,6 +576,17 @@ ${r.points} points on attempt ${r.attempt}`,
     council: { name: 'Works council', text: 'One more reshuffle' },
     raise: { name: 'Pay rise', text: '10% more pay' },
     sicknote: { name: 'Sick note', text: 'Saves you from burnout once a day' },
+    veto: { name: 'Veto', text: 'Dismiss one more offer per day' },
+    thermos: { name: 'Thermos flask', text: 'Restores 0.1 health every second' },
+    nametag: { name: 'Magnetic name tag', text: '10% larger pickup range' },
+    regular: { name: 'Reserved desk', text: 'Your starting weapon begins at level 2' },
+    flextime: { name: 'Flexitime', text: 'Pick something right at the start' },
+    course: { name: 'Training course', text: '3% more experience' },
+    protection: {
+      name: 'Dismissal protection',
+      text: 'Stay invulnerable for 0.05 seconds longer after a hit',
+    },
+    vouchers: { name: 'Meal vouchers', text: 'Sandwiches and cake restore 15% more' },
   },
   achievements: {
     noon: { name: 'Lunch break', text: 'Hold out until 12:00.' },
@@ -553,6 +597,10 @@ ${r.points} points on attempt ${r.attempt}`,
     rush: {
       name: 'Rush hour',
       text: 'After your first win against the boss, deal with 500 enemies within one minute.',
+    },
+    fit: {
+      name: 'Clean bill of health',
+      text: 'Defeat the boss without needing the sick note.',
     },
     paperjam: {
       name: 'Paper jam cleared',

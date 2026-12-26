@@ -1,7 +1,7 @@
 /* Zustand der laufenden Runde und daraus berechnete Werte. */
 import { random, ceil } from './util.js';
 import { DAY_TYPES } from './data/days.js';
-import { CHARACTERS } from './data/career.js';
+import { CHARACTERS, SLOTS } from './data/career.js';
 import { EXTRAS, PASS } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
 
@@ -19,6 +19,7 @@ export const game = {
   texts: [],
   waves: [],
   chairs: [],
+  cases: [],
   boss: null,
   /* Stromstoß des Serverschranks und vertauschte Steuerung des Hackers */
   surge: null,
@@ -62,6 +63,9 @@ export const game = {
   rerollCount: 0,
   eventRandom: random,
   rolls: 3,
+  /* Streichen: wie oft es noch geht und was heute nicht mehr angeboten wird */
+  vetoes: 0,
+  banned: [],
   lockT: 0,
   stick: null,
   bot: null,
@@ -84,7 +88,8 @@ const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
 const gearFactor = (field) => 1 + fromGear(field) / 100;
 
 /* Aktuelle Werte aus Figur, Shop, Ausstattung und kleinen Boni. Alle stehen auch in der Seitenleiste, siehe src/ui/equipment.js */
-export const BASE_SPEED = 158;
+/* Werte ohne jeden Bonus: Tempo, Heilung pro Sekunde, Sammelweite und Sekunden ohne Schaden nach einem Treffer */
+export const BASE = { speed: 158, healing: 0.15, pickup: 62, hitPause: 0.45 };
 export const mulD = () =>
   gearFactor('dmg') *
   (1 + 0.04 * shop('glasses')) *
@@ -93,13 +98,9 @@ export const mulD = () =>
 export const mulC = () => gearFactor('cd') * (game.character.cd || 1);
 export const speedFactor = () => gearFactor('v') * (1 + extra('shortcut') / 100);
 export const armorFactor = () => gearFactor('armor');
-export const pickupFactor = () => gearFactor('mag') * (game.character.mag || 1);
-export const xpFactor = () => gearFactor('xp') * (game.character.xp || 1);
 export const payFactor = () => (game.character.pay || 1) * (1 + 0.1 * shop('raise'));
-export const regeneration = () => fromGear('regen') + (game.character.regen || 0);
 export const extraRolls = () => shop('council') + (game.character.rolls || 0);
 export const durationFactor = () => gearFactor('duration');
-export const rangeFactor = () => gearFactor('range') * (game.character.range || 1);
 /* zusätzliche Schüsse pro Salve, für andere Waffen 0 */
 export const extraShots = (k) =>
   k === 'blaster'
@@ -107,3 +108,19 @@ export const extraShots = (k) =>
     : ['stapler', 'rubberband'].includes(k)
       ? fromGear('shots')
       : 0;
+/* Heilung pro Sekunde und Umkreis, aus dem Erfahrung angezogen wird */
+export const healing = () =>
+  BASE.healing + fromGear('regen') + 0.1 * shop('thermos') + (game.character.regen || 0);
+export const pickupRange = () =>
+  BASE.pickup * gearFactor('mag') * (1 + 0.1 * shop('nametag')) * (game.character.mag || 1);
+/* Essensmarken: Butterbrot und Kuchen heilen mehr */
+export const mealFactor = () => 1 + 0.15 * shop('vouchers');
+export const experienceFactor = () =>
+  gearFactor('xp') * (1 + 0.03 * shop('course')) * (game.character.xp || 1);
+/* So viele Sekunden ist man nach einem Treffer unverwundbar */
+export const hitPause = () => BASE.hitPause + 0.05 * shop('protection');
+/* Aktenwagen: größere Geschosse */
+export const sizeFactor = () => gearFactor('size');
+export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
+export const gearSlots = (character = game.character) => character.gear || SLOTS;
+export const rangeFactor = () => gearFactor('range') * (game.character.range || 1);

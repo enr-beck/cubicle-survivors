@@ -4,11 +4,20 @@ import { vis } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { sfx } from '../sound.js';
-import { fromGear, mulC, durationFactor, rangeFactor, extraShots, game } from '../state.js';
+import {
+  fromGear,
+  mulC,
+  durationFactor,
+  rangeFactor,
+  sizeFactor,
+  extraShots,
+  game,
+} from '../state.js';
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
 
 export function fire(dt) {
+  const size = sizeFactor();
   const load = dt * (game.p.watched > 0 ? GAZE.reload : 1);
   for (const k in game.p.w) {
     const L = game.p.w[k] - 1,
@@ -78,7 +87,8 @@ export function fire(dt) {
           d: s[1],
           pc: s[3] + fromGear('pierce'),
           t: 1.1,
-          r: 7,
+          r: 7 * size,
+          size,
           rot: b + PI / 2,
           h: [],
         });
@@ -102,7 +112,8 @@ export function fire(dt) {
           d: s[1],
           pc: evo ? 2 : 1,
           t: rnd(0.4, 0.62),
-          r: 6,
+          r: 6 * size,
+          size,
           rot: 0,
           h: [],
         });
@@ -142,7 +153,8 @@ export function fire(dt) {
           d: s[1],
           b: s[2] + fromGear('pierce'),
           evo,
-          r: evo ? 38 : 22,
+          r: (evo ? 38 : 22) * size,
+          size,
           t: 6,
           rot: 0,
           h: new Map(),
@@ -216,7 +228,8 @@ export function fire(dt) {
           bounce: s[3],
           litter: evo,
           t: evo ? 0.5 : 0.8,
-          r: 8,
+          r: 8 * size,
+          size,
           rot: a + PI / 2,
           h: [],
         });
@@ -232,6 +245,31 @@ export function fire(dt) {
         game.p.cd[k] = --game.p.salvo > 0 ? 0.06 : s[2] * mulC();
       }
       sfx('shot');
+    }
+    if (k === 'briefcase') {
+      const e = target();
+      if (!e) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      /* Der erste fliegt zum nächsten Gegner, die anderen gleichmäßig im Kreis verteilt */
+      const a = atan2(e.y - game.p.y, e.x - game.p.x);
+      for (let i = 0; i < s[0]; i++)
+        game.cases.push({
+          x: game.p.x,
+          y: game.p.y,
+          a: a + (i / s[0]) * TAU,
+          d: s[1],
+          reach: s[3],
+          r: (evo ? 26 : 17) * size,
+          size,
+          evo,
+          t: 0,
+          back: false,
+          rot: 0,
+          h: new Map(),
+        });
+      game.p.cd[k] = s[2] * mulC();
     }
     if (k === 'mail') {
       game.waves.push({

@@ -21,6 +21,38 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 
 **Leben der Bosse:** immer runde Tausender (Enrico, 26.12.2026). 12 Uhr 1.000, 15 Uhr 4.000, 17 Uhr 18.000 bis 20.000. Mit der Umstellung von 950, 3.600 und 19.500 gewann der kluge Bot im Großraumbüro 112 statt 118 von 200 Runden, im Serverraum 95 von 200 und in der Kantine 46 von 100. Erkältete Kollegin und Mikromanagerin waren dabei noch nicht im Spiel, mit ihnen waren es im Großraumbüro 70 von 100.
 
+## Streichen
+- **Für alle:** Einmal pro Runde darf jeder eine Waffe oder Ausstattung aus den Angeboten streichen, auch in der täglichen Schicht. Das Upgrade „Veto“ gibt weitere Male dazu, dort zählt es wie alle Käufe nicht.
+- **Was passiert:** Das Gestrichene kommt an diesem Tag nicht wieder, nur seine Karte wird ersetzt. Die übrigen neuen Waffen oder Ausstattungen rücken nach, sonst käme insgesamt seltener etwas Neues. Was man schon trägt, bleibt, wird aber nicht mehr verbessert. Beförderung, kleine Boni und Butterbrot lassen sich nicht streichen.
+- **Schwierigkeit:** Der normale Tag wird etwas leichter. Ohne Käufe gewann der kluge Bot vorher 105 von 200 Runden, mit einmal Streichen 125 von 200.
+
+## Upgrades im Büro-Shop
+Die acht neueren Upgrades (Veto, Thermoskanne, Namensschild, Stammplatz, Gleitzeit, Fortbildung, Kündigungsschutz, Essensmarken) kosten zusammen 5.950 €. Der erste Entwurf war stärker. Gemessen mit klugem Bot und Sachbearbeiter:
+
+| Nur dieses Upgrade voll ausgebaut, erster Entwurf, normaler Tag im Großraumbüro | Gewonnen |
+|---|---|
+| Nichts | 105 von 200 |
+| Thermoskanne, dreimal 0,2 Leben pro Sekunde | 75 von 100 |
+| Thermoskanne, dreimal 0,1 Leben pro Sekunde | 59 von 100 |
+| Gleitzeit | 73 von 100 |
+| Stammplatz | 72 von 100 |
+| Fortbildung, dreimal 4 % | 71 von 100 |
+| Veto, dreimal streichen | 63 von 100 |
+| Kündigungsschutz, dreimal 0,1 Sekunden | 63 von 100 |
+| Namensschild, dreimal 10 % | 62 von 100 |
+| Essensmarken, dreimal 20 % | 62 von 100 |
+
+Mit allen damaligen sechs Upgrades gewann der Bot den normalen Tag schon vorher 95 von 100 Mal. Aussagekräftiger ist deshalb der Quartalsabschluss im Serverraum, gemessen vor dessen eigenen Gegnern:
+
+| Gekauft | Gewonnen |
+|---|---|
+| Die ersten sechs Upgrades, ohne Streichen | 27 von 60 |
+| Die ersten sechs Upgrades, einmal Streichen | 40 von 60 |
+| Alle, erster Entwurf | 59 von 60 |
+| Alle, eingebaut | 56 von 60 |
+
+Die Abschwächung ändert also wenig: Wer alles gekauft hat, hat es auch am schwersten Tag leicht. Weitere Upgrades sollten deshalb keine Stärke mehr dazugeben.
+
 ## Personalbüro
 - **Vier Bereiche statt einer langen Seite:** Team, Arbeitstag, Shop und Erfolge. Die Bereiche und „Einstempeln“ bleiben beim Scrollen sichtbar, darüber steht die aktuelle Auswahl.
 - **Wohin Neues gehört:** alles zu den Figuren ins Team, alles zur nächsten Runde zum Arbeitstag, dauerhafte Käufe in den Shop. Ein fünfter Bereich passt auf schmalen Handys nicht mehr in die Zeile.
@@ -133,8 +165,26 @@ Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
 | Eingebaut | 58 von 100 | 19 von 200 |
 | Eingebaut, dazu Dieb und Kopierer | 53 von 100 | 8 von 100 |
 
+## Aktenkoffer
+- **Bumerang:** Er fliegt zum nächsten Gegner, kehrt um und trifft jeden auf beiden Wegen einmal.
+- **Rollkoffer:** zieht Gegner nur auf dem Hinweg mit, also von der Spielfigur weg. Auf dem Rückweg würde er sie ihr vor die Füße bringen. Bosse zieht er nicht.
+- **Farbe:** türkis, damit man ihn nicht mit den braunen Aktenkoffern verwechselt, die der Chef wirft.
+- **Freischalten:** den Chef im Großraumbüro besiegen, ohne den Krankenschein zu brauchen. Ihn zu besitzen stört nicht. Wer ihn noch nicht gekauft hat, bekommt den Koffer deshalb schon mit dem ersten Sieg.
+- **Aktenwagen:** Koffer, Stühle, Klammern, Pfeile und Konfetti werden je Stufe 10 % größer.
+- **Stärke:** Mit den ersten Werten (16 Schaden alle 1,5 Sekunden) gewann der Außendienstler nur 25 von 120 Runden, deshalb startet der Koffer jetzt mit 24 Schaden alle 1,05 Sekunden. Noch einmal 15 % mehr Schaden am Anfang brachte kaum etwas (67 von 160).
+
+Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
+
+| Stand | Bot klug | Bot zufällig |
+|---|---|---|
+| Vorher | 110 von 200 | 15 von 160 |
+| Mit Aktenkoffer | 60 von 100 | 18 von 160 |
+| dazu Erkältete und Mikromanagerin | 43 von 70 | nicht gemessen |
+
 ## Spielfiguren
-- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Buchhalterin und Barista kommen dazu, sobald ihre Waffe befördert ist, denn die gibt es von Anfang an. Bei den sechs weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte oder nach alten Aufgaben freigeschaltete Figuren bleiben erhalten.
+- **Außendienstler:** trägt fünf Waffen, aber nur drei Ausstattungen (`weapons` und `gear` in `src/data/career.js`, sonst gilt `SLOTS`). Jede Beförderung braucht ihre Ausstattung, er kann also höchstens drei Waffen befördern. Die Beförderungsrunde verlangt von ihm deshalb nur drei. Mit allen Upgrades schaffte der kluge Bot das in 38 von 60 Runden.
+- **Fünf Waffen sind nicht zu stark:** Mit vier und vier Plätzen gewann der Außendienstler 38 von 60 normalen Runden, mit fünf und drei nur 76 von 190. Mit Erkälteter und Mikromanagerin waren es danach 35 von 70. Dem klugen Bot fehlt die vierte Ausstattung also mehr, als ihm die fünfte Waffe hilft.
+- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Buchhalterin und Barista kommen dazu, sobald ihre Waffe befördert ist, denn die gibt es von Anfang an. Bei den sieben weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte oder nach alten Aufgaben freigeschaltete Figuren bleiben erhalten.
 - **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.
 - **Erfolge:** „Teamgeist“ verlangt weiterhin nur die ersten vier Figuren, „Betriebsausflug“ alle. Kommt eine Figur dazu, behält ihn, wer ihn schon hat, alle anderen brauchen auch die neue.
 
@@ -150,6 +200,7 @@ Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe:
 | Praktikantin | 100 von 200 |
 | Barista | 38 von 80 |
 | Azubi | 33 von 80 |
+| Außendienstler | 76 von 190 |
 | Abteilungsleiter | 31 von 80 |
 | Buchhalterin | 30 von 80 |
 
@@ -169,14 +220,14 @@ Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 100 Runden können täuschen: Die Praktikantin mit +60 % Sammelweite gewann 59 von 100, mit +50 % in 200 Runden war davon nichts zu sehen. Knappe Ergebnisse deshalb mit frischen Runden bestätigen.
 
 ## Tägliche Schicht
-- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster und Ersatzmagazin. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`). Aus demselben Grund darf sich die Reihenfolge der Figuren in `src/data/career.js` ab dann nicht mehr ändern.
+- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster, Ersatzmagazin, Aktenkoffer und Aktenwagen. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`). Aus demselben Grund darf sich die Reihenfolge der Figuren in `src/data/career.js` ab dann nicht mehr ändern.
 - Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
 - Ab dem 1. Januar 2027 ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Man kann beide dort auch spielen, solange sie sonst noch gesperrt sind.
 - Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
 - Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.
 
 ## Anzeige im Spiel
-Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es höchstens vier von jeder Sorte gibt.
+Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es zusammen höchstens acht sind.
 
 - **Seitenleiste bei Auswahl und Pause:** Sie zeigt dieselben Symbole und darunter die Summe aller Boni aus Figur, Shop, Ausstattung und kleinen Boni. Verglichen wird mit dem Sachbearbeiter ohne Einkäufe. Arbeitstag und Ereignisse zählen nicht mit. Unter 1000 Pixel Breite steht sie unter den Karten.
 - **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
@@ -202,13 +253,13 @@ So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am n
 
 | Ziel | Ohne Upgrades | Alle Upgrades |
 |---|---|---|
-| Höchstens 2 Waffen | 14 von 60 | 71 von 120 |
-| Höchstens 2 Ausstattungen | 17 von 60 | 42 von 60 |
-| Nie unter 50 % Leben | 19 von 60 | 53 von 80 |
-| Letzter Boss vor 17:45 Uhr | 14 von 60 | 40 von 80 |
-| 4 Waffen befördern | 22 von 60 | 49 von 80 |
+| Höchstens 2 Waffen | 14 von 60 | 42 von 60 |
+| Höchstens eine Ausstattung | 1 von 60 | 31 von 60 |
+| Nie unter 70 % Leben | 7 von 60 | 46 von 60 |
+| Letzter Boss vor 17:45 Uhr | 14 von 60 | 38 von 60 |
+| 4 Waffen befördern | 22 von 60 | 35 von 60 |
 
-Verworfen: höchstens eine Waffe (8 von 60 mit allen Upgrades) und höchstens eine Ausstattung (1 von 60 ohne, 15 von 60 mit allen Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
+Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
 
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.

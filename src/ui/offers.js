@@ -5,40 +5,47 @@ import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { pl, extra, game } from '../state.js';
+import { pl, extra, game, mealFactor, weaponSlots, gearSlots } from '../state.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { slots } from './equipment.js';
 import { show } from './screens.js';
 
+const SANDWICH = 40;
 export let deal = [];
+let heading = '',
+  /* Wählt der Spieler gerade aus, was er streichen will? */
+  striking = false;
 
-function options() {
+/* shown: was schon auf den anderen Karten steht, wenn nur eine ersetzt wird */
+function options(shown = []) {
+  /* Die Ersatzkarte nach dem Streichen wird in der täglichen Schicht eigens ausgelost, aber für alle gleich */
+  const redraw = shown.length ? '-' + game.banned.length : '';
   /* In der täglichen Schicht ist alles verfügbar, was es an dem Tag schon gab */
-  const available = (o) => (game.dailyRun ? !(o.since > game.dailyRun.d) : isUnlocked(o)),
+  const unlocked = (o) => (game.dailyRun ? !(o.since > game.dailyRun.d) : isUnlocked(o)),
+    /* Gestrichenes zählt nicht mit, sonst käme danach insgesamt seltener etwas Neues */
+    available = (k) => unlocked(WEAP[k] || PASS[k] || EXTRAS[k]) && !game.banned.includes(k),
     z = game.dailyRun
-      ? seededRandom(game.dailyRun.d + 'offers' + game.offerCount + '-' + game.rerollCount)
+      ? seededRandom(game.dailyRun.d + 'offers' + game.offerCount + '-' + game.rerollCount + redraw)
       : random;
-  const o = [],
-    nw = Object.keys(game.p.w).length,
+  const o = [];
+  const nw = Object.keys(game.p.w).length,
     np = Object.keys(game.p.p).length,
     qw =
-      max(1, 6 - nw) /
-      max(1, Object.keys(WEAP).filter((k) => !game.p.w[k] && available(WEAP[k])).length),
-    qp =
-      max(1, 6 - np) / max(1, Object.keys(PASS).filter((k) => !pl(k) && available(PASS[k])).length);
+      max(1, 6 - nw) / max(1, Object.keys(WEAP).filter((k) => !game.p.w[k] && available(k)).length),
+    qp = max(1, 6 - np) / max(1, Object.keys(PASS).filter((k) => !pl(k) && available(k)).length);
   for (const k in WEAP) {
     const l = game.p.w[k] || 0,
       w = WEAP[k];
     if (!l) {
-      if (nw < 4 && available(w))
+      if (nw < weaponSlots() && available(k))
         o.push({ k, w: (nw < 2 ? 2.2 : 1.1) * qw, t: texts.offers.newWeapon });
     } else if (l < 5) o.push({ k, w: 1.5, t: texts.offers.level(l + 1) });
     else if (l === 5 && pl(w.mate)) o.push({ k, w: 50, evo: 1, t: texts.offers.evolution });
   }
   for (const k in PASS) {
     const l = pl(k);
-    if (!l ? np < 4 && available(PASS[k]) : l < 5)
+    if (!l ? np < gearSlots() && available(k) : l < 5)
       o.push({
         k,
         ps: 1,
@@ -46,7 +53,9 @@ function options() {
         t: l ? texts.offers.level(l + 1) : texts.offers.newGear,
       });
   }
-  const r = [];
+  const r = [],
+    fresh = (q) => !game.banned.includes(q.k) && !shown.some((d) => d.k === q.k),
+    missing = 3 - shown.length;
   const draw = (o, count) => {
     while (r.length < count && o.length) {
       let s = z() * o.reduce((a, b) => a + b.w, 0),
@@ -55,22 +64,26 @@ function options() {
       r.push(o.splice(i, 1)[0]);
     }
   };
-  draw(o, 3);
+  draw(o.filter(fresh), missing);
   /* Reicht das nicht, kommt das Butterbrot dazu und davor kleine Boni */
-  if (r.length < 3) {
+  if (r.length < missing) {
+    const bread = { k: 'bread', x: 1, t: texts.offers.instant },
+      add = fresh(bread);
     draw(
       Object.keys(EXTRAS)
-        .filter((k) => available(EXTRAS[k]))
-        .map((k) => ({ k, x: 1, w: 1, t: texts.offers.extra })),
-      2,
+        .filter((k) => available(k))
+        .map((k) => ({ k, x: 1, w: 1, t: texts.offers.extra }))
+        .filter(fresh),
+      add ? missing - 1 : missing,
     );
-    r.push({ k: 'bread', x: 1, t: texts.offers.instant });
+    if (add) r.push(bread);
   }
   return r;
 }
 
 export function offer(h) {
-  $('lvh').textContent = h;
+  heading = h;
+  striking = false;
   sfx('lvl');
   game.offerCount++;
   game.rerollCount = 0;
@@ -81,7 +94,12 @@ export function offer(h) {
   $('cards').firstChild.focus({ preventScroll: true });
 }
 
+/* Beförderung, kleine Boni und Butterbrot lassen sich nicht streichen */
+const strikable = (o) => !o.evo && !o.x;
+
 function paint() {
+  $('lvh').textContent = striking ? texts.offers.strike : heading;
+  $('cards').className = striking ? 'striking' : '';
   $('cards').innerHTML = deal
     .map((o, i) => {
       const w = WEAP[o.k],
@@ -96,7 +114,7 @@ function paint() {
       } else if (o.x) {
         n = texts.offers.sandwich;
         ic = 'bread';
-        d = texts.offers.sandwichText;
+        d = texts.offers.sandwichText(SANDWICH * mealFactor());
       } else if (q) {
         n = texts.gear[o.k].name;
         ic = q.i;
@@ -110,23 +128,50 @@ function paint() {
         d = texts.weapons[o.k].levels[l];
         if (l === 4 && !pl(w.mate)) d += ' ' + texts.offers.evolvesWith(texts.gear[w.mate].name);
       }
-      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}"><img src="${icon(ic)}" alt=""><strong>${n}</strong><em>${o.t}</em><span>${d}</span></button>`;
+      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}><img src="${icon(ic)}" alt=""><strong>${n}</strong><em>${o.t}</em><span>${d}</span></button>`;
     })
     .join('');
   $('reroll').textContent = texts.offers.reroll(game.rolls);
   $('reroll').disabled = !game.rolls;
+  $('veto').textContent = striking ? texts.offers.cancelVeto : texts.offers.veto(game.vetoes);
+  $('veto').disabled = !game.vetoes || !deal.some(strikable);
+}
+
+/* Streicht das Angebot für den Rest des Tages und ersetzt nur diese Karte */
+export function strike(i) {
+  const o = deal[i];
+  if (game.state !== 'level' || !o || !strikable(o) || !game.vetoes) return;
+  game.vetoes--;
+  game.banned.push(o.k);
+  striking = false;
+  deal.splice(i, 1, ...options(deal.filter((d) => d !== o)));
+  /* Ein Doppelklick soll nicht gleich die neue Karte nehmen */
+  game.lockT = performance.now() + 350;
+  paint();
+  ($('cards').children[i] || $('cards').firstChild).focus({ preventScroll: true });
+}
+
+export function cancelVeto() {
+  if (!striking) return;
+  striking = false;
+  paint();
+  $('veto').focus({ preventScroll: true });
 }
 
 export function choose(i) {
   const o = deal[i];
   if (game.state !== 'level' || !o || performance.now() < game.lockT) return;
+  if (striking) {
+    strike(i);
+    return;
+  }
   if (EXTRAS[o.k]) {
     game.p.extras[o.k] = (game.p.extras[o.k] || 0) + 1;
     if (o.k === 'cookie') {
       game.p.mh += EXTRAS.cookie.n;
       game.p.hp += EXTRAS.cookie.n;
     }
-  } else if (o.x) game.p.hp = min(game.p.mh, game.p.hp + 40);
+  } else if (o.x) game.p.hp = min(game.p.mh, game.p.hp + SANDWICH * mealFactor());
   else if (o.ps) {
     game.p.p[o.k] = pl(o.k) + 1;
     const hp = PASS[o.k].gives?.hp || 0;
@@ -162,5 +207,13 @@ $('reroll').onclick = () => {
     game.rerollCount++;
     deal = options();
     paint();
+  }
+};
+$('veto').onclick = () => {
+  if (striking) cancelVeto();
+  else if (game.vetoes > 0) {
+    striking = true;
+    paint();
+    $('cards').querySelector('button:enabled').focus({ preventScroll: true });
   }
 };
