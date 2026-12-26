@@ -11,6 +11,7 @@ const days = [
   ['office', 'de'],
   ['server', 'en'],
   ['canteen', 'de'],
+  ['mailroom', 'de'],
   ['executive', 'en'],
 ].map(
   (options) =>
@@ -26,7 +27,13 @@ const days = [
 /* A complete save */
 const SAVE = {
   money: 321,
-  defeated: { office: { note: 120, printer: 2 }, server: { error: 7 }, canteen: {}, executive: {} },
+  defeated: {
+    office: { note: 120, printer: 2 },
+    server: { error: 7 },
+    canteen: {},
+    mailroom: {},
+    executive: {},
+  },
   upgrades: {
     cushion: 4,
     insoles: 3,
@@ -81,7 +88,7 @@ const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
-const { game, mulD, rangeFactor } = await import('../src/state.js');
+const { BASE, game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
 const { currentBonuses, explain } = await import('../src/ui/equipment.js');
 const { weaponChanges } = await import('../src/ui/traits.js');
@@ -97,10 +104,11 @@ const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { maxStress, currentStress, drawback } = await import('../src/game/stress.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
-const { props, onMarble, MARBLE, CS } = await import('../src/game/map.js');
+const { props, onMarble, MARBLE, CS, BELT, beltAt } = await import('../src/game/map.js');
 const { DOOR } = await import('../src/game/executive.js');
+const { CHUTE, chuteWait } = await import('../src/game/mailroom.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD, GOLF, SHRED } =
+const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD, GOLF, SHRED, SORTER } =
   await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
@@ -1319,6 +1327,7 @@ const CHECKS = {
       office: {},
       server: {},
       canteen: { sneezer: 2 },
+      mailroom: {},
       executive: {},
     });
   },
@@ -2314,6 +2323,171 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
+  'Mail room: it lies between the canteen and the executive floor'() {
+    const { canteen, mailroom, executive } = DAYS.PLACES;
+    assert.strictEqual(mailroom.requires, canteen.achievement);
+    assert.strictEqual(executive.requires, mailroom.achievement);
+    const places = Object.values(DAYS.PLACES);
+    for (const k of ['money', 'dm', 'count'])
+      for (let i = 1; i < places.length; i++) assert(places[i][k] >= places[i - 1][k], k);
+  },
+  'Mail room: nothing stands on the belts, parcels only fall onto them'() {
+    startIdle();
+    game.place = 'mailroom';
+    let chutes = 0;
+    const directions = new Set();
+    for (let i = -12; i < 12; i++)
+      for (let j = -12; j < 12; j++) {
+        const all = props(i, j);
+        for (const { x, y, w, h, k } of all)
+          for (const [u, v] of [
+            [x, y],
+            [x, y - h],
+            [x, y - h / 2],
+          ])
+            for (const s of [-w, w])
+              assert(!beltAt({ x: u + s, y: v, r: 0 }), `${k} in chunk ${i}, ${j}`);
+        for (const q of all.chutes) assert(beltAt({ ...q, r: 0 }));
+        chutes += all.chutes.length;
+        directions.add(beltAt({ x: i * CS, y: j * CS, r: 0 }));
+      }
+    assert(chutes > 50);
+    assert.deepStrictEqual([...directions].sort(), [-1, 0, 1]);
+    assert(!beltAt(game.p));
+  },
+  'Mail room: belts carry the player and enemies, but not flying enemies, bosses or a rolling player'() {
+    for (const [row, dir] of [
+      [1, 1],
+      [3, -1],
+    ]) {
+      const p = startIdle();
+      game.place = 'mailroom';
+      /* where no parcel falls */
+      let i = 0;
+      while ([-1, 0, 1, 2].some((j) => props(i + j, row).chutes.length)) i++;
+      const X = i * CS;
+      Object.assign(p, { x: X, y: row * CS - 8, inv: 1e9 });
+      const [binder, mail, boss] = ['binder', 'mail', 'printer'].map((k, i) => {
+        const e = spawn(k, X + 120 + i * 140, row * CS - 8);
+        return Object.assign(e, { v: 0, act: 1e9 });
+      });
+      const from = [p, binder, mail, boss].map((o) => o.x);
+      run(1);
+      const ways = [p, binder, mail, boss].map((o, i) => o.x - from[i]);
+      for (const way of ways.slice(0, 2)) assert(Math.abs(way - dir * BELT.v) < 6, `${ways}`);
+      for (const way of ways.slice(2)) assert(Math.abs(way) < 1, `${ways}`);
+      game.foes = [];
+      Object.assign(p, { x: X, dx: dir, dy: 0 });
+      test.roll();
+      run(DAYS.ROLL.last);
+      assert(Math.abs(Math.abs(p.x - X) - DAYS.ROLL.way) < 20, `${p.x}`);
+    }
+  },
+  'Mail room: even the slowest character can walk against every belt while slowed down'() {
+    const slowest = Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)),
+      v = BASE.speed * slowest * 0.64;
+    assert(BELT.v < v, `${v}`);
+    assert(SORTER.lane.pull < v, `${v}`);
+  },
+  'Mail room: a parcel hits exactly where its shadow was, enemies too'() {
+    const p = startIdle();
+    game.place = 'mailroom';
+    let chute;
+    for (let i = 3; !chute; i++) [chute] = props(i, 1).chutes;
+    const land = (away) => {
+      game.foes = [];
+      const hits = p.hits;
+      Object.assign(p, { inv: 0, x: chute.x + 25, y: chute.y + away });
+      const e = spawn('binder', chute.x - 20, chute.y + away);
+      Object.assign(e, { hp: 1e6, v: 0 });
+      /* right before the parcel lands, so that the belt hardly moves anyone */
+      test.at(game.T + chuteWait(chute) - 0.05);
+      Object.assign(p, { inv: 0, hits });
+      run(0.15);
+      return [p.hits > hits, e.hp < 1e6];
+    };
+    const near = land(0),
+      far = land(CHUTE.r + 60);
+    assert(near[1]);
+    assert(near[0]);
+    assert.deepStrictEqual(far, [false, false]);
+  },
+  'Sorting machine: it attacks in turns, and defeating it ends the day'() {
+    const { boss } = fight('sorter', 'mailroom');
+    const seen = new Set();
+    for (let i = 0; i < 30 * 16; i++) {
+      boss.x = 300;
+      game.p.inv = 1;
+      step();
+      for (const k of ['lanes', 'fragile']) if (game[k].length) seen.add(k);
+      if (game.scan) seen.add('scan');
+    }
+    assert.deepStrictEqual([...seen], ['lanes', 'fragile', 'scan']);
+    hit(boss, 1e9);
+    assert.deepStrictEqual([game.lanes, game.fragile, game.scan, game.won], [[], [], null, true]);
+    run(1.5);
+    assert.strictEqual(test.s.state, 'end');
+    assert(test.S.achievements.includes('mailroom'));
+  },
+  'Sorting machine: its belts pull after the announcement, the space in between is safe'() {
+    for (const [angle, pulled] of [
+      [0, true],
+      [Math.PI / 4, false],
+    ]) {
+      const { p, boss } = fight('sorter', 'mailroom');
+      game.foes = [boss];
+      Object.assign(boss, { x: 0, y: 0, act: 1e9 });
+      Object.assign(p, { x: 250 * Math.cos(angle), y: 250 * Math.sin(angle), hits: 0 });
+      const { lane } = SORTER;
+      game.lanes = [{ by: boss, x: 0, y: 0, a: 0, t: lane.warn + lane.last, next: 0 }];
+      const { x } = p;
+      run(lane.warn - 0.1);
+      assert.strictEqual(p.x, x, 'it only announces');
+      run(1.5);
+      assert.strictEqual(p.x < x - 40, pulled);
+      assert.strictEqual(p.hits > 0, pulled, 'parcels roll outwards on the belts');
+    }
+  },
+  'Sorting machine: fragile parcels hit when landing and burst into four shards'() {
+    const { fragile } = SORTER;
+    for (const [away, hits] of [
+      [0, 1],
+      [130, 0],
+    ]) {
+      const { p, boss } = fight('sorter', 'mailroom');
+      Object.assign(boss, { x: 600, y: 0, act: 1e9, v: 0 });
+      Object.assign(p, { x: 0, y: 0, hits: 0 });
+      game.fragile = [{ x: away, y: 0, t: fragile.warn, a: Math.PI / 4 }];
+      run(fragile.warn - 0.1);
+      assert.strictEqual(p.hits, 0);
+      run(0.2);
+      assert.strictEqual(p.hits, hits);
+      p.y = 300;
+      run(fragile.rest);
+      assert.strictEqual(game.bad.filter((b) => b.k === 'shard').length, 4);
+      assert.deepStrictEqual(game.fragile, []);
+    }
+  },
+  'Sorting machine: the beam hits once, only within its area, and you can roll through it'() {
+    const { scan } = SORTER;
+    const sweep = (x, y, roll) => {
+      const { p, boss } = fight('sorter', 'mailroom');
+      Object.assign(boss, { x: 0, y: 0, act: 1e9, v: 0 });
+      Object.assign(p, { x, y, hits: 0, rollWait: 0, dx: 0, dy: -1 });
+      game.scan = { by: boss, x: 0, y: 0, from: -Math.PI / 4, dir: 1, t: -scan.warn };
+      run(scan.warn - 0.05);
+      assert.strictEqual(p.hits, 0);
+      run(scan.last / 2 - 0.2);
+      if (roll) test.roll();
+      run(scan.last);
+      assert.strictEqual(game.scan, null);
+      return p.hits;
+    };
+    assert.strictEqual(sweep(200, 0), 1);
+    assert.strictEqual(sweep(0, 200), 0);
+    assert.strictEqual(sweep(scan.length + 60, 0), 0);
+    assert.strictEqual(sweep(200, 0, true), 0);
+  },
   'Executive floor: furniture never stands on the marble, revolving doors always do'() {
     startIdle();
     game.place = 'executive';
@@ -2627,6 +2801,7 @@ const CHECKS = {
       ['office', 'printer', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
+      ['mailroom', 'printer', 'meeting', 'sorter'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);

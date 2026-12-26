@@ -30,6 +30,9 @@ export function reset(d) {
   game.ladles = [];
   game.surf = [];
   game.strikes = [];
+  game.lanes = [];
+  game.fragile = [];
+  game.scan = null;
   game.chairs = [];
   game.cases = [];
   game.boss = game.surge = game.swap = null;

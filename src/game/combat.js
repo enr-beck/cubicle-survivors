@@ -270,6 +270,11 @@ function die(e) {
     if (e.board) game.strikes = [];
     if (game.surge?.by === e) game.surge = null;
     if (e.k === 'queue') disband(e);
+    if (e.k === 'sorter') {
+      game.lanes = [];
+      game.fragile = [];
+      game.scan = null;
+    }
     if (e.k === 'cook') {
       game.ladles = [];
       game.surf = [];

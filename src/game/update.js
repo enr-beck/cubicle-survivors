@@ -40,6 +40,7 @@ import { updateBoards } from './board.js';
 import { glide, updateCanteen } from './canteen.js';
 import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
+import { carry, updateMailroom } from './mailroom.js';
 import { marbleFactor, revolve } from './executive.js';
 import { updateRoll } from './roll.js';
 import { flare, SLOW, updateBits } from './debris.js';
@@ -170,6 +171,7 @@ function walk(ix, iy, dt) {
   [vx, vy] = glide(game.p, vx, vy, dt);
   game.p.x += vx * dt;
   game.p.y += vy * dt;
+  carry(game.p, dt);
   solid(game.p);
 }
 
@@ -246,6 +248,8 @@ export function update(dt) {
   updateCanteen(dt);
   if (game.state !== 'play') return;
   updateBoards(dt);
+  if (game.state !== 'play') return;
+  updateMailroom(dt);
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;

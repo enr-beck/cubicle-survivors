@@ -98,6 +98,8 @@ export const FOE = {
   ceo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   cfo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   chro: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
+  /* mail room only: the parcel sorting machine instead of the boss, see SORTER */
+  sorter: { hp: 19000, v: 46, dm: 24, r: 50, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
 /* Paper clip thief: carries at most max clips, flees when closer than shy and is
@@ -153,6 +155,16 @@ export const GOLF = {
   speed: 250,
   dm: 15,
   foeDm: 40,
+};
+/* Parcel sorting machine. Times in seconds, warn is always the announcement.
+   lane: belts in a cross that pull everyone towards it for last seconds, half is half their width. Every
+   so many seconds a parcel rolls outwards at speed v on each. pull has to stay slower than the player.
+   fragile: this many parcels land within the radius r, lie there for rest seconds and burst into shards.
+   scan: beam that turns by the angle sweep within last seconds. */
+export const SORTER = {
+  lane: { warn: 1, last: 5, length: 430, half: 42, pull: 80, every: 0.8, v: 230, dm: 13 },
+  fragile: { count: 4, every: 0.6, warn: 1, r: 46, rest: 1.4, dm: 17, v: 190, shardDm: 12 },
+  scan: { warn: 1.1, last: 2.4, sweep: Math.PI / 2, length: 560, half: 9, dm: 17 },
 };
 /* The board: only the member who has the floor takes full damage, the others take the share guard.
    turn: how long a member keeps the floor while one, two or three are left. warn: announcement,

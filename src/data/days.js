@@ -59,12 +59,20 @@ export const PLACES = {
       copier: { waffle: 1 },
     },
   },
-  executive: {
+  mailroom: {
     money: 1.75,
+    dm: 1.18,
+    count: 1.28,
+    achievement: 'mailroom',
+    requires: 'canteen',
+    bosses: { manager: 'sorter' },
+  },
+  executive: {
+    money: 2,
     dm: 1.22,
     count: 1.32,
     achievement: 'executive',
-    requires: 'canteen',
+    requires: 'mailroom',
     /* the chairwoman brings the two others along, see BOARD in foes.js */
     bosses: { printer: 'shredder', meeting: 'golfcart', manager: 'ceo' },
     foes: {
@@ -124,7 +132,7 @@ export const ROLL = {
   way: 180,
   last: 0.35,
   every: 6,
-  foeHp: { office: 1.08, server: 1.08, canteen: 1.18, executive: 1.18 },
+  foeHp: { office: 1.08, server: 1.08, canteen: 1.18, mailroom: 1.18, executive: 1.18 },
 };
 /* Training period: enemies take less by this share, for each weapon named here that is still locked.
    Without it, the first runs without the office chair and mass email would be much harder. */

@@ -35,13 +35,23 @@ import {
   trail,
 } from './effects.js';
 import { someEffects } from './level.js';
-import { BOARD, COPY, FOE, GAZE, GOLF, SHRED, SNEEZE, VIRUS } from '../data/foes.js';
+import { BOARD, COPY, FOE, GAZE, GOLF, SHRED, SNEEZE, SORTER, VIRUS } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
-import { cableState, CS, MARBLE, marbleColumn, marbleRow, props } from '../game/map.js';
+import {
+  BELT,
+  beltRow,
+  cableState,
+  CS,
+  MARBLE,
+  marbleColumn,
+  marbleRow,
+  props,
+} from '../game/map.js';
+import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle } from '../game/mailroom.js';
 import { DOOR, doorAngle } from '../game/executive.js';
 import { teeAngles } from '../game/executive-bosses.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
@@ -143,6 +153,18 @@ FLOORS.canteen = tiled((x, u, v, i, j) => {
   x.lineWidth = 2;
   x.strokeRect(u, v, 64, 64);
 });
+/* Smooth concrete in large slabs with speckles and a few stains */
+FLOORS.mailroom = tiled((x, u, v, i, j) => {
+  x.fillStyle = (i >> 1) + (j >> 1) === 1 ? '#69727f' : '#6e7784';
+  x.fillRect(u, v, 64, 64);
+  for (let n = 0; n < 34; n++) {
+    x.fillStyle = n % 2 ? 'rgba(255,255,255,.05)' : 'rgba(20,26,40,.08)';
+    x.fillRect(u + random() * 61, v + random() * 61, 2 + random() * 2, 2);
+  }
+  x.fillStyle = 'rgba(24,30,46,.28)';
+  if (!(i % 2)) x.fillRect(u, v, 2.5, 64);
+  if (!(j % 2)) x.fillRect(u, v, 64, 2.5);
+});
 /* Dark red carpet with small golden diamonds and a fine pile */
 FLOORS.executive = tiled((x, u, v, i, j) => {
   x.fillStyle = (i + j) % 2 ? '#74414f' : '#6d3c4a';
@@ -208,6 +230,147 @@ const marble = (() => {
     }
   return g.createPattern(c, 'repeat');
 })();
+/* Conveyor belt running to the right: rubber with arrows between two rails, as high as the belt */
+const beltImage = (half, rail) => {
+  const c = document.createElement('canvas'),
+    h = half * 2;
+  c.width = 64;
+  c.height = h;
+  const x = c.getContext('2d');
+  x.fillStyle = '#474c60';
+  x.fillRect(0, 0, 64, h);
+  x.fillStyle = 'rgba(20,18,34,.35)';
+  for (const u of [0, 32]) x.fillRect(u, 0, 3, h);
+  x.strokeStyle = '#8b93ae';
+  x.lineWidth = 7;
+  x.lineCap = x.lineJoin = 'round';
+  x.beginPath();
+  x.moveTo(22, half - 20);
+  x.lineTo(42, half);
+  x.lineTo(22, half + 20);
+  x.stroke();
+  for (const [y, w, col] of [
+    [0, 9, '#1f1a24'],
+    [1.5, 6, rail],
+  ]) {
+    x.fillStyle = col;
+    x.fillRect(0, y, 64, w);
+    x.fillRect(0, h - y - w, 64, w);
+  }
+  return g.createPattern(c, 'repeat');
+};
+const BELTS = {
+  room: beltImage(BELT.half, '#c99a35'),
+  sorter: beltImage(SORTER.lane.half, '#dc3a35'),
+};
+/* Draws a belt of the given length along the x-axis, moving by shift */
+function drawBelt(pattern, from, length, half, shift) {
+  g.save();
+  const s = ((shift % 64) + 64) % 64;
+  g.translate(s, -half);
+  g.fillStyle = pattern;
+  g.fillRect(from - s, 0, length, half * 2);
+  g.restore();
+}
+function drawBelts(a, b) {
+  for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
+    const dir = beltRow(j);
+    if (!dir) continue;
+    g.save();
+    g.translate(cam.x, j * CS);
+    g.fillStyle = 'rgba(20,24,38,.35)';
+    g.fillRect(-a, -BELT.half - 5, a * 2, BELT.half * 2 + 14);
+    /* mirrored, the arrows then point to the left */
+    g.scale(dir, 1);
+    drawBelt(BELTS.room, -a, a * 2, BELT.half, game.T * BELT.v - dir * cam.x);
+    g.restore();
+  }
+}
+/* Marked spot below a chute, with the growing shadow of the next parcel */
+function drawChute(q) {
+  const { r } = CHUTE,
+    wait = chuteWait(q);
+  g.strokeStyle = 'rgba(255,217,74,.75)';
+  g.lineWidth = 4;
+  g.lineCap = 'round';
+  g.beginPath();
+  for (const u of [-1, 1])
+    for (const v of [-1, 1]) {
+      g.moveTo(q.x + u * r, q.y + v * (r * 0.75 - 14));
+      g.lineTo(q.x + u * r, q.y + v * r * 0.75);
+      g.lineTo(q.x + u * (r - 14), q.y + v * r * 0.75);
+    }
+  g.stroke();
+  if (wait < CHUTE.warn) drawMark(q.x, q.y, r, r * 0.75, 1 - wait / CHUTE.warn);
+}
+/* Belts of the sorting machine: outlined in red during the announcement, then running towards it */
+function drawSorterLanes(q) {
+  const { half, length, warn, last, pull } = SORTER.lane,
+    run = laneRuns(q);
+  for (const a of laneAngles(q)) {
+    g.save();
+    g.translate(q.x, q.y);
+    g.rotate(a + PI);
+    if (run) {
+      g.globalAlpha = min(1, q.t * 3);
+      g.fillStyle = INK;
+      g.fillRect(-length - 4, -half - 3, length, half * 2 + 6);
+      drawBelt(BELTS.sorter, -length, length, half, (last - q.t) * pull);
+    } else {
+      const k = 1 - (q.t - last) / warn;
+      g.globalAlpha = 0.3;
+      g.fillStyle = '#dc3a35';
+      g.fillRect(-length, -half, length, half * 2);
+      g.fillRect(-length * k, -half, length * k, half * 2);
+      g.globalAlpha = 1;
+      g.strokeStyle = '#fff';
+      g.lineWidth = 4;
+      g.strokeRect(-length, -half, length, half * 2);
+    }
+    g.restore();
+  }
+}
+/* Where a fragile parcel is about to land */
+function drawFragileMark(q) {
+  const { r, warn } = SORTER.fragile;
+  if (q.t > 0) drawMark(q.x, q.y, r, r * 0.75, 1 - q.t / warn);
+}
+/* Scanner: the area it will sweep, then the beam */
+function drawScan(q) {
+  const { sweep, length, warn } = SORTER.scan,
+    to = q.from + q.dir * sweep,
+    wedge = (from) => {
+      g.beginPath();
+      g.moveTo(q.x, q.y);
+      g.arc(q.x, q.y, length, from, to, q.dir < 0);
+      g.closePath();
+    };
+  g.globalAlpha = 0.24;
+  g.fillStyle = '#dc3a35';
+  wedge(scanAngle(q));
+  g.fill();
+  if (q.t < 0) {
+    g.globalAlpha = 0.9;
+    g.strokeStyle = '#fff';
+    g.lineWidth = 3;
+    g.setLineDash([14, 10]);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  g.globalAlpha = q.t < 0 ? 0.35 + 0.4 * (1 + q.t / warn) : 1;
+  const a = scanAngle(q),
+    ends = [
+      [q.x, q.y - 20],
+      [q.x + cos(a) * length, q.y + sin(a) * length],
+    ];
+  g.lineCap = 'round';
+  if (q.t >= 0) {
+    beam(...ends, 16, '#ff3a30');
+    line(g, ends, SORTER.scan.half * 2, '#dc3a35');
+  }
+  line(g, ends, 5, '#fff');
+  g.globalAlpha = 1;
+}
 /* Visible marble lanes, with a golden trim towards the carpet */
 function drawMarble(a, b) {
   const w = MARBLE.half,
@@ -255,6 +418,7 @@ function ground(a, b, t) {
   g.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);
   if (!outsideRun() && place === 'executive') drawMarble(a, b);
+  if (!outsideRun() && place === 'mailroom') drawBelts(a, b);
   if (!outsideRun()) drawDecor(place, cam.x, cam.y, a, b, bought);
   for (let i = floor((cam.x - a) / 520); i <= (cam.x + a) / 520 + 1; i++)
     for (let j = floor((cam.y - b) / 420); j <= (cam.y + b) / 420 + 1; j++) {
@@ -286,6 +450,10 @@ const TITLE_FURNITURE = {
   canteen: [
     ['table', -118, -84, 1.1],
     ['traycart', 158, -88, 1.2],
+  ],
+  mailroom: [
+    ['pigeonholes', -112, -92, 0.95],
+    ['parcels', 158, -88, 1.2],
   ],
   /* the two other board members stand next to the chairwoman */
   executive: [
@@ -862,12 +1030,19 @@ export function draw(t) {
       for (const q of soup) drawSoup(q);
     }
   for (const q of game.soup) drawSoup(q);
-  const doors = [];
+  const doors = [],
+    chutes = [];
   for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
-    for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++)
+    for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
       doors.push(...(props(i, j).doors || []));
+      chutes.push(...(props(i, j).chutes || []));
+    }
   for (const q of doors) drawDoorFloor(q);
   for (const board of new Set(game.foes.map((e) => e.board))) if (board) drawBoard(board, t);
+  for (const q of chutes) drawChute(q);
+  for (const q of game.lanes) drawSorterLanes(q);
+  if (game.scan) drawScan(game.scan);
+  for (const q of game.fragile) drawFragileMark(q);
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
@@ -951,6 +1126,7 @@ export function draw(t) {
     L.push([q.y - DOOR.r * 0.5, 7, q]);
     L.push([q.y + DOOR.r * 0.75, 8, q]);
   }
+  for (const q of game.fragile) if (q.t <= 0) L.push([q.y + 16, 9, q]);
   L.push([game.p.y + 14, 3, game.p]);
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
   for (const o of trays) L.push([o.y + 18, 6, o]);
@@ -984,6 +1160,12 @@ export function draw(t) {
         g.globalAlpha = 1;
         furnitureEffects(k, o.x, o.y, t);
       }
+    } else if (k === 9) {
+      /* swells before it bursts */
+      const q = 1 - o.t / -SORTER.fragile.rest,
+        size = 1 + (q < 0.35 && !calm ? sin(t * 40) * 0.05 + 0.08 : 0);
+      shade(o.x, y, 30);
+      put('fragile', 0, o.x, y, 0, size, size);
     } else if (k >= 7) {
       drawDoorWings(o, k === 8);
     } else if (k === 6) {
@@ -1151,6 +1333,11 @@ export function draw(t) {
   if (game.ev?.k !== 'dark') for (const q of game.clouds) drawCloud(q, t);
   for (const q of game.ladles)
     if (q.t < 0.3) put('ladle', 0, q.x, q.y + 12 - (q.t / 0.3) * 260, 0.2);
+  for (const [q, left, k] of [
+    ...chutes.map((q) => [q, chuteWait(q), 'express']),
+    ...game.fragile.map((q) => [q, q.t, 'fragile']),
+  ])
+    if (left > 0 && left < 0.35) put(k, 0, q.x, q.y + 16 - (left / 0.35) * 300, left * 2);
   if (game.p.w.mugs) {
     const l = game.p.w.mugs - 1,
       s = WEAP.mugs.s[l];
@@ -1257,6 +1444,9 @@ export function draw(t) {
       if (hypot(e.x - game.p.x, e.y - game.p.y) > 165) putEyes(e.look || e.k, ...pose);
     for (const q of visibleCables) drawCable(q, t, true);
     for (const o of trays) if (o.state) drawTray(o, t);
+    for (const q of chutes) if (chuteWait(q) < CHUTE.warn) drawChute(q);
+    if (game.scan) drawScan(game.scan);
+    for (const q of game.fragile) drawFragileMark(q);
     for (const e of game.foes) if (e.inhale) drawSneezeMark(e);
     for (const q of game.clouds) drawCloud(q, t);
     for (const o of game.bad) if (inV(o)) putMid(o.k, o.x, o.y, o.k === 'ring' ? 0 : o.rot);

@@ -1,9 +1,11 @@
-/* Furniture per floor, plus cables in the server room, puddles and tray lanes in the canteen, marble and revolving doors on the executive floor. */
+/* Furniture per floor, plus cables in the server room, puddles and tray lanes in the canteen, belts and chutes in the
+   mail room, marble and revolving doors on the executive floor. */
 import { abs, hypot, floor, clamp, max } from '../util.js';
 import { game } from '../state.js';
 
 const chunks = new Map();
 export const CS = 460;
+const mod = (n, m) => ((n % m) + m) % m;
 
 /* Server room: staggered rows of racks, with cables in between that are live in a steady rhythm */
 function racks(cx, cy, r) {
@@ -75,10 +77,44 @@ function diningHall(cx, cy, r) {
     }
   return a;
 }
+/* Mail room: conveyor belts in every second row of chunks, running to the right and to the left in turn.
+   half is half their width, v is slow enough that everyone can walk against them. */
+export const BELT = { half: 60, v: 70 };
+/* 1 to the right, -1 to the left, 0 without a belt */
+export const beltRow = (cy) => (mod(cy, 2) ? (mod(cy, 4) === 1 ? 1 : -1) : 0);
+/* Direction of the belt under the feet of o */
+export const beltAt = (o) => {
+  const y = o.y + o.r * 0.6,
+    cy = floor(y / CS + 0.5);
+  return abs(y - cy * CS) < BELT.half ? beltRow(cy) : 0;
+};
+/* Nothing stands on the belts, parcels only fall onto them */
+function sortingHall(cx, cy, r) {
+  const a = [],
+    X = cx * CS,
+    Y = cy * CS,
+    belt = !!beltRow(cy);
+  a.chutes = [];
+  if (belt && r() < 0.45) a.chutes.push({ x: X + (r() - 0.5) * 320, y: Y, ph: r() * 6 });
+  if (belt) {
+    if (r() < 0.6) a.push({ k: 'pigeonholes', x: X - 100, y: Y + 186, w: 88, h: 40, wide: true });
+    if (r() < 0.4) a.push({ k: 'parcels', x: X + 110 + r() * 60, y: Y + 176, w: 30, h: 26 });
+    else if (r() < 0.4) a.push({ k: 'mailcart', x: X + 90 + r() * 80, y: Y - 110, w: 30, h: 22 });
+    return a;
+  }
+  if (!cx && !cy) return a;
+  const n = r();
+  if (n < 0.45)
+    a.push({ k: 'packingtable', x: X + (r() - 0.5) * 200, y: Y + r() * 60, w: 74, h: 42 });
+  else if (n < 0.75)
+    a.push({ k: 'parcels', x: X + (r() - 0.5) * 280, y: Y + r() * 60, w: 30, h: 26 });
+  else if (n < 0.9)
+    a.push({ k: 'mailcart', x: X + (r() - 0.5) * 280, y: Y + r() * 60, w: 30, h: 22 });
+  return a;
+}
 /* Executive floor: marble lanes through the carpet, horizontal in every second row of chunks and
    vertical in every third column. half is half their width. */
 export const MARBLE = { half: 78, rows: 2, columns: 3 };
-const mod = (n, m) => ((n % m) + m) % m;
 export const marbleRow = (cy) => mod(cy, MARBLE.rows) === 1;
 export const marbleColumn = (cx) => mod(cx, MARBLE.columns) === 1;
 export const onMarble = ({ x, y }) => {
@@ -117,6 +153,7 @@ const LAYOUTS = {
   office: furniture,
   server: racks,
   canteen: diningHall,
+  mailroom: sortingHall,
   executive: boardroom,
 };
 

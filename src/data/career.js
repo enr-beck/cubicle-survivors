@@ -18,7 +18,8 @@ export const ACHIEVEMENTS = {
   paperless: { g: 200 },
   update: { g: 250 },
   canteen: { g: 300 },
-  executive: { g: 350 },
+  mailroom: { g: 350 },
+  executive: { g: 400 },
   triple: { g: 250 },
   worktorule: {
     g: 500,

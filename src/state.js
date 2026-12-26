@@ -38,6 +38,10 @@ export const game = {
   surf: [],
   /* Share price and red pencil of the board */
   strikes: [],
+  /* Belts, fragile parcels and scanner beam of the parcel sorting machine */
+  lanes: [],
+  fragile: [],
+  scan: null,
   kills: 0,
   dealt: {},
   hour: -1,

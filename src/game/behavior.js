@@ -10,6 +10,7 @@ import { boardMove } from './board.js';
 import { cookAttack, slip } from './canteen.js';
 import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
+import { carry, sorterAttack } from './mailroom.js';
 import { marbleFactor, revolve } from './executive.js';
 import { golfMove, shredderAttack } from './executive-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
@@ -188,6 +189,7 @@ export function brain(e, dt) {
   if (e.k === 'shredder' && !shredderAttack(e, a, dt)) v = 0;
   if (e.k === 'golfcart') [a, v] = golfMove(e, a, v, d, dt);
   if (e.board) [a, v] = boardMove(e, a, v, d, dt);
+  if (e.k === 'sorter' && !sorterAttack(e, a, dt)) v = 0;
   if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;
   if (e.k === 'update') {
@@ -269,6 +271,7 @@ export function brain(e, dt) {
   }
   e.x += (cos(a) * v + e.kx) * dt;
   e.y += (sin(a) * v + e.ky) * dt;
+  if (!e.f.fly && !e.f.boss) carry(e, dt);
   const q = max(0, 1 - dt * 7);
   e.kx *= q;
   e.ky *= q;
