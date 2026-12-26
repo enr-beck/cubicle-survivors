@@ -3,7 +3,7 @@
 Open ideas and things still to be checked. Implemented items are deleted here, decisions and measurements are in [decisions.md](decisions.md).
 
 ## New floors
-Seven floors are intended, each with a special feature of its own in the room. More would probably only differ in looks. The three new ones are suggestions by Claude that Enrico had added to the backlog on 2026-12-26. The mail room was commissioned on the same day, the other two have not been yet.
+Seven floors are intended, each with a special feature of its own in the room. More would probably only differ in looks. The three new ones are suggestions by Claude that Enrico had added to the backlog on 2026-12-26. The mail room and the archive were commissioned on the same day, the car park has not been yet.
 
 | Position | Floor | Special feature | Final boss | Status |
 |---|---|---|---|---|
@@ -11,13 +11,13 @@ Seven floors are intended, each with a special feature of its own in the room. M
 | 2 | Server room | live cables | Forced update | done |
 | 3 | Canteen | slippery soup | Head cook | done |
 | 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | finished, see [phase 003](phase-003-mail-room.md) |
-| 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | idea |
+| 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | planned, see [phase 004](phase-004-archive.md) |
 | 6 | Executive floor | revolving doors and marble | Executive board | done |
 | 7 | Underground car park | moving cars and barriers | The boss's company car | idea |
 
 - **Underground car park as the finale:** The board is defeated, now it is only a matter of getting to the car and going home.
 - **Closing credits:** Winning in the underground car park is followed by short closing credits with the real end of the workday.
-- **Executive floor first:** It was built as the fourth floor. The mail room now lies before it, the archive can follow later.
+- **Executive floor first:** It was built as the fourth floor. The mail room now lies before it, the archive follows.
 - **Keep in mind when inserting:**
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
