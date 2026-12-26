@@ -8,6 +8,7 @@ import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
 import { offer } from '../ui/offers.js';
 import { slots } from '../ui/equipment.js';
+import { currentStress } from './stress.js';
 import { startGoal } from './goals.js';
 
 export function reset(d) {
@@ -60,6 +61,7 @@ export function reset(d) {
   game.character = CHARACTERS[h.character];
   game.day = DAY_TYPES[h.day];
   game.place = h.place;
+  game.stress = d ? 0 : currentStress();
   game.rolls = 3 + extraRolls();
   /* Everyone may dismiss once, also in the daily shift */
   game.vetoes = 1 + shop('veto');

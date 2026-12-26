@@ -85,6 +85,19 @@ export const DAY_TYPES = [
     money: 2,
   },
 ];
+/* Stress levels: each adds a drawback and keeps all previous ones, but pays more.
+   A win unlocks the next level on the same floor. The daily shift has no stress.
+   heal: share of healing left, dm: enemy damage, roll: recharge time of the dodge roll,
+   hp: enemy health except bosses, extra: who joins the boss at which hour. */
+export const STRESS = [
+  { k: 'coffee', heal: 0.5 },
+  { k: 'pressure', dm: 1.4 },
+  { k: 'chair', roll: 1.5 },
+  { k: 'double', extra: { 3: 'printer', 6: 'meeting', 8: 'meeting' } },
+  { k: 'crunch', hp: 1.5 },
+];
+/* Extra pay per stress level */
+export const STRESS_PAY = 0.1;
 /* Dodge roll: distance in pixels, duration and recharge time in seconds, recharging runs from the start of the roll.
    It makes the day easier, so to compensate enemies take foeHp times as much, depending on the floor,
    except for bosses. */

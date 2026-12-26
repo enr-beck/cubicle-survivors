@@ -141,6 +141,7 @@ for (const [language, texts] of Object.entries({ de, en }))
       const { S } = window.test;
       S.money = 123456;
       S.maxDay = 2;
+      S.maxStress = { office: 5 };
       S.achievements = achievements;
       S.owned = characters;
       for (const k of upgrades) S.upgrades[k] = 1;
@@ -149,6 +150,7 @@ for (const [language, texts] of Object.entries({ de, en }))
         character: characters[i % characters.length],
         place: ['office', 'server', 'canteen', 'executive'][i % 4],
         day: i % 3,
+        stress: i % 6,
         upgrades: i % 99,
         won: true,
         daily: i % 5 === 0,
@@ -169,6 +171,7 @@ for (const [language, texts] of Object.entries({ de, en }))
     /* with a performance target, it is also shown when picking, pausing and in the result */
     await press(page.locator('#title .toshop'));
     await press(page.locator('#tab-day'));
+    await press(page.locator('#stress-5'));
     await press(page.locator('#goal-gear'));
     await press(page.locator('#stake-500'));
     await readable('#panel-day', texts.goals.gear.name);
@@ -199,6 +202,7 @@ for (const [language, texts] of Object.entries({ de, en }))
     await page.evaluate(() => (window.test.s.p.lv = 1));
     await press(page.locator('#pau'));
     await readable('#pause', texts.goals.gear.name);
+    await expect(page.locator('#pauseGoal')).toContainText(texts.stress.level(5));
     await press(page.locator('#resume'));
 
     /* reshuffle several times to see many different cards */

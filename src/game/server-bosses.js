@@ -28,7 +28,9 @@ export function cabinetAttack(e, a) {
   e.n++;
   e.act = 2.1;
   const m = e.n % 3;
-  if (m === 1) {
+  /* With a second cabinet around, only one switches its cables on at a time */
+  if (m === 1 && game.surge) e.act = 0.6;
+  else if (m === 1) {
     /* Its own cables in a star, one of them aimed at the player. All cables in the room come on too. */
     const cables = Array.from({ length: 6 }, (_, i) => {
       const c = cos(a + (i / 6) * TAU),
@@ -42,7 +44,7 @@ export function cabinetAttack(e, a) {
         own: true,
       };
     });
-    game.surge = { from: game.T, cables };
+    game.surge = { by: e, from: game.T, cables };
     /* the next attack comes while the cables are still live */
     e.act = SURGE.warn + 0.4;
     talk(e, texts.surge);

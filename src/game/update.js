@@ -16,11 +16,19 @@ import {
   clock,
 } from '../util.js';
 import { field } from '../canvas.js';
-import { DAY } from '../data/days.js';
+import { DAY, STRESS } from '../data/days.js';
 import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, speedFactor, healing, pickupRange, experienceFactor, mealFactor } from '../state.js';
+import {
+  game,
+  speedFactor,
+  healing,
+  pickupRange,
+  experienceFactor,
+  mealFactor,
+  healed,
+} from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
@@ -178,6 +186,9 @@ export function update(dt) {
     else if (m > 8) say(texts.messages.overtime(clock(game.T)));
     const b = bossAt(m, game.place);
     if (b) {
+      for (const { extra } of STRESS.slice(0, game.stress))
+        /* it attacks a bit later, so both don't act at the same moment */
+        if (extra?.[m]) spawn(bossIn(extra[m], game.place)).act += 1;
       game.boss = spawn(
         b === 'random' ? bossIn(pick(['printer', 'meeting', 'manager']), game.place) : b,
       );
@@ -224,7 +235,7 @@ export function update(dt) {
   game.p.hurt -= dt;
   game.p.slow -= dt;
   game.p.watched -= dt;
-  game.p.hp = min(game.p.mh, game.p.hp + healing() * dt);
+  game.p.hp = min(game.p.mh, game.p.hp + healed(healing() * dt));
   checkGoal();
   regrid();
   events(dt);
@@ -426,9 +437,9 @@ export function update(dt) {
         sfx('get');
         game.p.xp += q.v * experienceFactor();
       } else if (q.k === 'bread') {
-        const heal = 35 * mealFactor();
+        const heal = healed(35 * mealFactor());
         game.p.hp = min(game.p.mh, game.p.hp + heal);
-        txt(game.p.x, game.p.y - 44, '+' + heal, '#a8f0a0', 22);
+        txt(game.p.x, game.p.y - 44, '+' + Math.round(heal), '#a8f0a0', 22);
         sfx('get');
       } else if (q.k === 'magnet') {
         for (const o of game.gems) if (o.v) o.go = 300;
@@ -463,7 +474,7 @@ export function update(dt) {
     game.p.lv++;
     if (game.p.lv === 20) earn('greenthumb');
     game.p.need = floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
-    game.p.hp = min(game.p.mh, game.p.hp + 4);
+    game.p.hp = min(game.p.mh, game.p.hp + healed(4));
     offer(texts.offers.levelUp(game.p.lv));
   }
 }

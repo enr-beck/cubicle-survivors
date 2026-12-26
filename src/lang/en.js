@@ -60,6 +60,9 @@ export default {
     outfitTitle: 'What are you wearing?',
     looksHint: 'Fits every character and only changes how they look.',
     floorHint: 'Buy it once, lay it on any floor. Only changes the look.',
+    stress: 'Stress',
+    stressHint:
+      'Each level keeps the drawbacks of the previous ones. A win unlocks the next, separately on each floor.',
     goalTitle: 'Performance target',
     stakeLabel: 'Stake',
     shop: 'Office shop',
@@ -252,6 +255,7 @@ export default {
     won: 'Finally, time to go home!',
     lostLate: 'Burnout after hours',
     lost: (clock) => 'Burnout at ' + clock,
+    stressUnlocked: (level) => ' New choice: ' + level + '.',
     dayUnlocked: (day) => ' Newly unlocked: ' + day + '.',
     comfort: [
       'HR wishes you a speedy recovery.',
@@ -355,6 +359,30 @@ ${r.points} points on attempt ${r.attempt}`,
     { name: 'Monday', text: 'Enemies are tougher and hit harder.' },
     { name: 'End of quarter', text: 'More enemies, tougher and faster.' },
   ],
+  stress: {
+    none: 'No stress',
+    noneText: 'Same as always.',
+    level: (n) => (n ? 'Stress ' + n : 'No stress'),
+    locked: (n) =>
+      n === 1 ? 'Win on this floor first.' : 'Win here with stress ' + (n - 1) + ' first.',
+    status: (n, drawbacks) => 'Stress ' + n + ': ' + drawbacks.join(' '),
+    levels: {
+      coffee: { name: 'Out of coffee', text: (n) => n + '% less healing.' },
+      pressure: {
+        name: 'Pressure from above',
+        text: (n) => 'Enemies deal ' + n + '% more damage.',
+      },
+      chair: {
+        name: 'Chair is stuck',
+        text: (n) => 'The roll takes ' + n + '% longer to recharge.',
+      },
+      double: { name: 'Double-booked', text: (hours) => 'Two bosses at once (' + hours + ').' },
+      crunch: {
+        name: 'Peak season',
+        text: (n) => 'Enemies can take ' + n + '% more, bosses don’t.',
+      },
+    },
+  },
 
   bosses: {
     printer: 'The Printer (Paper Jam)',

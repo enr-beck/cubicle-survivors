@@ -46,6 +46,8 @@ const SAVE = {
   character: 'janitor',
   day: 1,
   maxDay: 2,
+  stress: 3,
+  maxStress: { office: 4 },
   achievements: [
     'noon',
     'crowd',
@@ -92,6 +94,7 @@ const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.j
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
+const { maxStress, currentStress, drawback } = await import('../src/game/stress.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS } = await import('../src/game/map.js');
 const { DOOR } = await import('../src/game/executive.js');
@@ -1055,8 +1058,24 @@ const CHECKS = {
     p.hp = 0;
     test.finish(false);
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: storage[SAVE_KEY] }).rounds, [
-      { character: 'intern', place: 'server', day: 1, upgrades: 9, won: true, daily: false },
-      { character: 'hero', place: 'office', day: 0, upgrades: 0, won: false, daily: false },
+      {
+        character: 'intern',
+        place: 'server',
+        day: 1,
+        stress: 0,
+        upgrades: 9,
+        won: true,
+        daily: false,
+      },
+      {
+        character: 'hero',
+        place: 'office',
+        day: 0,
+        stress: 0,
+        upgrades: 0,
+        won: false,
+        daily: false,
+      },
     ]);
     const { total, places, days, characters, upgrades } = statistics();
     assert.deepStrictEqual(total, { rounds: 2, wins: 1 });
@@ -1094,7 +1113,15 @@ const CHECKS = {
     assert.strictEqual(test.S.rounds[0].upgrades, 0);
   },
   'Statistics: unknown entries are dropped when loading, and so are the oldest runs'() {
-    const good = { character: 'it', place: 'office', day: 2, upgrades: 3, won: true, daily: false },
+    const good = {
+        character: 'it',
+        place: 'office',
+        day: 2,
+        stress: 4,
+        upgrades: 3,
+        won: true,
+        daily: false,
+      },
       load = (rounds) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, rounds }) });
     const loaded = load([
       null,
@@ -1115,6 +1142,102 @@ const CHECKS = {
     assert.strictEqual(test.S.rounds.length, ROUND_LIMIT);
     assert.strictEqual(test.S.rounds.at(-1).character, 'hero');
     test.S.rounds = [];
+  },
+  'Stress: A win unlocks the next level on this floor only, up to the last one'() {
+    const { S } = test,
+      win = (place, stress, shift) => {
+        startAs('hero', { place, stress, achievements: [...S.achievements] }, shift);
+        test.finish(true);
+      };
+    Object.assign(S, { achievements: [], maxStress: {} });
+    win('office', 5);
+    assert.strictEqual(game.stress, 0);
+    assert.deepStrictEqual([maxStress('office'), maxStress('server')], [1, 0]);
+    win('office', 0);
+    assert.strictEqual(maxStress('office'), 1);
+    for (let n = 1; n <= DAYS.STRESS.length; n++) {
+      win('office', n);
+      assert.strictEqual(game.stress, n);
+      assert.strictEqual(maxStress('office'), Math.min(n + 1, DAYS.STRESS.length));
+    }
+    /* The choice stays, but only counts as far as the floor allows */
+    S.place = 'server';
+    assert.deepStrictEqual([S.stress, currentStress()], [5, 0]);
+    /* A loss unlocks nothing */
+    S.maxStress = { office: 2 };
+    startAs('hero', { stress: 2 });
+    test.finish(false);
+    assert.strictEqual(maxStress('office'), 2);
+  },
+  'Stress: The daily shift has none and unlocks no further level'() {
+    const { S } = test;
+    startAs('hero', { stress: 2, maxStress: { office: 2 } }, day(2026, 12, 29));
+    assert.strictEqual(game.stress, 0);
+    test.finish(true);
+    assert.strictEqual(S.maxStress.office, 2);
+  },
+  'Stress: Each level adds its drawback, keeps the previous ones and pays more'() {
+    const at = (stress) => {
+      const p = startAs('hero', { stress, maxStress: { office: 5 }, money: 0 });
+      p.w = {};
+      p.hp = 50;
+      step();
+      const heal = p.hp - 50;
+      p.hp = 100;
+      p.inv = 0;
+      hurt(10);
+      const damage = 100 - p.hp;
+      test.roll();
+      step();
+      const note = spawn('note', 900, 900).hp,
+        boss = spawn('printer', 900, 900).hp;
+      const wait = p.rollWait;
+      game.T = 480;
+      game.kills = 0;
+      test.finish(true);
+      return { heal, damage, wait, note, boss, money: game.paid };
+    };
+    const base = at(0),
+      close = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max(1, b), `${a} instead of ${b}`);
+    const [coffee, pressure, chair, , crunch] = DAYS.STRESS;
+    for (let n = 1; n <= 5; n++) {
+      const now = at(n);
+      close(now.heal, base.heal * coffee.heal);
+      close(now.damage, base.damage * (n >= 2 ? pressure.dm : 1));
+      close(now.wait, base.wait * (n >= 3 ? chair.roll : 1));
+      close(now.note, base.note * (n >= 5 ? crunch.hp : 1));
+      close(now.boss, base.boss);
+      assert(Math.abs(now.money - base.money * (1 + n * DAYS.STRESS_PAY)) <= 1, 'pay ' + n);
+      assert(drawback(n));
+    }
+  },
+  'Stress: From level 4 on, a second boss comes along, and only the final boss ends the day'() {
+    for (const place of Object.keys(DAYS.PLACES))
+      for (const [stress, count] of [
+        [3, 1],
+        [4, 2],
+      ])
+        for (const m of [3, 6, 8]) {
+          startAs('hero', { place, stress, maxStress: { [place]: 5 } });
+          game.p.hp = game.p.mh = 1e9;
+          game.T = m * 60;
+          step();
+          /* The board counts as one */
+          const bosses = game.foes.filter(
+            (e) => e.f.boss && !e.f.part && (!e.board || e.board.members[0] === e),
+          );
+          assert.strictEqual(bosses.length, count, [place, stress, m].join(' '));
+          if (count === 1 || m < 8) continue;
+          const extra = bosses.find((e) => e !== game.boss && !e.board);
+          hit(extra, 1e9);
+          assert.strictEqual(game.won, false);
+          assert(game.boss && !game.boss.dead);
+          const main = game.boss.board?.members || [game.boss];
+          for (const e of [...main]) hit(e, 1e9);
+          for (const e of [...main]) if (!e.dead) hit(e, 1e9);
+          assert.strictEqual(game.won, true);
+        }
+    Object.assign(test.S, { stress: 0, maxStress: {} });
   },
   'Performance target: the stake is gone at the start and only comes back doubled after a win'() {
     const { S } = test;
@@ -2204,7 +2327,7 @@ const CHECKS = {
           assert(!game.gems.some((q) => q.k === 'parcel'));
         }
         assert.strictEqual(game.won, true);
-        assert.strictEqual(game.boss, null);
+        assert.strictEqual(game.boss, other);
         assert(!other.dead);
         assert.strictEqual(game.gems.filter((q) => q.k === 'parcel').length, 1);
         run(1.5);

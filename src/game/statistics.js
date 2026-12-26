@@ -1,7 +1,7 @@
 /* Statistics: remembers the runs played and counts wins. */
 import { S } from '../save.js';
 import { game, shop } from '../state.js';
-import { DAY_TYPES, PLACES } from '../data/days.js';
+import { DAY_TYPES, PLACES, STRESS } from '../data/days.js';
 import { CHARACTERS, UPGRADES } from '../data/career.js';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';
 
@@ -15,6 +15,7 @@ export function recordRound(win) {
     character: game.p.k,
     place: game.place,
     day: DAY_TYPES.indexOf(game.day),
+    stress: game.stress,
     /* levels bought in the shop, they do not count in the daily shift */
     upgrades: Object.keys(UPGRADES).reduce((sum, k) => sum + shop(k), 0),
     won: win,
@@ -37,6 +38,7 @@ export function statistics() {
     daily: count(S.rounds.filter((r) => r.daily)),
     places: countBy(normal, Object.keys(PLACES), (r) => r.place),
     days: countBy(normal, [...DAY_TYPES.keys()], (r) => r.day),
+    stress: countBy(normal, [0, ...STRESS.map((_, i) => i + 1)], (r) => r.stress),
     characters: countBy(normal, Object.keys(CHARACTERS), (r) => r.character),
     upgrades: countBy(normal, UPGRADE_GROUPS, (r) =>
       UPGRADE_GROUPS.findLast((from) => r.upgrades >= from),

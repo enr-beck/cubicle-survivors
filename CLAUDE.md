@@ -23,6 +23,7 @@
 - `src/game/`: game logic, `update.js` is one time step
 - `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder and golf cart, the executive board
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
+- `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`
 - `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), achievement pictures (`badges.js`), floor coverings to buy (`floors.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
 - `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
 - `src/ui/`: screens and displays
