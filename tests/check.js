@@ -236,7 +236,7 @@ const CHECKS = {
       raise: [[120, 240, 400], 10, 6],
       sicknote: [[500], 1, 1],
       veto: [[250, 500], 1, 1],
-      thermos: [[200, 400], 10, 2],
+      thermos: [[200, 400], 10, 5],
       nametag: [[200, 400], 10, 5],
       regular: [[800], 1, 1],
       flextime: [[800], 1, 1],
@@ -964,7 +964,7 @@ const CHECKS = {
     const without = measure({}),
       near = (a, b, tolerance = 0.01) => assert(Math.abs(a - b) < tolerance, `${a} statt ${b}`);
     for (const n of [1, 10]) {
-      near(measure({ thermos: n }).heal, without.heal + 0.02 * n);
+      near(measure({ thermos: n }).heal, without.heal + 0.05 * n);
       near(measure({ course: n }).xp, without.xp * (1 + 0.006 * n));
       near(measure({ nametag: n }).reach, without.reach * (1 + 0.05 * n), 1.5);
       near(measure({ protection: n }).pause, without.pause + 0.01 * n, 0.001);

@@ -142,7 +142,7 @@ export const UPGRADES = {
   raise: { i: 'money', p: rising(3900, 10) },
   sicknote: { i: 'sicknote', p: [3500] },
   veto: { i: 'veto', p: rising(1100, 2) },
-  thermos: { i: 'thermos', p: rising(500, 10) },
+  thermos: { i: 'thermos', p: rising(900, 10) },
   nametag: { i: 'nametag', p: rising(1600, 10) },
   regular: { i: 'reserved', p: [3100] },
   flextime: { i: 'timeclock', p: [1800] },

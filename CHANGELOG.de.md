@@ -5,7 +5,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ## [0.1.56] - 2026-12-26
 
 ### Geändert
-- Neun der 14 Upgrades im Shop gehen jetzt bis Stufe 10, in kleineren Schritten. Gehaltserhöhung, Namensschild und Essensmarken erreichen außerdem ein höheres Maximum als bisher.
+- Neun der 14 Upgrades im Shop gehen jetzt bis Stufe 10, in kleineren Schritten. Gehaltserhöhung, Namensschild, Essensmarken und Thermoskanne erreichen außerdem ein höheres Maximum als bisher.
 - Alle Preise der Upgrades richten sich jetzt danach, wie viel sie helfen. Die ersten Stufen sind oft billiger, alles zusammen kostet mehr. Schon Gekauftes wird umgerechnet: Es wirkt mindestens so stark wie bisher, und was du zu viel bezahlt hast, bekommst du zurück.
 
 ## [0.1.55] - 2026-12-26

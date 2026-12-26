@@ -28,13 +28,13 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 
 ## Upgrades im Büro-Shop
 - **Zehn Stufen, wo es passt** (Enrico, 26.12.2026): neun der 14 Upgrades. Bei Betriebsrat, Veto, Krankenschein, Stammplatz und Gleitzeit lässt sich die Wirkung nicht weiter teilen, und mehr davon würde das Spiel deutlich leichter machen.
-- **Kleinere Stufen, gleiches Maximum:** Sitzkissen 40 Leben, Lesebrille 20 % Schaden, Fortbildung 6 % Erfahrung, Thermoskanne 0,2 Leben pro Sekunde, Kündigungsschutz 0,1 Sekunden. Weiche Einlagen geben jetzt 10 statt 9 % Tempo.
-- **Höheres Maximum:** Gehaltserhöhung 60 statt 30 %, Namensschild 50 statt 20 %, Essensmarken 50 statt 30 %.
-- **Preise nach Nutzen** (Enrico, 26.12.2026): rund 180 € je Prozentpunkt, den der Bot mit dem voll ausgebauten Upgrade häufiger gewinnt, zusammen 25.000 €. Jede Stufe kostet mehr als die vorige.
+- **Kleinere Stufen, gleiches Maximum:** Sitzkissen 40 Leben, Lesebrille 20 % Schaden, Fortbildung 6 % Erfahrung, Kündigungsschutz 0,1 Sekunden. Weiche Einlagen geben jetzt 10 statt 9 % Tempo.
+- **Höheres Maximum:** Gehaltserhöhung 60 statt 30 %, Namensschild 50 statt 20 %, Essensmarken 50 statt 30 %, Thermoskanne 0,5 statt 0,2 Leben pro Sekunde (Enrico, 26.12.2026: 0,2 waren zu schwach).
+- **Preise nach Nutzen** (Enrico, 26.12.2026): rund 180 € je Prozentpunkt, den der Bot mit dem voll ausgebauten Upgrade häufiger gewinnt, zusammen 25.400 €. Jede Stufe kostet mehr als die vorige.
 - **Dauer bis zum Maximum:** Enrico möchte mehr als 15 Siege. Mit 680 € je Sieg am normalen Tag und der Gehaltserhöhung nebenbei sind es dort rund 28. Wer alle Stockwerke und Arbeitstage reihum gewinnt, braucht rund 17. Niederlagen, Erfolge und Zielvereinbarungen sind nicht mitgerechnet.
 - **Alte Spielstände:** Die Wirkung bleibt mindestens gleich, und was heute weniger kostet als damals bezahlt, gibt es als Geld zurück.
 
-Gemessen in 1.200 Runden mit klugem Bot und Sachbearbeiter am Quartalsabschluss im Großraumbüro. In jeder Runde war jedes Upgrade mit halber Wahrscheinlichkeit voll ausgebaut, der Bot gewann 65 %. Der Standardfehler liegt bei 2,7 Prozentpunkten, die Reihenfolge naher Werte ist also Zufall. Nachmessen mit `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
+Gemessen in 1.200 Runden mit klugem Bot und Sachbearbeiter am Quartalsabschluss im Großraumbüro. In jeder Runde war jedes Upgrade mit halber Wahrscheinlichkeit voll ausgebaut, der Bot gewann 65 %. Der Standardfehler liegt bei 2,7 Prozentpunkten, die Reihenfolge naher Werte ist also Zufall. Die Thermoskanne ist nach ihrer Verstärkung in 600 weiteren Runden gemessen, mit einem Standardfehler von 3,9. Alle Werte stammen aus der Zeit vor der Ausweichrolle. Nachmessen mit `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
 
 | Upgrade | Häufiger gewonnen, gemessen | Preis zusammen |
 |---|---|---|
@@ -47,6 +47,7 @@ Gemessen in 1.200 Runden mit klugem Bot und Sachbearbeiter am Quartalsabschluss 
 | Fortbildung | +6,4 | 1.200 € |
 | Veto | +6,1 | 1.100 € |
 | Essensmarken | +4,9 | 900 € |
+| Thermoskanne | +4,9 | 900 € |
 | Weiche Einlagen | +4,0 | 700 € |
 | Kündigungsschutz | +3,8 | 700 € |
 
@@ -55,10 +56,9 @@ Geschätzt statt gemessen:
 | Upgrade | Grund | Preis zusammen |
 |---|---|---|
 | Betriebsrat | Der Bot mischt nie neu. Angenommen ist derselbe Nutzen wie beim Veto. | 1.100 € |
-| Thermoskanne | Gemessen −0,5, in früheren Messungen etwas Nutzen. Angenommen sind 3 Prozentpunkte. | 500 € |
 | Gehaltserhöhung | Hilft nicht beim Gewinnen. Voll ausgebaut bringt sie am normalen Tag rund 400 € mehr je Sieg und hat sich dort nach zehn Siegen bezahlt gemacht. | 3.900 € |
 
-Mit allen Upgrades gewann der Bot am Quartalsabschluss im Serverraum 59 von 60 Runden, vor der Umstellung 92 von 100. Der Unterschied kann Zufall sein, leicht war es schon vorher. Ohne Käufe ändert sich nichts.
+Mit allen Upgrades, aber noch der schwächeren Thermoskanne, gewann der Bot am Quartalsabschluss im Serverraum 59 von 60 Runden, vor der Umstellung 92 von 100. Der Unterschied kann Zufall sein, leicht war es schon vorher. Ohne Käufe ändert sich nichts.
 
 ### Frühere Messungen
 Vor den zehn Stufen, die acht neueren Upgrades kamen mit Version 0.1.44. Der erste Entwurf war stärker:
@@ -344,7 +344,7 @@ So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am n
 | Letzter Boss vor 17:45 Uhr | 14 von 60 | 40 von 60 |
 | 4 Waffen befördern | 22 von 60 | 27 von 60 |
 
-Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Die rechte Spalte gilt mit den zehn Stufen. Vorher waren es 42, 31, 46, 38 und 35 von 60, die Grenzen bleiben. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
+Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Die rechte Spalte gilt mit den zehn Stufen, aber noch der schwächeren Thermoskanne. Vorher waren es 42, 31, 46, 38 und 35 von 60, die Grenzen bleiben. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
 
 ## Controller
 - **Belegung:** linker Stick oder Steuerkreuz zum Laufen und Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt, Back schaltet den Ton. Namen wie bei Xbox, auf anderen Controllern zählt die Lage der Knöpfe.

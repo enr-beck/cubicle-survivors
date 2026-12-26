@@ -81,7 +81,7 @@ const OLD_UPGRADES = {
   raise: { p: [120, 240, 400], factor: 5 / 3 },
   sicknote: { p: [500], factor: 1 },
   veto: { p: [250, 500], factor: 1 },
-  thermos: { p: [200, 400], factor: 5 },
+  thermos: { p: [200, 400], factor: 2 },
   nametag: { p: [200, 400], factor: 2 },
   regular: { p: [800], factor: 1 },
   flextime: { p: [800], factor: 1 },

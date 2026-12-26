@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.56] - 2026-12-26
 
 ### Changed
-- Nine of the 14 upgrades in the shop now go up to level 10, in smaller steps. Pay rise, magnetic name tag and meal vouchers can also reach a higher maximum than before. ([#55](https://github.com/enr-beck/cubicle-survivors/pull/55))
+- Nine of the 14 upgrades in the shop now go up to level 10, in smaller steps. Pay rise, magnetic name tag, meal vouchers and thermos flask can also reach a higher maximum than before. ([#55](https://github.com/enr-beck/cubicle-survivors/pull/55))
 - All upgrade prices now depend on how much the upgrade helps. First levels are often cheaper, everything together costs more. What you already bought is converted: it is at least as strong as before, and you get back anything you overpaid. ([#55](https://github.com/enr-beck/cubicle-survivors/pull/55))
 
 ## [0.1.55] - 2026-12-26

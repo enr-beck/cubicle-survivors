@@ -121,7 +121,7 @@ export const extraShots = (k) =>
       : 0;
 /* Heilung pro Sekunde und Umkreis, aus dem Erfahrung angezogen wird */
 export const healing = () =>
-  BASE.healing + fromGear('regen') + 0.02 * shop('thermos') + (game.character.regen || 0);
+  BASE.healing + fromGear('regen') + 0.05 * shop('thermos') + (game.character.regen || 0);
 export const pickupRange = () =>
   BASE.pickup * gearFactor('mag') * (1 + 0.05 * shop('nametag')) * (game.character.mag || 1);
 /* Essensmarken: Butterbrot und Kuchen heilen mehr */
