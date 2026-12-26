@@ -534,6 +534,33 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await expect(page.locator('#title')).toBeVisible();
 });
 
+test('Nachbearbeitung auf der Grafikkarte lässt sich einschalten und zeigt ein Bild', async ({
+  page,
+  server,
+}) => {
+  await page.goto(server.url + '#test');
+  const works = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
+  test.skip(!works, 'Browser ohne WebGL');
+  await page.locator('#titleSettings').click();
+  await page.locator('#webgl [data-value=on]').click();
+  await page.locator('#settingsBack').click();
+  await expect(page.locator('#gl')).toBeHidden();
+  await page.locator('#start').click();
+  await expect(page.locator('#gl')).toBeVisible();
+  /* in der Mitte steht die Spielfigur auf dem Boden, dort darf es nicht einfarbig sein */
+  const colors = () =>
+    page.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      const gl = document.getElementById('gl'),
+        c = document.createElement('canvas');
+      c.width = c.height = 40;
+      const x = c.getContext('2d');
+      x.drawImage(gl, gl.width / 2 - 60, gl.height / 2 - 60, 120, 120, 0, 0, 40, 40);
+      return new Set(new Uint32Array(x.getImageData(0, 0, 40, 40).data.buffer)).size;
+    });
+  await expect.poll(colors).toBeGreaterThan(50);
+});
+
 test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, server }) => {
   /* Playwright kennt keine Controller, deshalb eine Attrappe mit der Standardbelegung */
   await page.addInitScript(() => {

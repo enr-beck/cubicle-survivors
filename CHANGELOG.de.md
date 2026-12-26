@@ -2,11 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.55] - 2026-12-26
+## [0.1.56] - 2026-12-26
 
 ### Geändert
 - Neun der 14 Upgrades im Shop gehen jetzt bis Stufe 10, in kleineren Schritten. Gehaltserhöhung, Namensschild und Essensmarken erreichen außerdem ein höheres Maximum als bisher.
 - Alle Preise der Upgrades richten sich jetzt danach, wie viel sie helfen. Die ersten Stufen sind oft billiger, alles zusammen kostet mehr. Schon Gekauftes wird umgerechnet: Es wirkt mindestens so stark wie bisher, und was du zu viel bezahlt hast, bekommst du zurück.
+
+## [0.1.55] - 2026-12-26
+
+### Neu
+- Neue Einstellung „Grafikkarte (Versuch)“: mehr Leuchten, und Druckwellen, Feueralarm und Hacker verzerren das Bild. Von selbst ist sie aus.
 
 ## [0.1.54] - 2026-12-26
 

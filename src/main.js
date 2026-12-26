@@ -4,6 +4,7 @@ import { drawTitle, draw } from './graphics/render.js';
 import { allEffects } from './graphics/level.js';
 import { calm } from './canvas.js';
 import { settings } from './settings.js';
+import { post } from './graphics/post.js';
 import { S } from './save.js';
 import { game, outsideRun } from './state.js';
 import { dailyShift } from './game/shift.js';
@@ -33,12 +34,14 @@ function loop(ms) {
   pollGamepad(ms);
   if (outsideRun()) {
     drawTitle(ms / 1000);
+    post(0, false);
     return;
   }
   if (game.state === 'play' && !(game.bot && game.bot.manual)) {
     update(allEffects() && !calm ? slowed(dt) : dt);
   }
   draw(ms / 1000);
+  post(ms / 1000, true);
   if (ms - game.hudT > 70 || game.state !== 'play') {
     game.hudT = ms;
     hud();

@@ -1663,7 +1663,14 @@ const CHECKS = {
         storage[KEY] = value;
         return loadSettings();
       },
-      standard = { music: 100, sounds: 100, resolution: 100, shake: null, effects: null };
+      standard = {
+        music: 100,
+        sounds: 100,
+        resolution: 100,
+        shake: null,
+        effects: null,
+        webgl: false,
+      };
     try {
       delete storage[KEY];
       assert.deepStrictEqual(loadSettings(), standard);
@@ -1682,6 +1689,7 @@ const CHECKS = {
           resolution: 50,
           shake: false,
           effects: 'low',
+          webgl: false,
         },
       );
     } finally {
