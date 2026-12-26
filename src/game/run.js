@@ -61,7 +61,7 @@ export function reset(d) {
   /* Einmal streichen darf jeder, auch in der täglichen Schicht */
   game.vetoes = 1 + shop('veto');
   game.banned = [];
-  const mh = game.character.hp + 8 * shop('cushion');
+  const mh = game.character.hp + 4 * shop('cushion');
   game.p = {
     k: h.character,
     rev: shop('sicknote'),
@@ -70,7 +70,7 @@ export function reset(d) {
     r: 13,
     hp: mh,
     mh,
-    v: BASE.speed * game.character.v * (1 + 0.03 * shop('insoles')),
+    v: BASE.speed * game.character.v * (1 + 0.01 * shop('insoles')),
     lv: 1,
     xp: 0,
     need: 6,

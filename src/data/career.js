@@ -126,22 +126,27 @@ export const CHARACTERS = {
 };
 /* Die Figuren der ersten Fassung. Der Erfolg „Teamgeist“ verlangt nur sie. */
 export const FIRST_TEAM = ['hero', 'intern', 'janitor', 'it'];
+/* Preise der Stufen: Jede kostet gleich viel mehr als die vorige, zusammen etwa total. Gerundet auf 5 €. */
+const rising = (total, levels) =>
+  Array.from(
+    { length: levels },
+    (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 5) * 5,
+  );
+/* Der Büro-Shop. Was ein Upgrade zusammen kostet, richtet sich nach seinem Nutzen, siehe planning/decisions.md.
+   Wer Stufen oder Preise ändert, rechnet alte Spielstände in src/save.js um. */
 export const UPGRADES = {
-  cushion: { i: 'cushion', p: [60, 110, 180, 270, 380] },
-  insoles: { i: 'shoe', p: [80, 160, 280] },
-  glasses: { i: 'glasses', p: [80, 140, 220, 320, 440] },
-  council: { i: 'mega', p: [70, 150, 260] },
-  raise: { i: 'money', p: [120, 240, 400] },
-  sicknote: {
-    i: 'sicknote',
-    p: [500],
-  },
-  veto: { i: 'veto', p: [250, 500] },
-  thermos: { i: 'thermos', p: [200, 400] },
-  nametag: { i: 'nametag', p: [200, 400] },
-  regular: { i: 'reserved', p: [800] },
-  flextime: { i: 'timeclock', p: [800] },
-  course: { i: 'certificate', p: [300, 600] },
-  protection: { i: 'shield', p: [300, 600] },
-  vouchers: { i: 'voucher', p: [200, 400] },
+  cushion: { i: 'cushion', p: rising(1900, 10) },
+  insoles: { i: 'shoe', p: rising(700, 10) },
+  glasses: { i: 'glasses', p: rising(3000, 10) },
+  council: { i: 'mega', p: rising(1100, 3) },
+  raise: { i: 'money', p: rising(3900, 10) },
+  sicknote: { i: 'sicknote', p: [3500] },
+  veto: { i: 'veto', p: rising(1100, 2) },
+  thermos: { i: 'thermos', p: rising(500, 10) },
+  nametag: { i: 'nametag', p: rising(1600, 10) },
+  regular: { i: 'reserved', p: [3100] },
+  flextime: { i: 'timeclock', p: [1800] },
+  course: { i: 'certificate', p: rising(1200, 10) },
+  protection: { i: 'shield', p: rising(700, 10) },
+  vouchers: { i: 'voucher', p: rising(900, 10) },
 };

@@ -27,7 +27,41 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 - **Schwierigkeit:** Der normale Tag wird etwas leichter. Ohne Käufe gewann der kluge Bot vorher 105 von 200 Runden, mit einmal Streichen 125 von 200.
 
 ## Upgrades im Büro-Shop
-Die acht neueren Upgrades (Veto, Thermoskanne, Namensschild, Stammplatz, Gleitzeit, Fortbildung, Kündigungsschutz, Essensmarken) kosten zusammen 5.950 €. Der erste Entwurf war stärker. Gemessen mit klugem Bot und Sachbearbeiter:
+- **Zehn Stufen, wo es passt** (Enrico, 26.12.2026): neun der 14 Upgrades. Bei Betriebsrat, Veto, Krankenschein, Stammplatz und Gleitzeit lässt sich die Wirkung nicht weiter teilen, und mehr davon würde das Spiel deutlich leichter machen.
+- **Kleinere Stufen, gleiches Maximum:** Sitzkissen 40 Leben, Lesebrille 20 % Schaden, Fortbildung 6 % Erfahrung, Thermoskanne 0,2 Leben pro Sekunde, Kündigungsschutz 0,1 Sekunden. Weiche Einlagen geben jetzt 10 statt 9 % Tempo.
+- **Höheres Maximum:** Gehaltserhöhung 60 statt 30 %, Namensschild 50 statt 20 %, Essensmarken 50 statt 30 %.
+- **Preise nach Nutzen** (Enrico, 26.12.2026): rund 180 € je Prozentpunkt, den der Bot mit dem voll ausgebauten Upgrade häufiger gewinnt, zusammen 25.000 €. Jede Stufe kostet mehr als die vorige.
+- **Dauer bis zum Maximum:** Enrico möchte mehr als 15 Siege. Mit 680 € je Sieg am normalen Tag und der Gehaltserhöhung nebenbei sind es dort rund 28. Wer alle Stockwerke und Arbeitstage reihum gewinnt, braucht rund 17. Niederlagen, Erfolge und Zielvereinbarungen sind nicht mitgerechnet.
+- **Alte Spielstände:** Die Wirkung bleibt mindestens gleich, und was heute weniger kostet als damals bezahlt, gibt es als Geld zurück.
+
+Gemessen in 1.200 Runden mit klugem Bot und Sachbearbeiter am Quartalsabschluss im Großraumbüro. In jeder Runde war jedes Upgrade mit halber Wahrscheinlichkeit voll ausgebaut, der Bot gewann 65 %. Der Standardfehler liegt bei 2,7 Prozentpunkten, die Reihenfolge naher Werte ist also Zufall. Nachmessen mit `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
+
+| Upgrade | Häufiger gewonnen, gemessen | Preis zusammen |
+|---|---|---|
+| Krankenschein | +19,4 | 3.500 € |
+| Stammplatz | +17,2 | 3.100 € |
+| Lesebrille | +16,5 | 3.000 € |
+| Sitzkissen | +10,6 | 1.900 € |
+| Gleitzeit | +10,1 | 1.800 € |
+| Namensschild | +9,1 | 1.600 € |
+| Fortbildung | +6,4 | 1.200 € |
+| Veto | +6,1 | 1.100 € |
+| Essensmarken | +4,9 | 900 € |
+| Weiche Einlagen | +4,0 | 700 € |
+| Kündigungsschutz | +3,8 | 700 € |
+
+Geschätzt statt gemessen:
+
+| Upgrade | Grund | Preis zusammen |
+|---|---|---|
+| Betriebsrat | Der Bot mischt nie neu. Angenommen ist derselbe Nutzen wie beim Veto. | 1.100 € |
+| Thermoskanne | Gemessen −0,5, in früheren Messungen etwas Nutzen. Angenommen sind 3 Prozentpunkte. | 500 € |
+| Gehaltserhöhung | Hilft nicht beim Gewinnen. Voll ausgebaut bringt sie am normalen Tag rund 400 € mehr je Sieg und hat sich dort nach zehn Siegen bezahlt gemacht. | 3.900 € |
+
+Mit allen Upgrades gewann der Bot am Quartalsabschluss im Serverraum 59 von 60 Runden, vor der Umstellung 92 von 100. Der Unterschied kann Zufall sein, leicht war es schon vorher. Ohne Käufe ändert sich nichts.
+
+### Frühere Messungen
+Vor den zehn Stufen, die acht neueren Upgrades kamen mit Version 0.1.44. Der erste Entwurf war stärker:
 
 | Nur dieses Upgrade voll ausgebaut, erster Entwurf, normaler Tag im Großraumbüro | Gewonnen |
 |---|---|
@@ -63,7 +97,7 @@ Die Abschwächung ändert also wenig: Wer alles gekauft hat, hat es auch am schw
 Sie soll zeigen, ob die Schwierigkeit für echte Spieler passt, der Bot allein sagt das nicht. Sie steht oben bei den Erfolgen, die Einzelheiten sind zugeklappt, damit die Erfolge erreichbar bleiben.
 
 - **Einzelne Runden statt Zähler:** Gespeichert sind Figur, Stockwerk, Arbeitstag, gekaufte Stufen im Shop und Sieg oder Niederlage (`rounds` im Spielstand). So lassen sich später auch Kombinationen auswerten. Es bleiben die letzten 500 Runden.
-- **Upgrades:** Sie beeinflussen die Siegquote stark, deshalb gibt es Gruppen nach gekauften Stufen (`UPGRADE_GROUPS` in `src/data/statistics.js`).
+- **Upgrades:** Sie beeinflussen die Siegquote stark, deshalb gibt es Gruppen nach gekauften Stufen (`UPGRADE_GROUPS` in `src/data/statistics.js`). Seit den zehn Stufen gibt es 98 statt 34, früher gezählte Runden werden anteilig umgerechnet und bleiben in ihrer Gruppe.
 - **Was zählt:** das erste Ende der Runde, Überstunden ändern nichts mehr. Abbrechen gilt als Niederlage, sonst sähe die Quote zu gut aus. Nur vor 10 Uhr zählt es nicht, da hat man sich meist umentschieden. Wer die Seite mitten in der Runde schließt, taucht nicht auf.
 - **Tägliche Schicht:** zählt extra, weil dort keine Upgrades gelten und alle Waffen dabei sind.
 - **Alte Spielstände:** Frühere Runden sind nicht bekannt, gezählt wird ab Version 0.1.46.
@@ -262,13 +296,13 @@ So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am n
 
 | Ziel | Ohne Upgrades | Alle Upgrades |
 |---|---|---|
-| Höchstens 2 Waffen | 14 von 60 | 42 von 60 |
-| Höchstens eine Ausstattung | 1 von 60 | 31 von 60 |
-| Nie unter 70 % Leben | 7 von 60 | 46 von 60 |
-| Letzter Boss vor 17:45 Uhr | 14 von 60 | 38 von 60 |
-| 4 Waffen befördern | 22 von 60 | 35 von 60 |
+| Höchstens 2 Waffen | 14 von 60 | 43 von 60 |
+| Höchstens eine Ausstattung | 1 von 60 | 28 von 60 |
+| Nie unter 70 % Leben | 7 von 60 | 33 von 60 |
+| Letzter Boss vor 17:45 Uhr | 14 von 60 | 40 von 60 |
+| 4 Waffen befördern | 22 von 60 | 27 von 60 |
 
-Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
+Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Die rechte Spalte gilt mit den zehn Stufen. Vorher waren es 42, 31, 46, 38 und 35 von 60, die Grenzen bleiben. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
 
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.

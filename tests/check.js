@@ -49,14 +49,14 @@ const OLD_SAVE = {
   schicht: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
 const NEW_SAVE = {
-  version: 3,
+  version: 4,
   money: 321,
   upgrades: {
-    cushion: 2,
-    insoles: 1,
-    glasses: 3,
+    cushion: 4,
+    insoles: 3,
+    glasses: 6,
     council: 1,
-    raise: 2,
+    raise: 4,
     sicknote: 1,
     /* kamen später dazu, alte Stände haben davon nichts */
     veto: 0,
@@ -220,6 +220,51 @@ const CHECKS = {
     assert.deepStrictEqual(loadSave({ [NEW_KEY]: saved }), NEW_SAVE);
     const old = JSON.stringify({ ...OLD_SAVE, geld: 1 });
     assert.deepStrictEqual(loadSave({ [OLD_KEY]: old, [NEW_KEY]: saved }), NEW_SAVE);
+  },
+  'Spielstand: Früher gekaufte Upgrades wirken mindestens so stark wie bisher, zu viel Bezahltes kommt zurück'() {
+    /* bisherige Preise, Wirkung einer alten und einer neuen Stufe */
+    const OLD = {
+      cushion: [[60, 110, 180, 270, 380], 8, 4],
+      insoles: [[80, 160, 280], 3, 1],
+      glasses: [[80, 140, 220, 320, 440], 4, 2],
+      council: [[70, 150, 260], 1, 1],
+      raise: [[120, 240, 400], 10, 6],
+      sicknote: [[500], 1, 1],
+      veto: [[250, 500], 1, 1],
+      thermos: [[200, 400], 10, 2],
+      nametag: [[200, 400], 10, 5],
+      regular: [[800], 1, 1],
+      flextime: [[800], 1, 1],
+      course: [[300, 600], 30, 6],
+      protection: [[300, 600], 5, 1],
+      vouchers: [[200, 400], 15, 5],
+    };
+    const sum = (list) => list.reduce((a, b) => a + b, 0);
+    for (const [k, [prices, before, now]] of Object.entries(OLD))
+      for (let level = 0; level <= prices.length; level++) {
+        const saved = JSON.stringify({ version: 3, money: 7, upgrades: { [k]: level } }),
+          { upgrades, money, version } = loadSave({ [NEW_KEY]: saved }),
+          worth = sum(CAREER.UPGRADES[k].p.slice(0, upgrades[k])),
+          paid = sum(prices.slice(0, level)),
+          name = `${k} ${level}`;
+        assert.strictEqual(version, 4);
+        assert(upgrades[k] <= CAREER.UPGRADES[k].p.length, name);
+        assert(upgrades[k] * now >= level * before, name);
+        assert((upgrades[k] - 1) * now < level * before, name);
+        assert.strictEqual(money, 7 + Math.max(0, paid - worth), name);
+        /* nur einmal umrechnen */
+        const again = loadSave({ [NEW_KEY]: JSON.stringify({ version, money, upgrades }) });
+        assert.deepStrictEqual([again.upgrades, again.money], [upgrades, money]);
+      }
+    /* Runden der Statistik bleiben in ihrer Gruppe */
+    const round = { character: 'it', place: 'office', day: 0, won: true, daily: false },
+      rounds = [0, 1, 10, 11, 20, 21, 34].map((n) => ({ ...round, upgrades: n }));
+    test.S.rounds = loadSave({ [NEW_KEY]: JSON.stringify({ version: 3, rounds }) }).rounds;
+    assert.deepStrictEqual(
+      statistics().upgrades.map((o) => o.rounds),
+      [1, 2, 2, 2],
+    );
+    assert.strictEqual(test.S.rounds.at(-1).upgrades, 98);
   },
   'Spielstand: Wer schon gespielt hat, behält Bürostuhl und Rundmail, neue Spieler nicht'() {
     const weapons = (entries) =>
@@ -773,7 +818,7 @@ const CHECKS = {
     Object.assign(test.S, { day: 0, place: 'office', character: 'hero', upgrades: {} });
     test.reset();
     assert.deepStrictEqual(list(), []);
-    Object.assign(test.S, { character: 'it', upgrades: { glasses: 1, council: 2, sicknote: 1 } });
+    Object.assign(test.S, { character: 'it', upgrades: { glasses: 2, council: 2, sicknote: 1 } });
     test.reset();
     const { p } = test.s;
     p.p = { tiepin: 1, caffeine: 1, magazine: 3 };
@@ -886,7 +931,7 @@ const CHECKS = {
     assert.deepStrictEqual(loadSave({ [NEW_KEY]: saved }).achievements, ['allstaff']);
   },
   'Shop-Käufe wirken im normalen Tag, aber nicht in der täglichen Schicht'() {
-    assert(maxHealth({ cushion: 5 }) > maxHealth({}));
+    assert(maxHealth({ cushion: 10 }) === maxHealth({}) + 40);
     assert.strictEqual(maxHealth({ cushion: 5 }, day(2027, 3, 3)), maxHealth({}, day(2027, 3, 3)));
   },
   'Shop: Thermoskanne, Namensschild, Fortbildung und Kündigungsschutz wirken je Stufe'() {
@@ -913,11 +958,11 @@ const CHECKS = {
     };
     const without = measure({}),
       near = (a, b, tolerance = 0.01) => assert(Math.abs(a - b) < tolerance, `${a} statt ${b}`);
-    for (const n of [1, 2]) {
-      near(measure({ thermos: n }).heal, without.heal + 0.1 * n);
-      near(measure({ course: n }).xp, without.xp * (1 + 0.03 * n));
-      near(measure({ nametag: n }).reach, without.reach * (1 + 0.1 * n), 1.5);
-      near(measure({ protection: n }).pause, without.pause + 0.05 * n);
+    for (const n of [1, 10]) {
+      near(measure({ thermos: n }).heal, without.heal + 0.02 * n);
+      near(measure({ course: n }).xp, without.xp * (1 + 0.006 * n));
+      near(measure({ nametag: n }).reach, without.reach * (1 + 0.05 * n), 1.5);
+      near(measure({ protection: n }).pause, without.pause + 0.01 * n, 0.001);
     }
   },
   'Shop: Mit Essensmarken heilen Butterbrot und Kuchen mehr, der Kuchen reicht gleich lang'() {
@@ -934,7 +979,7 @@ const CHECKS = {
       return [bread, p.hp - 100, 60 - game.cake.hp];
     };
     const [bread, cake, used] = eat(0),
-      more = eat(2);
+      more = eat(6);
     assert(Math.abs(more[0] - bread * 1.3) < 0.01);
     assert(Math.abs(more[1] - 0.15 - (cake - 0.15) * 1.3) < 0.01);
     assert(Math.abs(more[2] - used) < 0.01);

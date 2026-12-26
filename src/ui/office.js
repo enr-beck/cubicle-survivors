@@ -76,8 +76,9 @@ export function office() {
   $('upgrades').innerHTML = Object.entries(UPGRADES)
     .map(([k, o]) => {
       const l = upgradeLevel(k),
+        n = o.p.length,
         p = o.p[l];
-      return `<div><img src="${icon(o.i)}" alt=""><div><strong>${texts.upgrades[k].name}</strong><span>${texts.upgrades[k].text}${o.p.length > 1 ? t.perLevel : ''}</span><div class="pips" role="img" aria-label="${t.levelOf(l, o.p.length)}">${o.p.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div><button id="buy-${k}" data-k="${k}" aria-label="${t.buy(texts.upgrades[k].name)}" ${p === undefined || S.money < p ? 'disabled' : ''}>${p === undefined ? t.full : euro(p)}</button></div>`;
+      return `<div><img src="${icon(o.i)}" alt=""><div><strong>${texts.upgrades[k].name}</strong><span>${texts.upgrades[k].text}${n > 1 ? t.perLevel : ''}</span><div class="pips" role="img" aria-label="${t.levelOf(l, n)}">${o.p.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}${n > 1 ? `<b>${l}/${n}</b>` : ''}</div></div><button id="buy-${k}" data-k="${k}" aria-label="${t.buy(texts.upgrades[k].name)}" ${p === undefined || S.money < p ? 'disabled' : ''}>${p === undefined ? t.full : euro(p)}</button></div>`;
     })
     .join('');
   showStatistics();
