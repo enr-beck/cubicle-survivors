@@ -665,6 +665,13 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Flies to the nearest enemy and comes back. Hits both ways.',
       evolvedText: 'Four big suitcases that drag enemies away from you.',
     },
+    sticky: {
+      name: 'Sticky Notes',
+      evolved: 'Paper Chaos',
+      units: ['note', 'notes'],
+      text: 'Stick to enemies, slow them down and burst after a moment.',
+      evolvedText: 'Every burst sends more notes flying to the neighbours.',
+    },
   },
   gear: {
     caffeine: { name: 'Caffeine Pills', text: 'Weapons recharge 8% faster.' },
@@ -683,7 +690,7 @@ ${r.points} points on attempt ${r.attempt}`,
     },
     wateringcan: {
       name: 'Watering Can',
-      text: 'Lasers, puddles, plants and mass emails reach 8% further.',
+      text: 'Lasers, puddles, plants, sticky notes and mass emails reach 8% further.',
     },
     magazine: {
       name: 'Spare Magazine',
@@ -692,6 +699,10 @@ ${r.points} points on attempt ${r.attempt}`,
     filecart: {
       name: 'File Cart',
       text: 'Cases, chairs, staples, darts and confetti get 10% bigger.',
+    },
+    highlighter: {
+      name: 'Highlighter',
+      text: '6% more chance of critical hits, which deal double damage.',
     },
   },
 
@@ -716,12 +727,17 @@ ${r.points} points on attempt ${r.attempt}`,
       name: 'Sales rep',
       text: 'Starts with the briefcase. Has a sample of everything.',
     },
+    projectlead: {
+      name: 'Project manager',
+      text: 'Starts with sticky notes. Everything is top priority.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
     hp: (n) => n + ' health',
     v: (n) => n + '% speed',
     dmg: (n) => n + '% damage',
+    crit: (n) => n + '% chance of critical hits',
     cd: (n) => n + '% recharge time',
     range: (n) => n + '% area reach',
     mag: (n) => n + '% pickup range',
@@ -812,6 +828,10 @@ ${r.points} points on attempt ${r.attempt}`,
     fit: {
       name: 'Clean bill of health',
       text: 'Defeat the boss without needing the sick note.',
+    },
+    geared: {
+      name: 'Fully equipped',
+      text: 'Bring 3 pieces of gear to level 5 in one run.',
     },
     paperjam: {
       name: 'Paper jam cleared',

@@ -27,6 +27,8 @@ export const game = {
   waves: [],
   chairs: [],
   cases: [],
+  /* Sticky notes in flight and on enemies, see src/game/sticky.js */
+  notes: [],
   boss: null,
   /* Surge of the server cabinet and swapped controls of the hacker */
   surge: null,
@@ -121,6 +123,7 @@ export function clearRoom() {
     'strays',
     'chairs',
     'cases',
+    'notes',
     'bands',
     'plants',
     'litter',
@@ -156,13 +159,16 @@ export const stressFactor = (field) =>
 export const healed = (n) => n * stressFactor('heal');
 
 /* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
-/* Values without any bonus: speed, healing per second, pickup range and seconds without damage after a hit */
-export const BASE = { speed: 158, healing: 0.15, pickup: 62, hitPause: 0.45 };
+/* Values without any bonus: speed, healing per second, pickup range, seconds without damage after a hit
+   and chance of a critical hit in percent */
+export const BASE = { speed: 158, healing: 0.15, pickup: 62, hitPause: 0.45, crit: 8 };
 export const mulD = () =>
   gearFactor('dmg') *
   (1 + fromShop('glasses') / 100) *
   (1 + extra('praise') / 100) *
   (game.character.dmg || 1);
+/* Chance of a critical hit in percent, it deals twice the damage */
+export const critChance = () => BASE.crit + fromGear('crit') + (game.character.crit || 0);
 export const mulC = () => gearFactor('cd') * (game.character.cd || 1);
 export const speedFactor = () => gearFactor('v') * (1 + extra('shortcut') / 100);
 export const armorFactor = () => gearFactor('armor');

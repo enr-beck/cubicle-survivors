@@ -54,6 +54,7 @@ export function traits(k) {
     hp: o.hp - CHARACTERS.hero.hp,
     v: factor('v'),
     dmg: factor('dmg'),
+    crit: o.crit,
     cd: factor('cd'),
     range: factor('range'),
     mag: factor('mag'),

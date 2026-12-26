@@ -89,10 +89,11 @@ const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, preferredLanguage, setLanguage } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
-const { BASE, game, mulD, rangeFactor } = await import('../src/state.js');
+const { BASE, critChance, game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
 const { currentBonuses, explain } = await import('../src/ui/equipment.js');
 const { weaponChanges } = await import('../src/ui/traits.js');
+const { MAXED_GEAR } = await import('../src/ui/offers.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
@@ -542,6 +543,111 @@ const CHECKS = {
     assert(out > 200, out);
     assert(home >= out - 5, home);
     assert(dragged('manager')[0] < 110);
+  },
+  'Sticky notes: they stick to an enemy, slow it down and then burst, also hitting its neighbours'() {
+    const p = startAs('projectlead'),
+      [e, neighbour, far] = [
+        [150, 0],
+        [185, 0],
+        [150, 200],
+      ].map((at) => Object.assign(spawn('binder', ...at), { v: 0, hp: 1e6, mh: 1e6 })),
+      hurtOnes = () => [e, neighbour, far].map((o) => o.hp < o.mh);
+    p.inv = 1e6;
+    while (!test.notes.length) step();
+    /* watch only this one note */
+    p.cd.sticky = 1e6;
+    while (!test.notes[0].e) step();
+    assert.strictEqual(test.notes[0].e, e);
+    step();
+    assert(e.slow > 0);
+    assert(!(neighbour.slow > 0));
+    /* no damage before the burst */
+    assert.deepStrictEqual(hurtOnes(), [false, false, false]);
+    run(WEAPONS.STICKY.fuse + 0.5);
+    assert.deepStrictEqual(hurtOnes(), [true, true, false]);
+    assert.strictEqual(test.notes.length, 0);
+    assert(!(e.slow > 0));
+  },
+  'Sticky notes: if the enemy is defeated beforehand, the note bursts right away'() {
+    const p = startAs('projectlead'),
+      [e, neighbour] = [150, 185].map((x) => Object.assign(spawn('binder', x, 0), { v: 0 }));
+    neighbour.hp = neighbour.mh = 1e6;
+    while (!test.notes[0]?.e) step();
+    p.cd.sticky = 1e6;
+    hit(e, 1e9);
+    step();
+    assert(neighbour.hp < neighbour.mh);
+  },
+  'Sticky notes: bosses are hurt but not slowed down'() {
+    const p = startAs('projectlead'),
+      e = Object.assign(spawn('manager', 150, 0), { v: 0 });
+    p.inv = 1e6;
+    while (!test.notes[0]?.e) step();
+    p.cd.sticky = 1e6;
+    step();
+    assert(!(e.slow > 0));
+    run(WEAPONS.STICKY.fuse + 0.5);
+    assert(e.hp < e.mh);
+  },
+  'Paper chaos: a burst sends notes on to neighbours, but those do not spread again'() {
+    /* How many enemies in a row are hit by a single note */
+    const reached = (level) => {
+      const p = startAs('projectlead');
+      p.w.sticky = level;
+      p.inv = 1e6;
+      const row = [0, 1, 2, 3].map((i) =>
+        Object.assign(spawn('binder', 200 + i * 145, 0), { v: 0, hp: 1e6, mh: 1e6 }),
+      );
+      while (!test.notes.some((q) => q.e === row[0])) step();
+      p.cd.sticky = 1e6;
+      game.notes = test.notes.filter((q) => q.e === row[0]).slice(0, 1);
+      for (const e of row) e.hp = e.mh;
+      run(4);
+      return row.filter((e) => e.hp < e.mh).length;
+    };
+    assert.strictEqual(reached(5), 1);
+    assert.strictEqual(reached(6), 2);
+  },
+  'Critical hits: highlighter and project manager make them more frequent'() {
+    const chance = (character, highlighter) => {
+      startAs(character).p = highlighter ? { highlighter } : {};
+      return critChance();
+    };
+    assert.strictEqual(chance('hero', 0), BASE.crit);
+    assert.strictEqual(chance('hero', 5), BASE.crit + 5 * WEAPONS.PASS.highlighter.gives.crit);
+    assert.strictEqual(
+      chance('projectlead', 1),
+      BASE.crit + CAREER.CHARACTERS.projectlead.crit + WEAPONS.PASS.highlighter.gives.crit,
+    );
+    /* and they really happen that often */
+    startAs('hero').p = { highlighter: 5 };
+    const n = 20000,
+      e = Object.assign(spawn('manager', 200, 0), { hp: 1e9 });
+    for (let i = 0; i < n; i++) hit(e, 1, 'stapler');
+    assert(Math.abs((1e9 - e.hp) / n - (1 + critChance() / 100)) < 0.03);
+  },
+  'Weapons: the sticky notes are unlocked by three pieces of gear at level 5'() {
+    /* Takes the last level of a piece of gear while these are already at level 5 */
+    const earned = (maxed, from = 4) => {
+      const p = startAs('hero');
+      p.p = { ...Object.fromEntries(maxed.map((k) => [k, 5])), caffeine: from };
+      p.xp = p.need;
+      step();
+      for (let i = 0; !test.deal.some((o) => o.k === 'caffeine'); i++) {
+        assert(i < 500);
+        test.choose(test.deal.findIndex((o) => o.x || !o.ps));
+        p.w = { stapler: 1 };
+        p.xp = p.need;
+        step();
+      }
+      test.choose(test.deal.findIndex((o) => o.k === 'caffeine'));
+      return test.S.achievements.includes('geared');
+    };
+    assert.strictEqual(earned(['tiepin', 'fruit']), true);
+    assert.strictEqual(earned(['tiepin']), false);
+    assert.strictEqual(earned(['tiepin', 'fruit'], 3), false);
+    for (const { achievements } of [LANGUAGES.de, LANGUAGES.en])
+      assert(achievements.geared.text.includes(MAXED_GEAR));
   },
   'File cart: it makes projectiles bigger'() {
     const radius = (filecart) => {

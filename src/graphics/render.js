@@ -72,6 +72,7 @@ import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
 import { liftDoors } from '../game/marathon.js';
 import { rollPause } from '../game/roll.js';
+import { POP } from '../game/sticky.js';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { SWAP } from '../game/server-bosses.js';
 
@@ -1525,6 +1526,7 @@ export function draw(t) {
     putMid(k, c.x, c.y, c.rot, c.size * 0.9);
     if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
+  drawNotes();
   drawMuzzles();
   for (const s of game.shots)
     if (s.k === 'dot') {
@@ -1630,6 +1632,25 @@ export function draw(t) {
     g.globalAlpha = 0.75;
     dotE(game.stick.x + game.stick.dx * 40, game.stick.y + game.stick.dy * 40, 24, 24, '#fbf6e9');
     g.globalAlpha = 1;
+  }
+}
+
+/* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */
+function drawNotes() {
+  for (const q of game.notes) {
+    if (q.pop) {
+      const w = 1 - q.pop / POP;
+      g.globalAlpha = (1 - w) * 0.7;
+      g.strokeStyle = '#ffd3ea';
+      g.lineWidth = 5 * (1 - w) + 1;
+      g.beginPath();
+      g.arc(q.x, q.y, q.R * (0.4 + 0.6 * w), 0, TAU);
+      g.stroke();
+      g.globalAlpha = 1;
+      continue;
+    }
+    const hurry = q.e && q.t < 0.4 && !calm;
+    putMid(q.k, q.x, q.y, q.rot + (hurry ? sin(q.t * 45) * 0.22 : 0), hurry ? 1.25 - q.t * 0.6 : 1);
   }
 }
 

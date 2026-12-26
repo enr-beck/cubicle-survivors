@@ -75,6 +75,9 @@ if (location.hash === '#test')
     get cases() {
       return game.cases;
     },
+    get notes() {
+      return game.notes;
+    },
     get litter() {
       return game.litter;
     },

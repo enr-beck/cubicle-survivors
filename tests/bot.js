@@ -15,6 +15,7 @@
     plant: 'wateringcan',
     blaster: 'magazine',
     briefcase: 'filecart',
+    sticky: 'highlighter',
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.

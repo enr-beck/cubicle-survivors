@@ -34,6 +34,7 @@ import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, enterBoss, txt } from './combat.js';
 import { fire } from './attacks.js';
+import { updateNotes } from './sticky.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
 import { updateBoards } from './board.js';
@@ -319,6 +320,7 @@ export function update(dt) {
     });
   }
   flyCases(dt);
+  updateNotes(dt);
   for (const o of game.bands) {
     o.t -= dt;
     o.px = o.x;

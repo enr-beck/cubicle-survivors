@@ -15,6 +15,8 @@ import { traitList, weaponChanges } from './traits.js';
 import { show } from './screens.js';
 
 const SANDWICH = 40;
+/* This many pieces of gear at level 5 unlock the sticky notes */
+export const MAXED_GEAR = 3;
 export let deal = [];
 let heading = '',
   /* How many cards there are to pick from */
@@ -191,6 +193,7 @@ export function choose(i) {
     const hp = PASS[o.k].gives?.hp || 0;
     game.p.mh += hp;
     game.p.hp += hp;
+    if (Object.values(game.p.p).filter((l) => l === 5).length === MAXED_GEAR) earn('geared');
   } else game.p.w[o.k] = (game.p.w[o.k] || 0) + 1;
   if (o.evo) {
     game.shake = 10;
