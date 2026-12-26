@@ -66,6 +66,10 @@ export function sfx(k) {
     tone(700, t, 0.07, 0.07, 'square', 1100);
     tone(1000, t + 0.08, 0.2, 0.09, 'sawtooth', 160);
   }
+  if (k === 'block') tone(420, t, 0.07, 0.06, 'square', 300);
+  if (k === 'munch')
+    for (const i of [0, 1]) tone(620 + i * 160, t + i * 0.08, 0.07, 0.07, 'triangle');
+  if (k === 'tape') tone(500, t, 0.35, 0.05, 'sawtooth', 1500);
   if (k === 'fuse')
     for (const i of [0, 1, 2, 3]) tone(1250 + i * 90, t + i * 0.24, 0.08, 0.06, 'square');
   if (k === 'steam')

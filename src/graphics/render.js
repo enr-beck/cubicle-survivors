@@ -37,8 +37,10 @@ import {
 } from './effects.js';
 import { someEffects } from './level.js';
 import {
+  AUDIT,
   BOARD,
   COPY,
+  COUNCIL,
   FOE,
   COFFEE,
   DOG,
@@ -53,6 +55,8 @@ import {
   SHRED,
   SNEEZE,
   SORTER,
+  TAPE,
+  TREAT,
   TUBE,
   VIRUS,
 } from '../data/foes.js';
@@ -1524,6 +1528,123 @@ function drawSneezeMark(e) {
   drawMark(x, y, SNEEZE.r, SNEEZE.r, 1 - clamp(e.act / SNEEZE.warn, 0, 1));
 }
 
+/* Dashed circle around someone who has an effect on everyone near them */
+function drawReach({ x, y }, r, color) {
+  g.globalAlpha = 0.14;
+  dotE(x, y, r, r, color);
+  g.globalAlpha = 0.55;
+  g.strokeStyle = color;
+  g.lineWidth = 2.5;
+  g.setLineDash([10, 9]);
+  g.beginPath();
+  g.arc(x, y, r, 0, TAU);
+  g.stroke();
+  g.setLineDash([]);
+  g.globalAlpha = 1;
+}
+
+/* Side of the tax auditor that nothing gets through */
+function drawShieldArc(e) {
+  g.save();
+  g.lineCap = 'round';
+  g.beginPath();
+  g.arc(e.x, e.y, e.r + 22, e.shield - AUDIT.half, e.shield + AUDIT.half);
+  for (const [w, c] of [
+    [8, 'rgba(31,26,36,.55)'],
+    [4, e.blocked > 0 ? '#fff' : '#8fc7ea'],
+  ]) {
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.stroke();
+  }
+  g.restore();
+}
+/* The files themselves, seen from the front or narrow from the side */
+function drawShield(e, y) {
+  const x = e.x + cos(e.shield) * 25,
+    wide = 0.4 + 0.6 * abs(sin(e.shield));
+  put('fileshield', 0, x, y + 3 + sin(e.shield) * 9, 0, wide, 1, e.blocked > 0 ? 'white' : '');
+}
+
+/* Piece of cake of the birthday colleague. The ring shows how long is left and how far it reaches. */
+function drawTreat(q, t) {
+  const left = clamp(q.t / TREAT.last, 0, 1);
+  g.globalAlpha = 0.1 + 0.14 * (1 - left);
+  dotE(q.x, q.y, TREAT.r, TREAT.r, '#8ff0a8');
+  g.globalAlpha = 0.8;
+  g.lineWidth = 4;
+  g.strokeStyle = '#8ff0a8';
+  g.beginPath();
+  g.arc(q.x, q.y, TREAT.r, -PI / 2, -PI / 2 + TAU * left);
+  g.stroke();
+  g.globalAlpha = 1;
+  shade(q.x, q.y + 10, 20);
+  put('cakeplate', 0, q.x, q.y + 14 - (calm ? 0 : abs(sin(t * 4)) * 3));
+}
+
+/* Barrier tape in stripes between two posts, before that only its line */
+function drawTape(q) {
+  const [x1, y1, x2, y2] = q.upright
+      ? [q.x, q.y - q.h, q.x, q.y]
+      : [q.x - q.w, q.y - TAPE.half, q.x + q.w, q.y - TAPE.half],
+    up = q.warn > 0 ? 0 : 20;
+  g.save();
+  if (q.warn > 0) {
+    g.globalAlpha = 0.35 + 0.5 * (1 - q.warn / TAPE.warn);
+    line(
+      g,
+      [
+        [x1, y1],
+        [x2, y2],
+      ],
+      9,
+      '#dc3a35',
+    );
+    g.restore();
+    return;
+  }
+  /* it flutters away at the end */
+  g.globalAlpha = min(1, q.t * 3);
+  const post = (x, y) => {
+    shade(x, y + 2, 9);
+    line(
+      g,
+      [
+        [x, y],
+        [x, y - 30],
+      ],
+      8,
+    );
+    line(
+      g,
+      [
+        [x, y - 1],
+        [x, y - 29],
+      ],
+      4,
+      '#c7d0dc',
+    );
+  };
+  post(x1, y1);
+  for (const [w, c, dash] of [
+    [15, INK, []],
+    [10, '#ffd94a', []],
+    [10, '#1f1a24', [9, 11]],
+  ]) {
+    g.lineCap = 'butt';
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.setLineDash(dash);
+    g.beginPath();
+    g.moveTo(x1, y1 - up);
+    g.lineTo(x2, y2 - up);
+    g.stroke();
+  }
+  g.setLineDash([]);
+  post(x2, y2);
+  g.restore();
+}
+
 /* Cloud made of little balls, first all the edges, then the filling */
 function drawCloud(q, t) {
   const grow = min(1, (SNEEZE.last - q.t) * 7),
@@ -1899,10 +2020,13 @@ export function draw(t) {
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const q of game.brews) drawBrew(q, t);
+  if (!gloomy) for (const q of game.treats) drawTreat(q, t);
+  for (const q of game.tapes) if (q.warn > 0) drawTape(q);
   for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
   for (const w of game.surf) drawSurf(w);
   for (const e of game.foes) {
     if (e.gaze !== undefined && !game.ev && !gloomy) drawGaze(e);
+    if (e.shield !== undefined && !gloomy) drawShieldArc(e);
     if (e.inhale) drawSneezeMark(e);
     if (e.suck > 0) drawSuction(e, t);
     if (e.tee > 0) drawTeeLines(e);
@@ -1985,6 +2109,7 @@ export function draw(t) {
   }
   for (const q of game.fragile) if (q.t <= 0) L.push([q.y + 16, 9, q]);
   for (const q of game.strays) L.push([q.y, 10, q]);
+  for (const q of game.tapes) if (q.warn <= 0) L.push([q.y - q.h / 2, 16, q]);
   for (const q of game.lanterns) L.push([q.y + 40, 11, q]);
   for (const q of cars) L.push([q.y + 21, 12, q]);
   for (const q of barriers) L.push([q[1] * CS - LANE.half, 13, q]);
@@ -2031,6 +2156,8 @@ export function draw(t) {
         g.globalAlpha = 1;
         furnitureEffects(k, o.x, o.y, t);
       }
+    } else if (k === 16) {
+      drawTape(o);
     } else if (k === 14) {
       shade(o.x, y - 4, 100);
       put('wreck', 0, o.x, y + 4, 0, o.dir);
@@ -2106,32 +2233,30 @@ export function draw(t) {
       const out = o.under > 0 ? clamp(1 - (TUBE.warn - o.under) * 6, 0, 1) : 1,
         rise = min(out, o.up ? 0.35 + (game.T - o.up) * 5 : 1);
       if (rise <= 0) continue;
-      if (o.role === 'consultant') {
-        g.globalAlpha = 0.16;
-        dotE(o.x, o.y, 150, 150, '#ffd94a');
-        g.globalAlpha = 0.55;
-        g.strokeStyle = '#ffd94a';
-        g.lineWidth = 2.5;
-        g.setLineDash([10, 9]);
-        g.beginPath();
-        g.arc(o.x, o.y, 150, 0, TAU);
-        g.stroke();
-        g.setLineDash([]);
-        g.globalAlpha = 1;
-      }
+      if (o.role === 'consultant') drawReach(o, 150, '#ffd94a');
+      if (o.role === 'council') drawReach(o, COUNCIL.r, '#6fd0ff');
       /* whoever is lying down does not bob */
       const w = o.f.v ? sin(o.t * (o.f.boss ? 7 : 11)) : 0,
         f = frameAt(o.f.v ? o.t * (o.f.boss ? 7 : 11) : null, !calm && blinks(o.t)),
         up = o.f.fly ? 12 + sin(o.t * 5) * 4 : 0;
       shade(o.x, y, o.r * 0.95);
-      if (o.tele > 0) drawCharge(o);
-      const j = o.tele > 0 ? rnd(-3, 3) : 0;
+      if (o.tele > 0 || o.windup > 0) drawCharge(o);
+      if (o.race > 0 || (o.dash > 0 && !o.f.boss)) trail(o, '#fff', () => {});
+      const j = o.tele > 0 ? rnd(-3, 3) : 0,
+        size = o.size || 1;
       /* facing the player, only the fleeing thief turns their back */
       let left = o.x > game.p.x !== o.flee > 0;
       /* the golf cart faces where it drives */
       if (o.heading !== undefined) left = cos(o.heading) < 0;
       if (o.leap) left = cos(o.leap.a ?? 0) < 0;
-      const pose = [f, o.x + j, y - up, w * 0.05, left ? -1 : 1, (1 + abs(w) * 0.03) * rise];
+      const pose = [
+        f,
+        o.x + j,
+        y - up,
+        w * 0.05,
+        (left ? -1 : 1) * size,
+        (1 + abs(w) * 0.03) * rise * size,
+      ];
       if (o.steam > 0 || o.puff > 0) drawSteam(o, t);
       if (o.role === 'copier' && o.aim) {
         g.globalAlpha = 0.25 + 0.5 * (1 - o.act / COPY.warn);
@@ -2180,8 +2305,11 @@ export function draw(t) {
         continue;
       }
       if (o.k === 'dog') o.look = o.tired > 0 ? 'tireddog' : '';
+      if (o.shield !== undefined && sin(o.shield) < 0) drawShield(o, y);
       put(o.look || o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
+      if (o.shield !== undefined && sin(o.shield) >= 0) drawShield(o, y);
       g.globalAlpha = 1;
+      if (o.covered > 0 && !o.spared) put('paragraph', 0, o.x + o.r * 0.8, y - o.r * 2 - 2);
       poses.push([o, pose]);
       foeLight(o);
       drawStatus(o, y, t);
@@ -2344,6 +2472,10 @@ export function draw(t) {
     }
     g.globalAlpha = q;
     for (const [e, pose] of poses) if (!inLight(e)) putEyes(e.look || e.k, ...pose);
+    for (const e of game.foes) if (e.shield !== undefined) drawShieldArc(e);
+    for (const e of game.foes) if (e.windup > 0 || (e.tele > 0 && !e.f.boss)) drawCharge(e);
+    for (const q of game.treats) drawTreat(q, t);
+    for (const q of game.tapes) drawTape(q);
     for (const q of game.topples) if (q.t > 0) drawToppleMark(q);
     if (game.deadline) drawDeadline(game.deadline, a, b);
     if (game.gate) {
@@ -2453,7 +2585,7 @@ function drawStatus(e, y, t) {
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
   if (e.frozen > 0) drawIce(e, y);
-  if (e.confused > 0)
+  if (e.confused > 0 || e.dizzy > 0)
     for (let i = 0; i < 3; i++) {
       const q = (calm ? 0 : t * 5) + (i / 3) * TAU;
       star(e.x + cos(q) * e.r * 0.8, top + sin(q) * 5);

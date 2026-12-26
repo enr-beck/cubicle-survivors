@@ -107,7 +107,8 @@ const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { MARATHON } = DAYS;
-const { spawn, hit, hurt, rim, target, RUSH_KILLS } = await import('../src/game/combat.js');
+const { spawn, hit, hurt, rim, shielded, target, RUSH_KILLS } =
+  await import('../src/game/combat.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
 const { liftDoors } = await import('../src/game/marathon.js');
 const { afflict } = await import('../src/game/status.js');
@@ -121,7 +122,7 @@ const { inCoffee, jetAngle } = await import('../src/game/office-bosses.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
   await import('../src/game/map.js');
-const { laneRow, onLane, LANE, BAY } = await import('../src/game/map.js');
+const { furnitureAt, laneRow, onLane, LANE, BAY } = await import('../src/game/map.js');
 const { DOOR } = await import('../src/game/executive.js');
 const { underShelf } = await import('../src/game/archive.js');
 const { startDeadline, startWall } = await import('../src/game/archive-bosses.js');
@@ -137,6 +138,12 @@ const {
   COPY,
   SNEEZE,
   GAZE,
+  REPORT,
+  RACE,
+  COUNCIL,
+  TREAT,
+  TAPE,
+  JUMP,
   VIRUS,
   QUEUE,
   BOARD,
@@ -2224,7 +2231,13 @@ const CHECKS = {
     }
   },
   'Floors: every enemy from the office has a counterpart there with the same values'() {
-    const people = ['consultant', 'chatterbox', 'sneezer', 'micromanager'];
+    const everywhere =
+      'consultant chatterbox sneezer micromanager racer auditor council report'.split(' ');
+    /* others who stand in for these, without the same values */
+    const others = {
+      report: ['drive', 'tureen'],
+      birthday: ['sysadmin', 'queuejumper', 'chatterbox'],
+    };
     for (const [place, ...thieves] of [
       ['server', 'octopus', 'error'],
       ['canteen', 'cutlery', 'pea'],
@@ -2241,8 +2254,10 @@ const CHECKS = {
           game.foes = [];
           seen.add(spawn(k, 900, 900).k);
         }
-        assert.strictEqual(seen.has(k), people.includes(k), k);
-        for (const id of seen) if (id !== 'virus') assert.strictEqual(FOE[id].like || id, k);
+        const replaced = [...seen].some((id) => others[k]?.includes(id));
+        assert.strictEqual(seen.has(k), everywhere.includes(k) && !replaced, k);
+        for (const id of seen)
+          if (id !== 'virus' && !replaced) assert.strictEqual(FOE[id].like || id, k);
       }
       /* including whoever steps in for a second thief */
       game.lastSpawn = {};
@@ -2462,6 +2477,199 @@ const CHECKS = {
         assert.deepStrictEqual([spawn(k).k, spawn(k).k], [k, k]);
         assert.notStrictEqual(spawn(k).k, k);
       }
+    }
+  },
+  'Colleagues of one floor: everyone else appears everywhere, those three only at home'() {
+    const homes = { birthday: 'office', sysadmin: 'server', queuejumper: 'canteen' },
+      listed = (place) => foesOf(place).map((o) => o.k);
+    for (const place in DAYS.PLACES) {
+      for (const k of ['racer', 'auditor', 'council']) assert(listed(place).includes(k), k);
+      for (const k in homes) assert.strictEqual(listed(place).includes(k), homes[k] === place, k);
+    }
+  },
+  'Internship report: every hit makes it smaller and faster'() {
+    startIdle();
+    const e = spawn('report', 400, 0),
+      way = () => {
+        const { x } = e;
+        step();
+        return x - e.x;
+      },
+      slow = way();
+    assert.strictEqual(e.r, FOE.report.r);
+    e.hp = e.mh / 2;
+    const middle = way();
+    e.hp = 0.001;
+    const fast = way();
+    assert(middle > slow * 1.4 && fast > middle * 1.2, [slow, middle, fast].join());
+    assert(Math.abs(e.r - FOE.report.r * REPORT.size) < 0.01);
+    /* even then you can run away from it */
+    assert(FOE.report.v * 1.12 * (1 + REPORT.haste) < BASE.speed);
+  },
+  'Swivel chair racer: announces the line, races along it, bounces off furniture and is dizzy'() {
+    const p = startIdle();
+    const e = spawn('racer', 300, 0);
+    e.act = 0;
+    step();
+    assert(e.windup > 0);
+    p.y = 400;
+    run(RACE.warn + 0.1);
+    assert(e.race > 0 && Math.abs(e.y) < 1);
+    assert(e.x > 300, 'does not take a run-up');
+    /* the table is at the left */
+    const { x } = e;
+    game.blocks = [];
+    game.tapes = [{ x: x - 120, y: 60, w: 5, h: 120, upright: true, warn: 0, t: 9 }];
+    run(0.6);
+    assert(Math.cos(e.ang) > 0.99 && e.x > x - 120, 'does not bounce off');
+    run(RACE.last);
+    assert(!(e.race > 0) && e.dizzy > 0);
+    const rest = e.x;
+    step();
+    assert(Math.abs(e.x - rest) < 0.01);
+  },
+  'Tax auditor: only hits from behind, puddles and plants get through, and you can run around the shield'() {
+    const p = startIdle();
+    const e = spawn('auditor', 100, 0);
+    step();
+    const hurts = (src, kx, ky) => {
+      const { hp } = e;
+      hit(e, 1, src, kx, ky);
+      return e.hp < hp;
+    };
+    assert(!hurts('stapler', 75, 0) && !hurts('mail', 330, 0) && !hurts('sticky'));
+    assert(hurts('stapler', -75, 0) && hurts('briefcase', -1e-6, 0));
+    assert(hurts('spill') && hurts('plant', -30, 0));
+    /* what happens on the floor hurts him like everyone else */
+    assert(hurts('cable') && hurts('car', 460, 0));
+    /* aiming prefers whoever can be hit */
+    const other = spawn('binder', 300, 0);
+    assert.strictEqual(target(), other);
+    other.dead = 1;
+    game.foes = [e];
+    assert.strictEqual(target(), e);
+    e.v = 0;
+    /* running in a circle at arm's length with the usual speed */
+    let behind = 0;
+    for (let i = 0, a = Math.PI; i < 150; i++) {
+      a += BASE.speed / 30 / 70;
+      Object.assign(p, { x: e.x + Math.cos(a) * 70, y: e.y + Math.sin(a) * 70, inv: 9 });
+      step();
+      if (!shielded(e, Math.atan2(p.y - e.y, p.x - e.x))) behind++;
+    }
+    assert(behind > 30, behind);
+  },
+  'Works council: the first hit on everyone nearby bounces off, once per enemy and not for bosses'() {
+    startIdle();
+    const e = spawn('council', 400, 0),
+      [near, far] = [spawn('binder', 450, 0), spawn('binder', 400 + COUNCIL.r + 80, 0)],
+      boss = spawn('printer', 400, 90);
+    Object.assign(boss, { act: 1e9 });
+    for (const o of game.foes) o.v = 0;
+    run(0.1);
+    for (const o of [e, near, far, boss]) hit(o, 1, 'stapler', 75, 0);
+    assert.deepStrictEqual(
+      [e, near, far, boss].map((o) => o.hp < o.mh),
+      [true, false, true, true],
+    );
+    run(0.1);
+    hit(near, 1, 'stapler', 75, 0);
+    assert(near.hp < near.mh);
+  },
+  'Birthday colleague: cake heals enemies nearby, but only if the player does not snatch it'() {
+    for (const snatch of [false, true]) {
+      const p = startIdle();
+      const e = spawn('birthday', 500, 0),
+        binder = spawn('binder', 500, 60),
+        boss = spawn('printer', 560, 0);
+      Object.assign(boss, { act: 1e9, hp: 10 });
+      for (const o of game.foes) o.v = 0;
+      binder.hp = 1;
+      e.act = 0;
+      step();
+      const [q] = game.treats;
+      assert.strictEqual(game.treats.length, 1);
+      if (snatch) {
+        Object.assign(p, { x: q.x, y: q.y, hp: 50, inv: 9 });
+        step();
+        assert(p.hp >= 50 + TREAT.bite && p.hp < 51 + TREAT.bite);
+      } else run(TREAT.last + 0.1);
+      assert.strictEqual(game.treats.length, 0);
+      assert.strictEqual(binder.hp > 1, !snatch);
+      assert.strictEqual(boss.hp, 10);
+      /* nobody gets fat from it */
+      Object.assign(p, { x: -900, y: 0 });
+      for (let i = 0; i < 20; i++) {
+        e.act = 0;
+        step();
+      }
+      assert.strictEqual(e.n, TREAT.count);
+    }
+  },
+  'System administrator: the tape blocks the way ahead, a dodge roll gets through and it disappears'() {
+    const p = startIdle();
+    game.place = 'server';
+    const e = spawn('sysadmin', 300, 0);
+    Object.assign(p, { dx: 1, dy: 0 });
+    Object.assign(e, { act: 0, v: 0 });
+    step();
+    const [q] = game.tapes;
+    assert(q.upright && q.h > 60 && Math.abs(q.x - p.x - TAPE.ahead) < 1);
+    /* only announced so far */
+    const at = (more) => ({ x: q.x, y: q.y - q.h / 2, r: 14, ...more });
+    assert(!solid(at()));
+    run(TAPE.warn + 0.1);
+    assert(solid(at()) && !solid(at({ roll: {} })));
+    run(TAPE.last);
+    assert.strictEqual(game.tapes.length, 0);
+    assert(TAPE.last < TAPE.every);
+  },
+  'System administrator: the tape ends at the racks'() {
+    for (let i = 0; i < 60; i++) {
+      const p = startIdle();
+      game.place = 'server';
+      Object.assign(p, { x: i * 37, y: i * 53, dx: i % 2, dy: 1 - (i % 2) });
+      solid(p);
+      Object.assign(spawn('sysadmin', p.x + 250, p.y), { act: 0, v: 0 });
+      step();
+      for (const q of game.tapes)
+        for (const [u, w] of [
+          [0, 0],
+          [-1, 0],
+          [1, 0],
+        ])
+          assert(
+            !furnitureAt(
+              q.x + u * (q.w - 8) * !q.upright,
+              q.y - q.h / 2 + (q.upright ? u * (q.h / 2 - 8) : w),
+            ),
+          );
+    }
+  },
+  'Queue jumper: charges along the announced line and shoves others aside, away from it'() {
+    const p = startIdle();
+    game.place = 'canteen';
+    const e = spawn('queuejumper', 250, 0),
+      [above, below] = [spawn('pea', 100, -12), spawn('pea', 60, 12)];
+    above.v = below.v = 0;
+    e.act = 0;
+    step();
+    assert(e.tele > 0);
+    /* whoever steps aside is not hit */
+    p.y = 300;
+    run(JUMP.warn + 0.6);
+    assert(e.x < 0 && Math.abs(e.y) < 20);
+    assert(above.y < -40 && below.y > 40, `${above.y} ${below.y}`);
+    assert.strictEqual(p.hits, 0);
+  },
+  'Fire alarm: racer and queue jumper do not start a run-up'() {
+    startIdle();
+    game.ev = { k: 'fire', t: 9, n: 9, beep: 0, hits: 0 };
+    for (const k of ['racer', 'queuejumper']) {
+      const e = spawn(k, 200, 0);
+      e.act = 0;
+      run(0.2);
+      assert(!(e.windup > 0) && !(e.tele > 0), k);
     }
   },
   'Power cut: every enemy has eyes glowing within its drawing'() {
@@ -2761,7 +2969,7 @@ const CHECKS = {
   },
   'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
-      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart dog privacy pigeon bat mouse exhaust marten manager';
+      'consultant chatterbox thief sneezer micromanager racer auditor council birthday sysadmin queuejumper octopus fly pea cutlery meeting hacker queue guest cook golfcart dog privacy pigeon bat mouse exhaust marten manager';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
     for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
     try {

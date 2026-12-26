@@ -42,7 +42,7 @@ import { brain } from './behavior.js';
 import { events } from './events.js';
 import { updateBoards } from './board.js';
 import { glide, updateCanteen } from './canteen.js';
-import { updateClouds } from './colleagues.js';
+import { updateClouds, updateTapes, updateTreats } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
 import { carry, updateMailroom } from './mailroom.js';
 import { updateCarpark } from './carpark.js';
@@ -147,7 +147,8 @@ function flyCases(dt) {
       }
       if (c.h.get(e) > game.T) return;
       c.h.set(e, c.evo ? game.T + 0.3 : Infinity);
-      const push = c.back ? 0 : 0.25;
+      /* on the way back it only tells the tax auditor's shield where it comes from */
+      const push = c.back ? 1e-6 : 0.25;
       hit(e, c.d, 'briefcase', x * push, y * push);
     });
   }
@@ -280,6 +281,8 @@ export function update(dt) {
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;
+  updateTreats(dt);
+  updateTapes(dt);
   fire(dt);
   for (let i = 0, n = game.foes.length; i < n; i++)
     if (!game.foes[i].dead) {

@@ -12,6 +12,7 @@ import {
   curl,
   person,
   scaled,
+  moved,
   clip,
   lit,
   trace,
@@ -2316,6 +2317,341 @@ export const ART = {
       c.restore();
     },
   ],
+  report: [
+    58,
+    70,
+    (c, f) => {
+      legs(c, 9, f, 10);
+      /* thick stack of paper, bound with a spiral */
+      for (const [x, y] of [
+        [4, -57],
+        [2, -59],
+      ])
+        box(c, -20 + x, y, 40, 49, 2, '#dfe6ee');
+      box(c, -20, -62, 40, 52, 3, '#fff');
+      box(c, -20, -62, 40, 11, 3, '#8fb4d8');
+      line(
+        c,
+        [
+          [-9, -56.5],
+          [13, -56.5],
+        ],
+        2.6,
+        '#fff',
+      );
+      for (let y = -56; y < -12; y += 8) {
+        dot(c, -15, y, 1.8, INK);
+        trace(c, `M-15 ${y}q-10 -4-8 1`, '#5b6488', 2);
+      }
+      for (const [y, w] of [
+        [-23, 21],
+        [-18, 14],
+      ])
+        line(
+          c,
+          [
+            [-7, y],
+            [-7 + w, y],
+          ],
+          2,
+          '#a8a2b0',
+        );
+      /* Coffee ring */
+      c.save();
+      c.strokeStyle = 'rgba(155,95,50,.5)';
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.arc(11, -18, 6, 0.4, 5.6);
+      c.stroke();
+      c.restore();
+      eyes(c, 3, -38, 7.5, 5.5, 0);
+      trace(c, 'M-1-28.5q4-3 8 0', INK, 2.2);
+    },
+  ],
+  racer: [
+    76,
+    84,
+    (c, f) => {
+      const racer = person({
+        shirt: '#f0c14a',
+        dim: '#d19f2c',
+        legs: '#4b5672',
+        skin: '#b9cfae',
+        front: (c) => {
+          dot(c, -1, -26, 6.5, '#fff', true);
+          line(
+            c,
+            [
+              [-1, -29],
+              [-1, -23],
+            ],
+            2.6,
+          );
+        },
+        hair: (c) => curl(c, '#dc3a35', 'M-17-49Q-20-71 1-71Q21-71 17-53L-16-54Z'),
+        top: (c) => {
+          /* Helmet with a stripe and strap */
+          box(c, -4, -71, 7, 15, 2, '#fff', false);
+          line(
+            c,
+            [
+              [-15, -46],
+              [-9, -38],
+            ],
+            2.4,
+          );
+        },
+      });
+      dot(c, 0, -5, 4.5, '#fbf6e9', true);
+      for (const x of [-18, 18]) {
+        line(
+          c,
+          [
+            [0, -14],
+            [x, -7],
+          ],
+          5,
+        );
+        dot(c, x, -5, 4.5, '#fbf6e9', true);
+      }
+      box(c, -27, -56, 10, 34, 5, '#3d8ac4');
+      moved(c, 0, -8, () => racer(c, f));
+      box(c, -21, -26, 40, 11, 5, '#3d8ac4');
+      box(c, -17, -19, 32, 3.5, 2, '#2b6796', false);
+    },
+  ],
+  auditor: [
+    62,
+    76,
+    person({
+      shirt: '#6b6659',
+      dim: '#545045',
+      legs: '#3f3b35',
+      skin: '#b9cfae',
+      bags: '#8ba381',
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-5, -37],
+            [5, -37],
+            [0, -26],
+          ],
+          '#fff',
+        );
+        line(
+          c,
+          [
+            [0, -35],
+            [0, -24],
+          ],
+          3.4,
+          '#7b1f2c',
+        );
+      },
+      detail: (c) => trace(c, 'M-6-36L-1-23M6-36L2-24M-9-20h5', 'rgba(255,255,255,.35)', 1.6),
+      stiff: true,
+      hair: (c) => {
+        curl(c, '#8d8790', 'M-17-47Q-20-66-6-67Q-13-60-12-49Z');
+        curl(c, '#8d8790', 'M17-47Q20-66 6-67Q13-60 12-51Z');
+      },
+      top: (c) => {
+        /* narrow reading glasses and a green eyeshade */
+        c.save();
+        c.lineWidth = 2.4;
+        c.strokeStyle = '#c9a24a';
+        for (const x of [-9, 3]) c.strokeRect(x, -50, 10, 6);
+        c.restore();
+        curl(c, '#2f9e5b', 'M-16-56Q2-64 19-55Q21-52 17-52Q2-58-14-52Z');
+      },
+    }),
+  ],
+  council: [
+    64,
+    78,
+    person({
+      shirt: '#dc3a35',
+      dim: '#b52a2a',
+      legs: '#3f4a63',
+      skin: '#b9cfae',
+      wide: 2,
+      front: (c) => {
+        /* Rulebook under the arm and a badge */
+        box(c, 11, -34, 15, 19, 2, '#3d6fd0');
+        box(c, 14, -31, 9, 5, 1, '#fff', false);
+        dot(c, -7, -29, 4, '#ffd94a', true);
+      },
+      detail: (c) => trace(c, 'M0-36L0-16M-9-20h5', 'rgba(255,255,255,.35)', 1.6),
+      hair: (c) => curl(c, '#5b4a3a', 'M-17-48Q-21-70 0-71Q21-70 16-50Q12-61 0-60Q-12-61-17-48Z'),
+      top: (c) => curl(c, '#5b4a3a', 'M-8-42Q2-47 12-42Q11-36 2-37Q-7-36-8-42Z'),
+    }),
+  ],
+  birthday: [
+    66,
+    94,
+    person({
+      shirt: '#e889b0',
+      dim: '#c96a93',
+      legs: '#4b5672',
+      skin: '#b9cfae',
+      front: (c) => {
+        /* Plate with a piece of cake */
+        dot(c, 20, -20, 10, '#fff', true, 3.6);
+        poly(
+          c,
+          [
+            [13, -22],
+            [27, -22],
+            [25, -31],
+            [15, -31],
+          ],
+          '#e0a35c',
+        );
+        box(c, 14, -34, 12, 5, 2, '#ff9dae');
+      },
+      detail: (c) => {
+        for (const [x, y, q] of [
+          [-7, -30, '#ffd94a'],
+          [-2, -22, '#6fd0ff'],
+          [4, -31, '#fff'],
+          [-8, -19, '#fff'],
+        ])
+          dot(c, x, y, 1.7, q);
+      },
+      hair: (c) => {
+        curl(c, '#c9843a', 'M-17-42Q-23-69 0-70Q23-69 17-44Q15-58 2-59Q-13-60-12-43Z');
+      },
+      top: (c) => {
+        poly(
+          c,
+          [
+            [-9, -66],
+            [9, -67],
+            [2, -87],
+          ],
+          '#6fd0ff',
+        );
+        trace(c, 'M-6-70L7-73M-3-77L5-79', '#fff', 2.4);
+        dot(c, 2, -87, 3.6, '#ffd94a', true);
+      },
+    }),
+  ],
+  sysadmin: [
+    64,
+    78,
+    person({
+      shirt: '#2f3a52',
+      dim: '#222b3f',
+      legs: '#5b6488',
+      skin: '#b9cfae',
+      bags: '#8ba381',
+      front: (c) => {
+        /* Roll of barrier tape */
+        dot(c, 20, -24, 9, '#ffd94a', true);
+        dot(c, 20, -24, 3.4, INK);
+        trace(c, 'M14-30l4 4M26-18l-4-4M26-30l-3 3M14-18l3-3', INK, 2.4);
+        box(c, -8, -32, 12, 8, 2, '#1d2433', false);
+        trace(c, 'M-6-28l2 1.6M-2-26l4 0', '#8ff0a8', 1.6);
+      },
+      hair: (c) => {
+        curl(c, '#4b3a35', 'M-18-34Q-24-69 0-70Q23-69 18-36Q13-44 14-56Q2-61-11-57Q-12-44-18-34Z');
+      },
+      top: (c) => {
+        curl(c, '#4b3a35', 'M-9-42Q2-46 13-42Q13-31 2-30Q-8-31-9-42Z');
+        line(
+          c,
+          [
+            [-1, -39],
+            [6, -39],
+          ],
+          2,
+          '#fff',
+        );
+      },
+    }),
+  ],
+  queuejumper: [
+    64,
+    78,
+    person({
+      shirt: '#5cae5a',
+      dim: '#458f45',
+      legs: '#5b4a3a',
+      skin: '#b9cfae',
+      wide: 3,
+      front: (c) => {
+        /* holds the empty tray in front like a ram */
+        box(c, 13, -36, 9, 25, 3, '#5b8fb0');
+        dot(c, -6, -27, 3, '#a9c653');
+      },
+      detail: (c) => trace(c, 'M17.5-33l0 18', 'rgba(255,255,255,.5)', 1.6),
+      hair: (c) =>
+        curl(c, '#2b2430', 'M-17-51Q-19-69-6-69L-2-74L3-69L9-73L11-67Q19-64 16-54Q2-61-17-51Z'),
+      top: (c) => {
+        for (const s of [
+          [
+            [-10, -56],
+            [0, -52],
+          ],
+          [
+            [14, -56],
+            [5, -52],
+          ],
+        ])
+          line(c, s, 3);
+      },
+    }),
+  ],
+  fileshield: [
+    56,
+    46,
+    (c) => {
+      for (const [x, y, q, d] of [
+        [-25, 0, '#3d6fd0', '#2f56a8'],
+        [-8, -3, '#5cae5a', '#458f45'],
+        [9, 0, '#dc3a35', '#b52a2a'],
+      ]) {
+        box(c, x, -39 + y, 16, 37, 2, q);
+        box(c, x + 11, -37 + y, 4, 33, 1, d, false);
+        box(c, x + 3, -34 + y, 7, 11, 1, '#fff', false);
+        dot(c, x + 7, -11 + y, 3, INK);
+      }
+    },
+  ],
+  cakeplate: [
+    46,
+    38,
+    (c) => {
+      dot(c, 0, -7, 19, '#fff', true, 6);
+      poly(
+        c,
+        [
+          [-13, -10],
+          [14, -10],
+          [12, -23],
+          [-11, -23],
+        ],
+        '#e0a35c',
+      );
+      box(c, -13, -28, 27, 8, 3, '#ff9dae');
+      trace(c, 'M-11-16.5h23', '#fbf6e9', 3);
+      dot(c, 1, -31, 3.6, '#dc3a35', true);
+    },
+  ],
+  /* Sign of everyone who is covered by the works council */
+  paragraph: [
+    24,
+    26,
+    (c) => {
+      curl(c, '#6fd0ff', 'M-9-23Q0-20 9-23Q11-8 0-2Q-11-8-9-23Z');
+      trace(
+        c,
+        'M3-17.5Q0-20-2.5-17.5Q-3-15 0-14Q4-12.5 3-10.5Q0-9-2-11M2.5-9.5Q3-6-.5-6Q-2.5-6-3-7.5',
+        INK,
+        2,
+      );
+    },
+  ],
   error: [
     46,
     46,
@@ -3575,7 +3911,7 @@ export const ART = {
       trace(c, 'M-17-39Q-9-45-2-45', SHINE, 3);
       /* slot with a stolen paper clip */
       trace(c, 'M-14-46L-3-47', INK, 3.6);
-      trace(c, 'M-10-47l0-9q2.500-3 5 0l0 8', '#3d8ac4', 2);
+      trace(c, 'M-10-47l0-9q2.5-3 5 0l0 8', '#3d8ac4', 2);
       dot(c, 24, -24, 6.5, '#e0788c', true, 7.5);
       for (const x of [22, 26]) dot(c, x, -24, 1.4, INK);
       eyes(c, 10, -32, 7, 4.8);
@@ -3873,7 +4209,7 @@ export const ART = {
       box(c, -12, -34, 24, 19, 1, '#dc3a35', false);
       trace(c, 'M4-31l5 0M6.500-33l0 4', '#fff', 1.8);
       eyes(c, 0, -26, 6, 4.4);
-      trace(c, 'M-4-17.5q4-2.500 8 0', INK, 2.2);
+      trace(c, 'M-4-17.5q4-2.5 8 0', INK, 2.2);
     },
   ],
   /* Airmail letter with wings and a striped edge */
@@ -3909,7 +4245,7 @@ export const ART = {
       c.restore();
       box(c, 12, -31, 6, 7, 1, '#ffd94a', false);
       eyes(c, -1, -24, 6.5, 4.6);
-      trace(c, 'M-5-15q4-2.500 8 0', INK, 2.2);
+      trace(c, 'M-5-15q4-2.5 8 0', INK, 2.2);
     },
   ],
   /* Parcel tied up with string */
@@ -3948,7 +4284,7 @@ export const ART = {
       dot(c, 0, -23, 6.5, '#fff', true);
       dot(c, 0, -23, 3.6, '#ffd94a');
       box(c, -10, -15, 20, 5, 1, '#fff');
-      trace(c, 'M-7-12.500l11 0', '#5b6488', 1.5);
+      trace(c, 'M-7-12.5l11 0', '#5b6488', 1.5);
       for (const s of [-1, 1])
         trace(
           c,
@@ -4016,7 +4352,7 @@ export const ART = {
       ])
         box(c, x, -24, w, 10, 0, INK, false);
       dot(c, 12, -18, 5, 'rgba(220,58,53,.85)');
-      trace(c, 'M9.500-18l2 2 3-4', '#fff', 1.6);
+      trace(c, 'M9.5-18l2 2 3-4', '#fff', 1.6);
     },
   ],
   /* what the customs form bursts into */
@@ -4075,7 +4411,7 @@ export const ART = {
       trace(c, 'M23-55.500l7 0', INK, 3);
       trace(c, 'M5-34L-8-17', '#8a4f2c', 3);
       box(c, -14, -21, 14, 11, 2, '#c4693a');
-      trace(c, 'M-10-21l0-6q2.500-3 5 0l0 5', '#3d8ac4', 2);
+      trace(c, 'M-10-21l0-6q2.5-3 5 0l0 5', '#3d8ac4', 2);
     },
   ],
   /* Franking machine: a stamp on a lever comes down on the letter */
@@ -4088,7 +4424,7 @@ export const ART = {
       box(c, 17, -41, 9, 30, 4, '#454d6e', false);
       box(c, -28, -48, 56, 9, 4, '#c7d0dc');
       box(c, -23, -36, 14, 7, 1, '#8ff0a8');
-      trace(c, 'M-20-32.500l7 0', '#235140', 1.8);
+      trace(c, 'M-20-32.5l7 0', '#235140', 1.8);
       eyes(c, 6, -30, 8, 5.4);
       /* letter coming out */
       box(c, -20, -20, 34, 5, 2, INK);
@@ -7822,6 +8158,7 @@ export const ART = {
 for (const k of [
   'hero intern janitor it accountant barista lead apprentice gardener student salesrep projectlead technician',
   'note mail binder phone cal mini xls consultant chatterbox thief copier sneezer micromanager',
+  'report racer auditor council birthday sysadmin queuejumper fileshield cakeplate',
   'rollchair printer coffeemaker meeting manager desk desk2 desk3 plant cooler',
   'error packet drive router ad miniad log octopus backup virus cabinet hacker update rack',
   'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',

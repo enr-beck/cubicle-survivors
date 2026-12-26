@@ -268,6 +268,17 @@ function pushOut(o, q) {
   return true;
 }
 
+/* Is there furniture at this point? */
+export function furnitureAt(x, y) {
+  const cx = floor(x / CS + 0.5),
+    cy = floor(y / CS + 0.5);
+  for (let i = -1; i < 2; i++)
+    for (let j = -1; j < 2; j++)
+      for (const q of props(cx + i, cy + j))
+        if (abs(x - q.x) < q.w && y < q.y && y > q.y - q.h) return true;
+  return false;
+}
+
 /* Furniture and whatever else stands in the way right now, see blocks in src/state.js */
 export function solid(o) {
   const cx = floor(o.x / CS + 0.5),
@@ -277,5 +288,7 @@ export function solid(o) {
     for (let j = -1; j < 2; j++) for (const q of props(cx + i, cy + j)) if (pushOut(o, q)) hit = q;
   /* a dodge roll gets through the arms of the pay station */
   for (const q of game.blocks) if (!(q.gate && o.roll) && pushOut(o, q)) hit = q;
+  /* and through the barrier tape */
+  if (!o.roll) for (const q of game.tapes) if (q.warn <= 0 && pushOut(o, q)) hit = q;
   return hit;
 }

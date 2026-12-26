@@ -11,7 +11,17 @@ import { burst } from './debris.js';
 const FILES = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c'];
 
 /* Whoever switches on the lamps besides the player. Ordinary enemies don't, otherwise all would be on all the time. */
-const NOTICED = ['thief', 'copier', 'consultant', 'chatterbox', 'sneezer', 'micromanager'];
+const NOTICED = [
+  'thief',
+  'copier',
+  'consultant',
+  'chatterbox',
+  'sneezer',
+  'micromanager',
+  'racer',
+  'auditor',
+  'council',
+];
 const noticed = (e) => !e.dead && ((e.f.boss && !e.f.part) || NOTICED.includes(e.role));
 
 /* The archivist while hiding between the false lanterns */

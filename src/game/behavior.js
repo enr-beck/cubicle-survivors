@@ -1,14 +1,25 @@
 /* Behaviour of the enemies. */
 import { TAU, min, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
-import { THEFT, COPY, VIRUS } from '../data/foes.js';
+import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
 import { boardMove } from './board.js';
 import { cookAttack, slip } from './canteen.js';
-import { sneeze, watch } from './colleagues.js';
+import {
+  bounceRacer,
+  closeOff,
+  handOut,
+  jumpQueue,
+  protect,
+  race,
+  shove,
+  sneeze,
+  turnShield,
+  watch,
+} from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { carry, sorterAttack } from './mailroom.js';
 import { companyCarMove } from './carpark.js';
@@ -157,6 +168,25 @@ export function brain(e, dt) {
     watch(e, a, d, dt);
   }
   if (e.role === 'virus') virus(e, d, dt);
+  if (e.role === 'report') {
+    const lost = 1 - e.hp / e.mh;
+    e.size = 1 - (1 - REPORT.size) * lost;
+    e.r = e.f.r * e.size;
+    v *= 1 + REPORT.haste * lost;
+  }
+  if (e.role === 'auditor') turnShield(e, a, dt);
+  if (e.role === 'council') {
+    if (d < 210) v = d < 150 ? -v * 0.7 : 0;
+    protect(e);
+  }
+  if (e.role === 'birthday') handOut(e);
+  if (e.role === 'sysadmin') {
+    if (d < 230) v = d < 170 ? -v * 0.7 : 0;
+    closeOff(e, d);
+  }
+  if (e.role === 'queuejumper') jumpQueue(e, a, d);
+  if (e.covered > 0) e.covered -= dt;
+  if (e.blocked > 0) e.blocked -= dt;
   if (e.haste > 0) {
     e.haste -= dt;
     v *= 1.35;
@@ -186,6 +216,7 @@ export function brain(e, dt) {
     v = abs(e.v) * 0.6;
   }
   if (e.role === 'sneezer' && sneeze(e, atan2(dy, dx), d)) v = 0;
+  if (e.role === 'racer') [a, v] = race(e, a, v, d, dt);
   if (e.flee > 0) v = min(v * 1.25, game.p.v * THEFT.speed);
   if (e.k === 'printer' && e.act <= 0) {
     e.n++;
@@ -279,6 +310,7 @@ export function brain(e, dt) {
     e.dash -= dt;
     a = e.ang;
     v = 520;
+    if (e.role === 'queuejumper') shove(e);
   }
   if (e.turn > 0) {
     e.turn -= dt;
@@ -308,7 +340,8 @@ export function brain(e, dt) {
   e.ky *= q;
   e.fl -= dt;
   e.cup -= dt;
-  if (!e.f.boss)
+  /* nobody pushes whoever is charging or racing off their line */
+  if (!e.f.boss && !(e.dash > 0 || e.race > 0))
     near(e.x, e.y, e.r - 30, (o) => {
       if (o === e || o.f.boss) return;
       const x = e.x - o.x,
@@ -323,8 +356,10 @@ export function brain(e, dt) {
       }
     });
   if (!e.f.fly && !e.f.boss) {
-    const q = solid(e);
-    if (q && e.turn <= 0) {
+    const { x, y } = e,
+      q = solid(e);
+    if (q && e.race > 0) bounceRacer(e, e.x - x, e.y - y);
+    else if (q && e.turn <= 0) {
       if (!q.wide) e.turn = 0.45;
       else if (abs(e.x - q.x) < q.w) {
         const m = q.y - q.h / 2;

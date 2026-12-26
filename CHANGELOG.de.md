@@ -2,6 +2,18 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.102] - 2026-12-26
+
+### Neu
+- Praktikumsbericht ab 11:00 Uhr, ein dicker Stapel Papier, der mit jedem Treffer kleiner und schneller wird. Auf Stockwerken mit wenig Papier kommt er nicht vor.
+- Drehstuhl-Raser ab 14:00 Uhr. Er nimmt Anlauf, rast geradeaus, prallt von Möbeln ab und ist danach benommen.
+- Steuerprüfer ab 15:00 Uhr. Sein Schild aus Akten hält alles ab außer Pfützen und Pflanzen, triff ihn also von hinten.
+- Betriebsrat ab 16:00 Uhr. An jedem Gegner in seiner Nähe prallt der erste Treffer ab.
+- Drei Kollegen, die ab 13:00 Uhr auf je einem Stockwerk bleiben: Das Geburtstagskind im Großraumbüro verteilt Kuchen, der Gegner heilt, wenn du ihn nicht vorher schnappst. Der Systemadministrator im Serverraum sperrt dir mit Absperrband den Weg ab. Der Vordrängler in der Kantine schiebt alle zur Seite.
+
+### Geändert
+- Die neuen Gegner ersetzen einen Teil der Aktenordner, Diebe, Kopierer und Kollegen und kommen nicht obendrauf.
+
 ## [0.1.101] - 2026-12-26
 
 ### Neu
