@@ -124,7 +124,8 @@
       const weapon = Object.keys(ACCESSORIES).find((k) => ACCESSORIES[k] === o.k);
       return (p.w[weapon] ? 3 : 1) - (p.p[o.k] || 0) * 0.4 + Math.random();
     }
-    if (o.x) return Math.random();
+    /* Das Butterbrot lohnt sich nur bei wenig Leben, kleine Boni immer */
+    if (o.x) return o.k === 'bread' && p.hp > p.mh / 2 ? 0 : Math.random();
     const fresh = Object.keys(p.w).length < 3 ? 3 : 1.5;
     return (p.w[o.k] ? 2.5 + p.w[o.k] * 0.2 : fresh) + Math.random();
   }

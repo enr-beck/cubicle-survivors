@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.42] - 2026-12-26
+
+### Neu
+- Sind Waffen und Ausstattung voll ausgebaut, gibt es beim Levelaufstieg kleine Boni, die sich unbegrenzt stapeln: 2 % mehr Schaden, 1 % mehr Tempo oder 5 mehr Leben. In der täglichen Schicht gibt es sie ab dem 1. Januar 2027.
+
 ## [0.1.41] - 2026-12-26
 
 ### Geändert
