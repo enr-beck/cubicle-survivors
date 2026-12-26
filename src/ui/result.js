@@ -4,13 +4,14 @@ import { texts, euro, formatNumber, formatDate } from '../i18n.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
 import { PAYOUT } from '../data/goals.js';
 import { WEAP } from '../data/weapons.js';
-import { PLACES, DAY_TYPES } from '../data/days.js';
+import { PLACES, DAY_TYPES, STRESS_PAY } from '../data/days.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
 import { stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
 import { payFactor, shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
 import { settleGoal } from '../game/goals.js';
+import { maxStress, raiseStress } from '../game/stress.js';
 import { recordRound } from '../game/statistics.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
@@ -30,6 +31,7 @@ const wage = () =>
     (game.T / 6 + game.kills / 40 + game.bonus + (game.won ? 150 : 0)) *
       game.day.money *
       PLACES[game.place].money *
+      (1 + STRESS_PAY * game.stress) *
       payFactor(),
   );
 
@@ -45,7 +47,9 @@ export function finish(win) {
   recordRound(win);
   const ti = DAY_TYPES.indexOf(game.day),
     unlocksDay = win && ti === S.maxDay && ti < DAY_TYPES.length - 1;
+  const stressBefore = maxStress(game.place);
   if (unlocksDay) S.maxDay++;
+  if (win) raiseStress();
   if (win && ti === 2) earn('quarter');
   if (win) unlockCharacters('win');
   if (win) earn(PLACES[game.place].achievement);
@@ -63,7 +67,11 @@ export function finish(win) {
   const t = texts.result;
   $('eh').textContent = win ? t.won : game.T > 480 ? t.lostLate : t.lost(clock(game.T));
   $('ep').textContent = win
-    ? texts.places[game.place].won + (unlocksDay ? t.dayUnlocked(texts.days[S.maxDay].name) : '')
+    ? texts.places[game.place].won +
+      (unlocksDay ? t.dayUnlocked(texts.days[S.maxDay].name) : '') +
+      (maxStress(game.place) > stressBefore
+        ? t.stressUnlocked(texts.stress.level(maxStress(game.place)))
+        : '')
     : pick(t.comfort);
   const nb = !best || (win && !best.won) || ((win === !!best.won || win) && game.T > best.t);
   if (!game.dailyRun && nb && !(best && best.won && !win)) {
@@ -80,7 +88,9 @@ export function finish(win) {
       : []),
     [
       t.day,
-      texts.days[ti].name + (game.place === 'office' ? '' : ', ' + texts.places[game.place].name),
+      texts.days[ti].name +
+        (game.place === 'office' ? '' : ', ' + texts.places[game.place].name) +
+        (game.stress ? ', ' + texts.stress.level(game.stress) : ''),
     ],
     [t.time, t.clock(clock(game.T))],
     [t.kills, game.kills],

@@ -46,6 +46,7 @@ import { DOOR, doorAngle } from '../game/executive.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
+import { rollPause } from '../game/roll.js';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { SWAP } from '../game/server-bosses.js';
 
@@ -1236,7 +1237,9 @@ export function draw(t) {
     );
     g.restore();
   };
-  if (game.boss && !inV(game.boss, -10)) arrow(game.boss, '#ff8a3c');
+  /* Of the board only the member that has the floor counts */
+  for (const e of game.foes)
+    if (e.f.boss && !e.f.part && (!e.board || e === game.boss) && !inV(e, -10)) arrow(e, '#ff8a3c');
   const thief = game.foes.find((e) => e.loot.length);
   if (thief && !inV(thief, -10)) arrow(thief, '#ffd94a');
   if (game.cake && !inV(game.cake, -10)) arrow(game.cake, '#ff9dae');
@@ -1264,7 +1267,7 @@ function drawRing(p, y) {
   if (left > FLASH) {
     arc(0, 1, 'rgba(20,14,28,.6)', 5);
     /* starts at the front, where the figure does not cover it */
-    arc(TAU / 4, 1 - left / ROLL.every, '#ffd94a', 3.5);
+    arc(TAU / 4, 1 - left / rollPause(), '#ffd94a', 3.5);
   } else arc(0, 1, left > 0 ? '#fff' : '#ffd94a', left > 0 ? 6 : 3.5);
 }
 

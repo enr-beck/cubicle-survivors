@@ -3,7 +3,7 @@ import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { icon, badge, portrait } from '../graphics/sprites.js';
 import { WEAP, PASS } from '../data/weapons.js';
-import { PLACES, DAY_TYPES } from '../data/days.js';
+import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
 import { S, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
@@ -11,6 +11,7 @@ import { show, choiceText } from './screens.js';
 import { traits } from './traits.js';
 import { GOALS, STAKES } from '../data/goals.js';
 import { agreement, goalText } from '../game/goals.js';
+import { maxStress, currentStress, drawback } from '../game/stress.js';
 import { showLooks, connectLooks } from './looks.js';
 import { showStatistics } from './statistics.js';
 
@@ -71,6 +72,14 @@ export function office() {
     (o, i) =>
       `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${i > S.maxDay ? 'disabled' : ''}><strong>${texts.days[i].name}</strong><span>${i > S.maxDay ? t.surviveDay(texts.days[i - 1].name) : texts.days[i].text}</span><em>${pay(o)}</em></button>`,
   ).join('');
+  $('stress').innerHTML = [0, ...STRESS.map((_, i) => i + 1)]
+    .map((n) => {
+      const s = texts.stress,
+        locked = n > maxStress(S.place),
+        name = n ? s.levels[STRESS[n - 1].k].name : s.none;
+      return `<button id="stress-${n}" data-i="${n}" aria-pressed="${currentStress() === n}" ${locked ? 'disabled' : ''}><strong>${n ? n + '. ' : ''}${name}</strong><span>${n ? drawback(n) : s.noneText}${locked ? '<br>' + s.locked(n) : ''}</span><em>${pay({ money: 1 + n * STRESS_PAY })}</em></button>`;
+    })
+    .join('');
   showGoals();
   showLooks();
   $('upgrades').innerHTML = Object.entries(UPGRADES)
@@ -137,6 +146,12 @@ $('days').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   S.day = +b.dataset.i;
+  redo(b.id);
+};
+$('stress').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  S.stress = +b.dataset.i;
   redo(b.id);
 };
 $('places').onclick = (e) => {
