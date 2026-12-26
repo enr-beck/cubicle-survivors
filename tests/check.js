@@ -115,7 +115,7 @@ const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
-const { SLOW, slowed, updateBits } = await import('../src/game/debris.js');
+const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
@@ -135,7 +135,7 @@ const { goalText } = await import('../src/game/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES } = await import('../src/graphics/badges.js');
 const { ART } = await import('../src/graphics/art.js');
-const { titleCast } = await import('../src/graphics/render.js');
+const { draw, titleCast } = await import('../src/graphics/render.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 
 /* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
@@ -1825,6 +1825,27 @@ const CHECKS = {
           assert.strictEqual(game.bits.length + game.flares.length, 0, level + '/' + k);
         }
       }
+    } finally {
+      settings.effects = null;
+    }
+  },
+  'Effekte: Jeder zerfallende Gegner lässt sich zeichnen, auch als Kopie und bei Nacht'() {
+    settings.effects = 'full';
+    try {
+      for (const place of Object.keys(DAYS.PLACES))
+        for (const k in FOE)
+          for (const by of [null, {}]) {
+            startIdle();
+            game.place = place;
+            const e = spawn(k, 300, 0, by);
+            game.T = 500;
+            game.boss = e.f.boss ? e : null;
+            draw(1);
+            hit(e, e.hp + 1, 'mail');
+            /* genug Funken, damit jede Farbe vorkommt */
+            for (let i = 0; i < 5; i++) shatter(e, 60, ['#fff']);
+            draw(1);
+          }
     } finally {
       settings.effects = null;
     }

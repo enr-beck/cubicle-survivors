@@ -491,6 +491,10 @@ function drawVirusMark(e) {
 }
 
 export function draw(t) {
+  /* Bricht ein Bild mit einem Fehler ab, soll das nächste trotzdem normal beginnen. Bliebe etwa
+     „lighter“ stehen, würde das Spielfeld mit jedem Bild heller, bis es ganz weiß ist. */
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
   const sh = shaking() ? game.shake : 0,
     sx = rnd(-sh, sh) * 0.6,
     sy = rnd(-sh, sh) * 0.6;

@@ -13,6 +13,9 @@ const canvas = (w, h) => {
   return c;
 };
 
+/* '#fff' ausgeschrieben, damit sich die Deckkraft anhängen lässt */
+const full = (color) => (color.length === 4 ? color.replace(/[^#]/g, '$&$&') : color);
+
 /* Weicher Fleck in einer Farbe, einmal gezeichnet und dann gemerkt */
 const spots = {};
 function spot(color) {
@@ -29,7 +32,7 @@ function spot(color) {
     x.globalAlpha = 1;
     r.addColorStop(
       at,
-      color +
+      full(color) +
         floor(a * 255)
           .toString(16)
           .padStart(2, '0'),
@@ -280,6 +283,18 @@ const SCALE = 0.17;
    Gibt false zurück, wenn stattdessen die einfache Dämmerung gezeichnet werden soll. */
 export function drawLight(a, b, t) {
   if (!allEffects()) return false;
+  g.save();
+  try {
+    paintLight(a, b, t);
+  } finally {
+    /* auch nach einem Fehler, sonst sammeln sich die Lichter von Bild zu Bild an */
+    g.restore();
+    shown = lights;
+    lights = [];
+  }
+  return true;
+}
+function paintLight(a, b, t) {
   const n = evening(),
     dark = game.ev?.k === 'dark',
     left = cam.x - a - 12,
@@ -347,9 +362,6 @@ export function drawLight(a, b, t) {
     }
   for (const o of game.flares) if (o.k !== 'boss') FLARES[o.k](o, t);
   g.restore();
-  shown = lights;
-  lights = [];
-  return true;
 }
 
 /* Lichtquellen des letzten Bildes als kleine Karte, für das Überstrahlen auf der Grafikkarte (post.js) */
