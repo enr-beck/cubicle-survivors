@@ -11,6 +11,17 @@ export default {
     clockIn: 'Clock in',
     dailyShift: 'Daily shift',
     changelog: "What's new?",
+    settings: 'Settings',
+    on: 'On',
+    off: 'Off',
+    sound: 'Sound',
+    music: 'Music',
+    sounds: 'Sound effects',
+    quieter: 'Quieter',
+    louder: 'Louder',
+    fullscreen: 'Full screen',
+    resolution: 'Resolution',
+    shake: 'Screen shake',
     copyResult: 'Copy result',
     shareLabel: 'Result to share',
     languageLabel: 'Language',
@@ -52,6 +63,11 @@ export default {
     overtime: 'Work overtime',
   },
 
+  settings: {
+    resolution: (width, height) =>
+      width + ' × ' + height + ' pixels. Lower is blurrier but runs more smoothly.',
+    fullscreenFailed: 'The browser only allows full screen by mouse, finger or keyboard.',
+  },
   title: {
     office: (money) => 'HR office (' + money + ')',
     noBest: 'none yet',

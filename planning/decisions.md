@@ -242,6 +242,14 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 - **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
 - **Wirkung der Ausstattung:** steht als Zahl je Stufe in `PASS` unter `gives`. Spiel und Anzeige rechnen mit denselben Werten.
 
+## Einstellungen
+- **Zugang:** vom Startbildschirm und aus der Pause. Zurück geht es dorthin, wo man herkam, die Runde bleibt angehalten.
+- **Eigener Speicherschlüssel** `cubicle-survivors-settings`, getrennt vom Spielstand: Lautstärke und Auflösung passen zum Gerät. Gleicht Steam später Spielstände ab, bleiben sie je Gerät.
+- **Auflösung in Prozent** des Fensters (100, 75, 50) statt fester Werte wie 1920 × 1080. So stimmt sie in jedem Fenster und auf dem Handy, und das Bild wird nie verzerrt. Menüs und Anzeigen bleiben scharf. Bei 100 % gilt weiter die Grenze von zwei Bildpunkten je Pixel.
+- **Lautstärke:** Musik und Geräusche getrennt in Zehnerschritten, 100 % ist die bisherige Lautstärke. In den Einstellungen läuft die Musik, damit man den Unterschied hört.
+- **Bildschirmwackeln:** ohne eigene Wahl aus, wenn das Gerät weniger Bewegung wünscht.
+- **Vollbild wird nicht gespeichert,** weil Browser es nur nach Klick, Tippen oder Taste erlauben. Ein Knopf am Controller zählt dafür nicht unbedingt, dann erscheint ein Hinweis. Wo der Browser kein Vollbild kann, fehlt die Zeile.
+
 ## Musik
 - **Fünf Stücke je Stockwerk:** im Großraumbüro ruhig und jazzig, im Serverraum elektronisch, in der Kantine Tänze wie Polka, Walzer und Mambo. Das erste Stück im Großraumbüro gefällt Enrico und bleibt Ton für Ton gleich, `tests/check.js` prüft das.
 - **Wechsel:** In jeder Runde werden die Stücke neu gemischt (Wunsch von Enrico). Jedes läuft rund anderthalb Minuten bis zum Ende seiner Melodie, an einem Arbeitstag kommen alle fünf dran. Auch in der täglichen Schicht ist die Reihenfolge zufällig, weil Musik nichts am Spiel ändert.

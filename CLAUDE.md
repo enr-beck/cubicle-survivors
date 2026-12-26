@@ -14,6 +14,7 @@
 - `src/main.js`: Einstieg mit der Spielschleife
 - `src/state.js`: `game`, der veränderliche Zustand der laufenden Runde, den alle Module teilen
 - `src/save.js`: Spielstand laden, übersetzen und speichern
+- `src/settings.js`: Einstellungen des Geräts laden und speichern, der Bildschirm dazu ist `src/ui/settings.js`
 - `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Controller, Ton, Helfer
 - `src/music.js`: übersetzt die Musikstücke aus `src/data/music.js` in Töne und wechselt sie in der Runde
 - `src/changelog.js`: zerlegt `CHANGELOG.md` und `CHANGELOG.de.md` für „Was ist neu?“ im Spiel

@@ -14,7 +14,7 @@ import {
   clamp,
   max,
 } from '../util.js';
-import { g, calm, cam, W, H, Z, D, vis } from '../canvas.js';
+import { g, calm, shaking, cam, W, H, Z, D, vis } from '../canvas.js';
 import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
@@ -477,7 +477,7 @@ function drawVirusMark(e) {
 }
 
 export function draw(t) {
-  const sh = calm ? 0 : game.shake,
+  const sh = shaking() ? game.shake : 0,
     sx = rnd(-sh, sh) * 0.6,
     sy = rnd(-sh, sh) * 0.6;
   cam.x = game.p.x;

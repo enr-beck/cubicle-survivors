@@ -1,11 +1,15 @@
 /* Musik und Geräusche. */
 import { random, $ } from './util.js';
-import { stored } from './save.js';
+import { S, stored } from './save.js';
 import { game } from './state.js';
 import { playlist, playNote } from './music.js';
+import { volume } from './settings.js';
 
 let AC = null,
   out = null,
+  /* eigene Lautstärke für Musik und Geräusche */
+  musicOut = null,
+  soundsOut = null,
   mute = false,
   music = null,
   player = null,
@@ -22,13 +26,25 @@ export function audio() {
       out = AC.createGain();
       out.gain.value = mute ? 0 : 0.5;
       out.connect(AC.destination);
+      musicOut = AC.createGain();
+      soundsOut = AC.createGain();
+      applyVolume();
+      musicOut.connect(out);
+      soundsOut.connect(out);
     }
     if (AC.state === 'suspended') AC.resume().catch(() => {});
   } catch (e) {}
 }
 
+export function applyVolume() {
+  if (!AC) return;
+  musicOut.gain.value = volume('music');
+  soundsOut.gain.value = volume('sounds');
+}
+export const isMuted = () => mute;
+
 function tone(f, t, d, v, type = 'triangle', to = f) {
-  if (AC) playNote(AC, out, t, { f, to, v, d, type });
+  if (AC) playNote(AC, soundsOut, t, { f, to, v, d, type });
 }
 
 export function sfx(k) {
@@ -69,20 +85,24 @@ export function sfx(k) {
   if (k === 'win')
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.13, 0.4, 0.2));
 }
+/* Auch in den Einstellungen, damit man die Lautstärke hört. Beim Stromausfall schweigt die Musik nur im Spiel. */
+const musicPlays = () =>
+  game.state === 'settings' || (game.state === 'play' && game.ev?.k !== 'dark');
 setInterval(() => {
-  if (!AC || mute || game.state !== 'play' || game.ev?.k === 'dark') {
+  if (!AC || mute || !musicPlays()) {
     nextT = 0;
     return;
   }
   /* Jede Runde hat eine neue Spielfigur und beginnt mit einem neuen Stück */
-  if (game.p !== player) {
+  if (!music || game.p !== player) {
     player = game.p;
-    music = playlist(game.place);
+    /* In den Einstellungen gab es vielleicht noch gar keine Runde */
+    music = playlist(player ? game.place : S.place);
   }
   if (!nextT) nextT = AC.currentTime + 0.05;
   while (nextT < AC.currentTime + 0.25) {
     const { notes, late, wait } = music.next(game.boss);
-    for (const note of notes) playNote(AC, out, nextT + late, note);
+    for (const note of notes) playNote(AC, musicOut, nextT + late, note);
     nextT += wait;
   }
 }, 80);

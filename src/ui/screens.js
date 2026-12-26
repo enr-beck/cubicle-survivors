@@ -8,7 +8,7 @@ import { agreement, goalStatus, stakeHint } from '../game/goals.js';
 
 export function show(s) {
   game.state = s;
-  for (const k of ['title', 'changelog', 'shop', 'daily', 'level', 'pause', 'end'])
+  for (const k of ['title', 'changelog', 'settings', 'shop', 'daily', 'level', 'pause', 'end'])
     $(k).hidden = k !== s;
   $('hud').hidden = outsideRun();
   if (s === 'title' || s === 'end') labels();
@@ -18,7 +18,7 @@ export function show(s) {
   const choosing = s === 'level' || s === 'pause';
   if (choosing) showEquipment(s);
   /* Die Seitenleiste zeigt dieselben Symbole */
-  $('slots').style.visibility = choosing ? 'hidden' : '';
+  $('slots').style.visibility = choosing || s === 'settings' ? 'hidden' : '';
   $('msg').style.visibility = s === 'play' ? '' : 'hidden';
   game.stick = null;
   if (s === 'play') game.hudT = 0;

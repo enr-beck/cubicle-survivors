@@ -12,6 +12,17 @@ export default {
     clockIn: 'Einstempeln',
     dailyShift: 'Tägliche Schicht',
     changelog: 'Was ist neu?',
+    settings: 'Einstellungen',
+    on: 'An',
+    off: 'Aus',
+    sound: 'Ton',
+    music: 'Musik',
+    sounds: 'Geräusche',
+    quieter: 'Leiser',
+    louder: 'Lauter',
+    fullscreen: 'Vollbild',
+    resolution: 'Auflösung',
+    shake: 'Bildschirmwackeln',
     copyResult: 'Ergebnis kopieren',
     shareLabel: 'Ergebnis zum Teilen',
     languageLabel: 'Sprache',
@@ -53,6 +64,11 @@ export default {
     overtime: 'Überstunden machen',
   },
 
+  settings: {
+    resolution: (width, height) =>
+      width + ' × ' + height + ' Pixel. Weniger ist unschärfer, läuft aber flüssiger.',
+    fullscreenFailed: 'Vollbild erlaubt der Browser nur mit Maus, Finger oder Tastatur.',
+  },
   title: {
     office: (money) => 'Personalbüro (' + money + ')',
     noBest: 'noch keiner',

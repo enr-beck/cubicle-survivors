@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.53] - 2026-12-26
+
+### Added
+- Settings on the title screen and in the pause menu: separate volume for music and sound effects, language, full screen, resolution and screen shake. ([#52](https://github.com/enr-beck/cubicle-survivors/pull/52))
+
 ## [0.1.52] - 2026-12-26
 
 ### Changed

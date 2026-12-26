@@ -55,7 +55,7 @@
     <div class="over" id="title">
       <div class="card">
         <h1>Feierabend:<br />Cubicle Survivors</h1>
-        <div id="language" role="group" data-label="languageLabel">
+        <div id="language" class="segments" role="group" data-label="languageLabel">
           <button data-language="de" lang="de" aria-label="Deutsch">DE</button>
           <button data-language="en" lang="en" aria-label="English">EN</button>
         </div>
@@ -85,7 +85,10 @@
           <button class="alt todaily" data-text="dailyShift"></button
           ><button class="alt toshop"></button>
         </div>
-        <button id="news" data-text="changelog"></button>
+        <div class="links">
+          <button id="titleSettings" data-text="settings"></button
+          ><button id="news" data-text="changelog"></button>
+        </div>
       </div>
     </div>
 
@@ -94,6 +97,64 @@
         <h2 data-text="changelog"></h2>
         <div id="versions"></div>
         <div class="foot"><button class="alt" id="newsBack" data-text="back"></button></div>
+      </div>
+    </div>
+
+    <div class="over" id="settings" hidden>
+      <div class="card">
+        <h2 data-text="settings"></h2>
+        <div class="setting" id="soundSwitch" role="group" data-label="sound">
+          <span data-text="sound"></span>
+          <div class="segments">
+            <button data-value="on" data-text="on"></button
+            ><button data-value="off" data-text="off"></button>
+          </div>
+        </div>
+        <div class="setting" id="music" role="group" data-label="music">
+          <span data-text="music"></span>
+          <div class="segments">
+            <button data-value="-1" data-label="quieter">−</button><output></output
+            ><button data-value="1" data-label="louder">+</button>
+          </div>
+        </div>
+        <div class="setting" id="sounds" role="group" data-label="sounds">
+          <span data-text="sounds"></span>
+          <div class="segments">
+            <button data-value="-1" data-label="quieter">−</button><output></output
+            ><button data-value="1" data-label="louder">+</button>
+          </div>
+        </div>
+        <div class="setting" id="settingsLanguage" role="group" data-label="languageLabel">
+          <span data-text="languageLabel"></span>
+          <div class="segments">
+            <button data-language="de" lang="de" aria-label="Deutsch">DE</button
+            ><button data-language="en" lang="en" aria-label="English">EN</button>
+          </div>
+        </div>
+        <div class="setting" id="fullscreen" role="group" data-label="fullscreen">
+          <span data-text="fullscreen"></span>
+          <div class="segments">
+            <button data-value="on" data-text="on"></button
+            ><button data-value="off" data-text="off"></button>
+          </div>
+        </div>
+        <div class="setting" id="resolution" role="group" data-label="resolution">
+          <span data-text="resolution"></span>
+          <div class="segments">
+            <button data-value="100"></button><button data-value="75"></button
+            ><button data-value="50"></button>
+          </div>
+          <p id="resolutionHint"></p>
+        </div>
+        <div class="setting" id="shake" role="group" data-label="shake">
+          <span data-text="shake"></span>
+          <div class="segments">
+            <button data-value="on" data-text="on"></button
+            ><button data-value="off" data-text="off"></button>
+          </div>
+        </div>
+        <p id="settingsStatus" role="status"></p>
+        <button class="alt" id="settingsBack" data-text="back"></button>
       </div>
     </div>
 
@@ -191,6 +252,7 @@
         <p data-text="pauseText"></p>
         <p id="pauseGoal"></p>
         <button class="go" id="resume" data-text="resume"></button>
+        <button class="alt" id="pauseSettings" data-text="settings"></button>
         <button class="alt" id="quit" data-text="quit"></button>
       </div>
       <aside class="equipment" data-label="bonuses"></aside>
