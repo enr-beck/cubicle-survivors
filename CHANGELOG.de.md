@@ -5,7 +5,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ## [0.1.104] - 2026-12-26
 
 ### Geändert
-- Das Großraumbüro ist wieder etwas schwerer: Gegner machen 6 % mehr Schaden, und es kommen ein paar mehr. Es war leichter geworden als gedacht.
+- Das Großraumbüro ist wieder etwas schwerer: Es kommen rund 9 % mehr Gegner. Es war leichter geworden als gedacht.
 
 ## [0.1.103] - 2026-12-26
 

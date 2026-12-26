@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.104] - 2026-12-26
 
 ### Changed
-- The open-plan office is slightly harder again: enemies deal 6% more damage and a few more of them come. It had become easier than intended. ([#103](https://github.com/enr-beck/cubicle-survivors/pull/103))
+- The open-plan office is slightly harder again: about 9% more enemies come. It had become easier than intended. ([#103](https://github.com/enr-beck/cubicle-survivors/pull/103))
 
 ## [0.1.103] - 2026-12-26
 

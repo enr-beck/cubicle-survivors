@@ -23,8 +23,8 @@ export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
 export const PLACES = {
   office: {
     money: 1,
-    dm: 1.15,
-    count: 1.12,
+    dm: 1.08,
+    count: 1.2,
     achievement: 'manager',
     alternates: { printer: 'coffeemaker' },
   },
