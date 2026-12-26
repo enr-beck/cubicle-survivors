@@ -1,5 +1,5 @@
 /* Spielstand im Browserspeicher. */
-import { max, floor, clamp } from './util.js';
+import { min, max, floor, ceil, clamp } from './util.js';
 import { DAY_TYPES, PLACES } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 import { LOOKS } from './data/looks.js';
@@ -14,8 +14,9 @@ const write = (career) => {
 export const save = () => write(S);
 /* Ab Version 2 muss man Bürostuhl und Rundmail freischalten. Stände ohne Version sind älter und behalten beide.
    Ab Version 3 gehören Gummiband und Zimmerpflanze zu anderen Erfolgen. Wer die früheren schon hatte, behält die Waffen:
-   Diese Erfolge stehen in formerly, passend zum gleichnamigen Feld in src/data/weapons.js. */
-const VERSION = 3;
+   Diese Erfolge stehen in formerly, passend zum gleichnamigen Feld in src/data/weapons.js.
+   Ab Version 4 haben viele Upgrades zehn kleinere Stufen, und alle haben neue Preise. */
+const VERSION = 4;
 const FORMER = ['paperjam', 'greenthumb'];
 /* Das Spiel hieß früher „Feierabend“, Schlüssel, Feldnamen und Kennungen im Speicher waren deutsch. Solche Stände werden beim Laden übersetzt und bleiben unter dem alten Schlüssel unverändert liegen. */
 const OLD_KEYS = { career: 'karriere', best: 'best', sound: 'ton' };
@@ -69,6 +70,37 @@ function readSave() {
   n.place = id(n.place);
   n.upgrades = Object.fromEntries(Object.entries(n.upgrades || {}).map(([k, v]) => [id(k), v]));
   return n;
+}
+
+/* Upgrades bis Version 3: Preise p und wie viele neue Stufen mindestens so viel bringen wie eine alte */
+const OLD_UPGRADES = {
+  cushion: { p: [60, 110, 180, 270, 380], factor: 2 },
+  insoles: { p: [80, 160, 280], factor: 3 },
+  glasses: { p: [80, 140, 220, 320, 440], factor: 2 },
+  council: { p: [70, 150, 260], factor: 1 },
+  raise: { p: [120, 240, 400], factor: 5 / 3 },
+  sicknote: { p: [500], factor: 1 },
+  veto: { p: [250, 500], factor: 1 },
+  thermos: { p: [200, 400], factor: 2 },
+  nametag: { p: [200, 400], factor: 2 },
+  regular: { p: [800], factor: 1 },
+  flextime: { p: [800], factor: 1 },
+  course: { p: [300, 600], factor: 5 },
+  protection: { p: [300, 600], factor: 5 },
+  vouchers: { p: [200, 400], factor: 3 },
+};
+const total = (prices) => prices.reduce((sum, n) => sum + n, 0);
+/* Niemand verliert etwas: Die Wirkung bleibt mindestens gleich, und was heute billiger wäre, gibt es als Geld zurück. */
+function convertUpgrades(S) {
+  for (const k in OLD_UPGRADES) {
+    const { p, factor } = OLD_UPGRADES[k],
+      level = min(S.upgrades[k], p.length);
+    S.upgrades[k] = ceil(level * factor);
+    S.money += max(0, total(p.slice(0, level)) - total(UPGRADES[k].p.slice(0, S.upgrades[k])));
+  }
+  /* Auch die Runden der Statistik zählen Stufen. Welche es waren, ist nicht bekannt, deshalb anteilig:
+     bis Version 3 gab es 34 Stufen, seitdem 98. So bleibt jede Runde in ihrer Gruppe. */
+  for (const r of S.rounds) r.upgrades = min(98, Math.round((r.upgrades * 98) / 34));
 }
 
 /* Übernimmt nur Runden mit bekannten Kennungen */
@@ -128,6 +160,7 @@ export function loadCareer() {
       if (o.goal && Object.hasOwn(GOALS, o.goal.k) && STAKES.includes(o.goal.stake))
         S.goal = { k: o.goal.k, stake: o.goal.stake };
       S.rounds = loadRounds(o.rounds);
+      if (!(o.version >= 4)) convertUpgrades(S);
       const { owned, outfit, floors } = o.looks || {};
       S.looks.owned = Object.values(LOOKS)
         .flatMap(Object.keys)

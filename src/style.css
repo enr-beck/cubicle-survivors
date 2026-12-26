@@ -1228,14 +1228,22 @@ dd {
 }
 .pips {
   display: flex;
+  align-items: center;
   gap: 4px;
   margin-top: 5px;
 }
+/* zehn Stufen werden auf schmalen Handys schmaler */
 .pips i {
-  width: 16px;
+  flex: 0 1 16px;
   height: 7px;
   border-radius: 2px;
   background: #d9cfb6;
+}
+.pips b {
+  flex: none;
+  margin-left: 4px;
+  font-size: 13px;
+  line-height: 1.3;
 }
 .pips i.on {
   background: var(--red);

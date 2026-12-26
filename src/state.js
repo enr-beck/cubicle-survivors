@@ -107,13 +107,13 @@ const gearFactor = (field) => 1 + fromGear(field) / 100;
 export const BASE = { speed: 158, healing: 0.15, pickup: 62, hitPause: 0.45 };
 export const mulD = () =>
   gearFactor('dmg') *
-  (1 + 0.04 * shop('glasses')) *
+  (1 + 0.02 * shop('glasses')) *
   (1 + extra('praise') / 100) *
   (game.character.dmg || 1);
 export const mulC = () => gearFactor('cd') * (game.character.cd || 1);
 export const speedFactor = () => gearFactor('v') * (1 + extra('shortcut') / 100);
 export const armorFactor = () => gearFactor('armor');
-export const payFactor = () => (game.character.pay || 1) * (1 + 0.1 * shop('raise'));
+export const payFactor = () => (game.character.pay || 1) * (1 + 0.06 * shop('raise'));
 export const extraRolls = () => shop('council') + (game.character.rolls || 0);
 export const durationFactor = () => gearFactor('duration');
 /* zusätzliche Schüsse pro Salve, für andere Waffen 0 */
@@ -125,15 +125,15 @@ export const extraShots = (k) =>
       : 0;
 /* Heilung pro Sekunde und Umkreis, aus dem Erfahrung angezogen wird */
 export const healing = () =>
-  BASE.healing + fromGear('regen') + 0.1 * shop('thermos') + (game.character.regen || 0);
+  BASE.healing + fromGear('regen') + 0.05 * shop('thermos') + (game.character.regen || 0);
 export const pickupRange = () =>
-  BASE.pickup * gearFactor('mag') * (1 + 0.1 * shop('nametag')) * (game.character.mag || 1);
+  BASE.pickup * gearFactor('mag') * (1 + 0.05 * shop('nametag')) * (game.character.mag || 1);
 /* Essensmarken: Butterbrot und Kuchen heilen mehr */
-export const mealFactor = () => 1 + 0.15 * shop('vouchers');
+export const mealFactor = () => 1 + 0.05 * shop('vouchers');
 export const experienceFactor = () =>
-  gearFactor('xp') * (1 + 0.03 * shop('course')) * (game.character.xp || 1);
+  gearFactor('xp') * (1 + 0.006 * shop('course')) * (game.character.xp || 1);
 /* So viele Sekunden ist man nach einem Treffer unverwundbar */
-export const hitPause = () => BASE.hitPause + 0.05 * shop('protection');
+export const hitPause = () => BASE.hitPause + 0.01 * shop('protection');
 /* Aktenwagen: größere Geschosse */
 export const sizeFactor = () => gearFactor('size');
 export const weaponSlots = (character = game.character) => character.weapons || SLOTS;

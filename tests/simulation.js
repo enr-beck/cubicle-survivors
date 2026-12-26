@@ -1,10 +1,12 @@
 /* Misst die Schwierigkeit: Der Bot spielt viele Arbeitstage, verteilt auf mehrere Prozesse.
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen]
                             [--day 0|1|2] [--character hero|intern|...] [--weapons all|start]
-                            [--upgrades none|all|cushion:5,veto:3] [--goal weapons|gear|...]
+                            [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--file src/main.js]
    Mit --weapons start ist noch nichts freigeschaltet, wie in der ersten Runde.
    --upgrades legt fest, was im Büro-Shop gekauft ist, mit --goal gilt eine Zielvereinbarung.
+   Mit --upgrades random ist jedes Upgrade in etwa jeder zweiten Runde voll ausgebaut. Am Ende steht,
+   wie viel häufiger der Bot mit ihm gewann. So misst jede Runde alle Upgrades zugleich.
    Alle Figuren und Upgrades stehen in src/data/career.js, alle Ziele in src/data/goals.js. */
 import { execFile } from 'node:child_process';
 import os from 'node:os';
@@ -37,6 +39,10 @@ const ALLOWED = {
 /* Aus „cushion:5,veto:3“ werden die Stufen für den Spielstand */
 function parseUpgrades(s) {
   if (s === 'none') return {};
+  if (s === 'random')
+    return Object.fromEntries(
+      Object.entries(UPGRADES).map(([k, { p }]) => [k, Math.random() < 0.5 ? p.length : 0]),
+    );
   if (s === 'all')
     return Object.fromEntries(Object.entries(UPGRADES).map(([k, { p }]) => [k, p.length]));
   return Object.fromEntries(
@@ -82,7 +88,7 @@ async function runPart(o) {
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
     const { won, seconds, goal } = playDay(o.bot === 'smart');
-    results.push({ won, seconds, goal });
+    results.push({ won, seconds, goal, upgrades: { ...test.S.upgrades } });
   }
   process.stdout.write(JSON.stringify(results));
 }
@@ -120,6 +126,21 @@ async function distribute(o) {
   console.log(
     `${wins} von ${n} Runden gewonnen (${Math.round((wins / n) * 100)} %), Rundendauer im Median ${times[n >> 1]} s`,
   );
+  if (o.upgrades === 'random') {
+    console.log('Unterschied in Prozentpunkten mit und ohne Upgrade, dahinter der Standardfehler:');
+    for (const k in UPGRADES) {
+      const [on, off] = [true, false].map((bought) => {
+        const rounds = all.filter((e) => e.upgrades[k] > 0 === bought);
+        return { n: rounds.length, rate: rounds.filter((e) => e.won).length / rounds.length };
+      });
+      const error = Math.sqrt(
+        [on, off].reduce((sum, { n, rate }) => sum + (rate * (1 - rate)) / n, 0),
+      );
+      console.log(
+        `${k.padEnd(12)}${((on.rate - off.rate) * 100).toFixed(1).padStart(6)} ± ${(error * 100).toFixed(1)}`,
+      );
+    }
+  }
   if (o.goal !== 'none') {
     const reached = all.filter((e) => e.goal === 'done').length;
     console.log(

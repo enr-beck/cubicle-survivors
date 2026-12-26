@@ -157,7 +157,7 @@ for (const [language, texts] of Object.entries({ de, en }))
         character: characters[i % characters.length],
         place: ['office', 'server', 'canteen'][i % 3],
         day: i % 3,
-        upgrades: i % 34,
+        upgrades: i % 99,
         won: true,
         daily: i % 5 === 0,
       }));

@@ -77,7 +77,8 @@ export const currentBonuses = () => [
     blasterShots: extraShots('blaster'),
     shots: extraShots('stapler'),
     mag: percent(pickupRange() / BASE.pickup),
-    xp: percent(experienceFactor()),
+    /* mit einer Nachkommastelle, eine Stufe Fortbildung bringt weniger als 1 % */
+    xp: Math.round((experienceFactor() - 1) * 1000) / 10,
     pay: percent(payFactor()),
     rolls: extraRolls(),
     vetoes: shop('veto'),
