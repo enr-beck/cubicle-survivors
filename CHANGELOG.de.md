@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.52] - 2026-12-26
+
+### Geändert
+- Feinere Grafik auch in Serverraum und Kantine: Gegner, Bosse und Möbel haben Licht, Schatten und viele kleine Details.
+- Beide Böden haben feinere Fliesen und Kleinkram wie Schrauben, Etiketten, Servietten und Strohhalme. Er ist nur Deko und versperrt nie den Weg.
+
 ## [0.1.51] - 2026-12-26
 
 ### Neu

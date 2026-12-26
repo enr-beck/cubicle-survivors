@@ -10,8 +10,7 @@ Die Kantine ist fertig, siehe [Phase 001](phase-001-canteen.md). Die Chefetage s
 - **Boss:** der Vorstand, drei Gegner auf einmal, die sich gegenseitig schützen
 
 ## Feinere Grafik
-Das Großraumbüro ist fertig, siehe [decisions.md](decisions.md). Offen, wenn der Vergleich gefällt:
-- **Serverraum und Kantine:** Licht, feine Linien und Kleinkram am Boden wie im Großraumbüro
+Figuren, Möbel und Böden sind in allen Stockwerken fertig, siehe [decisions.md](decisions.md). Offen:
 - **Licht im Raum:** Lichtkegel, leuchtende Bildschirme, wärmeres Licht zum Feierabend
 - **Bewegungen:** mehr Zwischenbilder beim Laufen, Blinzeln, wippende Haare und Taschen
 - **Effekte:** Gegner zerfallen in Papierfetzen, Krümel oder Funken, dazu Mündungsblitze und Dampf
