@@ -64,7 +64,7 @@ export function fire(dt) {
         }
       } else if (game.p.cd[k] <= 0) {
         game.p.lasT = s[3] * durationFactor();
-        game.p.cd[k] = game.p.lasT + 2.4 * mulC();
+        game.p.cd[k] = game.p.lasT + WEAP[k].pause * mulC();
       }
       continue;
     }
@@ -142,7 +142,7 @@ export function fire(dt) {
           a: rnd(0, 6),
         });
       }
-      game.p.cd[k] = 3 * mulC();
+      game.p.cd[k] = WEAP[k].pause * mulC();
     }
     if (k === 'chair') {
       for (let i = 0; i < s[0]; i++) {
@@ -163,7 +163,7 @@ export function fire(dt) {
           h: new Map(),
         });
       }
-      game.p.cd[k] = 2.9 * mulC();
+      game.p.cd[k] = WEAP[k].pause * mulC();
     }
     if (k === 'rubberband') {
       const c = game.foes
@@ -216,7 +216,7 @@ export function fire(dt) {
         solid(q);
         game.plants.push(q);
       }
-      game.p.cd[k] = s[3] * 0.75 * mulC();
+      game.p.cd[k] = s[3] * WEAP[k].pauseShare * mulC();
     }
     if (k === 'blaster') {
       const dart = (a) =>

@@ -238,7 +238,37 @@ for (const [language, texts] of Object.entries({ de, en }))
     await page.evaluate(() => (window.test.s.p.lv = 1));
     await press(page.locator('#pau'));
     await readable('#pause', texts.goals.gear.name);
+    /* Explanation of every value */
+    const values = page.locator('#pause :is(.item, .stat)');
+    expect(await values.count()).toBeGreaterThan(20);
+    for (const value of await values.all()) {
+      await value.focus();
+      await readable('#tip');
+      await expect(page.locator('#tip')).toBeInViewport({ ratio: 1 });
+    }
     await expect(page.locator('#pauseGoal')).toContainText(texts.stress.level(5));
+    /* Cards of all weapons and gear, highest level and promoted, always as many as fit into a run */
+    const carried = await page.evaluate(() => {
+      const { w, p } = window.test.s.p;
+      return { w: { ...w }, p: { ...p } };
+    });
+    for (const level of [5, 6])
+      for (let i = 0; i < 3; i++) {
+        await page.evaluate(
+          ([w, p]) => Object.assign(window.test.s.p, { w, p }),
+          [
+            [texts.weapons, 5, level],
+            [texts.gear, 4, Math.min(level, 5)],
+          ].map(([names, slots, n]) => {
+            const some = Object.keys(names).slice(i * slots, (i + 1) * slots);
+            return Object.fromEntries(some.map((k) => [k, n]));
+          }),
+        );
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        await readable('#pause', texts.stats.names.hp);
+      }
+    await page.evaluate((o) => Object.assign(window.test.s.p, o), carried);
     await press(page.locator('#resume'));
 
     /* reshuffle several times to see many different cards */
@@ -536,7 +566,7 @@ test('Weapons and gear are separate and fit side by side', async ({ page, server
     await fits(counts);
 });
 
-test('Picking and pausing show the current bonuses and explain every icon', async ({
+test('Picking shows the current bonuses, pausing all values, with explanations', async ({
   page,
   server,
   press,
@@ -553,7 +583,14 @@ test('Picking and pausing show the current bonuses and explain every icon', asyn
   const explained = async (screen) => {
     const bar = page.locator(screen + ' .equipment'),
       icon = (k) => bar.locator(`[data-k=${k}]`);
-    await expect(bar).toContainText('+24 % Schaden');
+    if (screen === '#level') await expect(bar).toContainText('+24 % Schaden');
+    else {
+      const damage = bar.locator('[data-stat=dmg]');
+      await expect(damage).toContainText('124\u00a0%');
+      await (hasTouch ? damage.tap() : damage.hover());
+      await expect(tip).toContainText(de.gear.tiepin.name);
+      await expect(tip).toBeInViewport({ ratio: 1 });
+    }
     await expect(page.locator('#slots')).toBeHidden();
     const point = (locator) => (hasTouch ? locator.tap() : locator.hover());
     await point(icon('tiepin'));
