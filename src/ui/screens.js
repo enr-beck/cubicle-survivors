@@ -23,10 +23,11 @@ export function show(s) {
     'marathon',
     'level',
     'pause',
+    'credits',
     'end',
   ])
     $(k).hidden = k !== s;
-  $('hud').hidden = outsideRun();
+  $('hud').hidden = outsideRun() || s === 'credits';
   showUpdate();
   if (s === 'title' || s === 'end') labels();
   if (s === 'level') $('levelGoal').textContent = goalStatus();

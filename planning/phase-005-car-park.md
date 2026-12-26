@@ -1,6 +1,6 @@
 # Phase 005: Underground car park
 
-**Status:** confirmed by Enrico on 2026-12-26. Steps 1 to 3 are done, only the closing credits are open. Names, values and attacks below are suggestions by Claude.
+**Status:** confirmed by Enrico on 2026-12-26. Done, all four steps. Names, values and attacks below are suggestions by Claude.
 
 The underground car park becomes the seventh and last floor, after the executive floor. The board is defeated, now it is only a matter of getting to the car and going home. Whoever wins here sees the closing credits.
 
@@ -42,7 +42,7 @@ The boss from the first floor wants to go home too, and his car is blocking the 
 ## Closing credits
 - **When:** after every win in the car park, except in the boss marathon, which never gets that far on one floor.
 - **Scene:** Your character gets into a small old car, the barrier opens and it drives up the ramp into the sunset. Until now every day ended with "See you tomorrow at nine", this time the phone rings and nobody answers.
-- **Credits:** The text scrolls over the drive home: "Starring" with your character, all bosses with their portrait and a line on what became of them, the colleagues, and finally the numbers of your run. About 40 seconds in total.
+- **Credits:** The text scrolls over the drive home: "Starring" with your character, all bosses with their portrait and a line on what became of them, the colleagues, and finally the numbers of your run. About 50 seconds in total, 40 of them for the text: with twenty-two bosses it could not be read any faster.
 - **Skipping:** any time with a key, a tap or a button on the controller, after half a second so that nobody skips by accident. The usual result screen follows.
 - **Nothing gets lost:** Pay, achievements and unlocks are settled before the credits start. Closing the game during them costs nothing.
 - **Watching again:** a button in the HR office with the first win.
@@ -84,7 +84,7 @@ Every state of `main` goes live immediately. So the car park can only be selecte
 1. **Car park playable (done):** lanes, cars, barriers, the company car with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office, and a win ends with the usual result screen. First measurement.
 2. **Its own bosses (done):** pay station and parking attendant with portraits, second measurement.
 3. **Its own enemies (done):** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
-4. **Closing credits:** scene, text, music and the button in the HR office.
+4. **Closing credits (done):** scene, text, music and the button in the HR office.
 
 ## Checks
 - **`tests/check.js`:**

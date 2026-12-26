@@ -34,6 +34,7 @@
 - `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), achievement pictures (`badges.js`), floor coverings to buy (`floors.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
 - `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
 - `src/ui/`: screens and displays
+- `src/ui/credits.js`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.js`: the drive home behind them
 - `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build
 - `public/`: manifest and app icons, copied into the build unchanged
 - `docs/images/`: pictures for the README, not part of the game and not included in the build

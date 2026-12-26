@@ -5,6 +5,7 @@ import { game } from './state.js';
 import { pad } from './input.js';
 import { roll, rolledJustNow } from './game/roll.js';
 import { back, toggle } from './controls.js';
+import { skipCredits } from './ui/credits.js';
 import { toggleSound } from './ui/settings.js';
 
 /* Buttons of the standard mapping, named as on Xbox: https://w3c.github.io/gamepad/#remapping */
@@ -273,7 +274,12 @@ export function pollGamepad(now) {
   const hit = input.pressed.map((on, i) => on && !held[i]);
   held = input.pressed;
   if (hit[BACK]) toggleSound();
-  if (hit[START] && (game.state === 'play' || game.state === 'pause')) {
+  if (game.state === 'credits') {
+    if (hit.some((on, i) => on && i !== BACK)) {
+      setActive(true);
+      skipCredits();
+    }
+  } else if (hit[START] && (game.state === 'play' || game.state === 'pause')) {
     setActive(true);
     toggle();
   } else if (game.state === 'play') {

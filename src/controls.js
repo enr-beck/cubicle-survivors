@@ -8,6 +8,7 @@ import { reset } from './game/run.js';
 import { show } from './ui/screens.js';
 import { choose, cancelVeto } from './ui/offers.js';
 import { finish } from './ui/result.js';
+import { skipCredits } from './ui/credits.js';
 import { closeSettings, toggleSound } from './ui/settings.js';
 import { keys } from './input.js';
 
@@ -31,6 +32,16 @@ addEventListener('keydown', (e) => {
   if (/^Arrow|Space/.test(e.code) && game.state === 'play') e.preventDefault();
   if (e.repeat) {
     if (game.state === 'level') e.preventDefault();
+    return;
+  }
+  if (game.state === 'credits') {
+    if (e.code === 'KeyM') toggleSound();
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      /* Letting go must not press the button that is selected afterwards */
+      if (e.code === 'Space') rollKey = true;
+      skipCredits();
+    }
     return;
   }
   if (e.code === 'Space' && game.state === 'play') {

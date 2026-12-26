@@ -5,6 +5,7 @@ import { pen, dot, findEyes } from './primitives.js';
 import { framePose, posed } from './motion.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
+import { paintBoss } from './boss-portraits.js';
 import { BADGES, BADGE_SIZE } from './badges.js';
 import { paintPortrait } from './portraits.js';
 
@@ -176,4 +177,13 @@ export function portrait(k, outfit = '') {
 }
 
 /* Picture of an achievement with a reward */
+const bossPortraits = {};
+export function bossPortrait(k) {
+  if (bossPortraits[k]) return bossPortraits[k];
+  const c = document.createElement('canvas');
+  c.width = c.height = 144;
+  paintBoss(c.getContext('2d'), k, 144);
+  return (bossPortraits[k] = c.toDataURL());
+}
+
 export const badge = (k) => picture('badge/' + k, BADGE_SIZE, BADGE_SIZE, BADGES[k]);

@@ -19,6 +19,7 @@ import { applyLanguage } from './ui/language.js';
 import { deal, choose, strike, decline } from './ui/offers.js';
 import { slots } from './ui/equipment.js';
 import { finish } from './ui/result.js';
+import { runCredits, skipCredits } from './ui/credits.js';
 import { carsAround } from './game/carpark.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
@@ -35,6 +36,11 @@ function loop(ms) {
   const dt = min(0.05, (ms - prev) / 1000 || 0);
   prev = ms;
   pollGamepad(ms);
+  if (game.state === 'credits') {
+    runCredits(dt);
+    post(0, false);
+    return;
+  }
   if (outsideRun()) {
     drawTitle(ms / 1000);
     post(0, false);
@@ -170,4 +176,8 @@ if (location.hash === '#test')
       hud();
     },
     finish,
+    get credits() {
+      return game.credits;
+    },
+    skipCredits,
   };

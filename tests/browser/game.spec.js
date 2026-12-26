@@ -959,3 +959,57 @@ test('Boss portrait appears in a free corner, waits during a pause and leaves by
   await expect(page.locator('#boss')).toBeVisible();
   await expect(portrait).toBeHidden();
 });
+
+test('Closing credits are readable and can be skipped and watched again', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  const credits = page.locator('#credits'),
+    win = (t) =>
+      page.evaluate((t) => {
+        const { S, reset, finish } = window.test;
+        S.place = 'carpark';
+        S.achievements = ['executive'];
+        reset();
+        finish(true);
+        window.test.credits.t = t;
+      }, t);
+
+  await page.goto(server.url + '#test');
+  for (const texts of [de, en]) {
+    await page.reload();
+    await press(page.locator(`#language [data-language=${texts === de ? 'de' : 'en'}]`));
+    await win(10);
+    await expect(credits).toBeVisible();
+    await expect(page.locator('#creditsBox')).toHaveCSS('opacity', '1');
+    await expect(credits).toContainText(texts.credits.fates.companycar);
+    expect(await page.evaluate(findTextProblems, '#credits')).toEqual([]);
+  }
+
+  /* by itself, with the last line in the picture */
+  await win(48.5);
+  await expect(page.locator('#creditsRoll .last')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#end')).toBeVisible();
+
+  await win(1);
+  if (hasTouch) await page.touchscreen.tap(150, 300);
+  else await page.keyboard.press('Space');
+  await expect(page.locator('#end')).toBeVisible();
+  await expect(credits).toBeHidden();
+
+  await press(page.locator('#end .toshop'));
+  await press(page.locator('#tab-achievements'));
+  await press(page.locator('#toCredits'));
+  await expect(credits).toBeVisible();
+  await page.evaluate(() => {
+    /* a controller with the A button pressed */
+    const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0] };
+    pad.buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: i === 0 }));
+    window.test.credits.t = 1;
+    navigator.getGamepads = () => [pad];
+  });
+  await expect(page.locator('#shop')).toBeVisible();
+  await expect(page.locator('#panel-achievements')).toBeVisible();
+});

@@ -2,6 +2,7 @@
 import { random, $ } from './util.js';
 import { S, stored } from './save.js';
 import { game } from './state.js';
+import { CREDITS_TRACK } from './data/music.js';
 import { playlist, playNote } from './music.js';
 import { volume } from './settings.js';
 
@@ -13,6 +14,7 @@ let AC = null,
   mute = false,
   music = null,
   player = null,
+  farewell = false,
   floor = '',
   nextT = 0;
 const lastS = {};
@@ -118,6 +120,21 @@ export function sfx(k) {
     tone(880, t + 0.5, 0.45, 0.1, 'triangle', 620);
   }
   if (k === 'power') tone(400, t, 0.9, 0.22, 'sawtooth', 30);
+  /* the phone in the office, from up close and from the car */
+  if (k === 'ring' || k === 'ringfar')
+    for (const i of [0, 1])
+      for (let j = 0; j < 8; j++)
+        tone(
+          j % 2 ? 1180 : 940,
+          t + i * 0.62 + j * 0.055,
+          0.06,
+          k === 'ring' ? 0.05 : 0.02,
+          'square',
+        );
+  if (k === 'clunk') {
+    tone(190, t, 0.12, 0.2, 'triangle', 60);
+    tone(420, t, 0.04, 0.06, 'square', 200);
+  }
   if (k === 'party')
     [392, 392, 440, 392, 523, 494].forEach((f, i) =>
       tone(f, t + [0, 0.15, 0.3, 0.6, 0.9, 1.2][i], 0.3, 0.16),
@@ -127,19 +144,23 @@ export function sfx(k) {
 }
 /* Also in the settings, so that you can hear the volume. During a power cut the music is only silent in the game. */
 const musicPlays = () =>
-  game.state === 'settings' || (game.state === 'play' && game.ev?.k !== 'dark');
+  game.state === 'settings' ||
+  (game.state === 'credits' && !document.hidden) ||
+  (game.state === 'play' && game.ev?.k !== 'dark');
 setInterval(() => {
   if (!AC || mute || !musicPlays()) {
     nextT = 0;
     return;
   }
   /* Every run has a new player and starts with a new track, in the marathon every floor as well.
-     In the settings there may not have been a run at all yet. */
-  const place = game.p ? game.place : S.place;
-  if (!music || game.p !== player || (game.marathon && place !== floor)) {
+     In the settings there may not have been a run at all yet. The credits have a track of their own. */
+  const credits = game.state === 'credits',
+    place = game.p ? game.place : S.place;
+  if (!music || game.p !== player || credits !== farewell || (game.marathon && place !== floor)) {
     player = game.p;
     floor = place;
-    music = playlist(place);
+    farewell = credits;
+    music = playlist(place, credits && CREDITS_TRACK);
   }
   if (!nextT) nextT = AC.currentTime + 0.05;
   while (nextT < AC.currentTime + 0.25) {
