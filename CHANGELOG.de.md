@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.46] - 2026-12-26
+
+### Neu
+- Statistik im Personalbüro unter „Erfolge“: Das Spiel zählt ab jetzt deine Runden und Siege je Arbeitsplatz, Arbeitstag, Figur und Zahl der gekauften Upgrades. Die tägliche Schicht zählt extra, und alles bleibt auf deinem Gerät.
+
 ## [0.1.45] - 2026-12-26
 
 ### Neu

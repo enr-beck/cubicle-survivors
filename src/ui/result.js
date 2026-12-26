@@ -11,6 +11,7 @@ import { sfx } from '../sound.js';
 import { payFactor, shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
 import { settleGoal } from '../game/goals.js';
+import { recordRound } from '../game/statistics.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
 
@@ -41,6 +42,7 @@ export function finish(win) {
   game.paid += plus;
   S.money += plus;
   const goal = settleGoal(win);
+  recordRound(win);
   const ti = DAY_TYPES.indexOf(game.day),
     unlocksDay = win && ti === S.maxDay && ti < DAY_TYPES.length - 1;
   if (unlocksDay) S.maxDay++;
