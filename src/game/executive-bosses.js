@@ -95,7 +95,26 @@ export function shredderAttack(e, a, dt) {
 export const teeAngles = (e) =>
   Array.from({ length: GOLF.balls }, (_, i) => e.ang + (i - (GOLF.balls - 1) / 2) * GOLF.spread);
 
-/* The cart only steers slowly, so it drives past the player in wide curves. Returns direction and speed. */
+/* Vehicles only steer slowly by turn radians per second, so they drive past the player in wide curves. a is the direction
+   to the player, d the distance, closer than pass they keep going and turn around further away. Returns the direction. */
+export function steer(e, a, d, turn, pass, dt) {
+  e.heading ??= a;
+  const w = atan2(sin(a - e.heading), cos(a - e.heading)),
+    rate = turn * (d < pass && abs(w) > PI / 3 ? 0.3 : 1) * dt;
+  return (e.heading += max(-rate, min(rate, w)));
+}
+
+/* Whoever is in the way of a vehicle gets hit and thrown aside */
+export function runOver(e, dm, src) {
+  near(e.x, e.y, e.r, (o) => {
+    if (o.f.boss || o.ranOver > game.T || hypot(o.x - e.x, o.y - e.y) > e.r + o.r) return;
+    o.ranOver = game.T + 0.8;
+    const w = atan2(o.y - e.y, o.x - e.x);
+    hit(o, dm, src, cos(w) * 380, sin(w) * 380);
+  });
+}
+
+/* Returns direction and speed. */
 export function golfMove(e, a, v, d, dt) {
   e.heading ??= a;
   if (e.tee > 0) {
@@ -114,15 +133,6 @@ export function golfMove(e, a, v, d, dt) {
     talk(e, texts.golfTalk);
     return [e.heading, 0];
   }
-  const turn = atan2(sin(a - e.heading), cos(a - e.heading)),
-    /* right next to the player it keeps going and turns around further away */
-    rate = GOLF.turn * (d < GOLF.pass && abs(turn) > PI / 3 ? 0.3 : 1) * dt;
-  e.heading += max(-rate, min(rate, turn));
-  near(e.x, e.y, e.r, (o) => {
-    if (o.f.boss || o.ranOver > game.T || hypot(o.x - e.x, o.y - e.y) > e.r + o.r) return;
-    o.ranOver = game.T + 0.8;
-    const w = atan2(o.y - e.y, o.x - e.x);
-    hit(o, GOLF.foeDm, 'golfcart', cos(w) * 380, sin(w) * 380);
-  });
-  return [e.heading, v];
+  runOver(e, GOLF.foeDm, 'golfcart');
+  return [steer(e, a, d, GOLF.turn, GOLF.pass, dt), v];
 }

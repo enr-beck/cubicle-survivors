@@ -22,6 +22,7 @@ export const ACHIEVEMENTS = {
   mailroom: { g: 350 },
   archive: { g: 400 },
   executive: { g: 450 },
+  carpark: { g: 500 },
   triple: { g: 250 },
   worktorule: {
     g: 500,

@@ -1,5 +1,5 @@
 /* Furniture per floor, plus cables in the server room, puddles and tray lanes in the canteen, belts and chutes in the
-   mail room, shelves in the archive, marble and revolving doors on the executive floor. */
+   mail room, shelves in the archive, marble and revolving doors on the executive floor, lanes in the car park. */
 import { abs, hypot, floor, clamp, max } from '../util.js';
 import { game } from '../state.js';
 
@@ -186,6 +186,32 @@ function boardroom(cx, cy, r) {
     a.push({ k: 'armchair', x: X + (r() - 0.5) * 300, y: Y - 60 + r() * 60, w: 26, h: 24 });
   return a;
 }
+/* Car park: lanes in every second row of chunks, driving to the right and to the left in turn. half is half their width. */
+export const LANE = { half: 56 };
+/* 1 to the right, -1 to the left, 0 without a lane */
+export const laneRow = beltRow;
+export const onLane = (y, more = 0) => {
+  const cy = floor(y / CS + 0.5);
+  return !!laneRow(cy) && abs(y - cy * CS) < LANE.half + more;
+};
+/* Parking bays between the lanes, three per chunk and this far apart, with their lower edge at y */
+export const BAY = { x: CS / 3, y: 84 };
+function parking(cx, cy, r) {
+  const a = [],
+    X = cx * CS,
+    Y = cy * CS;
+  if (laneRow(cy)) {
+    if (r() < 0.32) a.push({ k: 'longcar', x: X - 60, y: Y + 186, w: 74, h: 40, wide: true });
+    else if (r() < 0.3) a.push({ k: 'cones', x: X + r() * 160, y: Y + 160, w: 24, h: 14 });
+    if (r() < 0.45) a.push({ k: 'pillar', x: X + 192, y: Y - 104, w: 19, h: 20 });
+    return a;
+  }
+  if (!cx && !cy) return a;
+  for (const i of [-1, 0, 1])
+    if (r() < 0.42) a.push({ k: 'parkedcar', x: X + i * BAY.x, y: Y + BAY.y, w: 44, h: 48 });
+  if (r() < 0.45) a.push({ k: 'pillar', x: X + BAY.x / 2, y: Y - 120, w: 19, h: 20 });
+  return a;
+}
 const LAYOUTS = {
   office: furniture,
   server: racks,
@@ -193,6 +219,7 @@ const LAYOUTS = {
   mailroom: sortingHall,
   archive: shelves,
   executive: boardroom,
+  carpark: parking,
 };
 
 /* Surge of the server cabinet: all cables warn for this long, then they are live for this long */
@@ -224,30 +251,29 @@ export function props(cx, cy) {
   return a;
 }
 
+/* Pushes o out of the obstacle q. Returns whether the two touched. */
+function pushOut(o, q) {
+  const nx = clamp(o.x, q.x - q.w, q.x + q.w),
+    ny = clamp(o.y, q.y - q.h, q.y),
+    dx = o.x - nx,
+    dy = o.y - ny,
+    d = hypot(dx, dy);
+  if (d >= o.r) return false;
+  if (d > 0.01) {
+    o.x = nx + (dx / d) * o.r;
+    o.y = ny + (dy / d) * o.r;
+  } else if (o.y - (q.y - q.h) < q.y - o.y) o.y = q.y - q.h - o.r;
+  else o.y = q.y + o.r;
+  return true;
+}
+
+/* Furniture and whatever else stands in the way right now, see blocks in src/state.js */
 export function solid(o) {
   const cx = floor(o.x / CS + 0.5),
     cy = floor(o.y / CS + 0.5);
   let hit = null;
   for (let i = -1; i < 2; i++)
-    for (let j = -1; j < 2; j++)
-      for (const q of props(cx + i, cy + j)) {
-        const nx = clamp(o.x, q.x - q.w, q.x + q.w),
-          ny = clamp(o.y, q.y - q.h, q.y),
-          dx = o.x - nx,
-          dy = o.y - ny,
-          d = hypot(dx, dy);
-        if (d < o.r) {
-          hit = q;
-          if (d > 0.01) {
-            o.x = nx + (dx / d) * o.r;
-            o.y = ny + (dy / d) * o.r;
-          } else {
-            const up = o.y - (q.y - q.h),
-              dn = q.y - o.y;
-            if (up < dn) o.y = q.y - q.h - o.r;
-            else o.y = q.y + o.r;
-          }
-        }
-      }
+    for (let j = -1; j < 2; j++) for (const q of props(cx + i, cy + j)) if (pushOut(o, q)) hit = q;
+  for (const q of game.blocks) if (pushOut(o, q)) hit = q;
   return hit;
 }

@@ -1,7 +1,7 @@
 /* Finding, hitting and spawning enemies. */
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { field } from '../canvas.js';
-import { FOE, THEFT, COPY, QUEUE, BOARD, DOG } from '../data/foes.js';
+import { FOE, THEFT, COPY, QUEUE, BOARD, DOG, COMPANY_CAR } from '../data/foes.js';
 import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
@@ -180,7 +180,8 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   if (weak) d *= WEAK_POINT;
   const cr = random() * 100 < critChance();
   if (cr) d *= 2;
-  d = min(d, e.hp);
+  /* The boss gets out of the company car before anyone can defeat him */
+  d = min(d, e.k === 'companycar' && !e.foot ? e.hp - e.mh * COMPANY_CAR.keep : e.hp);
   e.hp -= d;
   if (e.k === 'update') e.load = max(0, (e.load || 0) - (d / e.mh) * 1.5);
   e.fl = 0.09;
@@ -306,6 +307,7 @@ function die(e) {
       game.topples = [];
       game.lanterns = [];
     }
+    if (e.k === 'companycar') game.convoy = null;
     if (e.k === 'cook') {
       game.ladles = [];
       game.surf = [];

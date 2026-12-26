@@ -43,6 +43,7 @@ import {
   COFFEE,
   DOG,
   ARCHIVIST,
+  COMPANY_CAR,
   PRIVACY,
   ROLLSHELF,
   GAZE,
@@ -59,11 +60,14 @@ import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
 import {
+  BAY,
   BELT,
   LAMPS,
+  LANE,
   beltRow,
   cableState,
   CS,
+  laneRow,
   MARBLE,
   marbleColumn,
   marbleRow,
@@ -71,9 +75,18 @@ import {
 } from '../game/map.js';
 import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.js';
 import { DOOR, doorAngle } from '../game/executive.js';
+import {
+  barrierState,
+  barrierX,
+  carsOn,
+  convoyLanes,
+  convoyX,
+  flashCones,
+  TRAFFIC,
+} from '../game/carpark.js';
 import { teeAngles } from '../game/executive-bosses.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
-import { LADLE, SURF, trayAt } from '../game/canteen.js';
+import { LADLE, SKID, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { jetAngle } from '../game/office-bosses.js';
 import { STEAM } from '../game/canteen-bosses.js';
@@ -198,6 +211,18 @@ FLOORS.archive = tiled((x, u, v, i, j) => {
   x.fillStyle = 'rgba(34,26,32,.3)';
   if (!(i % 2)) x.fillRect(u, v, 2, 64);
   if ((i >> 1) % 2 ? j === 1 : j === 3) x.fillRect(u, v, 64, 2);
+});
+/* Coated concrete: large even areas with a fine grain and a few repaired spots */
+FLOORS.carpark = tiled((x, u, v, i, j) => {
+  x.fillStyle = (i >> 2) + (j >> 2) === 1 ? '#6d7078' : '#70737b';
+  x.fillRect(u, v, 64, 64);
+  for (let n = 0; n < 40; n++) {
+    x.fillStyle = n % 2 ? 'rgba(255,255,255,.045)' : 'rgba(20,18,34,.07)';
+    x.fillRect(u + random() * 62, v + random() * 62, 2, 2);
+  }
+  x.fillStyle = 'rgba(24,22,36,.3)';
+  if (!(i % 4)) x.fillRect(u, v, 2.5, 64);
+  if (!(j % 4)) x.fillRect(u, v, 64, 2.5);
 });
 /* Dark red carpet with small golden diamonds and a fine pile */
 FLOORS.executive = tiled((x, u, v, i, j) => {
@@ -505,6 +530,197 @@ function drawMarble(a, b) {
     for (const x of columns) g.fillRect(x - w - extra, cam.y - b, (w + extra) * 2, b * 2);
   }
 }
+/* Lanes with their direction and stop lines, and the parking bays in between */
+function drawRoads(a, b) {
+  const left = cam.x - a,
+    from = floor(left / CS),
+    to = (cam.x + a) / CS + 1;
+  g.lineCap = 'butt';
+  for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
+    const dir = laneRow(j),
+      y = j * CS;
+    if (!dir) {
+      /* painted lines between the cars */
+      g.strokeStyle = 'rgba(238,240,232,.5)';
+      g.lineWidth = 4;
+      g.beginPath();
+      for (let i = from * 3 - 2; i <= to * 3; i++) {
+        const x = (i + 0.5) * BAY.x;
+        g.moveTo(x, y + BAY.y - 122);
+        g.lineTo(x, y + BAY.y + 12);
+      }
+      g.stroke();
+      continue;
+    }
+    g.fillStyle = '#4d505b';
+    g.fillRect(left, y - LANE.half, a * 2, LANE.half * 2);
+    g.fillStyle = 'rgba(238,240,232,.75)';
+    for (const s of [-1, 1]) g.fillRect(left, y + s * (LANE.half - 5) - 2, a * 2, 4);
+    /* arrows */
+    g.fillStyle = 'rgba(238,240,232,.42)';
+    for (let i = from; i <= to; i++) {
+      const x = i * CS;
+      g.beginPath();
+      for (const [u, v] of [
+        [48, 0],
+        [14, -19],
+        [14, -6],
+        [-48, -6],
+        [-48, 6],
+        [14, 6],
+        [14, 19],
+      ])
+        g.lineTo(x + u * dir, y + v);
+      g.fill();
+    }
+    g.fillStyle = 'rgba(238,240,232,.8)';
+    for (let k = floor(left / TRAFFIC.stretch) - 1; barrierX(k) < cam.x + a + 60; k++)
+      g.fillRect(barrierX(k) - dir * 26 - 4, y - LANE.half + 8, 8, LANE.half * 2 - 16);
+  }
+}
+/* Light of the headlights on the ground. It reaches as far as the car gets until it can no longer be avoided. */
+function drawHeadlights({ x, y, dir, v }) {
+  const from = x + dir * TRAFFIC.w,
+    l = 90 + v * TRAFFIC.look,
+    c = g.createLinearGradient(from, 0, from + dir * l, 0);
+  c.addColorStop(0, 'rgba(255,240,160,.62)');
+  c.addColorStop(0.75, 'rgba(255,240,160,.34)');
+  c.addColorStop(1, 'rgba(255,240,160,0)');
+  g.fillStyle = c;
+  g.beginPath();
+  g.moveTo(from, y - 14);
+  g.lineTo(from + dir * l, y - 40);
+  g.lineTo(from + dir * l, y + 40);
+  g.lineTo(from, y + 14);
+  g.fill();
+}
+function drawCar(q, t, k = CARS[q.look]) {
+  g.fillStyle = 'rgba(12,16,30,.38)';
+  g.beginPath();
+  g.ellipse(q.x, q.y + 18, 80, 17, 0, 0, TAU);
+  g.fill();
+  put(k, frameAt(q.v > 5 ? t * 16 : null), q.x, q.y + 24, 0, q.dir);
+  light(q.x + q.dir * 82, q.y - 8, 60, '#ffeeb0', 0.6);
+}
+const CARS = ['car', 'car2', 'car3'];
+/* Barrier with its light, the arm swings up from the post at the back */
+function drawBarrier(x, cy, t) {
+  const { state, t: since } = barrierState(cy),
+    y = cy * CS - LANE.half - 8,
+    up = state === 2 ? min(1, since * 3) : state === 0 ? max(0, 1 - since * 3) : 0,
+    w = (up * PI) / 2.2,
+    l = LANE.half * 2 + 12,
+    at = (k) => [x + sin(w) * k * 0.22, y - 30 + cos(w) * l * k - sin(w) * l * k],
+    blink = state === 1 && (calm || sin(t * 16) > -0.2);
+  shade(x, y + 2, 17);
+  g.lineCap = 'round';
+  line(g, [at(0), at(1)], 13);
+  line(g, [at(0), at(1)], 7.5, '#fff');
+  g.lineCap = 'butt';
+  for (const k of [0.08, 0.36, 0.64, 0.88]) line(g, [at(k), at(min(1, k + 0.14))], 7.5, '#dc3a35');
+  pen(g);
+  box(g, x - 11, y - 44, 22, 46, 4, '#ff9a3c');
+  dotE(x, y - 48, 9, 9, INK);
+  dotE(
+    x,
+    y - 48,
+    6,
+    6,
+    state === 2 ? '#7ce08a' : blink ? '#ffd94a' : state ? '#8a7430' : '#dc3a35',
+  );
+  if (blink) light(x, y - 48, 90, '#ffd94a', 0.9);
+}
+/* Skid marks of the company car, shiny because they are slippery */
+function drawSkid(q) {
+  const l = hypot(q.x2 - q.x1, q.y2 - q.y1) || 1,
+    u = ((q.y2 - q.y1) / l) * 17,
+    v = ((q.x1 - q.x2) / l) * 17;
+  g.lineCap = 'round';
+  g.globalAlpha = min(1, q.t * 1.5);
+  line(
+    g,
+    [
+      [q.x1, q.y1 + 16],
+      [q.x2, q.y2 + 16],
+    ],
+    SKID * 2,
+    'rgba(150,190,220,.28)',
+  );
+  for (const s of [-1, 1])
+    for (const [w, c] of [
+      [13, 'rgba(24,20,34,.8)'],
+      [3, 'rgba(200,225,240,.55)'],
+    ])
+      line(
+        g,
+        [
+          [q.x1 + u * s, q.y1 + 16 + v * s],
+          [q.x2 + u * s, q.y2 + 16 + v * s],
+        ],
+        w,
+        c,
+      );
+  g.globalAlpha = 1;
+}
+/* What the company car announces: its line, the cones of the headlights and the lanes of the motorcade */
+function drawCompanyCarMarks(e) {
+  const { throttle, flash } = COMPANY_CAR;
+  if (e.race?.t > 0) {
+    const k = 1 - e.race.t / throttle.warn,
+      half = e.r * 0.9;
+    g.save();
+    g.translate(e.x, e.y);
+    g.rotate(e.race.a);
+    g.fillStyle = '#dc3a35';
+    g.globalAlpha = 0.3;
+    g.fillRect(0, -half, throttle.length + e.r, half * 2);
+    g.fillRect(0, -half, (throttle.length + e.r) * k, half * 2);
+    g.globalAlpha = 1;
+    g.strokeStyle = '#fff';
+    g.lineWidth = 4;
+    g.strokeRect(0, -half, throttle.length + e.r, half * 2);
+    g.restore();
+  }
+  if (e.beams) {
+    const { t } = e.beams,
+      k = 1 - max(0, t) / flash.warn;
+    for (const a of flashCones(e.beams)) {
+      const cone = (r) => {
+        g.beginPath();
+        g.moveTo(e.x, e.y);
+        g.arc(e.x, e.y, r, a - flash.half, a + flash.half);
+        g.closePath();
+      };
+      cone(flash.length);
+      g.globalAlpha = t > 0 ? 0.3 : 0.9;
+      g.fillStyle = t > 0 ? '#ff9a3c' : '#fffbe0';
+      g.fill();
+      if (t > 0) {
+        cone(flash.length * k);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      cone(flash.length);
+      g.strokeStyle = '#fff';
+      g.lineWidth = 4;
+      g.stroke();
+    }
+  }
+}
+function drawConvoyMark(q, a) {
+  if (q.t <= 0) return;
+  const k = 1 - q.t / COMPANY_CAR.convoy.warn,
+    h = TRAFFIC.h + 12;
+  for (const y of convoyLanes(q)) {
+    g.globalAlpha = 0.3;
+    g.fillStyle = '#dc3a35';
+    g.fillRect(cam.x - a, y - h, a * 2, h * 2);
+    g.fillRect(q.dir > 0 ? cam.x - a : cam.x + a - a * 2 * k, y - h, a * 2 * k, h * 2);
+    g.globalAlpha = 1;
+    g.fillStyle = '#fff';
+    for (const s of [-1, 1]) g.fillRect(cam.x - a, y + s * h - 1.5, a * 2, 3);
+  }
+}
 /* Picture of the floor that comes with the game, for the selection in the HR office */
 export function placePreview(place) {
   const c = document.createElement('canvas');
@@ -533,6 +749,7 @@ function ground(a, b, t) {
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);
   if (!outsideRun() && place === 'executive') drawMarble(a, b);
   if (!outsideRun() && place === 'mailroom') drawBelts(a, b);
+  if (!outsideRun() && place === 'carpark') drawRoads(a, b);
   if (!outsideRun()) drawDecor(place, cam.x, cam.y, a, b, bought);
   const spot = (x, y) => g.drawImage(lamp, x - 270, y - 190, 540, 380);
   if (!outsideRun() && place === 'archive')
@@ -551,6 +768,8 @@ function ground(a, b, t) {
 }
 /* Which of the three desks stands here depends only on the place. */
 const deskAt = ({ x, y }) => ['desk', 'desk2', 'desk3'][floor(abs(x * 3 + y * 7)) % 3];
+const parkedAt = ({ x, y }) =>
+  ['parkedcar', 'parkedcar2', 'parkedcar3'][floor(abs(x * 3 + y * 7) / 9) % 3];
 const shade = (x, y, r) => {
   g.fillStyle = 'rgba(12,26,36,.33)';
   g.beginPath();
@@ -579,6 +798,10 @@ const TITLE_FURNITURE = {
   archive: [
     ['shelf', -108, -96, 0.95],
     ['cardcabinet', 158, -88, 1.2],
+  ],
+  carpark: [
+    ['parkedcar', -176, -92, 1.15],
+    ['pillar', 176, -84, 1.05],
   ],
   /* the two other board members stand next to the chairwoman */
   executive: [
@@ -1490,6 +1713,21 @@ export function draw(t) {
     for (const q of game.walls) drawWall(q);
     if (game.deadline) drawDeadline(game.deadline, a, b);
   }
+  for (const q of game.skids) drawSkid(q);
+  const cars = [],
+    barriers = [];
+  if (game.place === 'carpark')
+    for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
+      if (!laneRow(j)) continue;
+      cars.push(...carsOn(j, cam.x - a - 700, cam.x + a + 700));
+      for (let k = floor((cam.x - a) / TRAFFIC.stretch) - 1; barrierX(k) < cam.x + a + 60; k++)
+        barriers.push([barrierX(k), j]);
+    }
+  for (const q of cars) drawHeadlights(q);
+  if (game.convoy) drawConvoyMark(game.convoy, a + 12);
+  const convoy = game.convoy?.t <= 0 ? convoyLanes(game.convoy) : [];
+  for (const y of convoy)
+    cars.push({ x: convoyX(game.convoy), y, dir: game.convoy.dir, v: 99, k: 'convoycar' });
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const q of game.brews) drawBrew(q, t);
@@ -1500,6 +1738,7 @@ export function draw(t) {
     if (e.inhale) drawSneezeMark(e);
     if (e.suck > 0) drawSuction(e, t);
     if (e.tee > 0) drawTeeLines(e);
+    drawCompanyCarMarks(e);
     if (e.jet) drawJetReach(e);
     drawMailroomMarks(e, t);
   }
@@ -1579,6 +1818,9 @@ export function draw(t) {
   for (const q of game.fragile) if (q.t <= 0) L.push([q.y + 16, 9, q]);
   for (const q of game.strays) L.push([q.y, 10, q]);
   for (const q of game.lanterns) L.push([q.y + 40, 11, q]);
+  for (const q of cars) L.push([q.y + 21, 12, q]);
+  for (const q of barriers) L.push([q[1] * CS - LANE.half, 13, q]);
+  if (game.wreck) L.push([game.wreck.y + 24, 14, game.wreck]);
   L.push([game.p.y + 14, 3, game.p]);
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
   for (const o of trays) L.push([o.y + 18, 6, o]);
@@ -1605,15 +1847,28 @@ export function draw(t) {
             light(x, y, 17, c, 0.6);
           }
       } else {
-        const k = o.k === 'desk' ? deskAt(o) : o.k;
+        const k = o.k === 'desk' ? deskAt(o) : o.k === 'parkedcar' ? parkedAt(o) : o.k;
         /* the player stays visible behind the tall column */
-        if (k === 'column' && abs(game.p.x - o.x) < 34 && game.p.y < o.y && game.p.y > o.y - 170)
+        if (
+          (k === 'column' || k === 'pillar') &&
+          abs(game.p.x - o.x) < 34 &&
+          game.p.y < o.y &&
+          game.p.y > o.y - 170
+        )
           g.globalAlpha = 0.55;
         else if (k === 'shelf' && hides) g.globalAlpha = 0.6;
         put(k, 0, o.x, o.y);
         g.globalAlpha = 1;
         furnitureEffects(k, o.x, o.y, t);
       }
+    } else if (k === 14) {
+      shade(o.x, y - 4, 100);
+      put('wreck', 0, o.x, y + 4, 0, o.dir);
+      steam(o.x + o.dir * 74, y - 62, t, 1.6, 0.9);
+    } else if (k === 13) {
+      drawBarrier(...o, t);
+    } else if (k === 12) {
+      if (inV(o, 160)) drawCar(o, t, o.k);
     } else if (k === 11) {
       drawLantern(o, y, t, false);
     } else if (k === 10) {
@@ -1916,6 +2171,12 @@ export function draw(t) {
     for (const [e, pose] of poses) if (!inLight(e)) putEyes(e.look || e.k, ...pose);
     for (const q of game.topples) if (q.t > 0) drawToppleMark(q);
     if (game.deadline) drawDeadline(game.deadline, a, b);
+    if (game.convoy) drawConvoyMark(game.convoy, a + 12);
+    for (const q of cars) {
+      drawHeadlights(q);
+      if (inV(q, 160)) drawCar(q, t, q.k);
+    }
+    for (const q of barriers) drawBarrier(...q, t);
     for (const q of game.bars) drawBar(q, true);
     for (const q of game.walls) drawWallMark(q);
     for (const q of game.walls) drawWall(q);
@@ -1927,6 +2188,7 @@ export function draw(t) {
     for (const e of game.foes) {
       if (e.inhale) drawSneezeMark(e);
       if (e.tele > 0) drawCharge(e);
+      drawCompanyCarMarks(e);
       if (e.gaze !== undefined && !game.ev) drawGaze(e);
       drawMailroomMarks(e, t);
     }

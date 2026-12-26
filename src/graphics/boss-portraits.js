@@ -1615,6 +1615,106 @@ const PORTRAITS = {
   },
 
   /* the chairwoman makes the entrance for the whole board */
+  companycar: {
+    back: ['#5a6272', '#687183'],
+    paint: (c) => {
+      /* beams of the headlights */
+      for (const s of [-1, 1])
+        patch(
+          c,
+          `M${100 + s * 66} 150L${100 + s * 130} 214H${100 + s * 20}Z`,
+          'rgba(255,243,176,.35)',
+        );
+      /* roof and windscreen */
+      part(c, 'M26 112L44 34Q48 16 68 14H132Q152 16 156 34L174 112Z', '#2c2740', () =>
+        stroke(c, 'M58 22Q100 16 142 22', 3.4, 'rgba(255,255,255,.4)'),
+      );
+      part(c, 'M38 108L54 40Q56 30 68 29H132Q144 30 146 40L162 108Z', '#bfe3f2', () => {
+        patch(c, 'M126 24H170V112H140Z', SOFT);
+        /* the boss behind the wheel */
+        part(c, 'M52 118Q54 96 80 92H120Q146 96 148 118Z', '#443d63');
+        patch(c, 'M88 90L100 112L112 90Z', '#fff');
+        part(c, 'M97 94H103L106 114H94Z', '#ffd94a', null, 2.4);
+        for (const s of [-1, 1])
+          part(
+            c,
+            `M${100 + s * 26} 52Q${100 + s * 38} 48 ${100 + s * 36} 62Q${100 + s * 36} 72 ${100 + s * 28} 72Z`,
+            '#8c8494',
+            null,
+            2.6,
+          );
+        part(
+          c,
+          'M70 60Q68 34 100 34Q132 34 130 60Q132 84 120 92Q110 98 100 98Q90 98 80 92Q68 84 70 60Z',
+          '#eeb08c',
+          () => {
+            patch(c, 'M132 40Q120 60 124 78Q118 94 100 98H140V40Z', SHADE);
+            stroke(c, 'M80 46Q84 40 94 39', 4, 'rgba(255,255,255,.75)');
+            for (const x of [79, 121]) dot(c, x, 76, 8, 'rgba(222,58,45,.28)', false, 6);
+          },
+          3.4,
+        );
+        eye(c, 88, 63, 9, -1, '#6b4426');
+        eye(c, 112, 63, 9, 1, '#6b4426');
+        part(c, 'M100 65Q107 74 104 78Q100 80 96 78Q93 74 100 65Z', '#e09a75', null, 2.2);
+        part(
+          c,
+          'M84 85Q100 80 116 85Q114 94 100 94Q86 94 84 85Z',
+          '#fff',
+          () => stroke(c, 'M84 89H116M92 82V95M100 82V95M108 82V95', 1.4, '#a79fae'),
+          2.4,
+        );
+        stroke(c, 'M44 100L58 46', 6, 'rgba(255,255,255,.5)');
+      });
+      /* steering wheel with both hands */
+      stroke(c, 'M66 122Q70 98 100 98Q130 98 134 122', 9);
+      stroke(c, 'M66 122Q70 98 100 98Q130 98 134 122', 4, '#6b3d2c');
+      for (const x of [71, 129]) part(c, round(x, 108, 9, 8), '#eeb08c', null, 3);
+      /* bonnet, grille and headlights */
+      for (const s of [-1, 1])
+        part(
+          c,
+          `M${100 + s * 76} 100Q${100 + s * 98} 96 ${100 + s * 98} 108Q${100 + s * 98} 118 ${100 + s * 78} 116Z`,
+          '#3a3550',
+          null,
+          3.4,
+        );
+      part(c, 'M-2 206V140Q4 116 40 112H160Q196 116 202 140V206Z', '#3a3550', () => {
+        patch(c, 'M170 108H206V210H176Z', SHADE);
+        stroke(c, 'M24 126Q100 112 176 126', 4, 'rgba(255,255,255,.4)');
+        stroke(c, 'M70 118L62 146M130 118L138 146', 2.4, SHADE);
+      });
+      part(c, rect(62, 146, 76, 38, 8), '#c7d0dc', () => {
+        for (let x = 72; x < 138; x += 11) stroke(c, `M${x} 150V182`, 5, '#4b4562');
+      });
+      for (const s of [-1, 1]) {
+        part(c, round(100 + s * 66, 158, 20, 17), '#fff3b0', () => {
+          dot(c, 100 + s * 66, 158, 11, '#fff');
+          stroke(c, `M${100 + s * 78} 146q6 10 0 22`, 3, 'rgba(200,140,40,.5)');
+        });
+        /* angry lid */
+        part(
+          c,
+          `M${100 + s * 40} 154L${100 + s * 48} 143L${100 + s * 90} 132L${100 + s * 90} 143Z`,
+          '#2c2740',
+          null,
+          3,
+        );
+      }
+      part(c, 'M-4 188H204V210H-4Z', '#c7d0dc', () => stroke(c, 'M0 193H200', 3, '#fff'));
+      /* flag on the wing */
+      stroke(c, 'M18 122V58', 6);
+      stroke(c, 'M18 122V58', 2.4, '#c7d0dc');
+      part(
+        c,
+        'M18 58Q32 50 40 58Q47 64 54 58V80Q46 88 38 81Q30 74 18 82Z',
+        '#dc3a35',
+        () => dot(c, 35, 69, 5, '#ffd94a'),
+        3,
+      );
+    },
+  },
+
   ceo: {
     back: ['#8f2f3a', '#a43f49'],
     paint: (c) => {
