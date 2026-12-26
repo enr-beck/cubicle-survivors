@@ -61,7 +61,7 @@ import {
   VIRUS,
 } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
-import { WEAP } from '../data/weapons.js';
+import { FAN, WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
@@ -2422,6 +2422,7 @@ export function draw(t) {
     putMid(k, c.x, c.y, c.rot, c.size * 0.9);
     if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
+  for (const w of game.gusts) drawGust(w);
   drawNotes();
   drawMuzzles();
   for (const s of game.shots)
@@ -2583,11 +2584,46 @@ function drawStatus(e, y, t) {
       const w = calm ? 0.4 : (t * 1.4 + s * 0.25 + 1) % 1;
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
+  if (e.frozen > 0) drawIce(e, y);
   if (e.confused > 0 || e.dizzy > 0)
     for (let i = 0; i < 3; i++) {
       const q = (calm ? 0 : t * 5) + (i / 3) * TAU;
       star(e.x + cos(q) * e.r * 0.8, top + sin(q) * 5);
     }
+}
+/* Block of ice around a frozen enemy, it melts at the end */
+function drawIce(e, y) {
+  const w = e.r + 9,
+    h = min(ART[e.k][1] + 4, e.r * 3.6);
+  g.globalAlpha = min(1, e.frozen * 4);
+  g.beginPath();
+  g.moveTo(e.x - w, y + 4);
+  g.lineTo(e.x - w * 0.94, y - h * 0.78);
+  g.lineTo(e.x - w * 0.5, y - h);
+  g.lineTo(e.x + w * 0.62, y - h * 0.94);
+  g.lineTo(e.x + w, y - h * 0.62);
+  g.lineTo(e.x + w * 0.96, y + 4);
+  g.closePath();
+  g.fillStyle = 'rgba(150,220,255,.5)';
+  g.fill();
+  g.strokeStyle = '#3d8ac4';
+  g.lineWidth = 3;
+  g.stroke();
+  g.lineCap = 'round';
+  for (const [x, v, l] of [
+    [-0.62, 0.72, 0.3],
+    [-0.3, 0.8, 0.16],
+  ])
+    line(
+      g,
+      [
+        [e.x + w * x, y - h * v],
+        [e.x + w * x, y - h * (v - l)],
+      ],
+      4,
+      '#fff',
+    );
+  g.globalAlpha = 1;
 }
 function drop(x, y, alpha) {
   g.globalAlpha = alpha;
@@ -2618,6 +2654,45 @@ function star(x, y) {
     }
     g.fill();
   }
+}
+
+/* Gust of the fan: curved lines run outwards in the cone, see src/game/fan.js */
+function drawGust(w) {
+  const q = w.r / w.R,
+    cold = w.evo;
+  g.lineCap = 'round';
+  g.globalAlpha = (1 - q * q) * 0.22;
+  g.fillStyle = cold ? '#6fd0ff' : '#dff3ff';
+  g.beginPath();
+  g.moveTo(w.x, w.y);
+  g.arc(w.x, w.y, w.r, w.a - FAN.half, w.a + FAN.half);
+  g.fill();
+  for (const [back, width] of [
+    [0, 7],
+    [26, 5],
+    [50, 3],
+  ]) {
+    const r = w.r - back;
+    if (r < 16) continue;
+    g.globalAlpha = (1 - q * 0.75) * (1 - back / 90);
+    /* three pieces instead of a whole arc, so that nobody takes it for the mass email */
+    for (const s of [-1, 0, 1]) {
+      const a = w.a + s * FAN.half * 0.68;
+      g.strokeStyle = cold ? '#3d8ac4' : '#8fb4c9';
+      g.lineWidth = width + 2.5;
+      g.beginPath();
+      g.arc(w.x, w.y, r - abs(s) * 8, a - FAN.half * 0.24, a + FAN.half * 0.24);
+      g.stroke();
+      g.strokeStyle = cold ? '#c9f1ff' : '#fff';
+      g.lineWidth = width - 1;
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+  /* The device is only drawn once per volley: the fan in the hand, the air conditioning above the head */
+  if (!w.first) return;
+  if (cold) putMid('aircon', w.x, w.y - 74, 0, 0.8);
+  else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6);
 }
 
 /* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */

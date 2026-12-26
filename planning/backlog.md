@@ -21,19 +21,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-## New weapons
-Every weapon gets a piece of gear, a super weapon, a character of its own and a task to unlock it.
-
-| Weapon | Effect | Gear | Super weapon | Character |
-|---|---|---|---|---|
-| Fan | blows enemies away in a cone | Extension cord: stronger knockback | Air conditioning: briefly freezes enemies | Building services engineer |
-
-| Weapon | Possible task to unlock it |
-|---|---|
-| Fan | win in the server room |
-
-- **Order:** one weapon after the other, each measured with the bot.
-- **Keep in mind:** The more weapons there are, the less often the matching gear turns up. Dismissing helps against that, but may not be enough with even more weapons.
 
 ## Workshop for starting weapons
 You build variants of your own starting weapon, for example a slow but powerful stapler.

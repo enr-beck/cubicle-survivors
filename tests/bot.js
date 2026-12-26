@@ -16,6 +16,7 @@
     blaster: 'magazine',
     briefcase: 'filecart',
     sticky: 'highlighter',
+    fan: 'cord',
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.

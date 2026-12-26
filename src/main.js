@@ -82,6 +82,9 @@ if (location.hash === '#test')
     get cases() {
       return game.cases;
     },
+    get gusts() {
+      return game.gusts;
+    },
     get notes() {
       return game.notes;
     },

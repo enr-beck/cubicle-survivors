@@ -28,6 +28,7 @@
 - `src/game/office-bosses.js`: coffee machine, values in `COFFEE` in `src/data/foes.js`
 - `src/game/colleagues.js`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.js`
 - `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.js`
+- `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.js`
 - `src/game/status.js`: status effects of the enemies, values in `STATUS` in `src/data/weapons.js`
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`

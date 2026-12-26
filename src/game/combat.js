@@ -7,7 +7,15 @@ import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { game, mulD, critChance, armorFactor, hitPause, stressFactor } from '../state.js';
+import {
+  game,
+  mulD,
+  critChance,
+  armorFactor,
+  pushFactor,
+  hitPause,
+  stressFactor,
+} from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
@@ -211,7 +219,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   if (e.k === 'update') e.load = max(0, (e.load || 0) - (d / e.mh) * 1.5);
   e.fl = 0.09;
   game.dealt[src] = (game.dealt[src] || 0) + d;
-  const kr = e.f.boss ? 0.05 : 1;
+  const kr = (e.f.boss ? 0.05 : 1) * (WEAP[src] ? pushFactor() : 1);
   e.kx += kx * kr;
   e.ky += ky * kr;
   if (d >= 1)

@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.101] - 2026-12-26
+## [0.1.102] - 2026-12-26
 
 ### Neu
 - Praktikumsbericht ab 11:00 Uhr, ein dicker Stapel Papier, der mit jedem Treffer kleiner und schneller wird. Auf Stockwerken mit wenig Papier kommt er nicht vor.
@@ -13,6 +13,17 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Geändert
 - Die neuen Gegner ersetzen einen Teil der Aktenordner, Diebe, Kopierer und Kollegen und kommen nicht obendrauf.
+
+## [0.1.101] - 2026-12-26
+
+### Neu
+- Neue Waffe: Der Ventilator pustet weg, was dir zu nahe kommt. Du schaltest ihn mit dem Erfolg „Update verschoben“ frei, also mit einem Sieg im Serverraum.
+- Neue Ausstattung: Mit dem Verlängerungskabel stoßen alle Waffen Gegner weiter zurück. Damit wird der Ventilator zur Klimaanlage befördert, deren eisige Windstöße Gegner kurz einfrieren.
+- Neue Figur: Die Haustechnikerin startet mit dem Ventilator und hat 40 % mehr Rückstoß.
+- In der Pause zeigt die Tabelle mit allen Werten auch den Rückstoß.
+
+### Geändert
+- Der Erfolg „Update verschoben“ schaltet jetzt den Ventilator frei, statt 250 € zu bringen.
 
 ## [0.1.100] - 2026-12-26
 

@@ -37,6 +37,7 @@ import { near, hit, hurt, regrid, spawn, enterBoss, txt } from './combat.js';
 import { fire } from './attacks.js';
 import { afflict, scald, updateStatus } from './status.js';
 import { updateNotes } from './sticky.js';
+import { updateGusts } from './fan.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
 import { updateBoards } from './board.js';
@@ -348,6 +349,7 @@ export function update(dt) {
   }
   flyCases(dt);
   updateNotes(dt);
+  updateGusts(dt);
   updateStatus(dt);
   for (const o of game.bands) {
     o.t -= dt;

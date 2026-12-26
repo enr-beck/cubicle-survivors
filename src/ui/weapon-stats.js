@@ -8,6 +8,7 @@ import {
   fromGear,
   mulC,
   mulD,
+  pushFactor,
   rangeFactor,
   sizeFactor,
 } from '../state.js';
@@ -31,6 +32,7 @@ const CURRENT = {
   duration: (n) => n * durationFactor(),
   size: (n) => n * sizeFactor(),
   spin: (n) => n,
+  push: (n) => n * pushFactor(),
   targets: (n) => n,
 };
 /* Seconds and turns per second need decimals, everything else is shown as a whole number */

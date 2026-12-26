@@ -6723,6 +6723,51 @@ export const ART = {
       },
     }),
   ],
+  /* Black braid, white safety helmet, hi-vis vest over a grey jumper, tool belt */
+  technician: [
+    64,
+    78,
+    person({
+      shirt: '#5c6b8a',
+      dim: '#47546f',
+      legs: '#38415c',
+      skin: '#b5764c',
+      tail: (c, f) =>
+        curl(
+          c,
+          '#2a2030',
+          `M-10-54Q-22-52-23-${42 + f}Q-28-34-23-${27 + f}Q-26-20-20-${16 + f}Q-15-20-17-27Q-13-34-16-41L-8-44Z`,
+        ),
+      front: (c) => {
+        box(c, -13, -37, 26, 19, 5, '#d3e64a');
+        poly(
+          c,
+          [
+            [-5, -37],
+            [7, -37],
+            [1, -27],
+          ],
+          '#5c6b8a',
+        );
+        box(c, -13, -26, 26, 4.5, 0, '#f4f6fa', false);
+        box(c, -14, -18, 28, 6, 2, '#8a5a34');
+        box(c, -2, -18.5, 6, 7, 1.5, '#ffd94a');
+      },
+      detail: (c) => {
+        trace(c, 'M1-27L1-19', 'rgba(42,22,74,.55)', 1.8);
+        trace(c, 'M9-14l0 5', '#c9c4cf', 3);
+        trace(c, 'M-9-14l0 4', '#dc3a35', 3);
+        trace(c, 'M-19-39l5 3M-22-31l5 2M-22-23l4 1', 'rgba(255,255,255,.3)', 1.6);
+      },
+      hair: (c) =>
+        curl(c, '#2a2030', 'M-16-46Q-19-62-9-62L10-62Q19-62 16-49Q12-56 1-56Q-10-57-16-46Z'),
+      hat: (c) => {
+        curl(c, '#f4f6fa', 'M-17-57Q-18-76 1-76Q19-76 18-57Z');
+        box(c, -3, -78, 8, 20, 3, '#dfe5f0');
+        box(c, -19, -60, 43, 6, 3, '#ffd94a');
+      },
+    }),
+  ],
   stapler: [
     60,
     44,
@@ -7862,6 +7907,76 @@ export const ART = {
       c.restore();
     },
   ],
+  fan: [
+    56,
+    62,
+    (c) => {
+      box(c, -14, -9, 28, 7, 3, '#4b4562');
+      box(c, -3, -20, 6, 13, 1, '#8c8494');
+      dot(c, 0, -37, 21, '#dff3ff', true);
+      for (let i = 0; i < 3; i++) {
+        c.save();
+        c.translate(0, -37);
+        c.rotate((i / 3) * TAU + 0.3);
+        curl(c, '#3d8ac4', 'M0 0Q-9-6-7-14Q0-19 6-13Q5-5 0 0Z');
+        c.restore();
+      }
+      trace(c, 'M-20-37h7M13-37h7M0-57v5M0-22v5', 'rgba(42,22,74,.5)', 2);
+      dot(c, 0, -37, 5, '#dc3a35', true);
+    },
+  ],
+  aircon: [
+    64,
+    56,
+    (c) => {
+      box(c, -28, -51, 56, 24, 5, '#f4f6fa');
+      box(c, -22, -35, 44, 5, 2, '#4b4562');
+      box(c, 10, -46, 12, 6, 1.5, '#8ff0a8', false);
+      dot(c, -20, -43, 2.5, '#3d8ac4');
+      for (const x of [-16, 0, 16])
+        for (const [w, color] of [
+          [6.5, INK],
+          [3, '#6fd0ff'],
+        ]) {
+          c.save();
+          c.lineWidth = w;
+          c.strokeStyle = color;
+          c.stroke(new Path2D(`M${x}-22q-5 5 0 9q4 4 0 8`));
+          c.restore();
+        }
+    },
+  ],
+  cord: [
+    60,
+    54,
+    (c) => {
+      for (const [w, color] of [
+        [9, INK],
+        [4.5, '#ff8a3c'],
+      ]) {
+        c.save();
+        c.lineWidth = w;
+        c.strokeStyle = color;
+        c.stroke(new Path2D('M-19-38Q-26-52-10-48Q12-42 6-30Q-2-18-14-24Q-24-32-8-36Q14-40 14-22'));
+        c.restore();
+      }
+      box(c, -27, -39, 14, 12, 3, '#4b4562');
+      for (const x of [-24, -17])
+        line(
+          c,
+          [
+            [x, -27],
+            [x, -21],
+          ],
+          3,
+        );
+      box(c, -4, -22, 30, 15, 4, '#f4f6fa');
+      for (const x of [4, 17]) {
+        dot(c, x, -14.5, 4.5, '#c9c4cf');
+        for (const y of [-16, -13]) dot(c, x, y, 1.1, INK);
+      }
+    },
+  ],
   pinknote: stickyNote('#ff7ab8', '#c94a88'),
   bluenote: stickyNote('#6fd0ff', '#3d8ac4'),
   greennote: stickyNote('#b9e64c', '#7da82a'),
@@ -8041,7 +8156,7 @@ export const ART = {
 
 /* Figures and furniture in the light. Weapons, projectiles and icons stay flat. */
 for (const k of [
-  'hero intern janitor it accountant barista lead apprentice gardener student salesrep projectlead',
+  'hero intern janitor it accountant barista lead apprentice gardener student salesrep projectlead technician',
   'note mail binder phone cal mini xls consultant chatterbox thief copier sneezer micromanager',
   'report racer auditor council birthday sysadmin queuejumper fileshield cakeplate',
   'rollchair printer coffeemaker meeting manager desk desk2 desk3 plant cooler',

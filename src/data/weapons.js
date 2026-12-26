@@ -181,6 +181,21 @@ export const WEAP = {
       [6, 50, 0.65, 96],
     ],
   },
+  /* push: how far a gust shoves an enemy, in pixels. The gusts of the super weapon freeze, see FAN. */
+  fan: {
+    i: 'fan',
+    mate: 'cord',
+    requires: 'update',
+    fields: ['count', 'dmg', 'cd', 'reach', 'push'],
+    s: [
+      [1, 13, 1.25, 165, 60],
+      [1, 18, 1.2, 180, 65],
+      [2, 18, 1.15, 185, 70],
+      [2, 24, 1.1, 205, 75],
+      [3, 28, 1, 220, 80],
+      [4, 40, 0.8, 290, 95],
+    ],
+  },
 };
 export const EI = {
   mugs: 'thermo',
@@ -189,6 +204,7 @@ export const EI = {
   blaster: 'minigun',
   briefcase: 'trolley',
   sticky: 'paperchaos',
+  fan: 'aircon',
 };
 /* Flight of the briefcase: out seconds to the turning point, on the way back it gets faster by pull per second, at most speed.
    drag: share of its speed at which the wheeled suitcase drags enemies along. */
@@ -197,6 +213,9 @@ export const BOOMERANG = { out: 0.55, pull: 1500, speed: 640, drag: 0.85 };
    When a note of the super weapon bursts, spread new ones fly on to neighbours up to far away, but those don't
    spread again. limit: at most this many at the same time. */
 export const STICKY = { range: 460, speed: 520, fuse: 1.2, spread: 2, far: 170, limit: 90 };
+/* Gusts of the fan: how fast they blow outwards and half the angle of the cone in radians. The air conditioning
+   freezes for freeze seconds, after thawing an enemy cannot be frozen again for immune seconds. */
+export const FAN = { speed: 620, half: 0.5, freeze: 1, immune: 2 };
 /* Status effects: by causes the status for last seconds, weapons then deal WEAK_POINT times the damage.
    Bosses take the extra damage too, but are neither slowed down nor confused.
    burn: share of the puddle's damage that keeps burning, a hit every so many seconds. */
@@ -206,7 +225,8 @@ export const STATUS = {
   scalded: { by: 'spill', weapons: ['plant', 'laser'], last: 2, burn: 0.3, every: 0.5 },
   confused: { by: 'mail', weapons: ['rubberband', 'chair'], last: 1 },
 };
-/* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles) and crit (chance),
+/* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
+   push (knockback of all weapons) and crit (chance),
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
@@ -244,6 +264,11 @@ export const PASS = {
     i: 'highlighter',
     gives: { crit: 6 },
     requires: 'geared',
+  },
+  cord: {
+    i: 'cord',
+    gives: { push: 15 },
+    requires: 'update',
   },
 };
 

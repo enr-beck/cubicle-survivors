@@ -29,6 +29,8 @@ export const game = {
   waves: [],
   chairs: [],
   cases: [],
+  /* Gusts of the fan, see src/game/fan.js */
+  gusts: [],
   /* Sticky notes in flight and on enemies, see src/game/sticky.js */
   notes: [],
   boss: null,
@@ -167,6 +169,7 @@ export function clearRoom() {
     'chairs',
     'cases',
     'notes',
+    'gusts',
     'bands',
     'plants',
     'litter',
@@ -262,6 +265,8 @@ export const unusedPay = () =>
   UNUSED_PAY * (min(game.rolls, shop('council')) + min(game.vetoes, shop('veto')));
 /* File cart: bigger projectiles */
 export const sizeFactor = () => gearFactor('size');
+/* Extension cord: all weapons shove enemies further away */
+export const pushFactor = () => gearFactor('push') * (game.character.push || 1);
 export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
 export const gearSlots = (character = game.character) => character.gear || SLOTS;
 export const rangeFactor = () => gearFactor('range') * (game.character.range || 1);
