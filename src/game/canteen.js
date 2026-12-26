@@ -1,4 +1,4 @@
-/* Kantine: rutschige Suppe, rollende Tabletts und die Angriffe der Kantinenchefin. */
+/* Canteen: slippery soup, rolling trays and the attacks of the head cook. */
 import { TAU, PI, abs, floor, hypot, min, max, sin, cos, atan2, clamp, rnd } from '../util.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
@@ -7,27 +7,27 @@ import { CS, props } from './map.js';
 import { near, hit, hurt, shoot, puddle } from './combat.js';
 import { burst } from './debris.js';
 
-/* grip: wie schnell die Spielfigur in Suppe die Richtung wechselt, je kleiner, desto rutschiger.
-   Gegner rutschen höchstens last Sekunden geradeaus, um den Faktor speed schneller. */
+/* grip: how fast the player changes direction in soup, the smaller, the more slippery.
+   Enemies slide straight ahead for at most last seconds, faster by the factor speed. */
 const SLIP = { grip: 1.7, speed: 1.25, last: 1.2 };
-/* Ein Tablett wartet, klappert warn Sekunden lang und rollt dann seine Bahn entlang, abwechselnd hin und zurück. */
+/* A tray waits, clatters for warn seconds and then rolls along its lane, back and forth in turn. */
 export const TRAY = { every: 7, warn: 1.3, speed: 430, r: 24, dm: 6, foeDm: 22 };
-/* Kellenschlag: Radius und Vorwarnung in Sekunden */
+/* Ladle strike: radius and warning in seconds */
 export const LADLE = { r: 80, warn: 1, dm: 18 };
-/* Suppenwelle: Tempo, größter Radius, halbe Dicke, Zahl und halbe Breite der Lücken (im Bogenmaß) */
+/* Soup wave: speed, largest radius, half the thickness, number and half the width of the gaps (in radians) */
 export const SURF = { v: 190, R: 560, thick: 13, gaps: 4, gap: 0.36, dm: 14 };
 
-/* Pfützen sind flach gedrückte Kreise */
+/* Puddles are flattened circles */
 const within = (q, x, y) => hypot(x - q.x, (y - q.y) / 0.68) < q.r;
 
-/* Steht o mit den Füßen in Suppe? Feste Pfützen liegen immer ganz in ihrem Feld. */
+/* Is o standing in soup with its feet? Fixed puddles always lie completely within their chunk. */
 export function inSoup(o) {
   const y = o.y + o.r * 0.6,
     { soup } = props(floor(o.x / CS + 0.5), floor(y / CS + 0.5));
   return !!soup?.some((q) => within(q, o.x, y)) || game.soup.some((q) => within(q, o.x, y));
 }
 
-/* Geschwindigkeit der Spielfigur: In Suppe ändert sie sich nur langsam, sonst gilt sofort das Ziel. */
+/* Velocity of the player: in soup it only changes slowly, otherwise the target applies immediately. */
 export function glide(p, vx, vy, dt) {
   if (!inSoup(p)) {
     p.glide = null;
@@ -40,7 +40,7 @@ export function glide(p, vx, vy, dt) {
   return [q.x, q.y];
 }
 
-/* Richtung und Tempo eines Gegners in Suppe */
+/* Direction and speed of an enemy in soup */
 export function slip(e, a, v, dt) {
   if (!inSoup(e)) {
     e.slip = null;
@@ -51,7 +51,7 @@ export function slip(e, a, v, dt) {
   return e.slip.t > 0 && v > 0 ? [e.slip.a, v * SLIP.speed] : [a, v];
 }
 
-/* Wo ist das Tablett der Bahn q? pass zählt die Fahrten, dir ist die Richtung. */
+/* Where is the tray of lane q? pass counts the trips, dir is the direction. */
 export function trayAt(q) {
   const t = (game.T + q.ph) / TRAY.every,
     pass = floor(t),
@@ -80,7 +80,7 @@ function updateTrays(dt) {
           sfx('rattle');
         if (o.state < 2) continue;
         if (!p.roll && hypot(p.x - o.x, p.y - o.y) < p.r + TRAY.r) {
-          /* Das Tablett nimmt die Spielfigur mit und schiebt sie dabei zur Seite, Schaden gibt es einmal pro Fahrt. */
+          /* The tray carries the player along and pushes them aside, damage is dealt once per trip. */
           p.x += o.dir * TRAY.speed * 0.8 * dt;
           p.y += (p.y < o.y ? -1 : 1) * 150 * dt;
           const id = [q.x1, q.y, o.pass].join();
@@ -113,7 +113,7 @@ function updateLadles(dt) {
   game.ladles = game.ladles.filter((q) => q.t > 0);
 }
 
-/* Liegt die Richtung a in einer Lücke der Welle? */
+/* Is the direction a inside a gap of the wave? */
 export const inGap = (w, a) => {
   const part = TAU / SURF.gaps,
     q = (((a - w.a) % part) + part) % part;
@@ -131,7 +131,7 @@ function updateSurf(dt) {
     hurt(SURF.dm);
     if (game.state !== 'play') return;
   }
-  /* Beim Verlaufen bleibt zwischen den Lücken Suppe liegen */
+  /* When it runs out, soup stays on the floor between the gaps */
   for (const w of game.surf)
     if (!w.spilt && w.r > 230) {
       w.spilt = true;
@@ -152,9 +152,9 @@ export function updateCanteen(dt) {
   }
 }
 
-/* a ist die Richtung zur Spielfigur. */
+/* a is the direction to the player. */
 export function cookAttack(e, a, dt) {
-  /* Kellenschlag: mehrmals nacheinander dorthin, wo die Spielfigur gerade ist */
+  /* Ladle strike: several times in a row at the spot where the player is right now */
   if (e.serve > 0 && (e.next -= dt) <= 0) {
     e.serve--;
     e.next = 0.55;
@@ -169,7 +169,7 @@ export function cookAttack(e, a, dt) {
     e.act = 3;
     e.say = texts.cookTalk.ladle;
   } else if (m === 2) {
-    /* Die nächste Lücke liegt schräg neben der Spielfigur, mal links, mal rechts */
+    /* The next gap is diagonally next to the player, sometimes left, sometimes right */
     game.surf.push({ x: e.x, y: e.y, r: e.r, a: a + (rnd(0, 1) < 0.5 ? -1 : 1) * 0.6 });
     e.act = 2.6;
     e.say = texts.cookTalk.wave;

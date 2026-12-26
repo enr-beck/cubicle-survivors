@@ -1,4 +1,4 @@
-/* Einstellungen, vom Startbildschirm und aus der Pause erreichbar. */
+/* Settings, reachable from the start screen and from the pause menu. */
 import { $, clamp } from '../util.js';
 import { texts } from '../i18n.js';
 import { game } from '../state.js';
@@ -8,7 +8,7 @@ import { settings, changeSetting, VOLUME_STEP } from '../settings.js';
 import { audio, sound, isMuted, applyVolume, sfx } from '../sound.js';
 import { show } from './screens.js';
 
-/* Auf dem iPhone kann der Browser keine Seite im Vollbild zeigen */
+/* On the iPhone the browser cannot show a page in full screen */
 $('fullscreen').hidden = !document.fullscreenEnabled;
 
 const press = (id, value) => {
@@ -40,17 +40,17 @@ async function setFullscreen(on) {
     if (!on) await document.exitFullscreen();
     else {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-      /* Escape macht dann Pause wie sonst auch, statt das Vollbild zu beenden. Das können nicht alle Browser. */
+      /* Escape then pauses as usual instead of leaving full screen. Not all browsers can do that. */
       await navigator.keyboard?.lock?.(['Escape']).catch(() => {});
     }
   } catch (e) {
-    /* Browser erlauben Vollbild nur nach Klick, Tippen oder Taste, nicht nach einem Knopf am Controller */
+    /* Browsers only allow full screen after a click, tap or key press, not after a button on the controller */
     $('settingsStatus').textContent = texts.settings.fullscreenFailed;
   }
 }
 document.addEventListener('fullscreenchange', () => {
   refresh();
-  /* Wo Escape das Vollbild beendet, kommt die Taste selbst nicht im Spiel an */
+  /* Where Escape leaves full screen, the key itself does not reach the game */
   if (!document.fullscreenElement && game.state === 'play') show('pause');
 });
 
@@ -76,7 +76,7 @@ for (const k of ['music', 'sounds'])
   actions[k] = (value) => {
     changeSetting(k, clamp(settings[k] + value * VOLUME_STEP, 0, 100));
     applyVolume();
-    /* lauter stellen und nichts hören wäre verwirrend */
+    /* turning it up and hearing nothing would be confusing */
     if (value > 0 && isMuted()) sound();
     if (k === 'sounds') sfx('get');
   };
@@ -84,14 +84,14 @@ for (const k of ['music', 'sounds'])
 $('settings').onclick = (e) => {
   const b = e.target.closest('button[data-value]');
   if (b) actions[b.closest('.setting').id](b.dataset.value);
-  /* auch nach dem Wechsel der Sprache */
+  /* also after switching the language */
   refresh();
 };
 addEventListener('resize', refresh);
 
 function open(from) {
   game.settingsFrom = from;
-  /* vor der ersten Runde ist der Ton noch nicht gestartet */
+  /* before the first run the sound has not been started yet */
   audio();
   $('settingsStatus').textContent = '';
   refresh();

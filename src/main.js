@@ -1,4 +1,4 @@
-/* Einstieg: startet die Spielschleife. */
+/* Entry point: starts the game loop. */
 import { min, floor } from './util.js';
 import { drawTitle, draw } from './graphics/render.js';
 import { allEffects } from './graphics/level.js';
@@ -50,9 +50,9 @@ function loop(ms) {
 }
 applyLanguage();
 requestAnimationFrame(loop);
-/* Nur im Build: In der Entwicklung würde der Zwischenspeicher Änderungen verdecken */
+/* Only in the build: during development the cache would hide changes */
 if (import.meta.env?.PROD) startServiceWorker();
-/* Nur für Tests: Adresse mit #test öffnen */
+/* Only for tests: open the address with #test */
 if (location.hash === '#test')
   window.test = {
     S,

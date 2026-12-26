@@ -1,5 +1,5 @@
-/* Der Bot spielt einen Arbeitstag zu Ende, tests/check.js startet das je Stockwerk in einem eigenen Prozess:
-   node tests/day.js <Stockwerk> <Sprache> */
+/* The bot plays a workday to the end, tests/check.js starts this for each floor in a process of its own:
+   node tests/day.js <floor> <language> */
 import assert from 'node:assert';
 import load from './environment.js';
 
@@ -17,5 +17,5 @@ Object.assign(test.S, {
   upgrades: {},
 });
 const r = playDay(true);
-assert(r.seconds > 30, `${place}: schon nach ${r.seconds} s vorbei`);
+assert(r.seconds > 30, `${place}: already over after ${r.seconds} s`);
 assert.strictEqual(test.s.state, 'end');

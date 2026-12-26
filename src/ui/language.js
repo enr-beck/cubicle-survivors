@@ -1,4 +1,4 @@
-/* Sprachschalter und feste Beschriftungen aus index.html. */
+/* Language switch and fixed labels from index.html. */
 import { $ } from '../util.js';
 import { language, setLanguage, texts } from '../i18n.js';
 import { game } from '../state.js';
@@ -15,7 +15,7 @@ export function applyLanguage() {
   for (const b of document.querySelectorAll('[data-language]'))
     b.setAttribute('aria-pressed', b.dataset.language === language);
   labels();
-  /* laufende Runde, wenn in der Pause umgeschaltet wird */
+  /* current run, when switching in the pause menu */
   if (game.p) slots();
   showBest();
 }

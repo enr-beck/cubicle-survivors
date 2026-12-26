@@ -1,10 +1,10 @@
-/* Grundformen, aus denen alle Figuren bestehen. */
+/* Basic shapes that all figures are made of. */
 import { TAU, PI, min, max } from '../util.js';
 import { stride, sway, bounce, eyesShut } from './motion.js';
 
 export const INK = '#1f1a24';
 
-/* Licht von links oben. Nur Zeichnungen in lit() bekommen es, alle anderen bleiben flächig. */
+/* Light from the top left. Only drawings in lit() get it, all others stay flat. */
 let light = false;
 
 export const lit =
@@ -16,15 +16,15 @@ export const lit =
     light = before;
   };
 
-/* Füllt eine Form. Mit Umriss und im Licht bekommt sie rechts unten eine Schattenkante und
-   links oben eine helle Kante, so breit, wie es zu ihrer Größe size passt. */
+/* Fills a shape. With an outline and in the light it gets a shadow edge at the bottom right and
+   a light edge at the top left, as wide as suits its size. */
 function shape(c, path, size, f, line) {
   if (f) {
     c.fillStyle = f;
     c.fill(path);
   }
   if (light && f && line && f !== INK && f !== 'transparent') {
-    /* Die Hälfte des Umrisses liegt auf der Kante, deshalb dort etwas mehr */
+    /* Half of the outline lies on the edge, hence a bit more there */
     const d = 1.4 + min(5, size * 0.07);
     c.save();
     c.clip(path);
@@ -63,7 +63,7 @@ export function dot(c, x, y, r, f, line = false, ry = r) {
   shape(c, q, min(r, ry) * 2, f, line);
 }
 
-/* Feine Innenlinien wie Falten, Fugen und Glanz, d ist ein SVG-Pfad */
+/* Fine inner lines such as folds, joints and shine, d is an SVG path */
 export const DIM = 'rgba(42,22,74,.34)',
   SHINE = 'rgba(255,255,255,.7)';
 
@@ -82,7 +82,7 @@ export function line(c, p, w = 3, col = INK) {
   c.beginPath();
   p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])));
   c.stroke();
-  /* Arme und Beine glänzen auf der Lichtseite */
+  /* Arms and legs shine on the side facing the light */
   if (light && w >= 5 && col !== INK) {
     c.translate(-w * 0.22, -w * 0.08);
     c.lineWidth = w * 0.24;
@@ -92,7 +92,7 @@ export function line(c, p, w = 3, col = INK) {
   c.restore();
 }
 
-/* Merkt sich beim Zeichnen, wo die Augen sitzen, damit sie bei Stromausfall genau dort leuchten. */
+/* Remembers where the eyes are while drawing, so that they glow exactly there during a power cut. */
 let found = null;
 
 export function findEyes(paint) {
@@ -103,7 +103,7 @@ export function findEyes(paint) {
   return q;
 }
 
-/* Zeichnet eine Figur q-mal so groß, auch die gemerkten Augen passen dann */
+/* Draws a figure q times as large, the remembered eyes then fit too */
 export const scaled = (q, paint) => (c, f) => {
   const n = found?.length;
   c.save();
@@ -138,7 +138,7 @@ export function hanging(c, x, y, angle, paint) {
   c.restore();
 }
 
-/* Ein Auge: Mitte und Radius, dann Mitte und Radius der Pupille */
+/* One eye: centre and radius, then centre and radius of the pupil */
 export function eye(c, x, y, r, px, py, pr) {
   if (eyesShut()) {
     const w = r * 0.9;
@@ -182,15 +182,15 @@ export function legs(c, d, f, h = 8, col = INK) {
   }
 }
 export const curl = (c, f, d) => {
-  /* Größe unbekannt, 20 passt zu Haaren, Mützen und Taschen */
+  /* Size unknown, 20 suits hair, caps and bags */
   shape(c, new Path2D(d), 20, f, true);
 };
 
 /* back: bag that swings, tail: hair hanging behind the head, stiff: hair stays put, for beards and masks
-   bald: Glatze, der Glanz sitzt dann auf der Haut statt auf den Haaren, detail: feine Linien auf der Kleidung */
+   bald: bald head, the shine is then on the skin instead of the hair, detail: fine lines on the clothes */
 export function person(o) {
   const w = o.wide || 0;
-  /* outfit: aus outfits.js, darf die eigene Kopfbedeckung ersetzen */
+  /* outfit: from outfits.js, may replace the character's own headgear */
   return (c, f, outfit) => {
     outfit?.back?.(c, f);
     if (o.back) hanging(c, -12, -37, sway() * 0.09, () => o.back(c, f));
@@ -258,12 +258,12 @@ export function person(o) {
       o.shirt,
     );
     if (light) {
-      /* Falten im Stoff */
+      /* Folds in the fabric */
       trace(c, `M${-10 - w}-20l4-2M${-10 - w}-24l3-1M${9 + w}-19l-4-3`);
     }
     o.front(c);
     o.detail?.(c);
-    /* Schatten des Kopfs */
+    /* Shadow of the head */
     if (light) box(c, -11.5 - w, -37, 23 + w * 2, 4.5, 2, 'rgba(42,22,74,.24)', false);
     head(() => {
       box(c, -15, -63, 30, 27, 11, o.skin);

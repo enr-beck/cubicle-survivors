@@ -1,4 +1,4 @@
-/* Freischalten der Spielfiguren über Aufgaben mit ihrer Startwaffe. */
+/* Unlocking characters through tasks with their starting weapon. */
 import { texts } from '../i18n.js';
 import { CHARACTERS } from '../data/career.js';
 import { WEAP } from '../data/weapons.js';
@@ -7,7 +7,7 @@ import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { say } from './messages.js';
 
-/* Die tägliche Schicht bietet auch gesperrte Waffen an, deren Figuren bleiben trotzdem gesperrt. */
+/* The daily shift also offers locked weapons, their characters stay locked nevertheless. */
 export function unlockCharacters(task) {
   for (const [k, o] of Object.entries(CHARACTERS)) {
     if (o.unlock !== task || S.owned.includes(k)) continue;

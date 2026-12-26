@@ -1,12 +1,12 @@
-/* Startet das gebaute Spiel in einem echten Browser und bedient es wie ein Mensch.
-   Spielregeln prüft tests/check.js, hier geht es um Start, Bedienung, Speicher und Darstellung. */
+/* Starts the built game in a real browser and operates it like a human.
+   tests/check.js checks game rules, this is about startup, controls, storage and display. */
 import { test, expect } from './fixtures.js';
 import { WEAP } from '../../src/data/weapons.js';
 import de from '../../src/lang/de.js';
 import en from '../../src/lang/en.js';
 import { findTextProblems } from './readability.js';
 
-test('Spiel startet, die Runde läuft und die Figur bewegt sich', async ({
+test('Game starts, the run is going and the player moves', async ({
   page,
   server,
   press,
@@ -15,13 +15,13 @@ test('Spiel startet, die Runde läuft und die Figur bewegt sich', async ({
   await page.goto(server.url + '#test');
   await press(page.locator('#start'));
   await expect(page.locator('#title')).toBeHidden();
-  /* eine Sekunde im Spiel ist eine Minute auf der Uhr */
+  /* one second of play is one minute on the clock */
   await expect(page.locator('#clock')).toHaveText('09:01');
 
   const x = () => page.evaluate(() => window.test.s.p.x);
   const before = await x();
   if (hasTouch) {
-    /* echte Berührung statt Maus, damit auch touch-action mitgeprüft wird */
+    /* a real touch instead of the mouse, so that touch-action is checked too */
     const touch = await page.context().newCDPSession(page);
     const finger = (type, ...touchPoints) =>
       touch.send('Input.dispatchTouchEvent', { type, touchPoints });
@@ -36,7 +36,7 @@ test('Spiel startet, die Runde läuft und die Figur bewegt sich', async ({
   }
 });
 
-test('Karte beim Levelaufstieg lässt sich mit Tastatur und Zeiger wählen', async ({
+test('Card when levelling up can be picked with keyboard and pointer', async ({
   page,
   server,
   press,
@@ -45,7 +45,7 @@ test('Karte beim Levelaufstieg lässt sich mit Tastatur und Zeiger wählen', asy
   await press(page.locator('#start'));
   const cards = page.locator('#cards button');
 
-  /* löst einen Levelaufstieg aus, wählt eine Karte und prüft, dass genau sie wirkt */
+  /* triggers a level up, picks a card and checks that exactly this one takes effect */
   const levelUp = async (index, select) => {
     await page.evaluate(() => {
       const { p } = window.test.s;
@@ -60,7 +60,7 @@ test('Karte beim Levelaufstieg lässt sich mit Tastatur und Zeiger wählen', asy
       }, key);
     const key = await page.evaluate((i) => window.test.deal[i].k, index);
     const before = await level();
-    /* So lange nimmt das Spiel absichtlich keine Wahl an, siehe lockT in src/ui/offers.js */
+    /* The game deliberately accepts no choice for this long, see lockT in src/ui/offers.js */
     await page.waitForTimeout(400);
     await select();
     await expect(page.locator('#level')).toBeHidden();
@@ -76,11 +76,7 @@ test('Karte beim Levelaufstieg lässt sich mit Tastatur und Zeiger wählen', asy
   await levelUp(1, () => press(cards.nth(1)));
 });
 
-test('Spielstand und Sprache bleiben nach dem Neuladen erhalten', async ({
-  page,
-  server,
-  press,
-}) => {
+test('Save and language are kept after reloading', async ({ page, server, press }) => {
   await page.goto(server.url + '#test');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await press(page.locator('#language [data-language=en]'));
@@ -101,12 +97,8 @@ test('Spielstand und Sprache bleiben nach dem Neuladen erhalten', async ({
 });
 
 for (const [language, texts] of Object.entries({ de, en }))
-  test(`Alle Bildschirme sind lesbar in der Sprache ${language}`, async ({
-    page,
-    server,
-    press,
-  }) => {
-    /* Gleicher Zufall und gleiches Datum bei jedem Lauf, sonst wechseln die angezeigten Texte */
+  test(`All screens are readable in the language ${language}`, async ({ page, server, press }) => {
+    /* The same randomness and date in every run, otherwise the displayed texts change */
     await page.addInitScript(() => {
       let seed = 1;
       Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -133,7 +125,7 @@ for (const [language, texts] of Object.entries({ de, en }))
     await readable('#settings', texts.ui.shake);
     await press(page.locator('#settingsBack'));
 
-    /* jeder Bereich des Personalbüros, danach wieder der erste */
+    /* every tab of the HR office, then the first one again */
     const officeReadable = async (heading) => {
       await readable('#shop', heading);
       for (const k of ['day', 'shop', 'achievements', 'team']) {
@@ -141,7 +133,7 @@ for (const [language, texts] of Object.entries({ de, en }))
         await readable('#panel-' + k);
       }
     };
-    /* Personalbüro am Anfang und mit allem, was man erreichen kann */
+    /* HR office at the beginning and with everything you can achieve */
     await press(page.locator('#title .toshop'));
     await officeReadable(texts.ui.whoWorks);
     await press(page.locator('#back'));
@@ -152,7 +144,7 @@ for (const [language, texts] of Object.entries({ de, en }))
       S.achievements = achievements;
       S.owned = characters;
       for (const k of upgrades) S.upgrades[k] = 1;
-      /* jede Figur, jedes Stockwerk, jeder Arbeitstag und jede Gruppe von Upgrades in der Statistik */
+      /* every character, floor, workday and group of upgrades in the statistics */
       S.rounds = Array.from({ length: 500 }, (_, i) => ({
         character: characters[i % characters.length],
         place: ['office', 'server', 'canteen', 'executive'][i % 4],
@@ -174,16 +166,16 @@ for (const [language, texts] of Object.entries({ de, en }))
     await readable('#daily', texts.ui.dailyIntro);
     await press(page.locator('#dback'));
 
-    /* mit einer Zielvereinbarung, sie steht auch in Auswahl, Pause und Ergebnis */
+    /* with a performance target, it is also shown when picking, pausing and in the result */
     await press(page.locator('#title .toshop'));
     await press(page.locator('#tab-day'));
     await press(page.locator('#goal-gear'));
     await press(page.locator('#stake-500'));
     await readable('#panel-day', texts.goals.gear.name);
     await press(page.locator('#start2'));
-    /* Gleitzeit: Der Tag beginnt mit einer Auswahl. Dabei wird auch zweimal gestrichen. */
+    /* Flexitime: the day starts with a selection. Dismissing also happens twice here. */
     await readable('#level', texts.offers.flextime);
-    /* gleich nach dem Erscheinen und nach dem Veto zählt ein Tippen auf eine Karte noch nicht */
+    /* right after appearing and after dismissing, tapping a card does not count yet */
     await page.waitForTimeout(400);
     for (let i = 0; i < 2; i++) {
       await press(page.locator('#veto'));
@@ -195,8 +187,8 @@ for (const [language, texts] of Object.entries({ de, en }))
     await expect(page.locator('#veto')).toBeDisabled();
     await press(page.locator('#cards button').first());
     await readable('#hud', texts.hud.level(1, 0));
-    /* Spät am Tag sind die Zahlen länger. 290 ist das höchste Leben: Hausmeister mit 150,
-       dazu 40 aus dem Shop und 100 durch Dickes Fell */
+    /* Late in the day the numbers are longer. 290 is the highest health: janitor with 150,
+       plus 40 from the shop and 100 from Thick Skin */
     await page.evaluate(() => {
       const { s, setKills } = window.test;
       s.p.hp = s.p.mh = 290;
@@ -209,7 +201,7 @@ for (const [language, texts] of Object.entries({ de, en }))
     await readable('#pause', texts.goals.gear.name);
     await press(page.locator('#resume'));
 
-    /* mehrmals mischen, um viele verschiedene Karten zu sehen */
+    /* reshuffle several times to see many different cards */
     await page.evaluate(() => {
       const { p } = window.test.s;
       p.xp = p.need;
@@ -221,8 +213,8 @@ for (const [language, texts] of Object.entries({ de, en }))
       await readable('#level');
     }
 
-    /* Werte jeder Waffe bei Stufe 5 mit Hinweis auf die Beförderung und bei der Beförderung selbst. Je drei auf einmal,
-       alles andere ist voll, deshalb stehen genau sie auf den Karten */
+    /* Values of every weapon at level 5 with the hint about the promotion, and at the promotion itself. Three at a time,
+       everything else is full, so exactly these are on the cards */
     const weapons = Object.keys(texts.weapons);
     for (const level of [4, 5])
       for (let i = 0; i < weapons.length; i += 3) {
@@ -231,7 +223,7 @@ for (const [language, texts] of Object.entries({ de, en }))
           spare = Object.keys(texts.gear)
             .filter((k) => !mates.includes(k))
             .slice(0, 4);
-        /* So lange nimmt das Spiel absichtlich keine Wahl an */
+        /* The game deliberately accepts no choice for this long */
         await page.waitForTimeout(400);
         await page.evaluate(
           ([level, shown, full, gear, spare]) => {
@@ -257,7 +249,7 @@ for (const [language, texts] of Object.entries({ de, en }))
         await readable('#level');
       }
 
-    /* kleine Boni, wenn alles andere voll ist, mit hohen Summen */
+    /* small bonuses when everything else is full, with high totals */
     await page.evaluate(() => {
       const { decline, s } = window.test,
         { p } = s;
@@ -269,7 +261,7 @@ for (const [language, texts] of Object.entries({ de, en }))
     });
     await expect(page.locator('#cards em').first()).toHaveText(texts.offers.extra);
     await readable('#level');
-    /* Erklärung zu jedem Symbol in der Seitenleiste, dort stehen auch die Boni */
+    /* Explanation of every icon in the sidebar, the bonuses are there too */
     const icons = page.locator('#level .equipment .slot');
     await expect(icons).toHaveCount(8);
     for (const icon of await icons.all()) {
@@ -277,7 +269,7 @@ for (const [language, texts] of Object.entries({ de, en }))
       await readable('#tip');
     }
 
-    /* Ende mit allen Waffen im Vergleich, erst am normalen Tag, dann in der täglichen Schicht */
+    /* End with all weapons compared, first on the normal day, then in the daily shift */
     const win = () =>
       page.evaluate((weapons) => {
         const { s, finish, at } = window.test;
@@ -299,7 +291,7 @@ for (const [language, texts] of Object.entries({ de, en }))
     await readable('#daily', texts.daily.retry);
   });
 
-test('„Was ist neu?“ zeigt die Versionen in der gewählten Sprache', async ({
+test('The changelog screen shows the versions in the selected language', async ({
   page,
   server,
   press,
@@ -309,7 +301,7 @@ test('„Was ist neu?“ zeigt die Versionen in der gewählten Sprache', async (
   await press(page.locator('#news'));
   await expect(first).toContainText('Erste Version:');
   await expect(page.locator('#versions')).not.toContainText('for development');
-  /* zurück geht es auch vom Ende der langen Liste */
+  /* going back also works from the end of the long list */
   await first.scrollIntoViewIfNeeded();
   await expect(page.locator('#newsBack')).toBeInViewport({ ratio: 1 });
   await press(page.locator('#newsBack'));
@@ -321,7 +313,7 @@ test('„Was ist neu?“ zeigt die Versionen in der gewählten Sprache', async (
   await expect(page.locator('#title')).toBeVisible();
 });
 
-test('Personalbüro zeigt immer nur einen Bereich, die Auswahl bleibt sichtbar', async ({
+test('HR office only ever shows one tab, the selection stays visible', async ({
   page,
   server,
   press,
@@ -337,13 +329,13 @@ test('Personalbüro zeigt immer nur einen Bereich, die Auswahl bleibt sichtbar',
   await press(page.locator('#day-1'));
   await expect(page.locator('#choice')).toContainText(de.days[1].name);
 
-  /* mit der Tastatur weiter, nach dem letzten Bereich kommt wieder der erste */
+  /* on with the keyboard, after the last tab comes the first one again */
   await page.locator('#tab-day').press('ArrowRight');
   await expect(page.locator('#tab-shop')).toBeFocused();
   await page.keyboard.press('End');
   await expect(panels).toHaveAttribute('id', 'panel-achievements');
 
-  /* Bereiche und Einstempeln bleiben auch am Ende einer langen Liste erreichbar */
+  /* Tabs and "Clock in" stay within reach even at the end of a long list */
   await page.locator('#achievements > div').last().scrollIntoViewIfNeeded();
   await expect(page.locator('#tabs')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#start2')).toBeInViewport({ ratio: 1 });
@@ -352,7 +344,7 @@ test('Personalbüro zeigt immer nur einen Bereich, die Auswahl bleibt sichtbar',
   await expect(panels).toHaveAttribute('id', 'panel-team');
 });
 
-test('Startbildschirm zeigt die Auswahl für „Einstempeln“ und führt dorthin', async ({
+test('Start screen shows what clocking in starts with and leads to each selection', async ({
   page,
   server,
   press,
@@ -365,7 +357,7 @@ test('Startbildschirm zeigt die Auswahl für „Einstempeln“ und führt dorthi
   await expect(field('goals')).toContainText(de.goal.none);
 
   await page.evaluate(() => Object.assign(window.test.S, { maxDay: 2, money: 500 }));
-  /* jedes Feld öffnet seinen Bereich an der passenden Stelle */
+  /* every field opens its tab at the right place */
   const change = async (list, panel, option) => {
     await press(field(list));
     await expect(page.locator('#panel-' + panel)).toBeVisible();
@@ -388,7 +380,7 @@ test('Startbildschirm zeigt die Auswahl für „Einstempeln“ und führt dorthi
   expect(goal).toMatchObject({ k: 'early', stake: 100 });
 });
 
-test('Zielvereinbarung: Der Einsatz geht ab, bleibt nach dem Neuladen weg und wird ausgezahlt', async ({
+test('Performance target: the stake is deducted, stays gone after reloading and is paid out', async ({
   page,
   server,
   press,
@@ -422,11 +414,7 @@ test('Zielvereinbarung: Der Einsatz geht ab, bleibt nach dem Neuladen weg und wi
   expect(await money()).toBeGreaterThanOrEqual(250);
 });
 
-test('Waffen und Ausstattung stehen getrennt und passen nebeneinander', async ({
-  page,
-  server,
-  press,
-}) => {
+test('Weapons and gear are separate and fit side by side', async ({ page, server, press }) => {
   await page.goto(server.url + '#test');
   await press(page.locator('#start'));
   await expect(page.locator('#slots .weapons .slot')).toHaveCount(1);
@@ -458,8 +446,8 @@ test('Waffen und Ausstattung stehen getrennt und passen nebeneinander', async ({
     expect(gear.x + gear.width).toBeLessThanOrEqual(page.viewportSize().width);
     expect(bar.y + bar.height).toBeLessThanOrEqual(weapons.y);
   };
-  /* volle Leiste, dazu ein Ereignis mit Balken direkt darüber. Der Außendienstler trägt fünf Waffen und drei
-     Ausstattungen, alle anderen vier und vier. */
+  /* full bar, plus an event with its bar right above. The sales rep carries five weapons and three
+     pieces of gear, everyone else four and four. */
   for (const counts of [
     [4, 4],
     [5, 3],
@@ -467,7 +455,7 @@ test('Waffen und Ausstattung stehen getrennt und passen nebeneinander', async ({
     await fits(counts);
 });
 
-test('Auswahl und Pause zeigen die aktuellen Boni und erklären jedes Symbol', async ({
+test('Picking and pausing show the current bonuses and explain every icon', async ({
   page,
   server,
   press,
@@ -480,7 +468,7 @@ test('Auswahl und Pause zeigen die aktuellen Boni und erklären jedes Symbol', a
     p.p = { tiepin: 2, thickskin: 1 };
   });
   const tip = page.locator('#tip');
-  /* Überfahren am Desktop, Antippen auf dem Handy */
+  /* Hover on the desktop, tap on the phone */
   const explained = async (screen) => {
     const bar = page.locator(screen + ' .equipment'),
       icon = (k) => bar.locator(`[data-k=${k}]`);
@@ -506,15 +494,11 @@ test('Auswahl und Pause zeigen die aktuellen Boni und erklären jedes Symbol', a
     p.xp = p.need;
   });
   await explained('#level');
-  /* Ein Symbol wählt keine Karte */
+  /* An icon does not pick a card */
   await expect(page.locator('#level')).toBeVisible();
 });
 
-test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async ({
-  page,
-  server,
-  press,
-}) => {
+test('Settings apply immediately and are kept after reloading', async ({ page, server, press }) => {
   await page.goto(server.url + '#test');
   const button = (id, value) => page.locator(`#${id} [data-value="${value}"]`);
   const width = () => page.evaluate(() => document.getElementById('cv').width);
@@ -536,7 +520,7 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await press(button('shake', 'off'));
   await page.keyboard.press('KeyM');
   await expect(button('soundSwitch', 'off')).toHaveAttribute('aria-pressed', 'true');
-  /* lauter stellen schaltet den Ton wieder an */
+  /* turning it up switches the sound back on */
   await press(button('sounds', 1));
   await expect(button('soundSwitch', 'on')).toHaveAttribute('aria-pressed', 'true');
 
@@ -546,14 +530,14 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await press(button('fullscreen', 'off'));
   await expect(button('fullscreen', 'off')).toHaveAttribute('aria-pressed', 'true');
 
-  /* zurück in dieselbe Runde, auch in der anderen Sprache */
+  /* back to the same run, also in the other language */
   await press(page.locator('#settingsLanguage [data-language=en]'));
   await page.keyboard.press('Escape');
   await expect(page.locator('#pause')).toContainText(en.ui.pauseTitle);
   await press(page.locator('#resume'));
   await expect(page.locator('#slots')).toContainText(en.hud.weapons);
 
-  /* auch ohne laufende Runde hört man in den Einstellungen die Musik */
+  /* even without a run you can hear the music in the settings */
   await page.addInitScript(() => {
     globalThis.notes = 0;
     const start = OscillatorNode.prototype.start;
@@ -574,11 +558,11 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await expect(page.locator('#title')).toBeVisible();
 });
 
-test('Nachbearbeitung auf der Grafikkarte gehört zu vollen Effekten und zeigt ein Bild', async ({
+test('Post-processing on the graphics card belongs to full effects and shows a picture', async ({
   page,
   server,
 }) => {
-  /* Hier gibt es keine Grafikkarte, der Prozessor ahmt sie nach. Das lehnt das Spiel sonst ab. */
+  /* There is no graphics card here, the processor imitates it. The game normally refuses that. */
   await page.addInitScript(() => {
     const { getExtension } = WebGLRenderingContext.prototype;
     WebGLRenderingContext.prototype.getExtension = function (name) {
@@ -587,11 +571,11 @@ test('Nachbearbeitung auf der Grafikkarte gehört zu vollen Effekten und zeigt e
   });
   await page.goto(server.url + '#test');
   const works = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
-  test.skip(!works, 'Browser ohne WebGL');
+  test.skip(!works, 'Browser without WebGL');
   await expect(page.locator('#gl')).toBeHidden();
   await page.locator('#start').click();
   await expect(page.locator('#gl')).toBeVisible();
-  /* in der Mitte steht die Spielfigur auf dem Boden, dort darf es nicht einfarbig sein */
+  /* the player stands on the floor in the middle, it must not be a single colour there */
   const colors = () =>
     page.evaluate(async () => {
       await new Promise(requestAnimationFrame);
@@ -609,8 +593,8 @@ test('Nachbearbeitung auf der Grafikkarte gehört zu vollen Effekten und zeigt e
   await expect(page.locator('#gl')).toBeHidden();
 });
 
-test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, server }) => {
-  /* Playwright kennt keine Controller, deshalb eine Attrappe mit der Standardbelegung */
+test('Controller operates menus, selection, walking and pause', async ({ page, server }) => {
+  /* Playwright has no controllers, hence a stand-in with the standard mapping */
   await page.addInitScript(() => {
     const pad = {
       connected: true,
@@ -622,7 +606,7 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
     navigator.getGamepads = () => [null, pad.connected ? pad : null];
   });
   const [A, B, RB, START, UP, DOWN, LEFT, RIGHT] = [0, 1, 5, 9, 12, 13, 14, 15];
-  /* zwei Bilder lang drücken und loslassen, damit die Spielschleife beides sieht */
+  /* press for two frames and let go, so that the game loop sees both */
   const push = async (...order) => {
     for (const button of order)
       await page.evaluate(async (i) => {
@@ -652,7 +636,7 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
     ];
   });
 
-  /* Der erste Druck zeigt nur die Auswahl, danach geht es ins Personalbüro */
+  /* The first press only shows the selection, then it leads to the HR office */
   await push(A);
   await expect(page.locator('#start')).toBeFocused();
   await push(DOWN, RIGHT);
@@ -662,14 +646,14 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   await push(RB, RB);
   await expect(page.locator('#panel-shop')).toBeVisible();
 
-  /* kaufen, bis das Geld nicht mehr reicht: Die Auswahl bleibt auf einem benutzbaren Knopf */
+  /* buy until the money runs out: the selection stays on a usable button */
   await push(DOWN);
   await expect(focused).toHaveAttribute('id', /^buy-/);
   await push(A);
   expect(await page.evaluate(() => window.test.S.money)).toBeLessThan(100);
   await expect(page.locator('button:enabled:focus')).toBeInViewport({ ratio: 1 });
 
-  /* Statistik aufklappen. Die Erfolge haben keine Knöpfe, trotzdem lässt sich bis ans Ende rollen */
+  /* Expand the statistics. The achievements have no buttons, yet you can scroll to the end */
   await push(RB);
   await expect(page.locator('#tab-achievements')).toBeFocused();
   await push(DOWN, A);
@@ -678,19 +662,19 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   await expect(page.locator('#achievements > div').last()).toBeInViewport();
   await expect(page.locator('#shop .foot button:focus')).toBeVisible();
 
-  /* B geht zurück zum selben Knopf */
+  /* B goes back to the same button */
   await push(B);
   await expect(page.locator('#title .toshop')).toBeFocused();
   await push(UP, A);
   await expect(page.locator('#hud')).toBeVisible();
 
-  /* Laufen */
+  /* Walking */
   const x = () => page.evaluate(() => window.test.s.p.x);
   const before = await x();
   await tilt(1, 0, 0, 0);
   await expect.poll(x).toBeGreaterThan(before + 40);
 
-  /* A rollt beim Spielen. Wer dabei in die Auswahl gerät, nimmt mit hastigem Drücken noch keine Karte */
+  /* A rolls while playing. If the selection opens meanwhile, hasty pressing does not pick a card yet */
   const rolls = () => page.evaluate(() => window.test.s.p.rollWait > 0);
   await push(A);
   expect(await rolls()).toBe(true);
@@ -702,7 +686,7 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   await push(A);
   await expect(page.locator('#level')).toBeHidden();
 
-  /* Der noch gehaltene Stick verschiebt die Auswahl nicht, erst nach dem Loslassen */
+  /* The stick still being held does not move the selection, only after letting go */
   await levelUp();
   const cards = page.locator('#cards button');
   await expect(cards.first()).toBeFocused();
@@ -713,7 +697,7 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   await push(next ? DOWN : RIGHT);
   await expect(cards.nth(1)).toBeFocused();
 
-  /* Streichen abbrechen mit B, dann die Karte nehmen */
+  /* Cancel dismissing with B, then take the card */
   await page.locator('#veto').focus();
   await push(A);
   await expect(page.locator('#cards')).toHaveClass('striking');
@@ -725,7 +709,7 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
 
   await push(START);
   await expect(page.locator('#resume')).toBeFocused();
-  /* Einstellungen: leiser stellen, B führt zurück in die Pause */
+  /* Settings: turn the volume down, B leads back to the pause menu */
   await push(DOWN, A);
   await expect(page.locator('#settings')).toBeVisible();
   await push(DOWN, LEFT);
@@ -736,12 +720,12 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   await expect(page.locator('#pauseSettings')).toBeFocused();
   await push(B);
   await expect(page.locator('#pause')).toBeHidden();
-  /* Ohne Verbindung hält das Spiel an */
+  /* Without a connection the game pauses */
   await page.evaluate(() => (globalThis.pad.connected = false));
   await expect(page.locator('#pause')).toBeVisible();
 });
 
-test('Ausweichrolle: Leertaste und Knopf auf dem Handy, ohne versehentlich eine Karte zu nehmen', async ({
+test('Dodge roll: space bar and button on the phone, without picking a card by accident', async ({
   page,
   server,
   press,
@@ -752,7 +736,7 @@ test('Ausweichrolle: Leertaste und Knopf auf dem Handy, ohne versehentlich eine 
   const button = page.locator('#roll');
   const wait = () => page.evaluate(() => window.test.s.p.rollWait);
   if (hasTouch) {
-    /* Der Knopf liegt frei, auch wenn unten alles voll ist */
+    /* The button is not covered, even when everything at the bottom is full */
     await page.evaluate(() => {
       const { s, slots, event } = window.test;
       s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
@@ -771,7 +755,7 @@ test('Ausweichrolle: Leertaste und Knopf auf dem Handy, ohne versehentlich eine 
   }
   await expect.poll(wait).toBeGreaterThan(0);
 
-  /* Noch gehalten oder hastig weiter gedrückt, wenn die Auswahl aufgeht */
+  /* Still held or hastily pressed again when the selection opens */
   await page.keyboard.down('Space');
   await page.evaluate(() => {
     const { p } = window.test.s;
@@ -785,7 +769,7 @@ test('Ausweichrolle: Leertaste und Knopf auf dem Handy, ohne versehentlich eine 
   await page.keyboard.press('Space');
   await expect(page.locator('#level')).toBeHidden();
 
-  /* Auch nach der Niederlage startet nicht gleich der nächste Tag */
+  /* After a defeat, too, the next day does not start right away */
   await page.keyboard.press('Space');
   await page.evaluate(() => window.test.finish(false));
   await page.keyboard.press('Space');

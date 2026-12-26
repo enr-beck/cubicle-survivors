@@ -1,10 +1,10 @@
-/* Worin Gegner zerfallen, wenn man sie besiegt. Nur fürs Auge, das Verhalten der Teile steht in src/game/debris.js.
-   cut: Die Zeichnung selbst bricht in Stücke. Nur bei Dingen, nie bei Menschen und Tieren.
-   Alles andere sind Teilchen mit ihren Farben. */
+/* What enemies break into when defeated. Only for looks, the behaviour of the pieces is in src/game/debris.js.
+   cut: the drawing itself breaks into pieces. Only for things, never for people and animals.
+   Everything else is particles with their colours. */
 const PAPER = ['#fff', '#fbf6e9', '#dfe6ee'];
 const SPARK = ['#ffd94a', '#fff3b0', '#ff9a3c'];
 const CAKE = ['#e0a35c', '#ff9dae', '#fbf6e9'];
-/* Menschen verlieren nur ihre Unterlagen */
+/* People only lose their papers */
 const worker = (...colors) => ({ paper: [...PAPER, ...colors] });
 
 export const DEBRIS = {

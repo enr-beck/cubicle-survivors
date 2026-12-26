@@ -1,4 +1,4 @@
-/* Meldungen und Erfolge. */
+/* Messages and achievements. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { ACHIEVEMENTS } from '../data/career.js';
@@ -6,7 +6,7 @@ import { save, S } from '../save.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 
-/* Meldungen warten aufeinander, damit keine sofort überschrieben wird */
+/* Messages wait for each other, so that none is overwritten immediately */
 export function say(t) {
   game.msgQ.push(t);
   if (!say.b) next();

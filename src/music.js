@@ -1,26 +1,26 @@
-/* Hintergrundmusik: welches Stück läuft und welche Töne es zu jedem Sechzehntel spielt. */
+/* Background music: which track is playing and which notes it plays on every sixteenth. */
 import { MUSIC } from './data/music.js';
 import { floor, max, random } from './util.js';
 
-/* So viele Sekunden läuft ein Stück mindestens, danach kommt am Ende seiner Melodie das nächste.
-   Das ergibt rund anderthalb Minuten je Stück, alle fünf passen also einmal in einen Arbeitstag */
+/* A track runs for at least this many seconds, after that the next one follows at the end of its melody.
+   That makes around a minute and a half per track, so all five fit into one workday once */
 export const TRACK_TIME = 80;
-/* Beim Boss läuft die Musik um ein Fünftel schneller */
+/* The music runs a fifth faster during a boss */
 const BOSS = 5 / 6;
-/* Sechzehntel Pause zwischen zwei Stücken */
+/* Sixteenths of silence between two tracks */
 const GAP = 4;
 
 const SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const ACCIDENTALS = { '#': 1, b: -1 };
 
-/* „C#4“ → Nummer des Tons, 69 ist das eingestrichene A mit 440 Hz */
+/* "C#4" → number of the note, 69 is A4 at 440 Hz */
 export function pitch(name) {
   const [, letter, accidental, octave] = name.match(/^([A-G])([#b]?)(\d)$/);
   return 12 * (+octave + 1) + SEMITONES[letter] + (ACCIDENTALS[accidental] || 0);
 }
 const hz = (n) => 440 * 2 ** ((n - 69) / 12);
 
-/* „C5:4 -:2“ → Töne mit Beginn und Länge in Sechzehnteln */
+/* "C5:4 -:2" → notes with start and length in sixteenths */
 export function readBar(text) {
   let at = 0;
   return text.split(' ').map((part) => {
@@ -42,7 +42,7 @@ function prepare(track) {
 }
 
 const barLength = (track) => track.bar || 16;
-/* Sechzehntel, bis alle Stimmen wieder von vorn beginnen */
+/* Sixteenths until all voices start over */
 export const trackLength = (track) =>
   barLength(track) *
   max(track.chords.length, ...(track.lines || []).map((line) => line.notes.length));
@@ -54,7 +54,7 @@ const DRUMS = {
   bell: { f: 830, v: 0.012, d: 0.07, type: 'square' },
 };
 
-/* Alle Töne, die beim Sechzehntel `beat` beginnen */
+/* All notes that start on the sixteenth `beat` */
 export function notesAt(track, beat) {
   const { chords, lines } = prepare(track);
   const { bass, hits, arp, drums } = track;
@@ -78,7 +78,7 @@ export function notesAt(track, beat) {
   return notes;
 }
 
-/* Alle Stücke in zufälliger Reihenfolge. Das zuletzt gespielte kommt nicht noch einmal an den Anfang. */
+/* All tracks in random order. The one played last does not come first again. */
 export function shuffle(tracks, last) {
   const order = [...tracks];
   for (let i = order.length - 1; i > 0; i--) {
@@ -89,8 +89,8 @@ export function shuffle(tracks, last) {
   return order;
 }
 
-/* Musik einer Runde: alle Stücke des Stockwerks gemischt, danach neu gemischt von vorn.
-   next() liefert die Töne des nächsten Sechzehntels, wie viel später sie kommen (swing) und wie lange es dauert. */
+/* Music of a run: all tracks of the floor shuffled, then reshuffled from the start.
+   next() returns the notes of the next sixteenth, how much later they come (swing) and how long it lasts. */
 export function playlist(place, first) {
   let queue = first ? [first] : shuffle(MUSIC[place]),
     beat = 0,
@@ -129,10 +129,10 @@ function noise(context) {
   return noises.get(context);
 }
 
-/* Spielt einen Ton oder ein Rauschen, auch für die Geräusche in src/sound.js */
+/* Plays a note or a noise, also for the sound effects in src/sound.js */
 export function playNote(context, out, t, { f, to = f, v, d, type = 'triangle', soft = 0, above }) {
   const a = context.createGain();
-  /* Ohne das wäre der erste Moment manchmal voll aufgedreht und knackt */
+  /* Without this, the first moment would sometimes be at full volume and crackle */
   a.gain.value = 0;
   let source;
   if (type === 'noise') {

@@ -1,4 +1,4 @@
-/* Böden zum Kaufen, als nahtlose Kacheln. Muster bleiben blass, damit nichts wie eine Gefahr aussieht. */
+/* Floor coverings to buy, as seamless tiles. Patterns stay pale, so that nothing looks like a danger. */
 import { TAU, PI, sin, cos } from '../util.js';
 import { g } from '../canvas.js';
 import { LOOKS } from '../data/looks.js';
@@ -8,7 +8,7 @@ const DARK = 'rgba(16,24,44,.22)',
   LIGHT = 'rgba(255,255,255,.07)';
 
 const PAINT = {
-  /* Dielen mit versetzten Stößen */
+  /* Floorboards with staggered joints */
   parquet(x, [a, b]) {
     for (let i = 0; i < 8; i++)
       for (let j = -1; j < 3; j++) {
@@ -41,7 +41,7 @@ const PAINT = {
         x.fillRect(i * 64 + 6, j * 64 + 6, 52, 3);
       }
   },
-  /* gemähte Bahnen mit Grasbüscheln */
+  /* mown stripes with tufts of grass */
   lawn(x, [a, b]) {
     for (let i = 0; i < 4; i++) {
       x.fillStyle = i % 2 ? a : b;
@@ -60,7 +60,7 @@ const PAINT = {
       x.stroke();
     }
   },
-  /* Straßenteppich aus dem Kinderzimmer */
+  /* Street rug from a children's room */
   playrug(x, [a, b]) {
     x.fillStyle = a;
     x.fillRect(0, 0, SIZE, SIZE);
@@ -73,7 +73,7 @@ const PAINT = {
       x.roundRect(u, v, w, h, 26);
       x.fill();
     }
-    /* Haus, Bäume und Parkplatz. Kein Teich, der sähe aus wie eine Pfütze. */
+    /* House, trees and car park. No pond, that would look like a puddle. */
     x.fillStyle = 'rgba(255,255,255,.12)';
     for (let i = 0; i < 5; i++) x.fillRect(320 + i * 34, 350, 5, 90);
     x.fillRect(320, 350, 141, 5);
@@ -112,7 +112,7 @@ const PAINT = {
     x.stroke();
     x.setLineDash([]);
   },
-  /* Kinoteppich mit Sternen und Bögen */
+  /* Cinema carpet with stars and arcs */
   stars(x, [a, b]) {
     x.fillStyle = a;
     x.fillRect(0, 0, SIZE, SIZE);
@@ -158,5 +158,5 @@ function tile(k) {
   return (tiles[k] = c);
 }
 export const floorPattern = (k) => (patterns[k] ??= g.createPattern(tile(k), 'repeat'));
-/* Bild für die Auswahl im Personalbüro */
+/* Picture for the selection in the HR office */
 export const floorPreview = (k) => (previews[k] ??= tile(k).toDataURL());

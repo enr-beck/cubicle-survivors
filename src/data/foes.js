@@ -1,10 +1,10 @@
-/* Gegner. Namen und Sprüche stehen in src/lang/.
-   cap: so viele davon gibt es höchstens gleichzeitig, pause: Sekunden bis zum nächsten.
-   Was darüber hinausgeht, erscheint als Haftnotiz.
-   shot: womit er schießt, parts: worin er zerfällt,
-   spill: Radius der Pfütze, die er hinterlässt */
+/* Enemies. Names and lines are in src/lang/.
+   cap: at most this many of them at the same time, pause: seconds until the next one.
+   Whatever exceeds that appears as a sticky note.
+   shot: what it shoots with, parts: what it falls apart into,
+   spill: radius of the puddle it leaves behind */
 
-/* Gegner aus dem Großraumbüro. In anderen Stockwerken stehen Vertreter für sie, siehe unten. */
+/* Enemies of the open-plan office. On other floors counterparts stand in for them, see below. */
 const OFFICE = {
   note: { hp: 9, v: 66, dm: 6, r: 13, xp: 1 },
   mail: { hp: 13, v: 98, dm: 7, r: 14, xp: 1, fly: 1 },
@@ -41,13 +41,13 @@ const OFFICE = {
   sneezer: { hp: 48, v: 60, dm: 6, r: 15, xp: 6, cap: 2 },
   micromanager: { hp: 46, v: 62, dm: 6, r: 15, xp: 6, cap: 2 },
 };
-/* Vertreter übernehmen Werte und Verhalten des Originals (like), nur Aussehen und Hinweise sind eigene.
-   Welcher wo erscheint, steht in PLACES in days.js. */
+/* Counterparts take over the values and behaviour of the original (like), only looks and hints are their own.
+   Which one appears where is defined in PLACES in days.js. */
 const like = (k, own) => ({ ...OFFICE[k], like: k, ...own });
 
 export const FOE = {
   ...OFFICE,
-  /* Serverraum */
+  /* Server room */
   error: like('note', { v: 70 }),
   packet: like('mail'),
   drive: like('binder'),
@@ -57,9 +57,9 @@ export const FOE = {
   log: like('xls', { shot: 'logline' }),
   octopus: like('thief'),
   backup: like('copier'),
-  /* bleibt liegen und explodiert, siehe VIRUS */
+  /* stays where it is and explodes, see VIRUS */
   virus: { hp: 44, v: 0, dm: 16, r: 16, xp: 3, cap: 5, pause: 4 },
-  /* Kantine */
+  /* Canteen */
   pea: like('note'),
   fly: like('mail'),
   tureen: like('binder', { spill: 48 }),
@@ -71,12 +71,12 @@ export const FOE = {
   waffle: like('copier'),
   printer: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 4000, v: 50, dm: 22, r: 54, xp: 80, boss: true },
-  /* nur im Serverraum: Serverschrank statt Drucker, Hacker statt Meeting */
+  /* server room only: server cabinet instead of the printer, hacker instead of the meeting */
   cabinet: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
   hacker: { hp: 4000, v: 56, dm: 20, r: 40, xp: 80, boss: true },
   update: { hp: 18000, v: 54, dm: 24, r: 50, xp: 120, boss: true },
-  /* nur in der Kantine: Spülmaschine statt Drucker, Warteschlange statt Meeting, Kantinenchefin statt Chef.
-     guest ist ein Gast der Warteschlange, sein Schaden geht an ihren Kopf (part: Teil eines Bosses). */
+  /* canteen only: dishwasher instead of the printer, queue instead of the meeting, head cook instead of the boss.
+     guest is a guest in the queue, damage to them goes to its head (part: part of a boss). */
   dishwasher: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
   queue: { hp: 4000, v: 140, dm: 18, r: 30, xp: 80, boss: true },
   guest: { hp: 1, v: 0, dm: 13, r: 17, xp: 0, boss: true, part: true },
@@ -87,14 +87,14 @@ export const FOE = {
   chro: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
-/* Büroklammer-Dieb: trägt höchstens max Klammern, flieht unterhalb des Abstands shy und
-   dabei nie schneller als der Anteil speed des Spielers. Besiegt gibt er back-mal so viel zurück. */
+/* Paper clip thief: carries at most max clips, flees when closer than shy and is
+   never faster than the share speed of the player while doing so. Once defeated, back times as much is returned. */
 export const THEFT = { max: 6, shy: 240, speed: 0.85, back: 2 };
-/* Kopierer: Reichweite, höchstens max Kopien gleichzeitig, Pause und Vorwarnung in Sekunden,
-   hp ist der Anteil an der Ausdauer des Originals */
+/* Copier: reach, at most max copies at the same time, pause and warning in seconds,
+   hp is the share of the original's stamina */
 export const COPY = { range: 200, max: 6, every: 2.2, warn: 0.7, hp: 0.8 };
-/* Niesen der erkälteten Kollegin: range ist der Abstand, ab dem sie niest, ahead der zur Mitte der Wolke
-   und r deren Radius. Vorwarnung, Dauer und Pause in Sekunden. Gegner trifft die Wolke alle tick Sekunden. */
+/* Sneeze of the colleague with a cold: range is the distance from which she sneezes, ahead the one to the centre of
+   the cloud and r its radius. Warning, duration and pause in seconds. The cloud hits enemies every tick seconds. */
 export const SNEEZE = {
   range: 190,
   ahead: 105,
@@ -106,15 +106,15 @@ export const SNEEZE = {
   foeDm: 14,
   tick: 0.4,
 };
-/* Blick der Mikromanagerin: Reichweite, halbe Breite und Drehung pro Sekunde (im Bogenmaß).
-   Solange sie zuschaut, laden Waffen nur mit dem Anteil reload. Zwei von ihnen bremsen nicht stärker. */
+/* Gaze of the micromanager: reach, half the width and rotation per second (in radians).
+   While she watches, weapons only reload at the share reload. Two of them do not slow you down more. */
 export const GAZE = { range: 300, half: 0.42, turn: 0.45, reload: 0.6 };
-/* Virus-Mail: Kommt die Spielfigur näher als near, explodiert sie nach warn Sekunden im Umkreis r.
-   foeDm ist der Schaden an anderen Gegnern, den an der Spielfigur bestimmt dm. */
+/* Virus mail: if the player comes closer than near, it explodes after warn seconds within the radius r.
+   foeDm is the damage to other enemies, damage to the player is set by dm. */
 export const VIRUS = { near: 90, r: 95, warn: 1, foeDm: 60 };
-/* Warteschlange: so viele Gäste im Abstand gap, ihre Spur wird alle step Pixel gemerkt. turn ist die
-   Lenkung im Bogenmaß pro Sekunde, orbit der Abstand, in dem sie kreist, share der Anteil des Schadens,
-   der von einem Gast beim Kopf ankommt. Flächenschaden trifft viele Gäste auf einmal. */
+/* Queue: this many guests at the distance gap, their trail is recorded every step pixels. turn is the
+   steering in radians per second, orbit the distance at which it circles, share the part of the damage
+   to a guest that reaches the head. Area damage hits many guests at once. */
 export const QUEUE = {
   guests: 11,
   gap: 42,

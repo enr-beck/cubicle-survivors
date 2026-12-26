@@ -1,5 +1,5 @@
-/* Kleiner Webserver für den Build, unter demselben Unterpfad wie auf GitHub Pages.
-   Anders als bei „vite preview“ lässt sich das Netz trennen und eine neue Version veröffentlichen. */
+/* Small web server for the build, under the same subpath as on GitHub Pages.
+   Unlike with "vite preview", the network can be disconnected and a new version published. */
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -22,7 +22,7 @@ export async function startServer() {
     if (!state.online) return request.socket.destroy();
     const { pathname } = new URL(request.url, 'http://localhost');
     try {
-      if (!pathname.startsWith(BASE)) throw new Error('außerhalb des Unterpfads');
+      if (!pathname.startsWith(BASE)) throw new Error('outside the subpath');
       const file = decodeURIComponent(pathname.slice(BASE.length)) || 'index.html';
       const body = await readFile(path.join(state.root, file));
       response.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream');

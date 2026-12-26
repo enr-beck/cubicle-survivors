@@ -1,8 +1,8 @@
-/* Bedingungen der täglichen Schicht. */
+/* Conditions of the daily shift. */
 import { floor, seededRandom } from '../util.js';
 import { CHARACTERS } from '../data/career.js';
 
-/* Tag zur Kennung wie 2026-12-25, mittags, damit die Zeitumstellung ihn nicht verschiebt */
+/* Day for an ID like 2026-12-25, at noon, so that daylight saving time does not shift it */
 export const shiftDate = (d) => new Date(d + 'T12:00');
 
 const placeOn = (r) => (r < 0.5 ? 'office' : r < 0.75 ? 'server' : 'canteen');

@@ -1,5 +1,5 @@
-/* Waffen und Ausstattung: Leiste im Spiel, Seitenleiste mit allen Boni bei Auswahl und Pause,
-   Erklärung zu jedem Symbol beim Überfahren, Antippen oder mit der Tabulatortaste. */
+/* Weapons and gear: bar in the game, sidebar with all bonuses when picking and pausing,
+   explanation of every icon on hover, tap or with the tab key. */
 import { $, clamp, min, max } from '../util.js';
 import { icon } from '../graphics/sprites.js';
 import { WEAP, PASS, EI } from '../data/weapons.js';
@@ -34,7 +34,7 @@ import { bonusList, percent, traitList } from './traits.js';
 const isEvolved = (k) => game.p.w[k] > 5;
 const weaponName = (k) => (isEvolved(k) ? texts.weapons[k].evolved : texts.weapons[k].name);
 
-/* Waffen und Ausstattung getrennt. Ohne Ausstattung fehlt deren Gruppe. In der Seitenleiste sind die Symbole Knöpfe. */
+/* Weapons and gear separately. Without gear its group is missing. In the sidebar the icons are buttons. */
 function groups(tag) {
   const slot = (k, image, name, level, evolved) =>
     `<${tag} class="slot ${evolved ? 'evo' : ''}" data-k="${k}"><img src="${icon(image)}" alt="${name}"><b>${evolved ? '★' : level}</b></${tag}>`;
@@ -51,15 +51,15 @@ function groups(tag) {
   return group('weapons', texts.hud.weapons, weapons) + group('gear', texts.hud.gear, gear);
 }
 
-/* Leiste unten links im Spiel */
+/* Bar at the bottom left in the game */
 export function slots() {
   $('slots').innerHTML = groups('div');
 }
 
-/* ohne Rechenfehler der Kommazahlen, sonst stünde manchmal „+0“ da */
+/* without rounding errors of the decimals, otherwise it would sometimes say "+0" */
 const rounded = (n) => Math.round(n * 100) / 100;
 
-/* Summe aus Figur, Shop, Ausstattung und kleinen Boni, verglichen mit dem Sachbearbeiter am ersten Tag */
+/* Sum of character, shop, gear and small bonuses, compared with the office clerk on the first day */
 export const currentBonuses = () => [
   ...bonusList({
     hp: game.p.mh - CHARACTERS.hero.hp,
@@ -77,7 +77,7 @@ export const currentBonuses = () => [
     blasterShots: extraShots('blaster'),
     shots: extraShots('stapler'),
     mag: percent(pickupRange() / BASE.pickup),
-    /* mit einer Nachkommastelle, eine Stufe Fortbildung bringt weniger als 1 % */
+    /* with one decimal place, one level of the training course gives less than 1% */
     xp: Math.round((experienceFactor() - 1) * 1000) / 10,
     pay: percent(payFactor()),
     rolls: extraRolls(),
@@ -95,7 +95,7 @@ export function showEquipment(screen) {
     `<section><h3>${texts.ui.bonuses}</h3>${bonuses.length ? traitList(bonuses) : `<p>${texts.equipment.none}</p>`}</section>`;
 }
 
-/* Erklärung zu einer Waffe oder Ausstattung, die man gerade hat */
+/* Explanation of a weapon or piece of gear you currently have */
 export function explain(k) {
   const t = texts.equipment,
     lines = (...items) => items.map((s) => `<p>${s}</p>`).join('');
@@ -137,7 +137,7 @@ export function hideTip() {
   $('tip').hidden = true;
 }
 
-/* das Symbol, das gerade erklärt wird */
+/* the icon currently being explained */
 let explained = null;
 
 function showTip(slot) {
@@ -147,7 +147,7 @@ function showTip(slot) {
   placeTip();
 }
 
-/* neben der Seitenleiste. Fehlt dort der Platz, unter dem Symbol oder darüber */
+/* next to the sidebar. If there is no room, below the icon or above it */
 function placeTip() {
   if ($('tip').hidden) return;
   const tip = $('tip'),
@@ -180,8 +180,8 @@ for (const screen of ['level', 'pause']) {
   });
   $(screen).addEventListener('focusin', show);
   $(screen).addEventListener('focusout', hideTip);
-  /* zuletzt beim Antippen, dort gibt es kein Überfahren */
+  /* last on tap, there is no hovering there */
   $(screen).addEventListener('click', show);
-  /* Auch der Sprung mit der Tabulatortaste rollt. scroll steigt nicht auf, deshalb auf dem Weg nach unten abfangen */
+  /* Jumping with the tab key scrolls too. scroll does not bubble, so catch it on the way down */
   $(screen).addEventListener('scroll', placeTip, true);
 }

@@ -1,4 +1,4 @@
-/* Bildschirm der täglichen Schicht. */
+/* Screen of the daily shift. */
 import { $ } from '../util.js';
 import { texts, formatNumber, formatDate } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';

@@ -1,18 +1,18 @@
-/* Einstellungen des Geräts. Sie liegen getrennt vom Spielstand, denn Lautstärke und Auflösung
-   passen zum Gerät und nicht zur Karriere. Der Ton an sich und die Sprache haben eigene Schlüssel. */
+/* Settings of the device. They are kept apart from the save, because volume and resolution
+   fit the device and not the career. Sound on or off and the language have keys of their own. */
 import { clamp } from './util.js';
 
 const KEY = 'cubicle-survivors-settings';
-/* Anteil der vollen Auflösung in Prozent */
+/* Share of the full resolution in percent */
 export const RESOLUTIONS = [100, 75, 50];
-/* Wie viele Effekte gezeichnet werden, siehe src/graphics/level.js */
+/* How many effects are drawn, see src/graphics/level.js */
 export const EFFECT_LEVELS = ['off', 'low', 'full'];
 /* How close the camera is, see src/canvas.js */
 export const CAMERAS = ['far', 'near'];
 export const VOLUME_STEP = 10;
 
-/* Ungültige Werte werden verworfen. shake und effects bleiben null, bis jemand selbst wählt:
-   Dann entscheidet, ob das Gerät weniger Bewegung wünscht. */
+/* Invalid values are discarded. shake and effects stay null until someone chooses:
+   until then it depends on whether the device asks for reduced motion. */
 export function loadSettings() {
   const settings = {
     music: 100,
@@ -42,5 +42,5 @@ export function changeSetting(k, value) {
     localStorage.setItem(KEY, JSON.stringify(settings));
   } catch (e) {}
 }
-/* Das Ohr hört Unterschiede bei leisen Tönen stärker, deshalb quadratisch */
+/* The ear is more sensitive to differences in quiet sounds, hence squared */
 export const volume = (k) => (settings[k] / 100) ** 2;

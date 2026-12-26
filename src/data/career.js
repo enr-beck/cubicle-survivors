@@ -1,6 +1,6 @@
-/* Spielfiguren, Büro-Shop und Erfolge. Namen und Beschreibungen stehen in src/lang/. */
+/* Characters, office shop and achievements. Names and descriptions are in src/lang/. */
 
-/* w: schaltet diese Waffe frei, g: Prämie (braucht ein Bild in src/graphics/badges.js), after: zählt erst, wenn dieser Erfolg geschafft ist */
+/* w: unlocks this weapon, g: reward (needs a picture in src/graphics/badges.js), after: only counts once this achievement is done */
 export const ACHIEVEMENTS = {
   noon: { w: 'laser' },
   crowd: { w: 'chair' },
@@ -27,10 +27,10 @@ export const ACHIEVEMENTS = {
   team: { g: 600 },
   allstaff: { g: 1000 },
 };
-/* hp: Leben, v: Tempo, mag: Sammelweite, cd: Ladezeit, dmg: Schaden,
-   xp: Erfahrung, range: Reichweite, pay: Gehalt, regen: Heilung pro Sekunde, rolls: zusätzliches Mischen,
-   weapons und gear: Plätze für Waffen und Ausstattung, wenn es nicht SLOTS sind.
-   unlock: Aufgabe mit der Startwaffe, 'promote' befördert sie, 'win' besiegt damit befördert den Boss um 17 Uhr */
+/* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,
+   xp: experience, range: reach, pay: pay, regen: healing per second, rolls: additional reshuffles,
+   weapons and gear: slots for weapons and gear if they differ from SLOTS.
+   unlock: task with the starting weapon, 'promote' promotes it, 'win' defeats the 17:00 boss with it promoted */
 export const SLOTS = 4;
 export const CHARACTERS = {
   hero: {
@@ -125,15 +125,15 @@ export const CHARACTERS = {
     unlock: 'win',
   },
 };
-/* Die Figuren der ersten Fassung. Der Erfolg „Teamgeist“ verlangt nur sie. */
+/* The characters of the first version. The achievement "Team spirit" only requires these. */
 export const FIRST_TEAM = ['hero', 'intern', 'janitor', 'it'];
-/* Preise der Stufen: Jede kostet gleich viel mehr als die vorige, zusammen etwa total. Gerundet auf 5 €. */
+/* Prices of the levels: each costs the same amount more than the previous one, about total together. Rounded to €5. */
 const rising = (total, levels) =>
   Array.from(
     { length: levels },
     (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 5) * 5,
   );
-/* Der Büro-Shop. Was ein Upgrade zusammen kostet, richtet sich nach seinem Nutzen, siehe planning/decisions.md. */
+/* The office shop. The total price of an upgrade depends on its benefit, see planning/decisions.md. */
 export const UPGRADES = {
   cushion: { i: 'cushion', p: rising(1900, 10) },
   insoles: { i: 'shoe', p: rising(700, 10) },

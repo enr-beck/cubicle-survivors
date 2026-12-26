@@ -73,7 +73,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 
 The storage keys start with `cubicle-survivors-`.
 
-Identifiers, file names, comments and documentation are in English. Many older comments are still in German and will be translated.
+Identifiers, file names, comments and documentation are in English.
 
 With `#test` at the end of the address, the game provides helper functions for testing under `window.test`.
 

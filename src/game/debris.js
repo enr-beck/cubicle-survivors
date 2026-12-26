@@ -1,4 +1,4 @@
-/* Teilchen, in die Gegner zerfallen, und kurze Lichteffekte. Nichts davon beeinflusst die Runde. */
+/* Particles that enemies break into, and short light effects. None of this affects the run. */
 import { TAU, sin, cos, max, min, rnd, pick } from '../util.js';
 import { DEBRIS } from '../data/debris.js';
 import { effectLevel, someEffects } from '../graphics/level.js';
@@ -6,7 +6,7 @@ import { game } from '../state.js';
 
 const LIMIT = { off: 260, low: 260, full: 360 };
 
-/* Bewegung je Material: Tempo, Schwerkraft, Bremse durch die Luft, Dauer, Größe und Drehung */
+/* Movement per material: speed, gravity, air drag, duration, size and rotation */
 const MATERIAL = {
   paper: { v: [60, 230], g: 210, drag: 3.2, t: [0.6, 1.1], s: [6, 10], spin: 5 },
   crumb: { v: [40, 180], g: 520, drag: 0.6, t: [0.35, 0.65], s: [3, 6], spin: 6 },
@@ -38,7 +38,7 @@ function add(x, y, k, c, more) {
   });
 }
 
-/* Konfetti in festen Farben */
+/* Confetti in fixed colours */
 export function burst(x, y, n, cols) {
   for (let i = 0; i < n && game.bits.length < LIMIT[effectLevel()]; i++) {
     const a = rnd(0, TAU),
@@ -59,21 +59,21 @@ export function burst(x, y, n, cols) {
   }
 }
 
-/* Ein besiegter Gegner zerfällt. cols ist sein Konfetti, wenn die Effekte aus sind. */
+/* A defeated enemy breaks apart. cols is its confetti when the effects are off. */
 export function shatter(e, n, cols) {
   if (!someEffects()) {
     burst(e.x, e.y, n, cols);
     return;
   }
   const { cut, ...parts } = DEBRIS[e.k],
-    /* Kopien sind schwarz-weiß */
+    /* Copies are black and white */
     gray = ['#fff', '#d8d8d8', '#9a9a9a'],
     kinds = Object.entries(parts);
   if (cut) {
     const cells = e.f.boss ? 5 : 3;
     for (let i = 0; i < cells; i++)
       for (let j = 0; j < cells; j++) {
-        /* vom Mittelpunkt der Zeichnung weg */
+        /* away from the centre of the drawing */
         const u = (i + 0.5) / cells - 0.5,
           v = (j + 0.5) / cells - 0.5,
           q = e.f.boss ? 420 : 230;
@@ -111,11 +111,11 @@ export function updateBits(dt) {
   game.flares = game.flares.filter((o) => o.t < o.n);
 }
 
-/* Lichteffekt von n Sekunden: 'boss' beim Auftritt, 'bang' beim Sieg über einen Boss, 'promotion' bei einer Beförderung */
+/* Light effect lasting n seconds: 'boss' when one appears, 'bang' when one is defeated, 'promotion' for a promotion */
 export const flare = (k, x, y, n) => game.flares.push({ k, x, y, t: 0, n });
 
-/* Zeitlupe beim Auftritt eines Bosses, in echten Sekunden. Sie streckt nur die Zeit auf dem Bildschirm:
-   Die Spielschleife rechnet kleinere Schritte, Uhr und Regeln bleiben gleich, und der Bot merkt nichts davon. */
+/* Slow motion when a boss appears, in real seconds. It only stretches the time on the screen:
+   the game loop takes smaller steps, the clock and rules stay the same, and the bot does not notice. */
 export const SLOW = { last: 0.9, speed: 0.3, ease: 0.35 };
 export function slowed(dt) {
   if (game.slowT <= 0) return dt;

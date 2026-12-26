@@ -1,4 +1,4 @@
-/* Angriffe der Waffen. */
+/* Attacks of the weapons. */
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
@@ -240,7 +240,7 @@ export function fire(dt) {
         for (let i = 0; i < n; i++) dart(game.p.salvo + (i / n) * TAU);
         game.p.cd[k] = s[2] * mulC();
       } else {
-        /* Die Pfeile einer Salve folgen schnell aufeinander, jeder in die gerade gelaufene Richtung */
+        /* The darts of a burst follow each other quickly, each in the current walking direction */
         if (game.p.salvo <= 0) game.p.salvo = s[0] + extraShots(k);
         dart(atan2(game.p.dy, game.p.dx) + rnd(-0.07, 0.07));
         game.p.cd[k] = --game.p.salvo > 0 ? 0.06 : s[2] * mulC();
@@ -253,7 +253,7 @@ export function fire(dt) {
         game.p.cd[k] = 0.1;
         continue;
       }
-      /* Der erste fliegt zum nächsten Gegner, die anderen gleichmäßig im Kreis verteilt */
+      /* The first one flies to the nearest enemy, the others are spread evenly in a circle */
       const a = atan2(e.y - game.p.y, e.x - game.p.x);
       for (let i = 0; i < s[0]; i++)
         game.cases.push({
