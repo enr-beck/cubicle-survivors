@@ -502,7 +502,7 @@ Apart from "Never below 70% health", the "Without upgrades" column dates from be
 Until the next minor version the game makes no allowance for older saves (Enrico, 2026-12-26). Removed: importing `feierabend-*` saves, converting earlier save versions, achievements granted retroactively, weapons kept from earlier unlock tasks, and all start dates in the daily shift.
 
 ## Language
-Without a stored choice, the game starts in German, the browser language does not matter. The daily shift is the same in both languages.
+Until a language is chosen in the game, it starts in the first preferred language of the browser that has a translation, otherwise in English (Enrico, 2026-12-26). Regions do not matter, `de-AT` is German. The daily shift is the same in both languages.
 
 **English in the repository:** Markdown files, commit messages, pull requests and comments in the code are in English (Enrico, 2026-12-26). `CHANGELOG.de.md` stays German, because the game shows it.
 

@@ -60,7 +60,7 @@ export default async (
   const global = {
     window: globalThis,
     self: globalThis,
-    navigator: {},
+    navigator: { languages: ['de-DE'] },
     Path2D: class {
       constructor() {
         return new Proxy(this, { get: () => noop });

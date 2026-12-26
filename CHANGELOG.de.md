@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.83] - 2026-12-26
+
+### Geändert
+- Beim ersten Start richtet sich die Sprache nach den bevorzugten Sprachen im Browser. Gibt es für keine davon eine Übersetzung, startet das Spiel auf Englisch.
+
 ## [0.1.81] - 2026-12-26
 
 ### Neu
