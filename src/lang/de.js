@@ -1,5 +1,6 @@
 /* All game texts in German. en.js has the same structure, tests/check.js compares the two. */
 export default {
+  name: 'Deutsch',
   locale: 'de-DE',
   money: (n) => n + '\u00a0€',
   date: { day: 'numeric', month: 'numeric', year: 'numeric' },

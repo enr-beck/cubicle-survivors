@@ -10,8 +10,8 @@ import load from './environment.js';
 const days = [
   ['office', 'de'],
   ['server', 'en'],
-  ['canteen', 'de'],
-  ['mailroom', 'de'],
+  ['canteen', 'es'],
+  ['mailroom', 'fr'],
   ['archive', 'en'],
   ['executive', 'en'],
   ['carpark', 'de'],
@@ -615,7 +615,7 @@ const CHECKS = {
     assert.strictEqual(earned(59), true);
     /* only after the first win */
     assert.strictEqual(earned(59, ['crowd']), false);
-    for (const { achievements } of [LANGUAGES.de, LANGUAGES.en])
+    for (const { achievements } of Object.values(LANGUAGES))
       assert(achievements.rush.text.includes(RUSH_KILLS));
   },
   'Foam blaster: it fires in the walking direction, and the darts bounce on to other enemies'() {
@@ -992,7 +992,7 @@ const CHECKS = {
     assert.strictEqual(earned(['tiepin', 'fruit']), true);
     assert.strictEqual(earned(['tiepin']), false);
     assert.strictEqual(earned(['tiepin', 'fruit'], 3), false);
-    for (const { achievements } of [LANGUAGES.de, LANGUAGES.en])
+    for (const { achievements } of Object.values(LANGUAGES))
       assert(achievements.geared.text.includes(MAXED_GEAR));
   },
   'File cart: it makes projectiles bigger'() {
@@ -1249,7 +1249,7 @@ const CHECKS = {
     for (const k in CAREER.CHARACTERS)
       assert.strictEqual(disabled(k), !test.S.owned.includes(k), k);
   },
-  'Characters: bonuses and penalties are shown with signs in both languages'() {
+  'Characters: bonuses and penalties are shown with signs in the selected language'() {
     const list = (k) => traits(k).map((o) => (o.good ? 'good ' : 'bad ') + o.text);
     assert.deepStrictEqual(list('hero'), []);
     assert.deepStrictEqual(list('it'), ['bad −15 Leben', 'good −14 % Ladezeit']);
@@ -1398,7 +1398,7 @@ const CHECKS = {
       setLanguage('de');
     }
   },
-  'Sidebar: every weapon and piece of gear is explained at every level in both languages'() {
+  'Sidebar: every weapon and piece of gear is explained at every level in all languages'() {
     Object.assign(test.S, { character: 'hero', upgrades: {} });
     test.reset();
     const { p } = test.s;
@@ -2769,12 +2769,28 @@ const CHECKS = {
     for (const [k, { c }] of Object.entries(LOOKS.floor))
       for (const q of c) assert(brightness(q) > 0.1 && brightness(q) < 0.21, k + ' ' + q);
   },
-  'Languages: German and English have the same texts'() {
-    const { locale: _, ...de } = LANGUAGES.de,
-      { locale: __, ...en } = LANGUAGES.en;
-    assert.deepStrictEqual(outline(en).sort(), outline(de).sort());
-    assert(!outline(de).some((k) => k.endsWith('leer')));
-    assert.doesNotMatch(JSON.stringify(en), /[äöüÄÖÜß„]/);
+  'Languages: all have the same texts'() {
+    const de = outline(LANGUAGES.de);
+    assert(!de.some((k) => k.endsWith('empty')));
+    for (const [k, texts] of Object.entries(LANGUAGES)) {
+      assert.deepStrictEqual(outline(texts).sort(), [...de].sort(), k);
+      /* nothing left over from the German original */
+      if (k !== 'de') assert.doesNotMatch(JSON.stringify(texts), /[äÄöÖß„]/, k);
+    }
+  },
+  'Languages: Spanish and French keep signs together with the word next to them'() {
+    /* A normal space there could start a new line with the sign alone. Only the texts count, not the code around them */
+    const read = (k) => readFileSync(new URL(`../src/lang/${k}.js`, import.meta.url), 'utf8');
+    const strings = (k) => read(k).match(/'(?:\\.|[^'\\\n])*'/g);
+    for (const [k, wrong] of [
+      ['es', / [%€]/],
+      ['fr', / [:;!?%€»]|« |[a-zà-ÿ]\\'/],
+    ])
+      assert.deepStrictEqual(
+        strings(k).filter((q) => wrong.test(q)),
+        [],
+        k,
+      );
   },
   'Modules: they do not import each other in a circle'() {
     const src = new URL('../src/', import.meta.url),
@@ -2864,8 +2880,10 @@ const CHECKS = {
     for (const [preferred, expected] of [
       [['de-AT', 'en'], 'de'],
       [['en-GB', 'de'], 'en'],
-      [['fr-FR', 'fr', 'DE', 'en'], 'de'],
-      [['fr', 'es-MX'], 'en'],
+      [['it-IT', 'it', 'DE', 'en'], 'de'],
+      [['it', 'es-MX'], 'es'],
+      [['fr-CA', 'en'], 'fr'],
+      [['it', 'pl'], 'en'],
       [[], 'en'],
     ])
       assert.strictEqual(preferredLanguage(preferred), expected, preferred.join());
@@ -3081,6 +3099,15 @@ const CHECKS = {
       setLanguage('en');
       assert.match(shareText(shift), /^Feierabend: Cubicle Survivors\nDaily shift, 3 Mar 2027\n/);
       assert.match(shareText(shift), /Clocked out at 17:10, 1,234 dealt with\n6,543 points/);
+      setLanguage('es');
+      assert.match(shareText(shift), /^Feierabend: Cubicle Survivors\nTurno diario, 3\/3\/2027\n/);
+      assert.match(shareText(shift), /Salida a las 17:10, 1234 resueltos\n6543 puntos/);
+      setLanguage('fr');
+      assert.match(
+        shareText(shift),
+        /^Feierabend: Cubicle Survivors\nService du jour, 03\/03\/2027\n/,
+      );
+      assert.match(shareText(shift), /Fin de journée à 17:10, 1\s234 traités\n6\s543 points/);
     } finally {
       setLanguage('de');
     }
@@ -4695,7 +4722,7 @@ const CHECKS = {
       for (let i = 0; i < 60; i++) assert.notStrictEqual(shuffle(tracks, last)[0], last);
     }
   },
-  async 'The bot plays a day to the end on all floors and in both languages without crashing'() {
+  async 'The bot plays a day to the end on all floors and in all languages without crashing'() {
     for (const { error } of await Promise.all(days)) assert(!error, error);
   },
 };

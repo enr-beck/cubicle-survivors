@@ -240,7 +240,7 @@ Shows who appears on which floor and whom you have already defeated there (Enric
 - **Never defeated:** only a shadow with "???", without name, values or time (Enrico, 2026-12-26). Once defeated on any floor, an enemy is known everywhere, but it only counts as defeated on the floors where you beat it.
 - **What counts:** the same as for the enemies dealt with in a run, so no copies made by the copier. The daily shift counts too. Defeats are saved at the end of the run.
 - **Values:** health at 09:00 on a normal day without stress, including the compensation for the dodge roll. Speed is relative to the basic speed of the player.
-- **Nothing to maintain:** The list is derived from `DAY`, `BOSSES` and `PLACES` (`src/game/defeated.js`). New enemies only need a name and text in `foes` in both languages. Bosses use their name from `bosses`, and a hint in `foeIntros` can replace the text. `tests/check.js` reports what is missing.
+- **Nothing to maintain:** The list is derived from `DAY`, `BOSSES` and `PLACES` (`src/game/defeated.js`). New enemies only need a name and text in `foes` in every language. Bosses use their name from `bosses`, and a hint in `foeIntros` can replace the text. `tests/check.js` reports what is missing.
 
 ## Coffee machine
 At 12:00 in the open-plan office, the coffee machine takes turns with the printer (Enrico, 2026-12-26). How they take turns and all values are suggestions by Claude, the values stand in `COFFEE` in `src/data/foes.js`.
@@ -396,7 +396,7 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Where new floors go:** wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
 - **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays 125% more than the open-plan office and opens with a win in the archive. It appears in about 10% of the daily shifts, like the server room, the canteen, the mail room and the archive, the open-plan office in about 40%. Every normal enemy has a counterpart with the same values. Details are in [phase 002](phase-002-executive-floor.md).
 - **Car park:** Every second row of the map has a lane. Barriers stand along it and open together every 9.5 seconds, after 1.5 seconds of yellow light. Where the cars are depends only on the time, so it can be checked that they never drive through a closed barrier. Headlights reach 1.25 seconds ahead, enough for the slowest character while slowed down. Waiting cars only stand in the way. It pays 150% more than the open-plan office and opens with a win on the executive floor. It appears in about 10% of the daily shifts, and every normal enemy has a counterpart with the same values. Details are in [phase 005](phase-005-car-park.md).
-- **Closing credits:** They follow every win in the car park, also in the daily shift, but not in the boss marathon. Everything is settled and saved before they start, so skipping or closing the game costs nothing. The drive home is a function of the seconds alone, so any moment can be drawn and checked. With effects off, or if the device asks for reduced motion, it stands still and only the text moves. New bosses need a line under `credits.fates` in both languages, `tests/check.js` reports a missing one. No names of real people appear.
+- **Closing credits:** They follow every win in the car park, also in the daily shift, but not in the boss marathon. Everything is settled and saved before they start, so skipping or closing the game costs nothing. The drive home is a function of the seconds alone, so any moment can be drawn and checked. With effects off, or if the device asks for reduced motion, it stands still and only the text moves. New bosses need a line under `credits.fates` in every language, `tests/check.js` reports a missing one. No names of real people appear.
 - **Pay station:** Replaces the printer. The gate follows the player at first and then shows its open side for half a second, always one without furniture in the way. The arms stop the player and normal enemies, only a dodge roll gets through. The last coin lands before the arms open.
 - **Parking attendant:** Replaces the meeting. "No stopping" only counts whether the player steers, so nobody gets hurt for being stuck on something, and it takes 0.7 seconds of standing still, which leaves time to put the finger back on the screen after a pick. Wheel clamps slow down without damage and catch normal enemies too.
 - **The boss's company car:** Down to 30% of its health it drives, then the boss gets out and fights as in the open-plan office. A strong hit cannot skip the second part. Skid marks are as slippery as soup, the wreck stops his briefcases.
@@ -666,7 +666,14 @@ Apart from "Never below 70% health", the "Without upgrades" column dates from be
 Until the next minor version the game makes no allowance for older saves (Enrico, 2026-12-26). Removed: importing `feierabend-*` saves, converting earlier save versions, achievements granted retroactively, weapons kept from earlier unlock tasks, and all start dates in the daily shift.
 
 ## Language
-Until a language is chosen in the game, it starts in the first preferred language of the browser that has a translation, otherwise in English (Enrico, 2026-12-26). Regions do not matter, `de-AT` is German. The daily shift is the same in both languages.
+Until a language is chosen in the game, it starts in the first preferred language of the browser that has a translation, otherwise in English (Enrico, 2026-12-26). Regions do not matter, `de-AT` is German. The daily shift is the same in all languages.
+
+**Spanish and French** (commissioned by Enrico on 2026-12-26, the details are suggestions by Claude):
+- **Wording:** Informal like in German, only strangers such as the parking attendant are formal. Jokes are rewritten where a literal translation would not work. The Spanish is from Spain.
+- **The boss and the bosses:** Spanish has the same word for both, so the one at 17:00 is "el Jefazo" and the others are "jefes". In French he is "le Patron" and the others are "boss".
+- **Choosing:** The title shows only the current language and opens a list with full names, because more than two buttons do not fit next to the heading. The settings show all of them side by side. Both are built from `LANGUAGES` in `src/i18n.js`, so a new language only needs its file and one entry there.
+- **"What's new?"** stays in English for them. A further changelog would have to be written with every pull request.
+- **Typography:** The spaces before % and €, and in French also before : ; ! ? and inside « », are non-breaking, so no sign starts a line alone. `tests/check.js` reports normal ones.
 
 **English in the repository:** Markdown files, commit messages, pull requests and comments in the code are in English (Enrico, 2026-12-26). `CHANGELOG.de.md` stays German, because the game shows it.
 
@@ -690,7 +697,7 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - Testing is done with Chromium only. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
 
 ## Name
-The game is called "Feierabend: Cubicle Survivors", the same in both languages. At first it was just "Feierabend", then just "Cubicle Survivors". The second part makes the theme and genre immediately clear in English too, and a web search found no game of the same name. There has been no trademark check.
+The game is called "Feierabend: Cubicle Survivors", the same in all languages. At first it was just "Feierabend", then just "Cubicle Survivors". The second part makes the theme and genre immediately clear in English too, and a web search found no game of the same name. There has been no trademark check.
 
 - **Already taken:** "Clocking Out", "Survive Till Five" and "Office Survivors"
 - **Rejected:** "Quitting Time", "Dead by Five", "Staplegeddon" and "Overtime Survivors"

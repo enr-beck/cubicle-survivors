@@ -1,4 +1,4 @@
-/* "What's new?": the versions from CHANGELOG.md, in German from CHANGELOG.de.md. */
+/* "What's new?": the versions from CHANGELOG.md, in German from CHANGELOG.de.md. Other languages show the English ones. */
 import { $ } from '../util.js';
 import { language, formatDate } from '../i18n.js';
 import { parseChangelog, entryHtml } from '../changelog.js';
@@ -13,10 +13,11 @@ const FILES = import.meta.env
       eager: true,
     })
   : {};
-const SOURCES = { de: '../../CHANGELOG.de.md', en: '../../CHANGELOG.md' };
+const SOURCES = { de: '../../CHANGELOG.de.md' },
+  ENGLISH = '../../CHANGELOG.md';
 
 function changelog() {
-  $('versions').innerHTML = parseChangelog(FILES[SOURCES[language]])
+  $('versions').innerHTML = parseChangelog(FILES[SOURCES[language] || ENGLISH])
     .map(({ version, date, groups }) => {
       const list = groups
         .map(
