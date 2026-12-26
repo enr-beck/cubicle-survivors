@@ -1,6 +1,6 @@
 /* Gegner finden, treffen und erscheinen lassen. */
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
-import { vis } from '../canvas.js';
+import { field } from '../canvas.js';
 import { FOE, THEFT, COPY, QUEUE } from '../data/foes.js';
 import { PLACES, ROLL, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
@@ -50,7 +50,7 @@ export function target(rng = 560) {
 }
 
 export function rim() {
-  const [a, b] = vis(),
+  const [a, b] = field(),
     s = floor(rnd(0, 4)),
     m = 50;
   return s < 2

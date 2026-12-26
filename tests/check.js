@@ -1,7 +1,7 @@
 /* Schnelle Prüfungen der Spielregeln: node tests/check.js */
 import assert from 'node:assert';
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import load from './environment.js';
 
@@ -72,7 +72,12 @@ const SAVE_KEY = 'cubicle-survivors-career';
 
 const storage = {};
 const test = await load(undefined, storage);
+<<<<<<< HEAD
+const { NEAR, field, resize, vis } = await import('../src/canvas.js');
+const { loadCareer, isUnlocked } = await import('../src/save.js');
+=======
 const { loadCareer } = await import('../src/save.js');
+>>>>>>> f11835aa0501883234f2129f959222ae588d09ab
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
@@ -84,7 +89,7 @@ const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
-const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
+const { spawn, hit, hurt, rim, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
 const { DEBRIS } = await import('../src/data/debris.js');
@@ -1622,6 +1627,50 @@ const CHECKS = {
       setLanguage('de');
     }
   },
+  'Camera: the near view changes what is visible, but no rule'() {
+    const { innerWidth, innerHeight } = globalThis;
+    const view = (camera) => {
+      settings.camera = camera;
+      resize();
+      return vis();
+    };
+    try {
+      test.reset();
+      for (const [w, h, zoom] of [
+        [1920, 1080, 1.3],
+        [1280, 720, 1.3],
+        [360, 740, 1.22],
+        [740, 360, 1.22],
+        [320, 480, 1.1],
+        [280, 280, 1],
+      ]) {
+        const size = `${w} × ${h}`;
+        Object.assign(globalThis, { innerWidth: w, innerHeight: h });
+        const far = view('far');
+        assert.deepStrictEqual(field(), far, size);
+        const near = view('near');
+        assert.deepStrictEqual(field(), far, size);
+        assert.strictEqual(+(far[0] / near[0]).toFixed(2), zoom, size);
+        /* foes that keep their distance stay in the picture */
+        assert.ok(Math.min(...near) >= Math.min(NEAR.view, ...far) - 1e-9, size);
+        for (let i = 0; i < 100; i++) {
+          const [x, y] = rim(),
+            { p } = test.s;
+          assert.ok(Math.abs(x - p.x) > far[0] || Math.abs(y - p.y) > far[1], size);
+        }
+      }
+      /* rules must use field(), never what the camera shows */
+      const folder = path.join(import.meta.dirname, '..', 'src', 'game');
+      for (const file of readdirSync(folder))
+        for (const [, names] of readFileSync(path.join(folder, file), 'utf8').matchAll(
+          /import \{([^}]*)\} from '\.\.\/canvas\.js'/g,
+        ))
+          assert.doesNotMatch(names, /\b(vis|Z|W|H)\b/, file);
+    } finally {
+      Object.assign(globalThis, { innerWidth, innerHeight });
+      view('far');
+    }
+  },
   'Einstellungen: Ungültige Werte werden verworfen, gültige bleiben'() {
     const KEY = 'cubicle-survivors-settings',
       read = (value) => {
@@ -1632,6 +1681,7 @@ const CHECKS = {
         music: 100,
         sounds: 100,
         resolution: 100,
+        camera: 'far',
         shake: null,
         effects: null,
       };
@@ -1642,15 +1692,18 @@ const CHECKS = {
         '{',
         'null',
         '7',
-        '{"music":"laut","resolution":13,"shake":1,"effects":"viel"}',
+        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel"}',
       ])
         assert.deepStrictEqual(read(broken), standard, broken);
       assert.deepStrictEqual(
-        read('{"music":-5,"sounds":34,"resolution":50,"shake":false,"effects":"low"}'),
+        read(
+          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low"}',
+        ),
         {
           music: 0,
           sounds: 30,
           resolution: 50,
+          camera: 'near',
           shake: false,
           effects: 'low',
         },
