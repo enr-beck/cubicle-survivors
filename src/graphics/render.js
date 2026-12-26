@@ -153,7 +153,7 @@ const TITLE_FURNITURE = {
   ],
   canteen: [
     ['table', -118, -84, 1.1],
-    ['trolley', 158, -88, 1.2],
+    ['traycart', 158, -88, 1.2],
   ],
 };
 /* Figuren auf dem Titelbild, wie sie im Großraumbüro stehen */

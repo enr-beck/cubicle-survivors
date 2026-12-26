@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.49] - 2026-12-26
+
+### Fixed
+- The canteen shows its tray trolleys again instead of the Wheeled Suitcase. ([#48](https://github.com/enr-beck/cubicle-survivors/pull/48))
+
 ## [0.1.48] - 2026-12-26
 
 ### Changed
