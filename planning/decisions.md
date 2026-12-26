@@ -350,6 +350,13 @@ First in the open-plan office, after the comparison also in the server room and 
 - **Desks:** three variants with the same size and in the same places as before, so the difficulty stays the same.
 - **Performance:** Without a graphics card, a frame with 220 enemies took around 23.5 milliseconds before and 25.6 after, in the canteen 26.1 and 27.5.
 
+## Portraits
+Requested by Enrico on 2026-12-26, details chosen by Claude.
+- **Where:** the character cards in the HR office show a large portrait instead of the small figure, and each boss gets one when it appears. In the game itself the figures stay as simple as they are, more detail would only be clutter there.
+- **Outfits:** the head has the same measurements as the small figure, so every outfit fits. `OUTFIT_DETAILS` in `portraits.js` only adds finer lines, a new outfit also works without an entry.
+- **Boss entrance:** about three seconds in a lower corner, on the desktop on the side the boss does not come from. On touch screens always on the left, because the button for the dodge roll is on the right. It does not block the clock or the controls and disappears early if the boss, or an enemy or shot close to the player, is behind it. With "Effects: off" there is no portrait.
+- **New characters and bosses:** a new character needs a portrait, `tests/check.js` checks this. A new boss without one shows its figure from the game until it gets an entry in `boss-portraits.js`.
+
 ## Movement of the figures
 Commissioned by Enrico on 2026-12-26. Only for the eye: rules, bot and daily shift are unchanged.
 

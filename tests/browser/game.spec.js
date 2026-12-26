@@ -791,3 +791,67 @@ test('Ausweichrolle: Leertaste und Knopf auf dem Handy, ohne versehentlich eine 
   await page.keyboard.press('Space');
   await expect(page.locator('#end')).toBeVisible();
 });
+
+test('Boss portrait appears in a free corner, waits during a pause and leaves by itself', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const portrait = page.locator('#entrance');
+  /* just before noon, with every slot taken */
+  const beforeNoon = () =>
+    page.evaluate(() => {
+      const { s, slots, at } = window.test;
+      s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
+      s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+      s.p.hp = s.p.mh = 1e6;
+      slots();
+      at(179.9);
+    });
+  await press(page.locator('#start'));
+  await expect(portrait).toBeHidden();
+  await beforeNoon();
+  await expect(portrait).toHaveClass(/on/);
+  const { boss, T } = await page.evaluate(() => {
+    const { s } = window.test;
+    return { boss: s.boss.k, T: s.T };
+  });
+  expect(boss).toBe('printer');
+  /* position in the layout, without the tilt */
+  const free = await portrait.evaluate((e) => {
+    const box = (o) => ({ x: o.offsetLeft, y: o.offsetTop, w: o.offsetWidth, h: o.offsetHeight });
+    const at = box(e),
+      hit = (o) => o.x < at.x + at.w && o.x + o.w > at.x && o.y < at.y + at.h && o.y + o.h > at.y;
+    const roll = document.getElementById('roll');
+    /* #boss is centred with a transform */
+    const bar = box(document.getElementById('boss'));
+    bar.x -= bar.w / 2;
+    return {
+      inside: at.x >= 0 && at.x + at.w <= innerWidth && at.y >= 0,
+      hits: [bar, box(document.getElementById('slots')), box(roll)].map(hit),
+      player: Math.hypot(
+        Math.max(at.x - innerWidth / 2, 0, innerWidth / 2 - at.x - at.w),
+        Math.max(at.y - innerHeight / 2, 0, innerHeight / 2 - at.y - at.h),
+      ),
+      input: getComputedStyle(e).pointerEvents,
+    };
+  });
+  expect(free).toMatchObject({ inside: true, hits: [false, false, false], input: 'none' });
+  expect(free.player).toBeGreaterThan(80);
+
+  await press(page.locator('#pau'));
+  await expect(portrait).toBeHidden();
+  await press(page.locator('#resume'));
+  /* the clock keeps running and the portrait goes away */
+  await expect.poll(() => page.evaluate(() => window.test.s.T)).toBeGreaterThan(T + 0.3);
+  await expect(portrait).toBeHidden({ timeout: 8000 });
+
+  await page.evaluate(() => {
+    window.test.settings.effects = 'off';
+    window.test.reset();
+  });
+  await beforeNoon();
+  await expect(page.locator('#boss')).toBeVisible();
+  await expect(portrait).toBeHidden();
+});

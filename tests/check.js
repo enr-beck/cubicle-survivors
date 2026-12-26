@@ -106,6 +106,8 @@ const { goalText } = await import('../src/game/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES } = await import('../src/graphics/badges.js');
 const { ART } = await import('../src/graphics/art.js');
+const { PORTRAITS, paintPortrait } = await import('../src/graphics/portraits.js');
+const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.js');
 const { draw, titleCast } = await import('../src/graphics/render.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.js');
@@ -2008,6 +2010,14 @@ const CHECKS = {
         file,
       );
     }
+  },
+  'Portraits: Every character has one in every outfit, bosses without one show their figure'() {
+    const c = document.createElement('canvas').getContext('2d');
+    assert.deepStrictEqual(Object.keys(PORTRAITS).sort(), Object.keys(CAREER.CHARACTERS).sort());
+    for (const k in PORTRAITS)
+      for (const outfit of ['', ...Object.keys(LOOKS.outfit)]) paintPortrait(c, k, outfit, 400);
+    for (const k in FOE) if (FOE[k].boss) paintBoss(c, k, 400);
+    assert(hasPortrait('manager') && !hasPortrait('guest'));
   },
   'Titelbild: Es zeigt Boss, Gegner und Möbel des gewählten Stockwerks'() {
     const stand = (place) => titleCast(place).map((o) => o.k);
