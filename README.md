@@ -15,9 +15,10 @@ Das Spiel lässt sich als App installieren und läuft dann auch ohne Netz:
 
 Steuerung:
 
-- **Laufen:** WASD, Pfeiltasten oder Finger ziehen
+- **Laufen:** WASD, Pfeiltasten, linker Stick oder Steuerkreuz am Controller, Finger ziehen
 - **Angreifen:** passiert von selbst
 - **Levelaufstieg:** eine von drei Haftnotizen wählen, neu mischen oder einmal pro Runde etwas für den Rest des Tages streichen
+- **Controller in Menüs:** Stick oder Steuerkreuz zum Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt, Back schaltet den Ton
 
 ## Inhalt
 
@@ -28,6 +29,8 @@ Steuerung:
 - Outfits und Böden zum Kaufen, nur fürs Aussehen
 - Zielvereinbarung: vor dem Arbeitstag Geld auf ein Ziel setzen und doppelt zurückbekommen
 - Drei Stockwerke mit eigenen Gegnern und Bossen: Großraumbüro, Serverraum und Kantine
+- Einstellungen für Lautstärke, Sprache, Vollbild, Auflösung, Effekte und Bildschirmwackeln, auch aus der Pause
+- 15 Musikstücke, fünf je Stockwerk, in jeder Runde neu gemischt
 - Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, ein Kopierer, der andere Gegner vervielfältigt, und eine Mikromanagerin, unter deren Blick Waffen langsamer laden
 - Zufallsereignisse, Bosse und Erfolge
 - Seitenleiste mit allen aktuellen Boni bei Auswahl und Pause, mit Erklärung zu jeder Waffe und Ausstattung
@@ -45,9 +48,9 @@ HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`
 |---|---|
 | `index.html`, `src/style.css` | Seitengerüst und Gestaltung |
 | `src/main.js` | Einstieg mit der Spielschleife |
-| `src/state.js`, `src/save.js` | Zustand der laufenden Runde und Spielstand |
+| `src/state.js`, `src/save.js`, `src/settings.js` | Zustand der laufenden Runde, Spielstand und Einstellungen |
 | `src/lang/`, `src/i18n.js` | Spieltexte auf Deutsch (`de.js`) und Englisch (`en.js`), Sprachwahl |
-| `src/data/` | Werte zu Waffen, Gegnern, Tagesablauf, Figuren, Shop und Erfolgen |
+| `src/data/` | Werte zu Waffen, Gegnern, Tagesablauf, Figuren, Shop und Erfolgen, Musikstücke |
 | `src/game/` | Spiellogik |
 | `src/graphics/` | Figuren und Zeichnen |
 | `src/ui/` | Bildschirme und Anzeigen |

@@ -9,6 +9,12 @@ Die Kantine ist fertig, siehe [Phase 001](phase-001-canteen.md). Die Chefetage s
 - **Umgebung:** Teppich, Marmor und Drehtüren
 - **Boss:** der Vorstand, drei Gegner auf einmal, die sich gegenseitig schützen
 
+## Feinere Grafik
+Figuren, Möbel und Böden sind in allen Stockwerken fertig, siehe [decisions.md](decisions.md). Offen:
+- **Bewegungen:** mehr Zwischenbilder beim Laufen, Blinzeln, wippende Haare und Taschen
+- **Mündungsblitze** beim Tacker und Schaumstoffblaster
+- **WebGL als Versuch (beauftragt):** Das fertige Bild läuft zusätzlich durch die Grafikkarte, für echtes Überstrahlen, Hitzeflimmern und Bildstörungen beim Hacker. Die Zeichnungen bleiben Canvas 2D.
+
 ## Neue Gegner
 Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschläge.
 
@@ -56,7 +62,7 @@ Jede Waffe bekommt eine Ausstattung, eine Superwaffe, eine eigene Figur und eine
 Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste müsste die Ergebnisse zentral speichern, das Spiel bräuchte also zum ersten Mal einen Server.
 
 ## Veröffentlichung auf Steam
-Enrico möchte das Spiel vielleicht später auf Steam veröffentlichen. Beauftragt ist davon noch nichts, die Angaben stammen vom 25.12.2026.
+Enrico möchte das Spiel vielleicht später auf Steam veröffentlichen. Controller-Steuerung und Einstellungen mit Vollbild und Auflösung sind schon eingebaut, die Schritte unten sind noch nicht beauftragt. Die Angaben stammen vom 25.12.2026.
 
 **Empfehlung zur Technik:** beim Webspiel bleiben und es mit Electron als Programm verpacken. [Vampire Survivors](https://en.wikipedia.org/wiki/Vampire_Survivors) begann ebenfalls als Webspiel, mit dem Framework Phaser, und [wechselte erst 2023 zu Unity](https://pcgamer.com/vampire-survivors-set-for-hefty-fps-boost-as-its-new-engine-finally-gets-a-release-date-its-like-a-completely-different-game), vor allem wegen der Geschwindigkeit. Ein Neubau beträfe fast den ganzen Code, und Browserversion, installierbare App und Bot-Tests gingen erst einmal verloren.
 
@@ -65,11 +71,9 @@ Neu zu überlegen wäre das in zwei Fällen:
 - **Ruckeln bei vielen Gegnern:** Dann zuerst nur die Grafikausgabe von Canvas 2D auf WebGL umstellen.
 
 **Was im Spiel noch fehlt,** in der vorgeschlagenen Reihenfolge:
-1. **Controller-Steuerung**, auch für das Steam Deck und für alle Menüs. Sie hilft schon im Browser. Dabei auch messen, wie flüssig das Spiel mit sehr vielen Gegnern läuft.
-2. **Vollbild und Auswahl der Auflösung**
-3. **Verpackung als Programm** mit Electron
-4. **Spielstände als Datei** statt im Browserspeicher. Steam kann solche Dateien [ohne eigenen Code abgleichen](https://partner.steamgames.com/doc/features/cloud) (Auto-Cloud).
-5. **Steam-Erfolge**, zum Beispiel über [steamworks.js](https://www.npmjs.com/package/steamworks.js), das Erfolge und das Steam-Overlay in Electron unterstützt
+1. **Verpackung als Programm** mit Electron. Dazu in den [Einstellungen](decisions.md#einstellungen) Vollbild merken und beim Start anwenden, Fenstergröße wählen und einen Knopf zum Beenden ergänzen.
+2. **Spielstände als Datei** statt im Browserspeicher. Steam kann solche Dateien [ohne eigenen Code abgleichen](https://partner.steamgames.com/doc/features/cloud) (Auto-Cloud).
+3. **Steam-Erfolge**, zum Beispiel über [steamworks.js](https://www.npmjs.com/package/steamworks.js), das Erfolge und das Steam-Overlay in Electron unterstützt
 
 **Was Steam verlangt:**
 - **Gebühr:** [100 US-Dollar pro Spiel](https://partner.steamgames.com/doc/gettingstarted/appfee). Ab 1.000 US-Dollar Umsatz zahlt Steam sie zurück.
@@ -77,7 +81,9 @@ Neu zu überlegen wäre das in zwei Fällen:
 - **Name:** Eine [Markenprüfung](decisions.md#name) gab es noch nicht. Sie sollte vor einem Verkauf nachgeholt werden.
 
 ## Noch zu prüfen
-- **Sounds:** Musik und Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
+- **Sounds:** Die Lautstärke der Musik und die Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
+- **Vollbild:** Nur im automatischen Browser getestet. In einem echten nachsehen, ob Escape dort Pause macht und was beim Einschalten mit dem Controller passiert.
 - **Handy:** Getestet ist nur die Handyansicht im Desktop-Browser, kein echtes Gerät.
 - **Montag und Quartalsabschluss:** Dazu gibt es erst wenige Messrunden (siehe [Schwierigkeit](decisions.md#schwierigkeit)).
-- **Geschwindigkeit:** Wie flüssig das Spiel mit sehr vielen Gegnern läuft, wurde noch nicht gemessen.
+- **Controller:** Getestet ist nur mit einem simulierten Controller, kein echtes Gerät und kein Steam Deck. Dabei auch hören, ob der Ton schon nach dem ersten Knopfdruck am Controller angeht.
+- **Geschwindigkeit:** Rechnen und Zeichenbefehle brauchen mit 300 Gegnern zusammen gut 2 ms je Bild, mit 600 etwa 4 ms (gemessen am 26.12.2026 im Browser ohne Grafikkarte). Für 60 Bilder pro Sekunde sind 16 ms Zeit. Mehr als etwa 310 Gegner schickt der Nachschub nicht. Wie lange eine echte Grafikkarte für die Ausgabe braucht, ist noch offen.

@@ -10,7 +10,8 @@ import { cookAttack, slip } from './canteen.js';
 import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
-import { near, rim, spawn, hit, hurt, shoot, burst } from './combat.js';
+import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
+import { burst } from './debris.js';
 
 /* Wohin der Dieb läuft: zur nächsten liegenden Erfahrung, mit Beute weg vom Spieler.
    Er bleibt dabei in Sichtweite und behält die Beute, bis er besiegt ist. */

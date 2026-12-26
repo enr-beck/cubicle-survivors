@@ -4,6 +4,59 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.54] - 2026-12-26
+
+### Added
+- Defeated enemies fall apart into pieces, paper scraps, crumbs, splinters, sparks or drops, depending on what they are. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+- Light in every workplace: ceiling lamps cast cones of light, screens, server lights and the laser pointer glow, and the light turns warmer towards the end of the day. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+- Bosses enter with a moment of slow motion, a harmless shockwave and swaying lamps. Promotions shine in gold. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+- Office chairs and briefcases leave trails, and coffee steams. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+- New setting “Effects” with the choices off, low and full. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+
+## [0.1.53] - 2026-12-26
+
+### Added
+- Settings on the title screen and in the pause menu: separate volume for music and sound effects, language, full screen, resolution and screen shake. ([#52](https://github.com/enr-beck/cubicle-survivors/pull/52))
+
+## [0.1.52] - 2026-12-26
+
+### Changed
+- Finer graphics in the server room and the canteen too: enemies, bosses and furniture have light, shadow and many small details. ([#51](https://github.com/enr-beck/cubicle-survivors/pull/51))
+- Both floors have more detailed tiles and small clutter such as screws, labels, napkins and straws. It is only decoration and never blocks your way. ([#51](https://github.com/enr-beck/cubicle-survivors/pull/51))
+
+## [0.1.51] - 2026-12-26
+
+### Added
+- Fourteen new pieces of background music: every workplace now has five of its own, shuffled anew in every run. ([#50](https://github.com/enr-beck/cubicle-survivors/pull/50))
+
+### Changed
+- The music you already know now plays only in the open-plan office. ([#50](https://github.com/enr-beck/cubicle-survivors/pull/50))
+
+## [0.1.50] - 2026-12-26
+
+### Changed
+- Finer graphics in the open-plan office: characters, enemies, bosses and furniture have light, shadow and many small details. ([#46](https://github.com/enr-beck/cubicle-survivors/pull/46))
+- The office floor is livelier, with paper, cables, stains and rugs, and there are three different desks. The clutter is only decoration and never blocks your way. ([#46](https://github.com/enr-beck/cubicle-survivors/pull/46))
+
+### Fixed
+- The leaves of the office plants are no longer cut off at the sides. ([#46](https://github.com/enr-beck/cubicle-survivors/pull/46))
+
+## [0.1.49] - 2026-12-26
+
+### Fixed
+- The canteen shows its tray trolleys again instead of the Wheeled Suitcase. ([#48](https://github.com/enr-beck/cubicle-survivors/pull/48))
+
+## [0.1.48] - 2026-12-26
+
+### Changed
+- The German notes on the controller now say “scrollt” instead of the ambiguous “rollt” (for development). ([#49](https://github.com/enr-beck/cubicle-survivors/pull/49))
+
+## [0.1.47] - 2026-12-26
+
+### Added
+- Play with a controller: walk with the left stick or the D-pad and choose in every menu the same way. A selects, B goes back, Start pauses, LB and RB switch sections in the HR office, the right stick scrolls and Back turns the sound on or off. ([#47](https://github.com/enr-beck/cubicle-survivors/pull/47))
+- The game pauses when the controller loses its connection during a run. ([#47](https://github.com/enr-beck/cubicle-survivors/pull/47))
+
 ## [0.1.46] - 2026-12-26
 
 ### Added

@@ -82,7 +82,7 @@ test('Spielstand und Sprache bleiben nach dem Neuladen erhalten', async ({
 }) => {
   await page.goto(server.url + '#test');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await press(page.locator('[data-language=en]'));
+  await press(page.locator('#language [data-language=en]'));
   await press(page.locator('#start'));
   await page.evaluate(() => window.test.at(120));
   await expect(page.locator('#clock')).toHaveText(/^11:/);
@@ -123,11 +123,14 @@ for (const [language, texts] of Object.entries({ de, en }))
     };
 
     await page.goto(server.url + '#test');
-    await press(page.locator(`[data-language=${language}]`));
+    await press(page.locator(`#language [data-language=${language}]`));
     await readable('#title', texts.ui.intro);
     await press(page.locator('#news'));
     await readable('#changelog', texts.ui.changelog);
     await press(page.locator('#newsBack'));
+    await press(page.locator('#titleSettings'));
+    await readable('#settings', texts.ui.shake);
+    await press(page.locator('#settingsBack'));
 
     /* jeder Bereich des Personalbüros, danach wieder der erste */
     const officeReadable = async (heading) => {
@@ -274,7 +277,7 @@ test('„Was ist neu?“ zeigt die Versionen in der gewählten Sprache', async (
   await expect(page.locator('#newsBack')).toBeInViewport({ ratio: 1 });
   await press(page.locator('#newsBack'));
 
-  await press(page.locator('[data-language=en]'));
+  await press(page.locator('#language [data-language=en]'));
   await press(page.locator('#news'));
   await expect(first).toContainText('First version:');
   await page.keyboard.press('Escape');
@@ -468,4 +471,185 @@ test('Auswahl und Pause zeigen die aktuellen Boni und erklären jedes Symbol', a
   await explained('#level');
   /* Ein Symbol wählt keine Karte */
   await expect(page.locator('#level')).toBeVisible();
+});
+
+test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const button = (id, value) => page.locator(`#${id} [data-value="${value}"]`);
+  const width = () => page.evaluate(() => document.getElementById('cv').width);
+  const full = await width();
+  await press(page.locator('#start'));
+  await press(page.locator('#pau'));
+  await press(page.locator('#pauseSettings'));
+
+  await press(button('resolution', 50));
+  expect(await width()).toBe(Math.floor(full / 2));
+  await expect(page.locator('#resolutionHint')).toContainText(`${await width()} × `);
+  await press(button('music', -1));
+  await press(button('music', -1));
+  await expect(page.locator('#music output')).toHaveText(de.percent(80));
+  await expect(button('effects', 'full')).toHaveAttribute('aria-pressed', 'true');
+  await press(button('effects', 'low'));
+  await press(button('shake', 'off'));
+  await page.keyboard.press('KeyM');
+  await expect(button('soundSwitch', 'off')).toHaveAttribute('aria-pressed', 'true');
+  /* lauter stellen schaltet den Ton wieder an */
+  await press(button('sounds', 1));
+  await expect(button('soundSwitch', 'on')).toHaveAttribute('aria-pressed', 'true');
+
+  await press(button('fullscreen', 'on'));
+  await expect(button('fullscreen', 'on')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await press(button('fullscreen', 'off'));
+  await expect(button('fullscreen', 'off')).toHaveAttribute('aria-pressed', 'true');
+
+  /* zurück in dieselbe Runde, auch in der anderen Sprache */
+  await press(page.locator('#settingsLanguage [data-language=en]'));
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pause')).toContainText(en.ui.pauseTitle);
+  await press(page.locator('#resume'));
+  await expect(page.locator('#slots')).toContainText(en.hud.weapons);
+
+  /* auch ohne laufende Runde hört man in den Einstellungen die Musik */
+  await page.addInitScript(() => {
+    globalThis.notes = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...values) {
+      globalThis.notes++;
+      return start.apply(this, values);
+    };
+  });
+  await page.reload();
+  expect(await width()).toBe(Math.floor(full / 2));
+  await press(page.locator('#titleSettings'));
+  await expect.poll(() => page.evaluate(() => globalThis.notes)).toBeGreaterThan(0);
+  await expect(page.locator('#music output')).toHaveText(en.percent(80));
+  await expect(button('shake', 'off')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('effects', 'low')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#title')).toBeVisible();
+});
+
+test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, server }) => {
+  /* Playwright kennt keine Controller, deshalb eine Attrappe mit der Standardbelegung */
+  await page.addInitScript(() => {
+    const pad = {
+      connected: true,
+      mapping: 'standard',
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false })),
+    };
+    globalThis.pad = pad;
+    navigator.getGamepads = () => [null, pad.connected ? pad : null];
+  });
+  const [A, B, RB, START, UP, DOWN, LEFT, RIGHT] = [0, 1, 5, 9, 12, 13, 14, 15];
+  /* zwei Bilder lang drücken und loslassen, damit die Spielschleife beides sieht */
+  const push = async (...order) => {
+    for (const button of order)
+      await page.evaluate(async (i) => {
+        const frames = async () => {
+          for (let n = 0; n < 2; n++) await new Promise(requestAnimationFrame);
+        };
+        globalThis.pad.buttons[i].pressed = true;
+        await frames();
+        globalThis.pad.buttons[i].pressed = false;
+        await frames();
+      }, button);
+  };
+  const tilt = (...axes) => page.evaluate((v) => (globalThis.pad.axes = v), axes);
+  const focused = page.locator(':focus');
+  const levelUp = () =>
+    page.evaluate(() => {
+      const { p } = window.test.s;
+      p.xp = p.need;
+    });
+
+  await page.goto(server.url + '#test');
+  await page.evaluate(() => {
+    const { S } = window.test;
+    S.money = 100;
+    S.rounds = [
+      { character: 'hero', place: 'office', day: 0, upgrades: 0, won: true, daily: false },
+    ];
+  });
+
+  /* Der erste Druck zeigt nur die Auswahl, danach geht es ins Personalbüro */
+  await push(A);
+  await expect(page.locator('#start')).toBeFocused();
+  await push(DOWN, RIGHT);
+  await expect(page.locator('#title .toshop')).toBeFocused();
+  await push(A);
+  await expect(page.locator('#tab-team')).toBeFocused();
+  await push(RB, RB);
+  await expect(page.locator('#panel-shop')).toBeVisible();
+
+  /* kaufen, bis das Geld nicht mehr reicht: Die Auswahl bleibt auf einem benutzbaren Knopf */
+  await push(DOWN);
+  await expect(focused).toHaveAttribute('id', /^buy-/);
+  await push(A);
+  expect(await page.evaluate(() => window.test.S.money)).toBeLessThan(100);
+  await expect(page.locator('button:enabled:focus')).toBeInViewport({ ratio: 1 });
+
+  /* Statistik aufklappen. Die Erfolge haben keine Knöpfe, trotzdem lässt sich bis ans Ende rollen */
+  await push(RB);
+  await expect(page.locator('#tab-achievements')).toBeFocused();
+  await push(DOWN, A);
+  await expect(page.locator('#statistics')).toBeVisible();
+  for (let i = 0; i < 40 && !(await page.locator('.foot :focus').count()); i++) await push(DOWN);
+  await expect(page.locator('#achievements > div').last()).toBeInViewport();
+  await expect(page.locator('#shop .foot button:focus')).toBeVisible();
+
+  /* B geht zurück zum selben Knopf */
+  await push(B);
+  await expect(page.locator('#title .toshop')).toBeFocused();
+  await push(UP, A);
+  await expect(page.locator('#hud')).toBeVisible();
+
+  /* Laufen */
+  const x = () => page.evaluate(() => window.test.s.p.x);
+  const before = await x();
+  await tilt(1, 0, 0, 0);
+  await expect.poll(x).toBeGreaterThan(before + 40);
+
+  /* Der noch gehaltene Stick verschiebt die Auswahl nicht, erst nach dem Loslassen */
+  await levelUp();
+  const cards = page.locator('#cards button');
+  await expect(cards.first()).toBeFocused();
+  await page.waitForTimeout(600);
+  await expect(cards.first()).toBeFocused();
+  await tilt(0, 0, 0, 0);
+  const next = (await cards.nth(1).boundingBox()).y > (await cards.first().boundingBox()).y + 50;
+  await push(next ? DOWN : RIGHT);
+  await expect(cards.nth(1)).toBeFocused();
+
+  /* Streichen abbrechen mit B, dann die Karte nehmen */
+  await page.locator('#veto').focus();
+  await push(A);
+  await expect(page.locator('#cards')).toHaveClass('striking');
+  await push(B);
+  await expect(page.locator('#cards')).not.toHaveClass('striking');
+  await cards.nth(1).focus();
+  await push(A);
+  await expect(page.locator('#level')).toBeHidden();
+
+  await push(START);
+  await expect(page.locator('#resume')).toBeFocused();
+  /* Einstellungen: leiser stellen, B führt zurück in die Pause */
+  await push(DOWN, A);
+  await expect(page.locator('#settings')).toBeVisible();
+  await push(DOWN, LEFT);
+  await expect(page.locator('#music button').first()).toBeFocused();
+  await push(A);
+  await expect(page.locator('#music output')).toHaveText(de.percent(90));
+  await push(B);
+  await expect(page.locator('#pauseSettings')).toBeFocused();
+  await push(B);
+  await expect(page.locator('#pause')).toBeHidden();
+  /* Ohne Verbindung hält das Spiel an */
+  await page.evaluate(() => (globalThis.pad.connected = false));
+  await expect(page.locator('#pause')).toBeVisible();
 });

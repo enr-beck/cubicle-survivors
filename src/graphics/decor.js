@@ -1,0 +1,329 @@
+/* Kleinkram am Boden, nur Deko und kein Hindernis: blass und ohne Umriss, damit ihn niemand für einen
+   Gegner, Erfahrung oder eine Gefahr hält. Liegt je Feld fest, abhängig nur von dessen Lage. */
+import { TAU, floor, seededRandom } from '../util.js';
+import { g } from '../canvas.js';
+import { CS, props } from '../game/map.js';
+
+const SCALE = 2,
+  SHADOW = 'rgba(10,30,40,.22)',
+  PAPER = '#a9c3c4';
+
+const fill = (c, col, d) => {
+  c.fillStyle = col;
+  c.fill(new Path2D(d));
+};
+const stroke = (c, col, w, d) => {
+  c.strokeStyle = col;
+  c.lineWidth = w;
+  c.stroke(new Path2D(d));
+};
+const sheet = (c, x, y, a) => {
+  c.save();
+  c.translate(x, y);
+  c.rotate(a);
+  fill(c, SHADOW, 'M-12-15H16V20H-12Z');
+  fill(c, PAPER, 'M-14-18H14V12L8 18H-14Z');
+  fill(c, '#86a5a8', 'M14 12L8 18V12Z');
+  stroke(c, 'rgba(40,84,92,.45)', 1.6, 'M-9-11H3M-9-5H9M-9 0H7M-9 5H9M-9 10H1');
+  c.restore();
+};
+
+/* Abdrücke von Rollen und Schuhen */
+const scuffs = (col) => [
+  130,
+  (c) => stroke(c, col, 3, 'M-52 12Q-20-20 10-6T54-22M-44 24Q-14-6 14 6T56-8M-10 34Q8 20 30 26'),
+  'own',
+];
+
+/* Je Stockwerk: Seitenlänge des Bilds und Zeichnung um die Mitte. own: gehört zum mitgelieferten Boden
+   und fehlt auf gekauften. */
+const OFFICE = {
+  sheet: [60, (c) => sheet(c, 0, 0, 0)],
+  sheets: [
+    100,
+    (c) => {
+      sheet(c, -20, 6, -0.5);
+      sheet(c, 14, -10, 0.35);
+      sheet(c, 8, 22, 1.2);
+    },
+  ],
+  crumple: [
+    40,
+    (c) => {
+      fill(c, SHADOW, 'M-8 8Q4 14 13 6L10-2L-6 0Z');
+      fill(c, PAPER, 'M-10 2L-7-8L2-11L10-5L9 5L1 9L-7 8Z');
+      stroke(c, 'rgba(40,84,92,.5)', 1.4, 'M-7-8L0-3L2-11M0-3L9 5M0-3L-4 4L-10 2M-4 4L1 9');
+    },
+  ],
+  pen: [
+    50,
+    (c) => {
+      stroke(c, SHADOW, 4, 'M-14 3H17');
+      stroke(c, '#28627f', 4, 'M-16 0H10');
+      stroke(c, PAPER, 3, 'M10 0L15 0');
+      stroke(c, 'rgba(255,255,255,.35)', 1, 'M-14-1H6');
+    },
+  ],
+  /* Konfetti aus dem Locher */
+  dots: [
+    90,
+    (c, r) => {
+      for (let i = 0; i < 26; i++) {
+        c.fillStyle = i % 4 ? PAPER : '#8ab0a0';
+        c.beginPath();
+        c.arc((r() + r() - 1) * 38, (r() + r() - 1) * 28, 1.9, 0, TAU);
+        c.fill();
+      }
+    },
+  ],
+  /* Rand einer Tasse */
+  ring: [
+    70,
+    (c) => {
+      c.strokeStyle = 'rgba(38,34,38,.24)';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(-6, 0, 15, 0.4, 5.6);
+      c.stroke();
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.arc(10, 8, 15, 2, 5);
+      c.stroke();
+    },
+    'own',
+  ],
+  stain: [
+    130,
+    (c) => {
+      fill(
+        c,
+        'rgba(18,40,48,.13)',
+        'M-50 4Q-46-24-14-22Q14-38 38-18Q60-4 42 16Q24 34-6 26Q-40 32-50 4Z',
+      );
+      fill(
+        c,
+        'rgba(18,40,48,.1)',
+        'M-34 2Q-30-14-8-13Q14-24 28-10Q38 2 26 11Q8 22-8 16Q-28 20-34 2Z',
+      );
+    },
+    'own',
+  ],
+  scuffs: scuffs('rgba(12,36,44,.2)'),
+  /* Bodendose, aus der Kabel kommen */
+  socket: [
+    40,
+    (c) => {
+      c.fillStyle = '#285a61';
+      c.beginPath();
+      c.roundRect(-14, -12, 28, 24, 4);
+      c.fill();
+      stroke(c, '#5d9093', 1.8, 'M-12-10H12V10H-12Z');
+      fill(c, '#173a42', 'M-7-5H-1V5H-7ZM2-5H8V5H2Z');
+    },
+  ],
+};
+/* Serverraum. Keine Kabel, die stehen dort unter Strom. */
+const SERVER = {
+  screws: [
+    60,
+    (c) => {
+      for (const [x, y, a] of [
+        [-14, -6, 0.4],
+        [6, 8, 2.1],
+        [16, -12, 4],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(a);
+        stroke(c, 'rgba(16,18,40,.35)', 4, 'M1 2H9');
+        stroke(c, '#9aa3c2', 3, 'M0 0H8');
+        fill(c, '#b7bfda', 'M-4-4H0V4H-4Z');
+        c.restore();
+      }
+    },
+  ],
+  ties: [
+    60,
+    (c) => {
+      stroke(c, '#3b4260', 2.4, 'M-18 6Q-22-12-6-12T4 4M8 10Q14-6 22 2');
+      fill(c, '#3b4260', 'M1 2H8V8H1Z');
+    },
+  ],
+  /* abgezogenes Etikett */
+  label: [
+    50,
+    (c) => {
+      fill(c, 'rgba(16,18,40,.25)', 'M-15-7H17V11H-15Z');
+      fill(c, '#a9b2cf', 'M-17-9H15V5L10 9H-17Z');
+      stroke(c, 'rgba(50,58,100,.6)', 1.8, 'M-12-4V4M-9-4V4M-5-4V4M-3-4V4M1-4V4M5-4V4M7-4V4');
+    },
+  ],
+  dust: [
+    70,
+    (c) =>
+      stroke(
+        c,
+        'rgba(190,198,226,.3)',
+        1.6,
+        'M-12 2Q-14-12 0-9T8 4T-6 8T-8-4M2 0Q14-10 16 2T4 10M-18 8Q-10 14-2 10',
+      ),
+  ],
+  scuffs: scuffs('rgba(20,22,52,.2)'),
+};
+/* Kantine. Nichts Rundes und Grünes, das sähe aus wie Suppe oder Erbsen. */
+const CANTEEN = {
+  napkin: [
+    60,
+    (c) => {
+      fill(c, 'rgba(70,42,28,.2)', 'M-14-12H18V18H-14Z');
+      fill(c, '#d8c6ac', 'M-17-15L14-16L15 14L-15 15Z');
+      stroke(c, 'rgba(120,86,56,.35)', 1.6, 'M-1-15.5L0 14.5M-16 0L14.5-1');
+    },
+  ],
+  crumpled: [
+    40,
+    (c) => {
+      fill(c, 'rgba(70,42,28,.25)', 'M-8 8Q4 14 13 6L10-2L-6 0Z');
+      fill(c, '#d8c6ac', 'M-10 2L-7-8L2-11L10-5L9 5L1 9L-7 8Z');
+      stroke(c, 'rgba(120,86,56,.5)', 1.4, 'M-7-8L0-3L2-11M0-3L9 5M0-3L-4 4L-10 2M-4 4L1 9');
+    },
+  ],
+  fork: [
+    60,
+    (c) => {
+      stroke(c, 'rgba(70,42,28,.25)', 4, 'M-20 3H8');
+      stroke(c, '#c3b9ad', 3.4, 'M-22 0H6');
+      stroke(c, '#c3b9ad', 2, 'M20-5H10Q5-5 5 0T10 5H20M6 0H20');
+    },
+  ],
+  receipt: [
+    60,
+    (c) => {
+      fill(c, 'rgba(70,42,28,.2)', 'M-7-18H12V22H-7Z');
+      fill(c, '#d8c6ac', 'M-10-21H9V18L6 15L3 18L0 15L-3 18L-6 15L-10 18Z');
+      stroke(
+        c,
+        'rgba(110,78,50,.5)',
+        1.5,
+        'M-6-16H5M-6-11H1M-6-7H2M-6-3H0M-6 3H5M4-11H5M4-7H5M4-3H5',
+      );
+    },
+  ],
+  straw: [
+    60,
+    (c) => {
+      stroke(c, 'rgba(70,42,28,.22)', 4, 'M-18 7L8 5L18-3');
+      stroke(c, '#d8c6ac', 4, 'M-20 4L6 2L17-6');
+      stroke(c, 'rgba(184,96,80,.55)', 4, 'M-14 3.6H-12M-5 3H-3M3 2.4H5');
+    },
+  ],
+  crumbs: [
+    80,
+    (c, r) => {
+      for (let i = 0; i < 18; i++) {
+        c.fillStyle = i % 3 ? 'rgba(96,56,28,.4)' : 'rgba(236,214,176,.6)';
+        c.fillRect((r() + r() - 1) * 32, (r() + r() - 1) * 24, 2 + r() * 2.5, 2 + r() * 1.5);
+      }
+    },
+  ],
+  scuffs: scuffs('rgba(70,42,28,.17)'),
+};
+const ITEMS = { office: OFFICE, server: SERVER, canteen: CANTEEN },
+  images = {};
+
+function image(place, k) {
+  const id = place + k;
+  if (images[id]) return images[id];
+  const [size, paint] = ITEMS[place][k],
+    c = document.createElement('canvas'),
+    x = c.getContext('2d');
+  c.width = c.height = size * SCALE;
+  x.scale(SCALE, SCALE);
+  x.translate(size / 2, size / 2);
+  x.lineCap = x.lineJoin = 'round';
+  paint(x, seededRandom(k));
+  return (images[id] = c);
+}
+
+/* Flächen unter den Möbeln: Abstand nach links, oben, Breite, Höhe und Farben für Füllung und Rand */
+const MATS = {
+  office: ['desk', 160, 112, 320, 190, 'rgba(22,58,78,.34)', 'rgba(150,208,200,.28)'],
+  server: ['rack', 172, 74, 344, 98, 'rgba(24,26,60,.2)', 'rgba(255,217,74,.2)'],
+  canteen: ['table', 108, 112, 216, 136, 'rgba(96,56,32,.2)', 'rgba(255,240,214,.2)'],
+};
+
+/* Was in einem Feld liegt: Flächen unter Möbeln, Kabel am Schreibtisch, dazu lose Kleinigkeiten */
+const cells = new Map();
+function cell(place, i, j) {
+  const id = place + i + ',' + j;
+  if (cells.has(id)) return cells.get(id);
+  const r = seededRandom('decor' + (place === 'office' ? '' : place) + i + ',' + j),
+    desk = props(i, j).find((q) => q.k === 'desk'),
+    items = [],
+    loose = Object.keys(ITEMS[place]).filter((k) => k !== 'socket'),
+    [k, left, up, w, h] = MATS[place];
+  let cable = null;
+  if (desk) {
+    const s = r() < 0.5 ? -1 : 1,
+      x = desk.x + s * 128,
+      y = desk.y + 26 + r() * 18;
+    items.push({ k: 'socket', x, y, a: 0 });
+    cable = new Path2D(
+      `M${desk.x + s * 52} ${desk.y - 8}C${desk.x + s * 60} ${y + 34} ${x - s * 46} ${y - 34} ${x - s * 6} ${y}`,
+    );
+  }
+  for (let n = 3 + floor(r() * 3); n > 0; n--)
+    items.push({
+      k: loose[floor(r() * loose.length)],
+      x: (i + r() - 0.5) * CS,
+      y: (j + r() - 0.5) * CS,
+      a: r() * TAU,
+    });
+  const mats = props(i, j)
+    .filter((q) => q.k === k)
+    .map((q) => ({ x: q.x - left, y: q.y - up, w, h }));
+  const a = { mats, cable, items };
+  if (cells.size > 900) cells.clear();
+  cells.set(id, a);
+  return a;
+}
+
+/* a und b: halbe Breite und Höhe des Ausschnitts um x und y, bought: gekaufter Boden */
+export function drawDecor(place, x, y, a, b, bought) {
+  const all = [];
+  for (let i = floor((x - a) / CS); i <= (x + a) / CS + 1; i++)
+    for (let j = floor((y - b) / CS); j <= (y + b) / CS + 1; j++) all.push(cell(place, i, j));
+  g.lineCap = 'round';
+  if (!bought)
+    for (const { mats } of all)
+      for (const mat of mats) {
+        g.fillStyle = MATS[place][5];
+        g.beginPath();
+        g.roundRect(mat.x, mat.y, mat.w, mat.h, 10);
+        g.fill();
+        g.strokeStyle = MATS[place][6];
+        g.lineWidth = 3;
+        g.beginPath();
+        g.roundRect(mat.x + 9, mat.y + 9, mat.w - 18, mat.h - 18, 5);
+        g.stroke();
+      }
+  for (const { cable } of all)
+    if (cable) {
+      g.strokeStyle = 'rgba(14,34,44,.6)';
+      g.lineWidth = 4;
+      g.stroke(cable);
+      g.strokeStyle = 'rgba(120,160,168,.35)';
+      g.lineWidth = 1.2;
+      g.stroke(cable);
+    }
+  for (const { items } of all)
+    for (const q of items) {
+      const [size, , own] = ITEMS[place][q.k];
+      if (bought && own) continue;
+      g.save();
+      g.translate(q.x, q.y);
+      g.rotate(q.a);
+      g.drawImage(image(place, q.k), -size / 2, -size / 2, size, size);
+      g.restore();
+    }
+}

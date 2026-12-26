@@ -103,6 +103,7 @@ const storage = {};
 const test = await load(undefined, storage);
 const { loadCareer, isUnlocked } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
+const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
@@ -113,6 +114,8 @@ const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
+const { SLOW, slowed, updateBits } = await import('../src/game/debris.js');
+const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
@@ -122,6 +125,8 @@ const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE } = await import('../src/da
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
+const { MUSIC } = await import('../src/data/music.js');
+const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
 const { statistics } = await import('../src/game/statistics.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
 const { goalText } = await import('../src/game/goals.js');
@@ -1652,6 +1657,82 @@ const CHECKS = {
       setLanguage('de');
     }
   },
+  'Einstellungen: Ungültige Werte werden verworfen, gültige bleiben'() {
+    const KEY = 'cubicle-survivors-settings',
+      read = (value) => {
+        storage[KEY] = value;
+        return loadSettings();
+      },
+      standard = { music: 100, sounds: 100, resolution: 100, shake: null, effects: null };
+    try {
+      delete storage[KEY];
+      assert.deepStrictEqual(loadSettings(), standard);
+      for (const broken of [
+        '{',
+        'null',
+        '7',
+        '{"music":"laut","resolution":13,"shake":1,"effects":"viel"}',
+      ])
+        assert.deepStrictEqual(read(broken), standard, broken);
+      assert.deepStrictEqual(
+        read('{"music":-5,"sounds":34,"resolution":50,"shake":false,"effects":"low"}'),
+        {
+          music: 0,
+          sounds: 30,
+          resolution: 50,
+          shake: false,
+          effects: 'low',
+        },
+      );
+    } finally {
+      delete storage[KEY];
+    }
+  },
+  'Effekte: Jeder Gegner zerfällt in etwas, aber Menschen und Tiere nie in Stücke'() {
+    const alive =
+      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook manager';
+    assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
+    for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
+    try {
+      for (const level of EFFECT_LEVELS) {
+        settings.effects = level;
+        for (const k in FOE) {
+          startIdle();
+          const e = spawn(k, 300, 0);
+          hit(e, e.hp + 1, 'mail');
+          assert(game.bits.length > 0, level + '/' + k);
+          assert.strictEqual(
+            game.bits.some((b) => b.k === 'piece'),
+            level !== 'off' && !!DEBRIS[e.k].cut,
+            level + '/' + k,
+          );
+          for (let i = 0; i < 80; i++) updateBits(1 / 30);
+          assert.strictEqual(game.bits.length + game.flares.length, 0, level + '/' + k);
+        }
+      }
+    } finally {
+      settings.effects = null;
+    }
+  },
+  'Effekte: Die Zeitlupe beim Auftritt eines Bosses ändert Uhr und Zeitschritt nicht'() {
+    startIdle();
+    game.T = 179.99;
+    game.hour = 2;
+    step();
+    assert(game.boss && game.slowT > 0);
+    const before = game.T;
+    step();
+    assert(Math.abs(game.T - before - 1 / 30) < 1e-9, 'update rechnet ganze Schritte');
+    /* nur die Spielschleife im Browser verkürzt sie, und das hört von selbst auf */
+    let real = 0;
+    while (game.slowT > 0 && real < 5) {
+      const dt = slowed(1 / 60);
+      assert(dt > 0 && dt <= 1 / 60);
+      real += 1 / 60;
+    }
+    assert(Math.abs(real - SLOW.last) < 0.03, real);
+    assert.strictEqual(slowed(1 / 60), 1 / 60);
+  },
   'Sprachen: Das Ergebnis der täglichen Schicht erscheint in der gewählten Sprache'() {
     const shift = { d: '2027-03-03', p: 6543, n: 3, run: { t: 490, k: 1234, won: true, n: 2 } };
     assert.deepStrictEqual(loadSave({ [NEW_KEY]: JSON.stringify({ shift }) }).shift, shift);
@@ -1844,6 +1925,24 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
+  'Schreibtische: Alle drei sind gleich groß, damit das Hindernis zum Bild passt'() {
+    for (const k of ['desk2', 'desk3'])
+      assert.deepStrictEqual(ART[k].slice(0, 2), ART.desk.slice(0, 2), k);
+  },
+  'Zeichnungen: Kein Name ist doppelt, sonst ersetzt die zweite still die erste'() {
+    for (const file of ['art', 'badges', 'outfits']) {
+      const url = new URL(`../src/graphics/${file}.js`, import.meta.url),
+        names = [...readFileSync(url, 'utf8').matchAll(/^ {2}(\w+)(?:: |\(.*\) \{$)/gm)].map(
+          (m) => m[1],
+        );
+      assert(names.length > 5, file);
+      assert.deepStrictEqual(
+        names.filter((k, i) => names.indexOf(k) !== i),
+        [],
+        file,
+      );
+    }
+  },
   'Titelbild: Es zeigt Boss, Gegner und Möbel des gewählten Stockwerks'() {
     const stand = (place) => titleCast(place).map((o) => o.k);
     for (const place in DAYS.PLACES) {
@@ -1891,6 +1990,80 @@ const CHECKS = {
     /* solange der Chef noch steht, bleibt der Arbeitstag zu sehen */
     assert.strictEqual(next(500, false)[1], 480);
     assert.deepStrictEqual(next(610, false), [600, 720, 'random720']);
+  },
+  'Musik: Das erste Stück im Großraumbüro klingt wie vor den neuen Stücken'() {
+    const chords = [
+      [48, 64, 67, 71],
+      [45, 60, 64, 67],
+      [50, 65, 69, 72],
+      [43, 59, 65, 69],
+    ];
+    const hz = (n) => 440 * 2 ** ((n - 69) / 12);
+    const [bossa] = MUSIC.office;
+    assert.strictEqual(bossa.step, 0.18);
+    for (let beat = 0; beat < 192; beat++) {
+      const b = beat % 16,
+        bar = Math.floor(beat / 16),
+        c = chords[bar % 4],
+        expected = [];
+      if ([0, 6, 8, 14].includes(b)) expected.push([hz(c[0] - (b % 8 ? 5 : 0)), 0.32, 0.2, 'sine']);
+      if ([0, 3, 6, 10, 12].includes(b))
+        for (const n of c.slice(1)) expected.push([hz(n), 0.2, 0.04, 'triangle']);
+      if ([2, 7, 9, 14].includes(b) && bar % 2)
+        expected.push([hz(c[1 + (beat % 3)] + 12), 0.28, 0.05, 'sine']);
+      assert.deepStrictEqual(
+        notesAt(bossa, beat).map(({ f, d, v, type }) => [f, d, v, type]),
+        expected,
+        `Sechzehntel ${beat}`,
+      );
+    }
+  },
+  'Musik: Jedes Stockwerk hat mehrere Stücke, und alle Takte gehen auf'() {
+    assert.deepStrictEqual(Object.keys(MUSIC).sort(), Object.keys(DAYS.PLACES).sort());
+    const ids = Object.values(MUSIC).flatMap((tracks) => tracks.map((t) => t.id));
+    assert.strictEqual(new Set(ids).size, ids.length);
+    for (const tracks of Object.values(MUSIC)) {
+      assert(tracks.length >= 5);
+      for (const track of tracks) {
+        const bar = track.bar || 16;
+        for (const { notes } of track.lines || []) {
+          assert.strictEqual(trackLength(track) % (notes.length * bar), 0, track.id);
+          for (const text of notes)
+            assert.strictEqual(
+              readBar(text).reduce((sum, note) => sum + note.length, 0),
+              bar,
+              `${track.id}: ${text}`,
+            );
+        }
+        assert.strictEqual(trackLength(track) % (track.chords.length * bar), 0, track.id);
+        for (let beat = 0; beat < trackLength(track); beat++)
+          for (const { f, v, d, soft = 0, type } of notesAt(track, beat)) {
+            assert(type === 'noise' || (f > 60 && f < 2500), `${track.id}: ${f} Hz`);
+            assert(v > 0 && v <= 0.25 && d > soft, track.id);
+          }
+      }
+    }
+  },
+  'Musik: An einem Arbeitstag laufen alle Stücke des Stockwerks in zufälliger Reihenfolge'() {
+    for (const [place, tracks] of Object.entries(MUSIC)) {
+      const starts = new Set();
+      for (let round = 0; round < 60; round++) {
+        const music = playlist(place);
+        const order = [music.track];
+        /* zwei Arbeitstage lang, damit auch neu gemischt wird */
+        let firstDay = 0;
+        for (let t = 0; t < 960; t += music.next(false).wait) {
+          if (music.track !== order.at(-1)) order.push(music.track);
+          if (t < 480) firstDay = order.length;
+        }
+        starts.add(order[0]);
+        assert.strictEqual(new Set(order.slice(0, tracks.length)).size, tracks.length, place);
+        assert(firstDay >= tracks.length && firstDay <= tracks.length + 1, `${place}: ${firstDay}`);
+      }
+      assert(starts.size > 1, place);
+      const last = tracks[0];
+      for (let i = 0; i < 60; i++) assert.notStrictEqual(shuffle(tracks, last)[0], last);
+    }
   },
   async 'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
     for (const { error } of await Promise.all(days)) assert(!error, error);

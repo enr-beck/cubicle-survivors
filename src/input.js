@@ -1,7 +1,9 @@
-/* Laufrichtung aus Tastatur, Finger oder Bot. */
+/* Laufrichtung aus Tastatur, Finger, Controller oder Bot. */
 import { game } from './state.js';
 
 export const keys = {};
+/* Stick oder Steuerkreuz, gefüllt von gamepad.js */
+export const pad = { x: 0, y: 0 };
 
 /* Der Hacker vertauscht nach seiner Ankündigung kurz alle Richtungen, auch für Finger und Bot. */
 export const swapped = () => game.swap?.warn <= 0;
@@ -20,5 +22,5 @@ function direction() {
   if (keys.KeyS || keys.ArrowDown) y++;
   if (game.bot) return game.bot();
   if (game.stick && !x && !y) return [game.stick.dx, game.stick.dy];
-  return [x, y];
+  return x || y ? [x, y] : [pad.x, pad.y];
 }

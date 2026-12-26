@@ -2,6 +2,54 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.54] - 2026-12-26
+
+### Neu
+- Besiegte Gegner zerfallen passend in Stücke, Papierfetzen, Krümel, Splitter, Funken oder Tropfen.
+- Licht in allen Stockwerken: Deckenlampen werfen Lichtkegel, Bildschirme, Serverlämpchen und Laserpointer leuchten, und zum Feierabend wird das Licht wärmer.
+- Bosse treten mit kurzer Zeitlupe, einer harmlosen Druckwelle und schaukelnden Lampen auf. Beförderungen strahlen golden.
+- Bürostühle und Aktenkoffer ziehen Spuren, und Kaffee dampft.
+- Neue Einstellung „Effekte“ mit der Auswahl aus, wenig und voll.
+
+## [0.1.53] - 2026-12-26
+
+### Neu
+- Einstellungen auf dem Startbildschirm und in der Pause: getrennte Lautstärke für Musik und Geräusche, Sprache, Vollbild, Auflösung und Bildschirmwackeln.
+
+## [0.1.52] - 2026-12-26
+
+### Geändert
+- Feinere Grafik auch in Serverraum und Kantine: Gegner, Bosse und Möbel haben Licht, Schatten und viele kleine Details.
+- Beide Böden haben feinere Fliesen und Kleinkram wie Schrauben, Etiketten, Servietten und Strohhalme. Er ist nur Deko und versperrt nie den Weg.
+
+## [0.1.51] - 2026-12-26
+
+### Neu
+- 14 neue Musikstücke: Jedes Stockwerk hat jetzt fünf eigene, in jeder Runde neu gemischt.
+
+### Geändert
+- Die bisherige Musik läuft nur noch im Großraumbüro.
+
+## [0.1.50] - 2026-12-26
+
+### Geändert
+- Feinere Grafik im Großraumbüro: Figuren, Gegner, Bosse und Möbel haben Licht, Schatten und viele kleine Details.
+- Der Boden im Büro ist belebter, mit Papier, Kabeln, Flecken und Teppichen, und es gibt drei verschiedene Schreibtische. Der Kleinkram ist nur Deko und versperrt nie den Weg.
+
+### Behoben
+- Die Blätter der Büropflanzen sind an den Seiten nicht mehr abgeschnitten.
+
+## [0.1.49] - 2026-12-26
+
+### Behoben
+- In der Kantine stehen wieder Tablettwagen statt des Rollkoffers.
+
+## [0.1.47] - 2026-12-26
+
+### Neu
+- Spielen mit dem Controller: Mit dem linken Stick oder dem Steuerkreuz läufst du und wählst in allen Menüs aus. A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt und Back schaltet den Ton an oder aus.
+- Verliert der Controller mitten in der Runde die Verbindung, macht das Spiel Pause.
+
 ## [0.1.46] - 2026-12-26
 
 ### Neu

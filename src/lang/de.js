@@ -12,6 +12,21 @@ export default {
     clockIn: 'Einstempeln',
     dailyShift: 'Tägliche Schicht',
     changelog: 'Was ist neu?',
+    settings: 'Einstellungen',
+    on: 'An',
+    off: 'Aus',
+    sound: 'Ton',
+    music: 'Musik',
+    sounds: 'Geräusche',
+    quieter: 'Leiser',
+    louder: 'Lauter',
+    fullscreen: 'Vollbild',
+    resolution: 'Auflösung',
+    effects: 'Effekte',
+    effectsLow: 'Wenig',
+    effectsFull: 'Voll',
+    effectsHint: 'Wenig: ohne Licht, Leuchten und Zeitlupe. Hilft, wenn das Spiel ruckelt.',
+    shake: 'Bildschirmwackeln',
     copyResult: 'Ergebnis kopieren',
     shareLabel: 'Ergebnis zum Teilen',
     languageLabel: 'Sprache',
@@ -22,7 +37,7 @@ export default {
     intro:
       'Acht Stunden Büro in acht Minuten. Halte bis 17:00 Uhr durch, dann will der Chef noch kurz mit dir reden.',
     move: 'Laufen',
-    moveHow: 'WASD, Pfeiltasten oder Finger ziehen',
+    moveHow: 'WASD, Pfeiltasten, Controller oder Finger ziehen',
     attack: 'Angreifen',
     attackHow: 'passiert von selbst',
     bestDay: 'Bester Arbeitstag',
@@ -53,6 +68,11 @@ export default {
     overtime: 'Überstunden machen',
   },
 
+  settings: {
+    resolution: (width, height) =>
+      width + ' × ' + height + ' Pixel. Weniger ist unschärfer, läuft aber flüssiger.',
+    fullscreenFailed: 'Vollbild erlaubt der Browser nur mit Maus, Finger oder Tastatur.',
+  },
   title: {
     office: (money) => 'Personalbüro (' + money + ')',
     noBest: 'noch keiner',
