@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.77] - 2026-12-26
+
+### Changed
+- Every floor is now harder than the one before: more enemies that deal more damage, a little in the open-plan office and the most on the executive floor. Each enemy gives slightly less XP in return, so the total stays about the same. This also applies in the daily shift. ([#76](https://github.com/enr-beck/cubicle-survivors/pull/76))
+- The overview of enemies shows damage and XP for the selected floor. ([#76](https://github.com/enr-beck/cubicle-survivors/pull/76))
+
 ## [0.1.76] - 2026-12-26
 
 ### Added

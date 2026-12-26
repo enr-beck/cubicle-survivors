@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.77] - 2026-12-26
+
+### Geändert
+- Jedes Stockwerk ist jetzt schwerer als das vorige: mehr Gegner, die mehr Schaden machen, im Großraumbüro nur wenig, in der Chefetage am meisten. Dafür gibt jeder Gegner etwas weniger Erfahrung, insgesamt bleibt es etwa gleich viel. Das gilt auch in der täglichen Schicht.
+- Die Übersicht der Gegner zeigt Schaden und Erfahrung für das gewählte Stockwerk.
+
 ## [0.1.76] - 2026-12-26
 
 ### Neu

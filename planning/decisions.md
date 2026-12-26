@@ -6,19 +6,24 @@ Decisions made and measurements of the difficulty. Open ideas are in [backlog.md
 A survivors game, because it runs in the browser without a server, works with keyboard and touch and is easy to extend. For the theme, the office nightmare won over a deep-sea variant.
 
 ## Difficulty
-The normal day in the open-plan office should stay as hard as it is. After every change to enemies, weapons or events, it is measured again with the bot. New weapons are matched to the strength of the existing ones.
+Every floor should be harder than the one before, so that the upper ones really need upgrades (Enrico, 2026-12-26). The targets are for the smart bot on a normal day without shop purchases. After every change to enemies, weapons or events, it is measured again. New weapons are matched to the strength of the existing ones.
 
-Reference values without shop purchases, with all weapons unlocked:
+Reference values without shop purchases, with all weapons unlocked, measured on 2026-12-26 with the smart bot and the office clerk:
 
-| Place | Bot | Won |
-|---|---|---|
-| Open-plan office | smart | 91 of 160 |
-| Open-plan office | random | 10 of 160, still without the roll |
-| Server room | smart | 89 of 160 |
-| Canteen | smart | 83 of 160, measured again later 90 of 160 |
-| Executive floor | smart | 100 of 160 with its own bosses and enemies. Before that 86 of 160 with the enemies and 73 of 160 also with the 12:00 and 15:00 bosses from the office |
+| Place | Target | Won | Before | Damage | Number |
+|---|---|---|---|---|---|
+| Open-plan office | 50% | 82 of 160 (51%) | 96 of 160 | 1.08 | 1.1 |
+| Server room | 40% | 68 of 160 (43%) | 86 of 160 | 1.08 | 1.2 |
+| Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
+| Executive floor | 20 to 25% | 68 of 320 (21%) | 100 of 160 | 1.22 | 1.32 |
 
-Earlier measurements with the smart bot were between just over 50 and just under 70%, so such fluctuations are normal. With some shop purchases it won 5 of 9 runs each on Monday and at the end of quarter. The server room may be noticeably harder. The bot does not avoid the cables there, so it does worse than a human.
+- **Where the values are:** `dm` and `count` per floor in `PLACES` in `src/data/days.js`. They also apply in the daily shift. `dm` covers all damage to the player, including bosses, cables and trays.
+- **More enemies, same experience:** 30% more enemies alone changed nothing in the server room (57 of 100), presumably because they also bring more experience. So experience is divided by `count` when it is collected. With that it was 43 of 100. This also applies to the experience of bosses.
+- **Not only damage:** With 30% more damage alone, the bot won 32 of 100 runs in the server room, but many ended before 13:00.
+- **Health:** stays as it is, more of it would mainly make the runs drag on.
+- **First run** (`--weapons start`): the bot won 43 of 100, before 53 of 100. So it became harder by about as much as the normal day in the office.
+- **Fluctuations:** With 160 runs the standard error is about 4 percentage points. The bot does not avoid the cables in the server room, so it does worse there than a human. How often Enrico wins himself is not known yet.
+- **Older values:** All win rates further below that are not marked otherwise date from before this change.
 
 **Health of the bosses:** always round thousands (Enrico, 2026-12-26). 12:00 1,000, 15:00 4,000, 17:00 18,000 to 20,000. With the change from 950, 3,600 and 19,500, the smart bot won 112 instead of 118 of 200 runs in the open-plan office, 95 of 200 in the server room and 46 of 100 in the canteen. The colleague with a cold and the micromanager were not in the game yet at that point, with them it was 70 of 100 in the open-plan office.
 
@@ -141,7 +146,13 @@ Measured with the smart bot, clerk, all upgrades, end of quarter, 40 runs each (
 | 4 | not measured | 28 of 40 | not measured | not measured |
 | 5 | 19 of 40 | 19 of 40 | 20 of 40 | 13 of 40 |
 
-The executive floor still had the printer and the meeting from the office. Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
+The executive floor still had the printer and the meeting from the office. After the floors became harder, level 5 was measured again with 60 runs each. The drawbacks have not been changed, so level 5 is now harder than a normal day without purchases on every floor:
+
+| Stress 5 | Open-plan office | Server room | Canteen | Executive floor |
+|---|---|---|---|---|
+| Won | 26 of 60 | 21 of 60 | 15 of 60 | 7 of 60 |
+
+Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
 
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.

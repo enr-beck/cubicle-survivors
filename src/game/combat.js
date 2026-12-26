@@ -290,7 +290,7 @@ function die(e) {
 
 export function hurt(d) {
   if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
-  d *= armorFactor() * game.day.dm * stressFactor('dm');
+  d *= armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm');
   game.p.hp -= d;
   game.p.hits++;
   game.p.inv = hitPause();
