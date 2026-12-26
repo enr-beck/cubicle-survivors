@@ -4,6 +4,13 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.73] - 2026-12-26
+
+### Added
+- Five stress levels on every floor, chosen below the workday. Each adds a drawback and keeps the previous ones: half the healing, 40% more damage from enemies, a slower dodge roll, two bosses at once and tougher enemies. Each level pays 10% more. ([#73](https://github.com/enr-beck/cubicle-survivors/pull/73))
+- The first win on a floor opens stress 1 there, a win at the highest open level the next one. Floors you have already won count. The daily shift stays without stress. ([#73](https://github.com/enr-beck/cubicle-survivors/pull/73))
+- The statistics show runs and wins per stress level. ([#73](https://github.com/enr-beck/cubicle-survivors/pull/73))
+
 ## [0.1.72] - 2026-12-26
 
 ### Changed
