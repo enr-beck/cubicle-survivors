@@ -6,11 +6,17 @@ import { game, outsideRun } from '../state.js';
 import { hideTip, showEquipment } from './equipment.js';
 import { agreement, goalStatus, stakeHint } from '../game/goals.js';
 
+/* Hinweis auf eine neue Version. Neuladen bricht die Runde ab, deshalb erscheint er erst nach ihr. */
+export function showUpdate() {
+  $('update').hidden = !(game.outdated && (outsideRun() || game.state === 'end'));
+}
+
 export function show(s) {
   game.state = s;
   for (const k of ['title', 'changelog', 'settings', 'shop', 'daily', 'level', 'pause', 'end'])
     $(k).hidden = k !== s;
   $('hud').hidden = outsideRun();
+  showUpdate();
   if (s === 'title' || s === 'end') labels();
   if (s === 'level') $('levelGoal').textContent = goalStatus();
   if (s === 'pause') $('pauseGoal').textContent = [goalStatus(), stakeHint()].join(' ').trim();

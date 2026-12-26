@@ -395,7 +395,8 @@ Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt 
 
 ## Installierbare App
 - Die Seite kommt zuerst aus dem Netz, damit neue Versionen sofort ankommen. Die gespeicherte Kopie springt nur ohne Netz ein oder wenn es länger als vier Sekunden braucht.
-- Bleibt die App im Hintergrund offen, lädt sie eine neue Version bei der Rückkehr, aber nur auf dem Startbildschirm und nie während einer Runde.
+- **Hinweis auf eine neue Version:** Ein offenes Spiel sieht alle fünf Minuten und bei jeder Rückkehr nach. Gibt es eine neue Version, steht oben „Neue Version verfügbar“ mit dem Knopf „Neu laden“. Von selbst lädt es nicht mehr neu.
+- Während der Runde und in der Pause fehlt der Hinweis, weil Neuladen die Runde und den Einsatz der Zielvereinbarung kosten würde. Er erscheint, sobald sie vorbei ist.
 - Die Schriften liegen im Build statt bei Google Fonts, damit sie auch ohne Netz da sind.
 
 ## Tests und Veröffentlichung

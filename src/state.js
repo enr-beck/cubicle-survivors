@@ -10,6 +10,8 @@ export const game = {
   state: 'title',
   /* von wo die Einstellungen geöffnet wurden, dorthin geht es zurück */
   settingsFrom: 'title',
+  /* Es gibt eine neuere Version als die geöffnete, siehe src/pwa.js */
+  outdated: false,
   T: 0,
   p: null,
   foes: [],
