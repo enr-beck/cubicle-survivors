@@ -12,7 +12,7 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 
 | Place | Target | Won | Before | Damage | Number |
 |---|---|---|---|---|---|
-| Open-plan office | 50% | 82 of 160 (51%) | 96 of 160 | 1.08 | 1.1 |
+| Open-plan office | 50% | 166 of 320 (52%) | 273 of 480 | 1.08 | 1.2 |
 | Server room | 40% | 68 of 160 (43%) | 86 of 160 | 1.08 | 1.2 |
 | Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
 | Mail room | 25% | 80 of 320 (25%) | 93 of 320 | 1.37 | 1.32 |
@@ -20,6 +20,21 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 | Executive floor | 20 to 25% | 48 of 200 (24%) | 84 of 280 | 1.52 | 1.4 |
 | Car park | 18% | 58 of 320 (18%) | 84 of 320 | 1.66 | 1.4 |
 
+- **All floors measured again:** 320 runs each on 2026-12-26, the first column before the fan and the new enemies, the second with both (versions 0.1.99 and 0.1.102):
+
+  | Place | Target | 0.1.99 | 0.1.102 |
+  |---|---|---|---|
+  | Open-plan office | 50% | 168 (53%) | 187 (58%) |
+  | Server room | 40% | 133 (42%) | 112 (35%) |
+  | Canteen | 30% | 111 (35%) | 94 (29%) |
+  | Mail room | 25% | 86 (27%) | not measured |
+  | Archive | 24% | 61 (19%) | not measured |
+  | Executive floor | 20 to 25% | 86 (27%) | not measured |
+  | Car park | 18% | 60 (19%) | not measured |
+
+  Another 160 runs in the open-plan office with both gave 86 wins, together that is 273 of 480 (57%). So only the open-plan office was adjusted: with number 1.2 instead of 1.1 it is 166 of 320 (52%).
+- **No room left in the open-plan office:** damage and number are now the same as in the server room, and no floor may have less of either than the one before (`tests/check.js`). Damage 1.15 with number 1.12 gave 155 of 320 (48%), but would need more damage in the server room too, which may already be slightly too hard. Whoever wants to make the office harder has to change both floors.
+- **First run after that** (`--weapons start`): 50 of 160 (31%), with the values before it was 61 of 160 (38%). The difference can be chance.
 - **Car park, first measurement:** With the values of the executive floor (damage 1.52, number 1.4) the bot won 41 of 160 (26%), the target is 18%. Printer, meeting and the enemies are still those of the office, so nothing is adjusted until its own bosses are in. The bot sees moving cars and all attacks of the company car.
 - **Car park with its own bosses:** With the same values the bot won 29 of 160 (18%), exactly the target, so nothing was adjusted. It walks to the open side of the gate and dodges coins, wheel clamps and the tow truck, but it never stands still, so "No stopping" cannot hurt it.
 - **Car park with its own enemies:** They have the same values as those of the office. With damage 1.52 the bot won 84 of 320 (26%), so the 18% of the measurement before were probably chance, and the floor was no harder than the executive floor. With damage 1.6 it was 75 of 320 (23%), with the current 1.66 it is 58 of 320 (18%). With stress 5, all upgrades and the end of quarter it won 6 of 60.
@@ -223,6 +238,7 @@ Without upgrades, most runs of the first measurement ended at the ninth boss, th
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
 - **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
+- **Wide screens:** from 1240 pixels the card grows up to 1600 pixels and shows more columns, from 1600 pixels all characters fit in two rows. The number of columns avoids a single character or floor alone in the last row, check it when adding some.
 - **Selection on the start screen:** four fields above "Clock in" for character, workplace, workday and performance target, also for the open-plan office and "No target". Each leads directly to its selection in the HR office.
 - **Title picture:** shows the selected workplace. The boss and enemies come from `PLACES`, new counterparts appear there by themselves. Only the furniture is defined per floor in `TITLE_FURNITURE` in `src/graphics/render.js`.
 
@@ -694,6 +710,8 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - **No full workdays in the browser:** The bot plays those much faster in Node.
 - **No CI for Markdown only:** Pushes that only change Markdown files skip CI (Enrico, 2026-12-26). `CHANGELOG.md` and `CHANGELOG.de.md` are the exception, because they are part of the build and `tests/check.js` compares them. If CI ever becomes a required check for `main`, this has to change: skipped workflows leave such pull requests waiting forever.
 - **CI run time:** Game rules and browser tests run in two jobs at the same time, publishing only happens after both. More than two browser tests at the same time bring nothing on GitHub's machines, measured twice each: 22 to 23 s with two, 20 to 26 s with three and 22 to 26 s with four.
+- **Desktop and phone size in separate jobs** (2026-12-26): The browser tests had grown from about 50 s to about 160 s, while the game rules took about 40 s. Each size now has a job of its own. A new size in `playwright.config.js` also has to go into the matrix in `ci.yml`.
+- **"All screens are readable" draws the game at 50% resolution without effects:** It made up about 60% of the test time, mostly for drawing without a graphics card, and only looks at texts. Locally it takes 17 instead of 30 s. Turning off the effects alone hardly helps.
 - Testing is done with Chromium only. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
 
 ## Name
