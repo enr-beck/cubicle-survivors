@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.95] - 2026-12-26
+
+### Neu
+- Jeder Boss hat jetzt einen eigenen Erfolg. Elf sind neu, zum Beispiel „Passwort geändert“ für den Hacker und „Braver Hund“ für den Wachhund. Sie bringen je 100 bis 250 €.
+
+### Geändert
+- „Papierstau behoben“ zählt jetzt nur noch den Drucker und „Meeting vertagt“ nur noch das Meeting. Wer sie schon hat, behält sie.
+
 ## [0.1.94] - 2026-12-26
 
 ### Neu

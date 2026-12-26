@@ -17,6 +17,18 @@ const star = (c, x, y, r) =>
     '#ffd94a',
   );
 
+/* Four-pointed twinkle on something clean */
+const sparkle = (c, x, y, r) =>
+  poly(
+    c,
+    Array.from({ length: 8 }, (_, i) => {
+      const a = (i * PI) / 4 - PI / 2,
+        q = i % 2 ? r * 0.36 : r;
+      return [x + Math.cos(a) * q, y + Math.sin(a) * q];
+    }),
+    '#fff3b0',
+  );
+
 /* Head with shoulders, hair is a path around the centre of the head */
 const colleague = (c, x, y, shirt, skin, color, hair) => {
   c.save();
@@ -69,6 +81,23 @@ export const BADGES = {
       ],
       3,
     );
+  },
+  /* Sparkling clean coffee cup */
+  coffeemaker: (c) => {
+    dot(c, 13, -21, 9, '#fff', true);
+    dot(c, 13, -21, 4, INK);
+    curl(c, '#fff', 'M-22-34L14-34Q14-9 3-7L-11-7Q-22-9-22-34Z');
+    dot(c, -4, -34, 18, '#7a4526', true, 5);
+    line(
+      c,
+      [
+        [-24, -4],
+        [18, -4],
+      ],
+      5,
+    );
+    sparkle(c, 17, -45, 10);
+    sparkle(c, -17, -48, 6);
   },
   /* Thumbs up, in green and with a leaf */
   greenthumb: (c) => {
@@ -171,6 +200,50 @@ export const BADGES = {
     box(c, -26, -33, 52, 15, 5, '#4b4562');
     dot(c, 19, -25.5, 2.8, '#8ccf8a');
   },
+  /* Unplugged cable */
+  cabinet: (c) => {
+    for (const [w, color] of [
+      [8, INK],
+      [3.5, '#5b6488'],
+    ]) {
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.stroke(new Path2D('M-25-6Q-6-2-8-20'));
+      c.restore();
+    }
+    for (const x of [-15, -3]) box(c, x, -50, 5, 13, 1, '#c9d3e0');
+    curl(c, '#dc3a35', 'M-22-39L8-39L8-29Q6-17-7-17Q-20-17-22-29Z');
+    poly(
+      c,
+      [
+        [19, -54],
+        [9, -35],
+        [16, -35],
+        [11, -19],
+        [26, -40],
+        [18, -40],
+        [25, -54],
+      ],
+      '#ffd94a',
+    );
+  },
+  /* Padlock with a new password */
+  hacker: (c) => {
+    for (const [w, color] of [
+      [10, INK],
+      [5, '#c9d3e0'],
+    ]) {
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.stroke(new Path2D('M-11-30L-11-40Q-11-50 0-50Q11-50 11-40L11-30'));
+      c.restore();
+    }
+    box(c, -23, -33, 46, 29, 5, '#ffd94a');
+    box(c, -18, -24, 36, 12, 2, '#fff');
+    for (const x of [-11, -3.7, 3.7, 11]) dot(c, x, -18, 2.5, INK);
+  },
   /* Screen with an update arrow */
   update: (c) => {
     box(c, -5, -14, 10, 9, 0, '#8b8494');
@@ -193,6 +266,35 @@ export const BADGES = {
       '#fff',
       false,
     );
+  },
+  /* Glass without a single spot */
+  dishwasher: (c) => {
+    curl(c, '#bfe6fb', 'M-16-52L12-52L7-5L-11-5Z');
+    line(
+      c,
+      [
+        [-9, -44],
+        [-6, -17],
+      ],
+      4,
+      '#fff',
+    );
+    sparkle(c, 15, -40, 12);
+    sparkle(c, -19, -16, 7);
+    dot(c, 18, -12, 5, '#fff', true);
+    dot(c, 10, -6, 3.5, '#fff', true);
+  },
+  /* Ticket with a number */
+  queue: (c) => {
+    c.save();
+    c.translate(0, -28);
+    c.rotate(-0.12);
+    box(c, -19, -25, 38, 50, 4, '#fff');
+    box(c, -19, -25, 38, 13, 3, '#dc3a35');
+    dot(c, 0, -18.5, 3, '#fff', true);
+    c.lineWidth = 5;
+    c.stroke(new Path2D('M-9-2L-4-6L-4 14M5-6L13-6L6 14'));
+    c.restore();
   },
   /* empty plate with cutlery */
   canteen: (c) => {
@@ -226,11 +328,100 @@ export const BADGES = {
     curl(c, '#c9d3e0', 'M21-52Q28-44 26-27L21-27Z');
     box(c, 20.5, -27, 5, 20, 2, '#4b4562');
   },
+  /* Plunger */
+  tube: (c) => {
+    line(
+      c,
+      [
+        [0, -22],
+        [0, -52],
+      ],
+      9,
+    );
+    line(
+      c,
+      [
+        [0, -22],
+        [0, -52],
+      ],
+      4,
+      '#d9a066',
+    );
+    curl(c, '#dc3a35', 'M-20-8Q-20-29 0-29Q20-29 20-8Z');
+    box(c, -24, -11, 48, 7, 3, '#a82a2a');
+    line(
+      c,
+      [
+        [-11, -14],
+        [-7, -21],
+      ],
+      3.5,
+      '#ff9d8a',
+    );
+  },
+  /* Bone as a reward */
+  dog: (c) => {
+    c.save();
+    c.translate(0, -28);
+    c.rotate(-0.6);
+    curl(
+      c,
+      '#fff3d6',
+      'M-13-6L13-6Q12-15 19-14Q26-12 23-3Q29 1 24 8Q17 14 13 6L-13 6Q-17 14-24 8Q-29 1-23-3Q-26-12-19-14Q-12-15-13-6Z',
+    );
+    line(
+      c,
+      [
+        [-9, -1.5],
+        [8, -1.5],
+      ],
+      2.5,
+      '#fff',
+    );
+    c.restore();
+  },
   /* Parcel that is going back, with an arrow */
   mailroom: (c) => {
     box(c, -21, -42, 42, 38, 3, '#d9a066');
     box(c, -4, -42, 8, 38, 0, '#f0d5a0', false);
     curl(c, '#dc3a35', 'M-24-33L-7-49L-7-40Q22-42 22-20Q14-29-7-27L-7-18Z');
+  },
+  /* Tidy shelf */
+  rollshelf: (c) => {
+    box(c, -26, -54, 52, 49, 3, '#7d8794');
+    for (const y of [-49, -27]) box(c, -21, y, 42, 18, 1, '#3b4a6b');
+    [
+      ['#dc3a35', -20, -48],
+      ['#ffd94a', -10, -48],
+      ['#8ccf8a', 0, -48],
+      ['#3d8ac4', 10, -48],
+      ['#3d8ac4', -20, -26],
+      ['#8ccf8a', -10, -26],
+      ['#dc3a35', 0, -26],
+      ['#ffd94a', 10, -26],
+    ].forEach(([color, x, y]) => box(c, x, y, 9.5, 17, 1, color));
+  },
+  /* Blacked-out form with a cross */
+  privacy: (c) => {
+    box(c, -21, -54, 38, 50, 2, '#fff');
+    for (const [y, w] of [
+      [-47, 26],
+      [-39, 18],
+      [-31, 28],
+      [-23, 14],
+    ])
+      box(c, -15, y, w, 5, 0, INK, false);
+    dot(c, 13, -15, 12, '#dc3a35', true);
+    for (const s of [-1, 1])
+      line(
+        c,
+        [
+          [13 - s * 5, -20],
+          [13 + s * 5, -10],
+        ],
+        4,
+        '#fff',
+      );
   },
   /* closed file with a ribbon and a stamp */
   archive: (c) => {
@@ -249,6 +440,41 @@ export const BADGES = {
     );
     dot(c, 2, -18, 7, '#dc3a35', true);
     dot(c, 0, -20, 2, '#fff');
+  },
+  /* Strips of paper held together with tape */
+  shredder: (c) => {
+    [2, -2, 3, -1, 1].forEach((y, i) => {
+      box(c, -22.5 + i * 9, -52 + y, 9, 46, 0, '#fff');
+      for (const q of [-43, -35, -16]) box(c, -20 + i * 9, q + y, 5, 3, 0, '#8b8494', false);
+    });
+    c.save();
+    c.translate(0, -27);
+    c.rotate(-0.16);
+    box(c, -27, -6, 54, 12, 1, '#ffe58a');
+    c.restore();
+  },
+  /* Golf flag with the ball right at the hole */
+  golfcart: (c) => {
+    dot(c, 0, -10, 27, '#5cae5a', true, 8);
+    dot(c, -3, -10, 9, INK, false, 3.5);
+    line(
+      c,
+      [
+        [-3, -10],
+        [-3, -53],
+      ],
+      4,
+    );
+    poly(
+      c,
+      [
+        [-3, -54],
+        [22, -45],
+        [-3, -35],
+      ],
+      '#dc3a35',
+    );
+    dot(c, 13, -13, 5.5, '#fff', true);
   },
   /* crossed-out executive chair */
   executive: (c) => {
