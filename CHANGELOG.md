@@ -7,14 +7,14 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.86] - 2026-12-26
 
 ### Added
-- Mail room as a new floor between the canteen and the executive floor: conveyor belts carry you and the enemies along, and parcels fall from chutes. It opens with a win in the canteen and pays 75% more. ([#NN](https://github.com/enr-beck/cubicle-survivors/pull/NN))
-- The parcel sorting machine is the final boss of the mail room. It pulls you in on its belts, drops fragile parcels and scans the room with a beam you can roll through. ([#NN](https://github.com/enr-beck/cubicle-survivors/pull/NN))
-- Achievement "Return to sender" for defeating it, with €350, and five music tracks for the mail room. ([#NN](https://github.com/enr-beck/cubicle-survivors/pull/NN))
-- `test.s` passes the attacks of the board and the sorting machine on to the bot (for development). ([#NN](https://github.com/enr-beck/cubicle-survivors/pull/NN))
+- Mail room as a new floor between the canteen and the executive floor: conveyor belts carry you and the enemies along, and parcels fall from chutes. It opens with a win in the canteen and pays 75% more. ([#85](https://github.com/enr-beck/cubicle-survivors/pull/85))
+- The parcel sorting machine is the final boss of the mail room. It pulls you in on its belts, drops fragile parcels and scans the room with a beam you can roll through. ([#85](https://github.com/enr-beck/cubicle-survivors/pull/85))
+- Achievement "Return to sender" for defeating it, with €350, and five music tracks for the mail room. ([#85](https://github.com/enr-beck/cubicle-survivors/pull/85))
+- `test.s` passes the attacks of the board and the sorting machine on to the bot (for development). ([#85](https://github.com/enr-beck/cubicle-survivors/pull/85))
 
 ### Changed
-- The executive floor now opens with a win in the mail room, even if you could already play it. It pays twice as much as the open-plan office instead of 75% more, and its achievement brings €400 instead of €350. ([#NN](https://github.com/enr-beck/cubicle-survivors/pull/NN))
-- The executive floor is harder: enemies deal 19% more damage, and 6% more of them come. The bot had won there more often than in the canteen. ([#NN](https://github.com/enr-beck/cubicle-survivors/pull/NN))
+- The executive floor now opens with a win in the mail room, even if you could already play it. It pays twice as much as the open-plan office instead of 75% more, and its achievement brings €400 instead of €350. ([#85](https://github.com/enr-beck/cubicle-survivors/pull/85))
+- The executive floor is harder: enemies deal 19% more damage, and 6% more of them come. The bot had won there more often than in the canteen. ([#85](https://github.com/enr-beck/cubicle-survivors/pull/85))
 
 ## [0.1.85] - 2026-12-26
 
