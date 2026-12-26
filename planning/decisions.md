@@ -320,12 +320,12 @@ Enrico wollte mehr „coole“ Effekte, abschaltbar in den Einstellungen (26.12.
 - **Abendlicht:** Eine kleine, unscharfe Lichtkarte färbt das fertige Bild, Lampen, Bildschirme und Laser hellen sie auf. Sie ersetzt bei „Voll“ die einfache Dämmerung.
 - **Leistung:** Ein Bild mit 220 Gegnern dauert ohne Grafikkarte im Büro morgens 26,9 (aus), 26,8 (wenig) und 31,3 Millisekunden (voll), abends 27,8, 27,7 und 37,7. Im Serverraum sind es voll 36,4 und 41,7.
 
-## WebGL als Versuch
-Keine andere Grafik-Engine: Alle Zeichnungen bleiben Canvas 2D. `src/graphics/post.js` schickt das fertige Bild auf Wunsch zusätzlich durch die Grafikkarte (26.12.2026).
+## WebGL
+Keine andere Grafik-Engine: Alle Zeichnungen bleiben Canvas 2D. `src/graphics/post.js` schickt das fertige Bild bei „Effekte: voll“ zusätzlich durch die Grafikkarte (26.12.2026).
 
 - **Was dazukommt:** Überstrahlen heller Stellen in der Nähe von Lichtquellen, Verzerrung durch Druckwellen, Hitzeflimmern beim Feueralarm, Bildstörungen um den Hacker, etwas Kontrast und dunklere Ecken.
-- **Schalter „Grafikkarte (Versuch)“:** ohne eigene Wahl aus, nur bei „Effekte: voll“ zu sehen.
-- **Rückfall:** Ohne WebGL oder nach einem Fehler bleibt das Bild von Canvas 2D stehen, es liegt fertig darunter.
+- **Kein eigener Schalter:** Nach dem Versuch wollte Enrico keinen (26.12.2026), es gehört fest zu „Effekte: voll“.
+- **Rückfall:** Ohne WebGL, ohne echte Grafikkarte dafür oder nach einem Fehler bleibt das Bild von Canvas 2D stehen, es liegt fertig darunter.
 - **Lesbarkeit:** Figuren und Geschosse dürfen nicht ausbleichen, deshalb kommt an hellen Stellen weniger Leuchten dazu. Bei „weniger Bewegung“ gibt es keine Verzerrungen.
 - **Leistung:** auf echten Geräten noch nicht gemessen, die Cloud-Umgebung hat keine Grafikkarte.
 
