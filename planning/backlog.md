@@ -71,6 +71,15 @@ Jede Waffe bekommt eine Ausstattung, eine Superwaffe, eine eigene Figur und eine
 - **Reihenfolge:** eine Waffe nach der anderen, jeweils mit dem Bot nachgemessen.
 - **Zu beachten:** Je mehr Waffen es gibt, desto seltener taucht die passende Ausstattung auf. Das Streichen hilft dagegen, reicht bei noch mehr Waffen aber vielleicht nicht.
 
+## Boss-Marathon
+Ein eigener Modus, in dem nur Bosse kommen, einer nach dem anderen. Neun gibt es schon, die Chefetage bringt weitere. Die Idee stammt wie die beiden folgenden aus dem Vergleich mit [Soulstone Survivors](https://gog.com/game/soulstone_survivors), Enrico hat sie am 26.12.2026 fürs Backlog angenommen.
+
+## Statuseffekte
+Gegner können verbrüht, festgeklebt oder verwirrt sein. Passende Waffen richten dann Extraschaden an, dadurch lohnen sich Kombinationen. Festkleben überschneidet sich mit den Haftnotizen unter [Neue Waffen](#neue-waffen), beides also zusammen planen.
+
+## Werkstatt für Startwaffen
+Man baut Varianten der eigenen Startwaffe, etwa einen langsamen, aber wuchtigen Tacker.
+
 ## Gemeinsame Bestenliste für die tägliche Schicht
 Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste müsste die Ergebnisse zentral speichern, das Spiel bräuchte also zum ersten Mal einen Server.
 
