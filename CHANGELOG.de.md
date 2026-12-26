@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.41] - 2026-12-26
+
+### Geändert
+- Alle Bosse haben jetzt einen runden Grundwert an Leben. Die Bosse um 12 und 15 Uhr und die Kantinenchefin halten etwas mehr aus.
+
 ## [0.1.40] - 2026-12-26
 
 ### Neu
