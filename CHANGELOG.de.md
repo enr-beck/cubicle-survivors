@@ -9,7 +9,6 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Geändert
 - Das Archiv kommt jetzt in der täglichen Schicht vor. Das Großraumbüro ist weiter an etwa 40 % der Tage dran, die fünf anderen Stockwerke an je 12 %.
-- Gegner im Archiv machen 4 % weniger Schaden.
 
 ## [0.1.92] - 2026-12-26
 

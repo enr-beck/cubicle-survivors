@@ -12,7 +12,6 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 
 ### Changed
 - The archive now takes part in the daily shift. The open-plan office still appears on about 40% of the days, the five other floors on 12% each. ([#92](https://github.com/enr-beck/cubicle-survivors/pull/92))
-- Enemies in the archive deal 4% less damage. ([#92](https://github.com/enr-beck/cubicle-survivors/pull/92))
 
 ## [0.1.92] - 2026-12-26
 

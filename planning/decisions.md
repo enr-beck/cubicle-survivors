@@ -16,14 +16,14 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 | Server room | 40% | 68 of 160 (43%) | 86 of 160 | 1.08 | 1.2 |
 | Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
 | Mail room | 25% | 80 of 320 (25%) | 93 of 320 | 1.37 | 1.32 |
-| Archive | 24% | 71 of 320 (22%) | 62 of 320 | 1.32 | 1.32 |
+| Archive | 24% | 62 of 320 (19%) | 39 of 160 | 1.37 | 1.32 |
 | Executive floor | 20 to 25% | 48 of 200 (24%) | 84 of 280 | 1.52 | 1.4 |
 
 - **Executive floor measured again:** Until version 0.1.81 the bot could not see the board's price line and red pencil, although this file said so, because `test.s` in `src/main.js` did not pass them on. The 21% of the first measurement came from that. With them it won 59 of 160 (37%) with damage 1.22 and number 1.32, more often than in the canteen. With damage 1.32 and 1.35 and number 1.36 it was 39 and 53 of 160.
 - **Mail room with its own bosses:** The meeting had called helpers, the guard dog comes alone. With the values of step 1 (damage 1.2, number 1.28) and a slower dog the bot therefore won 62 of 160 (39%). With damage 1.32 and number 1.32 it was 93 of 320 (29%), with the current 1.37 it is 80 of 320. Its own enemies have the same values as those of the office and change nothing.
 - **Archive, first measurement:** With shelves 280 pixels long the bot won only 14 of 160 (9%), because it kept getting stuck on them. With 220 pixels it was 30 of 160 (19%), and with slightly less damage and fewer enemies (1.37 and 1.32, as in the mail room) 29 of 160 (18%). The target is 24%. The bot does not notice the darkness.
 - **Archive with its own bosses:** With the same values the bot won 40 of 160 (25%), so nothing was adjusted. With the status effects from version 0.1.90 it was 39 of 160 (24%). It walks to the gaps in the shelf walls and into the circle of the deletion deadline.
-- **Archive with its own enemies:** They have the same values as those of the office. Still, 320 runs gave only 62 wins (19%), so the 24% before was probably partly luck. With damage 1.32 instead of 1.37 it is 71 of 320 (22%). Measured at the same time: mail room 48 of 160 (30%), executive floor 37 of 160 (23%). So the bot finds the archive about as hard as the executive floor. With 160 to 320 runs the order of the two cannot be shown.
+- **Archive with its own enemies:** They have the same values as those of the office. Still, 320 runs gave only 62 wins (19%), together with the 160 before it is 101 of 480 (21%). With damage 1.32 it was 71 of 320 (22%), a difference that can be chance. So the damage stays, also because no floor should deal less than the one before (`tests/check.js`). If the archive turns out too hard for people, 1.32 is the first thing to try. Measured at the same time: mail room 48 of 160 (30%), executive floor 37 of 160 (23%). So the bot finds the archive about as hard as the executive floor. With 160 to 320 runs the order of the two cannot be shown.
 - **Where the values are:** `dm` and `count` per floor in `PLACES` in `src/data/days.js`. They also apply in the daily shift. `dm` covers all damage to the player, including bosses, cables and trays.
 - **More enemies, same experience:** 30% more enemies alone changed nothing in the server room (57 of 100), presumably because they also bring more experience. So experience is divided by `count` when it is collected. With that it was 43 of 100. This also applies to the experience of bosses.
 - **Not only damage:** With 30% more damage alone, the bot won 32 of 100 runs in the server room, but many ended before 13:00.
@@ -178,7 +178,7 @@ The executive floor still had the printer and the meeting from the office. After
 |---|---|---|---|---|
 | Won | 26 of 60 | 21 of 60 | 15 of 60 | 7 of 60 |
 
-The mail room and the archive came later, there it is 13 of 60 and 5 of 60. The archive was measured with damage 1.37, before it went down to 1.32.
+The mail room and the archive came later, there it is 13 of 60 and 5 of 60.
 
 With the [extra effects for weak upgrades](#extra-effects-for-weak-upgrades) it is a little easier again.
 

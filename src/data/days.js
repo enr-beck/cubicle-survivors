@@ -80,7 +80,7 @@ export const PLACES = {
   },
   archive: {
     money: 2,
-    dm: 1.32,
+    dm: 1.37,
     count: 1.32,
     achievement: 'archive',
     requires: 'mailroom',
