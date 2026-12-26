@@ -973,7 +973,179 @@ const PORTRAITS = {
     },
   },
 
-  /* the chairwoman makes the entrance for the whole board */
+  tube: {
+    back: ['#2f7f8c', '#3d93a0'],
+    paint: (c) => {
+      /* pipes along the wall */
+      for (const [d, q] of [
+        ['M-10 34H46Q62 34 62 50V206', '#8c9bb0'],
+        ['M210 22H168Q152 22 152 40V206', '#8c9bb0'],
+      ])
+        band(c, d, 20, q, 7);
+      for (const [x, y] of [
+        [6, 20],
+        [180, 8],
+      ])
+        part(c, rect(x, y, 12, 28, 4), '#c9862e', null, 3);
+      /* capsule on its way out */
+      part(c, rect(80, -16, 40, 56, 16), '#3d6fd0', () => {
+        patch(c, 'M76 12H124V24H76Z', '#ffd94a');
+        patch(c, 'M106-20H124V44H106Z', SHADE);
+        stroke(c, 'M88 -4V8', 5, 'rgba(255,255,255,.7)');
+      });
+      part(c, 'M58 150H142V210H58Z', '#a3aebd', () => patch(c, 'M118 146H146V210H118Z', SHADE));
+      /* head of the pipe */
+      part(c, rect(18, 40, 164, 120, 34), '#c7d0dc', () => {
+        patch(c, 'M148 36H190V166H148Z', 'rgba(60,70,100,.28)');
+        patch(c, 'M16 142H186V164H16Z', SHADE);
+        stroke(c, 'M30 76V120', 6, 'rgba(255,255,255,.75)');
+        for (const x of [36, 164]) for (const y of [68, 144]) dot(c, x, y, 3, '#7c8797');
+      });
+      /* the front edge of the opening */
+      part(c, 'M20 34Q100 62 180 34V54Q100 84 20 54Z', '#c9862e', () => {
+        stroke(c, 'M28 44Q100 70 172 44', 3, 'rgba(255,226,160,.8)');
+        patch(c, 'M150 36H184V66H150Z', SHADE);
+      });
+      eye(c, 68, 100, 22, -1, '#2f8fa8');
+      eye(c, 132, 100, 22, 1, '#2f8fa8');
+      /* it blows its cheeks */
+      part(c, round(100, 140, 15, 12), '#241a30', () => dot(c, 100, 148, 9, '#c4485a', false, 6));
+      stroke(c, 'M72 134Q66 142 72 150M128 134Q134 142 128 150', 3.4);
+      /* window with another capsule */
+      part(c, rect(72, 168, 56, 50, 12), '#bfe9fb', () => {
+        part(
+          c,
+          rect(84, 176, 32, 50, 12),
+          '#dc3a35',
+          () => patch(c, 'M82 190H118V200H82Z', '#ffd94a'),
+          3,
+        );
+        patch(c, 'M76 166H88L80 210H70Z', 'rgba(255,255,255,.6)');
+      });
+      part(c, rect(48, 158, 104, 16, 7), '#c9862e', () => {
+        for (const x of [60, 100, 140]) dot(c, x, 166, 3, '#ffe2a0');
+      });
+      /* draught */
+      stroke(c, 'M30 18Q44 8 58 18M142 12Q156 0 170 8M20 4Q30-2 40 4', 4, 'rgba(255,255,255,.7)');
+      /* letters blown around */
+      for (const [x, y, a] of [
+        [14, 116, -0.4],
+        [166, 172, 0.3],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(a);
+        paper(c, 'M-16-11H16V11H-16Z', 'M-15-10L0 2L15-10');
+        c.restore();
+      }
+    },
+  },
+
+  dog: {
+    back: ['#a8553c', '#bb664b'],
+    paint: (c) => {
+      /* fence behind it */
+      for (let i = 0; i < 7; i++) stroke(c, `M${-10 + i * 36} 0V206`, 3, 'rgba(31,26,36,.25)');
+      part(c, 'M22 210Q22 148 60 136H140Q178 148 178 210Z', '#c98a52', () => {
+        patch(c, 'M140 134Q160 170 156 210H190V134Z', SHADE);
+        patch(c, 'M76 150Q100 164 124 150L116 210H84Z', '#e6b27c');
+      });
+      /* ears */
+      for (const s of [-1, 1])
+        part(
+          c,
+          `M${100 + s * 30} 46L${100 + s * 62} -6Q${100 + s * 80} 30 ${100 + s * 64} 74Z`,
+          '#4b3a35',
+          () =>
+            patch(
+              c,
+              `M${100 + s * 42} 48L${100 + s * 61} 12Q${100 + s * 70} 36 ${100 + s * 59} 62Z`,
+              '#c4788a',
+            ),
+        );
+      part(
+        c,
+        'M34 82Q34 28 100 26Q166 28 166 82Q170 110 146 130Q128 150 100 150Q72 150 54 130Q30 110 34 82Z',
+        '#c98a52',
+        () => {
+          /* dark mask */
+          patch(c, 'M70 24H130Q124 60 112 78H88Q76 60 70 24Z', '#4b3a35');
+          patch(c, 'M156 40Q148 90 154 120L124 150H180V40Z', SHADE);
+          stroke(c, 'M44 72Q50 46 72 38', 5, 'rgba(255,255,255,.35)');
+          stroke(c, 'M38 104l12 4M36 114l14 2M162 104l-12 4M164 114l-14 2', 3, 'rgba(75,40,30,.5)');
+          stroke(c, 'M88 62Q100 54 112 62M90 70Q100 64 110 70', 3, 'rgba(255,255,255,.2)');
+        },
+      );
+      eye(c, 68, 76, 17, -1, '#d9822b');
+      eye(c, 132, 76, 17, 1, '#d9822b');
+      /* open mouth with teeth */
+      part(c, 'M56 118Q100 106 144 118Q146 172 100 176Q54 172 56 118Z', '#5a1628', () => {
+        dot(c, 100, 170, 26, '#ff8fa0', false, 22);
+        stroke(c, 'M100 154V178', 2.6, 'rgba(120,20,50,.5)');
+        for (const [x, w, h] of [
+          [62, 14, 30],
+          [80, 10, 16],
+          [92, 9, 13],
+          [102, 9, 13],
+          [112, 10, 16],
+          [126, 14, 30],
+        ])
+          part(c, `M${x} 108H${x + w}L${x + w / 2} ${112 + h}Z`, '#fff', null, 2.4);
+        for (const x of [66, 122])
+          part(c, `M${x} 176H${x + 13}L${x + 6.5} 152Z`, '#efe8dc', null, 2.4);
+      });
+      /* muzzle */
+      part(
+        c,
+        'M100 86Q134 86 150 112Q152 128 128 126Q112 126 100 116Q88 126 72 126Q48 128 50 112Q66 86 100 86Z',
+        '#4b3a35',
+        () => {
+          for (const s of [-1, 1])
+            for (const [x, y] of [
+              [24, 110],
+              [32, 116],
+              [36, 107],
+            ])
+              dot(c, 100 + s * x, y, 1.8, 'rgba(255,255,255,.35)');
+          patch(c, 'M124 84Q142 104 136 130H160V84Z', SHADE);
+        },
+      );
+      part(c, 'M80 88Q100 78 120 88Q118 106 100 110Q82 106 80 88Z', '#241a24', () =>
+        dot(c, 92, 90, 5, 'rgba(255,255,255,.7)', false, 3),
+      );
+      /* drool */
+      part(c, 'M58 132Q50 150 56 158Q64 158 62 134Z', '#bfe9fb', null, 2.4);
+      /* collar with a badge */
+      part(c, 'M40 168Q100 200 160 168L164 184Q100 218 36 184Z', '#3d6fd0', () => {
+        for (const [x, y] of [
+          [56, 182],
+          [76, 189],
+          [124, 189],
+          [144, 182],
+        ])
+          dot(c, x, y, 3, '#c7d6ef');
+      });
+      part(
+        c,
+        round(100, 194, 13),
+        '#ffd94a',
+        () => stroke(c, 'M94 194l4 5 9-10', 3.4, '#a8751a'),
+        3,
+      );
+      /* scrap of a postman's trousers */
+      part(
+        c,
+        'M136 134L168 140L174 162L162 158L156 170L148 156L136 160Z',
+        '#2f4f7a',
+        () => {
+          stroke(c, 'M142 142l24 5M144 150l24 5', 2, 'rgba(255,255,255,.3)');
+          patch(c, 'M150 136L158 138L160 168H154Z', '#dc3a35');
+        },
+        3,
+      );
+    },
+  },
+
   sorter: {
     back: ['#3f6fa8', '#4f80ba'],
     paint: (c) => {
@@ -1031,6 +1203,7 @@ const PORTRAITS = {
     },
   },
 
+  /* the chairwoman makes the entrance for the whole board */
   ceo: {
     back: ['#8f2f3a', '#a43f49'],
     paint: (c) => {

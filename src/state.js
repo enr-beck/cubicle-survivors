@@ -43,6 +43,8 @@ export const game = {
   lanes: [],
   fragile: [],
   scan: null,
+  /* Defeated guard dogs on their way out, only for show */
+  strays: [],
   kills: 0,
   dealt: {},
   hour: -1,
@@ -116,6 +118,7 @@ export function clearRoom() {
     'strikes',
     'lanes',
     'fragile',
+    'strays',
     'chairs',
     'cases',
     'bands',

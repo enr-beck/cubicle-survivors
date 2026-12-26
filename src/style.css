@@ -174,8 +174,11 @@ button:focus-visible {
   width: min(480px, calc(100% - 24px));
 }
 .lineup #marks div {
-  width: min(36px, 7.6%);
-  margin-left: max(-18px, -3.8%);
+  width: min(36px, 6.4%);
+  margin-left: max(-18px, -3.2%);
+  /* centred on the track, however small they get */
+  top: 18px;
+  transform: translateY(-50%);
 }
 .lineup #marks span {
   height: auto;

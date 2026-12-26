@@ -12,6 +12,7 @@ import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { carry, sorterAttack } from './mailroom.js';
 import { marbleFactor, revolve } from './executive.js';
+import { dogMove, tubeAttack } from './mailroom-bosses.js';
 import { golfMove, shredderAttack } from './executive-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
@@ -189,6 +190,8 @@ export function brain(e, dt) {
   if (e.k === 'shredder' && !shredderAttack(e, a, dt)) v = 0;
   if (e.k === 'golfcart') [a, v] = golfMove(e, a, v, d, dt);
   if (e.board) [a, v] = boardMove(e, a, v, d, dt);
+  if (e.k === 'tube' && !tubeAttack(e, a, dt)) v = 0;
+  if (e.k === 'dog') [a, v] = dogMove(e, a, v, dt);
   if (e.k === 'sorter' && !sorterAttack(e, a, dt)) v = 0;
   if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;
@@ -307,7 +310,8 @@ export function brain(e, dt) {
     }
   }
   /* the virus mail only does damage through its explosion */
-  if (e.role !== 'virus' && d < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
+  if (e.role !== 'virus' && !(e.under > 0) && d < e.r + game.p.r - 2)
+    hurt(e.f.dm * (1 + game.T / 600));
   if (e.k === 'queue') queueFollow(e);
   const [A, B] = field();
   if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();

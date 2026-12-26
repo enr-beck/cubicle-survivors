@@ -20,7 +20,7 @@
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
-     In the mail room it sees the attacks of the sorting machine, but neither belts nor chutes.
+     In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
      On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects. */
 
   /* Belts and scanner beam of the sorting machine count as lines too. It looks a little ahead of the beam. */
@@ -44,8 +44,13 @@
           ),
         ]
       : []),
+    ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap.a, e.leap.left)),
   ];
-  const landing = (s) => (s.fragile || []).filter((q) => q.t > 0);
+  /* Where parcels land and the pneumatic tube may come out */
+  const landing = (s) => [
+    ...(s.fragile || []).filter((q) => q.t > 0),
+    ...s.foes.flatMap((e) => (e.under > 0 ? e.holes : [])),
+  ];
 
   /* Points along the announced lines of the board, close enough to treat them as circles */
   const linePoints = (s) =>
@@ -70,6 +75,7 @@
       let x = 0,
         y = 0;
       for (const e of s.foes) {
+        if (e.under > 0) continue;
         const dx = p.x - e.x,
           dy = p.y - e.y,
           centerDist = Math.hypot(dx, dy),
@@ -158,7 +164,7 @@
       /* Older versions of the game that simulation.js can compare with have no roll */
       if (!test.roll || p.roll || p.rollWait > 0) return null;
       const gap = (o, x = p.x, y = p.y) => Math.hypot(o.x - x, o.y - y) - (o.r || 0) - p.r,
-        foes = s.foes.filter((e) => e.role !== 'virus' && gap(e) < 300),
+        foes = s.foes.filter((e) => e.role !== 'virus' && !(e.under > 0) && gap(e) < 300),
         zones = [
           ...(s.clouds || []).map((q) => ({ x: q.x, y: q.y, r: 64 })),
           ...(s.ladles || []).map((q) => ({ x: q.x, y: q.y, r: 80 })),

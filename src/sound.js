@@ -79,6 +79,10 @@ export function sfx(k) {
   if (k === 'thud') tone(150, t, 0.16, 0.2, 'triangle', 55);
   if (k === 'belt') tone(95, t, 1.4, 0.07, 'sawtooth', 130);
   if (k === 'scan') tone(760, t, 2.2, 0.035, 'square', 900);
+  if (k === 'whoosh') tone(300, t, 0.9, 0.08, 'sawtooth', 1500);
+  if (k === 'growl') tone(85, t, 0.45, 0.13, 'sawtooth', 70);
+  if (k === 'leap') tone(300, t, 0.2, 0.09, 'triangle', 620);
+  if (k === 'bark') for (const i of [0, 1]) tone(420, t + i * 0.2, 0.12, 0.2, 'sawtooth', 170);
   if (k === 'suck') {
     tone(90, t, 2.5, 0.1, 'sawtooth', 210);
     tone(1500, t, 2.4, 0.02, 'sawtooth', 2300);

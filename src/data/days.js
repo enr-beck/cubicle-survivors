@@ -61,11 +61,11 @@ export const PLACES = {
   },
   mailroom: {
     money: 1.75,
-    dm: 1.2,
-    count: 1.28,
+    dm: 1.32,
+    count: 1.32,
     achievement: 'mailroom',
     requires: 'canteen',
-    bosses: { manager: 'sorter' },
+    bosses: { printer: 'tube', meeting: 'dog', manager: 'sorter' },
   },
   executive: {
     money: 2,

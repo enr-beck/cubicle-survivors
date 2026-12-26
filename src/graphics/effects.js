@@ -231,6 +231,7 @@ const FOE_LIGHTS = {
   router: [0, -14, 34, '#ffd94a'],
   cabinet: [0, -70, 120, '#6fd0ff'],
   hacker: [0, -36, 90, '#8ff0a8'],
+  tube: [0, -112, 60, '#8fdcff'],
   sorter: [2, -146, 70, '#ff6a5c'],
   update: [0, -70, 140, '#8fb8ff'],
   printer: [0, -60, 80, '#8ff0a8'],

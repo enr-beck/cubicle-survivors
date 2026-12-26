@@ -1,7 +1,7 @@
 /* Finding, hitting and spawning enemies. */
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { field } from '../canvas.js';
-import { FOE, THEFT, COPY, QUEUE, BOARD } from '../data/foes.js';
+import { FOE, THEFT, COPY, QUEUE, BOARD, DOG } from '../data/foes.js';
 import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
@@ -41,6 +41,7 @@ export function target(rng = 560) {
   let b = null,
     bd = rng * rng;
   for (const e of game.foes) {
+    if (e.under > 0) continue;
     const d = (e.x - game.p.x) ** 2 + (e.y - game.p.y) ** 2;
     if (d < bd) {
       bd = d;
@@ -160,7 +161,8 @@ export function txt(x, y, s, c = '#fff', z = 17) {
 }
 
 export function hit(e, d, src, kx = 0, ky = 0) {
-  if (e.dead) return;
+  /* the pneumatic tube is out of reach in the floor */
+  if (e.dead || e.under > 0) return;
   if (e.head) {
     e.fl = 0.09;
     hit(e.head, d * QUEUE.share, src);
@@ -169,6 +171,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   d *= mulD();
   /* The board protects every member who does not have the floor */
   if (e.guarded) d *= BOARD.guard;
+  if (e.tired > 0) d *= DOG.tired.dm;
   const cr = random() < 0.08;
   if (cr) d *= 2;
   d = min(d, e.hp);
@@ -236,7 +239,9 @@ function die(e) {
     if (game.killTimes.length > RUSH_KILLS) game.killTimes.shift();
     if (game.killTimes.length === RUSH_KILLS && game.T - game.killTimes[0] <= 60) earn('rush');
   }
-  shatter(e, e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
+  /* the guard dog gets a bone and trots off, away from the player */
+  if (e.k === 'dog') game.strays.push({ x: e.x, y: e.y + e.r, dir: e.x < game.p.x ? -1 : 1, t: 0 });
+  shatter(e, e.k === 'dog' ? 14 : e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
   if (e.role === 'xls')
     for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
       shoot(e.f.shot, e.x, e.y, a + (i / 5) * TAU, 190, 7);

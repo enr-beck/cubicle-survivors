@@ -105,6 +105,7 @@ if (location.hash === '#test')
         lanes: game.lanes,
         fragile: game.fragile,
         scan: game.scan,
+        strays: game.strays,
         kills: game.kills,
         won: game.won,
         place: game.place,

@@ -98,7 +98,7 @@ const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { MARATHON } = DAYS;
-const { spawn, hit, hurt, rim, RUSH_KILLS } = await import('../src/game/combat.js');
+const { spawn, hit, hurt, rim, target, RUSH_KILLS } = await import('../src/game/combat.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
 const { fire } = await import('../src/game/attacks.js');
 const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
@@ -109,9 +109,9 @@ const { maxStress, currentStress, drawback } = await import('../src/game/stress.
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS, BELT, beltAt } = await import('../src/game/map.js');
 const { DOOR } = await import('../src/game/executive.js');
-const { CHUTE, chuteWait } = await import('../src/game/mailroom.js');
+const { CHUTE, STRAY, chuteWait } = await import('../src/game/mailroom.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD, GOLF, SHRED, SORTER } =
+const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD, GOLF, SHRED, SORTER, TUBE, DOG } =
   await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
@@ -1474,7 +1474,7 @@ const CHECKS = {
     };
     const met = [],
       n = MARATHON_BOSSES.length;
-    assert.strictEqual(n, 12, 'the texts say twelve');
+    assert.strictEqual(n, 15, 'the texts say fifteen');
     test.reset(null, true);
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
@@ -2188,7 +2188,7 @@ const CHECKS = {
   },
   'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
-      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart manager';
+      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart dog manager';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
     for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
     try {
@@ -2565,6 +2565,132 @@ const CHECKS = {
     assert(near[1]);
     assert(near[0]);
     assert.deepStrictEqual(far, [false, false]);
+  },
+  'Pneumatic tube: out of reach in the floor, back within 1.2 seconds through one of the openings'() {
+    const { p, boss } = fight('tube', 'mailroom');
+    game.foes = [boss];
+    boss.act = 0;
+    step();
+    assert.strictEqual(game.bad.length, TUBE.fan.n);
+    for (let round = 0; round < 6; round++) {
+      Object.assign(boss, { act: 0, n: 1 });
+      game.bad = [];
+      p.inv = 0;
+      step();
+      const { holes } = boss,
+        { hp } = boss,
+        hits = p.hits;
+      assert.strictEqual(holes.length, TUBE.holes);
+      for (const q of holes) {
+        const d = Math.hypot(q.x - p.x, q.y - p.y);
+        assert(d > TUBE.r + p.r, 'never right under the player');
+      }
+      /* the player stands where it disappeared */
+      Object.assign(boss, { x: p.x, y: p.y });
+      assert.strictEqual(target(), null);
+      hit(boss, 100);
+      let t = 0;
+      for (; boss.under > 0; t += 1 / 30) {
+        assert.deepStrictEqual([boss.hp, p.hits, game.bad.length], [hp, hits, 0]);
+        step();
+      }
+      assert(t <= 1.2, `${t}`);
+      assert(holes.some((q) => Math.hypot(q.x - boss.x, q.y - boss.y) < 1));
+      assert.strictEqual(game.bad.length, TUBE.ring.n);
+      hit(boss, 1);
+      assert(boss.hp < hp);
+    }
+    hit(boss, 1e9);
+    assert(test.S.achievements.includes('paperjam'));
+  },
+  'Guard dog: three leaps along the line shown, then it is out of breath and takes more damage'() {
+    const { p, boss } = fight('dog', 'mailroom');
+    const { leap, tired } = DOG;
+    game.foes = [boss];
+    boss.act = 0;
+    const lines = [];
+    let last = null,
+      start;
+    for (let i = 0; i < 30 * 8 && !(boss.tired > 0); i++) {
+      p.inv = 1;
+      step();
+      const q = boss.leap;
+      if (last && q !== last) {
+        const x = boss.x - start.x,
+          y = boss.y - start.y,
+          across = y * Math.cos(start.a) - x * Math.sin(start.a);
+        lines.push([Math.hypot(x, y), across]);
+      }
+      if (q && q !== last) start = { x: boss.x, y: boss.y, a: null };
+      if (q) start.a = q.a;
+      last = q;
+    }
+    assert.strictEqual(lines.length, leap.count);
+    for (const [way, across] of lines) {
+      assert(Math.abs(way - leap.length) < 12, `${way}`);
+      assert(Math.abs(across) < 1, `${across}`);
+    }
+    /* many hits, so critical ones do not matter */
+    const loss = () => {
+      const { hp } = boss;
+      boss.hp = 1e9;
+      for (let i = 0; i < 6000; i++) hit(boss, 1);
+      const lost = 1e9 - boss.hp;
+      boss.hp = hp;
+      return lost;
+    };
+    const { x } = boss,
+      more = loss();
+    run(tired.last - 0.1);
+    assert.strictEqual(boss.x, x, 'it stands still');
+    run(0.3);
+    assert(!(boss.tired > 0));
+    assert(Math.abs(more / loss() - tired.dm) < 0.08);
+  },
+  'Guard dog: its bark pushes everyone in the cone away, but nobody who is rolling'() {
+    const { bark } = DOG;
+    const scare = (x, y, roll) => {
+      const { p, boss } = fight('dog', 'mailroom');
+      Object.assign(boss, { x: 0, y: 0, n: 1, act: 0, v: 0 });
+      /* it aims at the player, the others stand around it */
+      Object.assign(p, { x: 200, y: 0, rollWait: 0, dx: 0, dy: 1 });
+      const foe = spawn('binder', x, y);
+      foe.v = 0;
+      step();
+      const from = [p.x, foe.x];
+      run(bark.warn - 0.1);
+      assert.deepStrictEqual([p.x, foe.x], from, 'it only announces');
+      if (roll) {
+        run(0.1);
+        test.roll();
+        step();
+        const before = p.x;
+        step();
+        return [p.x - before, 0];
+      }
+      run(bark.last + 0.2);
+      return [p.x - from[0], foe.x - from[1]];
+    };
+    const [player, foe] = scare(150, 40);
+    assert(player > 60, `${player}`);
+    assert(foe > 20, `${foe}`);
+    assert(Math.abs(scare(-150, 40)[1]) < 1, 'nobody behind it');
+    assert(Math.abs(scare(-150, 40, true)[0]) < 1);
+  },
+  'Guard dog: once defeated, it trots off and counts like the meeting'() {
+    const { p, boss } = fight('dog', 'mailroom');
+    hit(boss, 1e9);
+    assert(test.S.achievements.includes('meeting'));
+    const [stray] = game.strays,
+      { hits } = p;
+    assert(stray);
+    Object.assign(p, { x: stray.x + 40, y: stray.y, inv: 0 });
+    game.gems = [];
+    run(1);
+    assert.strictEqual(p.hits, hits);
+    assert(stray.x > boss.x + 100, 'away from the player');
+    run(STRAY.last);
+    assert.deepStrictEqual(game.strays, []);
   },
   'Sorting machine: it attacks in turns, and defeating it ends the day'() {
     const { boss } = fight('sorter', 'mailroom');
@@ -2955,7 +3081,7 @@ const CHECKS = {
       ['office', 'printer', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
-      ['mailroom', 'printer', 'meeting', 'sorter'],
+      ['mailroom', 'tube', 'dog', 'sorter'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);

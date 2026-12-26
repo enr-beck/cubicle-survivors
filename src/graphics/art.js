@@ -28,6 +28,117 @@ const servingTray = (c) => {
   box(c, 7, -35, 7, 11, 2, '#ffd94a');
 };
 
+/* Guard dog, facing right. mood: 'angry', 'tired' or 'bone' */
+const guardDog = (mood) => (c, f) => {
+  const angry = mood === 'angry',
+    head = mood === 'tired' ? 9 : 0,
+    leg = (x, s, col) => {
+      const [u, w] = stride(s, f, 9, 7);
+      line(
+        c,
+        [
+          [x, -34],
+          [x + u, -6 + w],
+        ],
+        17,
+      );
+      line(
+        c,
+        [
+          [x, -34],
+          [x + u, -6 + w],
+        ],
+        11,
+        col,
+      );
+      box(c, x + u - 7, -11 + w, 19, 10, 5, col);
+    };
+  leg(-32, 1, '#a86f42');
+  leg(27, -1, '#a86f42');
+  /* tail up when angry or happy, down when out of breath */
+  curl(
+    c,
+    '#4b3a35',
+    mood === 'tired'
+      ? 'M-46-62Q-68-58-70-30Q-62-22-58-32Q-56-46-42-50Z'
+      : `M-46-62Q-${66 + f * 3}-74-${70 + f * 5}-104Q-${60 + f * 5}-110-${56 + f * 3}-96Q-52-78-38-72Z`,
+  );
+  box(c, -54, -76, 104, 46, 22, '#c98a52');
+  /* dark saddle */
+  curl(c, '#4b3a35', 'M-50-62Q-46-77-22-78L22-78Q38-76 34-62Q18-52 0-57Q-24-50-50-62Z');
+  leg(-42, -1, '#c98a52');
+  leg(36, 1, '#c98a52');
+  c.save();
+  c.translate(0, head);
+  /* ears */
+  poly(
+    c,
+    [
+      [24, -104],
+      [22, -138],
+      [44, -118],
+    ],
+    '#4b3a35',
+  );
+  poly(
+    c,
+    [
+      [50, -118],
+      [62, -140],
+      [68, -108],
+    ],
+    '#4b3a35',
+  );
+  /* collar with a badge */
+  box(c, 20, -82, 42, 15, 7, '#3d6fd0');
+  dot(c, 50, -67, 7, '#ffd94a', true);
+  box(c, 20, -122, 54, 46, 20, '#c98a52');
+  /* muzzle */
+  if (mood !== 'bone') {
+    curl(
+      c,
+      '#6b1f2e',
+      angry ? 'M50-92L88-90Q86-72 62-74Q50-76 50-92Z' : 'M50-90L86-90Q82-74 62-75Q50-78 50-90Z',
+    );
+    if (angry)
+      for (const x of [58, 68, 78])
+        poly(
+          c,
+          [
+            [x, -91],
+            [x + 8, -91],
+            [x + 4, -82],
+          ],
+          '#fff',
+          false,
+        );
+    else curl(c, '#ff9dae', `M62-84Q76-88 80-78L${80 + f}-58Q74-50 67-58Z`);
+  }
+  box(c, 48, -106, 46, 20, 9, '#4b3a35');
+  dot(c, 90, -103, 7, INK);
+  dot(c, 88, -105, 2, '#fff');
+  if (mood === 'bone') {
+    for (const x of [54, 96]) for (const y of [-89, -80]) dot(c, x, y, 6.5, '#fbf6e9', true);
+    box(c, 54, -89, 42, 9, 3, '#fbf6e9');
+    box(c, 55, -88, 40, 7, 2, '#fbf6e9', false);
+  }
+  c.restore();
+  eye(c, 42, -106 + head, 7.5, 44, -105 + head, 3.6);
+  eye(c, 60, -107 + head, 7.5, 62, -106 + head, 3.6);
+  if (angry)
+    for (const p of [
+      [
+        [32, -120],
+        [47, -112],
+      ],
+      [
+        [69, -121],
+        [56, -113],
+      ],
+    ])
+      line(c, p, 4.5);
+};
+
 /* Desk: top, back panel and drawer unit */
 const desktop = (c) => {
   box(c, -70, -52, 140, 50, 4, '#8e5a38');
@@ -3447,6 +3558,59 @@ export const ART = {
         dot(c, x, y, 1.1, '#a3aebd');
     },
   ],
+  /* Pneumatic tube: bent brass pipe with a window, a capsule rattles behind it */
+  tube: [
+    140,
+    172,
+    (c, f) => {
+      /* plate it stands on, pushed up from the floor */
+      dot(c, 0, -10, 54, '#5b6488', true, 14);
+      dot(c, 0, -13, 42, '#28213a', true, 9);
+      box(c, -32, -112, 64, 100, 6, '#a3aebd');
+      box(c, 16, -108, 14, 94, 4, '#7e8aa0', false);
+      for (const y of [-30, -72]) {
+        box(c, -38, y, 76, 13, 5, '#c9862e');
+        for (const x of [-30, 30]) dot(c, x, y + 6.5, 2.4, '#ffe2a0');
+      }
+      /* window with a capsule */
+      box(c, -17, -59, 34, 29, 8, '#bfe9fb');
+      c.save();
+      c.beginPath();
+      c.roundRect(-16, -58, 32, 27, 7);
+      c.clip();
+      box(c, -9, -54 + f * 4, 18, 26, 6, '#dc3a35');
+      box(c, -9, -44 + f * 4, 18, 6, 0, '#ffd94a', false);
+      c.restore();
+      trace(c, 'M-11-53L-11-40', SHINE, 3);
+      /* hatch at the side */
+      box(c, 32, -58, 14, 26, 4, '#dc3a35');
+      dot(c, 42, -45, 2.6, '#ffd94a');
+      /* mouth of the pipe on top, blowing */
+      box(c, -46, -132, 92, 58, 22, '#c7d0dc');
+      box(c, 28, -124, 14, 42, 7, '#a3aebd', false);
+      dot(c, 0, -133, 38, '#c9862e', true, 14);
+      dot(c, 0, -135, 29, '#28213a', true, 9);
+      box(c, -9, -158 + f * 3, 18, 25, 7, '#3d6fd0');
+      box(c, -9, -148 + f * 3, 18, 5, 0, '#ffd94a', false);
+      trace(c, 'M-26-131Q0-121 26-131', '#28213a', 3);
+      eyes(c, 0, -101, 18, 12);
+      trace(c, 'M-14-81Q0-89 14-81', INK, 4);
+    },
+  ],
+  capsule: [
+    34,
+    26,
+    (c) => {
+      box(c, -14, -20, 28, 14, 7, '#bfe9fb');
+      box(c, -14, -20, 9, 14, 5, '#dc3a35');
+      box(c, 5, -20, 9, 14, 5, '#dc3a35');
+      trace(c, 'M-4-16h7M-4-12h5', '#5b6488', 1.8);
+    },
+  ],
+  /* Guard dog, then out of breath and finally happy with its bone */
+  dog: [220, 170, guardDog('angry')],
+  tireddog: [220, 170, guardDog('tired')],
+  bonedog: [220, 170, guardDog('bone')],
   /* Parcel sorting machine: rolls on crawler tracks, swallows parcels behind rubber strips, warning light on top */
   sorter: [
     176,
@@ -5790,7 +5954,7 @@ for (const k of [
   'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',
   'queue guest guest2 guest3 table traycart tray',
   'card share safe spider orgchart orgbox slides piggybank autopen',
-  'sorter fragile pigeonholes parcels mailcart packingtable',
+  'tube dog tireddog bonedog sorter fragile pigeonholes parcels mailcart packingtable',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

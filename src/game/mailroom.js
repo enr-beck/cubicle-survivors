@@ -130,8 +130,18 @@ function updateScan(dt) {
   hurt(scan.dm);
 }
 
+/* Seconds until a defeated guard dog is out of sight, and how fast it trots */
+export const STRAY = { last: 5, v: 210 };
+function updateStrays(dt) {
+  for (const q of game.strays) {
+    q.t += dt;
+    q.x += q.dir * STRAY.v * dt;
+  }
+  game.strays = game.strays.filter((q) => q.t < STRAY.last);
+}
+
 export function updateMailroom(dt) {
-  for (const f of [updateChutes, updateLanes, updateFragile, updateScan]) {
+  for (const f of [updateStrays, updateChutes, updateLanes, updateFragile, updateScan]) {
     f(dt);
     if (game.state !== 'play') return;
   }

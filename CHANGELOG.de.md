@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.87] - 2026-12-26
+
+### Neu
+- In der Poststelle wartet um 12:00 Uhr die Rohrpost statt des Druckers. Sie taucht in den Boden ab und schießt aus einer von drei Öffnungen wieder heraus.
+- Um 15:00 Uhr kommt der Wachhund statt des Meetings. Er springt dich dreimal an und bellt dich weg. Danach ist er außer Puste und nimmt 50 % mehr Schaden.
+
+### Geändert
+- Der Boss-Marathon führt jetzt auch durch die Poststelle und hat fünfzehn statt zwölf Bosse.
+- Gegner in der Poststelle machen 10 % mehr Schaden, und es kommen 3 % mehr. Mit den neuen Bossen hatte der Bot zu oft gewonnen.
+
 ## [0.1.86] - 2026-12-26
 
 ### Neu
