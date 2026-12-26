@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.99] - 2026-12-26
+
+### Added
+- The car park has its own enemies: parking ticket, exhaust cloud, jerrycan, car alarm, stack of tyres, satnav, marten and charging station. ([#98](https://github.com/enr-beck/cubicle-survivors/pull/98))
+- The car park appears in the daily shift, on about one day in ten. ([#98](https://github.com/enr-beck/cubicle-survivors/pull/98))
+
+### Changed
+- Enemies in the car park deal 9% more damage, it was no harder than the executive floor. ([#98](https://github.com/enr-beck/cubicle-survivors/pull/98))
+
 ## [0.1.98] - 2026-12-26
 
 ### Added

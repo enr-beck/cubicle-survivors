@@ -13,7 +13,7 @@ Seven floors are intended, each with a special feature of its own in the room. M
 | 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | finished, see [phase 003](phase-003-mail-room.md) |
 | 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | finished, see [phase 004](phase-004-archive.md) |
 | 6 | Executive floor | revolving doors and marble | Executive board | done |
-| 7 | Underground car park | moving cars and barriers | The boss's company car | playable with its own bosses, own enemies and the credits are still missing, see [phase 005](phase-005-car-park.md) |
+| 7 | Underground car park | moving cars and barriers | The boss's company car | finished except for the closing credits, see [phase 005](phase-005-car-park.md) |
 
 - **Underground car park as the finale:** The board is defeated, now it is only a matter of getting to the car and going home.
 - **Closing credits:** Winning in the underground car park is followed by short closing credits with the real end of the workday.

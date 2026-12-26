@@ -1,6 +1,6 @@
 # Phase 005: Underground car park
 
-**Status:** confirmed by Enrico on 2026-12-26. Steps 1 and 2 are done, steps 3 and 4 are open. Names, values and attacks below are suggestions by Claude.
+**Status:** confirmed by Enrico on 2026-12-26. Steps 1 to 3 are done, only the closing credits are open. Names, values and attacks below are suggestions by Claude.
 
 The underground car park becomes the seventh and last floor, after the executive floor. The board is defeated, now it is only a matter of getting to the car and going home. Whoever wins here sees the closing credits.
 
@@ -67,13 +67,13 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 
 ## Difficulty
 - **Target:** 18% for the smart bot without purchases, the executive floor stays at 21%. The targets of the other floors stay too.
-- **Values:** to start with `dm` 1.52, `count` 1.4 and `foeHp` 1.18, as on the executive floor. Adjustments are made through damage and number of enemies, boss health stays in full thousands.
+- **Values:** in the end `dm` 1.66, to start with `dm` 1.52, `count` 1.4 and `foeHp` 1.18, as on the executive floor. Adjustments are made through damage and number of enemies, boss health stays in full thousands.
 - **Measuring:** 160 runs after each step, 320 at the end. The standard error is then about 2 percentage points, so the order of the last three floors can only be shown roughly. Also stress 5 with all upgrades at the end of quarter.
 - **Bot:** It has to see moving cars, the barrier arms and coins of the pay station, wheel clamps, the tow truck and all attacks of the company car, and it has to keep moving during "No stopping". New attacks must be passed on in `test.s` in `src/main.js`.
 - **Cross-check:** Where shared code changes, the other floors are measured again.
 
 ## Daily shift
-The open-plan office stays at about 40% of the days, the six others get 10% each. The car park only joins with step 3.
+The open-plan office stays at about 40% of the days, the six others get 10% each.
 
 ## Boss marathon
 The three new bosses join by themselves with step 2, so it has three more. The company car comes last, as the finale. The texts name the number of bosses and have to be adjusted, also with regard to the coffee machine, which is being built at the same time.
@@ -83,7 +83,7 @@ Every state of `main` goes live immediately. So the car park can only be selecte
 
 1. **Car park playable (done):** lanes, cars, barriers, the company car with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office, and a win ends with the usual result screen. First measurement.
 2. **Its own bosses (done):** pay station and parking attendant with portraits, second measurement.
-3. **Its own enemies:** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
+3. **Its own enemies (done):** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
 4. **Closing credits:** scene, text, music and the button in the HR office.
 
 ## Checks

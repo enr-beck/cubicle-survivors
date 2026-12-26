@@ -1086,8 +1086,7 @@ const CHECKS = {
       n = 3000;
     for (let i = 0; i < n; i++) share[day(2027, 1, i + 1).place] += 1 / n;
     for (const place in share)
-      /* the car park joins once it has its own enemies */
-      assert(Math.abs(share[place] - ({ office: 0.4, carpark: 0 }[place] ?? 0.12)) < 0.03, place);
+      assert(Math.abs(share[place] - ({ office: 0.4 }[place] ?? 0.1)) < 0.03, place);
   },
   'Characters: every weapon has exactly one character, all except the first have a task'() {
     const list = Object.values(CAREER.CHARACTERS);
@@ -2666,7 +2665,7 @@ const CHECKS = {
   },
   'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
-      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart dog privacy pigeon bat mouse manager';
+      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart dog privacy pigeon bat mouse exhaust marten manager';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
     for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
     try {

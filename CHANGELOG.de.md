@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.99] - 2026-12-26
+
+### Neu
+- Die Tiefgarage hat eigene Gegner: Strafzettel, Abgaswolke, Benzinkanister, Autoalarm, Reifenstapel, Navi, Marder und Ladesäule.
+- Die Tiefgarage kommt in der täglichen Schicht vor, etwa an einem von zehn Tagen.
+
+### Geändert
+- Gegner in der Tiefgarage machen 9 % mehr Schaden, sie war nicht schwerer als die Chefetage.
+
 ## [0.1.98] - 2026-12-26
 
 ### Neu

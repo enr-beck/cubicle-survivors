@@ -126,11 +126,22 @@ export const PLACES = {
   },
   carpark: {
     money: 2.5,
-    dm: 1.52,
+    dm: 1.66,
     count: 1.4,
     achievement: 'carpark',
     requires: 'executive',
     bosses: { printer: 'paystation', meeting: 'attendant', manager: 'companycar' },
+    foes: {
+      note: { ticket: 1 },
+      mail: { exhaust: 1 },
+      binder: { jerrycan: 1 },
+      phone: { caralarm: 1 },
+      cal: { tyrestack: 1 },
+      mini: { tyre: 1 },
+      xls: { satnav: 1 },
+      thief: { marten: 1 },
+      copier: { charger: 1 },
+    },
   },
 };
 export const EVENT = {
