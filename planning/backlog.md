@@ -24,6 +24,7 @@ Seven floors are intended, each with a special feature of its own in the room. M
 
 ## Workshop for starting weapons
 You build variants of your own starting weapon, for example a slow but powerful stapler.
+Planned in [phase 006](phase-006-workshop.md), waiting for Enrico's confirmation.
 
 ## Shared leaderboard for the daily shift
 So far, players compare themselves using the copied result text. A leaderboard would have to store the results centrally, so the game would need a server for the first time.

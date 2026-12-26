@@ -9,3 +9,4 @@ Overview of work that needs several pull requests. Individual ideas are in the [
 | [003](phase-003-mail-room.md) | Mail room as the fourth floor, before the executive floor | Done |
 | [004](phase-004-archive.md) | Basement archive as the fifth floor, before the executive floor | Done |
 | [005](phase-005-car-park.md) | Underground car park as the seventh and last floor, with closing credits | Done |
+| [006](phase-006-workshop.md) | Workshop with variants of the starting weapons | Plan, waiting for confirmation |
