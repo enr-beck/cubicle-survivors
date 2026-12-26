@@ -2,11 +2,14 @@
 import { ceil, hypot, max } from '../util.js';
 import { ROLL } from '../data/days.js';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game, stressFactor } from '../state.js';
 import { solid } from './map.js';
 
 /* In der täglichen Schicht gibt es sie erst ab einem Datum, damit schon gespielte Tage vergleichbar bleiben */
 export const canRoll = () => !(ROLL.since > game.dailyRun?.d);
+
+/* Ladezeit in Sekunden, mit Stress dauert sie länger */
+export const rollPause = () => ROLL.every * stressFactor('roll');
 
 /* Leertaste, A am Controller, Knopf auf dem Handy oder Bot. Los geht es im nächsten Zeitschritt. */
 export function roll() {
@@ -31,7 +34,7 @@ export function updateRoll(ix, iy, dt) {
     }
     p.rollStart = false;
     p.roll = { x: p.dx, y: p.dy, t: ROLL.last };
-    p.rollWait = ROLL.every;
+    p.rollWait = rollPause();
     /* etwas länger, damit auch der letzte Zeitschritt noch zählt */
     p.inv = max(p.inv, ROLL.last + 0.05);
     if (p.dx) p.fx = p.dx < 0 ? -1 : 1;

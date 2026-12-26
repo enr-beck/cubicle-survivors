@@ -21,6 +21,7 @@ const DEFAULTS = {
   bot: 'smart',
   place: 'office',
   day: '0',
+  stress: '0',
   character: 'hero',
   weapons: 'all',
   upgrades: 'none',
@@ -31,6 +32,7 @@ const ALLOWED = {
   bot: ['smart', 'random'],
   place: Object.keys(PLACES),
   day: ['0', '1', '2'],
+  stress: ['0', '1', '2', '3', '4', '5'],
   character: Object.keys(CHARACTERS),
   weapons: ['all', 'start'],
   goal: ['none', ...Object.keys(GOALS)],
@@ -80,6 +82,7 @@ async function runPart(o) {
     Object.assign(test.S, {
       character: o.character,
       day: +o.day,
+      stress: +o.stress,
       place: o.place,
       upgrades: parseUpgrades(o.upgrades),
       money: STAKES[0],
@@ -121,7 +124,7 @@ async function distribute(o) {
   const times = all.map((e) => e.seconds).sort((a, b) => a - b),
     wins = all.filter((e) => e.won).length;
   console.log(
-    `Bot ${o.bot}, Figur ${o.character}, Ort ${o.place}, Tag ${o.day}, Waffen ${o.weapons}, Upgrades ${o.upgrades}`,
+    `Bot ${o.bot}, Figur ${o.character}, Ort ${o.place}, Tag ${o.day}, Stress ${o.stress}, Waffen ${o.weapons}, Upgrades ${o.upgrades}`,
   );
   console.log(
     `${wins} von ${n} Runden gewonnen (${Math.round((wins / n) * 100)} %), Rundendauer im Median ${times[n >> 1]} s`,

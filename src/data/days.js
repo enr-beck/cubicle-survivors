@@ -78,6 +78,19 @@ export const DAY_TYPES = [
     money: 2,
   },
 ];
+/* Stressstufen: Jede bringt einen Nachteil mit und behält alle vorigen, zahlt aber mehr Gehalt.
+   Ein Sieg schaltet im selben Stockwerk die nächste frei. In der täglichen Schicht gibt es keinen Stress.
+   heal: Anteil der Heilung, dm: Schaden der Gegner, roll: Ladezeit der Ausweichrolle,
+   hp: Leben der Gegner ohne Bosse, extra: wer zu welcher Stunde zusätzlich zum Boss kommt. */
+export const STRESS = [
+  { k: 'coffee', heal: 0.5 },
+  { k: 'pressure', dm: 1.4 },
+  { k: 'chair', roll: 1.5 },
+  { k: 'double', extra: { 3: 'printer', 6: 'meeting', 8: 'meeting' } },
+  { k: 'crunch', hp: 1.5 },
+];
+/* Zusätzliches Gehalt je Stressstufe */
+export const STRESS_PAY = 0.1;
 /* Ausweichrolle: Strecke in Pixeln, Dauer und Ladezeit in Sekunden, die Ladezeit läuft ab dem Losrollen.
    Mit ihr ist der Tag leichter, zum Ausgleich halten Gegner je Stockwerk foeHp-mal so viel aus,
    Bosse ausgenommen. In der täglichen Schicht gilt beides erst ab since. */

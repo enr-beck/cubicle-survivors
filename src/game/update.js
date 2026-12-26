@@ -16,11 +16,19 @@ import {
   clock,
 } from '../util.js';
 import { vis } from '../canvas.js';
-import { DAY } from '../data/days.js';
+import { DAY, STRESS } from '../data/days.js';
 import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, speedFactor, healing, pickupRange, experienceFactor, mealFactor } from '../state.js';
+import {
+  game,
+  speedFactor,
+  healing,
+  pickupRange,
+  experienceFactor,
+  mealFactor,
+  stressFactor,
+} from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
@@ -165,6 +173,8 @@ export function update(dt) {
     else if (m > 8) say(texts.messages.overtime(clock(game.T)));
     const b = bossAt(m, game.place);
     if (b) {
+      for (const { extra } of STRESS.slice(0, game.stress))
+        if (extra?.[m]) spawn(bossIn(extra[m], game.place));
       game.boss = spawn(
         b === 'random' ? bossIn(pick(['printer', 'meeting', 'manager']), game.place) : b,
       );
@@ -438,7 +448,7 @@ export function update(dt) {
     game.p.lv++;
     if (game.p.lv === 20) earn('greenthumb');
     game.p.need = floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
-    game.p.hp = min(game.p.mh, game.p.hp + 4);
+    game.p.hp = min(game.p.mh, game.p.hp + 4 * stressFactor('heal'));
     offer(texts.offers.levelUp(game.p.lv));
   }
 }

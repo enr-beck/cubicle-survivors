@@ -59,6 +59,7 @@ export function reset(d) {
   game.character = CHARACTERS[h.character];
   game.day = DAY_TYPES[h.day];
   game.place = h.place;
+  game.stress = d ? 0 : S.stress;
   game.rolls = 3 + extraRolls();
   /* Einmal streichen darf jeder, auch in der täglichen Schicht */
   game.vetoes = 1 + shop('veto');

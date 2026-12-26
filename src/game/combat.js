@@ -6,7 +6,7 @@ import { PLACES, ROLL, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { game, mulD, armorFactor, hitPause } from '../state.js';
+import { game, mulD, armorFactor, hitPause, stressFactor } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
@@ -107,6 +107,7 @@ export function spawn(k, x, y, by = null) {
     (f.boss
       ? f.hp * (1 + late * 0.4)
       : f.hp *
+        stressFactor('hp') *
         (canRoll() ? ROLL.foeHp[game.place] : 1) *
         (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
@@ -242,7 +243,8 @@ function die(e) {
     sfx('boom');
     game.shake = 14;
     flare('bang', e.x, e.y, 0.8);
-    if (game.boss === e) game.boss = null;
+    if (game.boss === e)
+      game.boss = game.foes.find((o) => o.f.boss && !o.f.part && !o.dead) || null;
     for (let i = 0; i < 10; i++) gem(e.x + rnd(-60, 60), e.y + rnd(-60, 60), e.f.xp / 10);
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
     game.bad = [];
@@ -268,7 +270,7 @@ function die(e) {
 
 export function hurt(d) {
   if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
-  d *= armorFactor() * game.day.dm;
+  d *= armorFactor() * game.day.dm * stressFactor('dm');
   game.p.hp -= d;
   game.p.hits++;
   game.p.inv = hitPause();

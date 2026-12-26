@@ -138,6 +138,7 @@ export function loadCareer() {
     formerly: [],
     winners: [],
     place: 'office',
+    stress: 0,
     /* gekaufte Outfits und Böden, getragenes Outfit und Boden je Stockwerk */
     looks: { owned: [], outfit: '', floors: {} },
     /* Zielvereinbarung für den nächsten Tag: Ziel k und Einsatz stake */

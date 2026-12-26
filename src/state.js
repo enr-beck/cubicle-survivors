@@ -1,6 +1,6 @@
 /* Zustand der laufenden Runde und daraus berechnete Werte. */
 import { random, ceil } from './util.js';
-import { DAY_TYPES } from './data/days.js';
+import { DAY_TYPES, STRESS } from './data/days.js';
 import { CHARACTERS, SLOTS } from './data/career.js';
 import { EXTRAS, PASS } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
@@ -66,6 +66,8 @@ export const game = {
   character: CHARACTERS.hero,
   day: DAY_TYPES[0],
   place: 'office',
+  /* Stressstufe, 0 ist kein Stress, siehe STRESS */
+  stress: 0,
   dailyRun: null,
   /* laufende Zielvereinbarung, siehe src/game/goals.js */
   goal: null,
@@ -102,6 +104,10 @@ export const fromGear = (field, gear = game.p.p) =>
 const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
 const gearFactor = (field) => 1 + fromGear(field) / 100;
 
+/* Faktor aus allen Nachteilen bis zur gewählten Stressstufe */
+export const stressFactor = (field) =>
+  STRESS.slice(0, game.stress).reduce((n, o) => n * (o[field] ?? 1), 1);
+
 /* Aktuelle Werte aus Figur, Shop, Ausstattung und kleinen Boni. Alle stehen auch in der Seitenleiste, siehe src/ui/equipment.js */
 /* Werte ohne jeden Bonus: Tempo, Heilung pro Sekunde, Sammelweite und Sekunden ohne Schaden nach einem Treffer */
 export const BASE = { speed: 158, healing: 0.15, pickup: 62, hitPause: 0.45 };
@@ -125,11 +131,12 @@ export const extraShots = (k) =>
       : 0;
 /* Heilung pro Sekunde und Umkreis, aus dem Erfahrung angezogen wird */
 export const healing = () =>
-  BASE.healing + fromGear('regen') + 0.05 * shop('thermos') + (game.character.regen || 0);
+  (BASE.healing + fromGear('regen') + 0.05 * shop('thermos') + (game.character.regen || 0)) *
+  stressFactor('heal');
 export const pickupRange = () =>
   BASE.pickup * gearFactor('mag') * (1 + 0.05 * shop('nametag')) * (game.character.mag || 1);
 /* Essensmarken: Butterbrot und Kuchen heilen mehr */
-export const mealFactor = () => 1 + 0.05 * shop('vouchers');
+export const mealFactor = () => (1 + 0.05 * shop('vouchers')) * stressFactor('heal');
 export const experienceFactor = () =>
   gearFactor('xp') * (1 + 0.006 * shop('course')) * (game.character.xp || 1);
 /* So viele Sekunden ist man nach einem Treffer unverwundbar */
