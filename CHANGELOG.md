@@ -4,13 +4,19 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.64] - 2026-12-26
+## [0.1.65] - 2026-12-26
 
 ### Changed
 - The daily shift now includes everything right away: all characters, the canteen, all weapons and gear, small bonuses and the dodge roll. Until now most of this was due to start on January 1, 2027. ([#64](https://github.com/enr-beck/cubicle-survivors/pull/64))
 
 ### Removed
 - Saves from earlier versions are no longer converted. Money, achievements, characters and purchases in a current save stay. Rubber band and potted plant now always need their current achievements. ([#64](https://github.com/enr-beck/cubicle-survivors/pull/64))
+
+## [0.1.64] - 2026-12-26
+
+### Added
+- Backlog lists the order of all seven places to work, with ideas for a mail room, a basement archive, an underground car park and closing credits (for development). ([#62](https://github.com/enr-beck/cubicle-survivors/pull/62))
+- Backlog has three more ideas: a boss marathon, status effects and a workshop for starting weapons (for development). ([#62](https://github.com/enr-beck/cubicle-survivors/pull/62))
 
 ## [0.1.63] - 2026-12-26
 
