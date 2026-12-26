@@ -2919,6 +2919,212 @@ export const ART = {
         dot(c, x, y + f * 5, 1.8, '#ff8a3c');
     },
   ],
+  /* Paper shredder: slot with teeth on top, strips behind the window of its bin */
+  shredder: [
+    150,
+    160,
+    (c, f) => {
+      legs(c, 34, f, 14);
+      /* the last document goes in */
+      poly(
+        c,
+        [
+          [-26, -104],
+          [-30, -150 + f * 2],
+          [24, -154 + f * 2],
+          [28, -104],
+        ],
+        '#fff',
+      );
+      trace(
+        c,
+        `M-20 ${-140 + f * 2}L14 ${-143 + f * 2}M-20 ${-131 + f * 2}L16 ${-134 + f * 2}M-19 ${-122 + f * 2}L4 ${-124 + f * 2}`,
+        '#8c8494',
+        2.4,
+      );
+      box(c, -48, -76, 96, 66, 8, '#5b6488');
+      box(c, 28, -72, 17, 58, 6, '#454d6e', false);
+      /* window with shredded paper */
+      box(c, -34, -44, 58, 28, 5, '#28324a');
+      for (let i = 0; i < 9; i++)
+        trace(
+          c,
+          `M${-30 + i * 6.2}-18q${i % 2 ? 5 : -4}-7 1-12t${i % 3 ? -1 : 3}-9`,
+          ['#fff', '#ffd94a', '#ff9dae', '#dfe6ee'][i % 4],
+          3.4,
+        );
+      trace(c, 'M-30-40l14 0', 'rgba(255,255,255,.4)', 2.4);
+      /* head with the slot */
+      box(c, -60, -112, 120, 44, 12, '#c7d0dc');
+      box(c, 36, -109, 21, 38, 9, '#a3aebd', false);
+      box(c, -42, -112, 80, 11, 4, INK);
+      for (let i = 0; i < 7; i++)
+        poly(
+          c,
+          [
+            [-39 + i * 11, -101],
+            [-31 + i * 11, -101],
+            [-35 + i * 11, -110],
+          ],
+          '#fff',
+          false,
+        );
+      trace(c, 'M-52-104L-52-80', 'rgba(255,255,255,.7)', 3.4);
+      dot(c, 48, -94, 4.5, '#dc3a35', true);
+      dot(c, 48, -82, 4.5, '#5cae5a', true);
+      eyes(c, -2, -86, 18, 11);
+    },
+  ],
+  strip: [
+    34,
+    20,
+    (c) => {
+      for (const [w, q] of [
+        [8, INK],
+        [4.4, '#fff'],
+      ])
+        trace(c, 'M-12-7q6-8 12-2t12-2', q, w);
+      trace(c, 'M-7-9l3-1M3-7l3 0', '#8c8494', 1.4);
+    },
+  ],
+  /* Supervisory board: two gentlemen in a golf cart that drives to the right */
+  golfcart: [
+    190,
+    170,
+    (c, f) => {
+      const lift = f * 1.5,
+        wheel = (x) => {
+          dot(c, x, -16, 16, INK);
+          dot(c, x, -16, 8, '#c7d0dc', true);
+          c.save();
+          c.translate(x, -16);
+          c.rotate(f * 0.8);
+          trace(c, 'M-6 0L6 0M0-6L0 6', '#5b6488', 2.2);
+          c.restore();
+        };
+      /* bag with clubs on the back */
+      for (const [x, y] of [
+        [-74, -112],
+        [-66, -120],
+        [-58, -113],
+      ]) {
+        line(
+          c,
+          [
+            [-64, -60 + lift],
+            [x, y + lift],
+          ],
+          5,
+        );
+        line(
+          c,
+          [
+            [-64, -60 + lift],
+            [x, y + lift],
+          ],
+          2,
+          '#c7d0dc',
+        );
+        box(c, x - 7, y - 5 + lift, 13, 8, 3, '#8c9bb0');
+      }
+      box(c, -78, -84 + lift, 27, 56, 7, '#dc3a35');
+      box(c, -78, -66 + lift, 27, 8, 2, '#ffd94a');
+      /* posts and roof */
+      for (const x of [-44, 40])
+        line(
+          c,
+          [
+            [x, -50 + lift],
+            [x + (x > 0 ? -6 : 0), -146 + lift],
+          ],
+          6,
+        );
+      /* the gentlemen: the one in front drives */
+      for (const [x, skin, suit, hair] of [
+        [-20, '#d99a72', '#3a3550', '#8c8494'],
+        [18, '#f0b795', '#2f4f7a', '#fff'],
+      ]) {
+        box(c, x - 18, -78 + lift, 34, 38, 10, suit);
+        poly(
+          c,
+          [
+            [x - 7, -78 + lift],
+            [x + 7, -78 + lift],
+            [x, -58 + lift],
+          ],
+          '#fff',
+        );
+        line(
+          c,
+          [
+            [x, -74 + lift],
+            [x, -63 + lift],
+          ],
+          3.4,
+          '#dc3a35',
+        );
+        box(c, x - 16, -115 + lift, 33, 36, 12, skin);
+        for (const s of [-1, 1]) box(c, x + s * 16 - 3, -104 + lift, 7, 15, 3, hair);
+        eyes(c, x + 2, -99 + lift, 7, 5);
+        trace(c, `M${x - 5}-85q7-5 14 0`, INK, 2.2);
+        /* moustache */
+        poly(
+          c,
+          [
+            [x - 9, -87 + lift],
+            [x + 2, -92 + lift],
+            [x + 13, -87 + lift],
+            [x + 2, -86 + lift],
+          ],
+          hair,
+        );
+      }
+      box(c, -58, -156 + lift, 112, 14, 6, '#2f6b4f');
+      trace(c, `M-50 ${-152 + lift}L38 ${-152 + lift}`, 'rgba(255,255,255,.45)', 2.6);
+      /* body, bonnet with a golden badge, steering wheel */
+      poly(
+        c,
+        [
+          [-60, -50 + lift],
+          [34, -50 + lift],
+          [42, -58 + lift],
+          [76, -48 + lift],
+          [82, -20 + lift],
+          [-60, -20 + lift],
+        ],
+        '#fff',
+      );
+      box(c, -58, -32 + lift, 138, 8, 3, '#2f6b4f', false);
+      trace(c, `M46 ${-53 + lift}L72 ${-45 + lift}`, 'rgba(163,174,189,.9)', 2.4);
+      dot(c, 74, -38 + lift, 5.5, '#ffd94a', true);
+      line(
+        c,
+        [
+          [40, -56 + lift],
+          [32, -74 + lift],
+        ],
+        4,
+      );
+      trace(c, `M24 ${-72 + lift}L40 ${-79 + lift}`, INK, 5);
+      wheel(-38);
+      wheel(50);
+    },
+  ],
+  ball: [
+    24,
+    24,
+    (c) => {
+      dot(c, 0, -12, 8.5, '#fff', true);
+      for (const [x, y] of [
+        [-3, -14],
+        [1, -16],
+        [3, -11],
+        [-1, -9],
+        [-5, -10],
+      ])
+        dot(c, x, y, 1.1, '#a3aebd');
+    },
+  ],
   /* Chairwoman: white trouser suit, necklace, tablet showing the share price */
   ceo: [
     124,
@@ -5035,6 +5241,6 @@ for (const k of [
   'error packet drive router ad miniad log octopus backup virus cabinet hacker update rack',
   'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',
   'queue guest guest2 guest3 table traycart tray',
-  'ceo cfo chro longtable armchair column goldplant',
+  'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

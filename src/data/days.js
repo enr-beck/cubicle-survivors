@@ -58,7 +58,7 @@ export const PLACES = {
     achievement: 'executive',
     requires: 'canteen',
     /* the chairwoman brings the two others along, see BOARD in foes.js */
-    bosses: { manager: 'ceo' },
+    bosses: { printer: 'shredder', meeting: 'golfcart', manager: 'ceo' },
   },
 };
 export const EVENT = {

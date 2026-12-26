@@ -70,7 +70,7 @@ Every weapon gets a piece of gear, a super weapon, a character of its own and a 
 - **Keep in mind:** The more weapons there are, the less often the matching gear turns up. Dismissing helps against that, but may not be enough with even more weapons.
 
 ## Boss marathon
-A mode of its own in which only bosses come, one after the other. There are already nine, the executive floor brings more. Like the two that follow, the idea comes from the comparison with [Soulstone Survivors](https://gog.com/game/soulstone_survivors), Enrico accepted them for the backlog on 2026-12-26.
+A mode of its own in which only bosses come, one after the other. There are already twelve. Like the two that follow, the idea comes from the comparison with [Soulstone Survivors](https://gog.com/game/soulstone_survivors), Enrico accepted them for the backlog on 2026-12-26.
 
 ## Status effects
 Enemies can be scalded, stuck or confused. Matching weapons then deal extra damage, which makes combinations worthwhile. Getting stuck overlaps with the sticky notes under [New weapons](#new-weapons), so plan both together.

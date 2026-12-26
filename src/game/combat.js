@@ -181,13 +181,14 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   if (e.hp <= 0.01) die(e);
 }
 
-/* safe: given back by a thief, no other thief can steal and double it again */
-function gem(x, y, v, safe = false) {
+/* Returns the new clip, or nothing if there are so many that another one takes its value.
+   safe: given back by a thief, no other thief can steal and double it again */
+export function gem(x, y, v, safe = false) {
   if (game.gems.length > 300) {
     pick(game.gems).v += v;
     return;
   }
-  game.gems.push({
+  const q = {
     x,
     y,
     v,
@@ -195,7 +196,9 @@ function gem(x, y, v, safe = false) {
     go: 0,
     t: rnd(0, 6),
     safe,
-  });
+  };
+  game.gems.push(q);
+  return q;
 }
 
 /* Puddle on the floor: soup or dishwater (water), both equally slippery, t is its duration in seconds */
@@ -251,6 +254,9 @@ function die(e) {
       if (e.hits === game.p.hits) earn('paperless');
     }
     if (role === 'meeting') earn('meeting');
+    /* The paper shredder never keeps any XP */
+    for (const { v, safe } of e.belly || [])
+      gem(e.x + rnd(-110, 110), e.y + rnd(-110, 110), v, safe);
     sfx('boom');
     game.shake = 14;
     flare('bang', e.x, e.y, 0.8);

@@ -11,6 +11,7 @@ import { cookAttack, slip } from './canteen.js';
 import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
+import { golfMove, shredderAttack } from './executive-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
 import { burst } from './debris.js';
@@ -184,6 +185,8 @@ export function brain(e, dt) {
   if (e.k === 'cabinet') cabinetAttack(e, a);
   if (e.k === 'dishwasher' && !dishwasherAttack(e, a, dt)) v = 0;
   if (e.k === 'queue') [a, v] = queueMove(e, a, v, d, dt);
+  if (e.k === 'shredder' && !shredderAttack(e, a, dt)) v = 0;
+  if (e.k === 'golfcart') [a, v] = golfMove(e, a, v, d, dt);
   if (e.board) [a, v] = boardMove(e, a, v, d, dt);
   if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;

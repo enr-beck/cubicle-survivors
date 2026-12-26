@@ -41,7 +41,7 @@ Controls:
 - Outfits and floor coverings to buy, only for looks
 - Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back
-- Four floors: open-plan office, server room, canteen and executive floor. The first three have their own enemies and bosses, the executive floor so far has its own final boss
+- Four floors: open-plan office, server room, canteen and executive floor. Each has its own bosses, the first three also have their own enemies
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
 - 20 music tracks, five per floor, shuffled anew in every run
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, and a micromanager under whose gaze weapons reload more slowly
