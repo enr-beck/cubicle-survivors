@@ -23,11 +23,12 @@ Steuerung:
 
 - Zehn Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
 - Sechs der zehn Waffen werden durch Erfolge freigeschaltet
+- Kleine Boni ohne Obergrenze, sobald Waffen und Ausstattung voll ausgebaut sind
 - Ein Büro-Shop mit 14 dauerhaften Verbesserungen, zum Beispiel mehr Leben oder eine Auswahl gleich zu Beginn
 - Outfits und Böden zum Kaufen, nur fürs Aussehen
 - Zielvereinbarung: vor dem Arbeitstag Geld auf ein Ziel setzen und doppelt zurückbekommen
 - Drei Stockwerke mit eigenen Gegnern und Bossen: Großraumbüro, Serverraum und Kantine
-- Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, und ein Kopierer, der andere Gegner vervielfältigt
+- Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, ein Kopierer, der andere Gegner vervielfältigt, und eine Mikromanagerin, unter deren Blick Waffen langsamer laden
 - Zufallsereignisse, Bosse und Erfolge
 - Fortschrittsbalken, der zeigt, wann die Bosse erscheinen
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren

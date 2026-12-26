@@ -82,6 +82,7 @@ if (location.hash === '#test')
         boss: game.boss,
         surge: game.surge,
         swap: game.swap,
+        clouds: game.clouds,
         soup: game.soup,
         ladles: game.ladles,
         surf: game.surf,

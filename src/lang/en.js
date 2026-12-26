@@ -77,6 +77,7 @@ export default {
     level: (n) => 'Level ' + n,
     evolution: 'Promotion!',
     instant: 'Instant',
+    extra: 'Small bonus',
     sandwich: 'Sandwich',
     sandwichText: (n) => 'Restores ' + n + ' health.',
     neededFor: (weapon) => 'Needed to promote “' + weapon + '”.',
@@ -85,6 +86,24 @@ export default {
     veto: (n) => 'Dismiss (' + n + ' left)',
     cancelVeto: 'Keep them all',
     strike: 'What do you never want to see again today?',
+  },
+  /* Kleine Boni, wenn es nichts anderes mehr gibt */
+  extras: {
+    praise: {
+      name: 'Gold Star',
+      text: (n) => n + '% more damage.',
+      total: (n) => n + '% in total.',
+    },
+    shortcut: {
+      name: 'Shortcut',
+      text: (n) => 'You walk ' + n + '% faster.',
+      total: (n) => n + '% in total.',
+    },
+    cookie: {
+      name: 'Comfort Cookie',
+      text: (n) => n + ' more health.',
+      total: (n) => n + ' in total.',
+    },
   },
   office: {
     today: (choice) => 'Today: ' + choice,
@@ -148,7 +167,10 @@ export default {
   },
   goals: {
     weapons: { name: 'Travel light', text: (n) => 'At most ' + n + ' different weapons.' },
-    gear: { name: 'Budget cuts', text: (n) => 'At most ' + n + ' different pieces of gear.' },
+    gear: {
+      name: 'Budget cuts',
+      text: (n) => 'At most ' + n + (n === 1 ? ' piece of gear.' : ' different pieces of gear.'),
+    },
     health: { name: 'Stay healthy', text: (n) => 'Never drop below ' + n + ' health.' },
     early: { name: 'Out on time', text: (clock) => 'Defeat the final boss before ' + clock + '.' },
     promotions: { name: 'Promotion round', text: (n) => 'Promote ' + n + ' weapons.' },
@@ -281,6 +303,9 @@ ${r.points} points on attempt ${r.attempt}`,
     queue: 'The queue is closing in on you. Every bit of damage makes it shorter.',
     cook: 'Get off the circles! The soup wave has gaps.',
     chatterbox: 'The chatty colleague slows you down. Get away!',
+    sneezer: 'That colleague has a cold. Leave the circle before she sneezes!',
+    micromanager:
+      'While the micromanager watches, your weapons reload slower. Get out of her sight!',
     thief: 'A thief is stealing XP! Catch them to get it back double.',
     copier: 'The copier duplicates enemies. Take it out first!',
     log: 'A log file! It bursts into flying lines.',
@@ -300,6 +325,13 @@ ${r.points} points on attempt ${r.attempt}`,
     'Got a sec? So …',
   ],
   theft: 'Mine!',
+  sneeze: { warn: 'Ah… ah…', out: '…choo!' },
+  micromanagerTalk: [
+    'Just having a quick look.',
+    'Do you always do it like that?',
+    'Please keep me in the loop.',
+    'How much longer will this take?',
+  ],
   managerTalk: [
     'Got a minute?',
     'Just one tiny thing!',

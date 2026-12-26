@@ -78,6 +78,7 @@ export default {
     level: (n) => 'Stufe ' + n,
     evolution: 'Beförderung!',
     instant: 'Sofort',
+    extra: 'Kleiner Bonus',
     sandwich: 'Butterbrot',
     sandwichText: (n) => 'Heilt ' + n + ' Leben.',
     neededFor: (weapon) => 'Nötig, um „' + weapon + '“ zu befördern.',
@@ -86,6 +87,24 @@ export default {
     veto: (n) => 'Streichen (' + n + ' übrig)',
     cancelVeto: 'Nichts streichen',
     strike: 'Was willst du heute nicht mehr sehen?',
+  },
+  /* Kleine Boni, wenn es nichts anderes mehr gibt */
+  extras: {
+    praise: {
+      name: 'Fleißsternchen',
+      text: (n) => n + ' % mehr Schaden.',
+      total: (n) => 'Zusammen dann ' + n + ' %.',
+    },
+    shortcut: {
+      name: 'Kurzer Dienstweg',
+      text: (n) => 'Du läufst ' + n + ' % schneller.',
+      total: (n) => 'Zusammen dann ' + n + ' %.',
+    },
+    cookie: {
+      name: 'Nervenkeks',
+      text: (n) => n + ' mehr Leben.',
+      total: (n) => 'Zusammen dann ' + n + '.',
+    },
   },
   office: {
     today: (choice) => 'Heute: ' + choice,
@@ -151,7 +170,8 @@ export default {
     weapons: { name: 'Leichtes Gepäck', text: (n) => 'Höchstens ' + n + ' verschiedene Waffen.' },
     gear: {
       name: 'Sparkurs',
-      text: (n) => 'Höchstens ' + n + ' verschiedene Ausstattungen.',
+      text: (n) =>
+        n === 1 ? 'Höchstens eine Ausstattung.' : 'Höchstens ' + n + ' verschiedene Ausstattungen.',
     },
     health: { name: 'Gesund bleiben', text: (n) => 'Nie unter ' + n + ' Leben fallen.' },
     early: {
@@ -292,6 +312,9 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     queue: 'Die Schlange kreist dich ein. Mit jedem Schaden wird sie kürzer.',
     cook: 'Weg von den Kreisen! In der Suppenwelle gibt es Lücken.',
     chatterbox: 'Der Quasselkollege hält dich auf. Bloß weg!',
+    sneezer: 'Die Kollegin ist erkältet. Raus aus dem Kreis, bevor sie niest!',
+    micromanager:
+      'Schaut dir die Mikromanagerin zu, laden deine Waffen langsamer. Raus aus ihrem Blick!',
     thief: 'Ein Dieb klaut Erfahrung! Fang ihn und du bekommst sie doppelt.',
     copier: 'Der Kopierer kopiert Gegner. Schalte ihn zuerst aus!',
     log: 'Eine Logdatei! Sie zerfällt in fliegende Zeilen.',
@@ -311,6 +334,13 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     'Hast du kurz? Also …',
   ],
   theft: 'Meins!',
+  sneeze: { warn: 'Ha… ha…', out: '…tschi!' },
+  micromanagerTalk: [
+    'Ich schaue nur kurz zu.',
+    'Machst du das immer so?',
+    'Setz mich bitte in Kopie.',
+    'Wie lange dauert das noch?',
+  ],
   managerTalk: [
     'Hast du kurz Zeit?',
     'Nur eine Kleinigkeit!',

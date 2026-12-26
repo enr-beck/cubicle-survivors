@@ -19,7 +19,7 @@ import { vis } from '../canvas.js';
 import { DAY } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, pl, healing, pickupRange, experienceFactor, mealFactor } from '../state.js';
+import { game, pl, healing, pickupRange, experienceFactor, extra, mealFactor } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
@@ -27,6 +27,7 @@ import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
 import { glide, updateCanteen } from './canteen.js';
+import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
 import { checkGoal } from './goals.js';
 import { bossAt, bossIn } from './schedule.js';
@@ -143,7 +144,11 @@ export function update(dt) {
     vy = 0;
   if (l > 0.12) {
     const s = min(1, l),
-      v = game.p.v * (1 + 0.08 * pl('sneakers')) * (game.p.slow > 0 ? 0.64 : 1);
+      v =
+        game.p.v *
+        (1 + 0.08 * pl('sneakers')) *
+        (1 + extra('shortcut') / 100) *
+        (game.p.slow > 0 ? 0.64 : 1);
     game.p.dx = ix / l;
     game.p.dy = iy / l;
     vx = game.p.dx * v * s;
@@ -158,6 +163,7 @@ export function update(dt) {
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;
+  game.p.watched -= dt;
   game.p.hp = min(game.p.mh, game.p.hp + healing() * dt);
   checkGoal();
   regrid();
@@ -165,6 +171,8 @@ export function update(dt) {
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);
+  if (game.state !== 'play') return;
+  updateClouds(dt);
   if (game.state !== 'play') return;
   fire(dt);
   for (let i = 0, n = game.foes.length; i < n; i++)

@@ -22,6 +22,7 @@ export function reset(d) {
   game.bits = [];
   game.texts = [];
   game.waves = [];
+  game.clouds = [];
   game.soup = [];
   game.ladles = [];
   game.surf = [];
@@ -76,11 +77,13 @@ export function reset(d) {
     inv: 0,
     walk: 0,
     slow: 0,
+    watched: 0,
     hits: 0,
     las: 0,
     lasT: 0,
     w: { [game.character.w]: 1 + shop('regular') },
     p: {},
+    extras: {},
     cd: {},
     spin: 0,
     salvo: 0,

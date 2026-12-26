@@ -780,6 +780,104 @@ export const ART = {
       },
     }),
   ],
+  sneezer: [
+    62,
+    76,
+    person({
+      shirt: '#6fa3c7',
+      dim: '#4f82a6',
+      legs: '#3f4a63',
+      skin: '#b9cfae',
+      bags: '#c98f8f',
+      front: (c) => {
+        /* dicker Schal und Taschentuch */
+        box(c, -13, -39, 27, 8, 4, '#dc3a35');
+        box(c, -10, -34, 8, 15, 2, '#dc3a35');
+        poly(
+          c,
+          [
+            [12, -29],
+            [25, -32],
+            [27, -19],
+            [19, -22],
+            [13, -17],
+          ],
+          '#fff',
+        );
+      },
+      hair: (c) => {
+        curl(c, '#a8552f', 'M-17-40Q-23-68 0-69Q22-68 17-52Q7-61-6-59Q-14-55-13-41Z');
+        dot(c, -9, -70, 6, '#a8552f', true);
+      },
+      top: (c) => dot(c, 4, -41, 3.6, '#e2574c'),
+    }),
+  ],
+  micromanager: [
+    66,
+    78,
+    person({
+      shirt: '#7a4b8c',
+      dim: '#5f376f',
+      legs: '#2f2a45',
+      skin: '#b9cfae',
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-6, -37],
+            [6, -37],
+            [0, -27],
+          ],
+          '#fff',
+        );
+        /* Klemmbrett mit Liste zum Abhaken */
+        box(c, 10, -34, 18, 23, 2, '#b98a4e');
+        box(c, 13, -30, 12, 16, 0, '#fff', false);
+        for (const y of [-26, -21, -17])
+          line(
+            c,
+            [
+              [15, y],
+              [22, y],
+            ],
+            1.8,
+            '#5cae5a',
+          );
+      },
+      hair: (c) => {
+        curl(c, '#3b2b3a', 'M-17-46Q-21-69 0-70Q20-69 16-51Q9-62-2-60Q-13-58-13-46Z');
+        dot(c, 0, -71, 5.5, '#3b2b3a', true);
+      },
+      top: (c) => {
+        /* strenge Brille */
+        c.save();
+        c.lineWidth = 2.5;
+        c.strokeStyle = '#dc3a35';
+        for (const x of [-4, 8]) {
+          c.beginPath();
+          c.arc(x, -48, 6, 0, TAU);
+          c.stroke();
+        }
+        c.restore();
+        line(
+          c,
+          [
+            [-11, -57],
+            [0, -54],
+          ],
+          2.5,
+        );
+        line(
+          c,
+          [
+            [15, -57],
+            [5, -54],
+          ],
+          2.5,
+        );
+      },
+    }),
+  ],
   thief: [
     76,
     82,
@@ -2879,6 +2977,61 @@ export const ART = {
       box(c, -19, -29, 38, 24, 9, '#d79a63');
       box(c, -16, -21, 32, 5, 2, '#7fbf4d', false);
       box(c, -16, -16, 32, 4, 1, '#ff9dae', false);
+    },
+  ],
+  star: [
+    54,
+    52,
+    (c) => {
+      const points = Array.from({ length: 10 }, (_, i) => {
+        const a = (i * Math.PI) / 5 - Math.PI / 2,
+          r = i % 2 ? 10 : 22;
+        return [Math.cos(a) * r, Math.sin(a) * r - 24];
+      });
+      poly(c, points, '#ff8a3c');
+    },
+  ],
+  shortcut: [
+    56,
+    54,
+    (c) => {
+      box(c, -3, -30, 6, 28, 1, '#a9764a');
+      poly(
+        c,
+        [
+          [-22, -46],
+          [10, -46],
+          [24, -34],
+          [10, -22],
+          [-22, -22],
+        ],
+        '#3fae8f',
+      );
+      line(
+        c,
+        [
+          [-14, -34],
+          [8, -34],
+        ],
+        4,
+        '#fff',
+      );
+    },
+  ],
+  cookie: [
+    50,
+    50,
+    (c) => {
+      dot(c, 0, -23, 20, '#d79a63', true);
+      for (const [x, y, r] of [
+        [-8, -30, 3.5],
+        [6, -33, 2.8],
+        [10, -21, 3.5],
+        [-2, -20, 3],
+        [-11, -17, 2.6],
+        [3, -10, 3.2],
+      ])
+        dot(c, x, y, r, '#5a3524');
     },
   ],
   parcel: [

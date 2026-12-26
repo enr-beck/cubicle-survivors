@@ -116,7 +116,7 @@ const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.j
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, VIRUS, QUEUE } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -450,6 +450,86 @@ const CHECKS = {
     assert.deepStrictEqual(offered(new Date(2026, 11, 31)), []);
     assert.deepStrictEqual(offered(new Date(2027, 11, 31)), ['blaster', 'magazine']);
   },
+  'Kleine Boni: Sie kommen erst, wenn Waffen und Ausstattung voll sind, und stapeln sich'() {
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
+    test.S.achievements = [];
+    const EXTRAS = Object.keys(WEAPONS.EXTRAS),
+      weapons = ['stapler', 'mugs', 'punch', 'spill'];
+    /* Alles befördert und voll, nur einem Stück Ausstattung fehlen noch Stufen */
+    const full = (missing, shift) => {
+      test.reset(shift);
+      const { p } = game;
+      p.w = Object.fromEntries(weapons.map((k) => [k, 6]));
+      p.p = Object.fromEntries(weapons.map((k) => [WEAPONS.WEAP[k].mate, 5]));
+      p.p.fruit -= missing;
+      return p;
+    };
+    const levelUp = () => {
+      game.p.xp = game.p.need;
+      test.update(1 / 30);
+      assert.strictEqual(game.state, 'level');
+      return test.deal.map((o) => o.k);
+    };
+    const pick = (k) => {
+      for (let i = 0; i < 200; i++) {
+        const found = levelUp().indexOf(k);
+        test.choose(Math.max(found, 0));
+        if (found >= 0) return;
+      }
+      assert.fail(k + ' kam nie vor');
+    };
+
+    test.reset();
+    assert(!levelUp().some((k) => EXTRAS.includes(k)), 'Boni schon am Anfang');
+
+    full(1);
+    const last = levelUp();
+    assert.strictEqual(last[0], 'fruit');
+    assert(EXTRAS.includes(last[1]));
+    assert.strictEqual(last[2], 'bread');
+
+    for (let i = 0; i < 20; i++) {
+      full(0);
+      const [first, second, third] = levelUp();
+      assert(EXTRAS.includes(first) && EXTRAS.includes(second) && first !== second);
+      assert.strictEqual(third, 'bread');
+    }
+
+    const p = full(0),
+      damage = mulD(),
+      health = p.mh;
+    for (const k of EXTRAS) for (let i = 0; i < 8; i++) pick(k);
+    for (const k of EXTRAS) assert(p.extras[k] >= 8);
+    assert(Math.abs(mulD() / damage - 1 - p.extras.praise * 0.02) < 1e-9);
+    assert.strictEqual(p.mh, health + p.extras.cookie * 5);
+    /* Sie belegen keinen Platz und gelten nur für diese Runde */
+    assert.strictEqual(Object.keys(p.p).length, 4);
+    test.reset();
+    assert.deepStrictEqual(game.p.extras, {});
+
+    /* Tempo */
+    const distance = (extras) => {
+      const right = () => [1, 0];
+      right.manual = true;
+      test.bot(right);
+      test.reset();
+      Object.assign(game.p, { extras });
+      const x = game.p.x;
+      test.update(1 / 30);
+      return game.p.x - x;
+    };
+    assert(Math.abs(distance({ shortcut: 10 }) / distance({}) - 1.1) < 1e-6);
+    test.bot(idle);
+
+    /* Schon gespielte tägliche Schichten behalten ihre Angebote, spätere sind für alle gleich */
+    const daily = (shift) => (full(0, shift), levelUp());
+    assert.deepStrictEqual(daily(day(2026, 12, 31)), ['bread']);
+    assert.strictEqual(daily(day(2027, 1, 1)).length, 3);
+    assert.deepStrictEqual(daily(day(2027, 3, 3)), daily(day(2027, 3, 3)));
+  },
   'Tägliche Schicht: gleiches Datum, gleiche Bedingungen'() {
     assert.deepStrictEqual(day(2027, 3, 3), day(2027, 3, 3));
   },
@@ -742,7 +822,7 @@ const CHECKS = {
     };
     assert.deepStrictEqual(offers(), offers());
   },
-  'Streichen: Eine Beförderung und das Butterbrot lassen sich nicht streichen'() {
+  'Streichen: Beförderung, kleine Boni und Butterbrot lassen sich nicht streichen'() {
     startIdle();
     test.S.upgrades = { veto: 2 };
     test.reset();
@@ -752,12 +832,10 @@ const CHECKS = {
     game.p.p = Object.fromEntries(full.map((k) => [WEAPONS.WEAP[k].mate, 5]));
     game.p.xp = game.p.need;
     step();
-    assert.deepStrictEqual(
-      test.deal.map((o) => o.k),
-      [full[0], 'bread'],
-    );
-    for (const i of [0, 1]) test.strike(i);
-    assert.deepStrictEqual([test.vetoes, test.deal.length], [3, 2]);
+    const offered = test.deal.map((o) => o.k);
+    assert.deepStrictEqual([offered.length, offered[0], offered[2]], [3, full[0], 'bread']);
+    for (const i of [0, 1, 2]) test.strike(i);
+    assert.deepStrictEqual([test.vetoes, test.deal.map((o) => o.k)], [3, offered]);
   },
   'Zielvereinbarung: Der Einsatz ist beim Start weg und kommt nur nach einem Sieg doppelt zurück'() {
     const { S } = test;
@@ -809,12 +887,8 @@ const CHECKS = {
     const { limit } = GOALS.early;
     for (const [k, reach, miss] of [
       ['weapons', (p) => (p.w = many(2, 1)), (p) => (p.w = many(3, 1))],
-      [
-        'gear',
-        (p) => (p.p = { fruit: 5, magnet: 1 }),
-        (p) => (p.p = { fruit: 1, magnet: 1, tiepin: 1 }),
-      ],
-      ['health', (p) => (p.hp = p.mh * 0.51), (p) => (p.hp = p.mh * 0.49)],
+      ['gear', (p) => (p.p = { fruit: 5 }), (p) => (p.p = { fruit: 1, magnet: 1 })],
+      ['health', (p) => (p.hp = p.mh * 0.71), (p) => (p.hp = p.mh * 0.69)],
       ['early', () => (game.T = limit - 1), () => (game.T = limit)],
       ['promotions', (p) => (p.w = many(4, 6)), (p) => (p.w = many(3, 6))],
     ]) {
@@ -865,7 +939,7 @@ const CHECKS = {
     }
   },
   'Stockwerke: Jeder Gegner aus dem Büro hat dort einen Vertreter mit gleichen Werten'() {
-    const people = ['consultant', 'chatterbox'];
+    const people = ['consultant', 'chatterbox', 'sneezer', 'micromanager'];
     for (const [place, ...thieves] of [
       ['server', 'octopus', 'error'],
       ['canteen', 'cutlery', 'pea'],
@@ -1028,6 +1102,79 @@ const CHECKS = {
     assert.strictEqual(copies().length, 0);
     assert.strictEqual(game.kills, kills + 1);
     assert(!cal.dead);
+  },
+  'Erkältete Kollegin: Sie kündigt das Niesen an, die Wolke schadet der Spielfigur und anderen Gegnern'() {
+    const p = startIdle();
+    const e = spawn('sneezer', 100, 0),
+      binder = spawn('binder', 0, 60),
+      boss = spawn('printer', 40, -90);
+    Object.assign(boss, { v: 0, act: 1e9 });
+    e.act = 0;
+    step();
+    assert(e.inhale);
+    const { x } = e;
+    /* Wer der Ankündigung ausweicht, wird nicht getroffen, denn die Richtung steht fest */
+    p.x = 0;
+    p.y = 400;
+    binder.v = 0;
+    for (let i = 0; i < 40 && !game.clouds.length; i++) {
+      assert(Math.abs(e.x - x) < 0.01, 'bleibt nicht stehen');
+      step();
+    }
+    assert.strictEqual(game.clouds.length, 1);
+    assert(Math.abs(game.clouds[0].x - (x - SNEEZE.ahead)) < 1);
+    run(0.5);
+    assert.strictEqual(p.hits, 0);
+    assert(binder.hp < binder.mh);
+    assert.deepStrictEqual([e.hp, boss.hp], [e.mh, boss.mh]);
+    /* Wer hineinläuft, schon */
+    game.foes = [];
+    Object.assign(p, { x: game.clouds[0].x, y: game.clouds[0].y });
+    step();
+    assert.strictEqual(p.hits, 1);
+    run(SNEEZE.last);
+    assert.strictEqual(game.clouds.length, 0);
+  },
+  'Mikromanagerin: In ihrem Blick laden Waffen langsamer, daneben und bei Ereignissen nicht'() {
+    const p = startIdle();
+    const e = spawn('micromanager', 200, 0),
+      loaded = () => {
+        Object.assign(e, { x: 200, y: 0 });
+        step();
+        p.w = { punch: 1 };
+        p.cd.punch = 10;
+        step();
+        p.w = {};
+        return (10 - p.cd.punch) * 30;
+      },
+      near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a} statt ${b}`);
+    near(loaded(), GAZE.reload);
+    /* zwei bremsen nicht stärker als eine */
+    const second = spawn('micromanager', -200, 0);
+    near(loaded(), GAZE.reload);
+    second.dead = 1;
+    /* sie dreht sich nur langsam mit: Wer um sie herumläuft, entkommt dem Blick, wer stehen bleibt, nicht */
+    Object.assign(p, { x: 200, y: 200 });
+    run(0.2);
+    near(loaded(), 1);
+    for (let i = 0; i < 120; i++) loaded();
+    near(loaded(), GAZE.reload);
+    game.ev = { k: 'dark', t: 9, n: 9, beep: 0, hits: 0 };
+    run(0.2);
+    near(loaded(), 1);
+    /* langsamer als die Spielfigur im üblichen Abstand */
+    assert(GAZE.turn < p.v / 230);
+  },
+  'Neue Kollegen: Sie kommen in jedem Stockwerk vor, höchstens zwei von jeder Sorte'() {
+    for (const place of ['office', 'server', 'canteen']) {
+      startIdle();
+      game.place = place;
+      for (const k of ['sneezer', 'micromanager']) {
+        assert(DAYS.DAY.some((kinds) => kinds.includes(k)));
+        assert.deepStrictEqual([spawn(k).k, spawn(k).k], [k, k]);
+        assert.notStrictEqual(spawn(k).k, k);
+      }
+    }
   },
   'Stromausfall: Bei jedem Gegner leuchten Augen innerhalb seiner Zeichnung'() {
     const canvas = document.createElement('canvas').getContext('2d');

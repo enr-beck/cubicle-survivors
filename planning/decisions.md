@@ -14,14 +14,16 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 |---|---|---|
 | Großraumbüro | klug | 50 von 80 |
 | Großraumbüro | zufällig | 8 von 80 |
-| Serverraum | klug | 108 von 200 |
-| Kantine | klug | 98 von 200 |
+| Serverraum | klug | 95 von 200 |
+| Kantine | klug | 46 von 100 |
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
+**Leben der Bosse:** immer runde Tausender (Enrico, 26.12.2026). 12 Uhr 1.000, 15 Uhr 4.000, 17 Uhr 18.000 bis 20.000. Mit der Umstellung von 950, 3.600 und 19.500 gewann der kluge Bot im Großraumbüro 112 statt 118 von 200 Runden, im Serverraum 95 von 200 und in der Kantine 46 von 100. Erkältete Kollegin und Mikromanagerin waren dabei noch nicht im Spiel, mit ihnen waren es im Großraumbüro 70 von 100.
+
 ## Streichen
 - **Für alle:** Einmal pro Runde darf jeder eine Waffe oder Ausstattung aus den Angeboten streichen, auch in der täglichen Schicht. Das Upgrade „Veto“ gibt weitere Male dazu, dort zählt es wie alle Käufe nicht.
-- **Was passiert:** Das Gestrichene kommt an diesem Tag nicht wieder, nur seine Karte wird ersetzt. Die übrigen neuen Waffen oder Ausstattungen rücken nach, sonst käme insgesamt seltener etwas Neues. Was man schon trägt, bleibt, wird aber nicht mehr verbessert. Eine Beförderung und das Butterbrot lassen sich nicht streichen.
+- **Was passiert:** Das Gestrichene kommt an diesem Tag nicht wieder, nur seine Karte wird ersetzt. Die übrigen neuen Waffen oder Ausstattungen rücken nach, sonst käme insgesamt seltener etwas Neues. Was man schon trägt, bleibt, wird aber nicht mehr verbessert. Beförderung, kleine Boni und Butterbrot lassen sich nicht streichen.
 - **Schwierigkeit:** Der normale Tag wird etwas leichter. Ohne Käufe gewann der kluge Bot vorher 105 von 200 Runden, mit einmal Streichen 125 von 200.
 
 ## Upgrades im Büro-Shop
@@ -65,7 +67,7 @@ Die Abschwächung ändert also wenig: Wer alles gekauft hat, hat es auch am schw
 - **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann mit Drucker und Meeting 180 von 400 Runden, mit den neuen Bossen 95 von 200. Zusammen mit Dieb und Kopierer waren es danach 108 von 200.
 
 ## Gegner im Serverraum
-Im Serverraum sollen nicht dieselben Gegner erscheinen wie im Büro (Enrico, 26.12.2026). Jeder hat dort einen Vertreter: Fehlermeldung, Datenpaket, Festplatte, Router, Pop-up-Fenster, Logdatei, Datenkrake und Backup-Laufwerk. Nur Berater und Quasselkollege kommen überall vor.
+Im Serverraum sollen nicht dieselben Gegner erscheinen wie im Büro (Enrico, 26.12.2026). Jeder hat dort einen Vertreter: Fehlermeldung, Datenpaket, Festplatte, Router, Pop-up-Fenster, Logdatei, Datenkrake und Backup-Laufwerk. Nur Berater, Quasselkollege, Mikromanagerin und erkältete Kollegin kommen überall vor.
 
 - **Gleiche Werte, gleiches Verhalten:** Vertreter erben beides vom Original (`like` in `src/data/foes.js`). Das Verhalten im Code fragt nach `e.role`, also wen jemand vertritt, Zeichnung und Hinweis nach `e.k`. Anteile je Stockwerk stehen in `PLACES` in `src/data/days.js`.
 - **Keine Haftnotizen mehr:** Vorher ersetzte die Fehlermeldung nur 60 % davon, jetzt alle.
@@ -86,6 +88,21 @@ Gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro:
 | zufällig | 4 von 80 | 10 von 80 |
 
 In der ersten Runde (`--weapons start`) gewann der kluge Bot nachher 35 von 80 Runden, im Serverraum mit allen Waffen 37 von 80.
+
+## Erkältete Kollegin und Mikromanagerin
+Beide zwingen dazu, die Position zu ändern, statt nur mehr Schaden zu machen. Sie kommen in allen Stockwerken vor, höchstens zwei von jeder Sorte gleichzeitig, und ersetzen im Tagesablauf zum Teil Telefon, Dieb und E-Mail.
+
+- **Erkältete Kollegin, ab 14 Uhr:** Sie bleibt stehen und holt 0,9 Sekunden lang Luft, ein roter Kreis zeigt, wohin sie niest. Die Richtung steht dann fest. Die Wolke bleibt 2,6 Sekunden und schadet der Spielfigur und anderen Gegnern, aber weder ihr selbst noch Bossen.
+- **Mikromanagerin, ab 15 Uhr:** In ihrem sichtbaren Blickfeld laden Waffen mit 60 % der Geschwindigkeit, ein Auge über der Spielfigur zeigt es an. Sie dreht sich langsamer, als man um sie herumlaufen kann. Zwei bremsen nicht stärker als eine. Kaffeetassen laden nicht und bleiben unberührt. Bei Feueralarm und Stromausfall schaut sie nicht hin, weil man ihr Blickfeld im Dunkeln nicht sehen würde.
+
+Gemessen mit dem Sachbearbeiter am normalen Tag. Der Bot weicht der Wolke aus, aber weder der Ankündigung noch dem Blick:
+
+| Ort | Bot | Vorher | Nachher |
+|---|---|---|---|
+| Großraumbüro | klug | 169 von 320 | 183 von 320 |
+| Großraumbüro | zufällig | 23 von 240 | 17 von 240 |
+| Serverraum | klug | 176 von 320 | 166 von 320 |
+| Kantine | klug | 98 von 200 | 101 von 200 |
 
 ## Waffen freischalten
 - **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
@@ -117,6 +134,14 @@ Neue Waffen je Runde im Durchschnitt, ohne Käufe, gemessen mit einem Prototyp:
 | zufällig (25 Spielstände) | nachher | 2,4 | 0,6 | 0,6 |
 
 Wer gleich die erste Runde gewinnt, bekommt weiterhin meist fünf Waffen auf einmal (18 von 40). Dem zufälligen Bot fehlte nach sechs Runden die Zimmerpflanze in 13 von 25 Spielständen und der Schaumstoffblaster in 19, vorher je in einem.
+
+## Kleine Boni
+Mit vier Waffen, vier Ausstattungen und allen Beförderungen ist etwa ab Level 44 alles voll. Danach gab es bei jedem Aufstieg nur noch das Butterbrot.
+
+- **Drei Boni ohne Obergrenze:** Fleißsternchen (2 % Schaden), Kurzer Dienstweg (1 % Tempo) und Nervenkeks (5 Leben). Sie gelten nur für die laufende Runde und zählen zusammen, nicht aufeinander.
+- **Nur zum Auffüllen:** Sie kommen erst, wenn weniger als zwei normale Angebote übrig sind. Das Butterbrot bleibt immer als letzte Karte dabei.
+- **Tägliche Schicht:** erst ab dem 1. Januar 2027, damit schon gespielte Tage dieselben Angebote behalten.
+- **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann im Großraumbüro vorher 59 und nachher 55 von 100 Runden. Er sammelt an einem normalen Tag höchstens sieben Boni und meist gar keinen, mehr werden es erst in den Überstunden.
 
 ## Stockwerke
 - **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
@@ -205,13 +230,13 @@ So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am n
 
 | Ziel | Ohne Upgrades | Alle Upgrades |
 |---|---|---|
-| Höchstens 2 Waffen | 14 von 60 | 71 von 120 |
-| Höchstens 2 Ausstattungen | 17 von 60 | 42 von 60 |
-| Nie unter 50 % Leben | 19 von 60 | 53 von 80 |
-| Letzter Boss vor 17:45 Uhr | 14 von 60 | 40 von 80 |
-| 4 Waffen befördern | 22 von 60 | 49 von 80 |
+| Höchstens 2 Waffen | 14 von 60 | 42 von 60 |
+| Höchstens eine Ausstattung | 1 von 60 | 31 von 60 |
+| Nie unter 70 % Leben | 7 von 60 | 46 von 60 |
+| Letzter Boss vor 17:45 Uhr | 14 von 60 | 38 von 60 |
+| 4 Waffen befördern | 22 von 60 | 35 von 60 |
 
-Verworfen: höchstens eine Waffe (8 von 60 mit allen Upgrades) und höchstens eine Ausstattung (1 von 60 ohne, 15 von 60 mit allen Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
+Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
 
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.

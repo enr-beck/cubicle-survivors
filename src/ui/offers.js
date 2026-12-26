@@ -1,11 +1,11 @@
 /* Auswahl beim Levelaufstieg. */
 import { max, random, seededRandom, $, min } from '../util.js';
 import { icon } from '../graphics/sprites.js';
-import { WEAP, PASS, EI } from '../data/weapons.js';
+import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { pl, game, mealFactor } from '../state.js';
+import { pl, extra, game, mealFactor } from '../state.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
@@ -23,11 +23,11 @@ function options(shown = []) {
   /* In der täglichen Schicht ist alles verfügbar, was es an dem Tag schon gab */
   const unlocked = (o) => (game.dailyRun ? !(o.since > game.dailyRun.d) : isUnlocked(o)),
     /* Gestrichenes zählt nicht mit, sonst käme danach insgesamt seltener etwas Neues */
-    available = (k) => unlocked(WEAP[k] || PASS[k]) && !game.banned.includes(k),
+    available = (k) => unlocked(WEAP[k] || PASS[k] || EXTRAS[k]) && !game.banned.includes(k),
     z = game.dailyRun
       ? seededRandom(game.dailyRun.d + 'offers' + game.offerCount + '-' + game.rerollCount + redraw)
       : random;
-  let o = [];
+  const o = [];
   const nw = Object.keys(game.p.w).length,
     np = Object.keys(game.p.p).length,
     qw =
@@ -53,16 +53,30 @@ function options(shown = []) {
       });
   }
   const r = [],
-    n = 3 - shown.length;
-  o = o.filter((q) => !game.banned.includes(q.k) && !shown.some((d) => d.k === q.k));
-  while (r.length < n && o.length) {
-    let s = z() * o.reduce((a, b) => a + b.w, 0),
-      i = 0;
-    while ((s -= o[i].w) > 0 && i < o.length - 1) i++;
-    r.push(o.splice(i, 1)[0]);
+    fresh = (q) => !game.banned.includes(q.k) && !shown.some((d) => d.k === q.k),
+    missing = 3 - shown.length;
+  const draw = (o, count) => {
+    while (r.length < count && o.length) {
+      let s = z() * o.reduce((a, b) => a + b.w, 0),
+        i = 0;
+      while ((s -= o[i].w) > 0 && i < o.length - 1) i++;
+      r.push(o.splice(i, 1)[0]);
+    }
+  };
+  draw(o.filter(fresh), missing);
+  /* Reicht das nicht, kommt das Butterbrot dazu und davor kleine Boni */
+  if (r.length < missing) {
+    const bread = { k: 'bread', x: 1, t: texts.offers.instant },
+      add = fresh(bread);
+    draw(
+      Object.keys(EXTRAS)
+        .filter((k) => available(k))
+        .map((k) => ({ k, x: 1, w: 1, t: texts.offers.extra }))
+        .filter(fresh),
+      add ? missing - 1 : missing,
+    );
+    if (add) r.push(bread);
   }
-  if (r.length < n && !shown.some((d) => d.x))
-    r.push({ k: 'bread', x: 1, t: texts.offers.instant });
   return r;
 }
 
@@ -79,7 +93,7 @@ export function offer(h) {
   $('cards').firstChild.focus({ preventScroll: true });
 }
 
-/* Beförderung und Butterbrot lassen sich nicht streichen */
+/* Beförderung, kleine Boni und Butterbrot lassen sich nicht streichen */
 const strikable = (o) => !o.evo && !o.x;
 
 function paint() {
@@ -90,7 +104,13 @@ function paint() {
       const w = WEAP[o.k],
         q = PASS[o.k];
       let n, ic, d;
-      if (o.x) {
+      if (EXTRAS[o.k]) {
+        const step = EXTRAS[o.k].n;
+        n = texts.extras[o.k].name;
+        ic = EXTRAS[o.k].i;
+        d = texts.extras[o.k].text(step);
+        if (extra(o.k)) d += ' ' + texts.extras[o.k].total(extra(o.k) + step);
+      } else if (o.x) {
         n = texts.offers.sandwich;
         ic = 'bread';
         d = texts.offers.sandwichText(SANDWICH * mealFactor());
@@ -144,7 +164,13 @@ export function choose(i) {
     strike(i);
     return;
   }
-  if (o.x) game.p.hp = min(game.p.mh, game.p.hp + SANDWICH * mealFactor());
+  if (EXTRAS[o.k]) {
+    game.p.extras[o.k] = (game.p.extras[o.k] || 0) + 1;
+    if (o.k === 'cookie') {
+      game.p.mh += EXTRAS.cookie.n;
+      game.p.hp += EXTRAS.cookie.n;
+    }
+  } else if (o.x) game.p.hp = min(game.p.mh, game.p.hp + SANDWICH * mealFactor());
   else if (o.ps) {
     game.p.p[o.k] = pl(o.k) + 1;
     if (o.k === 'thickskin') {

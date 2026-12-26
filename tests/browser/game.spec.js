@@ -204,6 +204,19 @@ for (const [language, texts] of Object.entries({ de, en }))
       await readable('#level');
     }
 
+    /* kleine Boni, wenn alles andere voll ist, mit hohen Summen */
+    await page.evaluate(() => {
+      const { decline, s } = window.test,
+        { p } = s;
+      decline();
+      p.w = { stapler: 6, mugs: 6, punch: 6, spill: 6 };
+      p.p = { caffeine: 5, thickskin: 5, tiepin: 5, fruit: 5 };
+      p.extras = { praise: 60, shortcut: 60, cookie: 60 };
+      p.xp = p.need;
+    });
+    await expect(page.locator('#cards em').first()).toHaveText(texts.offers.extra);
+    await readable('#level');
+
     /* Ende mit allen Waffen im Vergleich, erst am normalen Tag, dann in der täglichen Schicht */
     const win = () =>
       page.evaluate((weapons) => {

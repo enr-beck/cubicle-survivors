@@ -2,6 +2,22 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.42] - 2026-12-26
+
+### Neu
+- Sind Waffen und Ausstattung voll ausgebaut, gibt es beim Levelaufstieg kleine Boni, die sich unbegrenzt stapeln: 2 % mehr Schaden, 1 % mehr Tempo oder 5 mehr Leben. In der täglichen Schicht gibt es sie ab dem 1. Januar 2027.
+
+## [0.1.41] - 2026-12-26
+
+### Geändert
+- Alle Bosse haben jetzt einen runden Grundwert an Leben. Die Bosse um 12 und 15 Uhr und die Kantinenchefin halten etwas mehr aus.
+
+## [0.1.40] - 2026-12-26
+
+### Neu
+- Ab 14 Uhr mischt sich eine erkältete Kollegin unter die Gegner. Ein roter Kreis zeigt, wohin sie gleich niest, und die Wolke schadet dir und anderen Gegnern.
+- Ab 15 Uhr schaut dir die Mikromanagerin aus einigem Abstand zu. Solange du in ihrem Blickfeld stehst, laden deine Waffen langsamer.
+
 ## [0.1.39] - 2026-12-26
 
 ### Behoben

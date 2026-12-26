@@ -18,6 +18,15 @@ Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschl�
 | Drehstuhl-Raser | nimmt Anlauf und rast geradeaus, prallt an Möbeln ab | 14 Uhr |
 | Betriebsprüfer | trägt einen Aktenschild und ist nur von hinten oder durch Pfützen und Pflanzen verwundbar | 15 Uhr |
 
+Dazu vier weitere Kollegen, die wie die erkältete Kollegin und die Mikromanagerin über ihre Position stören:
+
+| Kollege | Wo | Verhalten |
+|---|---|---|
+| Betriebsrätin | überall | Bei Gegnern in ihrer Nähe prallt der erste Treffer ab |
+| Geburtstagskind | Großraumbüro | verteilt Kuchenstücke, die Gegner heilen. Man kann sie ihnen wegschnappen |
+| Systemadministrator | Serverraum | sperrt mit Absperrband für einige Sekunden einen Gang |
+| Vordrängler | Kantine | rempelt sich mit Anlauf geradeaus durch und schiebt dabei andere Gegner zur Seite |
+
 - **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
 
 ## Neue Bosse

@@ -46,6 +46,16 @@
           y += (dy / d) * caution * 8;
         }
       }
+      /* Wolken der erkälteten Kollegin sieht er, die Vorwarnung und den Blick der Mikromanagerin nicht */
+      for (const q of s.clouds || []) {
+        const dx = p.x - q.x || 0.1,
+          dy = p.y - q.y,
+          d = Math.hypot(dx, dy);
+        if (d < 95) {
+          x += (dx / d) * caution * 12;
+          y += (dy / d) * caution * 12;
+        }
+      }
       /* aus den angezeigten Kreisen von Kellenschlag und Virus-Mail läuft er heraus */
       for (const q of [...(s.ladles || []), ...s.foes.filter((e) => e.fuse > 0)]) {
         const dx = p.x - q.x || 0.1,
@@ -114,7 +124,8 @@
       const weapon = Object.keys(ACCESSORIES).find((k) => ACCESSORIES[k] === o.k);
       return (p.w[weapon] ? 3 : 1) - (p.p[o.k] || 0) * 0.4 + Math.random();
     }
-    if (o.x) return Math.random();
+    /* Das Butterbrot lohnt sich nur bei wenig Leben, kleine Boni immer */
+    if (o.x) return o.k === 'bread' && p.hp > p.mh / 2 ? 0 : Math.random();
     const fresh = Object.keys(p.w).length < 3 ? 3 : 1.5;
     return (p.w[o.k] ? 2.5 + p.w[o.k] * 0.2 : fresh) + Math.random();
   }
