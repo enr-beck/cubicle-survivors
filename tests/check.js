@@ -685,12 +685,13 @@ const CHECKS = {
     const figures = new Set(Array.from({ length: 365 }, (_, i) => day(2027, 1, i + 1).character));
     assert.deepStrictEqual([...figures].sort(), Object.keys(CAREER.CHARACTERS).sort());
   },
-  'Daily shift: server room and canteen each appear on about every fourth day'() {
-    const share = { office: 0, server: 0, canteen: 0 };
+  'Daily shift: the open-plan office appears on about 40% of the days, the other floors on 20% each'() {
+    const share = { office: 0, server: 0, canteen: 0, executive: 0 };
     for (let i = 0; i < 365; i++) share[day(2027, 1, i + 1).place] += 1 / 365;
-    assert(Math.abs(share.office - 0.5) < 0.08);
-    assert(Math.abs(share.server - 0.25) < 0.08);
-    assert(Math.abs(share.canteen - 0.25) < 0.08);
+    assert(Math.abs(share.office - 0.4) < 0.08);
+    assert(Math.abs(share.server - 0.2) < 0.08);
+    assert(Math.abs(share.canteen - 0.2) < 0.08);
+    assert(Math.abs(share.executive - 0.2) < 0.08);
   },
   'Characters: every weapon has exactly one character, all except the first have a task'() {
     const list = Object.values(CAREER.CHARACTERS);
@@ -1345,6 +1346,7 @@ const CHECKS = {
     for (const [place, ...thieves] of [
       ['server', 'octopus', 'error'],
       ['canteen', 'cutlery', 'pea'],
+      ['executive', 'piggybank', 'card'],
     ]) {
       startIdle();
       game.place = place;

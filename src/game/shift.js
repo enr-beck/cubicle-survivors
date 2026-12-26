@@ -5,7 +5,8 @@ import { CHARACTERS } from '../data/career.js';
 /* Day for an ID like 2026-12-25, at noon, so that daylight saving time does not shift it */
 export const shiftDate = (d) => new Date(d + 'T12:00');
 
-const placeOn = (r) => (r < 0.5 ? 'office' : r < 0.75 ? 'server' : 'canteen');
+const placeOn = (r) =>
+  r < 0.4 ? 'office' : r < 0.6 ? 'server' : r < 0.8 ? 'canteen' : 'executive';
 
 export function dailyShift(t = new Date()) {
   const j = t.getFullYear(),

@@ -2919,6 +2919,328 @@ export const ART = {
         dot(c, x, y + f * 5, 1.8, '#ff8a3c');
     },
   ],
+  /* Executive floor: business card with a monogram */
+  card: [
+    50,
+    44,
+    (c, f) => {
+      legs(c, 8, f);
+      box(c, -20, -34, 40, 26, 3, '#fbf6e9');
+      box(c, -20, -34, 40, 6, 2, '#8f2f3a', false);
+      trace(c, 'M-20-28L20-28', '#ffd94a', 1.8);
+      box(c, -20, -34, 40, 26, 3, 'transparent');
+      dot(c, 14, -14, 3.6, '#ffd94a', true);
+      trace(c, 'M-16-12l9 0M-16-15.5l5 0', '#a79fae', 1.6);
+      eyes(c, 0, -22, 6.5, 4.4);
+      line(
+        c,
+        [
+          [-3, -12.5],
+          [1, -14.5],
+          [6, -12.5],
+        ],
+        2.5,
+      );
+    },
+  ],
+  /* Paper plane folded from a share certificate */
+  share: [
+    72,
+    50,
+    (c, f) => {
+      const w = f * 3;
+      for (const s of [-1, 1])
+        poly(
+          c,
+          [
+            [0, -40],
+            [s * 31, -22 - w],
+            [s * 9, -14],
+          ],
+          s < 0 ? '#e9f5dc' : '#cfe6b8',
+        );
+      for (const s of [-1, 1]) {
+        trace(c, `M${s * 8}-31L${s * 24}${-22 - w}`, '#5cae5a', 1.8);
+        trace(c, `M${s * 14}-19L${s * 22}${-20 - w}`, 'rgba(47,107,79,.55)', 1.5);
+      }
+      poly(
+        c,
+        [
+          [0, -42],
+          [11, -16],
+          [0, -4],
+          [-11, -16],
+        ],
+        '#fff',
+      );
+      trace(c, 'M0-13L0-6', '#8c8494', 1.6);
+      dot(c, 0, -34, 2.6, '#ffd94a');
+      eyes(c, 0, -22, 5.5, 4.4);
+      trace(c, 'M-3-13.5q3-2.5 6 0', INK, 2);
+    },
+  ],
+  safe: [
+    64,
+    62,
+    (c, f) => {
+      legs(c, 13, f, 9);
+      box(c, -24, -52, 48, 45, 5, '#5b6488');
+      box(c, -19, -47, 38, 35, 3, '#7e89ad');
+      for (const y of [-41, -20]) box(c, -26, y, 6, 8, 2, '#c7d0dc');
+      trace(c, 'M-16-44L-2-44', SHINE, 2);
+      for (const [x, y] of [
+        [-15, -16],
+        [15, -16],
+        [15, -43],
+      ])
+        dot(c, x, y, 1.5, '#454d6e');
+      eyes(c, 0, -34, 8, 5.2);
+      /* wheel lock as a mouth */
+      dot(c, 0, -20, 6.5, '#ffd94a', true);
+      c.save();
+      c.translate(0, -20);
+      c.rotate(f * 0.7);
+      trace(c, 'M-4.5 0L4.5 0M0-4.5L0 4.5', INK, 2);
+      c.restore();
+    },
+  ],
+  /* Conference phone on eight legs */
+  spider: [
+    92,
+    54,
+    (c, f) => {
+      for (const s of [-1, 1])
+        for (let i = 0; i < 4; i++) {
+          const x = s * (21 + i * 5),
+            lift = f * (i % 2 ? 3 : -3) * s;
+          line(
+            c,
+            [
+              [s * (6 + i * 2), -20],
+              [x, -34 + i * 5 + lift],
+              [x + s * 5, -4 - (i === 0 ? 3 : 0) + lift * 0.6],
+            ],
+            3.4,
+          );
+        }
+      poly(
+        c,
+        [
+          [-9, -42],
+          [9, -42],
+          [23, -14],
+          [15, -8],
+          [-15, -8],
+          [-23, -14],
+        ],
+        '#4b4562',
+      );
+      for (const [x, y] of [
+        [-13, -13],
+        [13, -13],
+      ])
+        for (const u of [-3, 0, 3]) dot(c, x + u, y, 1.1, '#a79fae');
+      box(c, -7, -39, 14, 6, 1.5, '#8ff0a8');
+      trace(c, 'M-4-36l5 0', '#235140', 1.6);
+      eyes(c, 0, -25, 7.5, 5);
+      line(
+        c,
+        [
+          [-5, -13],
+          [0, -15],
+          [5, -13],
+        ],
+        2.5,
+        '#ff8d80',
+      );
+    },
+  ],
+  orgchart: [
+    66,
+    72,
+    (c, f) => {
+      legs(c, 13, f, 9);
+      trace(c, 'M0-42L0-28M-19-14L-19-28L19-28L19-14', INK, 4);
+      for (const [x, q] of [
+        [-19, '#6fd0ff'],
+        [19, '#8ff0a8'],
+      ]) {
+        box(c, x - 11, -24, 22, 16, 3, q);
+        trace(c, `M${x - 6}-18l12 0M${x - 6}-14l7 0`, 'rgba(31,26,36,.5)', 1.8);
+      }
+      box(c, -19, -63, 38, 27, 4, '#ffd94a');
+      trace(c, 'M-14-59L6-59', SHINE, 2);
+      eyes(c, 0, -52, 7.5, 5);
+      line(
+        c,
+        [
+          [-5, -41],
+          [0, -43],
+          [5, -41],
+        ],
+        2.5,
+      );
+      box(c, -8, -25, 16, 12, 2, '#ff9dae');
+    },
+  ],
+  orgbox: [
+    34,
+    34,
+    (c, f) => {
+      legs(c, 5, f, 6);
+      trace(c, 'M0-23L0-30', INK, 3.4);
+      box(c, -12, -24, 24, 18, 3, '#6fd0ff');
+      trace(c, 'M-8-20.5L2-20.5', SHINE, 1.8);
+      eyes(c, 0, -15, 5, 3.6, 0);
+    },
+  ],
+  /* Presentation on a flip-up screen */
+  slides: [
+    62,
+    66,
+    (c, f) => {
+      for (const s of [-1, 1])
+        line(
+          c,
+          [
+            [s * 6, -18],
+            [s * 13 + f * s * 3, -2],
+          ],
+          4,
+        );
+      box(c, -24, -54, 48, 40, 3, '#fff');
+      box(c, -24, -54, 48, 9, 2, '#e0843c', false);
+      box(c, -24, -54, 48, 40, 3, 'transparent');
+      box(c, -27, -59, 54, 7, 3, '#5b6488');
+      trace(c, 'M-20-49.5L-4-49.5', '#fff', 2.4);
+      eyes(c, 0, -37, 8, 5);
+      for (const [y, w] of [
+        [-25, 13],
+        [-19.5, 8],
+      ]) {
+        dot(c, -17, y, 1.9, '#e0843c');
+        trace(c, `M-13 ${y}l${w} 0`, '#8c8494', 2);
+      }
+      box(c, 5, -23, 4, 6, 0, '#5cae5a', false);
+      box(c, 10.5, -27, 4, 10, 0, '#3d6fd0', false);
+      box(c, 16, -25, 4, 8, 0, '#dc3a35', false);
+    },
+  ],
+  piggybank: [
+    76,
+    62,
+    (c, f) => {
+      for (const [w, q] of [
+        [12, INK],
+        [7, '#e0788c'],
+      ])
+        for (const [x, l] of [
+          [-15, f],
+          [-3, -f],
+          [6, f],
+          [18, -f],
+        ])
+          line(
+            c,
+            [
+              [x, -14],
+              [x + l * 4, -6],
+            ],
+            w,
+            q,
+          );
+      trace(c, `M-25-29q-7-1-5-7t5 1`, INK, 3);
+      dot(c, 0, -28, 25, '#ff9dae', true, 19);
+      for (const x of [4, 20])
+        poly(
+          c,
+          [
+            [x - 5, -43],
+            [x + 1, -53],
+            [x + 6, -41],
+          ],
+          '#e0788c',
+        );
+      trace(c, 'M-17-39Q-9-45-2-45', SHINE, 3);
+      /* slot with a stolen paper clip */
+      trace(c, 'M-14-46L-3-47', INK, 3.6);
+      trace(c, 'M-10-47l0-9q2.500-3 5 0l0 8', '#3d8ac4', 2);
+      dot(c, 24, -24, 6.5, '#e0788c', true, 7.5);
+      for (const x of [22, 26]) dot(c, x, -24, 1.4, INK);
+      eyes(c, 10, -32, 7, 4.8);
+      trace(c, 'M8-19q6 4 11 1', INK, 2.4);
+    },
+  ],
+  /* Signature machine: an arm with a fountain pen signs everything */
+  autopen: [
+    72,
+    82,
+    (c, f) => {
+      legs(c, 14, f, 9);
+      box(c, -26, -46, 52, 38, 5, '#7a4a3a');
+      box(c, 15, -43, 9, 32, 3, '#5f3629', false);
+      box(c, -26, -46, 52, 7, 3, '#ffd94a');
+      trace(c, 'M-21-34L-21-14', 'rgba(255,255,255,.35)', 2.4);
+      eyes(c, -3, -30, 8, 5.4);
+      /* signed sheet comes out of the mouth */
+      box(c, -17, -21, 28, 5, 2, INK);
+      poly(
+        c,
+        [
+          [-14, -19],
+          [8, -19],
+          [10 + f, -5],
+          [-13 + f, -5],
+        ],
+        '#fff',
+      );
+      trace(c, 'M-10-10q3-6 5 0t5-1 5 0', '#3d6fd0', 1.8);
+      line(
+        c,
+        [
+          [18, -46],
+          [22, -66 + f * 2],
+          [3, -70 + f * 3],
+        ],
+        6,
+      );
+      line(
+        c,
+        [
+          [18, -46],
+          [22, -66 + f * 2],
+          [3, -70 + f * 3],
+        ],
+        2.6,
+        '#c7d0dc',
+      );
+      dot(c, 22, -66 + f * 2, 3.4, '#ffd94a', true);
+      c.save();
+      c.translate(3, -70 + f * 3);
+      c.rotate(0.35);
+      box(c, -4, -9, 8, 18, 3, '#28324a');
+      poly(
+        c,
+        [
+          [-3, 9],
+          [3, 9],
+          [0, 16],
+        ],
+        '#ffd94a',
+      );
+      c.restore();
+    },
+  ],
+  /* what the presentation bursts into */
+  bulletpoint: [
+    30,
+    20,
+    (c) => {
+      box(c, -13, -15, 26, 11, 3, '#fff');
+      dot(c, -7.5, -9.5, 2.8, '#e0843c');
+      trace(c, 'M-2-9.5l10 0', '#5b6488', 2.6);
+    },
+  ],
   /* Paper shredder: slot with teeth on top, strips behind the window of its bin */
   shredder: [
     150,
@@ -5241,6 +5563,7 @@ for (const k of [
   'error packet drive router ad miniad log octopus backup virus cabinet hacker update rack',
   'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',
   'queue guest guest2 guest3 table traycart tray',
+  'card share safe spider orgchart orgbox slides piggybank autopen',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);
