@@ -1,0 +1,942 @@
+/* Large portraits of the bosses for the moment they appear. Each one fills a square from 0 to 200 and is a
+   close-up of the figure in art.js. Bosses without a portrait show that figure instead, see paintBoss. */
+import { TAU, cos, sin, max } from '../util.js';
+import { INK, pen, dot } from './primitives.js';
+import { ART } from './art.js';
+import { form, patch, stroke, band, SHADE, SOFT, GLOW } from './portraits.js';
+
+const part = (c, d, fill, inside, width = 4) => form(c, d, fill, inside, width);
+const rect = (x, y, w, h, r = 4) =>
+  `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+const round = (x, y, r, q = r) =>
+  `M${x - r} ${y}A${r} ${q} 0 1 1 ${x + r} ${y}A${r} ${q} 0 1 1 ${x - r} ${y}Z`;
+
+/* Angry eye. side: -1 left, 1 right, 0 without a brow. color: iris, brow: colour for dark faces */
+function eye(c, x, y, r, side, color, look = [0, 0], brow = INK) {
+  part(
+    c,
+    round(x, y, r),
+    '#fff',
+    () => {
+      const [u, v] = [x - side * r * 0.16 + look[0], y + r * 0.12 + look[1]];
+      dot(c, u, v, r * 0.6, INK);
+      dot(c, u, v, r * 0.52, color);
+      for (let i = 0; i < 12; i++) {
+        const w = (i / 12) * TAU;
+        stroke(
+          c,
+          `M${u + cos(w) * r * 0.3} ${v + sin(w) * r * 0.3}L${u + cos(w) * r * 0.48} ${v + sin(w) * r * 0.48}`,
+          r * 0.05,
+          'rgba(20,8,30,.45)',
+        );
+      }
+      dot(c, u, v, r * 0.27, INK);
+      dot(c, u - r * 0.2, v - r * 0.24, r * 0.16, '#fff');
+      dot(c, u + r * 0.2, v + r * 0.24, r * 0.08, '#fff');
+      /* small veins and the shadow of the lid */
+      stroke(
+        c,
+        `M${x + side * r * 0.95} ${y + r * 0.2}l${-side * r * 0.3} ${r * 0.08}M${x + side * r * 0.8} ${y + r * 0.55}l${-side * r * 0.26} ${-r * 0.1}`,
+        r * 0.05,
+        'rgba(220,58,53,.65)',
+      );
+      patch(c, `M${x - r} ${y - r}h${2 * r}v${r * 0.62}h${-2 * r}Z`, SHADE);
+    },
+    max(2.4, r * 0.15),
+  );
+  if (side)
+    stroke(
+      c,
+      `M${x + side * r * 1.2} ${y - r * 1.35}L${x - side * r * 0.95} ${y - r * 0.62}`,
+      r * 0.36,
+      brow,
+    );
+}
+
+/* Background: rays from the middle */
+function rays(c, color, light) {
+  c.fillStyle = color;
+  c.fillRect(0, 0, 200, 200);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU + 0.1,
+      b = a + TAU / 24;
+    patch(
+      c,
+      `M100 104L${100 + cos(a) * 200} ${104 + sin(a) * 200}L${100 + cos(b) * 200} ${104 + sin(b) * 200}Z`,
+      light,
+    );
+  }
+}
+
+/* Chewed-up sheet of paper with lines */
+const paper = (c, d, lines) =>
+  part(c, d, '#fff', () => stroke(c, lines, 2.4, 'rgba(90,80,110,.5)'), 3);
+
+const PORTRAITS = {
+  printer: {
+    back: ['#e0843c', '#eb9c57'],
+    paint: (c) => {
+      paper(c, 'M52 52L58 8L96 14L142 4L148 52Z', 'M68 22L130 16M66 31L112 28M65 40L136 36');
+      part(c, rect(16, 46, 168, 170, 14), '#ddd8cc', () => {
+        patch(c, 'M154 40H190V210H154Z', 'rgba(110,95,90,.3)');
+        patch(c, 'M22 52H30V200H22Z', 'rgba(255,255,255,.7)');
+        stroke(c, 'M16 82H184', 2.4, SHADE);
+        stroke(
+          c,
+          'M162 104h14M162 112h14M162 120h14M162 128h14M162 136h14',
+          3,
+          'rgba(60,45,70,.45)',
+        );
+        /* coffee ring and dust */
+        c.save();
+        c.lineWidth = 2.4;
+        c.strokeStyle = 'rgba(138,79,44,.35)';
+        c.beginPath();
+        c.arc(36, 180, 14, 0.5, 5.6);
+        c.stroke();
+        c.restore();
+        for (const [x, y] of [
+          [26, 58],
+          [174, 58],
+          [174, 188],
+        ]) {
+          dot(c, x, y, 2.8, '#8c8494');
+          stroke(c, `M${x - 1.6} ${y - 1.6}l3.2 3.2`, 1);
+        }
+      });
+      part(
+        c,
+        rect(28, 53, 66, 22, 4),
+        '#2f5f42',
+        () => {
+          stroke(c, 'M35 61h28M35 68h42', 2.6, '#c9f5a8');
+          patch(c, 'M70 50H84L66 80H52Z', 'rgba(255,255,255,.14)');
+        },
+        3,
+      );
+      for (const [x, q] of [
+        [106, '#5cae5a'],
+        [122, '#ffd94a'],
+        [138, '#8c98a6'],
+      ])
+        part(c, rect(x, 57, 12, 13, 3), q, () => patch(c, `M${x} 57h12v4h-12Z`, GLOW), 2.4);
+      dot(c, 170, 65, 14, 'rgba(255,70,50,.35)');
+      part(c, round(170, 65, 8), '#ff4a3d', () => dot(c, 167, 62, 2.6, '#fff'), 3);
+      eye(c, 66, 112, 21, -1, '#d9682a');
+      eye(c, 126, 112, 21, 1, '#d9682a');
+      /* slot as a mouth with rollers and chewed paper */
+      part(c, 'M30 146Q96 138 160 146L154 176Q96 186 36 176Z', '#17131d', () => {
+        for (let x = 40; x < 156; x += 22) part(c, rect(x, 142, 15, 10, 3), '#5c5664', null, 2);
+        stroke(c, 'M36 158Q96 152 156 158', 2, 'rgba(255,255,255,.2)');
+      });
+      paper(
+        c,
+        'M44 164L148 162L156 204L134 194L118 206L98 192L80 206L62 194L38 206Z',
+        'M54 173L138 171M52 182L112 181M58 191L82 190M120 190L144 189',
+      );
+      patch(c, 'M120 168Q130 164 133 173Q139 180 128 183Q119 184 117 177Z', 'rgba(31,26,36,.8)');
+      dot(c, 139, 187, 2.6, 'rgba(31,26,36,.8)');
+      patch(c, 'M44 163L148 161L149 167L44 169Z', SHADE);
+    },
+  },
+
+  meeting: {
+    back: ['#7c5aa8', '#8e6cba'],
+    paint: (c) => {
+      for (const x of [6, 146])
+        part(c, rect(x, 34, 48, 90, 16), '#4b4562', () => {
+          stroke(c, `M${x + 12} 52h24M${x + 12} 62h24M${x + 12} 72h24`, 3, 'rgba(255,255,255,.18)');
+          stroke(c, `M${x + 6} 50V104`, 3, 'rgba(255,255,255,.25)');
+        });
+      part(
+        c,
+        'M-20 128Q-20 100 14 98H186Q220 100 220 128V170Q220 196 186 198H14Q-20 196-20 170Z',
+        '#a0623a',
+        () => {
+          for (const y of [110, 122, 186])
+            stroke(c, `M-10 ${y}Q40 ${y - 7} 90 ${y}T210 ${y - 2}`, 2.2, 'rgba(70,30,10,.35)');
+          for (const [x, y] of [
+            [20, 148],
+            [182, 150],
+          ])
+            for (const r of [5, 10, 16])
+              stroke(
+                c,
+                `M${x - r * 1.5} ${y}Q${x} ${y - r} ${x + r * 1.5} ${y}Q${x} ${y + r} ${x - r * 1.5} ${y}Z`,
+                1.8,
+                'rgba(70,30,10,.4)',
+              );
+          stroke(c, 'M-6 104H120M130 104H146', 4, 'rgba(255,255,255,.4)');
+          patch(c, 'M-20 176Q100 190 220 176V210H-20Z', SHADE);
+        },
+      );
+      /* stalks with eyes, one of them is looking at the clock */
+      for (const [x, y, r, side, q] of [
+        [28, 66, 15, 0, '#3d6fd1'],
+        [62, 40, 19, -1, '#2f9e5b'],
+        [100, 66, 16, 0, '#a8405a'],
+        [139, 38, 20, 1, '#d9822b'],
+        [175, 68, 14, 0, '#5b3f9b'],
+      ]) {
+        band(c, `M${x} ${y + r}Q${x - 4} ${y + r + 14} ${x} 102`, 7, '#c98a5f', 5);
+        eye(c, x, y, r, side, q, side ? [0, 0] : [(100 - x) * 0.05, 2]);
+      }
+      part(c, 'M34 126Q100 118 166 126Q160 184 100 186Q40 184 34 126Z', '#2a1220', () => {
+        dot(c, 100, 184, 34, '#c4485a', false, 17);
+        stroke(c, 'M100 170V190', 2.4, 'rgba(70,10,30,.5)');
+        for (let i = 0; i < 8; i++)
+          part(
+            c,
+            `M${36 + i * 16} 118L${52 + i * 16} 118L${44 + i * 16} ${141 + (i % 2) * 4}Z`,
+            '#fff',
+            null,
+            2.4,
+          );
+        for (let i = 0; i < 6; i++)
+          part(
+            c,
+            `M${52 + i * 16} 192L${66 + i * 16} 192L${59 + i * 16} 164Z`,
+            '#efe8dc',
+            null,
+            2.4,
+          );
+      });
+      /* agenda and a cold coffee on the table */
+      c.save();
+      c.translate(4, 160);
+      c.rotate(-0.12);
+      paper(c, 'M0 0H38V34H0Z', 'M6 8h26M6 15h20M6 22h24');
+      c.restore();
+      part(
+        c,
+        'M168 158H192V178Q192 188 180 188Q168 188 168 178Z',
+        '#dc3a35',
+        () => patch(c, 'M184 150H200V190H184Z', SHADE),
+        3,
+      );
+      dot(c, 180, 158, 11, '#5b331c', false, 3);
+      c.save();
+      c.lineWidth = 3;
+      c.strokeStyle = INK;
+      c.beginPath();
+      c.ellipse(180, 158, 12, 4, 0, 0, TAU);
+      c.stroke();
+      c.restore();
+    },
+  },
+
+  manager: {
+    back: ['#c04a3c', '#d05f4c'],
+    paint: (c) => {
+      part(c, 'M-6 206Q-4 156 40 144L78 134H122L160 144Q204 156 206 206Z', '#443d63', () => {
+        for (let x = 2; x < 206; x += 13) stroke(c, `M${x} 130V206`, 1.2, 'rgba(255,255,255,.16)');
+        patch(c, 'M168 140Q182 170 178 206H210V140Z', SHADE);
+      });
+      patch(c, 'M72 134L100 204L128 134Z', '#fff');
+      patch(c, 'M72 134L100 160L128 134V148L100 176L72 148Z', SOFT);
+      part(
+        c,
+        'M92 152H108L106 162L114 194L104 208H96L86 194L94 162Z',
+        '#ffd94a',
+        () => {
+          stroke(c, 'M84 176L112 164M84 192L116 178M88 206L116 194', 4.4, '#c98f1f');
+          patch(c, 'M103 150H120V210H101Z', SOFT);
+        },
+        3,
+      );
+      for (const s of [-1, 1])
+        part(
+          c,
+          `M${100 + s * 32} 132L${100 + s * 54} 144L${100 + s * 44} 156L${100 + s * 50} 164L${100 + s * 8} 206L${100 + s * 2} 202Q${100 + s * 26} 168 ${100 + s * 32} 132Z`,
+          '#574f7c',
+          () =>
+            stroke(
+              c,
+              `M${100 + s * 49} 145L${100 + s * 38} 156L${100 + s * 44} 163L${100 + s * 12} 197`,
+              1.6,
+              GLOW,
+            ),
+          3,
+        );
+      part(c, 'M150 176L156 166L163 174L170 164L176 178Z', '#dc3a35', null, 2.6);
+      for (const s of [-1, 1])
+        part(
+          c,
+          `M${100 + s * 28} 130L${100 + s * 34} 146L${100 + s * 14} 160L100 150Z`,
+          '#fff',
+          () => s > 0 && patch(c, 'M100 150L140 130V160H100Z', SOFT),
+          3,
+        );
+      /* ears with tufts of hair */
+      for (const s of [-1, 1]) {
+        part(c, round(100 + s * 57, 86, 10, 15), '#eeb08c', () =>
+          stroke(c, `M${100 + s * 61} 78Q${100 + s * 53} 84 ${100 + s * 58} 94`, 2.4, SHADE),
+        );
+        part(
+          c,
+          `M${100 + s * 44} 58Q${100 + s * 62} 48 ${100 + s * 64} 62Q${100 + s * 70} 68 ${100 + s * 63} 76Q${100 + s * 62} 86 ${100 + s * 50} 84Z`,
+          '#8c8494',
+          () =>
+            stroke(
+              c,
+              `M${100 + s * 48} 62Q${100 + s * 58} 60 ${100 + s * 60} 70M${100 + s * 48} 72Q${100 + s * 56} 70 ${100 + s * 58} 78`,
+              1.8,
+              'rgba(20,8,30,.4)',
+            ),
+          3,
+        );
+      }
+      part(
+        c,
+        'M46 70Q44 14 100 14Q156 14 154 70Q160 112 142 130Q126 148 100 148Q74 148 58 130Q40 112 46 70Z',
+        '#eeb08c',
+        () => {
+          patch(c, 'M156 30Q140 60 146 90Q146 124 100 144Q140 150 170 120V30Z', SHADE);
+          patch(c, 'M50 76Q46 108 66 128Q50 126 40 100Z', 'rgba(255,255,255,.2)');
+          stroke(c, 'M62 44Q68 26 90 22', 6, 'rgba(255,255,255,.75)');
+          dot(c, 100, 21, 2.6, 'rgba(255,255,255,.75)');
+          /* red with rage */
+          for (const x of [62, 138]) {
+            dot(c, x, 104, 15, 'rgba(222,58,45,.26)', false, 11);
+            dot(c, x, 104, 9, 'rgba(222,58,45,.22)', false, 7);
+          }
+          stroke(
+            c,
+            'M78 38Q100 32 122 38M82 47Q100 42 118 47M94 58V66M106 58V66',
+            2.4,
+            'rgba(130,50,40,.5)',
+          );
+          stroke(c, 'M128 30l7 5l-2 7l6 5M135 35l6-2', 2.4, 'rgba(190,50,50,.65)');
+          stroke(c, 'M64 96Q74 102 86 98M136 96Q126 102 114 98', 2.2, 'rgba(130,50,40,.5)');
+          stroke(c, 'M72 114Q64 122 68 132M128 114Q136 122 132 132', 2.4, 'rgba(130,50,40,.45)');
+          stroke(c, 'M82 142Q100 134 118 142', 2.2, SHADE);
+        },
+      );
+      eye(c, 77, 82, 15, -1, '#6b4426');
+      eye(c, 123, 82, 15, 1, '#6b4426');
+      part(
+        c,
+        'M100 84Q104 94 112 100Q116 110 106 111Q100 114 94 111Q84 110 88 100Q96 94 100 84Z',
+        '#e09a75',
+        () => {
+          patch(c, 'M104 84Q120 100 110 114H124V84Z', SHADE);
+          dot(c, 96, 102, 3, 'rgba(255,255,255,.6)');
+        },
+        2.8,
+      );
+      part(
+        c,
+        'M70 120Q100 114 130 120Q128 138 100 138Q72 138 70 120Z',
+        '#fff',
+        () => {
+          stroke(
+            c,
+            'M69 128H131M80 114V140M90 114V140M100 114V140M110 114V140M120 114V140',
+            1.8,
+            '#a79fae',
+          );
+          part(c, 'M110 114H120V128H110Z', '#ffd94a', null, 1.6);
+        },
+        3.4,
+      );
+      /* steam from the ears */
+      for (const s of [-1, 1])
+        for (const [x, y, r] of [
+          [78, 72, 8],
+          [88, 62, 6],
+          [84, 50, 4.5],
+        ])
+          dot(c, 100 + s * x, y, r, 'rgba(255,255,255,.75)');
+    },
+  },
+
+  cabinet: {
+    back: ['#2f7f8c', '#3d93a0'],
+    paint: (c) => {
+      for (const [d, q] of [
+        ['M24 110Q-14 120 6 158T-6 206', '#dc3a35'],
+        ['M176 104Q214 116 192 152T206 206', '#ffd94a'],
+        ['M172 126Q196 138 178 170T188 206', '#6fd0ff'],
+      ]) {
+        band(c, d, 7, q, 5);
+        stroke(c, d, 1.6, 'rgba(255,255,255,.4)');
+      }
+      for (const [x, y, r] of [
+        [52, 12, 11],
+        [68, 4, 14],
+        [88, 10, 10],
+      ])
+        dot(c, x, y, r, 'rgba(60,50,70,.55)');
+      part(c, rect(22, 14, 156, 210, 12), '#474d6b', () => {
+        patch(c, 'M156 10H182V210H156Z', '#363b56');
+        stroke(c, 'M28 26V200', 4, 'rgba(255,255,255,.3)');
+        stroke(
+          c,
+          'M160 90h12M160 99h12M160 108h12M160 117h12M160 126h12',
+          3,
+          'rgba(255,255,255,.25)',
+        );
+        for (const y of [24, 188]) dot(c, 167, y, 3, '#8087a8');
+      });
+      part(c, rect(36, 26, 116, 200, 6), '#1d2033', null, 3.4);
+      const slot = (y, color, seed) =>
+        part(
+          c,
+          rect(43, y, 102, 17, 3),
+          color,
+          () => {
+            for (let i = 0; i < 4; i++)
+              dot(
+                c,
+                53 + i * 9,
+                y + 8.5,
+                3,
+                ['#8ff0a8', '#ffd94a', '#dc3a35', '#8ff0a8'][(i + seed) % 4],
+              );
+            stroke(c, `M94 ${y + 6}h42M94 ${y + 11}h42`, 2.2, 'rgba(255,255,255,.25)');
+            stroke(c, `M44 ${y + 2}h100`, 1.4, 'rgba(255,255,255,.22)');
+          },
+          2.2,
+        );
+      slot(32, '#363b56', 0);
+      slot(180, '#565d80', 2);
+      eye(c, 70, 88, 20, -1, '#1fa3c4', [0, 0], '#8087a8');
+      eye(c, 120, 88, 20, 1, '#1fa3c4', [0, 0], '#8087a8');
+      /* jagged mouth, inside it glows */
+      part(
+        c,
+        'M46 122L62 134L78 124L94 136L110 124L126 134L142 122L138 168L122 158L108 170L94 159L80 170L66 158L50 168Z',
+        '#dc3a35',
+        () => {
+          patch(
+            c,
+            'M54 138L70 146L94 146L118 146L134 138L130 156L108 158L94 152L80 158L58 156Z',
+            '#ff8a3c',
+          );
+          patch(c, 'M68 146L94 150L120 146L108 154H80Z', '#ffd94a');
+        },
+        3.6,
+      );
+      /* lightning */
+      for (const d of [
+        'M168 30L190 26L180 48L196 48L164 84L172 58L158 60Z',
+        'M34 150L16 148L24 164L10 166L36 190L30 172L42 170Z',
+      ])
+        part(c, d, '#ffd94a', () => stroke(c, 'M172 34L186 31M24 152L32 153', 2.4, '#fff'), 3.2);
+      c.save();
+      c.translate(120, 34);
+      c.rotate(0.08);
+      paper(c, 'M0 0H26V22H0Z', 'M4 7h18M4 13h12');
+      c.restore();
+    },
+  },
+
+  hacker: {
+    back: ['#1c3a34', '#234a41'],
+    paint: (c) => {
+      for (let i = 0; i < 11; i++)
+        for (let j = 0; j < 13; j++)
+          if ((i * 7 + j * 5) % 4) {
+            const x = 8 + i * 18,
+              y = 8 + j * 16;
+            if ((i + j * 3) % 3) stroke(c, `M${x} ${y}v7`, 2.2, 'rgba(143,240,168,.38)');
+            else stroke(c, `M${x - 2.4} ${y}h4.8v7h-4.8Z`, 1.8, 'rgba(143,240,168,.38)');
+          }
+      part(c, 'M-4 206Q0 150 52 138H148Q200 150 204 206Z', '#5b4a80', () => {
+        patch(c, 'M160 140Q176 170 172 206H210V140Z', SHADE);
+        stroke(c, 'M30 156Q22 176 24 204M170 156Q178 176 176 204', 3, 'rgba(20,10,44,.45)');
+      });
+      part(c, 'M42 140Q14 6 100 4Q186 6 158 140Q100 172 42 140Z', '#6d5a96', () => {
+        patch(c, 'M130 6Q176 40 148 146L176 140V6Z', SHADE);
+        stroke(c, 'M44 118Q26 30 84 14', 6, 'rgba(255,255,255,.25)');
+        stroke(
+          c,
+          'M100 4Q96 12 100 20M54 40Q62 34 70 34M150 50Q142 40 134 38M46 100Q52 104 58 104',
+          2.6,
+          'rgba(20,10,44,.45)',
+        );
+      });
+      part(c, 'M58 130Q40 30 100 28Q160 30 142 130Q100 156 58 130Z', '#17151f', () => {
+        /* the screen lights the face from below */
+        const q = c.createRadialGradient(100, 160, 8, 100, 150, 86);
+        q.addColorStop(0, 'rgba(143,240,168,.6)');
+        q.addColorStop(1, 'rgba(143,240,168,0)');
+        c.fillStyle = q;
+        c.fillRect(40, 20, 120, 140);
+        patch(c, 'M92 92Q100 88 108 92L112 108Q100 114 88 108Z', 'rgba(143,240,168,.16)');
+        stroke(c, 'M66 52Q80 36 100 35', 2.4, 'rgba(255,255,255,.12)');
+      });
+      eye(c, 79, 82, 16, -1, '#2fae62', [0, 0], '#4f9c6b');
+      eye(c, 121, 82, 16, 1, '#2fae62', [0, 0], '#4f9c6b');
+      part(
+        c,
+        'M72 112Q104 126 132 106Q126 134 100 134Q78 132 72 112Z',
+        '#0d0b12',
+        () => {
+          stroke(c, 'M72 112Q104 126 132 106', 7, '#d5ffe0');
+          stroke(c, 'M84 112V122M94 114V124M104 114V124M114 112V122M124 106V118', 1.6, '#17151f');
+        },
+        0,
+      );
+      stroke(c, 'M70 111Q104 126 134 104', 3.4, '#8ff0a8');
+      for (const s of [-1, 1]) {
+        band(c, `M${100 + s * 34} 142Q${100 + s * 40} 154 ${100 + s * 36} 170`, 3, '#e6def5', 3);
+        stroke(c, `M${100 + s * 36} 170v6`, 5.4, '#8c8494');
+      }
+      /* laptop with stickers */
+      part(c, rect(34, 160, 132, 60, 8), '#cbd3dd', () => {
+        stroke(c, 'M42 166H130', 3, '#fff');
+        patch(c, 'M140 156H170V206H128Z', SHADE);
+        stroke(c, 'M94 174L106 184L94 194M110 195h14', 5, '#2f9e5b');
+        dot(c, 60, 184, 10, '#dc3a35');
+        dot(c, 57, 182, 2, '#fff');
+        dot(c, 63, 182, 2, '#fff');
+        stroke(c, 'M56 189h8', 2, '#fff');
+        c.fillStyle = '#ffd94a';
+        c.fillRect(140, 176, 16, 11);
+      });
+      /* gloved fingers over the edge */
+      for (const x of [28, 40, 52, 136, 148, 160])
+        part(
+          c,
+          rect(x, 154, 11, 20, 5),
+          '#2a2436',
+          () => stroke(c, `M${x + 3} 157v7`, 2, 'rgba(255,255,255,.25)'),
+          2.6,
+        );
+    },
+  },
+
+  update: {
+    back: ['#2a58b8', '#3a6bcc'],
+    paint: (c) => {
+      /* more windows behind it */
+      for (const [x, y] of [
+        [-6, 2],
+        [6, 12],
+      ])
+        part(
+          c,
+          rect(x, y, 186, 170, 10),
+          '#c3cee2',
+          () => patch(c, `M${x} ${y}h190v24h-190Z`, '#6f93de'),
+          3.4,
+        );
+      part(c, rect(18, 24, 172, 164, 10), '#eef2fa', () => {
+        patch(c, 'M10 20H200V54H10Z', '#3d6fd1');
+        patch(c, 'M10 20H200V32H10Z', 'rgba(255,255,255,.2)');
+        patch(c, 'M180 54H200V200H180Z', SOFT);
+        stroke(c, 'M18 54H190', 3.4);
+        stroke(c, 'M46 39h52', 5, '#fff');
+        stroke(c, 'M34 74h16M34 82h10M160 74h16M166 82h10', 3.4, '#a9b6cc');
+      });
+      /* arrows running in a circle */
+      c.save();
+      c.lineWidth = 3.4;
+      c.strokeStyle = '#fff';
+      c.beginPath();
+      c.arc(33, 39, 6, 0.6, 5.2);
+      c.stroke();
+      c.restore();
+      patch(c, 'M33 30L42 33L36 40Z', '#fff');
+      for (const [x, q] of [
+        [134, '#cbd3dd'],
+        [152, '#cbd3dd'],
+        [170, '#8c8494'],
+      ])
+        part(c, rect(x, 32, 14, 14, 3), q, null, 2.4);
+      stroke(c, 'M138 42h6M155 36h8v6h-8Z', 2);
+      stroke(c, 'M174 36l6 6M180 36l-6 6', 2, '#d9dde6');
+      eye(c, 77, 94, 21, -1, '#3d6fd1');
+      eye(c, 131, 94, 21, 1, '#3d6fd1');
+      /* progress bar as a mouth, always at 99 percent */
+      part(
+        c,
+        rect(36, 126, 136, 28, 7),
+        '#17131d',
+        () => {
+          for (let i = 0; i < 9; i++) {
+            patch(c, rect(42 + i * 14, 131, 11, 18, 2), i < 8 ? '#5cd07a' : '#3a3346');
+            if (i < 8) patch(c, `M${42 + i * 14} 131h11v5h-11Z`, 'rgba(255,255,255,.45)');
+          }
+        },
+        4,
+      );
+      for (let i = 0; i < 6; i++) {
+        part(c, `M${46 + i * 21} 124h14l-7 13Z`, '#fff', null, 2.4);
+        if (i < 5) part(c, `M${57 + i * 21} 156h13l-6.5-12Z`, '#fff', null, 2.4);
+      }
+      part(
+        c,
+        rect(98, 163, 40, 17, 4),
+        '#cbd3dd',
+        () => stroke(c, 'M107 172h22', 3, '#a3aebd'),
+        2.6,
+      );
+      part(c, rect(143, 163, 38, 17, 4), '#3d6fd1', () => stroke(c, 'M151 172h22', 3, '#fff'), 2.6);
+      stroke(c, 'M34 168h42M34 175h26', 3, '#a9b6cc');
+      /* cursor that comes too late */
+      part(c, 'M168 172V200L175 194L180 204L186 201L181 191L190 190Z', '#fff', null, 3);
+    },
+  },
+
+  dishwasher: {
+    back: ['#3b9bb0', '#50aec2'],
+    paint: (c) => {
+      part(c, rect(18, 26, 164, 190, 12), '#c7d0dc', () => {
+        patch(c, 'M10 20H190V60H10Z', '#8c9bb0');
+        patch(c, 'M10 20H190V33H10Z', 'rgba(255,255,255,.25)');
+        patch(c, 'M160 60H190V210H160Z', 'rgba(60,70,100,.25)');
+        stroke(c, 'M18 60H182', 3.4);
+        stroke(c, 'M26 70V112', 5, 'rgba(255,255,255,.75)');
+        stroke(c, 'M164 74h11M164 82h11M164 90h11', 3, 'rgba(42,50,80,.4)');
+        /* fingerprints on the steel */
+        for (const r of [3, 6, 9])
+          stroke(c, `M${152 - r} 78a${r} ${r * 1.2} 0 0 1 ${r * 2} 0`, 1.2, 'rgba(42,50,80,.2)');
+      });
+      for (const [x, q] of [
+        [36, '#dc3a35'],
+        [54, '#ffd94a'],
+        [72, '#5cae5a'],
+      ])
+        part(c, round(x, 45, 7), q, () => dot(c, x - 2, 43, 2, 'rgba(255,255,255,.8)'), 2.8);
+      part(
+        c,
+        rect(90, 35, 76, 19, 4),
+        '#1f3a44',
+        () => {
+          stroke(c, 'M98 41v7M104 41v7M113 41h6v7h-6ZM126 41v7M133 41h6v7h-6Z', 2.4, '#8ff0a8');
+          patch(c, 'M146 30H158L148 60H136Z', 'rgba(255,255,255,.14)');
+        },
+        3,
+      );
+      eye(c, 72, 93, 21, -1, '#2f8fa8');
+      eye(c, 126, 93, 21, 1, '#2f8fa8');
+      part(c, 'M26 124H172V184H26Z', '#16303a', () => {
+        /* hot steam inside */
+        const q = c.createRadialGradient(100, 160, 6, 100, 160, 76);
+        q.addColorStop(0, 'rgba(255,138,60,.65)');
+        q.addColorStop(1, 'rgba(255,138,60,0)');
+        c.fillStyle = q;
+        c.fillRect(26, 120, 150, 70);
+        /* plates as teeth */
+        for (let i = 0; i < 7; i++) {
+          const x = 36 + i * 21;
+          part(
+            c,
+            round(x, 128, 9.6, 16),
+            '#fff',
+            () => {
+              stroke(c, `M${x - 5} 128a5 10 0 0 0 10 0`, 1.8, '#c3cbe0');
+            },
+            2.8,
+          );
+          if (i < 6)
+            part(
+              c,
+              round(x + 10.5, 184, 9, 15),
+              '#b8e8e2',
+              () => stroke(c, `M${x + 6} 182a5 9 0 0 1 9 0`, 1.8, '#7fbdb6'),
+              2.8,
+            );
+        }
+      });
+      part(c, 'M22 182H176L190 206H8Z', '#a3aebd', () => stroke(c, 'M26 188H172', 3, GLOW), 4);
+      /* foam and bubbles */
+      for (const [x, y, r] of [
+        [18, 186, 13],
+        [34, 192, 11],
+        [6, 196, 12],
+        [178, 188, 12],
+        [192, 194, 13],
+        [162, 194, 9],
+        [40, 20, 11],
+        [58, 24, 8],
+        [150, 20, 10],
+        [166, 26, 7],
+      ])
+        part(
+          c,
+          round(x, y, r),
+          '#f4fcff',
+          () => {
+            dot(c, x + r * 0.3, y + r * 0.3, r * 0.7, 'rgba(143,199,234,.35)');
+            dot(c, x - r * 0.35, y - r * 0.35, r * 0.24, '#fff');
+          },
+          2.6,
+        );
+      for (const [x, y, r] of [
+        [100, 12, 6],
+        [14, 70, 5],
+        [190, 112, 6],
+        [120, 20, 4],
+      ]) {
+        dot(c, x, y, r, 'rgba(255,255,255,.35)');
+        dot(c, x - r * 0.3, y - r * 0.3, r * 0.3, '#fff');
+      }
+    },
+  },
+
+  queue: {
+    back: ['#c9862e', '#d99a45'],
+    paint: (c) => {
+      /* the others in the queue, getting smaller */
+      for (const [x, y, s, skin, hair, shirt] of [
+        [178, 78, 0.42, '#eeb08c', '#b9b2a4', '#6fae7d'],
+        [24, 84, 0.5, '#a9704a', '#2b2430', '#c96f8e'],
+        [156, 96, 0.62, '#f3c19b', '#c9822e', '#7a9fd4'],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.scale(s, s);
+        part(c, 'M-50 130Q-52 48-14 42H14Q52 48 50 130Z', shirt, null, 5);
+        part(
+          c,
+          'M-34-6Q-34-42 0-42Q34-42 34-6Q34 36 0 38Q-34 36-34-6Z',
+          skin,
+          () => patch(c, 'M16-44Q30 0 6 40H40V-44Z', SHADE),
+          5,
+        );
+        part(c, 'M-37 0Q-42-50 0-50Q42-50 37 0Q30-20 8-22Q-18-22-37 0Z', hair, null, 5);
+        for (const q of [-13, 13]) {
+          part(c, round(q, 2, 9), '#fff', null, 3.4);
+          dot(c, q - 2, 4, 4, INK);
+          stroke(c, `M${q - 9} -11h18`, 4);
+        }
+        stroke(c, 'M-10 23Q0 16 10 23', 4);
+        c.restore();
+      }
+      part(c, 'M6 210Q6 156 60 146H124Q180 156 180 210Z', '#e9b04a', () => {
+        for (const x of [30, 52, 134, 156]) stroke(c, `M${x} 140V206`, 3, 'rgba(255,255,255,.4)');
+        patch(c, 'M150 140Q164 176 160 206H190V140Z', SHADE);
+      });
+      part(
+        c,
+        'M72 136V156Q92 170 112 156V136Z',
+        '#e5a97f',
+        () => patch(c, 'M70 138Q96 158 116 138V152Q92 160 70 150Z', SHADE),
+        3.4,
+      );
+      part(c, round(42, 98, 9, 14), '#e5a97f', null, 3.4);
+      part(c, round(142, 98, 9, 14), '#e5a97f', () => patch(c, 'M142 80H156V116H142Z', SHADE), 3.4);
+      part(
+        c,
+        'M42 88Q38 36 92 36Q146 36 142 88Q142 124 124 140Q110 150 92 150Q74 150 60 140Q42 124 42 88Z',
+        '#e5a97f',
+        () => {
+          patch(c, 'M146 50Q126 84 134 104Q132 132 90 147Q130 152 156 124V50Z', SHADE);
+          for (const x of [56, 128]) dot(c, x, 118, 9, 'rgba(226,84,76,.25)', false, 6);
+          /* waited too long: bags under the eyes */
+          for (const x of [73, 113]) {
+            patch(
+              c,
+              `M${x - 15} 106Q${x} 120 ${x + 15} 106Q${x + 10} 122 ${x} 122Q${x - 10} 122 ${x - 15} 106Z`,
+              'rgba(150,80,125,.5)',
+            );
+            stroke(c, `M${x - 12} 115Q${x} 124 ${x + 12} 115`, 2, 'rgba(110,50,90,.6)');
+          }
+        },
+      );
+      eye(c, 73, 96, 15, -1, '#5b7d3a');
+      eye(c, 113, 96, 15, 1, '#5b7d3a');
+      stroke(c, 'M94 102Q102 112 97 115Q93 116 90 114', 3);
+      part(c, 'M70 138Q92 122 116 136Q92 132 70 138Z', '#6b1f2e', null, 3.2);
+      part(
+        c,
+        'M36 92Q24 24 90 22Q160 20 148 90Q142 68 130 60Q118 66 106 58Q92 68 78 58Q54 66 36 92Z',
+        '#2b2430',
+        () => {
+          stroke(
+            c,
+            'M88 26Q62 36 54 66M98 26Q96 44 104 56M116 28Q132 42 136 60',
+            2.4,
+            'rgba(0,0,0,.5)',
+          );
+          stroke(c, 'M50 52Q60 36 78 32', 4.4, 'rgba(255,255,255,.28)');
+        },
+      );
+      /* tray held like a shield */
+      part(c, 'M0 178H186L176 194H10Z', '#5b8fb0', () => stroke(c, 'M6 182H176', 2.6, GLOW));
+      part(c, round(70, 174, 34, 9), '#fff', () => dot(c, 70, 174, 22, '#e4e9f2', false, 5), 3);
+      part(
+        c,
+        'M50 172Q54 156 68 160Q82 152 90 172Q70 178 50 172Z',
+        '#a9c653',
+        () => {
+          for (const [x, y] of [
+            [62, 166],
+            [72, 164],
+            [80, 169],
+            [68, 171],
+          ])
+            dot(c, x, y, 2.6, '#7f9c38');
+        },
+        2.6,
+      );
+      part(
+        c,
+        'M126 146H146L143 178H129Z',
+        '#ffd94a',
+        () => {
+          patch(c, 'M138 140H150V180H138Z', SHADE);
+          stroke(c, 'M131 152v18', 2.4, 'rgba(255,255,255,.7)');
+        },
+        3,
+      );
+      for (const x of [12, 162])
+        part(
+          c,
+          `M${x} 176Q${x + 10} 168 ${x + 22} 176L${x + 20} 200H${x + 2}Z`,
+          '#e5a97f',
+          () => stroke(c, `M${x + 7} 180v12M${x + 14} 180v12`, 2, SHADE),
+          3,
+        );
+      /* number of the ticket */
+      c.save();
+      c.translate(146, 6);
+      c.rotate(0.12);
+      part(
+        c,
+        'M0 0H44V28H0Z',
+        '#fff',
+        () => {
+          stroke(c, 'M11 7v8h9M20 7v14M27 7h9l-5 14', 3, '#dc3a35');
+        },
+        3,
+      );
+      c.restore();
+    },
+  },
+
+  cook: {
+    back: ['#5d8f4a', '#6fa25b'],
+    paint: (c) => {
+      /* raised ladle, soup spills over */
+      band(c, 'M176 206L172 74', 8, '#c7d0dc', 6);
+      part(c, 'M142 50H198Q198 82 170 82Q142 82 142 50Z', '#c7d0dc', () => {
+        patch(c, 'M178 46H200V84H172Z', SHADE);
+        stroke(c, 'M149 58Q152 70 160 74', 3.4, '#fff');
+      });
+      part(
+        c,
+        'M142 50Q146 40 156 44Q162 34 172 42Q186 36 198 50Q190 58 188 68Q184 72 183 62Q170 58 160 60Q158 74 154 60Z',
+        '#a9c653',
+        () => {
+          dot(c, 164, 49, 3.6, '#ff8a3c');
+          dot(c, 180, 50, 3, '#ff8a3c');
+          stroke(c, 'M150 49h7', 2.4, GLOW);
+        },
+        3,
+      );
+      part(c, 'M-6 210Q-4 160 44 150H128Q176 160 178 210Z', '#fff', () => {
+        patch(c, 'M146 148Q160 176 156 210H184V148Z', SHADE);
+        stroke(c, 'M22 172Q16 188 18 206M150 172Q156 188 154 206', 2.6, SHADE);
+      });
+      part(
+        c,
+        'M50 178H122V214H50Z',
+        '#dc3a35',
+        () => stroke(c, 'M54 183H118', 2.4, 'rgba(255,255,255,.45)'),
+        3.4,
+      );
+      stroke(c, 'M56 178L50 152M116 178L122 152', 10);
+      stroke(c, 'M56 178L50 152M116 178L122 152', 5.4, '#dc3a35');
+      for (const x of [78, 94])
+        for (const y of [168]) part(c, round(x, y, 3.4), '#8c9bb0', null, 2);
+      /* hair at the sides, then the face */
+      part(c, 'M30 72Q18 104 34 118H138Q154 104 142 72Z', '#8c8494', () =>
+        stroke(c, 'M32 82Q26 100 34 114M140 82Q146 100 138 114', 2.4, 'rgba(20,8,30,.35)'),
+      );
+      part(
+        c,
+        'M34 82Q34 52 86 52Q138 52 138 82Q144 118 126 138Q110 156 86 156Q62 156 46 138Q28 118 34 82Z',
+        '#f0b795',
+        () => {
+          patch(c, 'M142 64Q122 90 130 110Q126 140 86 153Q128 160 154 126V64Z', SHADE);
+          patch(c, 'M30 50H142V68Q86 58 30 70Z', SOFT);
+          for (const x of [50, 122]) {
+            dot(c, x, 118, 13, 'rgba(226,84,76,.32)', false, 9);
+            dot(c, x, 118, 7, 'rgba(226,84,76,.25)', false, 5);
+          }
+          stroke(c, 'M42 98l-6-3M42 104l-6 1M130 98l6-3M130 104l6 1', 2, 'rgba(130,50,40,.45)');
+          stroke(c, 'M82 72V79M90 72V79', 2.4, 'rgba(130,50,40,.5)');
+          stroke(c, 'M62 150Q86 142 110 150', 2.4, SHADE);
+        },
+      );
+      eye(c, 64, 96, 16, -1, '#4d8a4a');
+      eye(c, 108, 96, 16, 1, '#4d8a4a');
+      for (const s of [-1, 1])
+        stroke(c, `M${86 + s * 37} 92l${s * 6}-5M${86 + s * 34} 86l${s * 5}-6`, 2.8);
+      part(
+        c,
+        'M86 98Q90 106 97 111Q99 119 90 119Q86 121 82 119Q73 119 75 111Q83 106 86 98Z',
+        '#e59a78',
+        () => dot(c, 82, 112, 2.4, 'rgba(255,255,255,.6)'),
+        2.6,
+      );
+      part(
+        c,
+        'M60 138Q74 126 86 130Q98 126 112 138Q98 146 86 144Q74 146 60 138Z',
+        '#c4485a',
+        () => {
+          stroke(c, 'M58 138Q86 132 114 138', 3);
+          stroke(c, 'M74 133Q80 130.4 85 132', 2, GLOW);
+        },
+        3,
+      );
+      dot(c, 116, 130, 2.4, '#7a4a3a');
+      part(
+        c,
+        'M38 48Q4 40 20 20Q34 0 60 14Q86-8 112 14Q138 0 152 20Q168 38 134 48Z',
+        '#fff',
+        () => {
+          patch(c, 'M130-4Q146 26 126 50H170V-4Z', SHADE);
+          stroke(
+            c,
+            'M58 42Q54 28 44 22M86 38Q88 24 84 16M114 42Q118 28 128 22',
+            3,
+            'rgba(60,70,110,.35)',
+          );
+        },
+      );
+      part(c, 'M32 42Q86 28 140 42L138 68Q86 54 34 68Z', '#e9edf4', () => {
+        stroke(c, 'M36 48Q86 35 136 48', 2.4, '#fff');
+        patch(c, 'M118 30H146V72H118Z', SOFT);
+      });
+      for (const [x, y] of [
+        [132, 92],
+        [148, 100],
+      ])
+        part(c, `M${x} ${y}q-6 9 0 11q6-2 0-11Z`, '#a9c653', null, 2.2);
+      /* the hand around the handle */
+      part(
+        c,
+        'M158 142Q160 132 172 132H186Q194 134 192 146V170Q190 178 180 178H168Q158 176 158 166Z',
+        '#f0b795',
+        () => stroke(c, 'M160 144h20M160 155h20M160 166h18', 2.4, SHADE),
+        3.4,
+      );
+    },
+  },
+};
+
+export const hasPortrait = (k) => k in PORTRAITS;
+
+/* Draws a boss into a square of the given size. New bosses without a portrait appear as their figure
+   from the game, large and in front of the same rays. */
+export function paintBoss(c, k, size) {
+  c.save();
+  c.scale(size / 200, size / 200);
+  pen(c);
+  const own = PORTRAITS[k];
+  rays(c, ...(own?.back || ['#c04a3c', '#d05f4c']));
+  if (own) own.paint(c);
+  else {
+    const [w, h, figure] = ART[k],
+      s = 184 / max(w, h);
+    c.translate(100, 100 + (h * s) / 2);
+    c.scale(s, s);
+    figure(c, 0);
+  }
+  c.restore();
+}

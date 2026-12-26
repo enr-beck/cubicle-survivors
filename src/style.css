@@ -291,6 +291,46 @@ button:focus-visible {
   background: var(--ink);
   border-radius: 6px;
 }
+/* Portrait of a boss when it appears. It sits in a corner next to the weapons, on the side the boss does not
+   come from. Clicks and touches go through it to the game. */
+#entrance {
+  position: absolute;
+  left: 18px;
+  bottom: 112px;
+  width: clamp(120px, 24vmin, 210px);
+  aspect-ratio: 1;
+  border: 5px solid var(--ink);
+  outline: 4px solid var(--paper);
+  outline-offset: -8px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 0 rgba(20, 10, 30, 0.35);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-120%) rotate(-12deg);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1),
+    opacity 0.2s,
+    visibility 0.35s;
+}
+#entrance.right {
+  left: auto;
+  right: 18px;
+  transform: translateX(120%) rotate(12deg);
+}
+#entrance.on {
+  visibility: visible;
+  opacity: 1;
+  transform: rotate(-3deg);
+}
+#entrance.right.on {
+  transform: rotate(3deg);
+}
+#entrance canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 #boss {
   position: absolute;
   left: 50%;
@@ -987,10 +1027,11 @@ dd {
 }
 #people img {
   width: 100%;
-  height: 112px;
+  height: 190px;
   object-fit: contain;
+  object-position: bottom;
   background: var(--c);
-  padding: 6px;
+  border-block: 3px solid var(--ink);
 }
 #people strong {
   font: 700 21px/1.1 var(--head);
@@ -1349,6 +1390,14 @@ dd {
   .foot .go {
     font-size: 22px;
   }
+  /* above the bar of the boss, which needs the whole width here */
+  #entrance {
+    left: 14px;
+    bottom: 156px;
+  }
+  #people img {
+    height: 160px;
+  }
   #people {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1434,6 +1483,10 @@ dd {
   }
   #progress {
     height: 26px;
+  }
+  #entrance {
+    bottom: 120px;
+    width: 104px;
   }
   #track {
     top: 7px;

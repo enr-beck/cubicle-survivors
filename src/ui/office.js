@@ -1,7 +1,7 @@
 /* Personalbüro, aufgeteilt in die Bereiche Team, Arbeitstag, Shop und Erfolge. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
-import { icon, badge } from '../graphics/sprites.js';
+import { icon, badge, portrait } from '../graphics/sprites.js';
 import { WEAP, PASS } from '../data/weapons.js';
 import { PLACES, DAY_TYPES } from '../data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
@@ -58,7 +58,7 @@ export function office() {
         list = traits(k)
           .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
           .join('');
-      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${icon(k, S.looks.outfit || undefined)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
+      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${portrait(k, S.looks.outfit)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
     })
     .join('');
   $('places').innerHTML = Object.entries(PLACES)

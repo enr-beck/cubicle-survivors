@@ -1,0 +1,1267 @@
+/* Large portraits of the playable characters for the HR office. They use the coordinates of the figures in
+   art.js: the head reaches from -15 to 15 and from about -66 to -35, the eyes sit at -4 and 8. That is why
+   every outfit from outfits.js fits here too, OUTFIT_DETAILS only adds finer lines on top.
+   Portraits of the bosses are in boss-portraits.js. */
+import { INK, dot, box, pen } from './primitives.js';
+import { OUTFITS } from './outfits.js';
+
+export const SHADE = 'rgba(42,22,74,.24)',
+  SOFT = 'rgba(42,22,74,.13)',
+  GLOW = 'rgba(255,255,255,.4)';
+
+/* Fills a shape. inside paints details that must not leave it, the outline comes last. */
+export function form(c, d, fill, inside, width = 1.5) {
+  const path = new Path2D(d);
+  c.fillStyle = fill;
+  c.fill(path);
+  if (inside) {
+    c.save();
+    c.clip(path);
+    inside(c);
+    c.restore();
+  }
+  if (width) {
+    c.save();
+    c.lineWidth = width;
+    c.strokeStyle = INK;
+    c.stroke(path);
+    c.restore();
+  }
+}
+
+/* Area without an outline, for shadows, light and patterns */
+export const patch = (c, d, fill) => form(c, d, fill, null, 0);
+
+/* Line without a filling */
+export function stroke(c, d, width = 1.2, color = INK) {
+  c.save();
+  c.lineWidth = width;
+  c.strokeStyle = color;
+  c.stroke(new Path2D(d));
+  c.restore();
+}
+
+/* Line with an outline, for straps, cables and frames */
+export function band(c, d, width, color, edge = 2.4) {
+  stroke(c, d, width + edge);
+  stroke(c, d, width, color);
+}
+
+const HEAD = {
+  round:
+    'M-15-52Q-16-66.5 .5-66.5Q17-66.5 17-52Q17.4-43.5 12.5-39Q7.5-34.8 1.5-34.8Q-5-34.8-10-39Q-15-43.5-15-52Z',
+  narrow:
+    'M-14.5-53Q-15.5-66.5 .5-66.5Q16.5-66.5 16.5-53Q17-45 12-39.5Q7-33.8 2.5-33.8Q-3.5-33.8-9-39.5Q-14.5-45-14.5-53Z',
+  broad:
+    'M-15.5-52Q-16-66.5 .5-66.5Q17-66.5 17.5-52Q18-42 14-37.5Q10-34 2-34Q-6-34-11-37.5Q-15.5-42-15.5-52Z',
+};
+const BODY = 'M-6.5-31.5Q-19-29.5-24-24.5Q-28-19-29.5-5L32-5Q30.5-19 26.5-24.5Q21.5-29.5 9-31.5Z',
+  WIDE = 'M-7-32Q-21-31-27-25Q-31-19-32-5L34.5-5Q33.5-19 29.5-25Q23.5-31 9.5-32Z';
+
+/* One eye. lid: how far the upper lid hangs down (0 to 1), look: shift of the iris */
+function portraitEye(c, x, o) {
+  const y = -48.2,
+    { iris, lid = 0.15, lashes, skin, look = 0.7 } = o,
+    almond = `M${x - 4.6} ${y + 0.4}Q${x - 3.6}${y - 5} ${x}${y - 5}Q${x + 4}${y - 5} ${x + 4.7} ${y + 0.2}Q${x + 3.4} ${y + 4.4} ${x}${y + 4.4}Q${x - 3.6} ${y + 4.4} ${x - 4.6} ${y + 0.4}Z`,
+    /* lower edge of the lid */
+    edge = y - 5 + lid * 9;
+  form(
+    c,
+    almond,
+    '#fff',
+    () => {
+      dot(c, x + look, y, 3.1, INK);
+      dot(c, x + look, y, 2.6, iris);
+      dot(c, x + look, y + 1, 1.7, 'rgba(255,255,255,.28)', false, 1.2);
+      dot(c, x + look, y, 1.45, INK);
+      patch(c, `M${x - 6}${y - 6}h12v3.4h-12Z`, SHADE);
+      patch(c, `M${x - 6}${y - 7}h12L${x + 6} ${edge}Q${x}${edge - 1.4} ${x - 6} ${edge}Z`, skin);
+      if (lid > 0.2) stroke(c, `M${x - 6} ${edge}Q${x} ${edge - 1.4} ${x + 6} ${edge}`, 1.1);
+      dot(c, x + look - 1, y - 1.1, 0.95, '#fff');
+      dot(c, x + look + 1, y + 1.2, 0.45, '#fff');
+    },
+    0.8,
+  );
+  stroke(
+    c,
+    `M${x - 4.8} ${y + 0.4}Q${x - 3.6} ${y - 5} ${x} ${y - 5}Q${x + 4} ${y - 5} ${x + 4.9} ${y + 0.2}`,
+    1.5,
+  );
+  if (lashes)
+    stroke(
+      c,
+      x > 0
+        ? `M${x + 4.4} ${y - 1.4}l2-1.2M${x + 3.4} ${y - 3.5}l1.6-1.7`
+        : `M${x - 4.3} ${y - 1.4}l-2-1.2M${x - 3.3} ${y - 3.5}l-1.6-1.7`,
+      1.1,
+    );
+}
+
+/* skin, iris, lid, lashes: face. jaw: key of HEAD, wide: broad shoulders, body: colour of the clothes.
+   behind: behind the figure, clothes: inside the outline of the body, front: on top of the clothes,
+   face: mouth, wrinkles, freckles, brows: path, hair, hat (left out under bought hats), top: glasses and the like */
+const bust = (o) => (c, outfit) => {
+  outfit?.back?.(c, 0);
+  pen(c);
+  o.behind?.(c);
+  form(c, 'M-6-42L-7-29Q1-22 9.5-29L9-42Z', o.skin, () =>
+    patch(c, 'M-9-40Q1-29 12-38L12-33Q2-25-9-34Z', SHADE),
+  );
+  form(c, o.wide ? WIDE : BODY, o.body, () => {
+    patch(c, 'M22-31Q19-18 20-4L40-4L40-31Z', SOFT);
+    patch(c, 'M28-31Q25-18 26-4L40-4L40-31Z', SOFT);
+    patch(c, 'M-24-27Q-29-20-30-4L-27-4Q-26.5-18-19-28Z', GLOW);
+    /* sleeves */
+    stroke(c, 'M-20.5-17Q-19.5-11-20-4M22.5-17Q21.5-11 22-4', 1.2);
+    stroke(c, 'M-21-20l3.5 2.4M23-20l-3.5 2.4M-22-14l2 1', 0.8, SHADE);
+    o.clothes?.(c);
+  });
+  o.front?.(c);
+  outfit?.front?.(c);
+  /* ears */
+  for (const s of [-1, 1])
+    form(
+      c,
+      s < 0
+        ? 'M-13-52Q-19-54-19.4-48.5Q-19-42.5-13-43Z'
+        : 'M15-51Q19.6-52.6 20-48Q19.6-43 15-43.4Z',
+      o.skin,
+      () =>
+        stroke(c, s < 0 ? 'M-14-50Q-17.6-50-16.4-45' : 'M16-49.6Q18.6-49 17.4-45.6', 0.9, SHADE),
+      1.4,
+    );
+  const jaw = HEAD[o.jaw || 'round'];
+  form(c, jaw, o.skin, () => {
+    /* shadow of the hair, on the right cheek and below the chin, light on the left */
+    patch(c, 'M-18-70H20V-55Q12-59 3-58Q-8-57-18-51Z', SOFT);
+    patch(c, 'M20-62Q13-50 14-44Q12-37 0-35.4Q12-31 20-38Z', SHADE);
+    patch(c, 'M-15-50Q-14-42-9-38.6Q-15-37-18-44Z', 'rgba(255,255,255,.22)');
+    for (const [x, r] of [
+      [-9.5, 3.8],
+      [12.5, 3.2],
+    ]) {
+      dot(c, x, -42, r, 'rgba(226,84,76,.2)', false, r * 0.66);
+      dot(c, x, -42, r * 0.6, 'rgba(226,84,76,.17)', false, r * 0.4);
+    }
+  });
+  o.face(c);
+  patch(c, 'M2.6-43.4Q3.4-41.4 5.8-42.4Q5.6-40.8 3.8-41Q2.4-41.4 2.6-43.4Z', SHADE);
+  stroke(c, 'M3.9-46.4Q6.6-43.4 5.5-42.4Q4.4-41.6 3-42.5', 1.15);
+  for (const x of [-4, 8.5]) portraitEye(c, x, o);
+  o.hair(c);
+  if (o.brows) stroke(c, o.brows, o.browWidth || 2, o.browColor || INK);
+  if (!outfit?.hat) o.hat?.(c);
+  o.top?.(c);
+  if (outfit) {
+    pen(c);
+    c.lineWidth = 1.8;
+    outfit.top?.(c, 0);
+    c.lineWidth = 1.2;
+    outfit.detail?.(c);
+  }
+  o.last?.(c);
+};
+
+/* Hair with strands: darker and lighter lines inside the shape */
+const hair = (c, d, color, dark, light) =>
+  form(c, d, color, () => {
+    if (dark) stroke(c, dark, 1, 'rgba(20,8,30,.4)');
+    if (light) stroke(c, light, 1.3, 'rgba(255,255,255,.3)');
+  });
+
+const lips = 'rgba(150,40,50,.75)';
+/* Open smile with teeth between two corners */
+const smile = (c, d, teeth) =>
+  form(
+    c,
+    d,
+    '#6b1f2e',
+    () => {
+      patch(c, teeth, '#fff');
+      dot(c, 3, -34.8, 3.2, '#e2706c', false, 1.6);
+    },
+    1.2,
+  );
+
+/* Shirt collar with two points */
+const collar = (c, color = '#fff') => {
+  form(
+    c,
+    'M-7.5-34L-10-29L-4-22.5L1.5-28.5Z',
+    color,
+    () => patch(c, 'M-10-29L-4-22.5L1.5-28.5L-4-25Z', SOFT),
+    1.3,
+  );
+  form(
+    c,
+    'M10-34L12.6-29L7-22.5L1.5-28.5Z',
+    color,
+    () => patch(c, 'M12.6-29L7-22.5L1.5-28.5L7-25Z', SHADE),
+    1.3,
+  );
+};
+/* Lapels of a suit, the shirt shows in between */
+const suit = (c, color, light) => {
+  patch(c, 'M-9-34L1.5-6L13-34Z', '#fff');
+  patch(c, 'M-9-34L1.5-26L13-34L13-30L1.5-20L-9-30Z', SOFT);
+  return () => {
+    for (const d of [
+      'M-8-33L-14-29.5L-14.4-24L-11-23L-13-20L1-4L1.5-7Q-6-18-8-33Z',
+      'M11.5-33L17-29.5L17.4-24L14-23L16-20L2-4L1.5-7Q9-18 11.5-33Z',
+    ])
+      form(c, d, color, null, 1.3);
+    stroke(
+      c,
+      'M-13-28.6L-13-25L-9.8-23.6L-11.4-20.4L-1-9M16-28.6L16-25L13-23.6L14.4-20.4L4.4-9',
+      0.8,
+      light,
+    );
+  };
+};
+const tie = (c, color, pattern) => {
+  form(
+    c,
+    'M-.8-25L4-25L4.6-15L6.4-4H-3L-1.4-15Z',
+    color,
+    () => {
+      stroke(c, 'M-3-19L6-23.5M-4-13.5L7-18.5M-5-8L8-13', 1.6, pattern);
+      patch(c, 'M3-26H8V-3H4Z', SHADE);
+    },
+    1.3,
+  );
+  form(c, 'M-2-29.4H5L4-24.4H-.8Z', color, () => patch(c, 'M2-30H6V-24H2Z', SHADE), 1.3);
+};
+
+export const PORTRAITS = {
+  /* tired, tie loosened, stubble */
+  hero: bust({
+    skin: '#f3c19b',
+    body: '#f6f8ff',
+    iris: '#7a5230',
+    lid: 0.46,
+    brows: 'M-9-55.6Q-5-57.6-.6-55.4M5-55.6Q9-57.8 13.4-55',
+    browColor: '#4a2d1d',
+    clothes: (c) => {
+      stroke(c, 'M1.5-22V-4', 0.9, SHADE);
+      stroke(c, 'M-14-26L-9-15M16-25L11-16M-15-10l5 2', 0.9, SHADE);
+      form(c, 'M11-17H20.4V-6L15.7-4L11-6Z', '#e4e9f7', null, 1);
+      box(c, 13, -20.4, 1.8, 6, 0.6, '#3d6fd1', false);
+      box(c, 16.4, -19.6, 1.8, 5, 0.6, '#dc3a35', false);
+      stroke(c, 'M11-14.6H20.4', 0.8, SHADE);
+    },
+    front: (c) => {
+      c.save();
+      c.translate(1.5, -25);
+      c.rotate(0.13);
+      c.translate(-1.5, 27);
+      tie(c, '#dc3a35', 'rgba(255,255,255,.45)');
+      c.restore();
+      collar(c);
+    },
+    face: (c) => {
+      for (let i = 0; i < 26; i++)
+        dot(c, -8.5 + ((i * 7.3) % 21), -39.6 + ((i * 2.7) % 4.4), 0.32, 'rgba(70,40,40,.45)');
+      stroke(c, 'M-1.8-38Q3-39.4 8-37.4', 1.4);
+      stroke(c, 'M2-36.2h3', 0.8, SHADE);
+      /* bags under the eyes */
+      for (const x of [-4, 8.5]) {
+        patch(
+          c,
+          `M${x - 4.4}-44Q${x}-41.6 ${x + 4.4}-44Q${x + 3}-40.4 ${x}-40.4Q${x - 3}-40.4 ${x - 4.4}-44Z`,
+          'rgba(150,80,125,.45)',
+        );
+        stroke(c, `M${x - 3.8}-42.2Q${x}-40 ${x + 3.8}-42.2`, 0.9, 'rgba(110,50,90,.6)');
+      }
+    },
+    hair: (c) => {
+      stroke(c, 'M-4-69Q-7-75-3-78M1-69Q1-74 5-75.6', 2.8);
+      stroke(c, 'M-4-69Q-7-75-3-78M1-69Q1-74 5-75.6', 1.1, '#5a3825');
+      hair(
+        c,
+        'M-17.5-49Q-20.5-70-3-70Q1-74 8-70Q21-67 18-49Q16.6-54 14-58Q12-56.4 11-59.6Q7-56 5-60Q0-55.6-3-59.4Q-7-54.4-11-57Q-14.6-54.6-17.5-49Z',
+        '#5a3825',
+        'M-8-69Q-13-65-14-57M-2-69Q-6-65-7-59M7-69Q5-65 5-61M12-67Q14-63 14-59',
+        'M-12-65Q-9-68-5-68.4M3-69Q7-70 10-68',
+      );
+    },
+  }),
+
+  /* eager, name badge on a lanyard */
+  intern: bust({
+    skin: '#c98a5f',
+    body: '#8fd9c4',
+    iris: '#3f8a55',
+    lid: 0.05,
+    lashes: true,
+    brows: 'M-9-56Q-5-59-.6-57M5-57Q9-59.2 13.4-56',
+    browColor: '#a33a18',
+    browWidth: 1.7,
+    behind: (c) =>
+      hair(
+        c,
+        'M-10-64Q-22-72-29-61Q-34-50-28-38Q-29-30-23-27Q-25-34-20-39Q-15-46-15-54Z',
+        '#d5542b',
+        'M-16-65Q-27-60-26-42M-14-60Q-22-54-23-40',
+        'M-24-64Q-30-57-28-47',
+      ),
+    clothes: (c) => {
+      stroke(c, 'M-9-29Q1-21 12-29', 1.2);
+      stroke(c, 'M-10-26.6Q1-18.6 13-26.6', 0.9, 'rgba(255,255,255,.6)');
+      stroke(c, 'M-14-23L-11-14M17-22L14-14', 0.9, SHADE);
+    },
+    front: (c) => {
+      band(c, 'M-6.6-31L1.5-15L10-31', 1.7, '#dc3a35', 1.8);
+      form(
+        c,
+        'M-7-17.6Q-7-18.6-6-18.6H9Q10-18.6 10-17.6V-4H-7Z',
+        '#fff',
+        () => {
+          patch(c, 'M-7-19H10V-15.6H-7Z', '#ff9dae');
+          box(c, -5.4, -14, 5.4, 7, 0.8, '#cfe3e2', false);
+          dot(c, -2.7, -11.6, 1.5, '#c98a5f');
+          patch(c, 'M-5-7Q-2.7-11-.4-7Z', '#8fd9c4');
+          stroke(c, 'M2-12.6h6M2-10.2h4.4M2-7.8h5', 0.9, '#8c8494');
+        },
+        1.2,
+      );
+      box(c, 0, -20, 3, 2.6, 0.6, '#c9c4cf', false);
+    },
+    face: (c) => {
+      smile(
+        c,
+        'M-3.4-39.6Q3-38 9-39.8Q7.4-34.6 3-34.8Q-2-35-3.4-39.6Z',
+        'M-5-41H11L8.4-37.4Q3-36.4-2.4-37.4Z',
+      );
+      for (const [x, y] of [
+        [-10, -44],
+        [-8, -42.6],
+        [-11.4, -42],
+        [12, -43.6],
+        [14, -42.6],
+        [12.6, -41.6],
+      ])
+        dot(c, x, y, 0.5, '#9a5a38');
+    },
+    hair: (c) => {
+      hair(
+        c,
+        'M-17.5-47Q-21-71 1-71.5Q21.5-71 18-47Q17.4-55 12.6-59.6Q9.4-56.4 8-61Q-2-53-13-55Q-16-52-17.5-47Z',
+        '#d5542b',
+        'M6-69Q-3-61-12-59M10-67Q3-59-7-56.4M11-66Q15-61 16-55',
+        'M-13-62Q-9-68-3-69.4M-9-61Q-4-66 1-68',
+      );
+      band(c, 'M-15.6-61Q-13.6-65-11-66.6', 1.8, '#ffd94a', 1.8);
+      dot(c, -16.6, -41.4, 1.3, '#ffd94a', false);
+    },
+  }),
+
+  /* walrus moustache, dungarees, keys */
+  janitor: bust({
+    skin: '#eeb08c',
+    body: '#3d72b8',
+    wide: true,
+    jaw: 'broad',
+    iris: '#4a7fb0',
+    lid: 0.25,
+    brows: 'M-9.6-54.6Q-5-57.4-.4-54.6M4.8-54.6Q9-57.4 13.8-54.6',
+    browColor: '#a9a3b0',
+    browWidth: 3,
+    clothes: (c) => {
+      collar(c, '#5a8bd0');
+      stroke(c, 'M1.5-24V-18', 1);
+      form(
+        c,
+        'M-12-17Q-12-19-10-19H13Q15-19 15-17V-3H-12Z',
+        '#2c5691',
+        () => {
+          stroke(c, 'M-10.4-17.2H13.4M-10.4-17V-3M13.4-17V-3', 0.8, 'rgba(255,255,255,.45)');
+        },
+        1.3,
+      );
+      form(
+        c,
+        'M-5-12.6H8V-3H-5Z',
+        '#264a7d',
+        () => stroke(c, 'M-3.8-11.4H6.8', 0.7, 'rgba(255,255,255,.45)'),
+        1,
+      );
+      stroke(c, 'M3-16L3-9', 1.8, '#c9c4cf');
+      dot(c, 3, -16.8, 1.8, '#c9c4cf');
+      for (const [a, b] of [
+        [-9, -18],
+        [12, 21],
+      ]) {
+        band(c, `M${a}-17L${b}-32`, 4, '#2c5691', 2.2);
+        dot(c, a, -16.6, 1.8, '#ffd94a', false);
+        dot(c, a, -16.6, 0.7, '#a87412');
+      }
+    },
+    face: (c) => {
+      stroke(
+        c,
+        'M-11-46.6l-2.6-1M-11-45l-2.6.6M15-46.6l1.8-1M15-45l1.8.6',
+        0.8,
+        'rgba(120,50,40,.55)',
+      );
+      for (const x of [-4, 8.5])
+        stroke(c, `M${x - 3}-42.6Q${x}-41.2 ${x + 3}-42.6`, 0.8, 'rgba(120,50,40,.5)');
+      stroke(c, 'M-6-62Q1-64 8-62M-4-59.6Q1-61 6-59.6', 0.8, 'rgba(120,50,40,.4)');
+      stroke(c, 'M-10-63Q-7-65-4-65.4', 1.8, 'rgba(255,255,255,.65)');
+    },
+    hair: (c) => {
+      hair(c, 'M-15.6-55Q-20-54-18.6-47Q-16.6-45-15-47Z', '#c9c4cf');
+      hair(c, 'M17-55Q21-54 19.6-47Q18.6-45 17.4-47Z', '#c9c4cf');
+      form(
+        c,
+        'M.6-43Q1-46.4 4-46.4Q7.4-46.4 7.6-43Q7.2-40.4 4-40.4Q1-40.4 .6-43Z',
+        '#e89a78',
+        null,
+        1.2,
+      );
+      dot(c, 3, -44, 0.9, 'rgba(255,255,255,.6)');
+      hair(
+        c,
+        'M4-41.4Q9-44 14-40Q17-37 18-38Q16-32 9-33.4Q5-34 3.6-36Q2-34-3-33.4Q-10-32-12.6-38Q-10-37-7-40Q-2-44 4-41.4Z',
+        '#d8d4de',
+        'M2-40Q-3-39-7-35.6M1-38.6Q-2-37-4-35M6-40Q11-39 14-35.6M6.6-38.6Q9-37 11-35',
+      );
+    },
+    hat: (c) => {
+      form(c, 'M-17.6-55Q-18.6-75 1-75.6Q20-75 19-55Q1-61-17.6-55Z', '#dc3a35', () => {
+        patch(c, 'M10-76Q16-66 14-55H24V-76Z', SHADE);
+        stroke(c, 'M1-75.6Q-6-68-6.4-58M1-75.6Q9-68 9.4-58', 0.9, 'rgba(60,10,20,.5)');
+        stroke(c, 'M-13-66Q-11-71-6-72.6', 2, GLOW);
+      });
+      dot(c, 1, -75.4, 1.6, '#a82a2a', false);
+      form(
+        c,
+        'M-14-57.4Q8-64 26-56Q28-53.6 25-53Q8-59-13-54.6Q-15.6-55.6-14-57.4Z',
+        '#a82a2a',
+        () => stroke(c, 'M-11-57Q10-61.6 24-55.4', 0.8, 'rgba(255,255,255,.4)'),
+      );
+      form(
+        c,
+        'M-3.4-69H6.4V-62H-3.4Z',
+        '#ffd94a',
+        () => {
+          stroke(c, 'M-1.4-67L3.6-63.6M3.6-67.4L1.2-64.6', 1.4, '#8a5a10');
+        },
+        1,
+      );
+    },
+  }),
+
+  /* headset, green light of the monitor in the glasses */
+  it: bust({
+    skin: '#f0c9a4',
+    body: '#6a4c93',
+    jaw: 'narrow',
+    iris: '#5a4a86',
+    lid: 0.3,
+    brows: 'M-9-56.4Q-5-57.4-.6-56M5-57.4Q9-59.4 13.4-57',
+    browColor: '#28202f',
+    behind: (c) =>
+      hair(
+        c,
+        'M-17-56Q-26-40-22-26Q-14-22-8-26L11-26Q18-22 24-26Q28-40 19-56Z',
+        '#28202f',
+        'M-19-50Q-22-38-19-27M21-50Q24-38 21-27',
+        'M-20-46Q-22-40-21-34',
+      ),
+    clothes: (c) => {
+      form(
+        c,
+        'M-12-33Q-16-26-8-21Q1-16 11-21Q19-26 15-33Q8-24 1.5-24Q-6-24-12-33Z',
+        '#7d5dab',
+        () => patch(c, 'M-12-30Q1-14 15-30V-16H-14Z', SHADE),
+        1.3,
+      );
+      stroke(c, 'M-5-22L-6-12M8-22L9.4-11', 1.7, '#fff');
+      box(c, -7, -12.4, 2, 3, 0.6, '#c9c4cf', false);
+      box(c, 8.4, -11.4, 2, 3, 0.6, '#c9c4cf', false);
+      /* command prompt */
+      stroke(c, 'M-15-14l4 3l-4 3M-9.4-7.6h5', 1.6, '#8ff0a8');
+    },
+    face: (c) => {
+      stroke(c, 'M-1-37.6Q4-36.6 8.6-39.6', 1.4);
+      stroke(c, 'M8.4-40.6Q9.8-39.8 9.4-38.6', 0.9, SHADE);
+      stroke(c, 'M1-35.6h4', 0.8, SHADE);
+      for (const [x, y] of [
+        [-8, -40],
+        [-9.4, -38.4],
+        [11, -39.6],
+      ])
+        dot(c, x, y, 0.45, 'rgba(160,60,60,.6)');
+    },
+    hair: (c) =>
+      hair(
+        c,
+        'M-17-40Q-22-71 1-71.5Q23.4-71 19-40Q16-46 15.4-55Q8-56 4-62Q0-55-13.6-54.6Q-14-46-17-40Z',
+        '#28202f',
+        'M3-70Q0-61-9-57M5-70Q9-61 14-58M-10-68Q-16-60-16-50',
+        'M-12-63Q-9-68-4-69.6M9-69Q14-66 16-60',
+      ),
+    top: (c) => {
+      for (const x of [-4.4, 8.6]) {
+        form(
+          c,
+          `M${x - 6}-52.6Q${x - 6}-54 ${x - 4.6}-54H${x + 4.6}Q${x + 6}-54 ${x + 6}-52.6V-46Q${x + 5.6}-43 ${x + 2}-43H${x - 2}Q${x - 5.6}-43 ${x - 6}-46Z`,
+          'rgba(143,240,168,.2)',
+          () => {
+            stroke(c, `M${x - 4.4}-50.6h5M${x - 4.4}-48.8h3`, 0.8, 'rgba(190,255,205,.85)');
+            patch(c, `M${x + 1}-43L${x + 4}-54H${x + 6}L${x + 3}-43Z`, 'rgba(255,255,255,.3)');
+          },
+          1.7,
+        );
+      }
+      stroke(c, 'M1.6-50.6Q2.2-51.4 2.8-50.6M-10.4-51L-15-52M14.6-51L18-52', 1.5);
+    },
+    last: (c) => {
+      band(c, 'M-18.6-52Q-19-74 1-74.6Q21-74 20.6-52', 2.6, '#4b4562', 2.4);
+      stroke(c, 'M-16-62Q-12-72-1-73.4', 0.9, 'rgba(255,255,255,.5)');
+      for (const x of [-23, 17.6])
+        form(
+          c,
+          `M${x}-54Q${x}-56 ${x + 2}-56H${x + 5}Q${x + 7}-56 ${x + 7}-54V-43Q${x + 7}-41 ${x + 5}-41H${x + 2}Q${x}-41 ${x}-43Z`,
+          '#8ff0a8',
+          () => {
+            patch(c, `M${x + 4}-57H${x + 8}V-40H${x + 4}Z`, SHADE);
+            stroke(c, `M${x + 1.8}-53V-46`, 1, GLOW);
+          },
+        );
+      band(c, 'M-20-41Q-18-34.6-7-35.6', 1.2, '#4b4562', 1.6);
+      dot(c, -6, -35.8, 2, '#4b4562', true, 1.5);
+    },
+  }),
+
+  /* strict, pencil behind the ear, calculator in the pocket */
+  accountant: bust({
+    skin: '#f3cdb0',
+    body: '#a8405a',
+    jaw: 'narrow',
+    iris: '#4d7a8c',
+    lid: 0.32,
+    lashes: true,
+    brows: 'M-9-55Q-5-58.4-.8-55.6M5.2-57Q9-60 13.4-56.6',
+    browColor: '#6a4c36',
+    browWidth: 1.6,
+    behind: (c) => {
+      dot(c, -3, -72, 7, '#8c6a4f', false);
+      form(c, 'M-10-72Q-10-79.4-2.6-79.4Q5-79.4 5-72Q5-66-3-66Q-10-66-10-72Z', '#8c6a4f', () =>
+        stroke(c, 'M-8-70Q-4-78 2-76M-6-68Q-1-74 4-72', 1, 'rgba(20,8,30,.4)'),
+      );
+    },
+    clothes: (c) => {
+      const lapels = suit(c, '#c05a74', 'rgba(255,255,255,.35)');
+      for (const y of [-19, -14]) dot(c, 1.5, y, 0.8, '#c9a0ac');
+      lapels();
+      form(c, 'M12-14.6H22V-3H12Z', '#96364e', null, 1.1);
+      form(
+        c,
+        'M13-20H20.6V-13H13Z',
+        '#28202f',
+        () => {
+          box(c, 14, -19, 5.6, 2.2, 0.4, '#8ff0a8', false);
+          for (const x of [14.8, 16.8, 18.8]) dot(c, x, -15.2, 0.6, '#fff');
+        },
+        1,
+      );
+    },
+    front: (c) => {
+      for (const d of ['M-7-33L-9-28.6L-3-24.4L1.5-28.4Z', 'M10-33L12-28.6L6-24.4L1.5-28.4Z'])
+        form(c, d, '#fff', null, 1.2);
+      dot(c, 1.5, -26.6, 1.9, '#ffd94a', false);
+      dot(c, 1.5, -26.6, 1.2, '#dc3a35');
+    },
+    face: (c) => {
+      form(
+        c,
+        'M-.6-38.4Q1.6-39.8 3.4-39Q5.4-39.8 7.4-38.4Q5.4-36.2 3.4-36.2Q1.4-36.2-.6-38.4Z',
+        '#c4485a',
+        () => stroke(c, 'M-1-38.2Q3.4-37.6 8-38.2', 0.8, INK),
+        0.9,
+      );
+      dot(c, 9.6, -38.6, 0.6, '#7a4a3a');
+    },
+    hair: (c) => {
+      hair(
+        c,
+        'M-17-47Q-20.6-71 1-71.5Q22-71 18.6-47Q17.6-57 9-62Q4-64-1-62.6Q-14-58-17-47Z',
+        '#8c6a4f',
+        'M-2-70Q-13-65-15-55M0-68Q-7-65-11-59M4-70Q15-66 17-55M4-67Q10-64 13-59.6',
+        'M-13-61Q-11-66-6-68M10-67.6Q14-65 15.6-60.6',
+      );
+      for (const x of [-17, 18.4]) dot(c, x, -41.6, 1.5, '#fff', false);
+      stroke(c, 'M-17-43.6v.6M18.4-43.6v.6', 1);
+    },
+    top: (c) => {
+      for (const x of [-4.2, 8.8]) {
+        dot(c, x, -48.2, 6.3, 'rgba(255,255,255,.14)');
+        c.save();
+        c.lineWidth = 1.7;
+        c.strokeStyle = '#7a2438';
+        c.beginPath();
+        c.ellipse(x, -48.2, 6.3, 6.1, 0, 0, 7);
+        c.stroke();
+        c.restore();
+        stroke(c, `M${x + 1}-52.8Q${x + 4}-51.6 ${x + 4.6}-49`, 1, 'rgba(255,255,255,.75)');
+      }
+      stroke(c, 'M2-49Q2.4-49.8 2.8-49M-10.4-49L-15-50.4M15-49L18-50.4', 1.6, '#7a2438');
+      /* pencil */
+      band(c, 'M-22-61L-9.6-54.6', 2.6, '#ffd94a', 2);
+      stroke(c, 'M-21.6-61.4L-9.8-55.4', 0.8, 'rgba(255,255,255,.7)');
+      stroke(c, 'M-23-61.6L-21.4-60.8', 2.8, '#ff9dae');
+      stroke(c, 'M-9.4-54.6L-7.8-53.8', 1.4, '#f4dcae');
+    },
+  }),
+
+  /* beard, woolly hat, a fresh coffee */
+  barista: bust({
+    skin: '#a9704a',
+    body: '#f4ead2',
+    jaw: 'broad',
+    iris: '#6b4426',
+    lid: 0.24,
+    brows: 'M-9.4-55.4Q-5-58-.6-55.8M5-55.8Q9-58 13.8-55.4',
+    browColor: '#2c1c17',
+    browWidth: 2.6,
+    clothes: (c) => {
+      stroke(c, 'M-9-29Q1-22 12-29', 1.1);
+      form(
+        c,
+        'M-11-19Q1.5-15.6 14-19L15-3H-12Z',
+        '#3f7d4e',
+        () => {
+          stroke(c, 'M-10-17.4Q1.5-14 13-17.4', 0.8, 'rgba(255,255,255,.5)');
+          form(
+            c,
+            'M-6-10.6H9V-3H-6Z',
+            '#36704a',
+            () => stroke(c, 'M-5-9.4H8', 0.7, 'rgba(255,255,255,.5)'),
+            0.9,
+          );
+        },
+        1.3,
+      );
+      stroke(c, 'M-10.6-19L-13-32M13.6-19L16-32', 4);
+      stroke(c, 'M-10.6-19L-13-32M13.6-19L16-32', 2, '#3f7d4e');
+    },
+    face: (c) => {
+      patch(c, 'M-10-43Q3-45 13-43L12-40H-9Z', 'rgba(40,20,20,.25)');
+    },
+    hair: (c) => {
+      hair(
+        c,
+        'M-15.6-50Q-15-43-9-42Q-3-43 3.6-41.6Q10-43 14-42Q17.4-43 17.6-50Q20-36 13-31Q7-27.6 2-27.6Q-5-27.6-11-31Q-18-37-15.6-50Z',
+        '#3a2620',
+        'M-12-41Q-13-36-8-32M-6-40Q-6-34-3-30M12-41Q14-36 10-32M7-40Q7-34 5-30M1.6-34V-29',
+        'M-13-41Q-13.6-37-11-34M-9-39Q-9-36-7-33.6',
+      );
+      smile(
+        c,
+        'M-2.4-39Q3-38 9-39.2Q7.6-34.8 3-35Q-1.4-35.2-2.4-39Z',
+        'M-4-41H11L8.4-37.2Q3-36.4-1.8-37.2Z',
+      );
+      stroke(c, 'M-4.6-39.6Q-1-42.4 3.4-40.8Q8-42.4 11-39.6', 2.6, '#3a2620');
+    },
+    hat: (c) => {
+      form(c, 'M-17-56Q-21-77 0-78Q22-77 19-56Z', '#d9822b', () => {
+        for (let x = -18; x < 22; x += 4.4)
+          stroke(c, `M${x}-56Q${x * 0.8 - 1}-68 ${x * 0.5}-78`, 1.2, 'rgba(90,35,0,.38)');
+        for (const y of [-63, -67, -71])
+          stroke(c, `M-18 ${y}Q0 ${y - 4} 19 ${y}`, 0.6, 'rgba(255,240,200,.35)');
+        patch(c, 'M12-80Q17-68 14-55H26V-80Z', SHADE);
+      });
+      form(
+        c,
+        'M-18.4-61Q1-67.4 20.4-61Q21.4-57 20.6-54.6Q1-60.6-18.6-54.6Q-19.4-57-18.4-61Z',
+        '#b5641a',
+        () => {
+          for (let x = -17; x < 21; x += 2.7) stroke(c, `M${x}-66V-53`, 0.8, 'rgba(70,25,0,.45)');
+        },
+      );
+      form(
+        c,
+        'M9.6-63.6H16V-58H9.6Z',
+        '#f4ead2',
+        () => stroke(c, 'M11-61h3.6M11-59.6h2.4', 0.7, '#8a4f2c'),
+        0.9,
+      );
+    },
+    last: (c) => {
+      /* cup with steam and the hand around it */
+      stroke(
+        c,
+        'M21-36Q18.6-39 21-42Q23.4-45 21-48M27-36Q24.6-39 27-42Q29.4-45 27-48',
+        1.7,
+        'rgba(255,255,255,.8)',
+      );
+      form(
+        c,
+        'M15.6-30H32L30-6H17.6Z',
+        '#fff',
+        () => {
+          patch(c, 'M26-31H34V-5H25Z', SHADE);
+          patch(c, 'M15-23H33V-13H15Z', '#c98a4f');
+          stroke(c, 'M20-20.6Q24-14 28-20.6Q24-23 20-20.6', 1, '#5b331c');
+        },
+        1.4,
+      );
+      form(
+        c,
+        'M14.4-33.6H33.2V-29.4H14.4Z',
+        '#8a4f2c',
+        () => stroke(c, 'M16-32.4h10', 0.9, GLOW),
+        1.4,
+      );
+      form(
+        c,
+        'M12-12Q17-16 22-14Q24-12.6 21.6-11.6Q25-11 23.4-8.8Q24.6-7 22-6L20-3H10Z',
+        '#a9704a',
+        () => stroke(c, 'M21-11.6h-4M22.6-8.8h-5', 0.8, SHADE),
+        1.3,
+      );
+    },
+  }),
+
+  /* suit, slicked-back hair, laser pointer ready */
+  lead: bust({
+    skin: '#eeb08c',
+    body: '#2f4a78',
+    wide: true,
+    jaw: 'broad',
+    iris: '#46698c',
+    lid: 0.34,
+    brows: 'M-10-55.4Q-5-55.8-.4-53.6M4.8-53.6Q9-56 14-56.2',
+    browColor: '#5c5664',
+    browWidth: 2.6,
+    clothes: (c) => {
+      for (let x = -28; x < 34; x += 4) stroke(c, `M${x}-33V-3`, 0.45, 'rgba(255,255,255,.2)');
+      const lapels = suit(c, '#3b5a90', 'rgba(255,255,255,.35)');
+      tie(c, '#2f9e5b', 'rgba(255,255,255,.4)');
+      lapels();
+      form(c, 'M-18-15L-16.4-19L-14.6-16.4L-12.6-19.4L-10.6-15Z', '#fff', null, 1);
+      stroke(c, 'M-18.4-14.4H-10.2', 1.3);
+    },
+    front: (c) => collar(c),
+    face: (c) => {
+      form(
+        c,
+        'M-3-38.4Q4-37.6 10.6-40.4Q8.6-35.4 3.4-35.4Q-1-35.6-3-38.4Z',
+        '#fff',
+        () => stroke(c, 'M-.4-39V-35M2.4-39V-35M5.2-39V-35M8-40V-35', 0.5, '#b9b3c0'),
+        1.2,
+      );
+      stroke(c, 'M11-41.4Q12.2-40.4 11.6-39M-5.4-41Q-6.4-38.6-5-37', 0.9, 'rgba(120,50,40,.55)');
+      stroke(c, 'M-5-61Q1-62 7-61M1.2-55v2.4M3-55v2.4', 0.8, 'rgba(120,50,40,.45)');
+      stroke(c, 'M2.4-34.8Q3.4-35.4 4.4-34.8', 0.9, SHADE);
+    },
+    hair: (c) =>
+      hair(
+        c,
+        'M-17-45Q-21-59-17-65Q-12-73 3-72.4Q17-71.6 18.6-62Q19.6-54 18.4-45Q16.4-49 16-55Q12-62 5-62.6Q-6-63-12.6-56Q-14-49-17-45Z',
+        '#77707f',
+        'M-13-60Q-6-69 8-69.6M-11-60Q-3-66 10-66.4M-6-62Q2-65 12-63.6M-16.4-56V-48M17.6-56V-49',
+        'M-14-64Q-9-70 0-70.6M-10-63Q-4-67 3-67.6',
+      ),
+    last: (c) => {
+      /* hand with the laser pointer */
+      stroke(c, 'M30-26L38-33', 1.2, 'rgba(255,74,61,.7)');
+      band(c, 'M20.6-17L29-24.6', 3.4, '#c9c4cf', 2.2);
+      stroke(c, 'M21-18.4L27.8-24.6', 0.9, '#fff');
+      dot(c, 24.6, -20.8, 0.8, '#dc3a35');
+      dot(c, 30, -25.6, 2.6, 'rgba(255,74,61,.45)');
+      dot(c, 30, -25.6, 1.4, '#ffd0c8');
+      form(
+        c,
+        'M15-10Q15-17 20-17.6Q22-19.6 24-18Q26-17 25-14.6Q26.6-12 25-10Q25-7 23-5V-2H15Z',
+        '#eeb08c',
+        () => stroke(c, 'M24.6-14.4h-4.6M25-11h-4.6M24-8h-4', 0.9, SHADE),
+        1.4,
+      );
+    },
+  }),
+
+  /* cap backwards, gap in the teeth, freckles */
+  apprentice: bust({
+    skin: '#f6d0ae',
+    body: '#f08a3c',
+    iris: '#4a90c4',
+    lid: 0,
+    brows: 'M-9.4-56.6Q-5-60-.6-58M5-58Q9-60 13.8-56.6',
+    browColor: '#a8742a',
+    browWidth: 1.8,
+    behind: (c) =>
+      form(c, 'M-24-34Q-32-32-31-20V-5H-14V-34Z', '#3f7d8c', () => {
+        patch(c, 'M-22-36H-10V0H-20Z', SHADE);
+        stroke(c, 'M-28-26V-5', 1, GLOW);
+      }),
+    clothes: (c) => {
+      form(
+        c,
+        'M-12-32Q-16-26-8-21.6Q1-17 11-21.6Q19-26 15-32Q8-25 1.5-25Q-6-25-12-32Z',
+        '#ff9f55',
+        () => patch(c, 'M-14-28Q1-15 17-28V-16H-14Z', SHADE),
+        1.3,
+      );
+      stroke(c, 'M-4-21.6L-4.6-13M7-21.6L7.4-12', 1.7, '#fff');
+      form(c, 'M-10-8Q1.5-11 13-8L15-3H-12Z', '#cc6a22', null, 1.1);
+      for (const x of [-16, 19]) {
+        band(c, `M${x}-33Q${x * 1.08}-20 ${x * 1.02}-3`, 4.2, '#3f7d8c', 2.2);
+        stroke(
+          c,
+          `M${x - 1.2}-31Q${x * 1.08 - 1.4}-20 ${x * 1.02 - 1.2}-4`,
+          0.6,
+          'rgba(255,255,255,.55)',
+        );
+      }
+    },
+    face: (c) => {
+      smile(
+        c,
+        'M-5-40.4Q3-38.6 11-40.8Q9.6-34.4 3-34.6Q-3.4-34.8-5-40.4Z',
+        'M-6-42H12L10-37.4Q3-36.4-3.8-37.4Z',
+      );
+      patch(c, 'M2.4-41H4.2L4-36.8H2.6Z', '#6b1f2e');
+      for (const [x, y] of [
+        [-11, -43.4],
+        [-8.6, -42],
+        [-11.6, -40.8],
+        [-6.6, -43],
+        [12, -43],
+        [14, -41.8],
+        [11.6, -41],
+        [2, -44],
+        [6.8, -44.2],
+      ])
+        dot(c, x, y, 0.6, '#c98a5f');
+      form(c, 'M11-61.6L15.4-58.6L14-56.8L9.6-59.8Z', '#f4dcae', null, 0.7);
+    },
+    hair: (c) => {
+      hair(
+        c,
+        'M-17-48Q-20-64-13-67Q1-71 15-67Q21-63 18-48Q16-53 14.6-57Q12-54.6 10.6-58.6Q7.6-54 5-58.6Q2-53.6-1-58.4Q-4-53.4-7.4-57.4Q-10-53-13-55.4Q-15.4-53-17-48Z',
+        '#e0a63a',
+        'M-11-62Q-12-58-11-55.6M-4-62Q-5-58-4-55.8M3-62Q2-58 2.6-55.8M10-62Q9.4-59 9.6-56.6',
+        'M-8-62Q-9-59-8-57M6-62Q5.6-59.6 6.4-58',
+      );
+    },
+    hat: (c) => {
+      form(c, 'M-15-64Q-25-66-28-60.6Q-27-57-15-57.6Z', '#1f7a6d', () =>
+        stroke(c, 'M-26-61.6Q-22-64-15-62.8', 0.8, GLOW),
+      );
+      form(c, 'M-18-57.6Q-19-75 1-75.6Q21-75 19.6-57.6Q1-65-18-57.6Z', '#2fa392', () => {
+        patch(c, 'M12-76Q17-67 15-56H26V-76Z', SHADE);
+        stroke(c, 'M1-75.6Q-7-69-8-61M1-75.6Q10-69 11-61', 0.9, 'rgba(5,50,45,.5)');
+        stroke(c, 'M-14-66Q-12-71-6-73', 2, GLOW);
+        stroke(c, 'M-18-60Q1-67.4 19.6-60', 0.7, 'rgba(255,255,255,.45)');
+      });
+      dot(c, 1, -75.4, 1.6, '#1f7a6d');
+      form(
+        c,
+        'M-4-64Q1.6-71 8-64Q1.6-66-4-64Z',
+        '#f6d0ae',
+        () => stroke(c, 'M-4-62.6Q2-68 8-62.6', 1.2, '#e0a63a'),
+        1.1,
+      );
+    },
+  }),
+
+  /* straw hat, braid, a seedling in the bib pocket */
+  gardener: bust({
+    skin: '#8f5a3c',
+    body: '#e9788f',
+    iris: '#5a3a1c',
+    lid: 0.12,
+    lashes: true,
+    brows: 'M-9-55.6Q-5-58.2-.6-56M5-56Q9-58.2 13.4-55.6',
+    browColor: '#1f1311',
+    browWidth: 1.8,
+    behind: (c) => hair(c, 'M-15-56Q-24-50-21-42L-19-34L11-34Q21-42 18-56Z', '#2b1c1a'),
+    clothes: (c) => {
+      for (const [x, y] of [
+        [-24, -16],
+        [-16, -26],
+        [-25, -7],
+        [25, -15],
+        [20, -26],
+        [28, -7],
+        [-17, -9],
+        [18, -9],
+      ]) {
+        dot(c, x, y, 1.2, 'rgba(255,255,255,.55)');
+        dot(c, x, y, 0.5, '#ffd94a');
+      }
+      stroke(c, 'M-9-29Q1-21.6 12-29', 1.2);
+      form(
+        c,
+        'M-11-17Q-11-19-9-19H12Q14-19 14-17V-3H-11Z',
+        '#4d8a4a',
+        () => stroke(c, 'M-9.4-17.2H12.4M-9.4-17V-3M12.4-17V-3', 0.8, 'rgba(255,255,255,.5)'),
+        1.3,
+      );
+      for (const [a, b] of [
+        [-8, -14],
+        [11, 17],
+      ]) {
+        band(c, `M${a}-17L${b}-32`, 3.6, '#4d8a4a', 2.2);
+        dot(c, a, -16.4, 1.6, '#ffd94a');
+      }
+    },
+    front: (c) => {
+      /* seedling */
+      stroke(c, 'M1.5-9Q1.5-15 2.4-18', 1.8);
+      stroke(c, 'M1.5-9Q1.5-15 2.4-18', 0.9, '#a8e07a');
+      form(
+        c,
+        'M2-15.6Q-5-14-5.4-20.6Q1-21 2-15.6Z',
+        '#a8e07a',
+        () => stroke(c, 'M-4.6-20Q-1-18 2-15.6', 0.7, '#4d8a4a'),
+        1,
+      );
+      form(
+        c,
+        'M2.2-17Q3-23.6 9-23Q9-17 2.2-17Z',
+        '#bfec92',
+        () => stroke(c, 'M8.4-22.4Q5-20 2.2-17', 0.7, '#4d8a4a'),
+        1,
+      );
+      form(
+        c,
+        'M-5-11.4H8.6V-3H-5Z',
+        '#3f7a40',
+        () => stroke(c, 'M-4-10.2H7.6', 0.7, 'rgba(255,255,255,.5)'),
+        1.1,
+      );
+    },
+    face: (c) => {
+      stroke(c, 'M-3-39Q3-34.6 9-39.4', 1.5);
+      stroke(c, 'M0-36.6Q3-35.4 6-36.8', 1.6, lips);
+      stroke(c, 'M-4-40Q-4.4-39-3-38.4M10-40.4Q10.4-39.4 9-38.8', 0.9, SHADE);
+      dot(c, 13, -45, 0.6, '#4a2a1a');
+    },
+    hair: (c) => {
+      hair(
+        c,
+        'M-17-46Q-20-67 1-67.6Q21-67 18.4-46Q17-54 11-58Q2-60-5-58.6Q-13-56-17-46Z',
+        '#2b1c1a',
+        '',
+        'M-13-55Q-10-60-5-61.4M4-62Q9-61 13-57',
+      );
+      /* braid over the shoulder */
+      const link = (x, y, r) =>
+        form(
+          c,
+          `M${x - r}${y}Q${x} ${y - 5.4} ${x + r} ${y}Q${x + r * 0.7} ${y + 5} ${x}${y + 5.6}Q${x - r * 0.7} ${y + 5} ${x - r}${y}Z`,
+          '#2b1c1a',
+          () =>
+            stroke(
+              c,
+              `M${x - r + 1.4}${y}Q${x - 1} ${y + 2} ${x} ${y + 5}M${x + r - 1.4} ${y}Q${x + 1} ${y + 2} ${x} ${y + 5}`,
+              0.8,
+              'rgba(255,255,255,.28)',
+            ),
+          1.1,
+        );
+      for (const [x, y, r] of [
+        [-20.6, -19, 3.4],
+        [-20.8, -25, 4],
+        [-20.4, -31, 4.4],
+        [-19.4, -37, 4.4],
+        [-18, -43, 4],
+      ])
+        link(x, y, r);
+      form(c, 'M-22.6-14Q-20.6-6-18.6-14Z', '#2b1c1a', null, 1);
+      stroke(c, 'M-22.8-14.6H-18.6', 2.6, '#dc3a35');
+    },
+    hat: (c) => {
+      const weave = (d) => stroke(c, d, 0.7, 'rgba(150,95,10,.5)');
+      form(c, 'M-31-57Q-18-67 1-66.6Q21-67 34-57Q20-54.4 1-56.4Q-17-54.4-31-57Z', '#f0cf6a', () => {
+        weave('M-29-58Q1-66 32-58M-26-57Q1-62 29-57M-20-56.4Q1-59 24-56.4');
+        for (let x = -28; x < 34; x += 4) weave(`M${x * 0.6}-67L${x}-54`);
+        patch(c, 'M12-68L20-52H38V-68Z', SOFT);
+      });
+      form(c, 'M-13-61Q-14-78 1-78.6Q17-78 15.6-61Q1-58-13-61Z', '#f0cf6a', () => {
+        for (let y = -75; y < -64; y += 3) weave(`M-15 ${y + 1.6}Q1 ${y - 1.4} 18 ${y + 1.6}`);
+        for (let x = -12; x < 17; x += 4) weave(`M${x}-60Q${x}-70 ${x * 0.6}-79`);
+        patch(c, 'M9-80Q12-68 11-58H20V-80Z', SHADE);
+        patch(c, 'M-15-66.4Q1-62.6 18-66.4V-58H-15Z', '#dc3a35');
+        stroke(c, 'M-14-65Q1-61.4 17-65', 0.7, GLOW);
+      });
+      for (let i = 0; i < 5; i++) {
+        const w = i * 1.2566 - 1.57;
+        dot(c, 10.4 + Math.cos(w) * 2.7, -63 + Math.sin(w) * 2.7, 1.9, '#fff');
+      }
+      dot(c, 10.4, -63, 1.6, '#ffb02e');
+    },
+  }),
+
+  /* up all night, headphones around the neck */
+  student: bust({
+    skin: '#e0ac80',
+    body: '#6f7fc9',
+    iris: '#5a7a3a',
+    jaw: 'narrow',
+    lid: 0.26,
+    brows: 'M-9-55.4Q-5-58-.6-56.4M5-57.6Q9-59.6 13.4-56',
+    browColor: '#33241f',
+    browWidth: 2.1,
+    clothes: (c) => {
+      stroke(c, 'M-9-29Q1-20.6 12-29', 1.2);
+      stroke(c, 'M-10.6-26.6Q1-17.6 13.6-26.6', 0.9, 'rgba(255,255,255,.45)');
+      /* print on the T-shirt */
+      stroke(c, 'M-8-5Q-6-14 1-14Q8-14 10-5', 1.4, 'rgba(255,255,255,.75)');
+      band(c, 'M-26-6Q-2-10 21-31', 4.4, '#8a5a34', 2.2);
+      stroke(c, 'M-25-7.4Q-3-11.6 19.6-31.6M-25-4.6Q0-8 22.4-30', 0.5, 'rgba(255,230,190,.7)');
+      form(
+        c,
+        'M11-18H22.6V-6.4H11Z',
+        '#fff',
+        () => {
+          patch(c, 'M11-18H23V-14.6H11Z', '#ff8a3c');
+          stroke(c, 'M13-11.8h7.4M13-9.2h5', 0.9, '#8c8494');
+        },
+        1.1,
+      );
+    },
+    front: (c) => {
+      band(c, 'M-16-33Q-14-21 2-20.6Q17-21 19-33', 3, '#4b4562', 2.2);
+      stroke(c, 'M-14-29Q-11-22.6-1-21.6', 0.8, 'rgba(255,255,255,.45)');
+    },
+    face: (c) => {
+      stroke(c, 'M-1.4-38Q4-35.4 9.4-39.8', 1.5);
+      stroke(c, 'M9-41Q10.6-40.2 10-38.8', 0.9, SHADE);
+      for (const x of [-4, 8.5])
+        stroke(c, `M${x - 3.4}-42.4Q${x}-40.8 ${x + 3.4}-42.4`, 0.9, 'rgba(110,50,90,.4)');
+      stroke(c, 'M1.6-34.6L4.6-34.8M3-36V-34.4', 0.8, 'rgba(51,36,31,.7)');
+    },
+    hair: (c) =>
+      hair(
+        c,
+        'M-17-46Q-25-55-18-61Q-22-69-13-70Q-10-79-1-74Q7-80 13-72.6Q22-73 20-63Q26-56 18.6-46Q17-52 14.6-56.4Q12.6-52 9-57Q6-53.6 3-59Q0-52-5-58Q-8-51.4-12-56Q-15.6-52-17-46Z',
+        '#33241f',
+        'M-12-69Q-15-63-13-57M-1-73Q-7-66-5-59M4-72Q1-66 3-60M12-71Q9-65 10-58M18-62Q15-60 15-57M-17-61Q-15-58-15.6-54',
+        'M-15-65Q-12-69-9-70M1-72Q4-74 8-73M15-68Q17-67 17.6-64',
+      ),
+    last: (c) => {
+      for (const x of [-21, 15])
+        form(
+          c,
+          `M${x}-39Q${x}-41 ${x + 2}-41H${x + 7}Q${x + 9}-41 ${x + 9}-39V-30Q${x + 9}-28 ${x + 7}-28H${x + 2}Q${x}-28 ${x}-30Z`,
+          '#ff8a3c',
+          () => {
+            patch(c, `M${x + 5}-42H${x + 10}V-27H${x + 5}Z`, SHADE);
+            dot(c, x + 4.5, -34.5, 2.6, '#d9682a');
+            stroke(c, `M${x + 2}-38.6V-33`, 1, GLOW);
+          },
+        );
+    },
+  }),
+
+  /* brilliant smile, always on the phone */
+  salesrep: bust({
+    skin: '#e8b48c',
+    body: '#3f5f8f',
+    jaw: 'narrow',
+    iris: '#3f8fa0',
+    lid: 0.16,
+    brows: 'M-9.4-56.4Q-5-59-.6-56.2M5-58Q9-60.6 13.8-57',
+    browColor: '#665f70',
+    browWidth: 2.2,
+    clothes: (c) => {
+      const lapels = suit(c, '#4e72a8', 'rgba(255,255,255,.4)');
+      tie(c, '#ff8a3c', 'rgba(255,255,255,.55)');
+      lapels();
+      form(c, 'M-23-17H-11V-11.6H-23Z', '#fff', () => stroke(c, 'M-21-14.4h8', 1.1, '#3fa796'), 1);
+      dot(c, 15, -22.4, 1.4, '#ffd94a');
+    },
+    front: (c) => collar(c),
+    face: (c) => {
+      form(
+        c,
+        'M-5-40.6Q3-38.4 11-41Q9.6-34.6 3-34.6Q-3.2-34.8-5-40.6Z',
+        '#fff',
+        () => {
+          stroke(c, 'M-1.6-41V-35M1.6-41V-35M4.6-41V-35M7.6-41V-35', 0.5, '#c3bdc9');
+          patch(c, 'M-6-36.4Q3-34 12-36.4V-33H-6Z', SOFT);
+        },
+        1.3,
+      );
+      stroke(c, 'M-6.4-42.4Q-7.4-40-6-38M12.4-42.6Q13.4-40.4 12-38.4', 0.9, 'rgba(120,50,40,.5)');
+      /* glint on a tooth */
+      patch(
+        c,
+        'M8.6-42.4Q9-39.6 11.8-39.2Q9-38.8 8.6-36Q8.2-38.8 5.4-39.2Q8.2-39.6 8.6-42.4Z',
+        '#fff',
+      );
+    },
+    hair: (c) =>
+      hair(
+        c,
+        'M-17-46Q-24-65-9-71.6Q5-78 16-69Q22-62 18.4-46Q17-52 16-57Q10-62.6 3-62.4Q-9-62-13-55Q-14-50-17-46Z',
+        '#8c8494',
+        'M-12-59Q-6-70 9-72M-8-61Q-1-68.6 12-69M-1-62.6Q5-66 14-65M-17-58Q-18-53-16.6-49',
+        'M-15-64Q-11-70-4-72M-9-63Q-4-68 3-70',
+      ),
+    last: (c) => {
+      band(c, 'M-18-43Q-15.6-36.4-6-37', 1.2, '#4b4562', 1.6);
+      dot(c, -5.4, -37.2, 1.9, '#4b4562', true, 1.4);
+      form(
+        c,
+        'M-22-54Q-22-56-20-56H-17Q-15-56-15-54V-43Q-15-41-17-41H-20Q-22-41-22-43Z',
+        '#3fa796',
+        () => {
+          patch(c, 'M-18-57H-14V-40H-18Z', SHADE);
+          dot(c, -18.5, -52, 1.1, '#8ff0a8');
+        },
+      );
+    },
+  }),
+};
+
+/* Finer lines for bought outfits and how far up they reach. back and over replace the simple drawings behind and in front. New outfits work without an entry. */
+const OUTFIT_DETAILS = {
+  headband: {
+    height: -78,
+    detail: (c) => {
+      stroke(c, 'M-17-60.6H15', 0.8, GLOW);
+      stroke(c, 'M-17-56.2H15M20-54L24-40M17-56L21-43', 0.8, 'rgba(70,0,10,.45)');
+    },
+  },
+  partyhat: {
+    height: -101,
+    detail: (c) => {
+      stroke(c, 'M-9-67L1-89', 1.6, GLOW);
+      patch(c, 'M4-65.4L2.4-91L12-66Z', SHADE);
+      for (const [x, y, q] of [
+        [-4, -67.6, '#ff9dae'],
+        [4, -76, '#8ff0a8'],
+        [0, -84.6, '#ff9dae'],
+        [7, -68.6, '#8ff0a8'],
+      ])
+        dot(c, x, y, 1.1, q);
+      stroke(
+        c,
+        'M-2-96l-3-1.6M0-98l-1.4-3M4-98l1.4-3M6-96l3-1.6M7-93l3 .6M-3-93l-3 .6',
+        1.2,
+        '#ff9dae',
+      );
+      stroke(c, 'M-12.4-64Q-17-48-12-38', 0.7, 'rgba(255,255,255,.75)');
+    },
+  },
+  shades: {
+    detail: (c) => {
+      for (const x of [-11, 2]) {
+        patch(c, `M${x + 1.4}-46L${x + 5}-52H${x + 8}L${x + 3.4}-44.4Z`, 'rgba(143,199,234,.55)');
+        patch(
+          c,
+          `M${x + 6.6}-44.4L${x + 10}-52H${x + 11.2}L${x + 8}-44.4Z`,
+          'rgba(143,199,234,.35)',
+        );
+      }
+      stroke(c, 'M-15-51.8H14', 0.7, GLOW);
+    },
+  },
+  santahat: {
+    height: -91,
+    detail: (c) => {
+      patch(c, 'M12-83Q23-79 25.6-67L20-66Q17-73 14-67Q15-75 12-83Z', SHADE);
+      stroke(c, 'M-12-70Q-10-80 0-84', 2, GLOW);
+      stroke(c, 'M13-79Q10-74 13-68M7-82Q5-76 7-69', 0.9, 'rgba(70,0,10,.4)');
+      for (let x = -15; x < 17; x += 3.4) stroke(c, `M${x}-61.4q1.6-2.4 0-4`, 0.8, '#c3cbe0');
+      stroke(c, 'M22-62q2 1.6 4-.4M22.4-65.6q1.4-1.6 3-1.2', 0.8, '#c3cbe0');
+    },
+  },
+  propeller: {
+    height: -92,
+    detail: (c) => {
+      patch(c, 'M9-74.6Q15-70 14.6-60H16.4Q16.6-71 9-74.6Z', SHADE);
+      stroke(c, 'M-14-66Q-12-73-6-75', 1.8, GLOW);
+      stroke(c, 'M5.4-59.6H24', 0.8, 'rgba(255,255,255,.8)');
+      dot(c, 0, -85, 1.6, '#c9c4cf', false);
+      stroke(c, 'M-9-85.8h5M4-85.8h5', 0.8, 'rgba(255,255,255,.8)');
+    },
+  },
+  /* The small one would hide behind the shoulders */
+  cape: {
+    back: (c) =>
+      form(c, 'M-9-38Q-24-40-29-33Q-35-22-34-4H37Q38-22 32-33Q27-40 12-38Z', '#dc3a35', () => {
+        stroke(c, 'M-26-32Q-31-20-31-4M29-32Q34-20 34-4', 1, 'rgba(70,0,10,.45)');
+        patch(c, 'M24-40Q34-28 33-4H40V-40Z', SHADE);
+      }),
+    over: null,
+    front: (c) => {
+      form(
+        c,
+        'M-9-34Q-20-33-27-25L-24-19Q-12-26 1.5-23.6Q15-26 26.6-19L29.6-25Q23-33 12-34Q8-27 1.5-27Q-5-27-9-34Z',
+        '#dc3a35',
+        () => {
+          stroke(c, 'M-11-31Q-18-29-23-23M14-31Q21-29 26-23', 0.9, 'rgba(70,0,10,.45)');
+          stroke(c, 'M-10-32.4Q-19-31-25-25', 1, GLOW);
+        },
+      );
+      form(
+        c,
+        'M-2-25.6Q-2-29 1.5-29Q5-29 5-25.6Q5-22 1.5-22Q-2-22-2-25.6Z',
+        '#ffd94a',
+        () => {
+          patch(c, 'M2-30H6V-21H2Z', SHADE);
+          dot(c, 0, -27, 0.8, '#fff');
+        },
+        1.2,
+      );
+    },
+  },
+  wizardhat: {
+    height: -106,
+    detail: (c) => {
+      patch(c, 'M8-94Q8-84 12-68H15Q11-78 9.4-86Q9-93 14-97Z', SHADE);
+      stroke(c, 'M-11-70Q-6-83 0-91', 1.8, GLOW);
+      stroke(c, 'M-22-61.6Q0-57.6 22-61.6', 0.8, 'rgba(255,255,255,.35)');
+      box(c, -3.4, -69.4, 6.8, 6, 1, '#d9a92a');
+      box(c, -1.4, -67.6, 2.8, 2.4, 0.4, '#5b3f9b', false);
+      for (const [x, y, r] of [
+        [-3, -76, 3.4],
+        [6, -73, 2.4],
+        [3, -88, 2.8],
+      ])
+        patch(
+          c,
+          `M${x}${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x}${y - r}Z`,
+          '#fff6c8',
+        );
+    },
+  },
+  crown: {
+    height: -94,
+    detail: (c) => {
+      patch(c, 'M9-74L18-83L15.4-64H8Z', 'rgba(140,80,0,.28)');
+      stroke(c, 'M-13.4-67L-15.6-80', 1.2, 'rgba(255,255,255,.8)');
+      for (const x of [-9, 0, 9]) dot(c, x - 0.8, x ? -70.9 : -72.9, 0.8, '#fff');
+      for (const [x, y] of [
+        [-18, -84.4],
+        [0, -90.4],
+        [18, -84.4],
+      ]) {
+        dot(c, x, y, 2, '#fff3b8', true);
+        dot(c, x - 0.6, y - 0.6, 0.6, '#fff');
+      }
+      for (let x = -11; x < 13; x += 3.6) dot(c, x, -64.4, 0.7, '#fff3b8');
+    },
+  },
+};
+
+/* Draws the portrait of a character so that it fills a square of the given size. The bust ends at the lower
+   edge. Tall hats make the figure a little smaller, so that nothing is cut off. */
+export function paintPortrait(c, k, outfit, size) {
+  const bottom = -9,
+    own = OUTFITS[outfit],
+    { height = own?.hat ? -108 : -82, over = own?.top, ...finer } = OUTFIT_DETAILS[outfit] || {},
+    s = size / (bottom - Math.min(height, -82));
+  c.save();
+  c.translate(size / 2 - 1.5 * s, size - bottom * s);
+  c.scale(s, s);
+  pen(c);
+  PORTRAITS[k](c, own && { ...own, ...finer, top: over });
+  c.restore();
+}
