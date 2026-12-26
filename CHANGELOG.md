@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.41] - 2026-12-26
+## [0.1.42] - 2026-12-26
 
 ### Added
 - New weapon **Briefcase**: flies to the nearest enemy and comes back, hitting both ways. With the new File Cart, which makes projectiles bigger, it can be promoted to the Wheeled Suitcase, which drags enemies away from you. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
@@ -14,6 +14,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Changed
 - You now also need the sales rep for the achievement “Company outing”. If you already have it, you keep it. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
 - The “Promotion round” target asks the sales rep for three weapons instead of four, which is all they can promote. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+
+## [0.1.41] - 2026-12-26
+
+### Changed
+- Every boss now starts from a round number of health. The bosses at 12:00 and 15:00 and the head cook are slightly tougher. ([#41](https://github.com/enr-beck/cubicle-survivors/pull/41))
 
 ## [0.1.40] - 2026-12-26
 

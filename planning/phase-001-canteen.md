@@ -28,7 +28,7 @@ Sie steht an der Stelle des Chefs, ein Sieg über sie beendet den Tag. Kennung i
 - **Kellenschlag:** Ein Kreis am Boden zeigt, wo die Kelle einschlägt. Danach bleibt dort eine Suppenpfütze.
 - **Suppenwelle:** Ein Ring läuft von ihr nach außen, mit Lücken zum Durchschlüpfen. Er lässt einige Pfützen zurück.
 - **Klöße:** Als dritter Angriff fliegen Klöße im Kreis und gefächert auf die Spielfigur.
-- **Leben:** 19.500, nach der letzten Messung etwas mehr als das Zwangs-Update (18.000).
+- **Leben:** 20.000, etwas mehr als das Zwangs-Update (18.000).
 
 ## Weitere Bosse und Gegner
 | Wer | Wann | Verhalten |

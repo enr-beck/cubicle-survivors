@@ -69,18 +69,18 @@ export const FOE = {
   menu: like('xls', { shot: 'price' }),
   cutlery: like('thief'),
   waffle: like('copier'),
-  printer: { hp: 950, v: 46, dm: 15, r: 46, xp: 40, boss: true },
-  meeting: { hp: 3600, v: 50, dm: 22, r: 54, xp: 80, boss: true },
+  printer: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
+  meeting: { hp: 4000, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   /* nur im Serverraum: Serverschrank statt Drucker, Hacker statt Meeting */
-  cabinet: { hp: 950, v: 44, dm: 15, r: 46, xp: 40, boss: true },
-  hacker: { hp: 3600, v: 56, dm: 20, r: 40, xp: 80, boss: true },
+  cabinet: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
+  hacker: { hp: 4000, v: 56, dm: 20, r: 40, xp: 80, boss: true },
   update: { hp: 18000, v: 54, dm: 24, r: 50, xp: 120, boss: true },
   /* nur in der Kantine: Spülmaschine statt Drucker, Warteschlange statt Meeting, Kantinenchefin statt Chef.
      guest ist ein Gast der Warteschlange, sein Schaden geht an ihren Kopf (part: Teil eines Bosses). */
-  dishwasher: { hp: 950, v: 44, dm: 15, r: 46, xp: 40, boss: true },
-  queue: { hp: 3600, v: 140, dm: 18, r: 30, xp: 80, boss: true },
+  dishwasher: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
+  queue: { hp: 4000, v: 140, dm: 18, r: 30, xp: 80, boss: true },
   guest: { hp: 1, v: 0, dm: 13, r: 17, xp: 0, boss: true, part: true },
-  cook: { hp: 19500, v: 56, dm: 24, r: 46, xp: 120, boss: true },
+  cook: { hp: 20000, v: 56, dm: 24, r: 46, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
 /* Büroklammer-Dieb: trägt höchstens max Klammern, flieht unterhalb des Abstands shy und
