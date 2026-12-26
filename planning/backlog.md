@@ -82,7 +82,7 @@ Neu zu überlegen wäre das in zwei Fällen:
 - **Name:** Eine [Markenprüfung](decisions.md#name) gab es noch nicht. Sie sollte vor einem Verkauf nachgeholt werden.
 
 ## Noch zu prüfen
-- **Sounds:** Musik und Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
+- **Sounds:** Die Lautstärke der Musik und die Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
 - **Handy:** Getestet ist nur die Handyansicht im Desktop-Browser, kein echtes Gerät.
 - **Montag und Quartalsabschluss:** Dazu gibt es erst wenige Messrunden (siehe [Schwierigkeit](decisions.md#schwierigkeit)).
 - **Controller:** Getestet ist nur mit einem simulierten Controller, kein echtes Gerät und kein Steam Deck. Dabei auch hören, ob der Ton schon nach dem ersten Knopfdruck am Controller angeht.
