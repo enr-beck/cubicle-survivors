@@ -7,9 +7,9 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.79] - 2026-12-26
 
 ### Added
-- Boss marathon: all twelve bosses one after the other, each on its own floor. It opens with the first win in the open-plan office, and the start screen has a button for it.
-- Achievement "Clean sweep" for defeating all twelve bosses in the marathon, with €500.
-- The simulation can play the marathon with `--mode marathon`. (for development)
+- Boss marathon: all twelve bosses one after the other, each on its own floor. It opens with the first win in the open-plan office, and the start screen has a button for it. ([#78](https://github.com/enr-beck/cubicle-survivors/pull/78))
+- Achievement "Clean sweep" for defeating all twelve bosses in the marathon, with €500. ([#78](https://github.com/enr-beck/cubicle-survivors/pull/78))
+- The simulation can play the marathon with `--mode marathon`. (for development) ([#78](https://github.com/enr-beck/cubicle-survivors/pull/78))
 
 ## [0.1.78] - 2026-12-26
 
