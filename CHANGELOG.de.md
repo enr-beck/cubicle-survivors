@@ -5,7 +5,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ## [0.1.47] - 2026-12-26
 
 ### Neu
-- Spielen mit dem Controller: Mit dem linken Stick oder dem Steuerkreuz läufst du und wählst in allen Menüs aus. A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick rollt und Back schaltet den Ton an oder aus.
+- Spielen mit dem Controller: Mit dem linken Stick oder dem Steuerkreuz läufst du und wählst in allen Menüs aus. A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt und Back schaltet den Ton an oder aus.
 - Verliert der Controller mitten in der Runde die Verbindung, macht das Spiel Pause.
 
 ## [0.1.46] - 2026-12-26
