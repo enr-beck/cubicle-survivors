@@ -3,7 +3,24 @@
 Offene Ideen und was noch zu prüfen ist. Umgesetztes wird hier gelöscht, Entscheidungen und Messwerte stehen in [decisions.md](decisions.md).
 
 ## Neue Stockwerke
-Die Chefetage ist geplant, siehe [Phase 002](phase-002-executive-floor.md). Weitere Ideen gibt es noch nicht.
+Vorgesehen sind sieben Stockwerke, jedes mit einer eigenen Besonderheit im Raum. Mehr würden sich vermutlich nur noch im Aussehen unterscheiden. Die drei neuen sind Vorschläge von Claude, die Enrico am 26.12.2026 ins Backlog aufnehmen ließ. Mit dem Bau sind sie noch nicht beauftragt.
+
+| Platz | Stockwerk | Besonderheit | Endboss | Stand |
+|---|---|---|---|---|
+| 1 | Großraumbüro | einfacher Einstieg | Chef | fertig |
+| 2 | Serverraum | Stromkabel | Zwangs-Update | fertig |
+| 3 | Kantine | rutschige Suppe | Kantinenchefin | fertig |
+| 4 | Poststelle | Förderbänder tragen Spielfigur und Gegner mit | Paketsortiermaschine | Idee |
+| 5 | Archiv im Keller | enge Gänge zwischen Regalen, wenig Licht | der vergessene Archivar | Idee |
+| 6 | Chefetage | Drehtüren und Marmor | Vorstand | in Arbeit, siehe [Phase 002](phase-002-executive-floor.md) |
+| 7 | Tiefgarage | fahrende Autos und Schranken | Dienstwagen des Chefs | Idee |
+
+- **Tiefgarage als Abschluss:** Der Vorstand ist besiegt, jetzt geht es nur noch zum Auto und nach Hause.
+- **Abspann:** Nach dem Sieg in der Tiefgarage folgt ein kleiner Abspann mit dem echten Feierabend.
+- **Chefetage zuerst:** Sie wird jetzt als viertes Stockwerk gebaut. Poststelle und Archiv lassen sich später davor einfügen.
+- **Beim Einfügen zu beachten:**
+  - Niemand verliert etwas Freigeschaltetes. Wer die Chefetage schon spielen kann, behält sie, auch wenn sie danach erst durch einen Sieg im Archiv aufgeht.
+  - Gehalt und Schwierigkeit richten sich nach der neuen Reihenfolge und werden angepasst und nachgemessen.
 
 ## Feinere Grafik
 Figuren, Möbel und Böden sind in allen Stockwerken fertig, siehe [decisions.md](decisions.md). Offen:
@@ -52,6 +69,15 @@ Jede Waffe bekommt eine Ausstattung, eine Superwaffe, eine eigene Figur und eine
 
 - **Reihenfolge:** eine Waffe nach der anderen, jeweils mit dem Bot nachgemessen.
 - **Zu beachten:** Je mehr Waffen es gibt, desto seltener taucht die passende Ausstattung auf. Das Streichen hilft dagegen, reicht bei noch mehr Waffen aber vielleicht nicht.
+
+## Boss-Marathon
+Ein eigener Modus, in dem nur Bosse kommen, einer nach dem anderen. Neun gibt es schon, die Chefetage bringt weitere. Die Idee stammt wie die beiden folgenden aus dem Vergleich mit [Soulstone Survivors](https://gog.com/game/soulstone_survivors), Enrico hat sie am 26.12.2026 fürs Backlog angenommen.
+
+## Statuseffekte
+Gegner können verbrüht, festgeklebt oder verwirrt sein. Passende Waffen richten dann Extraschaden an, dadurch lohnen sich Kombinationen. Festkleben überschneidet sich mit den Haftnotizen unter [Neue Waffen](#neue-waffen), beides also zusammen planen.
+
+## Werkstatt für Startwaffen
+Man baut Varianten der eigenen Startwaffe, etwa einen langsamen, aber wuchtigen Tacker.
 
 ## Gemeinsame Bestenliste für die tägliche Schicht
 Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste müsste die Ergebnisse zentral speichern, das Spiel bräuchte also zum ersten Mal einen Server.
