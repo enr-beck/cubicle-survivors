@@ -74,6 +74,16 @@ You build variants of your own starting weapon, for example a slow but powerful 
 ## Shared leaderboard for the daily shift
 So far, players compare themselves using the copied result text. A leaderboard would have to store the results centrally, so the game would need a server for the first time.
 
+## More languages
+Not now, but once the game content changes less, and at the latest before a [release on Steam](#release-on-steam). Suggested by Claude, Enrico accepted it for the backlog on 2026-12-26.
+
+- **Order:** Spanish and French first, then Brazilian Portuguese. This is an assessment, not based on player numbers.
+- **Why wait:** Each language is about 800 lines of text that have to keep up with every new weapon and boss.
+- **Quality:** The game lives on office humour and puns, so a native speaker should read every translation.
+- **Fonts:** Only the Latin subset is loaded, which should be enough for these three languages. Polish, Russian, Chinese or Japanese need more characters.
+- **Changelog:** "What's new?" stays in English for further languages.
+- **Already there:** The game starts in the preferred language of the browser as soon as a translation exists, see [language](decisions.md#language).
+
 ## Release on Steam
 Enrico may want to release the game on Steam later. Controller support and settings with full screen and resolution are already built in, the steps below have not been commissioned yet. The information dates from 2026-12-25.
 
