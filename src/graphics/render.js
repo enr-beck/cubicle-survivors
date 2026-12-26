@@ -27,6 +27,7 @@ import {
   beam,
   drawBits,
   drawLight,
+  drawMuzzles,
   drawShockwaves,
   foeLight,
   furnitureEffects,
@@ -1211,6 +1212,7 @@ export function draw(t) {
     putMid(k, c.x, c.y, c.rot, c.size * 0.9);
     if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
+  drawMuzzles();
   for (const s of game.shots)
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);

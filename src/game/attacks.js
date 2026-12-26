@@ -15,6 +15,7 @@ import {
 } from '../state.js';
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
+import { muzzleFlash } from './debris.js';
 
 export function fire(dt) {
   const size = sizeFactor();
@@ -93,6 +94,7 @@ export function fire(dt) {
           h: [],
         });
       }
+      muzzleFlash(k, [a]);
       sfx('shot');
       game.p.cd[k] = s[2] * mulC();
     }
@@ -237,12 +239,16 @@ export function fire(dt) {
       if (evo) {
         const n = s[0] + extraShots(k);
         game.p.salvo += 0.37;
-        for (let i = 0; i < n; i++) dart(game.p.salvo + (i / n) * TAU);
+        const angles = Array.from({ length: n }, (_, i) => game.p.salvo + (i / n) * TAU);
+        angles.forEach(dart);
+        muzzleFlash(k, angles);
         game.p.cd[k] = s[2] * mulC();
       } else {
         /* The darts of a burst follow each other quickly, each in the current walking direction */
         if (game.p.salvo <= 0) game.p.salvo = s[0] + extraShots(k);
-        dart(atan2(game.p.dy, game.p.dx) + rnd(-0.07, 0.07));
+        const a = atan2(game.p.dy, game.p.dx) + rnd(-0.07, 0.07);
+        dart(a);
+        muzzleFlash(k, [a]);
         game.p.cd[k] = --game.p.salvo > 0 ? 0.06 : s[2] * mulC();
       }
       sfx('shot');

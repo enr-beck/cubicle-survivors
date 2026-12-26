@@ -109,10 +109,20 @@ export function updateBits(dt) {
   game.bits = game.bits.filter((b) => b.t > 0);
   for (const o of game.flares) o.t += dt;
   game.flares = game.flares.filter((o) => o.t < o.n);
+  for (const o of game.muzzles) o.t += dt;
+  game.muzzles = game.muzzles.filter((o) => o.t < o.n);
 }
 
 /* Light effect lasting n seconds: 'boss' when one appears, 'bang' when one is defeated, 'promotion' for a promotion */
 export const flare = (k, x, y, n) => game.flares.push({ k, x, y, t: 0, n });
+
+/* Muzzle flash of weapon k in every direction it fires. The next shot replaces it, so that a burst glows
+   instead of flickering. It moves along with the player. */
+export function muzzleFlash(k, angles) {
+  if (!someEffects()) return;
+  game.muzzles = game.muzzles.filter((o) => o.k !== k);
+  game.muzzles.push({ k, angles, t: 0, n: 0.1 });
+}
 
 /* Slow motion when a boss appears, in real seconds. It only stretches the time on the screen:
    the game loop takes smaller steps, the clock and rules stay the same, and the bot does not notice. */

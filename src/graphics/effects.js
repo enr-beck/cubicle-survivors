@@ -102,6 +102,57 @@ export function drawBits() {
   g.globalAlpha = 1;
 }
 
+/* ---- Muzzle flashes ---- */
+
+/* Distance from the player, length, colours from outside to inside, light */
+const MUZZLES = {
+  stapler: { from: 25, size: 30, colors: ['#ffb02e', '#ffe98a', '#fff'], glow: '#ffd98a' },
+  blaster: { from: 27, size: 33, colors: ['#ff7a2e', '#ffc44a', '#fff6d0'], glow: '#ffa85a' },
+};
+/* Outline of a flash that points to the right: a long tip in front, short ones at the sides */
+const FLASH = [
+  [-0.12, 0],
+  [0.02, -0.2],
+  [0.2, -0.5],
+  [0.34, -0.2],
+  [0.7, -0.3],
+  [0.62, -0.1],
+  [1.15, 0],
+  [0.62, 0.1],
+  [0.7, 0.3],
+  [0.34, 0.2],
+  [0.2, 0.5],
+  [0.02, 0.2],
+];
+
+export function drawMuzzles() {
+  for (const { k, angles, t, n } of game.muzzles) {
+    const { from, size, colors, glow } = MUZZLES[k],
+      q = 1 - t / n,
+      /* many at once are smaller and further out, so that the player stays visible */
+      many = angles.length > 1,
+      s = size * (0.55 + 0.45 * q) * (many ? 0.75 : 1),
+      out = from + (many ? 8 : 0);
+    for (const a of angles) {
+      const x = game.p.x + cos(a) * out,
+        y = game.p.y - 8 + sin(a) * out;
+      g.save();
+      g.translate(x, y);
+      g.rotate(a);
+      g.globalAlpha = min(1, q * 2);
+      for (const [i, color] of colors.entries()) {
+        const z = s * (1 - i * 0.3);
+        g.fillStyle = color;
+        g.beginPath();
+        for (const [u, v] of FLASH) g.lineTo(u * z, v * z);
+        g.fill();
+      }
+      g.restore();
+      light(x + cos(a) * s * 0.4, y + sin(a) * s * 0.4, s * 1.7, glow, 0.45 * q);
+    }
+  }
+}
+
 /* ---- Trails ---- */
 
 const paths = new WeakMap();
