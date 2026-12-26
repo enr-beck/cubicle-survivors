@@ -39,6 +39,8 @@ export const game = {
   soup: [],
   ladles: [],
   surf: [],
+  /* Portions of the coffee machine, announced or as hot puddles */
+  brews: [],
   /* Share price and red pencil of the board */
   strikes: [],
   /* Belts, fragile parcels and scanner beam of the parcel sorting machine */
@@ -87,6 +89,8 @@ export const game = {
   character: CHARACTERS.hero,
   day: DAY_TYPES[0],
   place: 'office',
+  /* Is it the turn of the second one of two bosses that alternate? See alternates in PLACES. */
+  alternate: false,
   /* Stress level, 0 is no stress, see STRESS */
   stress: 0,
   dailyRun: null,
@@ -125,6 +129,7 @@ export function clearRoom() {
     'soup',
     'ladles',
     'surf',
+    'brews',
     'strikes',
     'lanes',
     'fragile',

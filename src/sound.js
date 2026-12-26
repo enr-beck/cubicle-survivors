@@ -68,6 +68,7 @@ export function sfx(k) {
     for (const i of [0, 1, 2, 3]) tone(1250 + i * 90, t + i * 0.24, 0.08, 0.06, 'square');
   if (k === 'steam')
     for (let i = 0; i < 6; i++) tone(2600 - i * 330, t + i * 0.05, 0.16, 0.035, 'sawtooth', 900);
+  if (k === 'jet') tone(1900, t, 3.4, 0.022, 'sawtooth', 2700);
   if (k === 'roll') {
     tone(240, t, 0.16, 0.12, 'triangle', 520);
     tone(520, t + 0.14, 0.2, 0.08, 'triangle', 300);

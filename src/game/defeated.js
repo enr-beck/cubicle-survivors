@@ -3,7 +3,7 @@ import { S } from '../save.js';
 import { game } from '../state.js';
 import { BOARD, FOE } from '../data/foes.js';
 import { BOSSES, DAY, PLACES, ROLL } from '../data/days.js';
-import { bossIn } from './schedule.js';
+import { bossesIn } from './schedule.js';
 
 export function recordDefeat(k) {
   const counts = S.defeated[game.place];
@@ -34,8 +34,8 @@ export function foesOf(place) {
     for (const k of kinds) for (const id of standIns(k, place)) add(id, hour);
   });
   for (const [hour, role] of Object.entries(BOSSES)) {
-    const k = bossIn(role, place);
-    for (const id of BOARD.members.includes(k) ? BOARD.members : [k]) add(id, +hour);
+    for (const k of bossesIn(role, place))
+      for (const id of BOARD.members.includes(k) ? BOARD.members : [k]) add(id, +hour);
   }
   /* known: defeated on any floor, count: only on this one */
   return [...from].map(([k, hour]) => ({

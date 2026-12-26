@@ -140,6 +140,125 @@ const PORTRAITS = {
     },
   },
 
+  coffeemaker: {
+    back: ['#c98a4a', '#d9a066'],
+    paint: (c) => {
+      /* hopper full of beans */
+      part(c, 'M46 -4H154L140 44H60Z', '#dff0f5', () => {
+        patch(c, 'M52 10H148L138 46H62Z', '#5a321b');
+        for (const [x, y, w] of [
+          [64, 14, 0.3],
+          [82, 11, -0.4],
+          [101, 15, 0.2],
+          [120, 11, -0.2],
+          [138, 15, 0.5],
+          [72, 28, -0.3],
+          [91, 27, 0.5],
+          [111, 29, -0.5],
+          [129, 27, 0.2],
+          [82, 40, 0.1],
+          [102, 41, -0.2],
+          [121, 40, 0.4],
+        ]) {
+          c.save();
+          c.translate(x, y);
+          c.rotate(w);
+          dot(c, 0, 0, 10, '#8a4f2c', false, 7);
+          dot(c, -2, -2.4, 5, 'rgba(255,220,170,.35)', false, 2.2);
+          stroke(c, 'M-8 0Q-3 -3 0 0T8 0', 2, '#3d2013');
+          c.restore();
+        }
+        patch(c, 'M58 0H70L78 44H68Z', 'rgba(255,255,255,.5)');
+      });
+      /* steam wand */
+      stroke(c, 'M176 92Q196 94 194 156', 17);
+      stroke(c, 'M176 92Q196 94 194 156', 10, '#c7d0dc');
+      stroke(c, 'M180 90Q192 94 191 150', 2.6, '#fff');
+      part(c, rect(18, 40, 164, 180, 16), '#c0392f', () => {
+        patch(c, 'M154 40H190V220H154Z', 'rgba(80,10,30,.32)');
+        patch(c, 'M10 36H190V74H10Z', '#c7d0dc');
+        patch(c, 'M10 36H190V48H10Z', 'rgba(255,255,255,.5)');
+        stroke(c, 'M18 74H182', 3.4);
+        stroke(c, 'M28 84V134', 5, 'rgba(255,255,255,.5)');
+        /* limescale and dried coffee */
+        stroke(c, 'M166 82q-5 14 0 24M172 84q-2 10 1 16', 3, 'rgba(251,246,233,.75)');
+        stroke(c, 'M32 146q6 12 1 26M42 150q3 8 0 15', 4, 'rgba(74,38,20,.75)');
+      });
+      part(
+        c,
+        rect(66, 48, 66, 20, 4),
+        '#2b1a14',
+        () => {
+          stroke(c, 'M74 55v7M80 55v7M88 55h7v7h-7ZM103 55v7M110 55h7v7h-7Z', 2.4, '#ffb35c');
+          patch(c, 'M118 44H128L118 72H108Z', 'rgba(255,255,255,.14)');
+        },
+        3,
+      );
+      for (const [x, q] of [
+        [34, '#5cae5a'],
+        [52, '#ffd94a'],
+      ])
+        part(c, round(x, 58, 6.5), q, () => dot(c, x - 2, 56, 2, 'rgba(255,255,255,.8)'), 2.8);
+      /* pressure gauge far in the red */
+      part(
+        c,
+        round(158, 58, 15),
+        '#fff',
+        () => {
+          patch(c, 'M158 58L175 50V76H160Z', 'rgba(220,58,53,.75)');
+          for (let i = 0; i < 7; i++) {
+            const w = 2.4 + i * 0.75;
+            stroke(
+              c,
+              `M${158 + cos(w) * 10} ${58 + sin(w) * 10}L${158 + cos(w) * 13} ${58 + sin(w) * 13}`,
+              1.6,
+            );
+          }
+          stroke(c, 'M158 58L167 63', 3, INK);
+          dot(c, 158, 58, 2.6, INK);
+        },
+        3.4,
+      );
+      eye(c, 72, 104, 21, -1, '#a8662f');
+      eye(c, 128, 104, 21, 1, '#a8662f');
+      /* brew group */
+      part(c, rect(66, 130, 68, 14, 5), '#a3aebd', () => patch(c, 'M66 130h68v5h-68Z', GLOW), 3.4);
+      part(c, 'M34 146H166V200H34Z', '#2b1a14', () => {
+        const q = c.createRadialGradient(100, 180, 4, 100, 180, 70);
+        q.addColorStop(0, 'rgba(255,154,60,.6)');
+        q.addColorStop(1, 'rgba(255,154,60,0)');
+        c.fillStyle = q;
+        c.fillRect(34, 146, 132, 60);
+      });
+      for (const x of [78, 110]) part(c, rect(x, 142, 12, 13, 3), '#5b6488', null, 3);
+      stroke(c, 'M84 154V178M116 154V178', 8, '#7a4526');
+      stroke(c, 'M83 154V178M115 154V178', 2.4, '#d9a066');
+      /* cup that has been full for a while */
+      part(c, 'M134 180Q154 178 150 192Q146 202 130 200', 'transparent', null, 9);
+      stroke(c, 'M134 180Q154 178 150 192Q146 202 130 200', 3.4, '#fff');
+      part(c, 'M62 174H138L130 214H70Z', '#fff', () => {
+        patch(c, 'M118 172H140L130 216H112Z', SHADE);
+        stroke(c, 'M70 182L74 206', 4, '#c98a4a');
+      });
+      part(
+        c,
+        round(100, 175, 38, 8),
+        '#7a4526',
+        () => stroke(c, 'M74 175Q86 169 100 175T126 175', 3, '#e2ab6a'),
+        3.4,
+      );
+      for (const [x, y, r] of [
+        [22, 24, 12],
+        [10, 38, 9],
+        [32, 12, 9],
+        [186, 172, 11],
+        [176, 184, 9],
+        [194, 188, 10],
+      ])
+        dot(c, x, y, r, 'rgba(255,255,255,.6)');
+    },
+  },
+
   meeting: {
     back: ['#7c5aa8', '#8e6cba'],
     paint: (c) => {

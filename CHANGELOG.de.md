@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.94] - 2026-12-26
+
+### Neu
+- Kaffeemaschine als neuer Boss im Großraumbüro. Um 12:00 Uhr wechselt sie sich mit dem Drucker ab. Sie kleckert dir heiße Pfützen vor und unter die Füße, und ihr Dampfstrahl dreht sich einmal im Kreis. Lauf aus dem Kreis heraus oder roll hindurch.
+
+### Geändert
+- Der Boss-Marathon hat jetzt neunzehn Bosse. „Papierstau behoben“ zählt auch die Kaffeemaschine.
+
 ## [0.1.93] - 2026-12-26
 
 ### Neu

@@ -19,6 +19,7 @@
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.
+     It sees the hot puddles and the steam jet of the coffee machine.
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
      In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
@@ -38,6 +39,11 @@
     ...(s.lanes || []).flatMap((q) =>
       [0, 1, 2, 3].map((i) => ray(q, q.a + (i * Math.PI) / 2, 430)),
     ),
+    ...(s.foes || [])
+      .filter((e) => e.jet)
+      .map(({ x, y, jet }) =>
+        ray({ x, y }, jet.from + jet.dir * 2 * Math.PI * (Math.max(0, jet.t / 3.6) + 0.05), 280),
+      ),
     ...(s.scan
       ? [
           ray(
@@ -53,8 +59,9 @@
     ...(s.bars || []).map((q) => ray({ x: q.x - 115, y: q.y }, 0, 230)),
     ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap.a, e.leap.left)),
   ];
-  /* Where parcels land and the pneumatic tube may come out */
+  /* Where coffee and parcels land and the pneumatic tube may come out */
   const landing = (s) => [
+    ...(s.brews || []),
     ...(s.fragile || []).filter((q) => q.t > 0),
     ...s.foes.flatMap((e) => (e.under > 0 ? e.holes : [])),
   ];

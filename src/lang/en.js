@@ -73,7 +73,7 @@ export default {
       'Anyone you have never defeated is only a shadow. Values are for 09:00 on a normal day without stress, regular enemies get tougher every hour. A speed of 100% is the basic speed of your character.',
     marathon: 'Boss marathon',
     marathonIntro:
-      'Eighteen bosses, one after the other, and nobody else. The lift takes you from floor to floor. Your purchases count. Workday, stress and performance target do not apply here.',
+      'Nineteen bosses, one after the other, and nobody else. The lift takes you from floor to floor. Your purchases count. Workday, stress and performance target do not apply here.',
     dailyIntro:
       "Today's shift is the same for everyone. Purchases don't count, but every weapon is available.",
     decline: 'Decline',
@@ -287,7 +287,7 @@ export default {
   marathon: {
     floor: (name) => 'Next stop: ' + name + '.',
     won: 'The whole management, done!',
-    wonText: 'Eighteen bosses in one go. Nobody is left to give you work.',
+    wonText: 'Nineteen bosses in one go. Nobody is left to give you work.',
     lost: (n, max) => 'Burnout at boss ' + n + ' of ' + max,
     record: 'A new personal best!',
     bosses: 'Bosses defeated',
@@ -341,6 +341,10 @@ ${r.points} points on attempt ${r.attempt}`,
     '“Could you just finish this real quick?”',
     '17:00. “Got a minute?”',
   ],
+  /* instead of the message for the hour, when this boss comes */
+  arrivals: {
+    coffeemaker: 'Lunchtime! The coffee machine wants to be descaled.',
+  },
   places: {
     office: {
       name: 'Open-plan office',
@@ -468,6 +472,7 @@ ${r.points} points on attempt ${r.attempt}`,
 
   bosses: {
     printer: 'The Printer (Paper Jam)',
+    coffeemaker: 'The Coffee Machine (Descaling)',
     meeting: 'The Meeting',
     cabinet: 'The Server Cabinet (Short Circuit)',
     hacker: 'The Hacker',
@@ -566,6 +571,8 @@ ${r.points} points on attempt ${r.attempt}`,
   foeIntros: {
     xls: 'Excel sheet! It bursts into flying cells.',
     consultant: 'The consultant drives everyone on. Take them out first!',
+    coffeemaker:
+      'The coffee machine spills hot puddles. Walk away from its steam jet or roll through it!',
     cabinet: 'When every cable blinks, everything is about to go live!',
     hacker: 'The hacker swaps your controls: left becomes right, up becomes down!',
     dishwasher: 'When the dishwasher hisses, get away from the steam!',
@@ -630,6 +637,7 @@ ${r.points} points on attempt ${r.attempt}`,
   ],
   restart: 'Restarting!',
   steam: 'Hisssss!',
+  coffeeTalk: { pour: 'Coffee is ready!', jet: 'Frothing milk!' },
   queueTalk: { push: 'I was here first!', plates: 'Is this line even moving?' },
   cookTalk: { ladle: 'Seconds!', wave: 'Soup of the day!', dumplings: 'Care for a dumpling?' },
   shredderTalk: 'All of this has to go!',
@@ -898,7 +906,7 @@ ${r.points} points on attempt ${r.attempt}`,
     },
     paperjam: {
       name: 'Paper jam cleared',
-      text: 'Defeat the printer, the server cabinet, the dishwasher, the paper shredder, the pneumatic tube or the rolling shelf.',
+      text: 'Defeat the printer, the coffee machine, the server cabinet, the dishwasher, the paper shredder, the pneumatic tube or the rolling shelf.',
     },
     greenthumb: { name: 'Green thumb', text: 'Reach level 20 in one run.' },
     smokebreak: { name: 'Smoke-free break', text: 'Survive a fire alarm without taking damage.' },
@@ -929,6 +937,6 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Defeat the boss with the office clerk, intern, janitor and IT colleague.',
     },
     allstaff: { name: 'Company outing', text: 'Defeat the boss with every character.' },
-    marathon: { name: 'Clean sweep', text: 'Defeat all eighteen bosses in the boss marathon.' },
+    marathon: { name: 'Clean sweep', text: 'Defeat all nineteen bosses in the boss marathon.' },
   },
 };

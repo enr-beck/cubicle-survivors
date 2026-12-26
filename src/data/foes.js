@@ -100,6 +100,8 @@ export const FOE = {
   mouse: like('thief'),
   fax: like('copier'),
   printer: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
+  /* open-plan office only, in turn with the printer, see COFFEE */
+  coffeemaker: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 4000, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   /* server room only: server cabinet instead of the printer, hacker instead of the meeting */
   cabinet: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
@@ -166,6 +168,38 @@ export const QUEUE = {
   orbit: 150,
   share: 0.35,
   looks: ['guest', 'guest2', 'guest3'],
+};
+/* Coffee machine. Times in seconds, warn is always the announcement, distances in pixels.
+   puddle: count portions one after the other, in turn at the player's feet and ahead of them. Each hurts with splash
+   where it lands, then stays hot for last seconds and hurts whoever stands in it with dm. flat is how much
+   flatter than a circle it is.
+   jet: turns around once within last seconds, half is half its width. It starts lead radians away from the player.
+   foeDm is the damage to other enemies, push how hard the jet throws them back. */
+export const COFFEE = {
+  puddle: {
+    count: 7,
+    every: 0.42,
+    warn: 1,
+    r: 56,
+    flat: 0.68,
+    last: 6,
+    ahead: 95,
+    splash: 17,
+    dm: 9,
+    foeDm: 20,
+    rest: 0.4,
+  },
+  jet: {
+    warn: 1,
+    last: 3.6,
+    length: 320,
+    half: 15,
+    lead: 1.9,
+    dm: 20,
+    foeDm: 30,
+    push: 260,
+    rest: 0.3,
+  },
 };
 /* Paper shredder: radius of the suction, its announcement and duration in seconds and how fast it pulls the
    player, enemies and XP right next to it. The player must be able to walk away from it. */

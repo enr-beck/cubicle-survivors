@@ -3,13 +3,19 @@ import { floor } from '../util.js';
 import { BOSSES, PLACES } from '../data/days.js';
 
 /* Boss at the start of a minute of play. In overtime a random one comes every two minutes. */
-export function bossAt(m, place) {
+export function bossAt(m, place, alternate) {
   if (m > 8) return m % 2 === 0 ? 'random' : null;
-  return bossIn(BOSSES[m], place) || null;
+  return bossIn(BOSSES[m], place, alternate) || null;
 }
 
-/* Some floors have their own bosses, see PLACES */
-export const bossIn = (k, place) => PLACES[place].bosses?.[k] || k;
+/* Some floors have their own bosses or two that take turns, see PLACES. alternate: is it the turn of the second one? */
+export const bossIn = (k, place, alternate = false) =>
+  (alternate && PLACES[place].alternates?.[k]) || PLACES[place].bosses?.[k] || k;
+
+/* Everyone who can stand in for a boss on this floor */
+export const bossesIn = (k, place) => [
+  ...new Set([false, true].map((alternate) => bossIn(k, place, alternate))),
+];
 
 /* The same goes for enemies. If one has several counterparts, this is the most common one. */
 export function foeIn(k, place) {
@@ -19,20 +25,21 @@ export function foeIn(k, place) {
 
 /* Whom a boss stands in for: the server cabinet, for example, counts like the printer */
 export function bossRole(k) {
-  for (const { bosses = {} } of Object.values(PLACES))
-    for (const role in bosses) if (bosses[role] === k) return role;
+  for (const { bosses, alternates } of Object.values(PLACES))
+    for (const list of [bosses, alternates])
+      for (const role in list) if (list[role] === k) return role;
   return k;
 }
 
 /* Section of the progress bar: the whole workday, in overtime
    the two minutes until the next boss each time. Times in seconds. */
-export function daySection(T, place, won) {
+export function daySection(T, place, won, alternate) {
   const overtime = T >= 600 || (won && T >= 480),
     from = overtime ? floor(T / 120) * 120 : 0,
     to = overtime ? from + 120 : 480,
     bosses = [];
   for (let m = from / 60 + 1; m <= to / 60; m++) {
-    const k = bossAt(m, place);
+    const k = bossAt(m, place, alternate);
     if (k) bosses.push({ k, t: m * 60 });
   }
   return { from, to, bosses };
@@ -44,5 +51,5 @@ const MARATHON_PLACES = Object.keys(PLACES).filter(
   (place) => place === 'office' || Object.values(BOSSES).every((k) => bossIn(k, place) !== k),
 );
 export const MARATHON_BOSSES = Object.values(BOSSES).flatMap((role) =>
-  MARATHON_PLACES.map((place) => ({ k: bossIn(role, place), place })),
+  MARATHON_PLACES.flatMap((place) => bossesIn(role, place).map((k) => ({ k, place }))),
 );

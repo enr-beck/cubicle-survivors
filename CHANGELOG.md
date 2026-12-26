@@ -4,6 +4,14 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.94] - 2026-12-26
+
+### Added
+- Coffee machine as a new boss in the open-plan office. At 12:00 it takes turns with the printer. It splashes hot puddles at your feet and ahead of you, and its steam jet turns around once. Walk out of its circle or roll through it. ([#93](https://github.com/enr-beck/cubicle-survivors/pull/93))
+
+### Changed
+- The boss marathon now has nineteen bosses. "Paper jam cleared" also counts the coffee machine. ([#93](https://github.com/enr-beck/cubicle-survivors/pull/93))
+
 ## [0.1.93] - 2026-12-26
 
 ### Added

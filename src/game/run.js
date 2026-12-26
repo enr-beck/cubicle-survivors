@@ -44,6 +44,8 @@ export function reset(d, marathon = false) {
   game.character = CHARACTERS[h.character];
   game.day = DAY_TYPES[marathon ? 0 : h.day];
   game.place = h.place;
+  /* The daily shift is the same for everyone, otherwise the two bosses take turns */
+  game.alternate = d ? seededRandom(d.d + 'boss')() < 0.5 : S.alternate;
   game.stress = d || marathon ? 0 : currentStress();
   game.marathon = null;
   game.rolls = 3 + extraRolls();

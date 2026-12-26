@@ -16,6 +16,7 @@ import { privacyAttack, rollshelfAttack } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
 import { dogMove, tubeAttack } from './mailroom-bosses.js';
 import { golfMove, shredderAttack } from './executive-bosses.js';
+import { coffeeAttack } from './office-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
 import { burst } from './debris.js';
@@ -190,6 +191,7 @@ export function brain(e, dt) {
       shoot('sheet', e.x, e.y, r ? (i / n) * TAU : a + (i - 3) * 0.19, r ? 145 : 195, 9);
     e.act = 2.3;
   }
+  if (e.k === 'coffeemaker' && !coffeeAttack(e, a, dt)) v = 0;
   if (e.k === 'cabinet') cabinetAttack(e, a);
   if (e.k === 'dishwasher' && !dishwasherAttack(e, a, dt)) v = 0;
   if (e.k === 'queue') [a, v] = queueMove(e, a, v, d, dt);
