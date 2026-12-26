@@ -58,6 +58,13 @@ export const game = {
   /* Obstacles that come and go in the car park: waiting cars and the wreck of the company car */
   blocks: [],
   wreck: null,
+  /* Barrier arms and coins of the pay station */
+  gate: null,
+  coins: [],
+  /* Wheel clamps, tow trucks and no stopping of the parking attendant */
+  clamps: [],
+  tows: [],
+  noStopping: null,
   /* Skid marks and motorcade of the company car */
   skids: [],
   convoy: null,
@@ -146,6 +153,9 @@ export function clearRoom() {
     'lamps',
     'blocks',
     'skids',
+    'coins',
+    'clamps',
+    'tows',
     'strays',
     'chairs',
     'cases',
@@ -155,7 +165,19 @@ export function clearRoom() {
     'litter',
   ])
     game[k] = [];
-  for (const k of ['boss', 'surge', 'swap', 'scan', 'deadline', 'wreck', 'convoy', 'ev', 'cake'])
+  for (const k of [
+    'boss',
+    'surge',
+    'swap',
+    'scan',
+    'deadline',
+    'wreck',
+    'convoy',
+    'gate',
+    'noStopping',
+    'ev',
+    'cake',
+  ])
     game[k] = null;
 }
 /* Start screen and everything that opens from there. The title picture lies behind it. */

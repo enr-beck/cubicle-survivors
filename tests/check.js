@@ -128,6 +128,7 @@ const { startDeadline, startWall } = await import('../src/game/archive-bosses.js
 const { CHUTE, STRAY, chuteWait } = await import('../src/game/mailroom.js');
 const { TRAFFIC, barrierState, barrierX, carsAround, carsOn, convoyLanes, flashCones, inCone } =
   await import('../src/game/carpark.js');
+const { gateArms, SIDES } = await import('../src/game/carpark-bosses.js');
 const { inSoup } = await import('../src/game/canteen.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
 const {
@@ -146,6 +147,8 @@ const {
   PRIVACY,
   ROLLSHELF,
   COMPANY_CAR,
+  PAYSTATION,
+  ATTENDANT,
   SORTER,
   TUBE,
   DOG,
@@ -1932,7 +1935,7 @@ const CHECKS = {
     };
     const met = [],
       n = MARATHON_BOSSES.length;
-    assert.strictEqual(n, 19, 'the texts say nineteen');
+    assert.strictEqual(n, 22, 'the texts say twenty-two');
     test.reset(null, true);
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
@@ -1952,6 +1955,11 @@ const CHECKS = {
       }
       until(() => boss.k !== 'ceo' || boss.board);
       for (const e of boss.board?.members || [boss]) hit(e, 1e9);
+      /* the boss gets out of the company car and has to be defeated on foot too */
+      if (boss.k === 'companycar') {
+        until(() => boss.foot);
+        hit(boss, 1e9);
+      }
       until(() => test.s.marathon.beaten === i + 1);
     }
     assert.deepStrictEqual(met, MARATHON_BOSSES);
@@ -3943,6 +3951,181 @@ const CHECKS = {
     assert.strictEqual(p.hits, 0);
     assert(carsAround(p).some((q) => q.id === car.id));
   },
+  'Pay station: the arms leave exactly one side open, and that way is clear'() {
+    const { gate } = PAYSTATION;
+    for (let i = 0; i < 60; i++) {
+      const { p, boss } = fight('paystation', 'carpark');
+      Object.assign(p, { x: (i * 97) % (CS * 4), y: (i * 61) % (CS * 4), inv: 1e9 });
+      solid(p);
+      solid(p);
+      Object.assign(boss, { x: p.x + 260, y: p.y, v: 0, act: 0, n: 1 });
+      step();
+      assert.strictEqual(game.gate.open, null);
+      assert.strictEqual(gateArms(game.gate).length, 4);
+      run(gate.warn + 0.05);
+      const q = game.gate;
+      assert(q.open >= 0 && q.t <= 0);
+      assert.strictEqual(gateArms(q).length, 3);
+      /* no way out without rolling on the closed sides, but on the open one */
+      SIDES.forEach(([u, v], side) => {
+        const o = { x: q.x, y: q.y, r: p.r };
+        for (let d = 0; d < gate.half + 40; d += 4) {
+          o.x += u * 4;
+          o.y += v * 4;
+          game.blocks = gateArms(q);
+          solid(o);
+        }
+        const out = (o.x - q.x) * u + (o.y - q.y) * v > gate.half;
+        assert.strictEqual(out, side === q.open, `${side} of ${q.open} at ${q.x}, ${q.y}`);
+      });
+    }
+  },
+  'Pay station: a dodge roll gets through the arms, normal enemies stay outside'() {
+    const { gate } = PAYSTATION,
+      { p, boss } = fight('paystation', 'carpark');
+    Object.assign(p, { x: 0, y: 0, inv: 1e9 });
+    Object.assign(boss, { x: 380, y: 0, v: 0, act: 0, n: 1 });
+    run(gate.warn + 0.1);
+    const q = game.gate,
+      side = (q.open + 1) % 4,
+      [u, v] = SIDES[side];
+    const e = spawn('binder', q.x + u * 220, q.y + v * 220);
+    e.hp = 1e6;
+    run(1);
+    assert(Math.max(Math.abs(e.x - q.x), Math.abs(e.y - q.y)) > gate.half, 'enemy');
+    game.foes = game.foes.filter((o) => o !== e);
+    Object.assign(p, { x: q.x + u * 90, y: q.y + v * 90, dx: u, dy: v, rollWait: 0 });
+    test.roll();
+    run(0.5);
+    assert((p.x - q.x) * u + (p.y - q.y) * v > gate.half, 'player');
+  },
+  'Pay station: coins stay inside the gate and can be dodged by the slowest character while slowed down'() {
+    const { gate, coin } = PAYSTATION,
+      { p, boss } = fight('paystation', 'carpark'),
+      slowest = BASE.speed * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)) * 0.64;
+    assert(slowest * coin.warn > coin.r + p.r * 0.5);
+    Object.assign(p, { x: 0, y: 0, inv: 1e9 });
+    Object.assign(boss, { x: 380, y: 0, v: 0, act: 0, n: 1 });
+    const seen = new Set();
+    let q;
+    for (let i = 0; i < 30 * (gate.warn + gate.last - 0.1); i++) {
+      step();
+      q ??= game.gate;
+      for (const o of game.coins) seen.add(o);
+    }
+    assert(seen.size >= 5);
+    for (const o of seen)
+      assert(Math.max(Math.abs(o.x - q.x), Math.abs(o.y - q.y)) <= gate.half - coin.r + 0.01);
+    run(0.2);
+    assert.strictEqual(game.gate, null);
+    assert(!game.coins.some((o) => o.t > 0), 'the last coin lands before the arms open');
+    /* a coin hurts exactly where it lands */
+    game.foes = [];
+    for (const [far, hits] of [
+      [0, 1],
+      [coin.r + p.r, 0],
+    ]) {
+      Object.assign(p, { inv: 0, hits: 0 });
+      game.coins = [{ x: p.x + far, y: p.y, t: 0.1 }];
+      run(0.3);
+      assert.strictEqual(p.hits, hits);
+    }
+  },
+  'Pay station: nothing is left once it is defeated, and it has its own achievement'() {
+    const { boss, p } = fight('paystation', 'carpark');
+    test.S.achievements = [];
+    p.inv = 1e9;
+    Object.assign(boss, { act: 0, n: 1, v: 0 });
+    run(2);
+    assert(game.gate && game.coins.length);
+    hit(boss, 1e9);
+    assert.deepStrictEqual([game.gate, game.coins], [null, []]);
+    assert(test.S.achievements.includes('paystation'));
+    assert(!test.S.achievements.includes('paperjam'));
+  },
+  'Parking attendant: attacks take turns, and nothing is left afterwards'() {
+    const { p, boss } = fight('attendant', 'carpark'),
+      seen = new Set();
+    test.S.achievements = [];
+    p.inv = 1e9;
+    for (let i = 0; i < 30 * 16; i++) {
+      step();
+      for (const k of ['clamps', 'tows']) if (game[k].length) seen.add(k);
+      if (game.noStopping) seen.add('noStopping');
+    }
+    assert.deepStrictEqual([...seen], ['clamps', 'noStopping', 'tows']);
+    game.clamps = [{ x: 0, y: 0, t: -1 }];
+    game.noStopping = { t: 1, still: 0 };
+    hit(boss, 1e9);
+    assert.deepStrictEqual([game.clamps, game.tows, game.noStopping], [[], [], null]);
+    assert(test.S.achievements.includes('attendant'));
+  },
+  'Parking attendant: no stopping never hurts anyone who keeps steering, not even against a wall'() {
+    const { stop } = ATTENDANT;
+    for (const steers of [true, false]) {
+      const { p } = fight('attendant', 'carpark');
+      game.foes = [];
+      const walk = () => (steers ? [1, 0] : [0, 0]);
+      walk.manual = true;
+      test.bot(walk);
+      Object.assign(p, { x: 0, y: 0, hits: 0, inv: 0 });
+      game.noStopping = { t: stop.warn, still: 0 };
+      for (let i = 0; i < 30 * stop.warn - 1; i++) step();
+      assert.strictEqual(p.hits, 0, 'announcement');
+      for (let i = 0; i < 30 * stop.last + 3; i++) {
+        /* something holds them back */
+        if (steers) p.x = 0;
+        step();
+      }
+      assert.strictEqual(game.noStopping, null);
+      if (steers) assert.strictEqual(p.hits, 0);
+      else assert(p.hits >= 3);
+    }
+    test.bot(null);
+  },
+  'Parking attendant: a wheel clamp slows down whoever steps on it, once'() {
+    const { hold } = ATTENDANT.clamp,
+      { p } = fight('attendant', 'carpark');
+    game.foes = [];
+    const place = (o, t = -0.1) => (game.clamps = [{ x: o.x, y: o.y + o.r * 0.6, t }]);
+    Object.assign(p, { x: 0, y: 0, hits: 0, inv: 0 });
+    place(p, 0.5);
+    step();
+    assert(!(p.clamped > 0), 'still in the air');
+    place(p);
+    step();
+    assert(p.clamped > 0 && p.slow > 0);
+    assert.deepStrictEqual(game.clamps, []);
+    run(hold + 0.2);
+    assert(!(p.clamped > 0) && !(p.slow > 0));
+    assert.strictEqual(p.hits, 0);
+    const e = spawn('binder', 150, 0);
+    place(e);
+    step();
+    assert(e.slow > 1);
+    assert.deepStrictEqual(game.clamps, []);
+  },
+  'Parking attendant: the tow truck keeps to its line, and there is time to get off it'() {
+    const { tow } = ATTENDANT;
+    for (const moves of [true, false]) {
+      const { p } = fight('attendant', 'carpark'),
+        slowest = BASE.speed * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)) * 0.64;
+      assert(slowest * tow.warn > tow.h + p.r);
+      game.foes = [];
+      Object.assign(p, { x: 0, y: 0, hits: 0, inv: 0 });
+      game.tows = [{ x: 0, y: 0, dir: 1, t: tow.warn }];
+      run(tow.warn - 0.1);
+      assert.strictEqual(p.hits, 0);
+      if (moves) p.y = tow.h + p.r;
+      const e = spawn('binder', 100, 0),
+        v = spawn('mail', 160, 0);
+      for (const o of [e, v]) Object.assign(o, { v: 0, hp: 1e6 });
+      run((tow.away * 2) / tow.v + 0.2);
+      assert.strictEqual(p.hits, moves ? 0 : 1);
+      assert.deepStrictEqual([e.hp < 1e6, v.hp < 1e6], [true, false]);
+      assert.deepStrictEqual(game.tows, []);
+    }
+  },
   'Company car: attacks take turns, then the boss gets out once and has to be defeated on foot'() {
     const { p, boss } = fight('companycar', 'carpark');
     const seen = new Set();
@@ -4059,7 +4242,7 @@ const CHECKS = {
       ['mailroom', 'tube', 'dog', 'sorter'],
       ['archive', 'rollshelf', 'privacy', 'archivist'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
-      ['carpark', 'printer', 'meeting', 'companycar'],
+      ['carpark', 'paystation', 'attendant', 'companycar'],
     ]) {
       const alternate = kinds[0] === 'coffeemaker';
       const { from, to, bosses } = daySection(0, place, false, alternate);

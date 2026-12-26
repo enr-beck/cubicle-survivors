@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.98] - 2026-12-26
+
+### Neu
+- Der Kassenautomat als Boss um 12:00 Uhr in der Tiefgarage. Er spuckt Tickets und schließt Schranken um dich herum, während von oben Münzen fallen. Eine Seite bleibt offen, oder du rollst dich durch.
+- Der Parkwächter als Boss um 15:00 Uhr in der Tiefgarage. Er wirft Radkrallen, ruft den Abschleppwagen und verhängt ein Halteverbot, bei dem du nicht stehen bleiben darfst.
+- Erfolge „Passend gezahlt“ und „Frei geparkt“ für die beiden.
+
+### Geändert
+- Der Boss-Marathon hat jetzt zweiundzwanzig Bosse, der Firmenwagen kommt zuletzt.
+
 ## [0.1.97] - 2026-12-26
 
 ### Neu

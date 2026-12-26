@@ -5296,6 +5296,165 @@ export const ART = {
   parkedcar: [92, 86, frontCar('#a8b2c4', '#7c879c')],
   parkedcar2: [92, 86, frontCar('#6fa58c', '#4a7a64')],
   parkedcar3: [92, 86, frontCar('#b98ab0', '#8a6184')],
+  /* Pay station: ticket machine with a small roof, the slot is its mouth */
+  paystation: [
+    140,
+    176,
+    (c, f) => {
+      box(c, -46, -12, 92, 10, 2, '#5b6488');
+      box(c, -42, -138, 84, 130, 6, '#ffd94a');
+      box(c, 28, -132, 11, 122, 2, '#d9a52c', false);
+      /* roof with the blue sign */
+      curl(c, '#3d6f9e', 'M-52-136L-44-168Q-43-172-38-172H38Q43-172 44-168L52-136Z');
+      /* a coin instead of a letter, the figure is mirrored when it turns */
+      dot(c, 0, -154, 10, '#ffc93c', true);
+      box(c, -2, -160, 4, 12, 1, '#fff3b0', false);
+      box(c, -34, -128, 60, 44, 4, '#28324a');
+      eyes(c, -4, -106, 14, 11);
+      /* buttons and coin slot */
+      for (const [x, q] of [
+        [-28, '#dc3a35'],
+        [-15, '#5cae5a'],
+      ])
+        dot(c, x, -72, 5, q, true);
+      box(c, 2, -80, 24, 15, 2, '#c7d0dc');
+      trace(c, 'M14-77V-68', INK, 3.4);
+      /* ticket hanging out of the mouth */
+      box(c, -33, -58, 58, 18, 4, '#17131d');
+      for (const x of [-26, -13, 0, 13]) box(c, x, -58, 9, 6, 1, '#fff', false);
+      c.save();
+      c.translate(-3, -45);
+      c.rotate(f * 0.1);
+      box(c, -12, 0, 24, 26, 1, '#fff');
+      trace(c, 'M-7 8H7M-7 14H3M-7 20H6', '#8c8494', 2);
+      c.restore();
+      trace(c, 'M-36-130V-20', 'rgba(255,255,255,.7)', 3);
+    },
+  ],
+  /* Ticket that the pay station spits */
+  stub: [
+    34,
+    26,
+    (c) => {
+      box(c, -14, -21, 28, 17, 2, '#fff');
+      box(c, -14, -21, 9, 17, 1, '#3d6f9e', false);
+      trace(c, 'M-1-16H10M-1-12H7M-1-8H10', '#8c8494', 2);
+    },
+  ],
+  /* Parking attendant: peaked cap, moustache, bright vest, ticket pad and whistle */
+  attendant: [
+    140,
+    156,
+    scaled(
+      1.8,
+      person({
+        shirt: '#3d6f9e',
+        dim: '#2d5478',
+        legs: '#28213a',
+        skin: '#eeb08c',
+        wide: 3,
+        bags: '#c98a68',
+        front: (c) => {
+          /* vest with reflecting stripes */
+          poly(
+            c,
+            [
+              [-14, -36],
+              [-5, -37],
+              [0, -24],
+              [5, -37],
+              [14, -36],
+              [15, -12],
+              [-15, -12],
+            ],
+            '#d8f04a',
+          );
+          box(c, -14.5, -22, 29, 4, 0, '#f4f7fa', false);
+          trace(c, 'M0-24V-12', INK, 1.6);
+          /* pad with a ticket */
+          c.save();
+          c.translate(-23, -23);
+          c.rotate(-0.2);
+          box(c, -8, -11, 16, 20, 1, '#fff');
+          box(c, -8, -11, 16, 5, 1, '#dc3a35', false);
+          trace(c, 'M-5-2H5M-5 2H3M-5 6H4', '#8c8494', 1.6);
+          c.restore();
+          /* whistle on a cord */
+          trace(c, 'M-5-36Q4-24 9-29', '#dc3a35', 1.8);
+          dot(c, 10, -28, 3.2, '#c7d0dc', true, 1.8);
+        },
+        hair: (c) =>
+          curl(c, '#6d4a34', 'M-18-46Q-22-66 0-68Q22-66 18-46Q16-56 8-60H-8Q-16-56-18-46Z'),
+        top: (c) => {
+          trace(c, 'M-4-40.5Q-1-42.5 2-41Q5-42.5 8-40.5', '#6d4a34', 4.4);
+          curl(c, '#28436b', 'M-19-62Q-24-78-10-79Q0-83 11-79Q24-78 19-62Z');
+          box(c, -18, -67, 36, 6, 1, '#d8f04a');
+          trace(c, 'M-15-59Q2-56 20-59', '#17131d', 4.6);
+          dot(c, 0, -72.5, 3.4, '#ffd94a');
+        },
+      }),
+    ),
+  ],
+  /* Wheel clamp */
+  clamp: [
+    52,
+    44,
+    (c) => {
+      box(c, -22, -14, 44, 11, 4, '#ffd94a');
+      curl(c, '#ffd94a', 'M-22-12V-30Q-21-38-12-37L-10-28Q-13-28-13-24V-12Z');
+      curl(c, '#ffd94a', 'M22-12V-30Q21-38 12-37L10-28Q13-28 13-24V-12Z');
+      dot(c, 0, -14, 9, '#dc3a35', true);
+      dot(c, 0, -14, 3, '#fff');
+    },
+  ],
+  /* Tow truck with a crane and a light on the roof */
+  towtruck: [
+    200,
+    116,
+    (c, f) => {
+      const y = f * 1.1;
+      /* crane with its hook */
+      line(
+        c,
+        [
+          [-22, -40 + y],
+          [-78, -88 + y],
+        ],
+        12,
+      );
+      line(
+        c,
+        [
+          [-22, -40 + y],
+          [-78, -88 + y],
+        ],
+        6,
+        '#ff9a3c',
+      );
+      trace(c, `M-78 ${-86 + y}V${-58 + y}q0 8 8 7`, INK, 3.4);
+      curl(
+        c,
+        '#ff9a3c',
+        `M-90 ${-16 + y}V${-40 + y}H8V${-78 + y}Q9 ${-84 + y} 16 ${-84 + y}H44Q51 ${-84 + y} 55 ${-77 + y}L70 ${-50 + y}L86 ${-46 + y}Q93 ${-44 + y} 93 ${-36 + y}V${-16 + y}Z`,
+      );
+      poly(
+        c,
+        [
+          [18, -52 + y],
+          [18, -75 + y],
+          [43, -75 + y],
+          [57, -52 + y],
+        ],
+        '#bfe3f2',
+      );
+      box(c, 20, -96 + y, 20, 12, 4, f > 0 ? '#ffd94a' : '#fff3b0');
+      box(c, -90, -28 + y, 183, 8, 2, '#28213a');
+      for (const x of [-76, -52, -28]) box(c, x, -28 + y, 12, 8, 0, '#fff', false);
+      box(c, 83, -42 + y, 10, 10, 3, '#fff3b0');
+      box(c, -91, -40 + y, 7, 10, 2, '#dc3a35');
+      for (const x of [-56, 58]) wheel(c, x, f);
+    },
+  ],
   companycar: [214, 110, limousine(false)],
   wreck: [214, 116, limousine(true)],
   /* Concrete pillar with a bumper in warning colours */
@@ -7318,6 +7477,7 @@ for (const k of [
   'indexcard bat archivebox microfilm bundle leaf inventory mouse fax',
   'rollshelf privacy archivist shelf cardcabinet readingtable stepstool',
   'car car2 car3 convoycar longcar parkedcar parkedcar2 parkedcar3 companycar wreck pillar cones',
+  'paystation attendant clamp towtruck',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

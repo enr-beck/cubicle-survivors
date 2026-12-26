@@ -130,7 +130,10 @@ export const FOE = {
   rollshelf: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
   privacy: { hp: 4000, v: 66, dm: 21, r: 40, xp: 80, boss: true },
   archivist: { hp: 19000, v: 52, dm: 24, r: 44, xp: 120, boss: true },
-  /* car park only: the boss's company car instead of the boss, who gets out in the end, see COMPANY_CAR */
+  /* car park only: the pay station instead of the printer, the parking attendant instead of the meeting and the
+     boss's company car instead of the boss, who gets out in the end, see PAYSTATION, ATTENDANT and COMPANY_CAR */
+  paystation: { hp: 1000, v: 46, dm: 15, r: 44, xp: 40, boss: true },
+  attendant: { hp: 4000, v: 66, dm: 21, r: 40, xp: 80, boss: true },
   companycar: { hp: 20000, v: 125, dm: 24, r: 50, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
@@ -298,6 +301,33 @@ export const ARCHIVIST = {
     foeDm: 40,
   },
   hide: { lanterns: 3, last: 3, away: 250, stop: 120, v: 62, burst: 9, speed: 175 },
+};
+/* Pay station. gate: barrier arms close around the player, half and thick are half the side and half the depth of
+   an arm. It follows the player until fixed seconds are left, then one side stays open. coin: big coins that drop
+   onto shown spots inside. fan: tickets. warn: announcement, last: how long it stays, in seconds. */
+export const PAYSTATION = {
+  gate: { half: 125, thick: 7, warn: 1.1, fixed: 0.5, last: 3 },
+  coin: { r: 34, warn: 0.9, every: 0.42, last: 0.35, dm: 14, foeDm: 45 },
+  fan: { n: 6, spread: 0.24, v: 215, dm: 11, rest: 2 },
+};
+/* Parking attendant. clamp: wheel clamps that hold on to whoever steps on them for hold seconds.
+   stop: no stopping, whoever does not steer for still seconds takes damage. tow: tow truck that comes from away
+   pixels along a line shown beforehand, w and h are half its length and depth. */
+export const ATTENDANT = {
+  clamp: { n: 6, fly: 0.8, last: 7, r: 18, hold: 1.6, away: [70, 170], rest: 2.4 },
+  stop: { warn: 1, last: 3, still: 0.7, dm: 15, rest: 0.6 },
+  tow: {
+    runs: 3,
+    every: 1.1,
+    warn: 1,
+    away: 780,
+    v: 700,
+    w: 90,
+    h: 24,
+    dm: 17,
+    foeDm: 70,
+    rest: 0.4,
+  },
 };
 /* The boss's company car. Times in seconds, warn is always the announcement, distances in pixels. turn and pass as in GOLF.
    keep: share of the health at which the engine gives out and the boss continues on foot, out: his break after that.

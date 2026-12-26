@@ -87,6 +87,11 @@ export function sfx(k) {
   if (k === 'trundle') tone(70, t, 1.6, 0.09, 'sawtooth', 110);
   if (k === 'creak') tone(130, t, 1.1, 0.06, 'sawtooth', 75);
   if (k === 'honk') for (const f of [392, 494]) tone(f, t, 0.28, 0.06, 'square');
+  if (k === 'coin')
+    for (const i of [0, 1]) tone(1320 + i * 440, t + i * 0.06, 0.16, 0.05, 'triangle');
+  if (k === 'clamp') for (const i of [0, 1]) tone(520, t + i * 0.09, 0.07, 0.1, 'square', 260);
+  if (k === 'whistle')
+    for (let i = 0; i < 5; i++) tone(2300 + (i % 2) * 180, t + i * 0.05, 0.06, 0.05, 'square');
   if (k === 'engine') tone(60, t, 0.8, 0.12, 'sawtooth', 150);
   if (k === 'tyres') tone(1300, t, 0.5, 0.05, 'sawtooth', 820);
   if (k === 'flash') for (const i of [0, 1]) tone(1700, t + i * 0.08, 0.05, 0.08, 'square');

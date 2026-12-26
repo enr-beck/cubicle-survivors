@@ -1,6 +1,6 @@
 # Phase 005: Underground car park
 
-**Status:** confirmed by Enrico on 2026-12-26. Step 1 is done, steps 2 to 4 are open. Names, values and attacks below are suggestions by Claude.
+**Status:** confirmed by Enrico on 2026-12-26. Steps 1 and 2 are done, steps 3 and 4 are open. Names, values and attacks below are suggestions by Claude.
 
 The underground car park becomes the seventh and last floor, after the executive floor. The board is defeated, now it is only a matter of getting to the car and going home. Whoever wins here sees the closing credits.
 
@@ -24,7 +24,7 @@ What makes it different: belts push constantly and gently, cars hit rarely and h
 | Who | When | Behaviour |
 |---|---|---|
 | Pay station (`paystation`) | 12:00 instead of the printer, 1,000 health | spits tickets in a fan. Then "Please pay first": four barrier arms close around the player for three seconds, with one side open, while coins drop onto marked spots inside. The dodge roll gets through the arms |
-| Parking attendant (`attendant`) | 15:00 instead of the meeting, 4,000 health | throws wheel clamps that lie on the floor and slow down whoever steps on them. Then "No stopping": for three seconds anyone who stands still for more than half a second takes damage. In between, a tow truck drives across the room along a line shown beforehand |
+| Parking attendant (`attendant`) | 15:00 instead of the meeting, 4,000 health | throws wheel clamps that lie on the floor and slow down whoever steps on them. Then "No stopping": for three seconds anyone who stands still for more than 0.7 seconds takes damage. In between, a tow truck drives across the room along a line shown beforehand |
 | The boss's company car (`companycar`) | 17:00, 20,000 health | see below |
 
 "No stopping" is announced for one second and only checks whether the player is steering, not whether furniture is in the way. Every boss gets an achievement of its own (Enrico, 2026-12-26): €250 for the pay station and €275 for the parking attendant, the company car has "Drive home safely".
@@ -82,7 +82,7 @@ The three new bosses join by themselves with step 2, so it has three more. The c
 Every state of `main` goes live immediately. So the car park can only be selected once a whole day in it is playable.
 
 1. **Car park playable (done):** lanes, cars, barriers, the company car with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office, and a win ends with the usual result screen. First measurement.
-2. **Its own bosses:** pay station and parking attendant with portraits, second measurement.
+2. **Its own bosses (done):** pay station and parking attendant with portraits, second measurement.
 3. **Its own enemies:** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
 4. **Closing credits:** scene, text, music and the button in the HR office.
 

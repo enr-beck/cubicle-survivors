@@ -45,6 +45,7 @@ import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
 import { carry, updateMailroom } from './mailroom.js';
 import { updateCarpark } from './carpark.js';
+import { updateCarparkBosses } from './carpark-bosses.js';
 import { updateArchive } from './archive.js';
 import { updateArchiveBosses } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
@@ -273,6 +274,8 @@ export function update(dt) {
   updateArchiveBosses(dt);
   if (game.state !== 'play') return;
   updateCarpark(dt);
+  if (game.state !== 'play') return;
+  updateCarparkBosses(dt);
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;

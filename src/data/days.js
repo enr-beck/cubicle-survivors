@@ -130,7 +130,7 @@ export const PLACES = {
     count: 1.4,
     achievement: 'carpark',
     requires: 'executive',
-    bosses: { manager: 'companycar' },
+    bosses: { printer: 'paystation', meeting: 'attendant', manager: 'companycar' },
   },
 };
 export const EVENT = {
