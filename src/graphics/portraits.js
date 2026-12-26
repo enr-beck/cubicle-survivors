@@ -1117,6 +1117,98 @@ export const PORTRAITS = {
       );
     },
   }),
+
+  /* friendly smile, eyes wide open, the next deadline is today */
+  projectlead: bust({
+    skin: '#f2c6a6',
+    body: '#2f8f86',
+    jaw: 'narrow',
+    iris: '#4f8a4a',
+    lid: 0.08,
+    lashes: true,
+    brows: 'M-9.2-56Q-5-59.6-.8-57M5.2-58.4Q9-61 13.6-57.6',
+    browColor: '#a87a2a',
+    browWidth: 1.7,
+    behind: (c) =>
+      hair(
+        c,
+        'M-17-58Q-25-44-22-32Q-15-27-8-31L11-31Q18-27 24-33Q27-46 19-58Z',
+        '#e9bd55',
+        'M-19-52Q-22-42-19-32M21-52Q24-42 21-32',
+        'M-20.6-46Q-22-40-20.6-35',
+      ),
+    clothes: (c) => {
+      const lapels = suit(c, '#3fa79c', 'rgba(255,255,255,.4)');
+      lapels();
+      for (const [x, y, a, color, dark] of [
+        [15, -17, 0.12, '#6fd0ff', '#3d8ac4'],
+        [-19, -14, -0.14, '#b9e64c', '#7da82a'],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(a);
+        form(
+          c,
+          'M-4.6-4.6H4.6V2L2 4.6H-4.6Z',
+          color,
+          () => {
+            box(c, -5, -5, 10, 2, 0, dark, false);
+            stroke(c, 'M-3-.8H3M-3 1.6H.6', 0.8, 'rgba(42,22,74,.6)');
+          },
+          1.1,
+        );
+        patch(c, 'M4.6 2H2V4.6Z', '#fff');
+        c.restore();
+      }
+    },
+    front: (c) => {
+      stroke(c, 'M-6.6-31Q1.5-20.6 9.6-31', 0.9, '#d9a92a');
+      dot(c, 1.5, -25.4, 2.4, INK);
+      dot(c, 1.5, -25.4, 1.5, '#ffd94a');
+    },
+    face: (c) => {
+      smile(
+        c,
+        'M-2.4-39.4Q3.4-37.6 9.4-39.8Q8.4-34.6 3.4-34.8Q-1.4-35-2.4-39.4Z',
+        'M-3-41H10V-37.6Q3-36.4-3-37.6Z',
+      );
+      for (const [x, y] of [
+        [-9, -43],
+        [-7, -41.6],
+        [-10.6, -41.4],
+        [11, -43],
+        [12.8, -41.6],
+        [10, -41.2],
+      ])
+        dot(c, x, y, 0.5, 'rgba(170,80,40,.55)');
+    },
+    hair: (c) =>
+      hair(
+        c,
+        'M-17-45Q-22-72 1-72Q23-72 19-45Q18.6-55 12-59.6Q0-59-6-66Q-9-55-17-45Z',
+        '#e9bd55',
+        'M-5-70Q-13-66-15-54M-3-70Q6-64 15-60M2-71Q13-69 17-57',
+        'M-14-60Q-12-67-7-69M6-69.6Q13-68 15.6-62',
+      ),
+    /* a note on the forehead, so that it is not forgotten */
+    last: (c) => {
+      c.save();
+      c.translate(-9.4, -64);
+      c.rotate(-0.2);
+      form(
+        c,
+        'M-5-5H5V2.4L2.4 5H-5Z',
+        '#ff7ab8',
+        () => {
+          box(c, -5, -5, 10, 2.2, 0, '#c94a88', false);
+          stroke(c, 'M0-1.4V1.6', 1.3, INK);
+          dot(c, 0, 3.4, 0.8, INK);
+        },
+        1.2,
+      );
+      c.restore();
+    },
+  }),
 };
 
 /* Finer lines for bought outfits and how far up they reach. back and over replace the simple drawings behind and in front. New outfits work without an entry. */

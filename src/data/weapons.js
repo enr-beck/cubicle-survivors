@@ -160,6 +160,21 @@ export const WEAP = {
       [4, 58, 0.65, 340, 26],
     ],
   },
+  /* reach: radius of the burst. The notes of the super weapon spread, see STICKY. */
+  sticky: {
+    i: 'stickypad',
+    mate: 'highlighter',
+    requires: 'geared',
+    fields: ['count', 'dmg', 'cd', 'reach'],
+    s: [
+      [1, 22, 1.1, 60],
+      [2, 23, 1.1, 64],
+      [2, 30, 1, 70],
+      [3, 36, 0.95, 76],
+      [4, 42, 0.9, 82],
+      [6, 50, 0.65, 96],
+    ],
+  },
 };
 export const EI = {
   mugs: 'thermo',
@@ -167,11 +182,16 @@ export const EI = {
   laser: 'beamer',
   blaster: 'minigun',
   briefcase: 'trolley',
+  sticky: 'paperchaos',
 };
 /* Flight of the briefcase: out seconds to the turning point, on the way back it gets faster by pull per second, at most speed.
    drag: share of its speed at which the wheeled suitcase drags enemies along. */
 export const BOOMERANG = { out: 0.55, pull: 1500, speed: 640, drag: 0.85 };
-/* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range and size (projectiles),
+/* Sticky notes: range in which they look for enemies, flying speed, seconds until a stuck note bursts.
+   When a note of the super weapon bursts, spread new ones fly on to neighbours up to far away, but those don't
+   spread again. limit: at most this many at the same time. */
+export const STICKY = { range: 460, speed: 520, fuse: 1.2, spread: 2, far: 170, limit: 90 };
+/* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles) and crit (chance),
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
@@ -204,6 +224,11 @@ export const PASS = {
     i: 'filecart',
     gives: { size: 10 },
     requires: 'fit',
+  },
+  highlighter: {
+    i: 'highlighter',
+    gives: { crit: 6 },
+    requires: 'geared',
   },
 };
 

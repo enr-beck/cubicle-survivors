@@ -6,7 +6,7 @@ import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { game, mulD, armorFactor, hitPause, stressFactor } from '../state.js';
+import { game, mulD, critChance, armorFactor, hitPause, stressFactor } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
@@ -172,7 +172,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   /* The board protects every member who does not have the floor */
   if (e.guarded) d *= BOARD.guard;
   if (e.tired > 0) d *= DOG.tired.dm;
-  const cr = random() < 0.08;
+  const cr = random() * 100 < critChance();
   if (cr) d *= 2;
   d = min(d, e.hp);
   e.hp -= d;

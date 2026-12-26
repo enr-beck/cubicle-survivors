@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.89] - 2026-12-26
+
+### Neu
+- Haftnotizen als neue Waffe: Sie kleben an Gegnern, bremsen sie und platzen kurz darauf. Befördert zur Zettelwirtschaft schickt jeder geplatzte Zettel neue zu den Nachbarn. Freigeschaltet werden sie mit dem Erfolg „Voll ausgestattet“ für drei Ausstattungen auf Stufe 5 in einer Runde.
+- Textmarker als neue Ausstattung: je Stufe 6 % mehr Chance auf kritische Treffer, für alle Waffen.
+- Die Projektleiterin als zwölfte Figur. Sie startet mit den Haftnotizen und trifft öfter kritisch, hat aber weniger Leben.
+
+### Geändert
+- „Betriebsausflug“ verlangt jetzt auch einen Sieg mit der Projektleiterin. Wer den Erfolg schon hat, behält ihn.
+
 ## [0.1.88] - 2026-12-26
 
 ### Neu

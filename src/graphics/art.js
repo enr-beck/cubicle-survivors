@@ -28,6 +28,26 @@ const servingTray = (c) => {
   box(c, 7, -35, 7, 11, 2, '#ffd94a');
 };
 
+/* Sticky note with a curled corner. The gummed edge is on top. */
+const stickyNote = (color, dark) => [
+  26,
+  26,
+  (c) => {
+    curl(c, color, 'M-9-21L9-21L9-9L3-3L-9-3Z');
+    box(c, -8, -20, 16, 3.5, 0, dark, false);
+    poly(
+      c,
+      [
+        [9, -9],
+        [3, -9],
+        [3, -3],
+      ],
+      '#fff',
+    );
+    trace(c, 'M-5-13.5l9 0M-5-9.5l5 0', 'rgba(42,22,74,.55)', 1.8);
+  },
+];
+
 /* Guard dog, facing right. mood: 'angry', 'tired' or 'bone' */
 const guardDog = (mood) => (c, f) => {
   const angry = mood === 'angry',
@@ -5008,6 +5028,56 @@ export const ART = {
       },
     }),
   ],
+  /* Blonde hair with a side parting, sticky notes on the blazer, clipboard under the arm */
+  projectlead: [
+    64,
+    76,
+    person({
+      shirt: '#2f8f86',
+      dim: '#236d66',
+      legs: '#3a3550',
+      skin: '#f2c6a6',
+      tail: (c) =>
+        curl(c, '#e9bd55', 'M-17-58Q-23-44-19-35Q-12-31-8-35L10-35Q16-31 20-36Q22-46 17-58Z'),
+      back: (c, f) => {
+        c.save();
+        c.translate(-21, -18 - f * 2);
+        c.rotate(-0.12);
+        box(c, -9, -12, 17, 23, 2, '#a86f42');
+        box(c, -6.5, -8, 12, 17, 1, '#fff', false);
+        box(c, -4, -14.5, 7, 5, 1.5, '#8c8494');
+        trace(c, 'M-4-4l7 0M-4 0l7 0M-4 4l4 0', 'rgba(42,22,74,.5)', 1.6);
+        c.restore();
+      },
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-7, -37],
+            [7, -37],
+            [0, -25],
+          ],
+          '#fff',
+        );
+        box(c, 3, -26, 9, 9, 1, '#6fd0ff');
+        box(c, -10, -22, 8, 8, 1, '#b9e64c');
+      },
+      detail: (c) => {
+        trace(c, 'M-8-36L-1-24M8-36L1-24', 'rgba(255,255,255,.28)', 1.6);
+        trace(c, 'M5-23l5 0M5-20.5l3 0M-8-19l4 0', 'rgba(42,22,74,.5)', 1.3);
+      },
+      hair: (c) =>
+        curl(c, '#e9bd55', 'M-17-46Q-22-71 1-71Q22-71 17-46Q17-56 10-59Q-1-59-7-65Q-9-55-17-46Z'),
+      /* one note even sticks to the forehead */
+      top: (c) => {
+        c.save();
+        c.translate(-9, -63);
+        c.rotate(-0.25);
+        box(c, -5, -5, 10, 10, 1, '#ff7ab8');
+        c.restore();
+      },
+    }),
+  ],
   stapler: [
     60,
     44,
@@ -6042,6 +6112,114 @@ export const ART = {
       for (const x of [-13, 15]) dot(c, x, -6, 5, '#4b4562', true);
     },
   ],
+  /* Pink, so that nobody takes them for the yellow sticky notes among the enemies */
+  stickypad: [
+    52,
+    50,
+    (c) => {
+      poly(
+        c,
+        [
+          [-20, -8],
+          [18, -4],
+          [22, -38],
+          [-15, -43],
+        ],
+        '#c94a88',
+      );
+      poly(
+        c,
+        [
+          [-21, -14],
+          [17, -10],
+          [21, -42],
+          [-16, -46],
+        ],
+        '#ff7ab8',
+      );
+      poly(
+        c,
+        [
+          [17, -10],
+          [6, -11],
+          [18.4, -21],
+        ],
+        '#fff',
+      );
+      line(
+        c,
+        [
+          [-9, -36],
+          [11, -34],
+        ],
+        3.5,
+      );
+      line(
+        c,
+        [
+          [-10, -27],
+          [4, -25.5],
+        ],
+        3.5,
+      );
+    },
+  ],
+  paperchaos: [
+    64,
+    62,
+    (c) => {
+      for (const [x, y, a, color] of [
+        [-15, -37, -0.5, '#6fd0ff'],
+        [15, -41, 0.4, '#b9e64c'],
+        [-12, -15, 0.3, '#ffd94a'],
+        [16, -16, -0.3, '#6fd0ff'],
+        [1, -29, 0.08, '#ff7ab8'],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(a);
+        box(c, -11, -11, 22, 22, 2, color);
+        for (const v of [-4, 3])
+          line(
+            c,
+            [
+              [-6, v],
+              [v < 0 ? 6 : 2, v],
+            ],
+            2.6,
+          );
+        c.restore();
+      }
+    },
+  ],
+  highlighter: [
+    52,
+    54,
+    (c) => {
+      box(c, -22, -11, 40, 7, 3, '#d8f25a', false);
+      c.save();
+      c.translate(2, -29);
+      c.rotate(0.62);
+      poly(
+        c,
+        [
+          [-5, 15],
+          [5, 15],
+          [5, 21],
+          [-5, 25],
+        ],
+        '#d8f25a',
+      );
+      box(c, -7, 8, 14, 9, 2, '#4b4562');
+      box(c, -9, -22, 18, 31, 4, '#b9e64c');
+      box(c, -5, -18, 4, 22, 2, '#efffb0', false);
+      box(c, -9, -24, 18, 7, 3, '#4b4562');
+      c.restore();
+    },
+  ],
+  pinknote: stickyNote('#ff7ab8', '#c94a88'),
+  bluenote: stickyNote('#6fd0ff', '#3d8ac4'),
+  greennote: stickyNote('#b9e64c', '#7da82a'),
   /* points upwards */
   dart: [
     14,
@@ -6218,7 +6396,7 @@ export const ART = {
 
 /* Figures and furniture in the light. Weapons, projectiles and icons stay flat. */
 for (const k of [
-  'hero intern janitor it accountant barista lead apprentice gardener student salesrep',
+  'hero intern janitor it accountant barista lead apprentice gardener student salesrep projectlead',
   'note mail binder phone cal mini xls consultant chatterbox thief copier sneezer micromanager',
   'rollchair printer meeting manager desk desk2 desk3 plant cooler',
   'error packet drive router ad miniad log octopus backup virus cabinet hacker update rack',

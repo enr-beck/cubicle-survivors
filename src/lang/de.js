@@ -697,6 +697,13 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Fliegt zum nächsten Gegner und kommt zurück. Trifft auf beiden Wegen.',
       evolvedText: 'Vier große Koffer, die Gegner von dir wegziehen.',
     },
+    sticky: {
+      name: 'Haftnotizen',
+      evolved: 'Zettelwirtschaft',
+      units: ['Zettel', 'Zettel'],
+      text: 'Kleben an Gegnern, bremsen sie und platzen kurz darauf.',
+      evolvedText: 'Jeder Zettel, der platzt, schickt neue zu den Nachbarn.',
+    },
   },
   gear: {
     caffeine: { name: 'Koffeintabletten', text: 'Waffen laden 8 % schneller.' },
@@ -715,7 +722,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     },
     wateringcan: {
       name: 'Gießkanne',
-      text: 'Laser, Pfützen, Pflanzen und Rundmails reichen 8 % weiter.',
+      text: 'Laser, Pfützen, Pflanzen, Haftnotizen und Rundmails reichen 8 % weiter.',
     },
     magazine: {
       name: 'Ersatzmagazin',
@@ -724,6 +731,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     filecart: {
       name: 'Aktenwagen',
       text: 'Koffer, Stühle, Klammern, Pfeile und Konfetti werden 10 % größer.',
+    },
+    highlighter: {
+      name: 'Textmarker',
+      text: '6 % mehr Chance auf kritische Treffer, die doppelt so viel Schaden machen.',
     },
   },
 
@@ -748,12 +759,17 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Außendienstler',
       text: 'Startet mit dem Aktenkoffer. Hat für alles ein Muster dabei.',
     },
+    projectlead: {
+      name: 'Projektleiterin',
+      text: 'Startet mit den Haftnotizen. Alles hat höchste Priorität.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
     hp: (n) => n + ' Leben',
     v: (n) => n + ' % Geschwindigkeit',
     dmg: (n) => n + ' % Schaden',
+    crit: (n) => n + ' % Chance auf kritische Treffer',
     cd: (n) => n + ' % Ladezeit',
     range: (n) => n + ' % Flächenreichweite',
     mag: (n) => n + ' % Sammelweite',
@@ -848,6 +864,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     fit: {
       name: 'Kerngesund',
       text: 'Besiege den Chef, ohne den Krankenschein zu brauchen.',
+    },
+    geared: {
+      name: 'Voll ausgestattet',
+      text: 'Bringe in einer Runde 3 Ausstattungen auf Stufe 5.',
     },
     paperjam: {
       name: 'Papierstau behoben',

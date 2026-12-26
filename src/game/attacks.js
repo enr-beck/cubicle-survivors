@@ -2,7 +2,7 @@
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
-import { WEAP } from '../data/weapons.js';
+import { WEAP, STICKY } from '../data/weapons.js';
 import { sfx } from '../sound.js';
 import {
   fromGear,
@@ -15,6 +15,7 @@ import {
 } from '../state.js';
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
+import { throwNote, untagged } from './sticky.js';
 import { muzzleFlash } from './debris.js';
 
 export function fire(dt) {
@@ -276,6 +277,23 @@ export function fire(dt) {
           rot: 0,
           h: new Map(),
         });
+      game.p.cd[k] = s[2] * mulC();
+    }
+    if (k === 'sticky') {
+      /* every note to another enemy, first to those without one */
+      const c = untagged(game.p.x, game.p.y, STICKY.range),
+        e = target(STICKY.range);
+      if (!e) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      for (let i = 0; i < s[0]; i++)
+        throwNote(game.p.x, game.p.y - 8, c.length ? c[i % c.length] : e, {
+          d: s[1],
+          R: s[3] * rangeFactor(),
+          spread: evo,
+        });
+      sfx('shot');
       game.p.cd[k] = s[2] * mulC();
     }
     if (k === 'mail') {

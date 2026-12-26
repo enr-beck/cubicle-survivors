@@ -9,6 +9,7 @@ export const ACHIEVEMENTS = {
   manager: { w: 'plant' },
   rush: { w: 'blaster', after: 'manager' },
   fit: { w: 'briefcase' },
+  geared: { w: 'sticky' },
   paperjam: { g: 100 },
   greenthumb: { g: 200 },
   smokebreak: { g: 120 },
@@ -30,7 +31,7 @@ export const ACHIEVEMENTS = {
   marathon: { g: 500 },
 };
 /* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,
-   xp: experience, range: reach, pay: pay, regen: healing per second, rolls: additional reshuffles,
+   xp: experience, crit: chance of critical hits in percentage points, range: reach, pay: pay, regen: healing per second, rolls: additional reshuffles,
    weapons and gear: slots for weapons and gear if they differ from SLOTS.
    unlock: task with the starting weapon, 'promote' promotes it, 'win' defeats the 17:00 boss with it promoted */
 export const SLOTS = 4;
@@ -124,6 +125,14 @@ export const CHARACTERS = {
     v: 1,
     weapons: 5,
     gear: 3,
+    unlock: 'win',
+  },
+  projectlead: {
+    c: '#eaa6dc',
+    w: 'sticky',
+    hp: 85,
+    v: 1,
+    crit: 8,
     unlock: 'win',
   },
 };

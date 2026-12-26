@@ -1,0 +1,97 @@
+/* Sticky notes: they fly to an enemy, stick to it, slow it down and burst after a moment. */
+import { TAU, atan2, cos, sin, hypot, max, pick, rnd } from '../util.js';
+import { STICKY } from '../data/weapons.js';
+import { game } from '../state.js';
+import { near, hit } from './combat.js';
+import { burst } from './debris.js';
+
+/* Drawings of the notes, see art.js. Before the promotion all are pink. */
+const COLORS = { pinknote: '#ff7ab8', bluenote: '#6fd0ff', greennote: '#b9e64c' };
+/* A burst note stays this long as a fading circle, only for the eye */
+export const POP = 0.22;
+
+/* Enemies around a point without a note, the nearest first */
+export function untagged(x, y, range) {
+  const taken = new Set(game.notes.filter((q) => !q.pop).map((q) => q.e)),
+    distance = (e) => (e.x - x) ** 2 + (e.y - y) ** 2;
+  return game.foes
+    .filter((e) => !e.dead && !(e.under > 0) && !taken.has(e) && distance(e) < range * range)
+    .sort((a, b) => distance(a) - distance(b));
+}
+
+/* d: damage, R: radius of the burst, spread: whether new notes fly on from there, from: enemy it just came off */
+export function throwNote(x, y, e, { d, R, spread = false, colorful = spread, from = null }) {
+  if (game.notes.length >= STICKY.limit) return;
+  const a = atan2(e.y - y, e.x - x);
+  game.notes.push({
+    x,
+    y,
+    vx: cos(a) * STICKY.speed,
+    vy: sin(a) * STICKY.speed,
+    d,
+    R,
+    spread,
+    from,
+    k: colorful ? pick(Object.keys(COLORS)) : 'pinknote',
+    rot: rnd(0, TAU),
+    /* seconds left in flight, once stuck until it bursts */
+    t: STICKY.range / STICKY.speed + 0.2,
+    e: null,
+    pop: 0,
+  });
+}
+
+function stick(q, e) {
+  q.e = e;
+  q.t = STICKY.fuse;
+  q.rot = rnd(-0.35, 0.35);
+  /* where on the enemy it sticks */
+  q.u = rnd(-0.45, 0.45) * e.r;
+  q.v = rnd(-0.7, 0.1) * e.r;
+}
+
+function pop(q) {
+  const { x, y, d, R, e: stuckTo } = q;
+  q.pop = POP;
+  burst(x, y, 5, [COLORS[q.k], '#fff']);
+  near(x, y, R, (e) => {
+    const l = hypot(e.x - x, e.y - y);
+    if (l < R + e.r) hit(e, d, 'sticky', ((e.x - x) / (l || 1)) * 60, ((e.y - y) / (l || 1)) * 60);
+  });
+  if (!q.spread) return;
+  for (const e of untagged(x, y, STICKY.far)
+    .filter((o) => o !== stuckTo)
+    .slice(0, STICKY.spread))
+    throwNote(x, y, e, { d, R, colorful: true, from: stuckTo });
+}
+
+export function updateNotes(dt) {
+  /* Notes that a burst sends off only start moving in the next step */
+  for (const q of [...game.notes]) {
+    if (q.pop) {
+      q.pop = max(0, q.pop - dt);
+      q.gone = !q.pop;
+      continue;
+    }
+    q.t -= dt;
+    if (q.e) {
+      q.x = q.e.x + q.u;
+      q.y = q.e.y + q.v;
+      /* bosses are too heavy to be slowed down */
+      if (!q.e.f.boss) q.e.slow = max(q.e.slow, 0.1);
+      /* If the enemy is defeated beforehand, the note bursts right there */
+      if (q.t <= 0 || q.e.dead) pop(q);
+      continue;
+    }
+    q.x += q.vx * dt;
+    q.y += q.vy * dt;
+    q.rot += dt * 9;
+    near(q.x, q.y, 10, (e) => {
+      if (e === q.from || e.under > 0 || hypot(e.x - q.x, e.y - q.y) >= e.r + 10) return;
+      stick(q, e);
+      return false;
+    });
+    if (!q.e && q.t <= 0) q.gone = true;
+  }
+  game.notes = game.notes.filter((q) => !q.gone);
+}
