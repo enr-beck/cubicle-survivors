@@ -180,7 +180,7 @@ Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place 
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
 
-- **Order:** first the four bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "twelve", `tests/check.js` reports that.
+- **Order:** first the five bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "fifteen", `tests/check.js` reports that.
 - **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change.
 - **Only bosses:** no reinforcements and no events. Helpers that a boss calls still come, but bring no experience, otherwise farming them would be worthwhile. They leave with the boss.
 - **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
@@ -188,7 +188,7 @@ A mode of its own in which only bosses come, one after the other (Enrico, 2026-1
 - **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
 - **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €500 once.
 - **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
-- **Best marathon:** the number of bosses, with all twelve the time.
+- **Best marathon:** the number of bosses, with all fifteen the time.
 
 Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 
@@ -311,7 +311,9 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about 20% of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
 
-- **Mail room:** Conveyor belts carry the player and enemies at 70 pixels per second, slower than the slowest character while slowed down. Flying enemies, bosses, a rolling player and XP stay where they are. Parcels fall out of chutes onto marked spots. It pays 75% more, opens with a win in the canteen and does not appear in the daily shift yet. Until step 2 of [phase 003](phase-003-mail-room.md), the printer, the meeting and the enemies from the office stand in.
+- **Mail room:** Conveyor belts carry the player and enemies at 70 pixels per second, slower than the slowest character while slowed down. Flying enemies, bosses, a rolling player and XP stay where they are. Parcels fall out of chutes onto marked spots. It pays 75% more, opens with a win in the canteen and does not appear in the daily shift yet. Until step 3 of [phase 003](phase-003-mail-room.md), the enemies from the office stand in.
+- **Pneumatic tube:** Replaces the printer. Nothing can hit it while it is in the floor, but that never lasts longer than 1.2 seconds. The openings are never right under the player.
+- **Guard dog:** Replaces the meeting. It aims every leap anew and keeps to the line shown. While it is out of breath it takes 50% more damage. Its bark does no damage, it only pushes, and enemies too. Once defeated, it gets a bone and trots off (`strays` in `game`, only for show).
 - **Parcel sorting machine:** Rolls out belts that pull the player in, drops fragile parcels that burst, and sweeps a beam across a quarter of the room. On its belts the normal ones have no effect, both together could be faster than the player.
 - **Where new floors go:** wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
 - **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays twice as much as the open-plan office and opens with a win in the mail room. It appears in about 20% of the daily shifts, like the server room and the canteen, the open-plan office in about 40%. Every normal enemy has a counterpart with the same values. Details are in [phase 002](phase-002-executive-floor.md).

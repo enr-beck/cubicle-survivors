@@ -101,7 +101,7 @@ export const FOE = {
   /* mail room only: the pneumatic tube instead of the printer, the guard dog instead of the meeting and the
      parcel sorting machine instead of the boss, see TUBE, DOG and SORTER */
   tube: { hp: 1000, v: 46, dm: 15, r: 42, xp: 40, boss: true },
-  dog: { hp: 4000, v: 78, dm: 20, r: 42, xp: 80, boss: true },
+  dog: { hp: 4000, v: 92, dm: 23, r: 42, xp: 80, boss: true },
   sorter: { hp: 19000, v: 46, dm: 24, r: 50, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
@@ -163,7 +163,7 @@ export const GOLF = {
    away from the player, after warn seconds it shoots out of one of them with a ring of capsules. Nothing can hit
    it until then. rest is the pause after each attack in seconds. */
 export const TUBE = {
-  dm: 9,
+  dm: 11,
   fan: { n: 7, spread: 0.2, v: 200, rest: 1.7 },
   warn: 1,
   holes: 3,
@@ -175,7 +175,7 @@ export const TUBE = {
    out of breath for last seconds and takes the factor dm as damage. bark pushes everyone in a cone away from it,
    half is half its angle, push the speed in pixels per second. */
 export const DOG = {
-  leap: { count: 3, warn: 0.6, length: 340, v: 640 },
+  leap: { count: 3, warn: 0.5, length: 360, v: 720 },
   tired: { last: 2, dm: 1.5 },
   bark: { warn: 0.7, last: 0.5, range: 270, half: 0.55, push: 330 },
 };
