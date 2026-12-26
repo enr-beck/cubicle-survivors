@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.79] - 2026-12-26
+## [0.1.80] - 2026-12-26
 
 ### Neu
 - Tacker und Schaumstoffblaster haben beim Schießen ein Mündungsfeuer, auch als Superwaffen. Sind die Effekte aus, gibt es keins.
