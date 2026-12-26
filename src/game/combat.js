@@ -1,6 +1,6 @@
 /* Gegner finden, treffen und erscheinen lassen. */
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
-import { vis } from '../canvas.js';
+import { field } from '../canvas.js';
 import { FOE, THEFT, COPY, QUEUE } from '../data/foes.js';
 import { PLACES, ROLL, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
@@ -10,7 +10,6 @@ import { game, mulD, armorFactor, hitPause } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
-import { canRoll } from './roll.js';
 import { flare, shatter } from './debris.js';
 import { finish } from '../ui/result.js';
 
@@ -51,7 +50,7 @@ export function target(rng = 560) {
 }
 
 export function rim() {
-  const [a, b] = vis(),
+  const [a, b] = field(),
     s = floor(rnd(0, 4)),
     m = 50;
   return s < 2
@@ -106,9 +105,7 @@ export function spawn(k, x, y, by = null) {
     (by ? COPY.hp : 1) *
     (f.boss
       ? f.hp * (1 + late * 0.4)
-      : f.hp *
-        (canRoll() ? ROLL.foeHp[game.place] : 1) *
-        (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
+      : f.hp * ROLL.foeHp[game.place] * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,
     role,

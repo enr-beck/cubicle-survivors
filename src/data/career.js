@@ -132,8 +132,7 @@ const rising = (total, levels) =>
     { length: levels },
     (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 5) * 5,
   );
-/* Der Büro-Shop. Was ein Upgrade zusammen kostet, richtet sich nach seinem Nutzen, siehe planning/decisions.md.
-   Wer Stufen oder Preise ändert, rechnet alte Spielstände in src/save.js um. */
+/* Der Büro-Shop. Was ein Upgrade zusammen kostet, richtet sich nach seinem Nutzen, siehe planning/decisions.md. */
 export const UPGRADES = {
   cushion: { i: 'cushion', p: rising(1900, 10) },
   insoles: { i: 'shoe', p: rising(700, 10) },

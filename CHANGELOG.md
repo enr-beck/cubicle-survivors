@@ -4,6 +4,29 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.68] - 2026-12-26
+
+### Fixed
+- Leftover merge conflict markers in the rule checks and the documentation, which blocked publishing (for development). ([#67](https://github.com/enr-beck/cubicle-survivors/pull/67))
+
+## [0.1.67] - 2026-12-26
+
+### Added
+- Setting “Camera”: “Close” enlarges the playing field so that details are easier to see, but you spot enemies later. Nothing else changes, also not in the daily shift. ([#66](https://github.com/enr-beck/cubicle-survivors/pull/66))
+
+## [0.1.66] - 2026-12-26
+
+### Changed
+- README, CLAUDE.md and all planning documents are now in English, and so are new comments, commit messages and pull requests (for development). ([#65](https://github.com/enr-beck/cubicle-survivors/pull/65))
+
+## [0.1.65] - 2026-12-26
+
+### Changed
+- The daily shift now includes everything right away: all characters, the canteen, all weapons and gear, small bonuses and the dodge roll. Until now most of this was due to start on January 1, 2027. ([#64](https://github.com/enr-beck/cubicle-survivors/pull/64))
+
+### Removed
+- Saves from earlier versions are no longer converted. Money, achievements, characters and purchases in a current save stay. Rubber band and potted plant now always need their current achievements. ([#64](https://github.com/enr-beck/cubicle-survivors/pull/64))
+
 ## [0.1.64] - 2026-12-26
 
 ### Added

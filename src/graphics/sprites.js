@@ -1,6 +1,6 @@
 /* Vorgezeichnete Bilder der Figuren und Symbole für die Oberfläche. */
-import { max, min } from '../util.js';
-import { g } from '../canvas.js';
+import { ceil, clamp, max, min } from '../util.js';
+import { g, D, Z } from '../canvas.js';
 import { pen, dot, findEyes } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
@@ -10,10 +10,11 @@ import { paintPortrait } from './portraits.js';
 const SP = {};
 
 function sprite(k, f = 0, outfit = '') {
-  const id = k + f + outfit;
+  /* 3 is enough for the normal camera. The near one on a sharp screen needs more, or figures look blurry. */
+  const S = ceil(clamp(D * Z, 3, 4)),
+    id = k + f + outfit + S;
   if (SP[id]) return SP[id];
   const [w, h, fn] = ART[k],
-    S = 3,
     /* Hüte ragen über die Figur hinaus */
     P = outfit ? 34 : 6,
     mk = () => {

@@ -1,6 +1,6 @@
 /* Verhalten der Gegner. */
 import { TAU, min, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
-import { vis } from '../canvas.js';
+import { field } from '../canvas.js';
 import { THEFT, COPY, VIRUS } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
@@ -17,7 +17,7 @@ import { burst } from './debris.js';
    Er bleibt dabei in Sichtweite und behält die Beute, bis er besiegt ist. */
 function thiefGoal(e, d, dt) {
   const { p } = game,
-    [A, B] = vis();
+    [A, B] = field();
   if (e.loot.length && d < THEFT.shy) e.flee = 2.5;
   if (abs(p.x - e.x) > A - 20 || abs(p.y - e.y) > B - 20) e.flee = 0;
   if (e.flee > 0) {
@@ -293,6 +293,6 @@ export function brain(e, dt) {
   /* die Virus-Mail schadet nur durch ihre Explosion */
   if (e.role !== 'virus' && d < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
   if (e.k === 'queue') queueFollow(e);
-  const [A, B] = vis();
+  const [A, B] = field();
   if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();
 }

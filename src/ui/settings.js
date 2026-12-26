@@ -24,6 +24,7 @@ function refresh() {
   for (const b of $('resolution').querySelectorAll('button'))
     b.textContent = texts.percent(+b.dataset.value);
   $('resolutionHint').textContent = texts.settings.resolution(cv.width, cv.height);
+  press('camera', settings.camera);
   press('effects', effectLevel());
   press('shake', shaking() ? 'on' : 'off');
 }
@@ -62,6 +63,10 @@ const actions = {
   },
   resolution: (value) => {
     changeSetting('resolution', +value);
+    resize();
+  },
+  camera: (value) => {
+    changeSetting('camera', value);
     resize();
   },
   effects: (value) => changeSetting('effects', value),
