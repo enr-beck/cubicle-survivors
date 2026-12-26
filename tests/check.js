@@ -103,6 +103,7 @@ const storage = {};
 const test = await load(undefined, storage);
 const { loadCareer, isUnlocked } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
+const { loadSettings } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
@@ -1605,6 +1606,28 @@ const CHECKS = {
       assert.strictEqual(offersFor(shift), offers);
     } finally {
       setLanguage('de');
+    }
+  },
+  'Einstellungen: Ungültige Werte werden verworfen, gültige bleiben'() {
+    const KEY = 'cubicle-survivors-settings',
+      read = (value) => {
+        storage[KEY] = value;
+        return loadSettings();
+      },
+      standard = { music: 100, effects: 100, resolution: 100, shake: null };
+    try {
+      delete storage[KEY];
+      assert.deepStrictEqual(loadSettings(), standard);
+      for (const broken of ['{', 'null', '7', '{"music":"laut","resolution":13,"shake":1}'])
+        assert.deepStrictEqual(read(broken), standard, broken);
+      assert.deepStrictEqual(read('{"music":-5,"effects":34,"resolution":50,"shake":false}'), {
+        music: 0,
+        effects: 30,
+        resolution: 50,
+        shake: false,
+      });
+    } finally {
+      delete storage[KEY];
     }
   },
   'Sprachen: Das Ergebnis der täglichen Schicht erscheint in der gewählten Sprache'() {

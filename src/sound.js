@@ -2,9 +2,13 @@
 import { random, floor, $ } from './util.js';
 import { stored } from './save.js';
 import { game } from './state.js';
+import { volume } from './settings.js';
 
 let AC = null,
   out = null,
+  /* eigene Lautstärke für Musik und Geräusche */
+  musicOut = null,
+  effectsOut = null,
   mute = false,
   beat = 0,
   nextT = 0;
@@ -20,12 +24,24 @@ export function audio() {
       out = AC.createGain();
       out.gain.value = mute ? 0 : 0.5;
       out.connect(AC.destination);
+      musicOut = AC.createGain();
+      effectsOut = AC.createGain();
+      applyVolume();
+      musicOut.connect(out);
+      effectsOut.connect(out);
     }
     if (AC.state === 'suspended') AC.resume().catch(() => {});
   } catch (e) {}
 }
 
-function tone(f, t, d, v, type = 'triangle', f2 = f) {
+export function applyVolume() {
+  if (!AC) return;
+  musicOut.gain.value = volume('music');
+  effectsOut.gain.value = volume('effects');
+}
+export const isMuted = () => mute;
+
+function tone(f, t, d, v, type = 'triangle', f2 = f, target = effectsOut) {
   if (!AC) return;
   const o = AC.createOscillator(),
     a = AC.createGain();
@@ -34,7 +50,7 @@ function tone(f, t, d, v, type = 'triangle', f2 = f) {
   if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   a.gain.setValueAtTime(v, t);
   a.gain.exponentialRampToValueAtTime(0.0008, t + d);
-  o.connect(a).connect(out);
+  o.connect(a).connect(target);
   o.start(t);
   o.stop(t + d);
 }
@@ -83,8 +99,11 @@ const CH = [
   [50, 65, 69, 72],
   [43, 59, 65, 69],
 ];
+/* Auch in den Einstellungen, damit man die Lautstärke hört. Beim Stromausfall schweigt die Musik nur im Spiel. */
+const musicPlays = () =>
+  game.state === 'settings' || (game.state === 'play' && game.ev?.k !== 'dark');
 setInterval(() => {
-  if (!AC || mute || game.state !== 'play' || game.ev?.k === 'dark') {
+  if (!AC || mute || !musicPlays()) {
     nextT = 0;
     return;
   }
@@ -93,12 +112,12 @@ setInterval(() => {
   while (nextT < AC.currentTime + 0.25) {
     const b = beat % 16,
       c = CH[floor(beat / 16) % 4],
-      hz = (n) => 440 * 2 ** ((n - 69) / 12);
-    if (b % 8 === 0 || b % 8 === 6)
-      tone(hz(c[0] - (b % 8 === 6 ? 5 : 0)), nextT, 0.32, 0.2, 'sine');
-    if ([0, 3, 6, 10, 12].includes(b)) for (const n of c.slice(1)) tone(hz(n), nextT, 0.2, 0.04);
+      hz = (n) => 440 * 2 ** ((n - 69) / 12),
+      note = (n, d, v, type) => tone(hz(n), nextT, d, v, type, undefined, musicOut);
+    if (b % 8 === 0 || b % 8 === 6) note(c[0] - (b % 8 === 6 ? 5 : 0), 0.32, 0.2, 'sine');
+    if ([0, 3, 6, 10, 12].includes(b)) for (const n of c.slice(1)) note(n, 0.2, 0.04);
     if ([2, 7, 9, 14].includes(b) && floor(beat / 16) % 2)
-      tone(hz(c[1 + (beat % 3)] + 12), nextT, 0.28, 0.05, 'sine');
+      note(c[1 + (beat % 3)] + 12, 0.28, 0.05, 'sine');
     beat++;
     nextT += st;
   }
