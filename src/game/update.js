@@ -16,7 +16,7 @@ import {
   clock,
 } from '../util.js';
 import { field } from '../canvas.js';
-import { DAY, STRESS } from '../data/days.js';
+import { DAY, PLACES, STRESS } from '../data/days.js';
 import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
@@ -200,10 +200,11 @@ export function update(dt) {
   }
   /* Reinforcements */
   const kinds = DAY[min(m, 8)],
-    want = min(200, 15 + game.T * 0.3) * game.day.count;
+    { count } = PLACES[game.place],
+    want = min(200, 15 + game.T * 0.3) * game.day.count * count;
   game.spawnT -= dt;
   if (game.spawnT <= 0) {
-    game.spawnT = max(0.16, 0.62 - game.T * 0.0011);
+    game.spawnT = max(0.16, 0.62 - game.T * 0.0011) / count;
     if (game.foes.length < want)
       for (let i = 0; i < 1 + floor(game.T / 110); i++) spawn(pick(kinds));
     else if (game.foes.length < want * 1.35) spawn(pick(kinds));
@@ -435,7 +436,7 @@ export function update(dt) {
       q.dead = 1;
       if (q.v) {
         sfx('get');
-        game.p.xp += q.v * experienceFactor();
+        game.p.xp += (q.v / count) * experienceFactor();
       } else if (q.k === 'bread') {
         const heal = healed(35 * mealFactor());
         game.p.hp = min(game.p.mh, game.p.hp + heal);

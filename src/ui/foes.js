@@ -17,14 +17,15 @@ export const foeText = (k) => texts.foes[k]?.text || texts.foeIntros[k];
 
 function card({ k, hour, count, known }, place) {
   const t = texts.foeOverview,
-    f = FOE[k];
+    f = FOE[k],
+    { dm, count: crowd } = PLACES[place];
   if (!known)
     return `<div class="unknown"><img src="${icon(k)}" alt=""><div><strong>${t.unknown}</strong><span>${t.unknownText}</span></div></div>`;
   const values = [
     [t.health, formatNumber(Math.round(baseHealth(k, place)))],
-    [t.damage, f.dm],
+    [t.damage, formatNumber(Math.round(f.dm * dm))],
     [t.speed, texts.percent(Math.round((f.v / BASE.speed) * 100))],
-    [t.xp, f.xp],
+    [t.xp, formatNumber(Math.round((f.xp / crowd) * 10) / 10)],
     [t.from, clock(hour * 60)],
   ];
   return `<div class="${count ? 'done' : ''}"><img src="${icon(k)}" alt=""><div><strong>${foeName(k)}</strong><span>${foeText(k)}</span><dl>${values.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl><b>${count ? t.count(count, formatNumber(count)) : t.notHere}</b></div></div>`;
