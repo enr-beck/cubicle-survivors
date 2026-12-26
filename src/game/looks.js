@@ -1,15 +1,15 @@
-/* Outfits und Böden kaufen und auswählen. */
+/* Buying and selecting outfits and floor coverings. */
 import { LOOKS } from '../data/looks.js';
 import { S } from '../save.js';
 
 export const ownsLook = (id) => !id || S.looks.owned.includes(id);
 
-/* Was gerade getragen wird oder am gewählten Arbeitsplatz liegt, leer heißt: nichts Besonderes */
+/* What is being worn or lies at the selected workplace, empty means: nothing special */
 export const currentLook = (kind) =>
   (kind === 'outfit' ? S.looks.outfit : S.looks.floors[S.place]) || '';
 
-/* Wählt aus und kauft vorher, falls nötig. Der Boden gilt für den gewählten Arbeitsplatz,
-   gekauft wird er nur einmal. Liefert 'bought', 'chosen' oder bei zu wenig Geld null. */
+/* Selects something and buys it first if necessary. The floor covering applies to the selected workplace,
+   but is only bought once. Returns 'bought', 'chosen' or, without enough money, null. */
 export function pickLook(kind, id) {
   const buy = !ownsLook(id);
   if (buy) {

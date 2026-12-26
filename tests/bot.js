@@ -1,8 +1,8 @@
-/* Bot, der ganze Arbeitstage spielt. Läuft in Node (siehe simulation.js) und im Browser:
-   npm run dev starten, die Adresse mit #test öffnen und in der Konsole eingeben:
+/* Bot that plays whole workdays. Runs in Node (see simulation.js) and in the browser:
+   start npm run dev, open the address with #test and enter in the console:
    await import('/tests/bot.js'); playDay(true) */
 (() => {
-  /* Zu welcher Waffe welches Zubehör gehört: beides zusammen ergibt die Weiterentwicklung. */
+  /* Which gear belongs to which weapon: the two together make the promotion. */
   const ACCESSORIES = {
     stapler: 'caffeine',
     mugs: 'thickskin',
@@ -17,10 +17,10 @@
     briefcase: 'filecart',
   };
 
-  /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.
-     Kabel im Serverraum sieht er nicht, auch nicht die des Serverschranks. In der Kantine
-     weicht er dem Kellenschlag aus, aber weder Pfützen und Tabletts noch der Suppenwelle.
-     In der Chefetage sieht er Kurs und Rotstift, aber weder Drehtüren noch, wen der Schirm schützt. */
+  /* Avoids enemies and projectiles and otherwise walks to the nearest experience.
+     It does not see cables in the server room, not even those of the server cabinet. In the canteen
+     it dodges the ladle strike, but neither puddles and trays nor the soup wave.
+     On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects. */
 
   /* Points along the announced lines of the board, close enough to treat them as circles */
   const linePoints = (s) =>
@@ -63,7 +63,7 @@
           y += (dy / d) * caution * 8;
         }
       }
-      /* Wolken der erkälteten Kollegin sieht er, die Vorwarnung und den Blick der Mikromanagerin nicht */
+      /* It sees the clouds of the colleague with a cold, but not the warning or the gaze of the micromanager */
       for (const q of s.clouds || []) {
         const dx = p.x - q.x || 0.1,
           dy = p.y - q.y,
@@ -73,7 +73,7 @@
           y += (dy / d) * caution * 12;
         }
       }
-      /* aus den angezeigten Kreisen von Kellenschlag und Virus-Mail läuft er heraus */
+      /* it walks out of the circles shown for the ladle strike and virus mail */
       for (const q of [...(s.ladles || []), ...s.foes.filter((e) => e.fuse > 0)]) {
         const dx = p.x - q.x || 0.1,
           dy = p.y - q.y,
@@ -109,7 +109,7 @@
         y += ((goal.y - p.y) / nearest) * 7;
       }
 
-      /* Hängt er an einem Möbelstück fest, läuft er kurz zur Seite. */
+      /* If it is stuck on a piece of furniture, it briefly walks sideways. */
       if (!memory || s.T < memory.t) memory = { x: p.x, y: p.y, t: s.T, until: 0, angle: 0 };
       if (s.T - memory.t > 0.5) {
         if (Math.hypot(p.x - memory.x, p.y - memory.y) < 25) {
@@ -124,13 +124,13 @@
       const l = Math.hypot(x, y) || 1;
       return [x / l, y / l];
     };
-    /* Rollt wie ein Mensch erst, wenn es eng wird, und das nach einer kurzen Schrecksekunde: bei mehreren
-       Gegnern dicht um ihn herum, einem nahen Boss oder in einer angekündigten Gefahr. Liefert die
-       Richtung, in der am Ende am meisten Platz ist, sonst null. */
+    /* Like a human, only rolls when things get tight, and after a short reaction time: with several
+       enemies close around it, a boss nearby or in an announced danger. Returns the
+       direction with the most space at the end, otherwise null. */
     const dodge = () => {
       const s = test.s,
         { p } = s;
-      /* Ältere Fassungen des Spiels, mit denen simulation.js vergleichen kann, haben keine Rolle */
+      /* Older versions of the game that simulation.js can compare with have no roll */
       if (!test.roll || p.roll || p.rollWait > 0) return null;
       const gap = (o, x = p.x, y = p.y) => Math.hypot(o.x - x, o.y - y) - (o.r || 0) - p.r,
         foes = s.foes.filter((e) => e.role !== 'virus' && gap(e) < 300),
@@ -165,7 +165,7 @@
       }
       return [Math.cos(best), Math.sin(best)];
     };
-    /* Vertauscht der Hacker die Steuerung, braucht der Bot wie ein Mensch einen Moment, um umzudenken. */
+    /* When the hacker swaps the controls, the bot, like a human, needs a moment to adapt. */
     const bot = () => {
       const { swap, T } = test.s,
         away = dodge(),
@@ -179,7 +179,7 @@
     return bot;
   }
 
-  /* Neue Waffe oder Ausstattung, die das Ziel der Zielvereinbarung verfehlen würde */
+  /* New weapon or piece of gear that would miss the performance target */
   function overLimit(o, p) {
     const { goal } = test.s,
       kind = o.ps ? 'gear' : 'weapons',
@@ -188,7 +188,7 @@
     return Object.keys(owned).length >= goal.limit;
   }
 
-  /* Bewertet eine Haftnotiz beim Levelaufstieg. */
+  /* Rates a sticky note when levelling up. */
   function score(o, p, smart) {
     if (o.evo) return 99;
     if (!smart) return Math.random();
@@ -196,13 +196,13 @@
       const weapon = Object.keys(ACCESSORIES).find((k) => ACCESSORIES[k] === o.k);
       return (p.w[weapon] ? 3 : 1) - (p.p[o.k] || 0) * 0.4 + Math.random();
     }
-    /* Das Butterbrot lohnt sich nur bei wenig Leben, kleine Boni immer */
+    /* The sandwich is only worth it at low health, small bonuses always are */
     if (o.x) return o.k === 'bread' && p.hp > p.mh / 2 ? 0 : Math.random();
     const fresh = Object.keys(p.w).length < 3 ? 3 : 1.5;
     return (p.w[o.k] ? 2.5 + p.w[o.k] * 0.2 : fresh) + Math.random();
   }
 
-  /* Streicht Neues, das zu keiner Waffe passt, sobald er drei Waffen hat. Liefert die Karte oder -1. */
+  /* Dismisses new things that suit none of its weapons, once it has three weapons. Returns the card or -1. */
   function unwanted(deal, p) {
     if (Object.keys(p.w).length < 3) return -1;
     return deal.findIndex(
@@ -215,8 +215,8 @@
     );
   }
 
-  /* Spielt einen Arbeitstag mit 30 Schritten pro Spielsekunde.
-     smart: wählt Upgrades mit Plan, sonst zufällig. Was in test.S steht (Figur, Tag, Ort, Shop), gilt. */
+  /* Plays one workday with 30 steps per second of play.
+     smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies. */
   globalThis.playDay = (smart, untilSecond = 800) => {
     test.bot(steering(1.6));
     test.reset();
@@ -247,7 +247,7 @@
     if (test.s.state !== 'end') test.finish(false);
     const s = test.s;
     return {
-      /* Ältere Fassungen des Spiels, mit denen simulation.js vergleichen kann, melden den Sieg nur als Text */
+      /* Older versions of the game that simulation.js can compare with only report the win as text */
       won: s.won ?? document.getElementById('eh').textContent.includes('Endlich'),
       seconds: Math.round(s.T),
       goal: s.goal?.status,

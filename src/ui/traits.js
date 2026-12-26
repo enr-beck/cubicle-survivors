@@ -1,14 +1,14 @@
-/* Boni und Mali als Text: allgemein und für die Spielfiguren, berechnet aus den Spieldaten. */
+/* Bonuses and penalties as text: in general and for the characters, calculated from the game data. */
 import { texts, formatNumber } from '../i18n.js';
 import { WEAP } from '../data/weapons.js';
 import { CHARACTERS, SLOTS } from '../data/career.js';
 
 const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));
 export const percent = (f) => Math.round((f - 1) * 100);
-/* Felder, bei denen ein kleinerer Wert besser ist */
+/* Fields where a smaller value is better */
 const LESS_IS_BETTER = ['cd', 'armor'];
 
-/* Aus { Feld: Wert } werden Texte mit Vorzeichen. Was nichts bewirkt, fehlt. */
+/* Turns { field: value } into texts with signs. Whatever has no effect is left out. */
 export const bonusList = (values) =>
   Object.entries(values)
     .filter(([, n]) => n)
@@ -20,10 +20,10 @@ export const bonusList = (values) =>
 export const traitList = (list) =>
   `<ul class="traits">${list.map((o) => `<li class="${o.good ? 'good' : 'bad'}">${o.text}</li>`).join('')}</ul>`;
 
-/* Werte einer Waffe, die als Anzahl dazukommen. Alle anderen ändern sich in Prozent. */
+/* Values of a weapon that are added as a count. All others change in percent. */
 const COUNTED = ['pierce', 'bounces', 'jumps', 'targets'];
 
-/* Was sich an einer Waffe von Stufe level zur nächsten ändert, Stufe 6 ist die Beförderung */
+/* What changes about a weapon from level to the next one, level 6 is the promotion */
 export function weaponChanges(k, level) {
   const { fields, s } = WEAP[k],
     before = s[level - 1],

@@ -1,4 +1,4 @@
-/* Vorgezeichnete Bilder der Figuren und Symbole für die Oberfläche. */
+/* Pre-drawn images of the figures and icons for the interface. */
 import { ceil, clamp, max, min } from '../util.js';
 import { g, calm, D, Z } from '../canvas.js';
 import { pen, dot, findEyes } from './primitives.js';
@@ -36,7 +36,7 @@ function sprite(k, frame = 0, outfit = '') {
   const id = k + '/' + frame + '/' + outfit;
   if (sprites[id]) return sprites[id];
   const [w, h, fn] = ART[k],
-    /* Hüte ragen über die Figur hinaus */
+    /* Hats extend beyond the figure */
     P = outfit ? 34 : 6,
     [a, c] = canvas((w + P * 2) * scale, (h + P * 2) * scale);
   c.scale(scale, scale);
@@ -65,7 +65,7 @@ function silhouette(s) {
   return (s.white = b);
 }
 
-/* Schwarz-Weiß-Fassung für die Kopien des Kopierers, erst bei Bedarf gezeichnet */
+/* Black and white version for the copies made by the copier, only drawn when needed */
 function grayscale(s) {
   if (s.gray) return s.gray;
   const [c, x] = canvas(s.a.width, s.a.height);
@@ -78,7 +78,7 @@ function grayscale(s) {
   return (s.gray = c);
 }
 
-/* look: 'white' beim Treffer, 'gray' für Kopien */
+/* look: 'white' when hit, 'gray' for copies */
 export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '') {
   const s = sprite(k, f, outfit);
   g.save();
@@ -95,7 +95,7 @@ export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '')
   g.restore();
 }
 
-/* Stück aus der Zeichnung eines besiegten Gegners: eine von cells × cells Zellen, die davonfliegt */
+/* Piece of the drawing of a defeated enemy: one of cells × cells cells that flies away */
 export function putPiece({ of, gray, i, j, cells, x, y, r, t, face }) {
   const s = sprite(of),
     img = gray ? grayscale(s) : s.a,
@@ -105,7 +105,7 @@ export function putPiece({ of, gray, i, j, cells, x, y, r, t, face }) {
   g.save();
   g.translate(x, y);
   g.scale(face, 1);
-  /* fliegt vom Platz in der Zeichnung los */
+  /* takes off from its place in the drawing */
   g.translate(s.x + (i + 0.5) * w, s.y + (j + 0.5) * h);
   g.rotate(r);
   g.scale(q, q);
@@ -115,7 +115,7 @@ export function putPiece({ of, gray, i, j, cells, x, y, r, t, face }) {
   g.restore();
 }
 
-/* nur die Augen, leuchtend und an derselben Stelle wie bei put */
+/* only the eyes, glowing and in the same place as with put */
 export function putEyes(k, f, x, y, rot = 0, sx = 1, sy = 1) {
   g.save();
   g.translate(x, y);
@@ -129,7 +129,7 @@ export function putEyes(k, f, x, y, rot = 0, sx = 1, sy = 1) {
   g.restore();
 }
 
-/* um die Mitte gedreht, für Geschosse und Symbole */
+/* rotated around the centre, for projectiles and icons */
 export function putMid(k, x, y, rot, s = 1) {
   const h = ART[k][1];
   g.save();
@@ -142,7 +142,7 @@ export function putMid(k, x, y, rot, s = 1) {
 }
 const icons = {};
 
-/* Quadratisches Bild für die Oberfläche, einmal gezeichnet und dann gemerkt */
+/* Square image for the interface, drawn once and then remembered */
 function picture(id, w, h, paint) {
   if (icons[id]) return icons[id];
   const c = document.createElement('canvas');
@@ -156,7 +156,7 @@ function picture(id, w, h, paint) {
   return (icons[id] = c.toDataURL());
 }
 
-/* Mit outfit bleibt über dem Kopf Platz für einen Hut, auch wenn es leer ist */
+/* With outfit there is room above the head for a hat, even if it is empty */
 export function icon(k, outfit) {
   const [w, h, fn] = ART[k];
   return picture(k + '/' + outfit, w, h + (outfit === undefined ? 0 : 28), (c) =>
@@ -175,5 +175,5 @@ export function portrait(k, outfit = '') {
   return (portraits[k] = { outfit, url: c.toDataURL() }).url;
 }
 
-/* Bild eines Erfolgs mit Prämie */
+/* Picture of an achievement with a reward */
 export const badge = (k) => picture('badge/' + k, BADGE_SIZE, BADGE_SIZE, BADGES[k]);

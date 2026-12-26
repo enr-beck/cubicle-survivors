@@ -1,11 +1,11 @@
-/* Zeichenfläche, ihre Größe und die Kamera. */
+/* Canvas, its size and the camera. */
 import { $, min, sqrt, clamp } from './util.js';
 import { settings } from './settings.js';
 
 export const cv = $('cv');
 export const g = cv.getContext('2d');
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* Bildschirmwackeln: eigene Wahl, sonst nach dem Wunsch des Geräts */
+/* Screen shake: explicit choice, otherwise whatever the device prefers */
 export const shaking = () => settings.shake ?? !calm;
 export let W = 0,
   H = 0,

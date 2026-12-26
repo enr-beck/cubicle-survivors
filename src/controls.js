@@ -1,4 +1,4 @@
-/* Tastatur, Touch und Knöpfe. */
+/* Keyboard, touch and buttons. */
 import { $, hypot } from './util.js';
 import { cv } from './canvas.js';
 import { audio } from './sound.js';
@@ -17,14 +17,14 @@ export const toggle = () => {
     $('resume').focus({ preventScroll: true });
   } else if (game.state === 'pause') show('play');
 };
-/* Escape und B am Controller */
+/* Escape and B on the controller */
 export const back = () => {
   if (game.state === 'level') cancelVeto();
   else if (game.state === 'settings') closeSettings();
   else if (outsideRun()) show('title');
   else toggle();
 };
-/* Leertaste, die noch von der Ausweichrolle gedrückt ist */
+/* Space bar still held down from the dodge roll */
 let rollKey = false;
 addEventListener('keydown', (e) => {
   keys[e.code] = true;
@@ -37,7 +37,7 @@ addEventListener('keydown', (e) => {
     rollKey = true;
     roll();
   }
-  /* Sonst startet hastiges Drücken nach der Niederlage gleich den nächsten Tag */
+  /* Otherwise hasty pressing after a defeat would start the next day right away */
   if (e.code === 'Space' && game.state === 'end' && rolledJustNow()) e.preventDefault();
   if (e.code === 'Escape') back();
   if (e.code === 'KeyP') toggle();
@@ -59,7 +59,7 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => {
   keys[e.code] = false;
   if (e.code === 'Space' && rollKey) {
-    /* Öffnet sich dabei die Auswahl, soll das Loslassen keine Karte nehmen */
+    /* If this opens the selection, letting go must not pick a card */
     e.preventDefault();
     rollKey = false;
   }
@@ -108,7 +108,7 @@ $('again').onclick = () => {
 $('resume').onclick = () => show('play');
 $('quit').onclick = () => finish(false);
 $('pau').onclick = toggle;
-/* Schon beim Berühren, ein zweiter Finger löst neben dem Laufen keinen Klick aus */
+/* Already on touch, a second finger does not trigger a click while walking */
 $('roll').addEventListener('pointerdown', roll);
 $('snd').onclick = (e) => {
   toggleSound();

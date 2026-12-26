@@ -1,10 +1,10 @@
-/* Waffen und Ausstattung. Namen und Beschreibungen stehen in src/lang/.
-   requires: Erfolg zum Freischalten.
-   s: Werte je Stufe, die sechste ist die Beförderung. fields: was an welcher Stelle steht. Daraus entstehen beim
-   Levelaufstieg die Angaben, was sich ändert, deshalb gehört hier alles hinein, was von der Stufe abhängt.
-   cd: Pause in Sekunden, reach: Radius oder Reichweite, size: Radius des Geschosses, spin: Drehung pro Sekunde,
-   targets: Gegner pro Biss. Dem Beamer fehlt die Dauer, weil er nie ausgeht.
-   perSecond: Der Schaden gilt pro Sekunde statt pro Treffer. */
+/* Weapons and gear. Names and descriptions are in src/lang/.
+   requires: achievement needed to unlock it.
+   s: values per level, the sixth is the promotion. fields: what each position means. The details of what changes
+   when levelling up are made from this, so everything that depends on the level belongs here.
+   cd: pause in seconds, reach: radius or range, size: radius of the projectile, spin: rotation per second,
+   targets: enemies per bite. The projector has no duration because it never goes out.
+   perSecond: the damage applies per second instead of per hit. */
 
 export const WEAP = {
   stapler: {
@@ -130,7 +130,7 @@ export const WEAP = {
       [4, 42, 165, 10, 5],
     ],
   },
-  /* count: Pfeile pro Salve. Die Superwaffe feuert ohne Salven in alle Richtungen. */
+  /* count: darts per burst. The super weapon fires in all directions without bursts. */
   blaster: {
     i: 'blaster',
     mate: 'magazine',
@@ -145,7 +145,7 @@ export const WEAP = {
       [5, 24, 0.2, 2],
     ],
   },
-  /* Die Superwaffe zieht Gegner auf dem Hinweg mit, siehe BOOMERANG. */
+  /* The super weapon drags enemies along on the way out, see BOOMERANG. */
   briefcase: {
     i: 'salescase',
     mate: 'filecart',
@@ -168,11 +168,11 @@ export const EI = {
   blaster: 'minigun',
   briefcase: 'trolley',
 };
-/* Flug des Aktenkoffers: out Sekunden bis zum Umkehrpunkt, zurück wird er um pull pro Sekunde schneller, höchstens speed.
-   drag: Anteil seines Tempos, mit dem der Rollkoffer Gegner mitzieht. */
+/* Flight of the briefcase: out seconds to the turning point, on the way back it gets faster by pull per second, at most speed.
+   drag: share of its speed at which the wheeled suitcase drags enemies along. */
 export const BOOMERANG = { out: 0.55, pull: 1500, speed: 640, drag: 0.85 };
-/* gives: Wirkung je Stufe, in Prozent bei cd, dmg, v, armor (erlittener Schaden), mag, xp, duration, range und size (Geschosse),
-   sonst als Anzahl oder Leben. blasterShots gilt für den Blaster, shots für Tacker und Gummiband. */
+/* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range and size (projectiles),
+   otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
   tiepin: { i: 'pin', gives: { dmg: 12 } },
@@ -207,8 +207,8 @@ export const PASS = {
   },
 };
 
-/* Kleine Boni ohne Obergrenze, wenn Waffen und Ausstattung nichts mehr hergeben.
-   n: Wirkung je Stück, in Prozent oder als Leben */
+/* Small bonuses without a limit for when weapons and gear have nothing left to offer.
+   n: effect of each one, in percent or as health */
 export const EXTRAS = {
   praise: { i: 'star', n: 2 },
   shortcut: { i: 'shortcut', n: 1 },

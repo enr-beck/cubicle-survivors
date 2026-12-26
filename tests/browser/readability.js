@@ -1,9 +1,9 @@
-/* Läuft im Browser (page.evaluate) und braucht deshalb alles in einer Funktion.
-   Sucht auf einem Bildschirm sichtbare Texte, die sich schlecht oder gar nicht lesen lassen. */
+/* Runs in the browser (page.evaluate) and therefore needs everything in one function.
+   Looks for visible texts on a screen that are hard or impossible to read. */
 export async function findTextProblems(selector) {
   const MIN_SIZE = 12;
-  /* Mindestkontrast nach WCAG AA. Für gesperrte Knöpfe verlangt die Norm nichts, hier stehen dort
-     aber die Aufgaben zum Freischalten, also gilt wenigstens der Wert für große Schrift. */
+  /* Minimum contrast according to WCAG AA. The standard requires nothing for disabled buttons, but here
+     they show the tasks for unlocking, so at least the value for large type applies. */
   const CONTRAST = 4.5,
     CONTRAST_LARGE = 3;
 
@@ -16,8 +16,8 @@ export async function findTextProblems(selector) {
     return { rgb: [r, g, b], a };
   };
   const mix = (below, above, a) => below.map((v, i) => v * (1 - a) + above[i] * a);
-  /* Farbe von Text und Hintergrund, wie sie nach allen durchscheinenden Ebenen ankommt.
-     Unter allem liegt die Spielfläche, dafür steht die Teppichfarbe des body. */
+  /* Colour of the text and background as they arrive after all translucent layers.
+     Below everything lies the canvas, the carpet colour of the body stands in for it. */
   const paint = (path, below) => {
     const [element, ...inner] = path;
     const style = getComputedStyle(element);
@@ -46,7 +46,7 @@ export async function findTextProblems(selector) {
     return (light + 0.05) / (dark + 0.05);
   };
 
-  /* Anzeigen im Spiel und Erklärungen lassen Berührungen durch, elementFromPoint würde sie übersehen */
+  /* Displays in the game and explanations let touches through, elementFromPoint would miss them */
   const solid = document.createElement('style');
   solid.textContent = '#hud, #hud *, #tip, #tip * { pointer-events: auto !important; }';
   document.head.append(solid);
@@ -56,35 +56,35 @@ export async function findTextProblems(selector) {
     const node = walker.currentNode;
     const text = node.textContent.trim();
     const parent = node.parentElement;
-    /* Meldungen blenden sich ein und aus */
+    /* Messages fade in and out */
     if (!text || !parent.checkVisibility() || parent.closest('#msg, textarea')) continue;
     const report = (problem) => problems.push(`${problem}: ${text}`);
 
-    if (/undefined|NaN|\[object/.test(text)) report('Platzhalter');
+    if (/undefined|NaN|\[object/.test(text)) report('Placeholder');
 
     const style = getComputedStyle(parent);
     const size = parseFloat(style.fontSize);
-    if (size < MIN_SIZE) report(`Schrift nur ${size}px`);
+    if (size < MIN_SIZE) report(`Type only ${size}px`);
     const large = size >= 24 || (size >= 18.66 && +style.fontWeight >= 700);
     const ratio = contrast(parent);
     if (ratio < (large || parent.closest(':disabled') ? CONTRAST_LARGE : CONTRAST))
-      report(`Kontrast nur ${ratio.toFixed(2)}`);
+      report(`Contrast only ${ratio.toFixed(2)}`);
 
     parent.scrollIntoView({ block: 'center', behavior: 'instant' });
     const range = document.createRange();
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect();
     if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) {
-      report('ragt aus dem Bild');
+      report('sticks out of the screen');
       continue;
     }
     const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     if (!top || !(parent.contains(top) || top.contains(parent)))
-      report(`verdeckt von <${top?.localName} id="${top?.id}">`);
+      report(`covered by <${top?.localName} id="${top?.id}">`);
 
-    /* Die Uhrzeiten der Bosse stehen mittig unter ihrer Marke und dürfen über den Balken ragen */
+    /* The times of the bosses are centred below their mark and may extend beyond the bar */
     if (parent.closest('#marks')) continue;
-    /* Die Stufe sitzt absichtlich auf der Ecke ihres Symbols */
+    /* The level sits on the corner of its icon on purpose */
     if (parent.matches('.slot b')) continue;
     for (let e = parent; e !== screen; e = e.parentElement) {
       const box = e.getBoundingClientRect();
@@ -94,7 +94,7 @@ export async function findTextProblems(selector) {
         ((e.matches('button') || getComputedStyle(e).overflowY === 'hidden') &&
           (r.top < box.top - 1 || r.bottom > box.bottom + 1));
       if (outside) {
-        report(`ragt aus <${e.localName} id="${e.id}" class="${e.className}">`);
+        report(`sticks out of <${e.localName} id="${e.id}" class="${e.className}">`);
         break;
       }
     }
@@ -104,7 +104,7 @@ export async function findTextProblems(selector) {
       area.checkVisibility() &&
       (area.scrollHeight > area.clientHeight || area.scrollWidth > area.clientWidth)
     )
-      problems.push('ragt aus dem Textfeld: ' + area.value);
+      problems.push('sticks out of the text field: ' + area.value);
 
   solid.remove();
   screen.scrollTop = 0;

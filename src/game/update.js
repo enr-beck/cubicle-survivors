@@ -1,4 +1,4 @@
-/* Ein Zeitschritt des Spiels. */
+/* One time step of the game. */
 import {
   abs,
   floor,
@@ -40,7 +40,7 @@ import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
 import { input } from '../input.js';
 
-/* Berührt o das Kabel q? */
+/* Does o touch the cable q? */
 function touches(q, o) {
   const x = q.x2 - q.x1,
     y = q.y2 - q.y1,
@@ -71,7 +71,7 @@ function updateCables() {
   }
 }
 
-/* Ein Schaumstoffpfeil prallt zum nächsten Gegner ab, den er noch nicht getroffen hat. */
+/* A foam dart bounces to the nearest enemy it has not hit yet. */
 function ricochet(s) {
   let b = null,
     d = 200 ** 2;
@@ -93,9 +93,9 @@ function ricochet(s) {
   return true;
 }
 
-/* Aktenkoffer: fliegt bis zum Umkehrpunkt immer langsamer, dann zurück zur Spielfigur. Er trifft
-   jeden Gegner auf beiden Wegen einmal. Der Rollkoffer trifft öfter und zieht Gegner mit, aber nur
-   auf dem Hinweg, sonst brächte er sie der Spielfigur direkt vor die Füße. */
+/* Briefcase: flies more and more slowly to the turning point, then back to the player. It hits
+   every enemy once on each way. The wheeled suitcase hits more often and drags enemies along, but only
+   on the way out, otherwise it would bring them right to the player's feet. */
 function flyCases(dt) {
   const { out, pull, speed, drag } = BOOMERANG;
   for (const c of game.cases) {
@@ -176,7 +176,7 @@ export function update(dt) {
       game.slowT = SLOW.last;
     }
   }
-  /* Nachschub */
+  /* Reinforcements */
   const kinds = DAY[min(m, 8)],
     want = min(200, 15 + game.T * 0.3) * game.day.count;
   game.spawnT -= dt;
@@ -203,7 +203,7 @@ export function update(dt) {
         spawn('mail', game.p.x + s * (a + 50 + rnd(0, 90)), game.p.y + rnd(-b, b) * 0.6);
     }
   }
-  /* Spieler */
+  /* Player */
   updateSwap(dt);
   const [ix, iy] = input();
   /* Rolling gets you past a revolving door or out of it */
@@ -253,7 +253,7 @@ export function update(dt) {
       }
     });
   }
-  /* Pfeile der Minigun bleiben kurz liegen und bremsen, wer darüber läuft */
+  /* Darts of the minigun stay on the floor for a moment and slow down whoever walks over them */
   for (const s of game.shots)
     if (s.litter && s.t <= 0 && game.litter.length < 120)
       game.litter.push({ x: s.x, y: s.y + 8, rot: s.rot, t: 1.6 });

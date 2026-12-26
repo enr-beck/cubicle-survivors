@@ -1,4 +1,4 @@
-/* Feueralarm, Stromausfall und Geburtstagskuchen. */
+/* Fire alarm, power cut and birthday cake. */
 import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.js';
 import { EVENT } from '../data/days.js';
 import { texts } from '../i18n.js';
@@ -21,12 +21,12 @@ export function event(k) {
       return;
     }
     if (!game.bag.length) {
-      /* gezogen wird von hinten: Kuchen kommt in der Hälfte der Fälle zuerst, das hält den Vormittag fair */
+      /* drawn from the back: cake comes first in half of the cases, which keeps the morning fair */
       game.bag = game.eventRandom() < 0.5 ? ['fire', 'dark'] : ['dark', 'fire'];
       const q = game.eventRandom();
       game.bag.splice(q < 0.5 ? 2 : q < 0.75 ? 1 : 0, 0, 'cake');
     }
-    /* im Bosskampf bleibt das Licht an, damit seine Angriffe sichtbar sind */
+    /* the light stays on during a boss fight, so that the attacks are visible */
     let i = game.bag.length - 1;
     while (i >= 0 && game.boss && game.bag[i] === 'dark') i--;
     if (i < 0) {
@@ -77,7 +77,7 @@ export function events(dt) {
     game.cake.hp -= min(4, n * 0.5) * dt;
     if (n) game.cake.foe = 1;
     if (game.p.hp < game.p.mh && hypot(game.p.x - game.cake.x, game.p.y - game.cake.y) < 95) {
-      /* Mit Essensmarken heilt dasselbe Stück Kuchen mehr */
+      /* With meal vouchers the same piece of cake heals more */
       const f = mealFactor(),
         h = min(8 * f * dt, game.p.mh - game.p.hp, max(0, game.cake.hp * f));
       game.p.hp += h;

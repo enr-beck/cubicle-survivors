@@ -1,4 +1,4 @@
-/* Verhalten der Gegner. */
+/* Behaviour of the enemies. */
 import { TAU, min, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
 import { THEFT, COPY, VIRUS } from '../data/foes.js';
@@ -15,8 +15,8 @@ import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
 import { burst } from './debris.js';
 
-/* Wohin der Dieb läuft: zur nächsten liegenden Erfahrung, mit Beute weg vom Spieler.
-   Er bleibt dabei in Sichtweite und behält die Beute, bis er besiegt ist. */
+/* Where the thief runs: to the nearest experience on the floor, with loot away from the player.
+   They stay within sight and keep the loot until they are defeated. */
 function thiefGoal(e, d, dt) {
   const { p } = game,
     [A, B] = field();
@@ -45,7 +45,7 @@ function thiefGoal(e, d, dt) {
     e.sayT = 1.2;
     sfx('steal');
   }
-  /* kommt er nicht heran, zum Beispiel wegen eines Möbelstücks, versucht er es woanders */
+  /* if they cannot get there, for example because of furniture, they try somewhere else */
   if (b !== e.aim) {
     e.aim = b;
     e.chase = 0;
@@ -53,7 +53,7 @@ function thiefGoal(e, d, dt) {
   return b;
 }
 
-/* Der Kopierer nimmt einen Gegner in seiner Nähe ins Visier und stellt kurz darauf eine Kopie daneben. */
+/* The copier targets an enemy nearby and shortly afterwards puts a copy next to it. */
 function copy(e) {
   const inRange = (o) => !o.dead && hypot(o.x - e.x, o.y - e.y) < COPY.range;
   if (e.aim) {
@@ -73,8 +73,8 @@ function copy(e) {
   e.act = COPY.warn;
 }
 
-/* Die Virus-Mail liegt still. Kommt die Spielfigur zu nah, zündet sie und trifft alle ringsum.
-   Wer sie vorher erledigt, entschärft sie. */
+/* The virus mail lies still. If the player gets too close, it is triggered and hits everyone around.
+   Destroying it beforehand defuses it. */
 function virus(e, d, dt) {
   if (e.fuse === undefined) {
     if (d < VIRUS.near) {
@@ -300,7 +300,7 @@ export function brain(e, dt) {
       } else if (e.y < q.y && e.y > q.y - q.h) e.turn = 0.45;
     }
   }
-  /* die Virus-Mail schadet nur durch ihre Explosion */
+  /* the virus mail only does damage through its explosion */
   if (e.role !== 'virus' && d < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
   if (e.k === 'queue') queueFollow(e);
   const [A, B] = field();
