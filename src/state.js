@@ -18,6 +18,8 @@ export const game = {
   pools: [],
   gems: [],
   bits: [],
+  /* kurze Lichteffekte, siehe src/game/debris.js */
+  flares: [],
   texts: [],
   waves: [],
   chairs: [],
@@ -38,6 +40,8 @@ export const game = {
   spawnT: 0,
   rushT: 0,
   shake: 0,
+  /* restliche Zeitlupe in echten Sekunden */
+  slowT: 0,
   won: false,
   winT: 0,
   bands: [],

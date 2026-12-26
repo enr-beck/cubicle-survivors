@@ -242,6 +242,17 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 - **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
 - **Wirkung der Ausstattung:** steht als Zahl je Stufe in `PASS` unter `gives`. Spiel und Anzeige rechnen mit denselben Werten.
 
+## Grafische Effekte
+Enrico wollte mehr „coole“ Effekte, abschaltbar in den Einstellungen (26.12.2026).
+
+- **Stufen:** „Voll“ ist die Vorgabe. „Wenig“ lässt Licht, Leuchten, Druckwelle und Zeitlupe weg und gilt von selbst, wenn das Gerät weniger Bewegung wünscht. „Aus“ sieht aus wie vorher.
+- **Nur fürs Auge:** Kein Effekt ändert Regeln, Werte oder Zufall der täglichen Schicht. Die Zeitlupe beim Auftritt eines Bosses verkürzt nur in der Spielschleife (`src/main.js`) die Zeitschritte. Uhr, Ergebnis und der Bot bleiben davon unberührt.
+- **Kein Blitzen:** Nichts flackert schnell oder hell über große Flächen. Die Lampen schaukeln beim Bossauftritt langsam aus, aber nur mit Bildschirmwackeln.
+- **Zerfallen:** Dinge brechen in Stücke ihrer eigenen Zeichnung, Menschen und Tiere nie. Sie verlieren Papier, Tropfen oder Krümel. Neue Gegner brauchen einen Eintrag in `src/data/debris.js`.
+- **Verwechslung vermeiden:** Die Druckwelle ist blass und breit, damit sie niemand für einen Angriff hält.
+- **Abendlicht:** Eine kleine, unscharfe Lichtkarte färbt das fertige Bild, Lampen, Bildschirme und Laser hellen sie auf. Sie ersetzt bei „Voll“ die einfache Dämmerung.
+- **Leistung:** Ein Bild mit 220 Gegnern dauert ohne Grafikkarte im Büro morgens 26,9 (aus), 26,8 (wenig) und 31,3 Millisekunden (voll), abends 27,8, 27,7 und 37,7. Im Serverraum sind es voll 36,4 und 41,7.
+
 ## Einstellungen
 - **Zugang:** vom Startbildschirm und aus der Pause. Zurück geht es dorthin, wo man herkam, die Runde bleibt angehalten.
 - **Eigener Speicherschlüssel** `cubicle-survivors-settings`, getrennt vom Spielstand: Lautstärke und Auflösung passen zum Gerät. Gleicht Steam später Spielstände ab, bleiben sie je Gerät.

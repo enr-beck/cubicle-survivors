@@ -21,6 +21,18 @@ import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
 import { drawDecor } from './decor.js';
 import { put, putEyes, putMid } from './sprites.js';
+import {
+  beam,
+  drawBits,
+  drawLight,
+  drawShockwaves,
+  foeLight,
+  furnitureEffects,
+  light,
+  steam,
+  trail,
+} from './effects.js';
+import { someEffects } from './level.js';
 import { COPY, FOE, GAZE, SNEEZE, VIRUS } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
@@ -509,6 +521,7 @@ export function draw(t) {
     g.roundRect(game.cake.x - 120, game.cake.y - 78, 240, 156, 14);
     g.stroke();
   }
+  drawShockwaves();
   const trays = [];
   for (let i = floor((cam.x - a) / CS) - 2; i <= (cam.x + a) / CS + 1; i++)
     for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
@@ -540,11 +553,13 @@ export function draw(t) {
     g.globalAlpha = min(1, o.t * 2) * 0.88;
     dotE(o.x, o.y, o.r * q, o.r * 0.68 * q, '#4d2a17');
     dotE(o.x - o.r * 0.1, o.y - o.r * 0.06, o.r * 0.82 * q, o.r * 0.52 * q, '#6b3d22');
-    for (let i = 0; i < 3; i++) {
-      const w = (t * 0.8 + i / 3 + o.a) % 1;
-      g.globalAlpha = (1 - w) * 0.4 * min(1, o.t);
-      dotE(o.x + (i - 1) * o.r * 0.45, o.y - w * 40, 5 + w * 6, 5 + w * 6, '#fff');
-    }
+    if (someEffects()) steam(o.x, o.y, t, o.r / 45, min(1, o.t));
+    else
+      for (let i = 0; i < 3; i++) {
+        const w = (t * 0.8 + i / 3 + o.a) % 1;
+        g.globalAlpha = (1 - w) * 0.4 * min(1, o.t);
+        dotE(o.x + (i - 1) * o.r * 0.45, o.y - w * 40, 5 + w * 6, 5 + w * 6, '#fff');
+      }
   }
   g.globalAlpha = 1;
   for (const o of game.litter) {
@@ -573,6 +588,7 @@ export function draw(t) {
     if (inV(q)) {
       const y = q.y + sin(q.t * 4) * 2;
       if (!q.v) shade(q.x, q.y + 14, 15);
+      if (q.k === 'parcel') light(q.x, y, 70, '#ffd94a', 0.5);
       putMid(q.k, q.x, y, q.v ? 0.3 : 0, q.v ? 1.05 : 1);
     }
   const visibleCables = [];
@@ -610,15 +626,18 @@ export function draw(t) {
         put('rack', 0, o.x, o.y);
         g.globalAlpha = 1;
         for (let i = 0; i < 10; i++)
-          if (sin(t * (2 + (i % 4)) + i * 2.3 + o.x) > 0)
-            dotE(
-              o.x - 110 + floor(i / 2) * 59,
-              o.y - 44 + (i % 2) * 21,
-              2.4,
-              2.4,
-              i % 3 ? '#8ff0a8' : '#ffd94a',
-            );
-      } else put(o.k === 'desk' ? deskAt(o) : o.k, 0, o.x, o.y);
+          if (sin(t * (2 + (i % 4)) + i * 2.3 + o.x) > 0) {
+            const x = o.x - 110 + floor(i / 2) * 59,
+              y = o.y - 44 + (i % 2) * 21,
+              c = i % 3 ? '#8ff0a8' : '#ffd94a';
+            dotE(x, y, 2.4, 2.4, c);
+            light(x, y, 17, c, 0.6);
+          }
+      } else {
+        const k = o.k === 'desk' ? deskAt(o) : o.k;
+        put(k, 0, o.x, o.y);
+        furnitureEffects(k, o.x, o.y, t);
+      }
     } else if (k === 6) {
       drawTray(o, t);
     } else if (k === 5) {
@@ -741,6 +760,7 @@ export function draw(t) {
       put(o.look || o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
       g.globalAlpha = 1;
       poses.push([o, pose]);
+      foeLight(o);
       if (o.k === 'update') {
         const u = o.load || 0;
         g.fillStyle = u > 0.8 ? '#dc3a35' : '#5cae5a';
@@ -792,6 +812,8 @@ export function draw(t) {
         y = game.p.y + sin(q) * s[2];
       shade(x, y + 17, 11);
       putMid(l === 5 ? 'thermo' : 'mug', x, y, sin(t * 6 + i) * 0.2, l === 5 ? 0.95 : 0.85);
+      if (l === 5) light(x, y, 38, '#ffd94a', 0.4);
+      steam(x, y - 12, t + i, 0.55, 0.9);
     }
   }
   if (game.p.w.laser && game.p.lasT > 0) {
@@ -804,6 +826,7 @@ export function draw(t) {
           [game.p.x + cos(c) * 14, game.p.y - 6 + sin(c) * 14],
           [game.p.x + cos(c) * R, game.p.y + sin(c) * R],
         ];
+      beam(...m, l > 4 ? 13 : 9, l > 4 ? '#3d9aff' : '#ff3a30');
       g.lineCap = 'round';
       g.globalAlpha = 0.4;
       line(g, m, l > 4 ? 17 : 12, l > 4 ? '#6fd0ff' : '#ff4a40');
@@ -827,10 +850,18 @@ export function draw(t) {
     g.globalAlpha = 1;
     putMid('rubberband', o.x, o.y, o.rot, 0.55);
   }
-  for (const c of game.chairs) putMid(c.evo ? 'throne' : 'chair', c.x, c.y, c.rot, c.size);
+  for (const c of game.chairs) {
+    const k = c.evo ? 'throne' : 'chair';
+    trail(c, c.evo ? '#ffd94a' : '#dff3ff', (o) => putMid(k, o.x, o.y, o.rot, c.size));
+    putMid(k, c.x, c.y, c.rot, c.size);
+    if (c.evo) light(c.x, c.y, 80, '#ffd94a', 0.4);
+  }
   for (const c of game.cases) {
     shade(c.x, c.y + c.r + 8, c.r * 0.8);
-    putMid(c.evo ? 'trolley' : 'salescase', c.x, c.y, c.rot, c.size * 0.9);
+    const k = c.evo ? 'trolley' : 'salescase';
+    trail(c, c.evo ? '#ffd94a' : '#ffe2b8', (o) => putMid(k, o.x, o.y, o.rot, c.size * 0.9));
+    putMid(k, c.x, c.y, c.rot, c.size * 0.9);
+    if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
   for (const s of game.shots)
     if (s.k === 'dot') {
@@ -839,18 +870,14 @@ export function draw(t) {
     } else putMid(s.k, s.x, s.y, s.rot, s.size);
   for (const s of game.bad)
     putMid(s.k, s.x, s.y, s.k === 'ring' ? 0 : s.rot, s.k === 'ring' ? 1 + sin(t * 12) * 0.12 : 1);
-  for (const q of game.bits) {
-    g.save();
-    g.translate(q.x, q.y);
-    g.rotate(q.r);
-    g.globalAlpha = min(1, q.t * 3);
-    g.fillStyle = q.c;
-    g.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * 0.7);
-    g.restore();
-  }
+  drawBits();
+  for (const q of visibleCables)
+    if (cableState(q) === 2)
+      for (const w of [0.15, 0.5, 0.85])
+        light(q.x1 + (q.x2 - q.x1) * w, q.y1 + (q.y2 - q.y1) * w, 70, '#6fd0ff', 0.4);
   /* Dämmerung */
   const n = clamp((game.T - 240) / 300, 0, 1);
-  if (n) {
+  if (!drawLight(a, b, t) && n) {
     g.fillStyle = `rgba(52,18,74,${n * 0.3})`;
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
   }

@@ -4,7 +4,8 @@ import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { CS, props } from './map.js';
-import { near, hit, hurt, shoot, burst, puddle } from './combat.js';
+import { near, hit, hurt, shoot, puddle } from './combat.js';
+import { burst } from './debris.js';
 
 /* grip: wie schnell die Spielfigur in Suppe die Richtung wechselt, je kleiner, desto rutschiger.
    Gegner rutschen höchstens last Sekunden geradeaus, um den Faktor speed schneller. */

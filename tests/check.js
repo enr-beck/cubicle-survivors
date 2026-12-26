@@ -103,7 +103,7 @@ const storage = {};
 const test = await load(undefined, storage);
 const { loadCareer, isUnlocked } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
-const { loadSettings } = await import('../src/settings.js');
+const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
@@ -114,6 +114,8 @@ const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
+const { SLOW, slowed, updateBits } = await import('../src/game/debris.js');
+const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
@@ -1616,21 +1618,75 @@ const CHECKS = {
         storage[KEY] = value;
         return loadSettings();
       },
-      standard = { music: 100, sounds: 100, resolution: 100, shake: null };
+      standard = { music: 100, sounds: 100, resolution: 100, shake: null, effects: null };
     try {
       delete storage[KEY];
       assert.deepStrictEqual(loadSettings(), standard);
-      for (const broken of ['{', 'null', '7', '{"music":"laut","resolution":13,"shake":1}'])
+      for (const broken of [
+        '{',
+        'null',
+        '7',
+        '{"music":"laut","resolution":13,"shake":1,"effects":"viel"}',
+      ])
         assert.deepStrictEqual(read(broken), standard, broken);
-      assert.deepStrictEqual(read('{"music":-5,"sounds":34,"resolution":50,"shake":false}'), {
-        music: 0,
-        sounds: 30,
-        resolution: 50,
-        shake: false,
-      });
+      assert.deepStrictEqual(
+        read('{"music":-5,"sounds":34,"resolution":50,"shake":false,"effects":"low"}'),
+        {
+          music: 0,
+          sounds: 30,
+          resolution: 50,
+          shake: false,
+          effects: 'low',
+        },
+      );
     } finally {
       delete storage[KEY];
     }
+  },
+  'Effekte: Jeder Gegner zerfällt in etwas, aber Menschen und Tiere nie in Stücke'() {
+    const alive =
+      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook manager';
+    assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
+    for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
+    try {
+      for (const level of EFFECT_LEVELS) {
+        settings.effects = level;
+        for (const k in FOE) {
+          startIdle();
+          const e = spawn(k, 300, 0);
+          hit(e, e.hp + 1, 'mail');
+          assert(game.bits.length > 0, level + '/' + k);
+          assert.strictEqual(
+            game.bits.some((b) => b.k === 'piece'),
+            level !== 'off' && !!DEBRIS[e.k].cut,
+            level + '/' + k,
+          );
+          for (let i = 0; i < 80; i++) updateBits(1 / 30);
+          assert.strictEqual(game.bits.length + game.flares.length, 0, level + '/' + k);
+        }
+      }
+    } finally {
+      settings.effects = null;
+    }
+  },
+  'Effekte: Die Zeitlupe beim Auftritt eines Bosses ändert Uhr und Zeitschritt nicht'() {
+    startIdle();
+    game.T = 179.99;
+    game.hour = 2;
+    step();
+    assert(game.boss && game.slowT > 0);
+    const before = game.T;
+    step();
+    assert(Math.abs(game.T - before - 1 / 30) < 1e-9, 'update rechnet ganze Schritte');
+    /* nur die Spielschleife im Browser verkürzt sie, und das hört von selbst auf */
+    let real = 0;
+    while (game.slowT > 0 && real < 5) {
+      const dt = slowed(1 / 60);
+      assert(dt > 0 && dt <= 1 / 60);
+      real += 1 / 60;
+    }
+    assert(Math.abs(real - SLOW.last) < 0.03, real);
+    assert.strictEqual(slowed(1 / 60), 1 / 60);
   },
   'Sprachen: Das Ergebnis der täglichen Schicht erscheint in der gewählten Sprache'() {
     const shift = { d: '2027-03-03', p: 6543, n: 3, run: { t: 490, k: 1234, won: true, n: 2 } };

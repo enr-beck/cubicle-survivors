@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.54] - 2026-12-26
+
+### Neu
+- Besiegte Gegner zerfallen passend in Stücke, Papierfetzen, Krümel, Splitter, Funken oder Tropfen.
+- Licht in allen Stockwerken: Deckenlampen werfen Lichtkegel, Bildschirme, Serverlämpchen und Laserpointer leuchten, und zum Feierabend wird das Licht wärmer.
+- Bosse treten mit kurzer Zeitlupe, einer harmlosen Druckwelle und schaukelnden Lampen auf. Beförderungen strahlen golden.
+- Bürostühle und Aktenkoffer ziehen Spuren, und Kaffee dampft.
+- Neue Einstellung „Effekte“ mit der Auswahl aus, wenig und voll.
+
 ## [0.1.53] - 2026-12-26
 
 ### Neu
