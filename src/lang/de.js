@@ -42,6 +42,8 @@ export default {
     moveHow: 'WASD, Pfeiltasten, Controller oder Finger ziehen',
     attack: 'Angreifen',
     attackHow: 'passiert von selbst',
+    dodge: 'Ausweichen',
+    dodgeHow: 'Leertaste, A am Controller oder Knopf unten rechts',
     bestDay: 'Bester Arbeitstag',
     today: 'Heute',
     office: 'Personalbüro',

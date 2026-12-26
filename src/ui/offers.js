@@ -6,6 +6,7 @@ import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
 import { pl, extra, game, mealFactor, weaponSlots, gearSlots } from '../state.js';
+import { rolledJustNow } from '../game/roll.js';
 import { flare } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
@@ -91,7 +92,7 @@ export function offer(h) {
   deal = options();
   paint();
   show('level');
-  game.lockT = performance.now() + 350;
+  game.lockT = performance.now() + (rolledJustNow() ? 900 : 350);
   $('cards').firstChild.focus({ preventScroll: true });
 }
 

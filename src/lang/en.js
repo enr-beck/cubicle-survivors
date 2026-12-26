@@ -41,6 +41,8 @@ export default {
     moveHow: 'WASD, arrow keys, controller or drag a finger',
     attack: 'Attack',
     attackHow: 'happens by itself',
+    dodge: 'Dodge',
+    dodgeHow: 'space bar, A on a controller or the button at the bottom right',
     bestDay: 'Best workday',
     today: 'Today',
     office: 'HR office',

@@ -22,6 +22,7 @@
      weicht er dem Kellenschlag aus, aber weder Pfützen und Tabletts noch der Suppenwelle. */
   function steering(caution) {
     let memory = null,
+      dangerSince = null,
       swappedAt = null;
     const walk = () => {
       const s = test.s,
@@ -96,10 +97,52 @@
       const l = Math.hypot(x, y) || 1;
       return [x / l, y / l];
     };
+    /* Rollt wie ein Mensch erst, wenn es eng wird, und das nach einer kurzen Schrecksekunde: bei mehreren
+       Gegnern dicht um ihn herum, einem nahen Boss oder in einer angekündigten Gefahr. Liefert die
+       Richtung, in der am Ende am meisten Platz ist, sonst null. */
+    const dodge = () => {
+      const s = test.s,
+        { p } = s;
+      /* Ältere Fassungen des Spiels, mit denen simulation.js vergleichen kann, haben keine Rolle */
+      if (!test.roll || p.roll || p.rollWait > 0) return null;
+      const gap = (o, x = p.x, y = p.y) => Math.hypot(o.x - x, o.y - y) - (o.r || 0) - p.r,
+        foes = s.foes.filter((e) => e.role !== 'virus' && gap(e) < 300),
+        zones = [
+          ...(s.clouds || []).map((q) => ({ x: q.x, y: q.y, r: 64 })),
+          ...(s.ladles || []).map((q) => ({ x: q.x, y: q.y, r: 80 })),
+          ...s.foes.filter((e) => e.fuse > 0).map((e) => ({ x: e.x, y: e.y, r: 95 })),
+        ],
+        danger =
+          foes.filter((e) => gap(e) < 28).length >= 3 ||
+          foes.some((e) => e.f.boss && gap(e) < 25) ||
+          zones.some((q) => gap(q) < 0);
+      if (!danger) {
+        dangerSince = null;
+        return null;
+      }
+      dangerSince ??= s.T;
+      if (s.T - dangerSince < 0.2) return null;
+      let best = null,
+        most = -Infinity;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * 2 * Math.PI,
+          x = p.x + Math.cos(a) * 180,
+          y = p.y + Math.sin(a) * 180;
+        let room = 0;
+        for (const o of [...foes, ...zones, ...s.bad]) {
+          const d = gap(o, x, y);
+          if (d < 90) room -= (o.f?.boss ? 5 : 1) / Math.max(d, 8);
+        }
+        if (room > most) [best, most] = [a, room];
+      }
+      return [Math.cos(best), Math.sin(best)];
+    };
     /* Vertauscht der Hacker die Steuerung, braucht der Bot wie ein Mensch einen Moment, um umzudenken. */
     const bot = () => {
       const { swap, T } = test.s,
-        [x, y] = walk();
+        away = dodge(),
+        [x, y] = away || walk();
+      if (away) test.roll();
       if (!(swap?.warn <= 0)) swappedAt = null;
       else swappedAt ??= T;
       return swappedAt !== null && T - swappedAt > 0.6 ? [-x, -y] : [x, y];

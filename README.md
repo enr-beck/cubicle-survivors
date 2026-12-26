@@ -16,6 +16,7 @@ Das Spiel lässt sich als App installieren und läuft dann auch ohne Netz:
 Steuerung:
 
 - **Laufen:** WASD, Pfeiltasten, linker Stick oder Steuerkreuz am Controller, Finger ziehen
+- **Ausweichen:** Leertaste, A am Controller oder der Knopf unten rechts auf dem Handy. Du rollst auf dem Bürostuhl ein kurzes Stück und bist dabei unverwundbar
 - **Angreifen:** passiert von selbst
 - **Levelaufstieg:** eine von drei Haftnotizen wählen, neu mischen oder einmal pro Runde etwas für den Rest des Tages streichen
 - **Controller in Menüs:** Stick oder Steuerkreuz zum Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt, Back schaltet den Ton

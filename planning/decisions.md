@@ -12,14 +12,46 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 | Ort | Bot | Gewonnen |
 |---|---|---|
-| Großraumbüro | klug | 50 von 80 |
-| Großraumbüro | zufällig | 8 von 80 |
-| Serverraum | klug | 95 von 200 |
-| Kantine | klug | 46 von 100 |
+| Großraumbüro | klug | 91 von 160 |
+| Großraumbüro | zufällig | 10 von 160, noch ohne Rolle |
+| Serverraum | klug | 89 von 160 |
+| Kantine | klug | 83 von 160 |
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
 **Leben der Bosse:** immer runde Tausender (Enrico, 26.12.2026). 12 Uhr 1.000, 15 Uhr 4.000, 17 Uhr 18.000 bis 20.000. Mit der Umstellung von 950, 3.600 und 19.500 gewann der kluge Bot im Großraumbüro 112 statt 118 von 200 Runden, im Serverraum 95 von 200 und in der Kantine 46 von 100. Erkältete Kollegin und Mikromanagerin waren dabei noch nicht im Spiel, mit ihnen waren es im Großraumbüro 70 von 100.
+
+## Ausweichrolle
+- **Wirkung:** Auf dem Bürostuhl rollt man 180 Pixel in Laufrichtung, 0,35 Sekunden lang und dabei unverwundbar. Suppe, Bremser und Tabletts wirken so lange nicht, Möbel halten auf. Die Ladezeit von 6 Sekunden läuft ab dem Losrollen. Alle haben die Rolle von Anfang an.
+- **Anzeige:** Der gelbe Ring unter der Spielfigur füllt sich wieder und blitzt am Ende kurz weiß auf, auf dem Handy füllt sich auch der Knopf.
+- **Nicht mit der Waffe verwechseln:** Der Stuhl der Rolle ist orange, steht aufrecht, und die Figur sitzt darauf. Die Stühle der Waffe sind blau und drehen sich.
+- **Nichts aus Versehen auswählen:** Leertaste und A nehmen in Menüs auch die Auswahl. Wer in der letzten Sekunde vor dem Levelaufstieg oder der Niederlage gerollt ist, kann deshalb kurz (0,9 Sekunden) noch nichts nehmen.
+- **Ausgleich:** Gegner halten 8 % mehr aus, in der Kantine 18 % (`foeHp` in `ROLL` in `src/data/days.js`), Bosse bleiben bei ihren vollen Tausendern. Mehr Schaden der Gegner half dagegen kaum.
+- **Tägliche Schicht:** Rolle und Ausgleich gelten erst ab dem 1. Januar 2027, damit schon gespielte Tage vergleichbar bleiben.
+- **So spielt der Bot:** Er rollt nach 0,2 Sekunden Schrecksekunde dorthin, wo am meisten Platz ist, wenn drei Gegner dicht um ihn herum sind, ein Boss ganz nah ist oder er in einer angekündigten Gefahr steht.
+
+Gemessen am 26.12.2026 mit dem Stand von Version 0.1.47, Sachbearbeiter, normaler Tag im Großraumbüro, alle Waffen, ohne Upgrades, kluger Bot. Die Upgrades sind mit Rolle noch nicht neu gemessen:
+
+| Stand | Gewonnen |
+|---|---|
+| Vorher, ohne Rolle | 182 von 320 |
+| Mit Rolle, ohne Ausgleich | 132 von 200 |
+| dazu 15 % mehr Schaden der Gegner | 102 von 160 |
+| dazu 5 % mehr Leben der Gegner | 98 von 160 |
+| **dazu 8 % mehr Leben, eingebaut** | 91 von 160 |
+| dazu 10 % mehr Leben | 91 von 160 |
+
+In den anderen Stockwerken, je 160 Runden. „Nachher“ enthält schon die feinere Grafik aus 0.1.50, die am Spielablauf nichts ändert:
+
+| Ort | Vorher | Nachher |
+|---|---|---|
+| Serverraum, 8 % mehr Leben | 97 | 89 |
+| Kantine, 8 % mehr Leben | 74 | 103 |
+| **Kantine, 18 % mehr Leben, eingebaut** | 74 | 83 |
+| Kantine, 28 % mehr Leben | 74 | 70 |
+
+In der Kantine hilft die Rolle dem Bot am meisten, vermutlich gegen die Kellenschläge. Mit früheren Messungen zusammen gewann er dort vorher 175 von 360 Runden (49 %), 18 % liegt also am nächsten.
+
 
 ## Streichen
 - **Für alle:** Einmal pro Runde darf jeder eine Waffe oder Ausstattung aus den Angeboten streichen, auch in der täglichen Schicht. Das Upgrade „Veto“ gibt weitere Male dazu, dort zählt es wie alle Käufe nicht.
@@ -315,6 +347,7 @@ Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der
 ## Controller
 - **Belegung:** linker Stick oder Steuerkreuz zum Laufen und Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt, Back schaltet den Ton. Namen wie bei Xbox, auf anderen Controllern zählt die Lage der Knöpfe.
 - **Auswahl nach Lage:** Der nächste Knopf in der gedrückten Richtung wird aus seiner Position auf dem Bildschirm bestimmt. Neue Bildschirme und Knöpfe funktionieren deshalb ohne eigene Liste. Lange Abschnitte ohne benutzbare Knöpfe werden durchgescrollt.
+- **A beim Spielen:** löst die Ausweichrolle aus, siehe [Ausweichrolle](#ausweichrolle).
 - **Kein Verrutschen beim Levelaufstieg:** Wer noch läuft, verschiebt die Auswahl erst, nachdem der Stick einmal losgelassen wurde.
 - **Verbindung weg:** Das Spiel macht Pause.
 - **Nur Controller mit Standardbelegung,** weil bei anderen die Knöpfe an unbekannten Stellen liegen.

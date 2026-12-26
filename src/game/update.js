@@ -30,6 +30,7 @@ import { events } from './events.js';
 import { glide, updateCanteen } from './canteen.js';
 import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
+import { updateRoll } from './roll.js';
 import { flare, SLOW, updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
 import { bossAt, bossIn } from './schedule.js';
@@ -130,6 +131,26 @@ function flyCases(dt) {
   }
 }
 
+function walk(ix, iy, dt) {
+  const l = hypot(ix, iy);
+  let vx = 0,
+    vy = 0;
+  if (l > 0.12) {
+    const s = min(1, l),
+      v = game.p.v * speedFactor() * (game.p.slow > 0 ? 0.64 : 1);
+    game.p.dx = ix / l;
+    game.p.dy = iy / l;
+    vx = game.p.dx * v * s;
+    vy = game.p.dy * v * s;
+    game.p.walk += dt * 11;
+    if (abs(ix) > 0.1) game.p.fx = ix < 0 ? -1 : 1;
+  } else game.p.walk = 0;
+  [vx, vy] = glide(game.p, vx, vy, dt);
+  game.p.x += vx * dt;
+  game.p.y += vy * dt;
+  solid(game.p);
+}
+
 export function update(dt) {
   game.T += dt;
   if (game.winT > 0 && (game.winT -= dt) <= 0) {
@@ -182,24 +203,8 @@ export function update(dt) {
   }
   /* Spieler */
   updateSwap(dt);
-  const [ix, iy] = input(),
-    l = hypot(ix, iy);
-  let vx = 0,
-    vy = 0;
-  if (l > 0.12) {
-    const s = min(1, l),
-      v = game.p.v * speedFactor() * (game.p.slow > 0 ? 0.64 : 1);
-    game.p.dx = ix / l;
-    game.p.dy = iy / l;
-    vx = game.p.dx * v * s;
-    vy = game.p.dy * v * s;
-    game.p.walk += dt * 11;
-    if (abs(ix) > 0.1) game.p.fx = ix < 0 ? -1 : 1;
-  } else game.p.walk = 0;
-  [vx, vy] = glide(game.p, vx, vy, dt);
-  game.p.x += vx * dt;
-  game.p.y += vy * dt;
-  solid(game.p);
+  const [ix, iy] = input();
+  if (!updateRoll(ix, iy, dt)) walk(ix, iy, dt);
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;

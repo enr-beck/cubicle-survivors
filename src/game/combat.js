@@ -2,7 +2,7 @@
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { vis } from '../canvas.js';
 import { FOE, THEFT, COPY, QUEUE } from '../data/foes.js';
-import { PLACES, TRAINING } from '../data/days.js';
+import { PLACES, ROLL, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
@@ -10,6 +10,7 @@ import { game, mulD, armorFactor, hitPause } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
+import { canRoll } from './roll.js';
 import { flare, shatter } from './debris.js';
 import { finish } from '../ui/result.js';
 
@@ -103,7 +104,11 @@ export function spawn(k, x, y, by = null) {
     game.day.hp *
     training() *
     (by ? COPY.hp : 1) *
-    (f.boss ? f.hp * (1 + late * 0.4) : f.hp * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
+    (f.boss
+      ? f.hp * (1 + late * 0.4)
+      : f.hp *
+        (canRoll() ? ROLL.foeHp[game.place] : 1) *
+        (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,
     role,
