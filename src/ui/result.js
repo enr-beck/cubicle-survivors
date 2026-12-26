@@ -8,7 +8,7 @@ import { PLACES, DAY_TYPES, STRESS_PAY } from '../data/days.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
 import { stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
-import { payFactor, shop, game } from '../state.js';
+import { payFactor, unusedPay, shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
 import { settleGoal } from '../game/goals.js';
 import { maxStress, raiseStress } from '../game/stress.js';
@@ -32,14 +32,18 @@ const wage = () =>
       game.day.money *
       PLACES[game.place].money *
       (1 + STRESS_PAY * game.stress) *
-      payFactor(),
+      payFactor() +
+      game.saved,
   );
 
 const goalMoney = ({ status, stake }) =>
   status === 'done' ? '+' + euro(stake * PAYOUT) : '−' + euro(stake);
 
 export function finish(win) {
-  if (win) game.won = true;
+  if (win) {
+    game.won = true;
+    game.saved = unusedPay();
+  }
   const plus = max(0, wage() - game.paid);
   game.paid += plus;
   S.money += plus;
@@ -83,6 +87,7 @@ export function finish(win) {
   showBest();
   $('es').innerHTML = [
     [t.pay, '+' + euro(plus)],
+    ...(win && game.saved ? [[t.unused, '+' + euro(game.saved)]] : []),
     ...(goal
       ? [[texts.goals[goal.k].name, texts.goal.result(goal.status === 'done', goalMoney(goal))]]
       : []),

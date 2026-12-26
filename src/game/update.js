@@ -23,7 +23,8 @@ import { sfx } from '../sound.js';
 import {
   game,
   speedFactor,
-  healing,
+  currentHealing,
+  cardsAt,
   pickupRange,
   experienceFactor,
   mealFactor,
@@ -236,7 +237,7 @@ export function update(dt) {
   game.p.hurt -= dt;
   game.p.slow -= dt;
   game.p.watched -= dt;
-  game.p.hp = min(game.p.mh, game.p.hp + healed(healing() * dt));
+  game.p.hp = min(game.p.mh, game.p.hp + healed(currentHealing() * dt));
   checkGoal();
   regrid();
   events(dt);
@@ -476,6 +477,6 @@ export function update(dt) {
     if (game.p.lv === 20) earn('greenthumb');
     game.p.need = floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
     game.p.hp = min(game.p.mh, game.p.hp + healed(4));
-    offer(texts.offers.levelUp(game.p.lv));
+    offer(texts.offers.levelUp(game.p.lv), cardsAt(game.p.lv));
   }
 }

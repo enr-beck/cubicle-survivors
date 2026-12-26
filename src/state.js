@@ -1,7 +1,7 @@
 /* State of the current run and values calculated from it. */
-import { random, ceil } from './util.js';
+import { random, ceil, min } from './util.js';
 import { DAY_TYPES, STRESS } from './data/days.js';
-import { CHARACTERS, SLOTS } from './data/career.js';
+import { CHARACTERS, SLOTS, UPGRADES, LOW_HEALTH, EXTRA_CARD, UNUSED_PAY } from './data/career.js';
 import { EXTRAS, PASS } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
 
@@ -63,6 +63,8 @@ export const game = {
   bag: [],
   bonus: 0,
   paid: 0,
+  /* pay for unused reshuffles and dismissals, fixed at the win */
+  saved: 0,
   /* already in the statistics, see src/game/statistics.js */
   recorded: false,
   character: CHARACTERS.hero,
@@ -96,6 +98,8 @@ export const pl = (k) => game.p.p[k] || 0;
 /* Sum of a small bonus, see EXTRAS */
 export const extra = (k) => (game.p.extras[k] || 0) * EXTRAS[k].n;
 export const shop = (k) => (game.dailyRun ? 0 : upgradeLevel(k));
+/* Sum of an upgrade from the shop, see n in UPGRADES */
+export const fromShop = (k) => shop(k) * UPGRADES[k].n;
 /* Sum of an effect from the gear, see PASS. Half shots are rounded up: the stapler and rubber band
    only get one at levels 1, 3 and 5, otherwise the day gets too easy. */
 export const fromGear = (field, gear = game.p.p) =>
@@ -117,14 +121,14 @@ export const healed = (n) => n * stressFactor('heal');
 export const BASE = { speed: 158, healing: 0.15, pickup: 62, hitPause: 0.45 };
 export const mulD = () =>
   gearFactor('dmg') *
-  (1 + 0.02 * shop('glasses')) *
+  (1 + fromShop('glasses') / 100) *
   (1 + extra('praise') / 100) *
   (game.character.dmg || 1);
 export const mulC = () => gearFactor('cd') * (game.character.cd || 1);
 export const speedFactor = () => gearFactor('v') * (1 + extra('shortcut') / 100);
 export const armorFactor = () => gearFactor('armor');
-export const payFactor = () => (game.character.pay || 1) * (1 + 0.06 * shop('raise'));
-export const extraRolls = () => shop('council') + (game.character.rolls || 0);
+export const payFactor = () => (game.character.pay || 1) * (1 + fromShop('raise') / 100);
+export const extraRolls = () => fromShop('council') + (game.character.rolls || 0);
 export const durationFactor = () => gearFactor('duration');
 /* additional shots per burst, 0 for other weapons */
 export const extraShots = (k) =>
@@ -135,15 +139,26 @@ export const extraShots = (k) =>
       : 0;
 /* Healing per second and radius from which experience is attracted */
 export const healing = () =>
-  BASE.healing + fromGear('regen') + 0.05 * shop('thermos') + (game.character.regen || 0);
+  BASE.healing + fromGear('regen') + fromShop('thermos') + (game.character.regen || 0);
+/* The thermos flask helps more when things get tight. The sidebar shows the value without that. */
+export const currentHealing = () =>
+  healing() + (game.p.hp < game.p.mh * LOW_HEALTH ? fromShop('thermos') : 0);
 export const pickupRange = () =>
-  BASE.pickup * gearFactor('mag') * (1 + 0.05 * shop('nametag')) * (game.character.mag || 1);
+  BASE.pickup * gearFactor('mag') * (1 + fromShop('nametag') / 100) * (game.character.mag || 1);
 /* Meal vouchers: sandwich and cake heal more */
-export const mealFactor = () => 1 + 0.05 * shop('vouchers');
+export const mealFactor = () => 1 + fromShop('vouchers') / 100;
 export const experienceFactor = () =>
-  gearFactor('xp') * (1 + 0.006 * shop('course')) * (game.character.xp || 1);
+  gearFactor('xp') * (1 + fromShop('course') / 100) * (game.character.xp || 1);
 /* You are invulnerable for this many seconds after a hit */
-export const hitPause = () => BASE.hitPause + 0.01 * shop('protection');
+export const hitPause = () => BASE.hitPause + fromShop('protection');
+/* Soft insoles: the dodge roll recharges sooner */
+export const rollFactor = () => 1 - (shop('insoles') * UPGRADES.insoles.roll) / 100;
+/* Cards to pick from when reaching this level */
+export const cardsAt = (level) =>
+  shop('course') === UPGRADES.course.p.length && level % EXTRA_CARD === 0 ? 4 : 3;
+/* Pay for bought reshuffles and dismissals that are left. The ones everyone has don't count. */
+export const unusedPay = () =>
+  UNUSED_PAY * (min(game.rolls, shop('council')) + min(game.vetoes, shop('veto')));
 /* File cart: bigger projectiles */
 export const sizeFactor = () => gearFactor('size');
 export const weaponSlots = (character = game.character) => character.weapons || SLOTS;

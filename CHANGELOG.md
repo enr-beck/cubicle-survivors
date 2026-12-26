@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.78] - 2026-12-26
+
+### Changed
+- Works council and Veto: every bought reshuffle or dismissal that is left pays €10 after a win. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+- Training course: at level 10 there are four cards to pick from at every fifth level. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+- Soft insoles: the dodge roll is ready up to 20% sooner. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+- Thermos flask: it heals twice as much below 30% health. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+- The office shop shows what an upgrade gives you now and at the next level. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+
 ## [0.1.77] - 2026-12-26
 
 ### Changed

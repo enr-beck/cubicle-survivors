@@ -581,6 +581,20 @@ dd {
   gap: 20px;
   width: min(840px, 100%);
 }
+/* four cards with the training course */
+#cards:has(> :nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(1120px, 100%);
+}
+@media (min-width: 701px) and (max-width: 1499px) {
+  #cards:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(640px, 100%);
+  }
+  #cards:has(> :nth-child(4)) button {
+    min-height: 210px;
+  }
+}
 #cards button {
   background: var(--note);
   padding: 18px 18px 20px;
@@ -603,6 +617,10 @@ dd {
 #cards button:nth-child(3) {
   background: #9fe0d0;
   transform: rotate(-0.8deg);
+}
+#cards button:nth-child(4) {
+  background: #c9b5ea;
+  transform: rotate(1.4deg);
 }
 #cards button:hover,
 #cards button:focus-visible {
@@ -1323,6 +1341,9 @@ dd {
   line-height: 1.3;
   display: block;
 }
+#upgrades .total {
+  font-weight: 600;
+}
 .pips {
   display: flex;
   align-items: center;
@@ -1489,7 +1510,8 @@ dd {
   #title dl {
     margin-bottom: 14px;
   }
-  #cards {
+  #cards,
+  #cards:has(> :nth-child(4)) {
     grid-template-columns: minmax(0, 1fr);
     gap: 13px;
   }

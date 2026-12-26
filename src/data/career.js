@@ -133,20 +133,28 @@ const rising = (total, levels) =>
     { length: levels },
     (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 5) * 5,
   );
-/* The office shop. The total price of an upgrade depends on its benefit, see planning/decisions.md. */
+/* The office shop. The total price of an upgrade depends on its benefit, see planning/decisions.md.
+   n: effect of one level, in percent, points or seconds, see src/state.js. Upgrades without n have a fixed effect.
+   roll: the dodge roll recharges this many percent sooner per level */
 export const UPGRADES = {
-  cushion: { i: 'cushion', p: rising(1900, 10) },
-  insoles: { i: 'shoe', p: rising(700, 10) },
-  glasses: { i: 'glasses', p: rising(3000, 10) },
-  council: { i: 'mega', p: rising(1100, 3) },
-  raise: { i: 'money', p: rising(3900, 10) },
+  cushion: { i: 'cushion', p: rising(1900, 10), n: 4 },
+  insoles: { i: 'shoe', p: rising(700, 10), n: 1, roll: 2 },
+  glasses: { i: 'glasses', p: rising(3000, 10), n: 2 },
+  council: { i: 'mega', p: rising(1100, 3), n: 1 },
+  raise: { i: 'money', p: rising(3900, 10), n: 6 },
   sicknote: { i: 'sicknote', p: [3500] },
-  veto: { i: 'veto', p: rising(1100, 2) },
-  thermos: { i: 'thermos', p: rising(900, 10) },
-  nametag: { i: 'nametag', p: rising(1600, 10) },
+  veto: { i: 'veto', p: rising(1100, 2), n: 1 },
+  thermos: { i: 'thermos', p: rising(900, 10), n: 0.05 },
+  nametag: { i: 'nametag', p: rising(1600, 10), n: 5 },
   regular: { i: 'reserved', p: [3100] },
   flextime: { i: 'timeclock', p: [1800] },
-  course: { i: 'certificate', p: rising(1200, 10) },
-  protection: { i: 'shield', p: rising(700, 10) },
-  vouchers: { i: 'voucher', p: rising(900, 10) },
+  course: { i: 'certificate', p: rising(1200, 10), n: 0.6 },
+  protection: { i: 'shield', p: rising(700, 10), n: 0.01 },
+  vouchers: { i: 'voucher', p: rising(900, 10), n: 5 },
 };
+/* Thermos flask: below this share of health it heals twice as much */
+export const LOW_HEALTH = 0.3;
+/* Training course at its highest level: every so many levels there is one more card to pick from */
+export const EXTRA_CARD = 5;
+/* Works council and Veto: pay in euros after a win for every bought reshuffle or dismissal that is left */
+export const UNUSED_PAY = 10;

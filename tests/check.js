@@ -822,7 +822,7 @@ const CHECKS = {
     for (const k in CAREER.UPGRADES) {
       Object.assign(test.S, { character: 'hero', upgrades: { [k]: 1 } });
       test.reset();
-      assert.strictEqual(list().length, ['regular', 'flextime'].includes(k) ? 0 : 1, k);
+      assert.strictEqual(list().length, { regular: 0, flextime: 0, insoles: 2 }[k] ?? 1, k);
     }
     Object.assign(test.S, { character: 'salesrep', upgrades: {} });
     test.reset();
@@ -955,6 +955,7 @@ const CHECKS = {
     const measure = (upgrades) => {
       const p = startIdle();
       test.S.upgrades = upgrades;
+      p.mh = 200;
       p.hp = 100;
       test.update(0.1);
       const heal = (p.hp - 100) / 0.1;
@@ -981,6 +982,96 @@ const CHECKS = {
       near(measure({ nametag: n }).reach, without.reach * (1 + 0.05 * n), 1.5);
       near(measure({ protection: n }).pause, without.pause + 0.01 * n, 0.001);
     }
+  },
+  'Shop: below 30% health the thermos flask heals twice as much'() {
+    const heal = (thermos, hp) => {
+      const p = startIdle();
+      test.S.upgrades = { thermos };
+      p.mh = 100;
+      p.hp = hp;
+      test.update(0.1);
+      return (p.hp - hp) / 0.1;
+    };
+    for (const [hp, factor] of [
+      [29, 2],
+      [31, 1],
+    ])
+      assert(Math.abs(heal(10, hp) - heal(0, hp) - 0.5 * factor) < 0.001, hp);
+  },
+  'Shop: with soft insoles the dodge roll recharges sooner, but not in the daily shift'() {
+    const wait = (insoles, shift) => {
+      startIdle();
+      test.S.upgrades = { insoles };
+      test.reset(shift);
+      test.roll();
+      step();
+      return game.p.rollWait;
+    };
+    const { every } = DAYS.ROLL,
+      near = (a, b) => assert(Math.abs(a - b) < 0.001, `${a} instead of ${b}`);
+    near(wait(0), every);
+    near(wait(5), every * 0.9);
+    near(wait(10), every * 0.8);
+    near(wait(10, day(2027, 3, 3)), every);
+  },
+  'Shop: the finished training course gives four cards at every fifth level'() {
+    /* Number of cards when reaching this level, also after dismissing one */
+    const cards = (course, level, shift) => {
+      startIdle();
+      test.S.upgrades = { course };
+      test.reset(shift);
+      Object.assign(game.p, { lv: level - 1, xp: 1, need: 1 });
+      step();
+      const n = test.deal.length;
+      test.strike(0);
+      assert.strictEqual(test.deal.length, n);
+      assert.strictEqual(new Set(test.deal.map((o) => o.k)).size, n);
+      return n;
+    };
+    assert.deepStrictEqual(
+      [4, 5, 6, 10].map((level) => cards(10, level)),
+      [3, 4, 3, 4],
+    );
+    assert.strictEqual(cards(9, 5), 3);
+    assert.strictEqual(cards(10, 5, day(2027, 3, 3)), 3);
+  },
+  'Shop: bought reshuffles and dismissals that are left pay €10 each after a win'() {
+    const pay = (upgrades, win, change = () => {}) => {
+      startAs('hero', { upgrades });
+      change();
+      const before = test.S.money;
+      test.finish(win);
+      return test.S.money - before;
+    };
+    const all = { council: 3, veto: 2 },
+      base = pay({}, true);
+    assert.strictEqual(pay(all, true), base + 50);
+    /* the ones everyone has pay nothing */
+    assert.strictEqual(
+      pay(all, true, () => {
+        game.rolls = 2;
+        game.vetoes = 0;
+      }),
+      base + 20,
+    );
+    assert.strictEqual(pay(all, false), pay({}, false));
+    /* overtime does not pay it a second time and takes nothing back */
+    pay(all, true);
+    const before = test.S.money;
+    game.rolls = 0;
+    test.finish(false);
+    assert.strictEqual(test.S.money, before);
+  },
+  'Shop: it shows what an upgrade gives now and at the next level'() {
+    const shown = (upgrades) => {
+      Object.assign(test.S, { upgrades });
+      test.office();
+      return document.getElementById('upgrades').innerHTML.replaceAll('\u00a0', ' ');
+    };
+    assert(!shown({}).includes('class="total"'));
+    assert(shown({ glasses: 3 }).includes('Jetzt 6 %, danach 8 %<'));
+    assert(shown({ course: 3 }).includes('Jetzt 1,8 %, danach 2,4 %<'));
+    assert(shown({ insoles: 10 }).includes('Jetzt 10 % (Rolle 20 %)<'));
   },
   'Shop: with meal vouchers sandwich and cake heal more, the cake lasts just as long'() {
     const eat = (vouchers) => {

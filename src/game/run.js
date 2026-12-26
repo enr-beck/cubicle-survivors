@@ -3,7 +3,7 @@ import { random, seededRandom } from '../util.js';
 import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
-import { shop, game, extraRolls, BASE } from '../state.js';
+import { shop, fromShop, game, extraRolls, BASE } from '../state.js';
 import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
 import { offer } from '../ui/offers.js';
@@ -56,6 +56,7 @@ export function reset(d) {
   game.bag = [];
   game.bonus = 0;
   game.paid = 0;
+  game.saved = 0;
   game.recorded = false;
   const h = d || S;
   game.character = CHARACTERS[h.character];
@@ -66,7 +67,7 @@ export function reset(d) {
   /* Everyone may dismiss once, also in the daily shift */
   game.vetoes = 1 + shop('veto');
   game.banned = [];
-  const mh = game.character.hp + 4 * shop('cushion');
+  const mh = game.character.hp + fromShop('cushion');
   game.p = {
     k: h.character,
     rev: shop('sicknote'),
@@ -75,7 +76,7 @@ export function reset(d) {
     r: 13,
     hp: mh,
     mh,
-    v: BASE.speed * game.character.v * (1 + 0.01 * shop('insoles')),
+    v: BASE.speed * game.character.v * (1 + fromShop('insoles') / 100),
     lv: 1,
     xp: 0,
     need: 6,

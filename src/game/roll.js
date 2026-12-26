@@ -2,11 +2,11 @@
 import { ceil, hypot, max } from '../util.js';
 import { ROLL } from '../data/days.js';
 import { sfx } from '../sound.js';
-import { game, stressFactor } from '../state.js';
+import { game, rollFactor, stressFactor } from '../state.js';
 import { solid } from './map.js';
 
-/* Recharge time in seconds, longer with stress */
-export const rollPause = () => ROLL.every * stressFactor('roll');
+/* Recharge time in seconds, longer with stress, shorter with soft insoles */
+export const rollPause = () => ROLL.every * stressFactor('roll') * rollFactor();
 
 /* Space bar, A on the controller, button on the phone or bot. It starts in the next time step. */
 export function roll() {

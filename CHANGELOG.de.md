@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.78] - 2026-12-26
+
+### Geändert
+- Betriebsrat und Veto: Jedes gekaufte Neumischen oder Streichen, das übrig ist, bringt bei einem Sieg 10 €.
+- Fortbildung: Auf Stufe 10 hast du bei jedem fünften Levelaufstieg vier Karten zur Wahl.
+- Weiche Einlagen: Die Ausweichrolle ist bis zu 20 % früher bereit.
+- Thermoskanne: Unter 30 % Leben heilt sie doppelt so viel.
+- Der Büro-Shop zeigt, was dir ein Upgrade jetzt und auf der nächsten Stufe bringt.
+
 ## [0.1.77] - 2026-12-26
 
 ### Geändert
