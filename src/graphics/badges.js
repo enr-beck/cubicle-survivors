@@ -226,6 +226,44 @@ export const BADGES = {
     curl(c, '#c9d3e0', 'M21-52Q28-44 26-27L21-27Z');
     box(c, 20.5, -27, 5, 20, 2, '#4b4562');
   },
+  /* crossed-out executive chair */
+  executive: (c) => {
+    box(c, -3, -18, 6, 10, 1, '#8c8494');
+    for (const x of [-13, 0, 13]) dot(c, x, -4, 3, '#4b4562', true);
+    line(
+      c,
+      [
+        [-13, -8],
+        [13, -8],
+      ],
+      5,
+    );
+    box(c, -15, -53, 30, 32, 8, '#6b3d2c');
+    for (const [x, y] of [
+      [-6, -45],
+      [6, -45],
+      [0, -38],
+    ])
+      dot(c, x, y, 1.7, '#ffd94a');
+    box(c, -18, -27, 36, 10, 4, '#855039');
+    line(
+      c,
+      [
+        [-22, -50],
+        [22, -10],
+      ],
+      9,
+    );
+    line(
+      c,
+      [
+        [-22, -50],
+        [22, -10],
+      ],
+      4.5,
+      '#dc3a35',
+    );
+  },
   /* drei Sterne wie bei beförderten Waffen */
   triple: (c) => {
     star(c, -14, -17, 14);
