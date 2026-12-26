@@ -72,11 +72,10 @@ Neu zu überlegen wäre das in zwei Fällen:
 - **Ruckeln bei vielen Gegnern:** Dann zuerst nur die Grafikausgabe von Canvas 2D auf WebGL umstellen.
 
 **Was im Spiel noch fehlt,** in der vorgeschlagenen Reihenfolge:
-1. **Controller-Steuerung**, auch für das Steam Deck und für alle Menüs. Sie hilft schon im Browser. Dabei auch messen, wie flüssig das Spiel mit sehr vielen Gegnern läuft.
-2. **Vollbild und Auswahl der Auflösung**
-3. **Verpackung als Programm** mit Electron
-4. **Spielstände als Datei** statt im Browserspeicher. Steam kann solche Dateien [ohne eigenen Code abgleichen](https://partner.steamgames.com/doc/features/cloud) (Auto-Cloud).
-5. **Steam-Erfolge**, zum Beispiel über [steamworks.js](https://www.npmjs.com/package/steamworks.js), das Erfolge und das Steam-Overlay in Electron unterstützt
+1. **Vollbild und Auswahl der Auflösung**
+2. **Verpackung als Programm** mit Electron
+3. **Spielstände als Datei** statt im Browserspeicher. Steam kann solche Dateien [ohne eigenen Code abgleichen](https://partner.steamgames.com/doc/features/cloud) (Auto-Cloud).
+4. **Steam-Erfolge**, zum Beispiel über [steamworks.js](https://www.npmjs.com/package/steamworks.js), das Erfolge und das Steam-Overlay in Electron unterstützt
 
 **Was Steam verlangt:**
 - **Gebühr:** [100 US-Dollar pro Spiel](https://partner.steamgames.com/doc/gettingstarted/appfee). Ab 1.000 US-Dollar Umsatz zahlt Steam sie zurück.
@@ -87,4 +86,5 @@ Neu zu überlegen wäre das in zwei Fällen:
 - **Sounds:** Musik und Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
 - **Handy:** Getestet ist nur die Handyansicht im Desktop-Browser, kein echtes Gerät.
 - **Montag und Quartalsabschluss:** Dazu gibt es erst wenige Messrunden (siehe [Schwierigkeit](decisions.md#schwierigkeit)).
-- **Geschwindigkeit:** Wie flüssig das Spiel mit sehr vielen Gegnern läuft, wurde noch nicht gemessen.
+- **Controller:** Getestet ist nur mit einem simulierten Controller, kein echtes Gerät und kein Steam Deck. Dabei auch hören, ob der Ton schon nach dem ersten Knopfdruck am Controller angeht.
+- **Geschwindigkeit:** Rechnen und Zeichenbefehle brauchen mit 300 Gegnern zusammen gut 2 ms je Bild, mit 600 etwa 4 ms (gemessen am 26.12.2026 im Browser ohne Grafikkarte). Für 60 Bilder pro Sekunde sind 16 ms Zeit. Mehr als etwa 310 Gegner schickt der Nachschub nicht. Wie lange eine echte Grafikkarte für die Ausgabe braucht, ist noch offen.

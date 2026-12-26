@@ -14,7 +14,7 @@
 - `src/main.js`: Einstieg mit der Spielschleife
 - `src/state.js`: `game`, der veränderliche Zustand der laufenden Runde, den alle Module teilen
 - `src/save.js`: Spielstand laden, übersetzen und speichern
-- `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Ton, Helfer
+- `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Controller, Ton, Helfer
 - `src/changelog.js`: zerlegt `CHANGELOG.md` und `CHANGELOG.de.md` für „Was ist neu?“ im Spiel
 - `src/lang/`: alle Spieltexte, `de.js` und `en.js` mit gleichem Aufbau, `src/i18n.js`: Sprachwahl, Zahlen, Geld und Datum
 - `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden, Ziele der Zielvereinbarung, Grenzwerte der Statistik und Erfolge als reine Daten
