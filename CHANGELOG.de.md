@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.72] - 2026-12-26
+
+### Neu
+- Neuer Boss in der Chefetage um 12:00 Uhr: der Aktenvernichter. Er saugt dich, Gegner und Erfahrung ein. Gegner zerfallen darin, danach wirft er die ganze Erfahrung wieder aus.
+- Neuer Boss in der Chefetage um 15:00 Uhr: der Aufsichtsrat im Golfwagen. Er überfährt jeden, der im Weg steht, und seine Golfbälle prallen einmal vom Bildrand ab.
+- Große Porträts für den Auftritt von Aktenvernichter, Aufsichtsrat und Vorstand.
+
 ## [0.1.71] - 2026-12-26
 
 ### Neu
