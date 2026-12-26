@@ -3,6 +3,7 @@ import { S } from '../save.js';
 import { game, shop } from '../state.js';
 import { DAY_TYPES, PLACES, STRESS } from '../data/days.js';
 import { CHARACTERS, UPGRADES } from '../data/career.js';
+import { MARATHON_BOSSES } from './schedule.js';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';
 
 /* Counts a run only once, at its first end: overtime after a win no longer changes anything.
@@ -44,4 +45,19 @@ export function statistics() {
       UPGRADE_GROUPS.findLast((from) => r.upgrades >= from),
     ),
   };
+}
+
+/* Remembers the best marathon: more bosses count first, then the time for all of them. Returns whether it is new. */
+export function recordMarathon() {
+  const { beaten } = game.marathon,
+    best = S.marathon;
+  if (
+    !beaten ||
+    (best &&
+      (beaten < best.beaten ||
+        (beaten === best.beaten && (beaten < MARATHON_BOSSES.length || game.T >= best.t))))
+  )
+    return false;
+  S.marathon = { beaten, t: game.T };
+  return true;
 }

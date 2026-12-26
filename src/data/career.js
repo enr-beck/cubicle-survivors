@@ -26,6 +26,7 @@ export const ACHIEVEMENTS = {
   quarter: { g: 500 },
   team: { g: 600 },
   allstaff: { g: 1000 },
+  marathon: { g: 500 },
 };
 /* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,
    xp: experience, range: reach, pay: pay, regen: healing per second, rolls: additional reshuffles,

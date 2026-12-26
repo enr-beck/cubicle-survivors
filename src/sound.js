@@ -13,6 +13,7 @@ let AC = null,
   mute = false,
   music = null,
   player = null,
+  floor = '',
   nextT = 0;
 const lastS = {};
 try {
@@ -109,11 +110,13 @@ setInterval(() => {
     nextT = 0;
     return;
   }
-  /* Every run has a new player and starts with a new track */
-  if (!music || game.p !== player) {
+  /* Every run has a new player and starts with a new track, in the marathon every floor as well.
+     In the settings there may not have been a run at all yet. */
+  const place = game.p ? game.place : S.place;
+  if (!music || game.p !== player || (game.marathon && place !== floor)) {
     player = game.p;
-    /* In the settings there may not have been a run at all yet */
-    music = playlist(player ? game.place : S.place);
+    floor = place;
+    music = playlist(place);
   }
   if (!nextT) nextT = AC.currentTime + 0.05;
   while (nextT < AC.currentTime + 0.25) {

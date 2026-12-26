@@ -16,7 +16,7 @@ import {
   clock,
 } from '../util.js';
 import { field } from '../canvas.js';
-import { DAY, PLACES, STRESS } from '../data/days.js';
+import { DAY, MARATHON, PLACES, STRESS } from '../data/days.js';
 import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
@@ -32,7 +32,7 @@ import {
 } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
-import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
+import { near, hit, hurt, regrid, spawn, enterBoss, txt } from './combat.js';
 import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
@@ -42,8 +42,9 @@ import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
 import { updateRoll } from './roll.js';
-import { flare, SLOW, updateBits } from './debris.js';
+import { updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
+import { updateMarathon } from './marathon.js';
 import { bossAt, bossIn } from './schedule.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
@@ -173,12 +174,8 @@ function walk(ix, iy, dt) {
   solid(game.p);
 }
 
-export function update(dt) {
-  game.T += dt;
-  if (game.winT > 0 && (game.winT -= dt) <= 0) {
-    finish(true);
-    return;
-  }
+/* The workday: messages every hour, bosses and reinforcements */
+function schedule(dt) {
   const m = floor(game.T / 60);
   if (m !== game.hour) {
     game.hour = m;
@@ -190,13 +187,7 @@ export function update(dt) {
       for (const { extra } of STRESS.slice(0, game.stress))
         /* it attacks a bit later, so both don't act at the same moment */
         if (extra?.[m]) spawn(bossIn(extra[m], game.place)).act += 1;
-      game.boss = spawn(
-        b === 'random' ? bossIn(pick(['printer', 'meeting', 'manager']), game.place) : b,
-      );
-      sfx('boss');
-      game.shake = 8;
-      flare('boss', game.boss.x, game.boss.y, 2.6);
-      game.slowT = SLOW.last;
+      enterBoss(b === 'random' ? bossIn(pick(['printer', 'meeting', 'manager']), game.place) : b);
     }
   }
   /* Reinforcements */
@@ -227,6 +218,16 @@ export function update(dt) {
         spawn('mail', game.p.x + s * (a + 50 + rnd(0, 90)), game.p.y + rnd(-b, b) * 0.6);
     }
   }
+}
+
+export function update(dt) {
+  game.T += dt;
+  if (game.winT > 0 && (game.winT -= dt) <= 0) {
+    finish(true);
+    return;
+  }
+  if (game.marathon) updateMarathon(dt);
+  else schedule(dt);
   /* Player */
   updateSwap(dt);
   const [ix, iy] = input();
@@ -240,7 +241,7 @@ export function update(dt) {
   game.p.hp = min(game.p.mh, game.p.hp + healed(currentHealing() * dt));
   checkGoal();
   regrid();
-  events(dt);
+  if (!game.marathon) events(dt);
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);
@@ -411,7 +412,9 @@ export function update(dt) {
       if (game.state !== 'play') return;
     }
   }
-  const pr = pickupRange();
+  const pr = pickupRange(),
+    /* more enemies, same experience, see PLACES. In the marathon there are no reinforcements. */
+    count = game.marathon ? 1 : PLACES[game.place].count;
   let lvl = false,
     mail = false;
   for (const q of game.gems) {
@@ -475,7 +478,9 @@ export function update(dt) {
     game.p.xp -= game.p.need;
     game.p.lv++;
     if (game.p.lv === 20) earn('greenthumb');
-    game.p.need = floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
+    game.p.need = game.marathon
+      ? MARATHON.xp
+      : floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
     game.p.hp = min(game.p.mh, game.p.hp + healed(4));
     offer(texts.offers.levelUp(game.p.lv), cardsAt(game.p.lv));
   }
