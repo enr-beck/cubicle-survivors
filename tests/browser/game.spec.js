@@ -186,12 +186,17 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await expect(page.locator('#mstart')).toBeDisabled();
     await press(page.locator('#mback'));
 
-    /* every tab of the HR office, then the first one again */
+    /* every tab of the HR office, then the first one again. On large screens it has more columns. */
+    const size = page.viewportSize(),
+      sizes = size.width < 1240 ? [size] : [{ width: 1600, height: 900 }, size];
     const officeReadable = async (heading) => {
-      await readable('#shop', heading);
-      for (const k of ['day', 'shop', 'achievements', 'team']) {
-        await press(page.locator('#tab-' + k));
-        await readable('#panel-' + k);
+      for (const s of sizes) {
+        await page.setViewportSize(s);
+        await readable('#shop', heading);
+        for (const k of ['day', 'shop', 'achievements', 'team']) {
+          await press(page.locator('#tab-' + k));
+          await readable('#panel-' + k);
+        }
       }
     };
     /* HR office at the beginning and with everything you can achieve */

@@ -223,6 +223,7 @@ Without upgrades, most runs of the first measurement ended at the ninth boss, th
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
 - **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
+- **Wide screens:** from 1240 pixels the card grows up to 1600 pixels and shows more columns, from 1600 pixels all characters fit in two rows. The number of columns avoids a single character or floor alone in the last row, check it when adding some.
 - **Selection on the start screen:** four fields above "Clock in" for character, workplace, workday and performance target, also for the open-plan office and "No target". Each leads directly to its selection in the HR office.
 - **Title picture:** shows the selected workplace. The boss and enemies come from `PLACES`, new counterparts appear there by themselves. Only the furniture is defined per floor in `TITLE_FURNITURE` in `src/graphics/render.js`.
 
