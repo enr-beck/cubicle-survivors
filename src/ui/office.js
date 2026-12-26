@@ -14,6 +14,7 @@ import { GOALS, STAKES } from '../data/goals.js';
 import { agreement, goalText } from '../game/goals.js';
 import { maxStress, currentStress, drawback } from '../game/stress.js';
 import { showLooks, connectLooks } from './looks.js';
+import { showWorkshop, connectWorkshop } from './workshop.js';
 import { showStatistics } from './statistics.js';
 import { showFoes } from './foes.js';
 
@@ -84,6 +85,7 @@ export function office() {
     .join('');
   showGoals();
   showLooks();
+  showWorkshop();
   $('upgrades').innerHTML = Object.entries(UPGRADES)
     .map(([k, o]) => {
       const l = upgradeLevel(k),
@@ -154,6 +156,7 @@ const redo = (id) => {
   if (b && !b.disabled) b.focus({ preventScroll: true });
 };
 connectLooks(redo);
+connectWorkshop(redo);
 $('people').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;

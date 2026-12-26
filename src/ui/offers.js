@@ -11,6 +11,8 @@ import { flare } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { slots } from './equipment.js';
+import { variantOf } from '../game/variants.js';
+import { weaponName } from './weapon-stats.js';
 import { statusHints, traitList, weaponChanges } from './traits.js';
 import { show } from './screens.js';
 
@@ -115,6 +117,7 @@ function paint() {
         q = PASS[o.k];
       let n,
         ic,
+        tint,
         d = '',
         changes = '',
         hint = '';
@@ -133,10 +136,11 @@ function paint() {
         ic = q.i;
         d = texts.gear[o.k].text;
         const f = Object.entries(WEAP).find((a) => a[1].mate === o.k);
-        if (!pl(o.k) && game.p.w[f[0]]) hint = texts.offers.neededFor(texts.weapons[f[0]].name);
+        if (!pl(o.k) && game.p.w[f[0]]) hint = texts.offers.neededFor(weaponName(f[0]));
       } else {
         const l = game.p.w[o.k] || 0;
-        n = o.evo ? texts.weapons[o.k].evolved : texts.weapons[o.k].name;
+        n = weaponName(o.k, o.evo);
+        tint = variantOf(o.k).c;
         ic = o.evo ? EI[o.k] || w.i : w.i;
         /* New and promoted with a description, in between the values that change are enough */
         if (!l) {
@@ -146,7 +150,7 @@ function paint() {
         if (o.evo) d = texts.weapons[o.k].evolvedText;
         if (l === 4 && !pl(w.mate)) hint = texts.offers.evolvesWith(texts.gear[w.mate].name);
       }
-      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}><img src="${icon(ic)}" alt=""><strong>${n}</strong><em>${o.t}</em>${d && `<span>${d}</span>`}${changes}${hint && `<span>${hint}</span>`}</button>`;
+      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}><img src="${icon(ic, undefined, tint)}" alt=""><strong>${n}</strong><em>${o.t}</em>${d && `<span>${d}</span>`}${changes}${hint && `<span>${hint}</span>`}</button>`;
     })
     .join('');
   $('reroll').textContent = texts.offers.reroll(game.rolls);

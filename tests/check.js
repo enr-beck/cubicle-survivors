@@ -79,6 +79,7 @@ const SAVE = {
   winners: ['hero', 'intern'],
   place: 'server',
   looks: { owned: [], outfit: '', floors: {} },
+  variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
   goal: null,
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
@@ -100,7 +101,7 @@ const { explain } = await import('../src/ui/equipment.js');
 const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
 const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
   await import('../src/ui/stats.js');
-const { weaponChanges } = await import('../src/ui/traits.js');
+const { weaponChanges, variantChanges } = await import('../src/ui/traits.js');
 const { MAXED_GEAR } = await import('../src/ui/offers.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
@@ -111,6 +112,8 @@ const { spawn, hit, hurt, rim, shielded, target, RUSH_KILLS } =
   await import('../src/game/combat.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
 const { liftDoors } = await import('../src/game/marathon.js');
+const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel } =
+  await import('../src/game/variants.js');
 const { afflict } = await import('../src/game/status.js');
 const { fire } = await import('../src/game/attacks.js');
 const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
@@ -1430,6 +1433,110 @@ const CHECKS = {
     assert.match(explain('spill'), /Schaden pro Sekunde: 22<.*Anzahl: 1</);
     assert.match(explain('mail'), /Schaden pro Treffer: 17</);
     assert.doesNotMatch(explain('mail'), /Anzahl/);
+  },
+  'Workshop: a variant is paid once, needs a win with the character and can be swapped for free'() {
+    const { S } = test;
+    Object.assign(S, { money: 400, winners: [], variants: { owned: [], chosen: {} } });
+    assert.strictEqual(pickVariant('hero', 'plier'), null, 'no win yet');
+    S.winners = ['hero'];
+    assert.strictEqual(pickVariant('hero', 'espresso'), null, 'variant of another weapon');
+    assert.strictEqual(pickVariant('hero', 'plier'), 'bought');
+    assert.strictEqual(S.money, 400 - WEAPONS.VARIANT_PRICE);
+    assert.strictEqual(pickVariant('hero', 'heavyduty'), null, 'not enough money');
+    assert.strictEqual(pickVariant('hero', ''), 'chosen');
+    assert.strictEqual(chosenVariant('stapler'), '');
+    assert.strictEqual(pickVariant('hero', 'plier'), 'chosen');
+    assert.strictEqual(S.money, 400 - WEAPONS.VARIANT_PRICE);
+    assert.deepStrictEqual(S.variants, { owned: ['plier'], chosen: { stapler: 'plier' } });
+
+    /* variants not bought, unknown ones and those of another weapon are dropped when loading */
+    const load = (variants) =>
+      loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, variants }) }).variants;
+    assert.deepStrictEqual(
+      load({
+        owned: ['espresso', 'plier', 'gone'],
+        chosen: { stapler: 'heavyduty', mugs: 'espresso', punch: 'plier', gone: 'gone' },
+      }),
+      { owned: ['plier', 'espresso'], chosen: { mugs: 'espresso' } },
+    );
+    for (const broken of [null, 5, 'plier', { owned: 3, chosen: 7 }])
+      assert.deepStrictEqual(load(broken), { owned: [], chosen: {} });
+    S.variants = { owned: [], chosen: {} };
+  },
+  'Workshop: a variant only applies to the own starting weapon and never in the daily shift'() {
+    const { S } = test,
+      original = (k) => WEAPONS.WEAP[k].s[0];
+    Object.assign(S, { character: 'hero', upgrades: {} });
+    S.variants = { owned: ['heavyduty', 'jumbo'], chosen: { stapler: 'heavyduty', mugs: 'jumbo' } };
+    try {
+      test.reset();
+      assert.strictEqual(variantId('stapler'), 'heavyduty');
+      const [count, dmg, cd, pierce] = weaponLevel('stapler', 1);
+      assert.deepStrictEqual([count, pierce], [1, 2]);
+      assert(dmg > original('stapler')[1] && cd > original('stapler')[2]);
+      /* mugs found by the clerk are ordinary ones */
+      assert.strictEqual(weaponLevel('mugs', 1), original('mugs'));
+      test.reset(null, true);
+      assert.strictEqual(variantId('stapler'), 'heavyduty', 'marathon');
+      test.reset({ ...test.dailyShift(), character: 'hero' });
+      assert.strictEqual(weaponLevel('stapler', 1), original('stapler'));
+    } finally {
+      S.variants = { owned: [], chosen: {} };
+      test.reset();
+    }
+  },
+  'Workshop: every variant has sound values, better and worse sides and attacks at every level'() {
+    const { S } = test,
+      ids = Object.values(WEAPONS.VARIANTS).flatMap(Object.keys);
+    assert.strictEqual(new Set(ids).size, ids.length);
+    try {
+      for (const [k, variants] of Object.entries(WEAPONS.VARIANTS)) {
+        assert.strictEqual(Object.keys(variants).length, 2, k);
+        const { fields } = WEAPONS.WEAP[k],
+          character = Object.keys(CAREER.CHARACTERS).find((c) => CAREER.CHARACTERS[c].w === k);
+        for (const [id, { times = {}, plus = {} }] of Object.entries(variants)) {
+          for (const field of Object.keys({ ...times, ...plus }))
+            assert(fields.includes(field), id);
+          Object.assign(S, { character, day: 0, place: 'office', upgrades: {} });
+          S.variants = { owned: [id], chosen: { [k]: id } };
+          test.reset();
+          assert.notStrictEqual(variantOf(k), variantOf('laser'), id);
+          for (let level = 1; level <= 6; level++) {
+            const values = weaponLevel(k, level);
+            fields.forEach((field, i) => {
+              const n = values[i];
+              assert(
+                n >= (['pierce', 'bounces'].includes(field) ? 0 : 1e-3),
+                `${id} ${field} ${n}`,
+              );
+              if (['count', 'pierce'].includes(field)) assert(Number.isInteger(n), id);
+            });
+            game.p.w = { [k]: level };
+            game.p.cd = {};
+            game.foes = [];
+            const e = spawn('mail', game.p.x + 60, game.p.y);
+            e.hp = e.mh = 1e6;
+            for (let i = 0; i < 60; i++) fire(0.05);
+            const made = game.shots.length + game.pools.length;
+            assert(k === 'mugs' ? game.p.spin > 0 : made > 0, id);
+            draw(1);
+            for (const language in LANGUAGES) {
+              setLanguage(language);
+              const list = variantChanges(k, id),
+                text = [explain(k), weaponRows(k), ...list.map((o) => o.text)].join();
+              assert.doesNotMatch(text, /undefined|NaN|null/, `${language} ${id}`);
+              assert(level > 5 || explain(k).includes(LANGUAGES[language].variants[id].name), id);
+            }
+            setLanguage('de');
+          }
+        }
+      }
+    } finally {
+      setLanguage('de');
+      S.variants = { owned: [], chosen: {} };
+      Object.assign(S, { character: 'hero' });
+      test.reset();
+    }
   },
   'Level up: every level states exactly what changes about the weapon'() {
     const list = (k, level) =>
@@ -2801,6 +2908,7 @@ const CHECKS = {
     same(de.achievements, CAREER.ACHIEVEMENTS);
     same(de.places, DAYS.PLACES);
     same(de.goals, GOALS);
+    same(de.variants, Object.assign({}, ...Object.values(WEAPONS.VARIANTS)));
     same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
     same(de.looks.floor, { none: 0, ...LOOKS.floor });
     same(OUTFITS, LOOKS.outfit);
