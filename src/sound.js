@@ -1,12 +1,14 @@
 /* Musik und Geräusche. */
-import { random, floor, $ } from './util.js';
+import { random, $ } from './util.js';
 import { stored } from './save.js';
 import { game } from './state.js';
+import { playlist, playNote } from './music.js';
 
 let AC = null,
   out = null,
   mute = false,
-  beat = 0,
+  music = null,
+  player = null,
   nextT = 0;
 const lastS = {};
 try {
@@ -25,18 +27,8 @@ export function audio() {
   } catch (e) {}
 }
 
-function tone(f, t, d, v, type = 'triangle', f2 = f) {
-  if (!AC) return;
-  const o = AC.createOscillator(),
-    a = AC.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f, t);
-  if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  a.gain.setValueAtTime(v, t);
-  a.gain.exponentialRampToValueAtTime(0.0008, t + d);
-  o.connect(a).connect(out);
-  o.start(t);
-  o.stop(t + d);
+function tone(f, t, d, v, type = 'triangle', to = f) {
+  if (AC) playNote(AC, out, t, { f, to, v, d, type });
 }
 
 export function sfx(k) {
@@ -77,30 +69,21 @@ export function sfx(k) {
   if (k === 'win')
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.13, 0.4, 0.2));
 }
-const CH = [
-  [48, 64, 67, 71],
-  [45, 60, 64, 67],
-  [50, 65, 69, 72],
-  [43, 59, 65, 69],
-];
 setInterval(() => {
   if (!AC || mute || game.state !== 'play' || game.ev?.k === 'dark') {
     nextT = 0;
     return;
   }
-  const st = game.boss ? 0.15 : 0.18;
+  /* Jede Runde hat eine neue Spielfigur und beginnt mit einem neuen Stück */
+  if (game.p !== player) {
+    player = game.p;
+    music = playlist(game.place);
+  }
   if (!nextT) nextT = AC.currentTime + 0.05;
   while (nextT < AC.currentTime + 0.25) {
-    const b = beat % 16,
-      c = CH[floor(beat / 16) % 4],
-      hz = (n) => 440 * 2 ** ((n - 69) / 12);
-    if (b % 8 === 0 || b % 8 === 6)
-      tone(hz(c[0] - (b % 8 === 6 ? 5 : 0)), nextT, 0.32, 0.2, 'sine');
-    if ([0, 3, 6, 10, 12].includes(b)) for (const n of c.slice(1)) tone(hz(n), nextT, 0.2, 0.04);
-    if ([2, 7, 9, 14].includes(b) && floor(beat / 16) % 2)
-      tone(hz(c[1 + (beat % 3)] + 12), nextT, 0.28, 0.05, 'sine');
-    beat++;
-    nextT += st;
+    const { notes, late, wait } = music.next(game.boss);
+    for (const note of notes) playNote(AC, out, nextT + late, note);
+    nextT += wait;
   }
 }, 80);
 export const sound = () => {

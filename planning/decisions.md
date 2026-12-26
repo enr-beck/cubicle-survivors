@@ -242,6 +242,12 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 - **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
 - **Wirkung der Ausstattung:** steht als Zahl je Stufe in `PASS` unter `gives`. Spiel und Anzeige rechnen mit denselben Werten.
 
+## Musik
+- **Drei Stücke je Stockwerk:** im Großraumbüro ruhig und jazzig, im Serverraum elektronisch, in der Kantine Polka, Walzer und Mambo. Das erste Stück im Großraumbüro gefällt Enrico und bleibt Ton für Ton gleich, `tests/check.js` prüft das.
+- **Wechsel:** Jede Runde beginnt mit einem zufälligen Stück des Stockwerks. Nach mindestens 70 Sekunden kommt am Ende der Melodie das nächste, an einem Arbeitstag laufen also alle drei. Auch in der täglichen Schicht ist der Anfang zufällig, weil Musik nichts am Spiel ändert.
+- **Noten statt Audiodateien:** Die Stücke stehen als Noten in `src/data/music.js` und entstehen beim Spielen. So bleibt der Download klein, und beim Boss kann jedes Stück schneller laufen.
+- **Lautstärke:** gemessen und angeglichen, die Stücke liegen höchstens etwa 1 LU auseinander. Nach Gehör abgestimmt ist sie noch nicht.
+
 ## Outfits und Böden
 - **Nur fürs Aussehen:** kein Einfluss auf Werte oder Schwierigkeit. Deshalb gelten sie auch in der täglichen Schicht.
 - **Preise:** acht Outfits für zusammen 3.700 €, fünf Böden für 2.600 €. Ein Sieg am normalen Tag bringt rund 680 €, die Krone für 1.500 € ist das Ziel für später.
