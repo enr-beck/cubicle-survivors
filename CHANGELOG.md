@@ -4,7 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.60] - 2026-12-26
+## [0.1.62] - 2026-12-26
+
+### Changed
+- “Effects: full” now always includes the graphics card effects: more glow, and shockwaves, the fire alarm and the hacker distort the picture. ([#63](https://github.com/enr-beck/cubicle-survivors/pull/63))
+
+### Removed
+- The trial setting “Graphics card”, which is no longer needed. ([#63](https://github.com/enr-beck/cubicle-survivors/pull/63))
+
+## [0.1.61] - 2026-12-26
 
 ### Fixed
 - With full effects, the playing field no longer turns completely white after some enemies are defeated, for example copies made by the copier. ([#61](https://github.com/enr-beck/cubicle-survivors/pull/61))

@@ -18,7 +18,6 @@ export function loadSettings() {
     resolution: 100,
     shake: null,
     effects: null,
-    webgl: false,
   };
   try {
     const o = JSON.parse(localStorage.getItem(KEY)) || {};
@@ -27,7 +26,6 @@ export function loadSettings() {
         settings[k] = clamp(Math.round(o[k] / VOLUME_STEP) * VOLUME_STEP, 0, 100);
     if (RESOLUTIONS.includes(o.resolution)) settings.resolution = o.resolution;
     if (typeof o.shake === 'boolean') settings.shake = o.shake;
-    if (typeof o.webgl === 'boolean') settings.webgl = o.webgl;
     if (EFFECT_LEVELS.includes(o.effects)) settings.effects = o.effects;
   } catch (e) {}
   return settings;
