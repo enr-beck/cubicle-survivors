@@ -59,6 +59,15 @@ Die Abschwächung ändert also wenig: Wer alles gekauft hat, hat es auch am schw
 - **Auswahl auf dem Startbildschirm:** vier Felder über „Einstempeln“ für Figur, Arbeitsplatz, Arbeitstag und Zielvereinbarung, auch bei Großraumbüro und „Kein Ziel“. Jedes führt direkt zu seiner Auswahl im Personalbüro.
 - **Titelbild:** zeigt den gewählten Arbeitsplatz. Boss und Gegner kommen aus `PLACES`, neue Vertreter erscheinen dort von selbst. Nur die Möbel stehen je Stockwerk in `TITLE_FURNITURE` in `src/graphics/render.js`.
 
+## Statistik
+Sie soll zeigen, ob die Schwierigkeit für echte Spieler passt, der Bot allein sagt das nicht. Sie steht oben bei den Erfolgen, die Einzelheiten sind zugeklappt, damit die Erfolge erreichbar bleiben.
+
+- **Einzelne Runden statt Zähler:** Gespeichert sind Figur, Stockwerk, Arbeitstag, gekaufte Stufen im Shop und Sieg oder Niederlage (`rounds` im Spielstand). So lassen sich später auch Kombinationen auswerten. Es bleiben die letzten 500 Runden.
+- **Upgrades:** Sie beeinflussen die Siegquote stark, deshalb gibt es Gruppen nach gekauften Stufen (`UPGRADE_GROUPS` in `src/data/statistics.js`).
+- **Was zählt:** das erste Ende der Runde, Überstunden ändern nichts mehr. Abbrechen gilt als Niederlage, sonst sähe die Quote zu gut aus. Nur vor 10 Uhr zählt es nicht, da hat man sich meist umentschieden. Wer die Seite mitten in der Runde schließt, taucht nicht auf.
+- **Tägliche Schicht:** zählt extra, weil dort keine Upgrades gelten und alle Waffen dabei sind.
+- **Alte Spielstände:** Frühere Runden sind nicht bekannt, gezählt wird ab Version 0.1.46.
+
 ## Bosse im Serverraum
 - **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
 - **Bilder der Erfolge:** Wer eine Waffe freischaltet, zeigt die Waffe. Alle anderen haben ein eigenes Bild passend zum Namen (`src/graphics/badges.js`) statt eines Geldscheins, die Prämie steht im Text (Enrico, 25.12.2026).

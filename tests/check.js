@@ -93,6 +93,7 @@ const NEW_SAVE = {
   place: 'server',
   looks: { owned: [], outfit: '', floors: {} },
   goal: null,
+  rounds: [],
   shift: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
 };
 const OLD_KEY = 'feierabend-karriere',
@@ -121,6 +122,8 @@ const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE } = await import('../src/da
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
+const { statistics } = await import('../src/game/statistics.js');
+const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
 const { goalText } = await import('../src/game/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES } = await import('../src/graphics/badges.js');
@@ -1019,6 +1022,76 @@ const CHECKS = {
     assert.deepStrictEqual([offered.length, offered[0], offered[2]], [3, full[0], 'bread']);
     for (const i of [0, 1, 2]) test.strike(i);
     assert.deepStrictEqual([test.vetoes, test.deal.map((o) => o.k)], [3, offered]);
+  },
+  'Statistik: Jede Runde zählt einmal, Überstunden ändern daran nichts'() {
+    test.S.rounds = [];
+    startAs('intern', { place: 'server', day: 1, upgrades: { cushion: 5, glasses: 4 } });
+    test.finish(true);
+    test.finish(false);
+    const p = startAs('hero');
+    p.hp = 0;
+    test.finish(false);
+    assert.deepStrictEqual(loadSave({ [NEW_KEY]: storage[NEW_KEY] }).rounds, [
+      { character: 'intern', place: 'server', day: 1, upgrades: 9, won: true, daily: false },
+      { character: 'hero', place: 'office', day: 0, upgrades: 0, won: false, daily: false },
+    ]);
+    const { total, places, days, characters, upgrades } = statistics();
+    assert.deepStrictEqual(total, { rounds: 2, wins: 1 });
+    assert.deepStrictEqual(places, [
+      { k: 'office', rounds: 1, wins: 0 },
+      { k: 'server', rounds: 1, wins: 1 },
+    ]);
+    assert.deepStrictEqual(days[1], { k: 1, rounds: 1, wins: 1 });
+    assert.deepStrictEqual(characters[1], { k: 'intern', rounds: 1, wins: 1 });
+    assert.deepStrictEqual(upgrades, [
+      { k: 0, rounds: 1, wins: 0 },
+      { k: 1, rounds: 1, wins: 1 },
+    ]);
+  },
+  'Statistik: Abbrechen gilt als Niederlage, aber nicht kurz nach dem Start'() {
+    test.S.rounds = [];
+    startAs('hero');
+    game.T = MIN_TIME - 1;
+    test.finish(false);
+    assert.strictEqual(test.S.rounds.length, 0);
+    /* wer so früh verliert, hat aber verloren */
+    startAs('hero').hp = 0;
+    test.finish(false);
+    startAs('hero');
+    game.T = MIN_TIME;
+    test.finish(false);
+    assert.deepStrictEqual(statistics().total, { rounds: 2, wins: 0 });
+  },
+  'Statistik: Die tägliche Schicht zählt extra und ohne Upgrades'() {
+    test.S.rounds = [];
+    startAs('hero', { upgrades: { cushion: 5 } }, test.dailyShift(new Date(2026, 11, 26)));
+    test.finish(true);
+    const { total, daily, places } = statistics();
+    assert.deepStrictEqual([total.rounds, daily, places], [0, { rounds: 1, wins: 1 }, []]);
+    assert.strictEqual(test.S.rounds[0].upgrades, 0);
+  },
+  'Statistik: Unbekannte Einträge fallen beim Laden weg, die ältesten Runden auch'() {
+    const good = { character: 'it', place: 'office', day: 2, upgrades: 3, won: true, daily: false },
+      load = (rounds) => loadSave({ [NEW_KEY]: JSON.stringify({ ...NEW_SAVE, rounds }) });
+    const loaded = load([
+      null,
+      { ...good, character: 'x' },
+      { ...good, place: 'x' },
+      { ...good, day: 9 },
+      { ...good, day: 'length' },
+      good,
+    ]);
+    assert.deepStrictEqual(loaded.rounds, [good]);
+    for (const broken of [undefined, null, 5, 'abc', {}]) {
+      const { rounds, money } = load(broken);
+      assert.deepStrictEqual([rounds, money], [[], NEW_SAVE.money]);
+    }
+    test.S.rounds = Array(ROUND_LIMIT).fill(good);
+    startAs('hero').hp = 0;
+    test.finish(false);
+    assert.strictEqual(test.S.rounds.length, ROUND_LIMIT);
+    assert.strictEqual(test.S.rounds.at(-1).character, 'hero');
+    test.S.rounds = [];
   },
   'Zielvereinbarung: Der Einsatz ist beim Start weg und kommt nur nach einem Sieg doppelt zurück'() {
     const { S } = test;

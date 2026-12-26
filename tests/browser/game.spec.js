@@ -148,9 +148,22 @@ for (const [language, texts] of Object.entries({ de, en }))
       S.achievements = achievements;
       S.owned = characters;
       for (const k of upgrades) S.upgrades[k] = 1;
+      /* jede Figur, jedes Stockwerk, jeder Arbeitstag und jede Gruppe von Upgrades in der Statistik */
+      S.rounds = Array.from({ length: 500 }, (_, i) => ({
+        character: characters[i % characters.length],
+        place: ['office', 'server', 'canteen'][i % 3],
+        day: i % 3,
+        upgrades: i % 34,
+        won: true,
+        daily: i % 5 === 0,
+      }));
     }, [texts.achievements, texts.characters, texts.upgrades].map(Object.keys));
     await press(page.locator('#title .toshop'));
     await officeReadable(texts.office.choose);
+    await press(page.locator('#tab-achievements'));
+    await press(page.locator('#statisticsDetails summary'));
+    await readable('#statistics', texts.statistics.attempts);
+    await readable('#panel-achievements');
     await press(page.locator('#back'));
 
     await press(page.locator('#title .todaily'));

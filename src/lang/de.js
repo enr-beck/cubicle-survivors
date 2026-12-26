@@ -41,6 +41,8 @@ export default {
     goalTitle: 'Zielvereinbarung',
     stakeLabel: 'Einsatz',
     shop: 'Büro-Shop',
+    statistics: 'Statistik',
+    statisticsDetails: 'Wo und mit wem du gewinnst',
     dailyIntro:
       'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit.',
     decline: 'Ablehnen',
@@ -138,6 +140,28 @@ export default {
     done: 'Geschafft: ',
     reward: 'Belohnung: ',
     weaponWithGear: (weapon, gear) => weapon + ' mit ' + gear,
+  },
+  /* Statistik über gespielte Runden */
+  statistics: {
+    hint: (limit, clock) =>
+      'Gewonnene Runden, nur auf diesem Gerät gespeichert, höchstens die letzten ' +
+      limit +
+      '. Brichst du den Tag ab, gilt das als Niederlage, außer vor ' +
+      clock +
+      ' Uhr.',
+    none: 'Noch keine Runde gespielt. Die tägliche Schicht zählt extra.',
+    total: (rounds, wins, share) =>
+      (rounds === 1 ? '1 Runde' : rounds + ' Runden') +
+      ' gespielt, ' +
+      wins +
+      ' gewonnen (' +
+      share +
+      ').',
+    wins: (wins, rounds, share) => wins + ' von ' + rounds + ' (' + share + ')',
+    upgrades: 'Gekaufte Upgrades',
+    upgradeLevels: (from, to) =>
+      from === 0 ? 'Keine' : to ? from + ' bis ' + to + ' Stufen' : 'Ab ' + from + ' Stufen',
+    attempts: 'Alle Versuche',
   },
   /* Outfits und Böden */
   looks: {

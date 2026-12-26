@@ -4,6 +4,7 @@ import { DAY_TYPES, PLACES } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 import { LOOKS } from './data/looks.js';
 import { GOALS, STAKES } from './data/goals.js';
+import { ROUND_LIMIT } from './data/statistics.js';
 
 const write = (career) => {
   try {
@@ -70,6 +71,27 @@ function readSave() {
   return n;
 }
 
+/* Übernimmt nur Runden mit bekannten Kennungen */
+const loadRounds = (list) =>
+  (Array.isArray(list) ? list : [])
+    .filter(
+      (r) =>
+        r &&
+        Object.hasOwn(CHARACTERS, r.character) &&
+        Object.hasOwn(PLACES, r.place) &&
+        Number.isInteger(r.day) &&
+        DAY_TYPES[r.day],
+    )
+    .map((r) => ({
+      character: r.character,
+      place: r.place,
+      day: r.day,
+      upgrades: max(0, floor(+r.upgrades) || 0),
+      won: !!r.won,
+      daily: !!r.daily,
+    }))
+    .slice(-ROUND_LIMIT);
+
 /* Liest den Spielstand aus dem Browserspeicher, ungültige Werte werden verworfen. */
 export function loadCareer() {
   const S = {
@@ -88,6 +110,8 @@ export function loadCareer() {
     looks: { owned: [], outfit: '', floors: {} },
     /* Zielvereinbarung für den nächsten Tag: Ziel k und Einsatz stake */
     goal: null,
+    /* gespielte Runden für die Statistik, siehe src/game/statistics.js */
+    rounds: [],
     shift: null,
   };
   try {
@@ -103,6 +127,7 @@ export function loadCareer() {
       S.achievements = Object.keys(ACHIEVEMENTS).filter((k) => o.achievements?.includes(k));
       if (o.goal && Object.hasOwn(GOALS, o.goal.k) && STAKES.includes(o.goal.stake))
         S.goal = { k: o.goal.k, stake: o.goal.stake };
+      S.rounds = loadRounds(o.rounds);
       const { owned, outfit, floors } = o.looks || {};
       S.looks.owned = Object.values(LOOKS)
         .flatMap(Object.keys)

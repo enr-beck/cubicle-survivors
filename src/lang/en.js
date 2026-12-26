@@ -40,6 +40,8 @@ export default {
     goalTitle: 'Performance target',
     stakeLabel: 'Stake',
     shop: 'Office shop',
+    statistics: 'Statistics',
+    statisticsDetails: 'Where and with whom you win',
     dailyIntro:
       "Today's shift is the same for everyone. Purchases don't count, but every weapon is available.",
     decline: 'Decline',
@@ -137,6 +139,23 @@ export default {
     done: 'Done: ',
     reward: 'Reward: ',
     weaponWithGear: (weapon, gear) => weapon + ' with ' + gear,
+  },
+  /* Statistik über gespielte Runden */
+  statistics: {
+    hint: (limit, clock) =>
+      'Runs won, stored on this device only, up to the last ' +
+      limit +
+      '. Quitting a day counts as a loss, except before ' +
+      clock +
+      '.',
+    none: 'No runs played yet. The daily shift is counted separately.',
+    total: (rounds, wins, share) =>
+      (rounds === 1 ? '1 run' : rounds + ' runs') + ' played, ' + wins + ' won (' + share + ').',
+    wins: (wins, rounds, share) => wins + ' of ' + rounds + ' (' + share + ')',
+    upgrades: 'Upgrades bought',
+    upgradeLevels: (from, to) =>
+      from === 0 ? 'None' : to ? from + ' to ' + to + ' levels' : from + ' levels or more',
+    attempts: 'All attempts',
   },
   /* Outfits und Böden */
   looks: {
