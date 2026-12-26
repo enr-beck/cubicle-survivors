@@ -64,6 +64,18 @@ button:focus-visible {
   outline: 4px solid #fff;
   outline-offset: 3px;
 }
+/* Mit dem Controller führt nur die Umrandung durch die Menüs, sie muss auch auf Papier auffallen */
+.controller,
+.controller * {
+  cursor: none !important;
+}
+.controller button:focus {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}
+.controller .card button:focus {
+  outline-color: var(--ink);
+}
 [hidden] {
   display: none !important;
 }

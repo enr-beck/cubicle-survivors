@@ -15,9 +15,10 @@ Das Spiel lässt sich als App installieren und läuft dann auch ohne Netz:
 
 Steuerung:
 
-- **Laufen:** WASD, Pfeiltasten oder Finger ziehen
+- **Laufen:** WASD, Pfeiltasten, linker Stick oder Steuerkreuz am Controller, Finger ziehen
 - **Angreifen:** passiert von selbst
 - **Levelaufstieg:** eine von drei Haftnotizen wählen, neu mischen oder einmal pro Runde etwas für den Rest des Tages streichen
+- **Controller in Menüs:** Stick oder Steuerkreuz zum Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick rollt, Back schaltet den Ton
 
 ## Inhalt
 

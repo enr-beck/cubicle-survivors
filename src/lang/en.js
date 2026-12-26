@@ -21,7 +21,7 @@ export default {
     intro:
       'Eight hours at the office in eight minutes. Hold out until 17:00, then the boss wants a quick word with you.',
     move: 'Move',
-    moveHow: 'WASD, arrow keys or drag a finger',
+    moveHow: 'WASD, arrow keys, controller or drag a finger',
     attack: 'Attack',
     attackHow: 'happens by itself',
     bestDay: 'Best workday',

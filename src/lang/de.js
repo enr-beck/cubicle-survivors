@@ -22,7 +22,7 @@ export default {
     intro:
       'Acht Stunden Büro in acht Minuten. Halte bis 17:00 Uhr durch, dann will der Chef noch kurz mit dir reden.',
     move: 'Laufen',
-    moveHow: 'WASD, Pfeiltasten oder Finger ziehen',
+    moveHow: 'WASD, Pfeiltasten, Controller oder Finger ziehen',
     attack: 'Angreifen',
     attackHow: 'passiert von selbst',
     bestDay: 'Bester Arbeitstag',
