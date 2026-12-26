@@ -34,24 +34,6 @@ Controls:
 
 ## Content
 
-<<<<<<< HEAD
-- Elf Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
-- Sieben der elf Waffen werden durch Erfolge freigeschaltet
-- Kleine Boni ohne Obergrenze, sobald Waffen und Ausstattung voll ausgebaut sind
-- Ein Büro-Shop mit 14 dauerhaften Verbesserungen, zum Beispiel mehr Leben oder eine Auswahl gleich zu Beginn
-- Outfits und Böden zum Kaufen, nur fürs Aussehen
-- Zielvereinbarung: vor dem Arbeitstag Geld auf ein Ziel setzen und doppelt zurückbekommen
-- Drei Stockwerke mit eigenen Gegnern und Bossen: Großraumbüro, Serverraum und Kantine
-- Einstellungen für Lautstärke, Sprache, Vollbild, Auflösung, Kamera, Effekte und Bildschirmwackeln, auch aus der Pause
-- 15 Musikstücke, fünf je Stockwerk, in jeder Runde neu gemischt
-- Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, ein Kopierer, der andere Gegner vervielfältigt, und eine Mikromanagerin, unter deren Blick Waffen langsamer laden
-- Zufallsereignisse, Bosse und Erfolge
-- Genaue Werte beim Levelaufstieg, zum Beispiel „+40 % Schaden“
-- Seitenleiste mit allen aktuellen Boni bei Auswahl und Pause, mit Erklärung zu jeder Waffe und Ausstattung
-- Statistik mit Runden und Siegen je Stockwerk, Arbeitstag, Figur und gekauften Upgrades, nur auf dem eigenen Gerät gespeichert
-- Fortschrittsbalken, der zeigt, wann die Bosse erscheinen
-- Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren
-=======
 - Eleven characters, one for each weapon, unlocked by tasks with that weapon
 - Seven of the eleven weapons are unlocked by achievements
 - Small bonuses without a limit once weapons and gear are maxed
@@ -59,7 +41,7 @@ Controls:
 - Outfits and floor coverings to buy, only for looks
 - Performance target: stake money on a target before the workday and get double back
 - Three floors with their own enemies and bosses: open-plan office, server room and canteen
-- Settings for volume, language, full screen, resolution, effects and screen shake, also from the pause menu
+- Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
 - 15 music tracks, five per floor, shuffled anew in every run
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, and a micromanager under whose gaze weapons reload more slowly
 - Random events, bosses and achievements
@@ -68,7 +50,6 @@ Controls:
 - Statistics with runs and wins per floor, workday, character and upgrades bought, stored only on your own device
 - Progress bar that shows when the bosses appear
 - Daily shift with the same conditions for everyone and a result to copy
->>>>>>> f11835aa0501883234f2129f959222ae588d09ab
 
 Open ideas are in the [backlog](planning/backlog.md), past decisions and measurements in [decisions.md](planning/decisions.md), larger ongoing work in [plan.md](planning/plan.md). The game shows what changed in each version under "What's new?" on the start screen. The complete list is in the [changelog](CHANGELOG.md), the [German version](CHANGELOG.de.md) contains only what players notice.
 
