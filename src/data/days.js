@@ -15,12 +15,19 @@ export const DAY = [
 export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
 /* Floors. money: pay, achievement: achievement for winning here, requires: achievement needed to unlock it,
    bosses: who stands in here for the bosses of the open-plan office,
+   alternates: who comes instead of a boss on every other workday, see game.alternate,
    dm: damage to the player, count: how many enemies come. Together they bring as much experience as with 1,
    otherwise more enemies would only make the player stronger.
    foes: who appears here instead of an enemy of the open-plan office, and for what share. Whatever is missing up to 1 stays the original.
    Furniture is in src/game/map.js, the floor in src/graphics/render.js. */
 export const PLACES = {
-  office: { money: 1, dm: 1.08, count: 1.1, achievement: 'manager' },
+  office: {
+    money: 1,
+    dm: 1.08,
+    count: 1.1,
+    achievement: 'manager',
+    alternates: { printer: 'coffeemaker' },
+  },
   server: {
     money: 1.25,
     dm: 1.08,

@@ -81,6 +81,7 @@ const SAVE = {
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
   marathon: { beaten: 7, t: 187.5 },
+  alternate: true,
 };
 const SAVE_KEY = 'cubicle-survivors-career';
 
@@ -103,6 +104,7 @@ const DAYS = await import('../src/data/days.js');
 const { MARATHON } = DAYS;
 const { spawn, hit, hurt, rim, target, RUSH_KILLS } = await import('../src/game/combat.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
+const { liftDoors } = await import('../src/game/marathon.js');
 const { afflict } = await import('../src/game/status.js');
 const { fire } = await import('../src/game/attacks.js');
 const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
@@ -110,6 +112,7 @@ const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { maxStress, currentStress, drawback } = await import('../src/game/stress.js');
+const { inCoffee, jetAngle } = await import('../src/game/office-bosses.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
   await import('../src/game/map.js');
@@ -129,6 +132,7 @@ const {
   BOARD,
   GOLF,
   SHRED,
+  COFFEE,
   ARCHIVIST,
   PRIVACY,
   ROLLSHELF,
@@ -302,6 +306,114 @@ const CHECKS = {
     assert.strictEqual(p.hits, 1);
     hit(boss, 1e9);
     assert.strictEqual(test.s.surge, null);
+  },
+  'Coffee machine: takes turns with the printer, and only once the 12:00 boss has shown up'() {
+    const noon = (options, shift) => {
+      startAs('hero', options, shift);
+      game.T = 180;
+      step();
+      return game.boss.k;
+    };
+    test.S.alternate = false;
+    assert.strictEqual(noon(), 'printer');
+    /* a run that ends before noon does not count */
+    startAs('hero');
+    game.T = 170;
+    step();
+    assert.strictEqual(noon({ place: 'server' }), 'cabinet');
+    assert.strictEqual(noon(), 'coffeemaker');
+    assert.strictEqual(noon(), 'printer');
+    assert.strictEqual(
+      loadSave({ 'cubicle-survivors-career': '{"alternate":"x"}' }).alternate,
+      false,
+    );
+    assert.strictEqual(
+      loadSave({ 'cubicle-survivors-career': '{"alternate":true}' }).alternate,
+      true,
+    );
+    /* the date alone decides in the daily shift, and it does not change whose turn it is */
+    const met = new Set();
+    for (let t = 1; t <= 31; t++) {
+      const shift = { ...day(2027, 1, t), place: 'office' },
+        [first, second] = [true, false].map((alternate) => {
+          test.S.alternate = alternate;
+          const k = noon({}, shift);
+          assert.strictEqual(test.S.alternate, alternate);
+          return k;
+        });
+      assert.strictEqual(first, second);
+      met.add(first);
+    }
+    assert.deepStrictEqual([...met].sort(), ['coffeemaker', 'printer']);
+    test.S.alternate = false;
+  },
+  'Coffee machine: counts like the printer and takes its puddles along'() {
+    const { boss } = fight('coffeemaker', 'office');
+    test.S.achievements = [];
+    boss.act = 0;
+    run(0.5);
+    assert(game.brews.length > 0);
+    hit(boss, 1e9);
+    assert.strictEqual(game.brews.length, 0);
+    assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless']);
+  },
+  'Coffee machine: puddles warn first, stay hot for a while and also hit enemies where they land'() {
+    const { puddle } = COFFEE,
+      { p } = fight('coffeemaker', 'office');
+    game.foes = [];
+    const e = spawn('binder', 0, 0);
+    e.v = 0;
+    e.f = { ...e.f, dm: 0 };
+    p.x = 300;
+    game.brews = [{ x: 0, y: 0, t: puddle.warn, from: { x: 0, y: 0 } }];
+    const { hp } = e;
+    run(puddle.warn - 0.1);
+    assert.strictEqual(e.hp, hp);
+    run(0.2);
+    assert(e.hp <= hp - puddle.foeDm);
+    game.foes = [];
+    const hits = (x) => {
+      Object.assign(p, { x, y: 0, inv: 0 });
+      const before = p.hits;
+      step();
+      return p.hits - before;
+    };
+    assert.strictEqual(hits(puddle.r + 30), 0);
+    assert.strictEqual(hits(0), 1);
+    p.x = 300;
+    run(puddle.last);
+    assert.strictEqual(hits(0), 0);
+    assert(!inCoffee({ x: 0, y: 0 }, { x: 0, y: puddle.r, r: 0 }), 'flattened');
+  },
+  'Coffee machine: the steam jet warns, turns around once while it stands still, and has an end'() {
+    const { jet } = COFFEE;
+    for (const [x, hits] of [
+      [jet.length - 60, 1],
+      [jet.length + 40, 0],
+    ]) {
+      const { p, boss } = fight('coffeemaker', 'office');
+      Object.assign(boss, { x: 0, y: 0, n: 1, act: 0 });
+      p.x = x;
+      step();
+      const { from } = boss.jet;
+      run(jet.warn - 0.1);
+      assert.strictEqual(jetAngle(boss.jet), from);
+      assert.strictEqual(p.hits, 0);
+      run(jet.last / 2);
+      assert(Math.abs(jetAngle(boss.jet) - from) > 2.5);
+      assert.deepStrictEqual([boss.x, boss.y], [0, 0]);
+      run(jet.last / 2 + 0.2);
+      assert.strictEqual(boss.jet, null);
+      assert.strictEqual(p.hits, hits);
+    }
+  },
+  'Coffee machine: even the slowest character gets out of reach of the jet in time'() {
+    const { jet } = COFFEE,
+      slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)),
+      { boss } = fight('coffeemaker', 'office'),
+      /* from right next to the machine until the jet arrives */
+      time = jet.warn + (jet.lead / (2 * Math.PI)) * jet.last;
+    assert(boss.r + 13 + slowest * time > jet.length, String(slowest * time));
   },
   'Hacker: announces the swapped controls, they also apply to the finger and end by themselves'() {
     const { p, boss } = fight('hacker');
@@ -1492,9 +1604,9 @@ const CHECKS = {
         seen = new Set();
       startAs('hero', { place });
       for (let hour = 0; hour < DAYS.DAY.length; hour++) {
-        const boss = bossAt(hour, place);
-        if (boss === 'ceo') BOARD.members.forEach((k) => seen.add(k));
-        else if (boss) seen.add(boss);
+        for (const boss of [false, true].map((alternate) => bossAt(hour, place, alternate)))
+          if (boss === 'ceo') BOARD.members.forEach((k) => seen.add(k));
+          else if (boss) seen.add(boss);
         for (const k of DAYS.DAY[hour])
           for (let i = 0; i < 60; i++) {
             game.foes = [];
@@ -1680,7 +1792,7 @@ const CHECKS = {
     };
     const met = [],
       n = MARATHON_BOSSES.length;
-    assert.strictEqual(n, 18, 'the texts say eighteen');
+    assert.strictEqual(n, 19, 'the texts say nineteen');
     test.reset(null, true);
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
@@ -1748,9 +1860,19 @@ const CHECKS = {
     step();
     step();
     assert.strictEqual(test.s.foes.length, 0, 'helpers leave with the boss');
+    const { p } = test.s,
+      gained = () => Math.round((p.lv - lv) * MARATHON.xp + p.xp - xp);
+    /* the second boss of the office comes without a ride in the lift */
+    while (!test.s.boss) {
+      assert.strictEqual(liftDoors(), 0);
+      step();
+    }
+    assert.deepStrictEqual([test.s.boss.k, test.s.place], ['coffeemaker', place]);
+    assert.strictEqual(gained(), boss.f.xp);
+    hit(test.s.boss, 1e9);
     while (test.s.place === place) step();
-    const { p } = test.s;
-    assert.strictEqual(Math.round((p.lv - lv) * MARATHON.xp + p.xp - xp), boss.f.xp);
+    assert.strictEqual(liftDoors(), 1);
+    assert.strictEqual(gained(), boss.f.xp * 2);
     assert.deepStrictEqual(
       test.s.gems.filter((q) => q.k === 'parcel'),
       [],
@@ -3580,13 +3702,15 @@ const CHECKS = {
     test.bot(idle);
     for (const [place, ...kinds] of [
       ['office', 'printer', 'meeting', 'manager'],
+      ['office', 'coffeemaker', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
       ['mailroom', 'tube', 'dog', 'sorter'],
       ['archive', 'rollshelf', 'privacy', 'archivist'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
     ]) {
-      const { from, to, bosses } = daySection(0, place, false);
+      const alternate = kinds[0] === 'coffeemaker';
+      const { from, to, bosses } = daySection(0, place, false, alternate);
       assert.deepStrictEqual([from, to], [0, 480]);
       assert.deepStrictEqual(
         bosses.map((b) => [b.k, b.t]),
@@ -3594,10 +3718,11 @@ const CHECKS = {
       );
       Object.assign(test.S, { character: 'hero', day: 0, place });
       for (let m = 1; m <= 12; m++) {
+        test.S.alternate = alternate;
         test.reset();
         test.at(m * 60);
         test.update(1 / 30);
-        const expected = bossAt(m, place);
+        const expected = bossAt(m, place, alternate);
         if (expected === 'random') assert(kinds.includes(test.s.boss?.k), `Minute ${m}`);
         else assert.strictEqual(test.s.boss?.k ?? null, expected);
       }

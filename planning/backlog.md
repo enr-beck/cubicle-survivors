@@ -42,13 +42,6 @@ Plus four more colleagues who, like the colleague with a cold and the micromanag
 
 - **Difficulty:** New enemies should replace existing ones instead of being added on top, otherwise the day gets harder.
 
-## New bosses
-The bosses of the executive floor are in [phase 002](phase-002-executive-floor.md).
-
-| Boss | Where and when | Attacks |
-|---|---|---|
-| Coffee machine | Open-plan office, 12:00, alternating with the printer | hot puddles, jet of steam in a circle |
-
 ## New weapons
 Every weapon gets a piece of gear, a super weapon, a character of its own and a task to unlock it.
 

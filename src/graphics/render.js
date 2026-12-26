@@ -40,6 +40,7 @@ import {
   BOARD,
   COPY,
   FOE,
+  COFFEE,
   DOG,
   ARCHIVIST,
   PRIVACY,
@@ -74,6 +75,7 @@ import { teeAngles } from '../game/executive-bosses.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
+import { jetAngle } from '../game/office-bosses.js';
 import { STEAM } from '../game/canteen-bosses.js';
 import { liftDoors } from '../game/marathon.js';
 import { rollPause } from '../game/roll.js';
@@ -723,6 +725,126 @@ function drawSteam(o, t) {
   }
 }
 
+/* Portion of the coffee machine: a mark until it lands, then a hot puddle. The glowing rim and the light crema
+   tell it from the coffee of your own weapon. */
+function drawBrew(q, t) {
+  const { r, flat, warn, last } = COFFEE.puddle;
+  if (q.t > 0) {
+    drawMark(q.x, q.y, r, r * flat, 1 - q.t / warn);
+    return;
+  }
+  const s = min(1, 0.6 - q.t * 5),
+    glow = calm ? 0.8 : 0.7 + 0.3 * sin(t * 7 + q.x);
+  g.globalAlpha = min(1, (last + q.t) * 2.5);
+  dotE(q.x, q.y, (r + 6) * s, (r * flat + 6) * s, '#fff');
+  dotE(q.x, q.y, (r + 3) * s, (r * flat + 3) * s, '#dc3a35');
+  dotE(q.x, q.y, (r - 3) * s, (r * flat - 3) * s, '#ff9a3c');
+  dotE(q.x, q.y, (r - 7) * s, (r * flat - 7) * s, '#7a4526');
+  const alpha = g.globalAlpha;
+  g.globalAlpha = alpha * glow;
+  g.strokeStyle = '#e2ab6a';
+  g.lineWidth = 5;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.ellipse(q.x, q.y, r * 0.5 * s, r * 0.3 * s, 0, 0.6, 4.4);
+  g.stroke();
+  g.beginPath();
+  g.ellipse(q.x + 4, q.y + 2, r * 0.22 * s, r * 0.13 * s, 0, 3.4, 7.4);
+  g.stroke();
+  g.globalAlpha = 1;
+  steam(q.x, q.y, t, 0.9, alpha);
+}
+
+/* The coffee flies in an arc from the machine to its mark */
+function drawPour(q) {
+  const { warn } = COFFEE.puddle;
+  for (let i = 0; i < 5; i++) {
+    const k = 1 - q.t / warn - i * 0.045;
+    if (k < 0) continue;
+    const x = q.from.x + (q.x - q.from.x) * k,
+      y = q.from.y - 50 + (q.y - q.from.y + 50) * k - sin(k * PI) * 130,
+      r = 10 - i * 1.6;
+    dotE(x, y, r + 2.5, r + 2.5, INK);
+    dotE(x, y, r, r, i ? '#7a4526' : '#a8662f');
+  }
+}
+
+/* How far the steam jet reaches and which way it turns */
+function drawJetReach({ x, y, jet }) {
+  const { length, warn } = COFFEE.jet,
+    a = jetAngle(jet);
+  g.strokeStyle = '#fff';
+  g.lineCap = 'round';
+  g.globalAlpha = 0.16;
+  dotE(x, y, length, length, '#dc3a35');
+  g.globalAlpha = 0.8;
+  g.lineWidth = 3;
+  g.setLineDash([14, 14]);
+  g.beginPath();
+  g.arc(x, y, length, 0, TAU);
+  g.stroke();
+  g.setLineDash([]);
+  /* arrowheads ahead of the jet, they light up one after the other */
+  for (let i = 1; i < 5; i++) {
+    const w = a + jet.dir * i * 0.24,
+      r = length * 0.72;
+    g.save();
+    g.translate(x + cos(w) * r, y + sin(w) * r);
+    g.rotate(w + (jet.dir * PI) / 2);
+    g.globalAlpha = jet.t < 0 && 1 + jet.t / warn < i / 5 ? 0.3 : 0.95;
+    for (const [width, color] of [
+      [11, INK],
+      [6, '#ffd94a'],
+    ])
+      line(
+        g,
+        [
+          [-7, -11],
+          [6, 0],
+          [-7, 11],
+        ],
+        width,
+        color,
+      );
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+
+/* Steam jet of the coffee machine, thin while it is announced. The puffs show exactly the width that hurts. */
+function drawJet(e, t) {
+  const { length, half } = COFFEE.jet,
+    a = jetAngle(e.jet),
+    on = e.jet.t >= 0;
+  g.save();
+  g.translate(e.x, e.y);
+  g.rotate(a);
+  g.lineCap = 'round';
+  const ends = [
+    [50, 0],
+    [length - half, 0],
+  ];
+  if (on) {
+    g.globalAlpha = 0.55;
+    line(g, ends, half * 2 + 6, '#dc3a35');
+    g.globalAlpha = 0.9;
+    line(g, ends, half * 2, '#cfe6f2');
+    line(g, [ends[0], [length * 0.55, 0]], half * 0.7, '#fff');
+    /* overlapping clouds that hardly leave the edge, the last ones fade away */
+    for (let i = 0; i < 16; i++) {
+      const k = calm ? (i + 0.5) / 16 : (t * 1.8 + i / 16) % 1,
+        r = half * (0.4 + k * 0.7);
+      g.globalAlpha = 0.75 * min(1, (1 - k) * 5);
+      dotE(50 + (length - 50 - half) * k, sin(i * 2.4) * half * 0.5 * k, r * 1.3, r, '#fff');
+    }
+  } else {
+    g.globalAlpha = 0.95;
+    line(g, ends, 9, '#dc3a35');
+    line(g, ends, 4, '#fff');
+  }
+  g.restore();
+}
+
 /* Lane of a tray, blinks shortly before it starts rolling */
 function drawLane(q, t) {
   const { state } = trayAt(q),
@@ -1370,6 +1492,7 @@ export function draw(t) {
   }
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
+  for (const q of game.brews) drawBrew(q, t);
   for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
   for (const w of game.surf) drawSurf(w);
   for (const e of game.foes) {
@@ -1377,6 +1500,7 @@ export function draw(t) {
     if (e.inhale) drawSneezeMark(e);
     if (e.suck > 0) drawSuction(e, t);
     if (e.tee > 0) drawTeeLines(e);
+    if (e.jet) drawJetReach(e);
     drawMailroomMarks(e, t);
   }
   /* Barrier rope through the queue, so that you can spot it in the crowd */
@@ -1674,6 +1798,8 @@ export function draw(t) {
   if (!gloomy) for (const q of game.clouds) drawCloud(q, t);
   for (const q of game.ladles)
     if (q.t < 0.3) put('ladle', 0, q.x, q.y + 12 - (q.t / 0.3) * 260, 0.2);
+  for (const q of game.brews) if (q.t > 0) drawPour(q);
+  for (const e of game.foes) if (e.jet) drawJet(e, t);
   for (const [q, left, k] of [
     ...chutes.map((q) => [q, chuteWait(q), 'express']),
     ...game.fragile.map((q) => [q, q.t, 'fragile']),

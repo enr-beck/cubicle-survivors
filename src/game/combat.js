@@ -296,6 +296,7 @@ function die(e) {
       game.fragile = [];
       game.scan = null;
     }
+    if (e.k === 'coffeemaker') game.brews = [];
     if (e.k === 'rollshelf') game.walls = [];
     if (e.k === 'privacy') {
       game.bars = [];

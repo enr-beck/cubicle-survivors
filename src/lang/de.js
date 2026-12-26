@@ -74,7 +74,7 @@ export default {
       'Wen du noch nie besiegt hast, erkennst du nur am Schatten. Die Werte gelten um 09:00 Uhr an einem normalen Tag ohne Stress, normale Gegner werden mit jeder Stunde zäher. Tempo 100 % ist das Grundtempo deiner Figur.',
     marathon: 'Boss-Marathon',
     marathonIntro:
-      'Achtzehn Bosse, einer nach dem anderen, und sonst niemand. Der Aufzug bringt dich von Stockwerk zu Stockwerk. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
+      'Neunzehn Bosse, einer nach dem anderen, und sonst niemand. Der Aufzug bringt dich von Stockwerk zu Stockwerk. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
     dailyIntro:
       'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit.',
     decline: 'Ablehnen',
@@ -302,7 +302,7 @@ export default {
   marathon: {
     floor: (name) => 'Nächster Halt: ' + name + '.',
     won: 'Die ganze Führungsriege, erledigt!',
-    wonText: 'Achtzehn Bosse am Stück. Jetzt ist niemand mehr da, der dir Arbeit gibt.',
+    wonText: 'Neunzehn Bosse am Stück. Jetzt ist niemand mehr da, der dir Arbeit gibt.',
     lost: (n, max) => 'Burnout bei Boss ' + n + ' von ' + max,
     record: 'Neue persönliche Bestleistung!',
     bosses: 'Besiegte Bosse',
@@ -356,6 +356,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     '„Kannst du das noch schnell fertig machen?“',
     '17:00 Uhr. „Hast du kurz Zeit?“',
   ],
+  /* instead of the message for the hour, when this boss comes */
+  arrivals: {
+    coffeemaker: 'Mahlzeit! Die Kaffeemaschine will entkalkt werden.',
+  },
   places: {
     office: {
       name: 'Großraumbüro',
@@ -482,6 +486,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
 
   bosses: {
     printer: 'Der Drucker (Papierstau)',
+    coffeemaker: 'Die Kaffeemaschine (Entkalken)',
     meeting: 'Das Meeting',
     cabinet: 'Der Serverschrank (Kurzschluss)',
     hacker: 'Der Hacker',
@@ -584,6 +589,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
   foeIntros: {
     xls: 'Excel-Tabelle! Sie zerfällt in fliegende Zellen.',
     consultant: 'Der Berater treibt alle an. Schalte ihn zuerst aus!',
+    coffeemaker: 'Die Kaffeemaschine kleckert heiß. Weg von ihrem Dampfstrahl oder hindurchrollen!',
     cabinet: 'Blinken alle Kabel, steht gleich alles unter Strom!',
     hacker: 'Der Hacker vertauscht deine Steuerung: Links ist dann rechts, oben ist unten!',
     dishwasher: 'Zischt die Spülmaschine, dann nichts wie weg vom Dampf!',
@@ -648,6 +654,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
   ],
   restart: 'Neustart!',
   steam: 'Zischhh!',
+  coffeeTalk: { pour: 'Kaffee ist fertig!', jet: 'Milch aufschäumen!' },
   queueTalk: { push: 'Ich war zuerst da!', plates: 'Geht das da vorne mal weiter?' },
   cookTalk: { ladle: 'Nachschlag!', wave: 'Heute gibt es Suppe!', dumplings: 'Kloß gefällig?' },
   shredderTalk: 'Das muss alles weg!',
@@ -928,7 +935,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     },
     paperjam: {
       name: 'Papierstau behoben',
-      text: 'Besiege den Drucker, den Serverschrank, die Spülmaschine, den Aktenvernichter, die Rohrpost oder das Rollregal.',
+      text: 'Besiege den Drucker, die Kaffeemaschine, den Serverschrank, die Spülmaschine, den Aktenvernichter, die Rohrpost oder das Rollregal.',
     },
     greenthumb: { name: 'Grüner Daumen', text: 'Erreiche Level 20 in einer Runde.' },
     smokebreak: { name: 'Nichtraucherpause', text: 'Überstehe einen Feueralarm ohne Schaden.' },
@@ -961,7 +968,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     allstaff: { name: 'Betriebsausflug', text: 'Besiege den Chef mit allen Figuren.' },
     marathon: {
       name: 'Kahlschlag in der Führung',
-      text: 'Besiege im Boss-Marathon alle achtzehn Bosse.',
+      text: 'Besiege im Boss-Marathon alle neunzehn Bosse.',
     },
   },
 };

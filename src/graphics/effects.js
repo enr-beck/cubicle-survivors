@@ -240,6 +240,7 @@ const FOE_LIGHTS = {
   archivist: [40, -26, 110, '#ffc46a'],
   update: [0, -70, 140, '#8fb8ff'],
   printer: [0, -60, 80, '#8ff0a8'],
+  coffeemaker: [0, -70, 80, '#ffb35c'],
 };
 const LAMP = {
   office: '#fff0c4',

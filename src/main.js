@@ -104,6 +104,7 @@ if (location.hash === '#test')
         soup: game.soup,
         ladles: game.ladles,
         surf: game.surf,
+        brews: game.brews,
         strikes: game.strikes,
         lanes: game.lanes,
         fragile: game.fragile,

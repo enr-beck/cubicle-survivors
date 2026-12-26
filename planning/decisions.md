@@ -187,15 +187,15 @@ Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place 
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
 
-- **Order:** first the six bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "eighteen", `tests/check.js` reports that.
-- **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change.
+- **Order:** first the seven bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "nineteen", `tests/check.js` reports that.
+- **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change. Only the printer and the coffee machine come one after the other in the office, without a ride.
 - **Only bosses:** no reinforcements and no events. Helpers that a boss calls still come, but bring no experience, otherwise farming them would be worthwhile. They leave with the boss.
 - **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
 - **Difficulty:** Bosses have twice the health and keep their full thousands. With every boss defeated, the player takes 5% more damage.
 - **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
 - **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €500 once.
 - **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
-- **Best marathon:** the number of bosses, with all eighteen the time.
+- **Best marathon:** the number of bosses, with all nineteen the time.
 
 Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 
@@ -209,6 +209,8 @@ Measured again with version 0.1.86, in which the bot sees the attacks of the boa
 With the three bosses of the mail room, so fifteen in total, it is 45 of 160 (28%), median length of a win 6:33. Not adjusted. Enemies in the mail room have dealt 4% more damage since then.
 
 With the three bosses of the archive, so eighteen in total, it is 55 of 160 (34%), median length of a win 6:28. Measured again with the status effects it is 44 of 160 (28%), median 6:10, so the difference is chance. Not adjusted.
+
+With the coffee machine, so nineteen in total, it is 45 of 160 (28%), median length of a win 6:53. Not adjusted.
 
 Without upgrades, most runs of the first measurement ended at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
 
@@ -233,6 +235,18 @@ Shows who appears on which floor and whom you have already defeated there (Enric
 - **What counts:** the same as for the enemies dealt with in a run, so no copies made by the copier. The daily shift counts too. Defeats are saved at the end of the run.
 - **Values:** health at 09:00 on a normal day without stress, including the compensation for the dodge roll. Speed is relative to the basic speed of the player.
 - **Nothing to maintain:** The list is derived from `DAY`, `BOSSES` and `PLACES` (`src/game/defeated.js`). New enemies only need a name and text in `foes` in both languages. Bosses use their name from `bosses`, and a hint in `foeIntros` can replace the text. `tests/check.js` reports what is missing.
+
+## Coffee machine
+At 12:00 in the open-plan office, the coffee machine takes turns with the printer (Enrico, 2026-12-26). How they take turns and all values are suggestions by Claude, the values stand in `COFFEE` in `src/data/foes.js`.
+
+- **Taking turns:** strictly in turn, not at random, and the printer comes first. Only a boss that has shown up gives way to the other one, so a run that ends before 12:00 does not count. The save remembers whose turn it is (`alternate`). Which boss takes turns with which is in `alternates` in `PLACES`, so other floors could have pairs too.
+- **Daily shift:** The date alone decides, and it does not change whose turn it is.
+- **Also in overtime and with stress:** Whoever came at 12:00 comes again, at stress level 4 as a pair.
+- **Hot puddles:** seven in a row, in turn at the player's feet and ahead of them. They stay for 6 seconds. A glowing rim and light crema tell them from the coffee of your own weapon.
+- **Steam jet:** turns around once while the machine stands still. The circle shows how far it reaches, arrows show which way it turns. It starts far enough away that even the slowest character gets out of the circle from right next to the machine.
+- **Other enemies** get hurt by both as well.
+- **Achievements:** It counts like the printer for "Paper jam cleared" and "Paperless".
+- **Difficulty:** the same as with the printer. In 320 runs each, the smart bot won 183 with the printer (57%) and 182 with the coffee machine (57%). Its first version was too easy with 223 of 320 (70%), so its puddles and jet hit harder, the puddles grew and the breaks became shorter. The printer figure is above the target of 50% for the office, probably because of the status effects from version 0.1.90.
 
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.

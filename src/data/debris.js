@@ -68,6 +68,13 @@ export const DEBRIS = {
   mouse: { paper: ['#d9b98a', '#fff'], crumb: ['#9a938c', '#e8b04a'] },
   fax: { cut: true, paper: PAPER, spark: SPARK, shard: ['#d8d2c4', '#5b6488'] },
   printer: { cut: true, paper: PAPER, spark: SPARK, shard: ['#5b6488', '#c7d0dc'] },
+  coffeemaker: {
+    cut: true,
+    drop: ['#6b3d22', '#c98a4a'],
+    crumb: ['#4d2a17', '#6b3d22'],
+    spark: SPARK,
+    shard: ['#c0392f', '#c7d0dc'],
+  },
   meeting: { paper: [...PAPER, '#ffd94a'], crumb: ['#c4843a', '#e8b04a'] },
   cabinet: { cut: true, spark: ['#6fd0ff', '#fff3b0'], shard: ['#5b6488', '#28324a'] },
   hacker: { spark: ['#8ff0a8', '#fff'], paper: PAPER },

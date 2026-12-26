@@ -55,19 +55,21 @@ export function updateMarathon(dt) {
     }
     marathon.wait = MARATHON.pause;
     marathon.moved = false;
+    /* two bosses of the same floor come without a ride in between */
+    marathon.ride = MARATHON_BOSSES[marathon.beaten].place !== game.place;
   }
   if (!marathon.moved) for (const q of game.gems) q.go ||= 300;
   marathon.wait -= dt;
   const next = MARATHON_BOSSES[marathon.beaten];
   if (!marathon.moved && marathon.wait <= MARATHON.lift) {
     marathon.moved = true;
-    move(next.place);
+    if (marathon.ride) move(next.place);
   }
   if (marathon.wait <= 0) enterBoss(next.k);
 }
 
 /* How far the doors of the lift are closed, from 0 to 1. They are shut while the floor changes. */
 export const liftDoors = () =>
-  game.marathon?.beaten && !game.won && !game.boss
+  game.marathon?.ride && !game.won && !game.boss
     ? clamp((0.8 - abs(game.marathon.wait - MARATHON.lift)) / 0.5, 0, 1)
     : 0;

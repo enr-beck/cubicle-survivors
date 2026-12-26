@@ -34,7 +34,7 @@ function lineup() {
 
 /* Progress bar: filled up to the current time, with the bosses on it */
 function progress() {
-  const { from, to, bosses } = daySection(game.T, game.place, game.won),
+  const { from, to, bosses } = daySection(game.T, game.place, game.won, game.alternate),
     percent = (t) => clamp(((t - from) / (to - from)) * 100, 0, 100);
   set('p', percent(game.T).toFixed(1), (v) => ($('track').firstElementChild.style.width = v + '%'));
   const marks = bosses.map(({ k, t }) => {

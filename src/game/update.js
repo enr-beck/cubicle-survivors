@@ -16,9 +16,10 @@ import {
   clock,
 } from '../util.js';
 import { field } from '../canvas.js';
-import { DAY, MARATHON, PLACES, STRESS } from '../data/days.js';
+import { BOSSES, DAY, MARATHON, PLACES, STRESS } from '../data/days.js';
 import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
+import { S } from '../save.js';
 import { sfx } from '../sound.js';
 import {
   game,
@@ -51,6 +52,7 @@ import { updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
 import { updateMarathon } from './marathon.js';
 import { bossAt, bossIn } from './schedule.js';
+import { updateCoffee } from './office-bosses.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
 import { input } from '../input.js';
@@ -186,14 +188,21 @@ function schedule(dt) {
   if (m !== game.hour) {
     game.hour = m;
     if (m === 3) earn('noon');
-    if (DAY[m]) say(texts.places[game.place].hours?.[m] || texts.hours[m]);
+    const b = bossAt(m, game.place, game.alternate);
+    if (DAY[m]) say(texts.arrivals[b] || texts.places[game.place].hours?.[m] || texts.hours[m]);
     else if (m > 8) say(texts.messages.overtime(clock(game.T)));
-    const b = bossAt(m, game.place);
     if (b) {
       for (const { extra } of STRESS.slice(0, game.stress))
         /* it attacks a bit later, so both don't act at the same moment */
-        if (extra?.[m]) spawn(bossIn(extra[m], game.place)).act += 1;
-      enterBoss(b === 'random' ? bossIn(pick(['printer', 'meeting', 'manager']), game.place) : b);
+        if (extra?.[m]) spawn(bossIn(extra[m], game.place, game.alternate)).act += 1;
+      enterBoss(
+        b === 'random'
+          ? bossIn(pick(['printer', 'meeting', 'manager']), game.place, game.alternate)
+          : b,
+      );
+      /* Only a boss that has shown up gives way to the other one, the daily shift stays out of it */
+      if (!game.dailyRun && PLACES[game.place].alternates?.[BOSSES[m]])
+        S.alternate = !game.alternate;
     }
   }
   /* Reinforcements */
@@ -251,6 +260,8 @@ export function update(dt) {
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);
+  if (game.state !== 'play') return;
+  updateCoffee(dt);
   if (game.state !== 'play') return;
   updateBoards(dt);
   if (game.state !== 'play') return;

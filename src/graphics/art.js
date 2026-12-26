@@ -2879,6 +2879,102 @@ export const ART = {
         ),
     }),
   ],
+  /* Espresso machine: beans on top, spout as a nose, the drip tray with a cup as its mouth */
+  coffeemaker: [
+    160,
+    160,
+    (c, f) => {
+      legs(c, 34, f, 14);
+      /* steam wand on the side */
+      for (const [w, col] of [
+        [11, INK],
+        [6, '#c7d0dc'],
+      ])
+        line(
+          c,
+          [
+            [50, -84],
+            [66, -80],
+            [70 + f * 2, -44],
+          ],
+          w,
+          col,
+        );
+      box(c, 64 + f * 2, -48, 12, 12, 4, INK);
+      /* hopper with beans */
+      poly(
+        c,
+        [
+          [-34, -150],
+          [34, -150],
+          [25, -120],
+          [-25, -120],
+        ],
+        '#dff0f5',
+      );
+      poly(
+        c,
+        [
+          [-28, -138],
+          [28, -138],
+          [23, -122],
+          [-23, -122],
+        ],
+        '#6b3d22',
+        false,
+      );
+      for (const [x, y] of [
+        [-20, -137],
+        [-8, -140],
+        [5, -138],
+        [18, -140],
+        [-13, -129],
+        [2, -129],
+        [14, -130],
+      ]) {
+        dot(c, x, y + f, 5.5, '#8a4f2c', false, 4);
+        trace(c, `M${x - 3} ${y + f}q3 -2 6 0`, '#3d2013', 1.4);
+      }
+      trace(c, 'M-28-146L-21-124', 'rgba(255,255,255,.85)', 3);
+      box(c, -38, -156, 76, 9, 4, '#4b4562');
+      /* body */
+      box(c, -56, -122, 112, 110, 12, '#c0392f');
+      box(c, 34, -118, 19, 102, 8, '#8f2a26', false);
+      box(c, -56, -122, 112, 24, 9, '#c7d0dc');
+      box(c, -20, -117, 40, 14, 3, '#2b1a14');
+      trace(c, 'M-14-110l7 0M-3-110l7 0M8-110l7 0', '#ffb35c', 2.6);
+      for (const [x, q] of [
+        [-44, '#5cae5a'],
+        [-31, '#ffd94a'],
+      ])
+        dot(c, x, -110, 4.5, q, true);
+      /* pressure gauge in the red */
+      dot(c, 40, -110, 8, '#fff', true);
+      trace(c, `M40-110l${4 + f} -4`, '#dc3a35', 2.4);
+      trace(c, 'M-50-92L-50-32', 'rgba(255,255,255,.5)', 4);
+      eyes(c, 0, -82, 20, 11);
+      /* brew group with two spouts */
+      box(c, -18, -64, 36, 11, 4, '#8c9bb0');
+      box(c, -13, -54, 7, 8, 2, '#5b6488');
+      box(c, 6, -54, 7, 8, 2, '#5b6488');
+      /* opening with cup */
+      box(c, -40, -47, 80, 32, 6, '#2b1a14');
+      trace(c, 'M-9.5-46L-9.5-33M9.5-46L9.5-33', '#a8662f', 3.4);
+      dot(c, 17, -27, 6, '#fff', true);
+      dot(c, 17, -27, 2.4, INK);
+      box(c, -16, -36, 32, 20, 6, '#fff');
+      dot(c, 0, -32.5, 12, '#7a4526', false, 2.6);
+      box(c, -50, -18, 100, 10 + f, 4, '#a3aebd');
+      trace(c, 'M-38-13l12 0M-18-13l12 0M4-13l12 0M24-13l12 0', '#4b4562', 2);
+      for (const [x, y] of [
+        [-49, -26],
+        [47, -26],
+      ])
+        dot(c, x, y, 2, '#7c1f1c');
+      /* splashes, it badly needs descaling */
+      trace(c, 'M-47-54q4 5 1 11M46-60q-4 6 0 12', '#6b3d22', 3);
+    },
+  ],
   dishwasher: [
     150,
     146,
@@ -6976,7 +7072,7 @@ export const ART = {
 for (const k of [
   'hero intern janitor it accountant barista lead apprentice gardener student salesrep projectlead',
   'note mail binder phone cal mini xls consultant chatterbox thief copier sneezer micromanager',
-  'rollchair printer meeting manager desk desk2 desk3 plant cooler',
+  'rollchair printer coffeemaker meeting manager desk desk2 desk3 plant cooler',
   'error packet drive router ad miniad log octopus backup virus cabinet hacker update rack',
   'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',
   'queue guest guest2 guest3 table traycart tray',
