@@ -4,10 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.104] - 2026-12-26
+## [0.1.105] - 2026-12-26
 
 ### Changed
 - On large screens, the HR office uses the space on both sides: more characters, floors, upgrades and achievements side by side, less scrolling. ([#104](https://github.com/enr-beck/cubicle-survivors/pull/104))
+
+## [0.1.104] - 2026-12-26
+
+### Changed
+- The open-plan office is slightly harder again: about 9% more enemies come. It had become easier than intended. ([#103](https://github.com/enr-beck/cubicle-survivors/pull/103))
 
 ## [0.1.103] - 2026-12-26
 
