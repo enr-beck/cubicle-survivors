@@ -71,6 +71,7 @@ const SAVE = {
   goal: null,
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
+  marathon: { beaten: 7, t: 187.5 },
 };
 const SAVE_KEY = 'cubicle-survivors-career';
 
@@ -89,8 +90,9 @@ const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
+const { MARATHON } = DAYS;
 const { spawn, hit, hurt, rim, RUSH_KILLS } = await import('../src/game/combat.js');
-const { bossAt, daySection } = await import('../src/game/schedule.js');
+const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
 const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
@@ -1431,6 +1433,113 @@ const CHECKS = {
           assert.strictEqual(game.won, true);
         }
     Object.assign(test.S, { stress: 0, maxStress: {} });
+  },
+  'Marathon: every boss once, on its own floor, without reinforcements, and only the last one wins'() {
+    const before = structuredClone(test.S),
+      { S } = test;
+    const idle = () => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    Object.assign(S, {
+      character: 'hero',
+      place: 'canteen',
+      day: 2,
+      stress: 3,
+      maxStress: { canteen: 3 },
+      upgrades: {},
+      achievements: ['manager', 'crowd', 'meeting'],
+      money: 1000,
+      goal: { k: 'gear', stake: 100 },
+      rounds: [],
+      marathon: null,
+    });
+    /* lets time pass until the condition applies, without taking damage or stopping at a selection */
+    const until = (done) => {
+      for (let i = 0; i < 3000 && !done(); i++) {
+        if (test.s.state === 'level') test.decline();
+        test.s.p.inv = 9;
+        test.update(1 / 30);
+      }
+      assert(done());
+    };
+    const met = [],
+      n = MARATHON_BOSSES.length;
+    assert.strictEqual(n, 12, 'the texts say twelve');
+    test.reset(null, true);
+    assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
+    for (let i = 0; i < n; i++) {
+      until(() => test.s.boss);
+      const { boss, place, marathon } = test.s;
+      met.push({ k: boss.k, place });
+      assert.strictEqual(marathon.beaten, i);
+      assert.strictEqual(boss.mh, FOE[boss.k].hp * MARATHON.hp, boss.k);
+      assert.strictEqual(test.s.won, false);
+      if (i < 1) {
+        until(() => test.s.T > 60);
+        assert.deepStrictEqual(
+          test.s.foes.map((e) => e.k),
+          [boss.k],
+          'nobody else comes',
+        );
+      }
+      until(() => boss.k !== 'ceo' || boss.board);
+      for (const e of boss.board?.members || [boss]) hit(e, 1e9);
+      until(() => test.s.marathon.beaten === i + 1);
+    }
+    assert.deepStrictEqual(met, MARATHON_BOSSES);
+    until(() => test.s.state === 'end');
+    assert(test.s.won);
+    assert.strictEqual(S.marathon.beaten, n);
+    assert(S.achievements.includes('marathon'));
+    /* it is no workday */
+    assert.deepStrictEqual([S.rounds, S.maxStress.canteen], [[], 3]);
+    assert(!S.achievements.some((k) => ['noon', 'quarter', 'executive', 'canteen'].includes(k)));
+    /* a worse one does not replace the best one, a faster one does */
+    const best = S.marathon.t;
+    for (const [beaten, t, kept] of [
+      [3, 10, best],
+      [n, best + 1, best],
+      [n, best - 1, best - 1],
+    ]) {
+      test.reset(null, true);
+      test.s.marathon.beaten = beaten;
+      test.at(t);
+      test.finish(beaten === n);
+      assert.deepStrictEqual(S.marathon, { beaten: n, t: kept });
+    }
+    /* afterwards a workday is one again */
+    test.reset();
+    assert.strictEqual(test.s.marathon, null);
+    assert.strictEqual(test.s.place, 'canteen');
+    Object.assign(S, before);
+  },
+  'Marathon: the lift keeps experience and mail, and helpers bring none'() {
+    const before = structuredClone(test.S);
+    Object.assign(test.S, { character: 'hero', upgrades: {}, achievements: ['manager'] });
+    test.reset(null, true);
+    const step = () => {
+      test.s.p.inv = 9;
+      if (test.s.state === 'level') test.decline();
+      else test.update(1 / 30);
+    };
+    for (let i = 0; i < 300 && !test.s.boss; i++) step();
+    hit(spawn('note', 900, 900), 1e9);
+    assert.strictEqual(test.s.gems.filter((q) => q.v).length, 0);
+    const { lv, xp } = test.s.p,
+      { boss, place } = test.s;
+    hit(boss, 1e9);
+    spawn('binder', 500, 500);
+    step();
+    step();
+    assert.strictEqual(test.s.foes.length, 0, 'helpers leave with the boss');
+    while (test.s.place === place) step();
+    const { p } = test.s;
+    assert.strictEqual(Math.round((p.lv - lv) * MARATHON.xp + p.xp - xp), boss.f.xp);
+    assert.deepStrictEqual(
+      test.s.gems.filter((q) => q.k === 'parcel'),
+      [],
+    );
+    Object.assign(test.S, before);
   },
   'Performance target: the stake is gone at the start and only comes back doubled after a win'() {
     const { S } = test;

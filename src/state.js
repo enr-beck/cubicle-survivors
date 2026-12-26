@@ -73,6 +73,8 @@ export const game = {
   /* Stress level, 0 is no stress, see STRESS */
   stress: 0,
   dailyRun: null,
+  /* Boss marathon, see src/game/marathon.js: bosses beaten and seconds until the next one, otherwise null */
+  marathon: null,
   /* active performance target, see src/game/goals.js */
   goal: null,
   offerCount: 0,
@@ -89,9 +91,35 @@ export const game = {
   bot: null,
   hudT: 0,
 };
+/* Removes everything that lies, flies or walks around, for a new run or another floor */
+export function clearRoom() {
+  for (const k of [
+    'foes',
+    'shots',
+    'bad',
+    'pools',
+    'gems',
+    'bits',
+    'flares',
+    'texts',
+    'waves',
+    'clouds',
+    'soup',
+    'ladles',
+    'surf',
+    'strikes',
+    'chairs',
+    'cases',
+    'bands',
+    'plants',
+    'litter',
+  ])
+    game[k] = [];
+  game.boss = game.surge = game.swap = game.ev = game.cake = null;
+}
 /* Start screen and everything that opens from there. The title picture lies behind it. */
 export const outsideRun = () =>
-  ['title', 'changelog', 'shop', 'daily'].includes(
+  ['title', 'changelog', 'shop', 'daily', 'marathon'].includes(
     game.state === 'settings' ? game.settingsFrom : game.state,
   );
 export const pl = (k) => game.p.p[k] || 0;

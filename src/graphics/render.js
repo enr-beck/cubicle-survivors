@@ -47,6 +47,7 @@ import { teeAngles } from '../game/executive-bosses.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
+import { liftDoors } from '../game/marathon.js';
 import { rollPause } from '../game/roll.js';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { SWAP } from '../game/server-bosses.js';
@@ -807,15 +808,35 @@ function drawVirusMark(e) {
   g.globalAlpha = 1;
 }
 
-let drawnPlayer = null;
+let drawnPlayer = null,
+  drawnPlace = '';
+/* Doors of the lift between two bosses of the marathon, over the whole picture */
+function drawLift() {
+  const q = liftDoors();
+  if (!q) return;
+  g.setTransform(D, 0, 0, D, 0, 0);
+  const w = W / 2 + 4;
+  for (const s of [-1, 1]) {
+    const x = s < 0 ? -w + (w - 4) * q : W - (w - 4) * q;
+    g.fillStyle = '#aab4bd';
+    g.fillRect(x, 0, w, H);
+    /* brushed metal and the edge where the doors meet */
+    g.fillStyle = '#bcc6ce';
+    for (let i = 0; i < 4; i++) g.fillRect(x + (w * (i + 0.25)) / 4, 0, w / 12, H);
+    g.fillStyle = INK;
+    g.fillRect(s < 0 ? x + w - 4 : x, 0, 4, H);
+  }
+}
+
 export function draw(t) {
   /* If a frame stops with an error, the next one should still start normally. If 'lighter', for example,
      stayed set, the playing field would get brighter with every frame until it is completely white. */
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
-  /* A new round may take place on another floor, so the old figures would only use up memory */
-  if (game.p !== drawnPlayer) {
+  /* A new round or the next boss of the marathon may take place on another floor, so the old figures would only use up memory */
+  if (game.p !== drawnPlayer || game.place !== drawnPlace) {
     drawnPlayer = game.p;
+    drawnPlace = game.place;
     clearSprites();
   }
   const sh = shaking() ? game.shake : 0,
@@ -1301,6 +1322,7 @@ export function draw(t) {
   const thief = game.foes.find((e) => e.loot.length);
   if (thief && !inV(thief, -10)) arrow(thief, '#ffd94a');
   if (game.cake && !inV(game.cake, -10)) arrow(game.cake, '#ff9dae');
+  drawLift();
   if (game.stick) {
     g.setTransform(D, 0, 0, D, 0, 0);
     g.globalAlpha = 0.3;

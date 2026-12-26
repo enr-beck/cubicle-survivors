@@ -216,10 +216,11 @@
   }
 
   /* Plays one workday with 30 steps per second of play.
-     smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies. */
-  globalThis.playDay = (smart, untilSecond = 800) => {
+     smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies.
+     marathon: only bosses, see src/game/marathon.js */
+  globalThis.playDay = (smart, untilSecond = 800, marathon = false) => {
     test.bot(steering(1.6));
-    test.reset();
+    test.reset(null, marathon);
     const events = [];
     let lastEvent = '';
     for (let i = 0; i < 60000; i++) {
@@ -251,6 +252,7 @@
       won: s.won ?? document.getElementById('eh').textContent.includes('Endlich'),
       seconds: Math.round(s.T),
       goal: s.goal?.status,
+      beaten: s.marathon?.beaten,
       level: s.p.lv,
       weapons: { ...s.p.w },
       damage: { ...s.dealt },

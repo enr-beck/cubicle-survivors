@@ -1,10 +1,10 @@
 /* End of a run: pay, best values and result to share. */
-import { $, clock, max, pick, min, floor } from '../util.js';
+import { $, clock, duration, max, pick, min, floor } from '../util.js';
 import { texts, euro, formatNumber, formatDate } from '../i18n.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
 import { PAYOUT } from '../data/goals.js';
 import { WEAP } from '../data/weapons.js';
-import { PLACES, DAY_TYPES, STRESS_PAY } from '../data/days.js';
+import { MARATHON, PLACES, DAY_TYPES, STRESS_PAY } from '../data/days.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
 import { stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
@@ -12,7 +12,8 @@ import { payFactor, unusedPay, shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
 import { settleGoal } from '../game/goals.js';
 import { maxStress, raiseStress } from '../game/stress.js';
-import { recordRound } from '../game/statistics.js';
+import { MARATHON_BOSSES } from '../game/schedule.js';
+import { recordMarathon, recordRound } from '../game/statistics.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
 
@@ -30,7 +31,8 @@ const wage = () =>
   Math.round(
     (game.T / 6 + game.kills / 40 + game.bonus + (game.won ? 150 : 0)) *
       game.day.money *
-      PLACES[game.place].money *
+      /* in the marathon you visit every floor, so it has a factor of its own */
+      (game.marathon ? MARATHON.money : PLACES[game.place].money) *
       (1 + STRESS_PAY * game.stress) *
       payFactor() +
       game.saved,
@@ -38,6 +40,74 @@ const wage = () =>
 
 const goalMoney = ({ status, stake }) =>
   status === 'done' ? '+' + euro(stake * PAYOUT) : '−' + euro(stake);
+
+/* What a win on a workday unlocks. Returns the hints for the player. */
+function unlockByWin() {
+  const t = texts.result,
+    ti = DAY_TYPES.indexOf(game.day),
+    unlocksDay = ti === S.maxDay && ti < DAY_TYPES.length - 1,
+    stressBefore = maxStress(game.place);
+  if (unlocksDay) S.maxDay++;
+  raiseStress();
+  if (ti === 2) earn('quarter');
+  unlockCharacters('win');
+  earn(PLACES[game.place].achievement);
+  if (game.place === 'office') {
+    if (Object.keys(game.p.w).length < 3) earn('worktorule');
+    if (game.p.rev === shop('sicknote')) earn('fit');
+    if (!S.winners.includes(game.p.k)) S.winners.push(game.p.k);
+    if (FIRST_TEAM.every((k) => S.winners.includes(k))) earn('team');
+    if (Object.keys(CHARACTERS).every((k) => S.winners.includes(k))) earn('allstaff');
+  }
+  const stress = maxStress(game.place);
+  return (
+    (unlocksDay ? t.dayUnlocked(texts.days[S.maxDay].name) : '') +
+    (stress > stressBefore ? t.stressUnlocked(texts.stress.level(stress)) : '')
+  );
+}
+
+/* Best workday for the start screen */
+function recordBest(win) {
+  const nb = !best || (win && !best.won) || ((win === !!best.won || win) && game.T > best.t);
+  if (nb && !(best && best.won && !win)) {
+    best = { t: game.T, k: game.kills, won: win || !!(best && best.won) };
+    try {
+      localStorage.setItem('cubicle-survivors-best', JSON.stringify(best));
+    } catch (e) {}
+  }
+  showBest();
+}
+
+/* Heading, text and what was played, for a workday and for the marathon */
+function dayResult(win, unlocked) {
+  const t = texts.result;
+  return {
+    heading: win ? t.won : game.T > 480 ? t.lostLate : t.lost(clock(game.T)),
+    text: win ? texts.places[game.place].won + unlocked : pick(t.comfort),
+    rows: [
+      [
+        t.day,
+        texts.days[DAY_TYPES.indexOf(game.day)].name +
+          (game.place === 'office' ? '' : ', ' + texts.places[game.place].name) +
+          (game.stress ? ', ' + texts.stress.level(game.stress) : ''),
+      ],
+      [t.time, t.clock(clock(game.T))],
+    ],
+  };
+}
+function marathonResult(win, record) {
+  const t = texts.marathon,
+    { beaten } = game.marathon,
+    max = MARATHON_BOSSES.length;
+  return {
+    heading: win ? t.won : t.lost(beaten + 1, max),
+    text: (win ? t.wonText : pick(texts.result.comfort)) + (record ? ' ' + t.record : ''),
+    rows: [
+      [t.bosses, t.progress(beaten, max)],
+      [t.time, duration(game.T)],
+    ],
+  };
+}
 
 export function finish(win) {
   if (win) {
@@ -49,55 +119,29 @@ export function finish(win) {
   S.money += plus;
   const goal = settleGoal(win);
   recordRound(win);
-  const ti = DAY_TYPES.indexOf(game.day),
-    unlocksDay = win && ti === S.maxDay && ti < DAY_TYPES.length - 1;
-  const stressBefore = maxStress(game.place);
-  if (unlocksDay) S.maxDay++;
-  if (win) raiseStress();
-  if (win && ti === 2) earn('quarter');
-  if (win) unlockCharacters('win');
-  if (win) earn(PLACES[game.place].achievement);
-  if (win && game.place === 'office') {
-    if (Object.keys(game.p.w).length < 3) earn('worktorule');
-    if (game.p.rev === shop('sicknote')) earn('fit');
-    if (!S.winners.includes(game.p.k)) S.winners.push(game.p.k);
-    if (FIRST_TEAM.every((k) => S.winners.includes(k))) earn('team');
-    if (Object.keys(CHARACTERS).every((k) => S.winners.includes(k))) earn('allstaff');
+  let result;
+  if (game.marathon) {
+    const record = recordMarathon();
+    if (win) earn('marathon');
+    result = marathonResult(win, record);
+  } else {
+    result = dayResult(win, win ? unlockByWin() : '');
+    if (!game.dailyRun) recordBest(win);
   }
   save();
   show('end');
   $('edge').className = '';
   sfx(win ? 'win' : 'boom');
   const t = texts.result;
-  $('eh').textContent = win ? t.won : game.T > 480 ? t.lostLate : t.lost(clock(game.T));
-  $('ep').textContent = win
-    ? texts.places[game.place].won +
-      (unlocksDay ? t.dayUnlocked(texts.days[S.maxDay].name) : '') +
-      (maxStress(game.place) > stressBefore
-        ? t.stressUnlocked(texts.stress.level(maxStress(game.place)))
-        : '')
-    : pick(t.comfort);
-  const nb = !best || (win && !best.won) || ((win === !!best.won || win) && game.T > best.t);
-  if (!game.dailyRun && nb && !(best && best.won && !win)) {
-    best = { t: game.T, k: game.kills, won: win || !!(best && best.won) };
-    try {
-      localStorage.setItem('cubicle-survivors-best', JSON.stringify(best));
-    } catch (e) {}
-  }
-  showBest();
+  $('eh').textContent = result.heading;
+  $('ep').textContent = result.text;
   $('es').innerHTML = [
     [t.pay, '+' + euro(plus)],
     ...(win && game.saved ? [[t.unused, '+' + euro(game.saved)]] : []),
     ...(goal
       ? [[texts.goals[goal.k].name, texts.goal.result(goal.status === 'done', goalMoney(goal))]]
       : []),
-    [
-      t.day,
-      texts.days[ti].name +
-        (game.place === 'office' ? '' : ', ' + texts.places[game.place].name) +
-        (game.stress ? ', ' + texts.stress.level(game.stress) : ''),
-    ],
-    [t.time, t.clock(clock(game.T))],
+    ...result.rows,
     [t.kills, game.kills],
     [t.level, game.p.lv],
     ...(game.newAchievements.length
@@ -119,8 +163,8 @@ export function finish(win) {
         `<div class="bar"><span>${texts.weapons[k].name}</span><i style="width:${(v / mx) * 100}%"></i><b>${v > 9999 ? texts.thousands(Math.round(v / 1000)) : Math.round(v)}</b></div>`,
     )
     .join('');
-  $('more').hidden = !win || !!game.dailyRun;
-  $('again').textContent = game.dailyRun ? texts.daily.retry : t.newDay;
+  $('more').hidden = !win || !!game.dailyRun || !!game.marathon;
+  $('again').textContent = game.dailyRun || game.marathon ? texts.daily.retry : t.newDay;
   if (game.dailyRun) recordDaily(win);
   updateShare(!!game.dailyRun);
   $('again').focus({ preventScroll: true });

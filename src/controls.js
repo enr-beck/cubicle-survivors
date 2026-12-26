@@ -103,7 +103,7 @@ $('start').onclick = $('start2').onclick = () => {
 };
 $('again').onclick = () => {
   audio();
-  reset(game.dailyRun);
+  reset(game.dailyRun, !!game.marathon);
 };
 $('resume').onclick = () => show('play');
 $('quit').onclick = () => finish(false);

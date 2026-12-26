@@ -2,7 +2,7 @@
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { field } from '../canvas.js';
 import { FOE, THEFT, COPY, QUEUE, BOARD } from '../data/foes.js';
-import { PLACES, TRAINING } from '../data/days.js';
+import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
@@ -11,7 +11,7 @@ import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
 import { baseHealth, recordDefeat } from './defeated.js';
-import { flare, shatter } from './debris.js';
+import { flare, shatter, SLOW } from './debris.js';
 import { finish } from '../ui/result.js';
 
 /* This many enemies within 60 seconds unlock the foam blaster */
@@ -99,14 +99,15 @@ export function spawn(k, x, y, by = null) {
     say(texts.foeIntros[k]);
   }
   if (x === undefined) [x, y] = rim();
-  const late = max(0, m - 8);
+  /* The marathon has no overtime, its bosses keep their full thousands */
+  const late = game.marathon ? 0 : max(0, m - 8);
   const hp =
     game.day.hp *
     training() *
     (by ? COPY.hp : 1) *
     baseHealth(k, game.place) *
     (f.boss
-      ? 1 + late * 0.4
+      ? (game.marathon ? MARATHON.hp : 1) * (1 + late * 0.4)
       : stressFactor('hp') * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,
@@ -143,6 +144,15 @@ export function spawn(k, x, y, by = null) {
   };
   game.foes.push(e);
   return e;
+}
+
+/* A boss makes its entrance and gets the health bar */
+export function enterBoss(k) {
+  game.boss = spawn(k);
+  sfx('boss');
+  game.shake = 8;
+  flare('boss', game.boss.x, game.boss.y, 2.6);
+  game.slowT = SLOW.last;
 }
 
 export function txt(x, y, s, c = '#fff', z = 17) {
@@ -275,13 +285,14 @@ function die(e) {
       game.surf = [];
     }
     if (game.swap?.by === e) game.swap = null;
-    if (role === 'manager' && !game.won) {
+    if (role === 'manager' && !game.won && !game.marathon) {
       game.won = true;
       game.winT = 1.1;
       game.p.inv = 3;
     }
   } else if (!e.by) {
-    gem(e.x, e.y, e.f.xp);
+    /* In the marathon only bosses bring experience, otherwise you could farm their helpers */
+    if (!game.marathon) gem(e.x, e.y, e.f.xp);
     const r = random();
     if (r < 0.011) game.gems.push({ x: e.x + 12, y: e.y, k: 'bread', t: 0, go: 0 });
     else if (r < 0.0145) game.gems.push({ x: e.x + 12, y: e.y, k: 'magnet', t: 0, go: 0 });
@@ -290,6 +301,7 @@ function die(e) {
 
 export function hurt(d) {
   if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
+  if (game.marathon) d *= 1 + MARATHON.rise * game.marathon.beaten;
   d *= armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm');
   game.p.hp -= d;
   game.p.hits++;

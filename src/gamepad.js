@@ -33,6 +33,7 @@ const FIRST = {
   changelog: '#newsBack',
   shop: '#tabs [aria-selected=true]',
   daily: '#dstart',
+  marathon: '#mstart',
   pause: '#resume',
   end: '#again',
 };

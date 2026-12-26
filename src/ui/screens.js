@@ -14,7 +14,17 @@ export function showUpdate() {
 
 export function show(s) {
   game.state = s;
-  for (const k of ['title', 'changelog', 'settings', 'shop', 'daily', 'level', 'pause', 'end'])
+  for (const k of [
+    'title',
+    'changelog',
+    'settings',
+    'shop',
+    'daily',
+    'marathon',
+    'level',
+    'pause',
+    'end',
+  ])
     $(k).hidden = k !== s;
   $('hud').hidden = outsideRun();
   showUpdate();
