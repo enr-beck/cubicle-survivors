@@ -571,16 +571,20 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await expect(page.locator('#title')).toBeVisible();
 });
 
-test('Nachbearbeitung auf der Grafikkarte lässt sich einschalten und zeigt ein Bild', async ({
+test('Nachbearbeitung auf der Grafikkarte gehört zu vollen Effekten und zeigt ein Bild', async ({
   page,
   server,
 }) => {
+  /* Hier gibt es keine Grafikkarte, der Prozessor ahmt sie nach. Das lehnt das Spiel sonst ab. */
+  await page.addInitScript(() => {
+    const { getExtension } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.getExtension = function (name) {
+      return name === 'WEBGL_debug_renderer_info' ? null : getExtension.call(this, name);
+    };
+  });
   await page.goto(server.url + '#test');
   const works = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
   test.skip(!works, 'Browser ohne WebGL');
-  await page.locator('#titleSettings').click();
-  await page.locator('#webgl [data-value=on]').click();
-  await page.locator('#settingsBack').click();
   await expect(page.locator('#gl')).toBeHidden();
   await page.locator('#start').click();
   await expect(page.locator('#gl')).toBeVisible();
@@ -596,6 +600,10 @@ test('Nachbearbeitung auf der Grafikkarte lässt sich einschalten und zeigt ein 
       return new Set(new Uint32Array(x.getImageData(0, 0, 40, 40).data.buffer)).size;
     });
   await expect.poll(colors).toBeGreaterThan(50);
+  await page.locator('#pau').click();
+  await page.locator('#pauseSettings').click();
+  await page.locator('#effects [data-value=low]').click();
+  await expect(page.locator('#gl')).toBeHidden();
 });
 
 test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, server }) => {

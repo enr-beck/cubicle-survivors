@@ -2,7 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.60] - 2026-12-26
+## [0.1.62] - 2026-12-26
+
+### Geändert
+- „Effekte: Voll“ enthält jetzt immer die Effekte der Grafikkarte: mehr Leuchten, und Druckwellen, Feueralarm und Hacker verzerren das Bild.
+
+### Entfernt
+- Die Einstellung „Grafikkarte (Versuch)“, sie wird nicht mehr gebraucht.
+
+## [0.1.61] - 2026-12-26
 
 ### Behoben
 - Mit vollen Effekten wird das Spielfeld nicht mehr ganz weiß, nachdem bestimmte Gegner besiegt sind, zum Beispiel Kopien des Kopierers.

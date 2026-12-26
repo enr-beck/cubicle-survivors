@@ -26,7 +26,6 @@ Vorgesehen sind sieben Stockwerke, jedes mit einer eigenen Besonderheit im Raum.
 Figuren, Möbel und Böden sind in allen Stockwerken fertig, siehe [decisions.md](decisions.md). Offen:
 - **Bewegungen:** mehr Zwischenbilder beim Laufen, Blinzeln, wippende Haare und Taschen
 - **Mündungsblitze** beim Tacker und Schaumstoffblaster
-- **WebGL-Versuch bewerten:** Der Schalter „Grafikkarte (Versuch)“ in den Einstellungen ist aus. Nach dem Vergleich entscheidet Enrico, ob die Nachbearbeitung zu „Effekte: voll“ gehört, ein Schalter bleibt oder wieder entfällt. Offen ist die Leistung auf echten Handys.
 
 ## Neue Gegner
 Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschläge.

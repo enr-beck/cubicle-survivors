@@ -1776,7 +1776,6 @@ const CHECKS = {
         resolution: 100,
         shake: null,
         effects: null,
-        webgl: false,
       };
     try {
       delete storage[KEY];
@@ -1796,7 +1795,6 @@ const CHECKS = {
           resolution: 50,
           shake: false,
           effects: 'low',
-          webgl: false,
         },
       );
     } finally {
