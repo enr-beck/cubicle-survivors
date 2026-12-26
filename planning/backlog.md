@@ -24,7 +24,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
 
 ## Finer graphics
 Figures, furniture and floors are finished on all floors, see [decisions.md](decisions.md). Open:
-- **Movement:** more in-between frames when walking, blinking, bobbing hair and bags
 - **Muzzle flashes** for the stapler and foam blaster
 
 ## New enemies

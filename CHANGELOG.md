@@ -4,6 +4,14 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.69] - 2026-12-26
+
+### Added
+- Characters, enemies and bosses blink now and then, and hair and bags swing along when walking. With “reduced motion” on your device, both stay still. ([#68](https://github.com/enr-beck/cubicle-survivors/pull/68))
+
+### Changed
+- Walking looks smoother: twelve drawings per cycle instead of two, for your character, enemies and bosses. Feet move against each other and lift off the floor. ([#68](https://github.com/enr-beck/cubicle-survivors/pull/68))
+
 ## [0.1.68] - 2026-12-26
 
 ### Fixed

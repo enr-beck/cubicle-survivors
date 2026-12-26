@@ -21,7 +21,8 @@ import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
 import { drawDecor } from './decor.js';
-import { put, putEyes, putMid } from './sprites.js';
+import { put, putEyes, putMid, clearSprites } from './sprites.js';
+import { blinks, frameAt, poseAt, posed } from './motion.js';
 import {
   beam,
   drawBits,
@@ -333,13 +334,14 @@ export function drawTitle(t) {
     const alive = role in FOE || role === 'hero',
       flies = FOE[role]?.fly;
     shade(x, y, ART[k][0] * 0.38 * q);
-    const f = calm || !alive ? 0 : sin(t * (flies ? 14 : 5) + i * 2) > 0 ? 1 : -1;
+    const phase = calm || !alive ? null : t * (flies ? 14 : 5) + i * 2,
+      shut = !calm && blinks(t + i * 1.7);
     g.save();
     g.translate(x, y - (flies ? 14 + (calm ? 0 : sin(t * 3) * 5) : 0));
     g.scale(q, q);
     const outfit = role === 'hero' ? OUTFITS[S.looks.outfit] : undefined;
     if (alive && !calm) g.rotate(sin(t * 2.4 + i) * 0.03);
-    ART[k][2](g, f * 0.6, outfit);
+    posed(poseAt(phase, { shut, size: 0.6 }), (f) => ART[k][2](g, f, outfit));
     g.restore();
   }
 }
@@ -750,11 +752,17 @@ function drawVirusMark(e) {
   g.globalAlpha = 1;
 }
 
+let drawnPlayer = null;
 export function draw(t) {
   /* Bricht ein Bild mit einem Fehler ab, soll das nächste trotzdem normal beginnen. Bliebe etwa
      „lighter“ stehen, würde das Spielfeld mit jedem Bild heller, bis es ganz weiß ist. */
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
+  /* A new round may take place on another floor, so the old figures would only use up memory */
+  if (game.p !== drawnPlayer) {
+    drawnPlayer = game.p;
+    clearSprites();
+  }
   const sh = shaking() ? game.shake : 0,
     sx = rnd(-sh, sh) * 0.6,
     sy = rnd(-sh, sh) * 0.6;
@@ -982,7 +990,7 @@ export function draw(t) {
       }
       /* wer liegt, wippt nicht */
       const w = o.f.v ? sin(o.t * (o.f.boss ? 7 : 11)) : 0,
-        f = w > 0 ? 1 : -1,
+        f = frameAt(o.f.v ? o.t * (o.f.boss ? 7 : 11) : null, !calm && blinks(o.t)),
         up = o.f.fly ? 12 + sin(o.t * 5) * 4 : 0;
       shade(o.x, y, o.r * 0.95);
       if (o.tele > 0) {
@@ -1064,7 +1072,7 @@ export function draw(t) {
     } else {
       shade(o.x, y, 15);
       drawRing(o, y);
-      const f = o.walk ? (sin(o.walk) > 0 ? 1 : -1) : 0;
+      const f = frameAt(o.walk || null, !calm && blinks(t));
       if (o.roll) drawRoll(o, y);
       else if (!(o.inv > 0 && !o.door && o.hurt <= 0 && floor(t * 18) % 2 && !calm))
         put(

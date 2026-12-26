@@ -25,6 +25,7 @@
 - `src/game/executive.js`, `src/game/board.js`: marble and revolving doors, the executive board
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), achievement pictures (`badges.js`), floor coverings to buy (`floors.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
+- `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
 - `src/ui/`: screens and displays
 - `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build
 - `public/`: manifest and app icons, copied into the build unchanged
