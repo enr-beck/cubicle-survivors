@@ -996,6 +996,37 @@ dd {
   background: #e6dcc4;
   border-radius: 6px;
 }
+/* Statistik */
+#statisticsTotal {
+  font-weight: 600;
+}
+#statisticsDetails summary {
+  padding: 11px 14px;
+  font: 700 19px/1.1 var(--head);
+  background: #e6dcc4;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#statisticsDetails summary:hover {
+  background: #dacdb0;
+}
+#statisticsDetails p {
+  margin: 12px 0;
+}
+#statistics {
+  columns: 2;
+  column-gap: 26px;
+}
+#statistics > div {
+  break-inside: avoid;
+}
+#statistics h4 {
+  margin: 0 0 6px;
+  font: 700 20px/1.1 var(--head);
+}
+#statistics dd {
+  white-space: nowrap;
+}
 #achievements {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1170,6 +1201,9 @@ dd {
   }
   #people button:last-child:nth-child(odd) {
     grid-column: 1 / -1;
+  }
+  #statistics {
+    columns: 1;
   }
   #upgrades,
   :is(#days, #places, #goals),

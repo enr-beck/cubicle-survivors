@@ -52,6 +52,7 @@ export function reset(d) {
   game.bag = [];
   game.bonus = 0;
   game.paid = 0;
+  game.recorded = false;
   const h = d || S;
   game.character = CHARACTERS[h.character];
   game.day = DAY_TYPES[h.day];
