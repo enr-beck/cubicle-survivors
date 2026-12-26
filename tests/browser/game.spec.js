@@ -526,6 +526,8 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await press(button('resolution', 50));
   expect(await width()).toBe(Math.floor(full / 2));
   await expect(page.locator('#resolutionHint')).toContainText(`${await width()} × `);
+  await expect(button('camera', 'far')).toHaveAttribute('aria-pressed', 'true');
+  await press(button('camera', 'near'));
   await press(button('music', -1));
   await press(button('music', -1));
   await expect(page.locator('#music output')).toHaveText(de.percent(80));
@@ -566,6 +568,7 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await expect.poll(() => page.evaluate(() => globalThis.notes)).toBeGreaterThan(0);
   await expect(page.locator('#music output')).toHaveText(en.percent(80));
   await expect(button('shake', 'off')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('camera', 'near')).toHaveAttribute('aria-pressed', 'true');
   await expect(button('effects', 'low')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('#title')).toBeVisible();

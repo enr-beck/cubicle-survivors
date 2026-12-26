@@ -335,6 +335,9 @@ Keine andere Grafik-Engine: Alle Zeichnungen bleiben Canvas 2D. `src/graphics/po
 - **Auflösung in Prozent** des Fensters (100, 75, 50) statt fester Werte wie 1920 × 1080. So stimmt sie in jedem Fenster und auf dem Handy, und das Bild wird nie verzerrt. Menüs und Anzeigen bleiben scharf. Bei 100 % gilt weiter die Grenze von zwei Bildpunkten je Pixel.
 - **Lautstärke:** Musik und Geräusche getrennt in Zehnerschritten, 100 % ist die bisherige Lautstärke. In den Einstellungen läuft die Musik, damit man den Unterschied hört.
 - **Bildschirmwackeln:** ohne eigene Wahl aus, wenn das Gerät weniger Bewegung wünscht.
+- **Camera, normal or close** (idea confirmed by Enrico on 2026-12-26): normal stays the default. Close enlarges the picture by 30 %, so details are easier to see, but enemies come into view later.
+- **The camera changes no rule:** where enemies appear, where chairs bounce and how far thieves run always follows the normal view (`field()` in `src/canvas.js`), only drawing uses `vis()`. Nothing pops up inside the picture, and the setting is allowed in the daily shift, because close brings no advantage. The bot does not look at the picture, so it cannot measure how much harder close is for people. In exchange, chairs bounce slightly outside the close picture.
+- **Less zoom in small windows:** at least 235 units stay visible in every direction, because copiers, consultants and phones stop up to 230 away. On a phone close therefore only enlarges by about 20 %.
 - **Vollbild wird nicht gespeichert,** weil Browser es nur nach Klick, Tippen oder Taste erlauben. Ein Knopf am Controller zählt dafür nicht unbedingt, dann erscheint ein Hinweis. Wo der Browser kein Vollbild kann, fehlt die Zeile.
 
 ## Musik

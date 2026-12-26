@@ -1,6 +1,6 @@
 /* Angriffe der Waffen. */
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
-import { vis } from '../canvas.js';
+import { field } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { sfx } from '../sound.js';
@@ -122,7 +122,7 @@ export function fire(dt) {
     }
     if (k === 'spill') {
       for (let i = 0; i < s[0]; i++) {
-        const [a, b] = vis(),
+        const [a, b] = field(),
           c = game.foes.filter(
             (e) => abs(e.x - game.p.x) < min(a, 330) && abs(e.y - game.p.y) < min(b, 330),
           ),

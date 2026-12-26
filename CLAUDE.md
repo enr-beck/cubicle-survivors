@@ -38,6 +38,7 @@ Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse)
 
 ## Regeln
 - **Zustand gehört in `game`,** wenn mehr als ein Modul ihn ändert. Importierte Variablen lassen sich nicht neu zuweisen.
+- **Rules never depend on the camera:** code in `src/game/` uses `field()` from `src/canvas.js`, only drawing uses `vis()`.
 - **Kein Spieltext außerhalb von `src/lang/`,** ausgenommen die beiden Changelogs. Neue Texte immer in beiden Sprachen ergänzen, feste Beschriftungen in `index.html` über `data-text` und `data-label`. Texte erst beim Anzeigen aus `texts` lesen und nicht speichern, sonst bleiben sie nach dem Umschalten in der alten Sprache.
 - **Module importieren sich nicht im Kreis.**
 - **Spielstände müssen ladbar bleiben.** Wer Speicherschlüssel, Felder oder gespeicherte Kennungen (Figuren, Upgrades, Erfolge, Stockwerke) ändert, übersetzt alte Stände beim Laden und ergänzt eine Prüfung in `tests/check.js`. Auch die Übernahme der alten `feierabend-*`-Stände bleibt erhalten.

@@ -15,7 +15,7 @@ import {
   pick,
   clock,
 } from '../util.js';
-import { vis } from '../canvas.js';
+import { field } from '../canvas.js';
 import { DAY } from '../data/days.js';
 import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
@@ -187,7 +187,7 @@ export function update(dt) {
   game.rushT -= dt;
   if (game.rushT <= 0) {
     game.rushT = max(22, 40 - m * 2);
-    const [a, b] = vis(),
+    const [a, b] = field(),
       n = 12 + m * 4;
     if (random() < 0.5 || m < 1)
       for (let i = 0; i < n; i++) {
@@ -262,7 +262,7 @@ export function update(dt) {
     c.x += c.vx * dt;
     c.y += c.vy * dt;
     c.rot += dt * 3 * (c.vx < 0 ? -1 : 1);
-    const [a, b] = vis();
+    const [a, b] = field();
     if (c.b > 0) {
       if (abs(c.x - game.p.x) > a - 20 && (c.x - game.p.x) * c.vx > 0) {
         c.vx *= -1;
