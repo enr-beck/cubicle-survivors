@@ -1,0 +1,202 @@
+/* Bosses of the archive at 12:00 and 15:00: the rolling shelf and the data protection officer. The forgotten
+   archivist is in archive.js. */
+import { abs, floor, hypot, max, min, random, rnd } from '../util.js';
+import { PRIVACY, ROLLSHELF } from '../data/foes.js';
+import { texts } from '../i18n.js';
+import { sfx } from '../sound.js';
+import { game } from '../state.js';
+import { hit, hurt, near, shoot } from './combat.js';
+import { burst } from './debris.js';
+import { CS, SHELF, readingRoom, solid } from './map.js';
+
+const FILES = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c'];
+
+const talk = (e, text) => {
+  e.say = text;
+  e.sayT = 1.8;
+};
+
+/* Middle of the aisle at height y, or y itself in a reading room, where there is space everywhere */
+const ROW = CS / SHELF.rows;
+const inAisle = (y) => game.place === 'archive' && !readingRoom(floor(y / CS + 0.5));
+const aisle = (y) => (inAisle(y) ? (floor(y / ROW) + 0.5) * ROW : y);
+
+/* A wall next to the player, from the left (side -1) or right. up: -1 for a gap above the middle, 1 for one below.
+   The gap always overlaps the player's aisle, otherwise a shelf could block the way to it. */
+export function startWall(side, up) {
+  const { warn, away, shift } = ROLLSHELF.wall,
+    { p } = game,
+    y = aisle(p.y);
+  game.walls.push({
+    x: p.x + side * away,
+    y,
+    side,
+    gap: y + up * (inAisle(p.y) ? shift.aisle : shift.room),
+    t: warn,
+    left: away * 2,
+    hits: new Set(),
+  });
+  sfx('creak');
+}
+
+/* Does the wall q touch o? r is how much of o counts */
+export function touchesWall(q, o, r) {
+  const { half, length, gap } = ROLLSHELF.wall;
+  return (
+    abs(o.x - q.x) < half + r && abs(o.y - q.y) < length / 2 + r && abs(o.y - q.gap) > gap / 2 - r
+  );
+}
+
+function updateWalls(dt) {
+  const { v, length, dm, foeDm } = ROLLSHELF.wall,
+    { p } = game;
+  for (const q of game.walls) {
+    const before = q.t;
+    q.t -= dt;
+    if (q.t > 0) continue;
+    if (before > 0) sfx('trundle');
+    const step = min(v * dt, q.left);
+    q.x -= q.side * step;
+    q.left -= step;
+    if (q.left <= 0) burst(q.x, q.gap, 8, FILES);
+    near(q.x, q.y, length / 2, (e) => {
+      if (e.f.boss || q.hits.has(e) || !touchesWall(q, e, e.r * 0.5)) return;
+      q.hits.add(e);
+      hit(e, foeDm, 'rollshelf');
+    });
+    if (touchesWall(q, p, p.r * 0.5)) hurt(dm);
+    if (game.state !== 'play') return;
+  }
+  game.walls = game.walls.filter((q) => q.left > 0);
+}
+
+/* a is the direction to the player. Returns false while it stands still. */
+export function rollshelfAttack(e, a, dt) {
+  const { wall, fan } = ROLLSHELF;
+  if (e.walls > 0 && (e.next -= dt) <= 0) {
+    e.walls--;
+    e.next = wall.every;
+    startWall(e.from, e.up);
+    /* the next one comes from the other side and has its gap elsewhere */
+    e.from *= -1;
+    e.up *= -1;
+  }
+  if (e.act > 0) return !(e.walls > 0);
+  e.n++;
+  if (e.n % 3 === 1) {
+    e.walls = wall.count;
+    e.next = 0;
+    e.from = random() < 0.5 ? -1 : 1;
+    e.up = random() < 0.5 ? -1 : 1;
+    e.act = wall.every * (wall.count - 1) + wall.warn + (wall.away * 1.4) / wall.v;
+    talk(e, texts.rollshelfTalk);
+    return false;
+  }
+  for (let i = 0; i < fan.n; i++)
+    shoot('file', e.x, e.y, a + (i - (fan.n - 1) / 2) * fan.spread, fan.v, fan.dm);
+  sfx('cards');
+  e.act = fan.rest;
+  return true;
+}
+
+/* Is o on the strip that the bar q blacks out? */
+export function underBar(q, o, r) {
+  const { length, half } = PRIVACY.bar;
+  return abs(o.x - q.x) < length / 2 + r && abs(o.y - q.y) < half + r;
+}
+
+function updateBars(dt) {
+  const { bar } = PRIVACY,
+    { p } = game;
+  for (const q of game.bars) {
+    const before = q.t;
+    q.t -= dt;
+    if (q.t > 0) continue;
+    if (before > 0) {
+      sfx('thud');
+      near(q.x, q.y, bar.length / 2, (e) => {
+        if (!e.f.boss && underBar(q, e, e.r * 0.5)) hit(e, bar.foeDm, 'privacy');
+      });
+    }
+    if (underBar(q, p, p.r * 0.5)) hurt(bar.dm);
+    if (game.state !== 'play') return;
+  }
+  game.bars = game.bars.filter((q) => q.t > -bar.last);
+}
+
+/* Can the player walk there in a straight line without bumping into anything? */
+function clearWay(x, y) {
+  const { p } = game,
+    n = max(1, floor(hypot(x - p.x, y - p.y) / 12));
+  for (let i = 1; i <= n; i++)
+    if (solid({ x: p.x + ((x - p.x) * i) / n, y: p.y + ((y - p.y) * i) / n, r: p.r })) return false;
+  return true;
+}
+
+/* The circle lies in the player's aisle, if possible on the side facing away from e and always in reach */
+export function startDeadline(e) {
+  const { away, warn } = PRIVACY.deadline,
+    { p } = game,
+    side = e.x > p.x ? -1 : 1,
+    d = rnd(...away),
+    y = aisle(p.y),
+    x = [side * d, -side * d, side * d * 0.6, -side * d * 0.6]
+      .map((q) => p.x + q)
+      .find((q) => clearWay(q, y));
+  game.deadline = x === undefined ? { x: p.x, y: p.y, t: warn } : { x, y, t: warn };
+  sfx('fuse');
+}
+
+/* Whoever is in the circle when time is up stays, all others are deleted */
+function updateDeadline(dt) {
+  const q = game.deadline,
+    { r, dm, foeDm, range } = PRIVACY.deadline,
+    { p } = game;
+  if (!q || (q.t -= dt) > 0) return;
+  game.deadline = null;
+  sfx('boom');
+  game.shake = max(game.shake, 8);
+  const outside = (o) => hypot(o.x - q.x, o.y - q.y) > r;
+  near(q.x, q.y, range, (e) => {
+    if (!e.f.boss && outside(e)) hit(e, foeDm, 'privacy');
+  });
+  if (outside(p)) hurt(dm);
+}
+
+/* Returns false while standing still */
+export function privacyAttack(e, dt) {
+  const { bar, deadline } = PRIVACY,
+    { p } = game;
+  if (e.bars > 0 && (e.next -= dt) <= 0) {
+    /* every other one lies right where the player is */
+    const aimed = e.bars-- % 2;
+    e.next = bar.every;
+    game.bars.push({
+      x: p.x + (aimed ? 0 : (random() < 0.5 ? -1 : 1) * rnd(110, 190)),
+      y: p.y + (aimed ? 0 : rnd(-60, 60)),
+      t: bar.warn,
+    });
+  }
+  if (e.act > 0) return !(e.bars > 0 || game.deadline);
+  if (++e.n % 2) {
+    e.bars = bar.count;
+    e.next = 0;
+    /* the deadline waits until the last bar is gone, so none can be in the way */
+    e.act = bar.every * (bar.count - 1) + bar.warn + bar.last + 0.2;
+    talk(e, texts.privacyTalk.bars);
+  } else {
+    /* there can be a second officer because of stress */
+    if (!game.deadline && !game.bars.length) {
+      startDeadline(e);
+      talk(e, texts.privacyTalk.deadline);
+    }
+    e.act = deadline.warn + deadline.rest;
+  }
+  return false;
+}
+
+export function updateArchiveBosses(dt) {
+  updateWalls(dt);
+  if (game.state === 'play') updateBars(dt);
+  if (game.state === 'play') updateDeadline(dt);
+}

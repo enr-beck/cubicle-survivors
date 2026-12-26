@@ -84,7 +84,7 @@ export const PLACES = {
     count: 1.32,
     achievement: 'archive',
     requires: 'mailroom',
-    bosses: { manager: 'archivist' },
+    bosses: { printer: 'rollshelf', meeting: 'privacy', manager: 'archivist' },
   },
   executive: {
     money: 2.25,

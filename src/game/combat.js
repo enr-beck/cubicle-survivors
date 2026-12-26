@@ -296,6 +296,11 @@ function die(e) {
       game.fragile = [];
       game.scan = null;
     }
+    if (e.k === 'rollshelf') game.walls = [];
+    if (e.k === 'privacy') {
+      game.bars = [];
+      game.deadline = null;
+    }
     if (e.k === 'archivist') {
       game.topples = [];
       game.lanterns = [];

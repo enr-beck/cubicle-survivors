@@ -22,7 +22,8 @@
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
      In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
-     In the archive it sees falling shelves and the cards of the archivist, but not how dark it is.
+     In the archive it sees everything the bosses do and walks to the gaps in the shelf walls and into the circle of
+     the deletion deadline, but it does not notice how dark it is.
      On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects. */
 
   /* Belts and scanner beam of the sorting machine count as lines too. It looks a little ahead of the beam. */
@@ -49,6 +50,7 @@
     ...(s.topples || [])
       .filter((q) => q.t > 0)
       .map((q) => ray({ x: q.x - Math.cos(q.a) * 165, y: q.y - Math.sin(q.a) * 165 }, q.a, 330)),
+    ...(s.bars || []).map((q) => ray({ x: q.x - 115, y: q.y }, 0, 230)),
     ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap.a, e.leap.left)),
   ];
   /* Where parcels land and the pneumatic tube may come out */
@@ -56,6 +58,21 @@
     ...(s.fragile || []).filter((q) => q.t > 0),
     ...s.foes.flatMap((e) => (e.under > 0 ? e.holes : [])),
   ];
+
+  /* Way to the place where it is safe, or null if it is already there: the circle of the deletion deadline or the
+     gap of the next shelf wall that has not passed yet */
+  const shelter = ({ p, deadline, walls = [] }) => {
+    if (deadline) {
+      const x = deadline.x - p.x,
+        y = deadline.y - p.y,
+        d = Math.hypot(x, y);
+      return d > 60 ? [x / d, y / d] : null;
+    }
+    const next = walls
+      .filter((q) => (p.x - q.x) * -q.side > -35 && Math.abs(p.y - q.y) < 280)
+      .sort((q, o) => Math.abs(q.x - p.x) - Math.abs(o.x - p.x))[0];
+    return next && Math.abs(next.gap - p.y) > 20 ? [0, Math.sign(next.gap - p.y)] : null;
+  };
 
   /* Points along the announced lines of the board, close enough to treat them as circles */
   const linePoints = (s) =>
@@ -130,6 +147,11 @@
         if (!closest) continue;
         x += ((p.x - closest.x || 0.1) / (l || 0.1)) * caution * 12;
         y += ((p.y - closest.y) / (l || 0.1)) * caution * 12;
+      }
+      const safe = shelter(s);
+      if (safe) {
+        x += safe[0] * caution * 14;
+        y += safe[1] * caution * 14;
       }
       let goal = null,
         nearest = 1e9;

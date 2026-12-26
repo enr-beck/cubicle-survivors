@@ -48,7 +48,7 @@ Controls:
 - Outfits and floor coverings to buy, only for looks
 - Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back
-- Six floors: open-plan office, server room, canteen, mail room, archive and executive floor. Each has its own enemies and bosses, the archive so far only its own final boss
+- Six floors: open-plan office, server room, canteen, mail room, archive and executive floor. Each has its own enemies and bosses, the archive so far only its own bosses
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
 - 30 music tracks, five per floor, shuffled anew in every run
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, and a micromanager under whose gaze weapons reload more slowly
@@ -59,7 +59,7 @@ Controls:
 - Overview of all enemies per floor with their values and how often you defeated them, unknown ones stay a shadow
 - Large portraits of the characters in the HR office, also in the bought outfit, and of each boss when it appears
 - Progress bar that shows when the bosses appear
-- Boss marathon: all fifteen bosses one after the other, each on its own floor
+- Boss marathon: all eighteen bosses one after the other, each on its own floor
 - Daily shift with the same conditions for everyone and a result to copy
 
 Open ideas are in the [backlog](planning/backlog.md), past decisions and measurements in [decisions.md](planning/decisions.md), larger ongoing work in [plan.md](planning/plan.md). The game shows what changed in each version under "What's new?" on the start screen. The complete list is in the [changelog](CHANGELOG.md), the [German version](CHANGELOG.de.md) contains only what players notice.

@@ -1203,7 +1203,185 @@ const PORTRAITS = {
     },
   },
 
-  /* the chairwoman makes the entrance for the whole board */
+  rollshelf: {
+    back: ['#4d5a6e', '#5b697e'],
+    paint: (c) => {
+      /* more shelves on their way */
+      for (const x of [-34, 186])
+        part(c, rect(x, 34, 50, 200, 6), '#66707d', () => {
+          for (let i = 0; i < 4; i++) patch(c, `M${x + 6} ${46 + i * 40}h38v30h-38Z`, '#2f3442');
+          for (let i = 0; i < 4; i++)
+            for (let j = 0; j < 3; j++)
+              patch(
+                c,
+                `M${x + 9 + j * 12} ${52 + i * 40}h9v24h-9Z`,
+                ['#8c6a4e', '#5e7286', '#8a5048'][(i + j) % 3],
+              );
+        });
+      part(c, rect(20, 8, 150, 210, 10), '#8b95a2', () => {
+        patch(c, 'M146 0H176V210H146Z', 'rgba(60,70,100,.3)');
+        patch(c, 'M20 8H170V28H20Z', '#b5bfcb');
+        stroke(c, 'M30 18H140', 5, 'rgba(255,255,255,.75)');
+        for (const x of [28, 160]) for (const y of [36, 192]) dot(c, x, y, 2.8, '#5d6672');
+      });
+      /* board with files above the face */
+      part(c, rect(32, 34, 118, 40, 4), '#2f3442', () => {
+        for (const [i, [w, h, q]] of [
+          [15, 32, '#c9966a'],
+          [12, 26, '#fbf6e9'],
+          [17, 34, '#8fa8bd'],
+          [13, 29, '#b9665a'],
+          [16, 33, '#d8c8a0'],
+          [12, 27, '#8a9a72'],
+          [15, 32, '#9a7f9c'],
+        ].entries()) {
+          const x = 35 + i * 16.2;
+          patch(c, `M${x} ${74 - h}h${w}v${h}h${-w}Z`, q);
+          patch(c, `M${x + 3} ${82 - h}h${w - 6}v9h${6 - w}Z`, 'rgba(255,255,255,.75)');
+        }
+        patch(c, 'M32 34H150V42H32Z', 'rgba(0,0,0,.35)');
+      });
+      eye(c, 66, 106, 21, -1, '#c9862e');
+      eye(c, 122, 106, 21, 1, '#c9862e');
+      /* gaping compartment full of files as teeth */
+      part(c, 'M34 140Q92 130 152 140L146 186Q92 196 40 186Z', '#17131d', () => {
+        for (let i = 0; i < 7; i++) {
+          const x = 38 + i * 16;
+          part(
+            c,
+            rect(x, 132, 13, 22 + ((i * 5) % 9), 2),
+            ['#fbf6e9', '#d9b98a', '#fff', '#e6d3b0'][i % 4],
+            null,
+            2,
+          );
+          part(c, rect(x + 5, 177 - ((i * 7) % 6), 12, 24, 2), '#fbf6e9', null, 2);
+        }
+        patch(c, 'M34 156Q92 150 152 156V166Q92 172 34 166Z', 'rgba(0,0,0,.35)');
+      });
+      /* hand wheel */
+      stroke(c, 'M176 122L176 88M176 122L147 139M176 122L205 139', 11);
+      stroke(c, 'M176 122L176 88M176 122L147 139M176 122L205 139', 5, '#c7d0dc');
+      for (const [w, q] of [
+        [17, INK],
+        [9, '#dc3a35'],
+      ]) {
+        c.save();
+        c.lineWidth = w;
+        c.strokeStyle = q;
+        c.beginPath();
+        c.arc(176, 122, 34, 0, TAU);
+        c.stroke();
+        c.restore();
+      }
+      stroke(c, 'M150 104Q158 94 170 92', 3, 'rgba(255,255,255,.7)');
+      part(c, round(176, 122, 9), '#ffd94a', null, 3.4);
+      /* loose papers */
+      for (const [x, y, a] of [
+        [18, 182, -0.4],
+        [26, 24, 0.5],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(a);
+        paper(c, 'M-15-19H15V19H-15Z', 'M-9-10H9M-9-3H7M-9 4H9M-9 11H3');
+        c.restore();
+      }
+    },
+  },
+
+  privacy: {
+    back: ['#5e7f8c', '#6d909d'],
+    paint: (c) => {
+      /* a file from which nearly everything has been blacked out */
+      part(c, 'M-6 6L70-4L82 150L4 160Z', '#fbf6e9', () => {
+        for (let i = 0; i < 9; i++)
+          stroke(
+            c,
+            `M8 ${26 + i * 15}l${[52, 38, 58, 30, 50, 56, 34, 58, 44][i]} -5`,
+            8,
+            '#17131d',
+          );
+      });
+      /* suit */
+      part(c, 'M-4 210Q2 162 58 150H142Q198 162 204 210Z', '#3b4a6b', () => {
+        patch(c, 'M150 148Q172 176 168 210H210V148Z', SHADE);
+        stroke(c, 'M36 168Q28 186 30 208', 3, SHADE);
+      });
+      part(c, 'M74 146L100 196L126 146Z', '#fff');
+      part(c, 'M70 144L98 198L76 206L54 160Z', '#50618a');
+      part(c, 'M130 144L102 198L124 206L146 160Z', '#50618a');
+      /* hair with a bun and a red pencil in it */
+      part(c, round(100, 14, 25, 20), '#8a8794', () =>
+        stroke(c, 'M84 10Q100 0 116 10M82 20Q100 10 118 20', 2.6, 'rgba(50,40,70,.4)'),
+      );
+      stroke(c, 'M66-2L138 24', 10);
+      stroke(c, 'M66-2L138 24', 5, '#dc3a35');
+      part(c, 'M50 104Q34 26 100 26Q166 26 150 104Z', '#8a8794', () =>
+        patch(c, 'M136 26H170V110H136Z', SHADE),
+      );
+      /* face */
+      part(
+        c,
+        'M56 82Q56 42 100 42Q144 42 144 82Q146 128 122 146Q100 160 78 146Q54 128 56 82Z',
+        '#d9a57c',
+        () => {
+          patch(c, 'M148 46Q130 84 132 112Q126 140 100 156H160V46Z', SHADE);
+          for (const x of [70, 130]) dot(c, x, 118, 9, 'rgba(226,84,76,.26)', false, 7);
+        },
+      );
+      part(
+        c,
+        'M52 92Q46 40 100 34Q154 40 148 92Q142 62 118 54Q80 74 62 64Q56 74 52 92Z',
+        '#9d9aa8',
+        () => stroke(c, 'M62 58Q76 44 96 42M108 42Q130 46 138 62', 3, 'rgba(255,255,255,.4)'),
+      );
+      eye(c, 79, 92, 15, -1, '#4f8f9a');
+      eye(c, 121, 92, 15, 1, '#4f8f9a');
+      /* square glasses */
+      for (const x of [79, 121]) {
+        c.save();
+        c.lineWidth = 6;
+        c.strokeStyle = '#17131d';
+        c.beginPath();
+        c.roundRect(x - 19, 75, 38, 34, 6);
+        c.stroke();
+        c.restore();
+        stroke(c, `M${x - 11} 82l-4 8`, 3, 'rgba(255,255,255,.8)');
+      }
+      stroke(c, 'M98 88h4', 6, '#17131d');
+      stroke(c, 'M100 104Q92 118 100 120', 3, 'rgba(130,70,50,.7)');
+      stroke(c, 'M84 134Q100 126 118 134', 5);
+      /* padlock as a brooch */
+      for (const [w, q] of [
+        [9, INK],
+        [4, '#c7d0dc'],
+      ])
+        stroke(c, 'M42 184V174Q42 164 52 164Q62 164 62 174V184', w, q);
+      part(c, rect(34, 180, 36, 26, 5), '#ffd94a', () => {
+        dot(c, 52, 190, 4, INK);
+        stroke(c, 'M52 190V199', 4);
+      });
+      /* black marker, raised */
+      c.save();
+      c.translate(166, 138);
+      c.rotate(0.24);
+      part(c, 'M-9-66L-6-82H6L9-66Z', '#5b6488', null, 3.4);
+      part(c, 'M-5-82L-3-94L6-90L5-82Z', '#17131d', null, 3);
+      part(c, rect(-15, -66, 30, 84, 6), '#28213a', () => {
+        stroke(c, 'M-8-58V10', 4, 'rgba(255,255,255,.35)');
+        patch(c, 'M-15-34H15V-22H-15Z', '#dc3a35');
+      });
+      c.restore();
+      part(
+        c,
+        'M140 142Q140 132 150 132H178Q188 134 186 144V164Q184 174 174 174H150Q140 172 140 164Z',
+        '#d9a57c',
+        () => stroke(c, 'M143 146h28M143 158h28', 2.6, SHADE),
+        3.4,
+      );
+    },
+  },
+
   archivist: {
     back: ['#3b3346', '#473d52'],
     paint: (c) => {
@@ -1317,6 +1495,7 @@ const PORTRAITS = {
     },
   },
 
+  /* the chairwoman makes the entrance for the whole board */
   ceo: {
     back: ['#8f2f3a', '#a43f49'],
     paint: (c) => {

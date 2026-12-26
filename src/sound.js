@@ -83,6 +83,7 @@ export function sfx(k) {
     for (const i of [0, 1]) tone(1900 + i * 500, t + i * 0.05, 0.03, 0.025, 'square');
   if (k === 'cards')
     for (let i = 0; i < 6; i++) tone(900 + i * 130, t + i * 0.035, 0.04, 0.05, 'triangle', 400);
+  if (k === 'trundle') tone(70, t, 1.6, 0.09, 'sawtooth', 110);
   if (k === 'creak') tone(130, t, 1.1, 0.06, 'sawtooth', 75);
   if (k === 'whoosh') tone(300, t, 0.9, 0.08, 'sawtooth', 1500);
   if (k === 'growl') tone(85, t, 0.45, 0.13, 'sawtooth', 70);

@@ -20,7 +20,8 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 
 - **Executive floor measured again:** Until version 0.1.81 the bot could not see the board's price line and red pencil, although this file said so, because `test.s` in `src/main.js` did not pass them on. The 21% of the first measurement came from that. With them it won 59 of 160 (37%) with damage 1.22 and number 1.32, more often than in the canteen. With damage 1.32 and 1.35 and number 1.36 it was 39 and 53 of 160.
 - **Mail room with its own bosses:** The meeting had called helpers, the guard dog comes alone. With the values of step 1 (damage 1.2, number 1.28) and a slower dog the bot therefore won 62 of 160 (39%). With damage 1.32 and number 1.32 it was 93 of 320 (29%), with the current 1.37 it is 80 of 320. Its own enemies have the same values as those of the office and change nothing.
-- **Archive, first measurement:** With shelves 280 pixels long the bot won only 14 of 160 (9%), because it kept getting stuck on them. With 220 pixels it was 30 of 160 (19%), and with slightly less damage and fewer enemies (1.37 and 1.32, as in the mail room) 29 of 160 (18%). The target is 24%. Not adjusted further yet, because the printer and the meeting still stand in for its own bosses, and in the mail room exactly that change made a big difference. The bot does not notice the darkness.
+- **Archive, first measurement:** With shelves 280 pixels long the bot won only 14 of 160 (9%), because it kept getting stuck on them. With 220 pixels it was 30 of 160 (19%), and with slightly less damage and fewer enemies (1.37 and 1.32, as in the mail room) 29 of 160 (18%). The target is 24%. The bot does not notice the darkness.
+- **Archive with its own bosses:** With the same values the bot won 40 of 160 (25%), so nothing was adjusted. With the status effects from version 0.1.90 it is 39 of 160 (24%). It walks to the gaps in the shelf walls and into the circle of the deletion deadline.
 - **Where the values are:** `dm` and `count` per floor in `PLACES` in `src/data/days.js`. They also apply in the daily shift. `dm` covers all damage to the player, including bosses, cables and trays.
 - **More enemies, same experience:** 30% more enemies alone changed nothing in the server room (57 of 100), presumably because they also bring more experience. So experience is divided by `count` when it is collected. With that it was 43 of 100. This also applies to the experience of bosses.
 - **Not only damage:** With 30% more damage alone, the bot won 32 of 100 runs in the server room, but many ended before 13:00.
@@ -184,7 +185,7 @@ Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place 
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
 
-- **Order:** first the five bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "fifteen", `tests/check.js` reports that.
+- **Order:** first the six bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "eighteen", `tests/check.js` reports that.
 - **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change.
 - **Only bosses:** no reinforcements and no events. Helpers that a boss calls still come, but bring no experience, otherwise farming them would be worthwhile. They leave with the boss.
 - **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
@@ -192,7 +193,7 @@ A mode of its own in which only bosses come, one after the other (Enrico, 2026-1
 - **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
 - **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €500 once.
 - **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
-- **Best marathon:** the number of bosses, with all fifteen the time.
+- **Best marathon:** the number of bosses, with all eighteen the time.
 
 Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 
@@ -205,7 +206,9 @@ Measured again with version 0.1.86, in which the bot sees the attacks of the boa
 
 With the three bosses of the mail room, so fifteen in total, it is 45 of 160 (28%), median length of a win 6:33. Not adjusted. Enemies in the mail room have dealt 4% more damage since then.
 
-Without upgrades, most runs end at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
+With the three bosses of the archive, so eighteen in total, it is 55 of 160 (34%), median length of a win 6:28. More often than with fifteen, probably because every boss also brings experience. Not adjusted.
+
+Without upgrades, most runs of the first measurement ended at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
 
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
@@ -324,6 +327,8 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Archive:** Three staggered rows of shelves per 460 pixels leave aisles of about 110 pixels, every third row of the map is a reading room without shelves. It pays twice as much as the open-plan office and opens with a win in the mail room. Details are in [phase 004](phase-004-archive.md).
 - **Light in the archive:** It is always bright around the player, further away enemies remain visible as outlines with glowing eyes. Ceiling lamps switch on for the player, the paper clip thief, the copier, the four colleagues and bosses, never for ordinary enemies. The darkness changes no rule, looks the same with every effects setting, and all warnings are drawn on top of it (`src/graphics/gloom.js`).
 - **Enemies in narrow aisles:** They walk all the way past a shelf (`narrow` in `src/game/map.js`). Otherwise they turned back too early, and 20 of 144 never reached a player who stood still. With the current shelves it is 5 of 144. In the server room it is still 22 of 144, because the change would make that floor harder.
+- **Rolling shelf:** Replaces the printer. Two shelf walls come one after the other from both sides, with the gap once above and once below the middle. The gap always overlaps the player's aisle, so no shelf blocks the way to it, and the time between the walls is enough for the slowest character while slowed down.
+- **Data protection officer:** Replaces the meeting. Black bars hurt whoever touches them for three seconds. During the deletion deadline only the green circle is safe. It lies in the player's aisle with nothing in the way, if possible on the side facing away from the boss, who stands still meanwhile, and only comes once the last bar is gone. A dodge roll at the right moment also saves you, as with every other attack.
 - **Forgotten archivist:** Index cards fly out and come back, shelves fall across the aisle so that the way out is along it, and during "Lights out" only the real lantern swings and can be hit.
 - **Where new floors go:** wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
 - **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays 125% more than the open-plan office and opens with a win in the archive. It appears in about 15% of the daily shifts, like the server room, the canteen and the mail room, the open-plan office in about 40%. Every normal enemy has a counterpart with the same values. Details are in [phase 002](phase-002-executive-floor.md).

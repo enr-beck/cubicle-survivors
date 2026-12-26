@@ -115,6 +115,7 @@ const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, so
   await import('../src/game/map.js');
 const { DOOR } = await import('../src/game/executive.js');
 const { underShelf } = await import('../src/game/archive.js');
+const { startDeadline, startWall } = await import('../src/game/archive-bosses.js');
 const { CHUTE, STRAY, chuteWait } = await import('../src/game/mailroom.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
 const {
@@ -129,6 +130,8 @@ const {
   GOLF,
   SHRED,
   ARCHIVIST,
+  PRIVACY,
+  ROLLSHELF,
   SORTER,
   TUBE,
   DOG,
@@ -726,7 +729,13 @@ const CHECKS = {
       step();
       for (let i = 0; !test.deal.some((o) => o.k === 'caffeine'); i++) {
         assert(i < 500);
-        test.choose(test.deal.findIndex((o) => o.x || !o.ps));
+        /* sometimes there is only other gear on offer */
+        test.choose(
+          Math.max(
+            0,
+            test.deal.findIndex((o) => o.x || !o.ps),
+          ),
+        );
         p.w = { stapler: 1 };
         p.xp = p.need;
         step();
@@ -1674,7 +1683,7 @@ const CHECKS = {
     };
     const met = [],
       n = MARATHON_BOSSES.length;
-    assert.strictEqual(n, 15, 'the texts say fifteen');
+    assert.strictEqual(n, 18, 'the texts say eighteen');
     test.reset(null, true);
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
@@ -2389,7 +2398,7 @@ const CHECKS = {
   },
   'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
-      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart dog pigeon manager';
+      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart dog privacy pigeon manager';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
     for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
     try {
@@ -3045,6 +3054,141 @@ const CHECKS = {
     run(0.1);
     assert.strictEqual(game.lamps.length, 0, 'power cut');
   },
+  'Rolling shelf: every wall has a gap the player fits through, and it lies in the same aisle'() {
+    const { wall } = ROLLSHELF,
+      slowest = BASE.speed * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)) * 0.64;
+    /* in the reading room, at the top, in the middle and at the bottom of an aisle */
+    for (const y of [0, CS * 0.5 + 45, CS * 0.5 + 76, CS * 0.5 + 105])
+      for (const up of [-1, 1])
+        for (const side of [-1, 1]) {
+          const { p } = fight('rollshelf', 'archive');
+          game.foes = [];
+          Object.assign(p, { x: 100, y });
+          solid(p);
+          startWall(side, up);
+          startWall(-side, -up);
+          const [q, next] = game.walls;
+          assert(wall.gap > p.r * 2 + 20);
+          for (const { gap } of [q, next]) {
+            const reach = gap + Math.sign(p.y - gap) * (wall.gap / 2 - p.r);
+            assert(!solid({ x: p.x, y: reach, r: p.r - 1 }), 'no shelf in the way');
+            assert(Math.abs(gap - p.y) < slowest * (wall.warn + 1), 'close enough');
+          }
+          /* and from one gap to the next before the second wall is there */
+          assert(Math.abs(q.gap - next.gap) - (wall.gap - p.r * 2) < slowest * (wall.every - 0.2));
+          for (const [spot, hits] of [
+            [q.gap, 0],
+            [q.gap + up * -wall.gap, 1],
+          ]) {
+            Object.assign(p, { y: spot, hits: 0, inv: 0 });
+            startWall(side, up);
+            const last = { ...game.walls.at(-1), y: q.y, gap: q.gap, hits: new Set() };
+            game.walls = [last];
+            const from = p.x;
+            for (let i = 0; i < 30 * 5; i++) {
+              Object.assign(p, { x: from, y: spot });
+              step();
+              if (last.t > 0) assert.strictEqual(p.hits, 0, 'only announced');
+            }
+            assert.strictEqual(Math.min(p.hits, 1), hits, `${y}, ${up}, ${side}`);
+            assert.deepStrictEqual(game.walls, []);
+          }
+        }
+  },
+  'Rolling shelf: two walls from both sides, then files in a fan, and nothing is left once it is defeated'() {
+    const { p, boss } = fight('rollshelf', 'archive'),
+      { wall, fan } = ROLLSHELF;
+    p.inv = 1e9;
+    boss.act = 0;
+    run(0.1);
+    assert.strictEqual(game.walls.length, 1);
+    run(wall.every);
+    const [q, next] = game.walls;
+    assert.strictEqual(q.side, -next.side);
+    assert.strictEqual(Math.sign(q.gap - q.y), -Math.sign(next.gap - next.y));
+    assert.deepStrictEqual(game.bad, []);
+    boss.act = 0;
+    step();
+    assert.strictEqual(game.bad.length, fan.n);
+    hit(boss, 1e9);
+    assert.deepStrictEqual([game.walls, game.bad], [[], []]);
+    assert(test.S.achievements.includes('paperjam'));
+  },
+  'Data protection officer: black bars announce themselves, stay for a while and can be left in time'() {
+    const { bar } = PRIVACY,
+      { p, boss } = fight('privacy', 'archive'),
+      slowest = BASE.speed * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)) * 0.64;
+    assert(bar.half + p.r < slowest * bar.warn);
+    Object.assign(boss, { act: 0, x: 400 });
+    run(0.1);
+    assert.strictEqual(game.bars.length, 1);
+    game.foes = [];
+    run(bar.warn - 0.2);
+    assert.strictEqual(p.hits, 0);
+    run(0.2);
+    assert.strictEqual(p.hits, 1);
+    Object.assign(p, { y: p.y + bar.half + p.r, inv: 0 });
+    run(bar.last - 0.3);
+    assert.strictEqual(p.hits, 1, 'right next to it nothing happens');
+    p.y = game.bars[0].y;
+    step();
+    assert.strictEqual(p.hits, 2);
+    run(0.4);
+    assert.deepStrictEqual(game.bars, []);
+  },
+  'Data protection officer: even the slowest character gets into the circle in time while slowed down'() {
+    const { deadline } = PRIVACY,
+      slowest = BASE.speed * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)) * 0.64,
+      { p, boss } = fight('privacy', 'archive');
+    game.foes = [];
+    for (let i = 0; i < 1500; i++) {
+      Object.assign(p, { x: (i * 37) % (CS * 4), y: (i * 53) % (CS * 6), inv: 0, hits: 0 });
+      solid(p);
+      solid(p);
+      Object.assign(boss, { x: p.x + (i % 2 ? 150 : -150), y: p.y });
+      startDeadline(boss);
+      const q = game.deadline;
+      /* reaction time of half a second, then straight there */
+      for (let t = 0.5; t < deadline.warn; t += 1 / 30) {
+        const a = Math.atan2(q.y - p.y, q.x - p.x);
+        if (Math.hypot(q.x - p.x, q.y - p.y) < 5) break;
+        p.x += (Math.cos(a) * slowest) / 30;
+        p.y += (Math.sin(a) * slowest) / 30;
+        solid(p);
+      }
+      const left = Math.hypot(q.x - p.x, q.y - p.y);
+      assert(left < deadline.r, `${left} at ${p.x}, ${p.y}`);
+    }
+  },
+  'Data protection officer: when time is up, only those in the circle are safe'() {
+    const { deadline } = PRIVACY;
+    for (const [far, hits] of [
+      [deadline.r - 10, 0],
+      [deadline.r + 10, 1],
+    ]) {
+      const { p, boss } = fight('privacy', 'archive');
+      Object.assign(boss, { act: 0, n: 1, x: 420, v: 0 });
+      step();
+      const q = game.deadline;
+      assert.deepStrictEqual(game.bars, []);
+      Object.assign(p, { x: q.x, y: q.y + far });
+      const foes = [q.x - 20, q.x - 250].map((x) => spawn('binder', x, q.y));
+      for (const e of foes) Object.assign(e, { v: 0, hp: 1e3 });
+      run(deadline.warn - 0.1);
+      assert.strictEqual(p.hits, 0);
+      run(0.2);
+      assert.strictEqual(p.hits, hits);
+      assert.strictEqual(game.deadline, null);
+      assert.strictEqual(foes[0].hp, 1e3);
+      assert(foes[1].hp < 1e3);
+      boss.act = 0;
+      run(0.1);
+      assert(game.bars.length);
+      hit(boss, 1e9);
+      assert.deepStrictEqual([game.bars, game.deadline], [[], null]);
+      assert(test.S.achievements.includes('meeting'));
+    }
+  },
   'Archivist: attacks take turns, and defeating the archivist ends the day'() {
     const { p, boss } = fight('archivist', 'archive');
     const seen = new Set();
@@ -3441,7 +3585,7 @@ const CHECKS = {
       ['server', 'cabinet', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
       ['mailroom', 'tube', 'dog', 'sorter'],
-      ['archive', 'printer', 'meeting', 'archivist'],
+      ['archive', 'rollshelf', 'privacy', 'archivist'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);

@@ -79,6 +79,8 @@ export const DEBRIS = {
   chro: worker('#d9c8f0'),
   tube: { cut: true, paper: PAPER, spark: SPARK, shard: ['#a3aebd', '#dc3a35', '#ffd94a'] },
   dog: { paper: PAPER, crumb: ['#c98a52', '#4b3a35'] },
+  rollshelf: { cut: true, paper: [...PAPER, '#d9b98a'], shard: ['#7d8794', '#939daa', '#c9705c'] },
+  privacy: { paper: PAPER, shard: ['#17131d', '#3b4a6b'] },
   archivist: { paper: [...PAPER, '#d9b98a'], shard: ['#d9b98a', '#c9705c'] },
   sorter: {
     cut: true,

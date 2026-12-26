@@ -42,6 +42,8 @@ import {
   FOE,
   DOG,
   ARCHIVIST,
+  PRIVACY,
+  ROLLSHELF,
   GAZE,
   GOLF,
   SHRED,
@@ -882,6 +884,123 @@ function drawFallenShelf(q) {
   }
   g.restore();
 }
+/* Way of a rolling shelf wall: red strips above and below the gap, arrows show where it is heading */
+function drawWallMark(q) {
+  const { warn, length, half, gap } = ROLLSHELF.wall,
+    k = 1 - max(0, q.t) / warn,
+    x = q.side > 0 ? q.x - q.left - half : q.x - half,
+    w = q.left + half * 2,
+    top = q.y - length / 2;
+  g.save();
+  for (const [y, h] of [
+    [top, q.gap - gap / 2 - top],
+    [q.gap + gap / 2, top + length - q.gap - gap / 2],
+  ]) {
+    g.fillStyle = '#dc3a35';
+    g.globalAlpha = q.t > 0 ? 0.18 : 0.14;
+    g.fillRect(x, y, w, h);
+    if (q.t > 0) g.fillRect(q.side > 0 ? x + w * (1 - k) : x, y, w * k, h);
+    g.globalAlpha = q.t > 0 ? 0.9 : 0.45;
+    g.strokeStyle = '#fff';
+    g.lineWidth = 3;
+    g.strokeRect(x, y, w, h);
+  }
+  g.globalAlpha = 0.9;
+  g.lineWidth = 5;
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  for (const u of [0.12, 0.2]) {
+    const v = q.x - q.side * q.left * u;
+    g.moveTo(v, q.gap - 15);
+    g.lineTo(v - q.side * 13, q.gap);
+    g.lineTo(v, q.gap + 15);
+  }
+  g.stroke();
+  g.restore();
+}
+/* The wall itself from above: two shelves full of files with the gap in between */
+function drawWall(q) {
+  const { length, half, gap } = ROLLSHELF.wall,
+    top = q.y - length / 2;
+  g.save();
+  g.translate(q.x + (q.t > 0 && !calm ? sin(q.t * 60) * 1.5 : 0), 0);
+  for (const [y, h] of [
+    [top, q.gap - gap / 2 - top],
+    [q.gap + gap / 2, top + length - q.gap - gap / 2],
+  ]) {
+    g.fillStyle = 'rgba(12,10,22,.4)';
+    g.fillRect(-half + 6, y + 8, half * 2, h);
+    pen(g);
+    g.fillStyle = '#7d8794';
+    g.fillRect(-half, y, half * 2, h);
+    g.strokeRect(-half, y, half * 2, h);
+    g.fillStyle = '#2f3442';
+    g.fillRect(-half + 5, y + 5, half * 2 - 10, h - 10);
+    for (let i = 0, v = y + 7; v < y + h - 12; i++) {
+      g.fillStyle = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c', '#a9b98a'][(i * 3) % 5];
+      g.fillRect(-half + 7 + (i % 3), v, half * 2 - 15, 7);
+      v += 8.5;
+    }
+    g.fillStyle = 'rgba(255,255,255,.4)';
+    g.fillRect(-half + 2, y + 2, 2.5, h - 4);
+  }
+  g.restore();
+}
+/* Black bar, like on a redacted document. Only its outline during the announcement. */
+function drawBar(q, bright) {
+  const { length, half, warn, last } = PRIVACY.bar,
+    x = q.x - length / 2,
+    y = q.y - half;
+  g.save();
+  if (q.t > 0) {
+    g.fillStyle = '#dc3a35';
+    g.globalAlpha = 0.28;
+    g.fillRect(x, y, length, half * 2);
+    g.fillStyle = '#17131d';
+    g.globalAlpha = 0.75;
+    g.fillRect(x, y, length * (1 - q.t / warn), half * 2);
+  } else if (!bright) {
+    g.globalAlpha = min(1, (last + q.t) * 4);
+    g.fillStyle = '#0b0910';
+    g.beginPath();
+    g.roundRect(x, y, length, half * 2, 5);
+    g.fill();
+  }
+  g.globalAlpha = q.t > 0 ? 1 : min(1, (last + q.t) * 4);
+  g.strokeStyle = q.t > 0 ? '#fff' : '#ff6a5c';
+  g.lineWidth = q.t > 0 ? 4 : 3;
+  if (q.t > 0) g.setLineDash([12, 8]);
+  g.strokeRect(x, y, length, half * 2);
+  g.restore();
+}
+/* Circle of the deletion deadline: green inside, the ring runs down, outside it gets redder and redder */
+function drawDeadline(q, a, b) {
+  const { r, warn } = PRIVACY.deadline,
+    k = clamp(q.t / warn, 0, 1);
+  g.save();
+  g.fillStyle = '#dc3a35';
+  g.globalAlpha = 0.08 + 0.2 * (1 - k);
+  g.beginPath();
+  g.rect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+  g.arc(q.x, q.y, r, 0, TAU);
+  g.fill('evenodd');
+  g.globalAlpha = 0.22;
+  dotE(q.x, q.y, r, r, '#8ff0a8');
+  g.globalAlpha = 1;
+  g.lineCap = 'round';
+  for (const [w, c, end] of [
+    [12, INK, 1],
+    [6, 'rgba(255,255,255,.55)', 1],
+    [6, '#8ff0a8', k],
+  ]) {
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.beginPath();
+    g.arc(q.x, q.y, r, -PI / 2, -PI / 2 + TAU * end);
+    g.stroke();
+  }
+  g.restore();
+}
 /* Red area in front of a boss that is about to charge */
 function drawCharge(o) {
   g.save();
@@ -1243,6 +1362,12 @@ export function draw(t) {
   if (game.scan) drawScan(game.scan);
   for (const q of game.fragile) drawFragileMark(q);
   for (const q of game.topples) if (q.t <= 0) drawFallenShelf(q);
+  for (const q of game.bars) drawBar(q, false);
+  if (!gloomy) {
+    for (const q of game.walls) drawWallMark(q);
+    for (const q of game.walls) drawWall(q);
+    if (game.deadline) drawDeadline(game.deadline, a, b);
+  }
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
@@ -1664,6 +1789,10 @@ export function draw(t) {
     g.globalAlpha = q;
     for (const [e, pose] of poses) if (!inLight(e)) putEyes(e.look || e.k, ...pose);
     for (const q of game.topples) if (q.t > 0) drawToppleMark(q);
+    if (game.deadline) drawDeadline(game.deadline, a, b);
+    for (const q of game.bars) drawBar(q, true);
+    for (const q of game.walls) drawWallMark(q);
+    for (const q of game.walls) drawWall(q);
     for (const q of visibleCables) drawCable(q, t, true);
     for (const o of trays) if (o.state) drawTray(o, t);
     for (const q of chutes) if (chuteWait(q) < CHUTE.warn) drawChute(q);
