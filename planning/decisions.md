@@ -15,10 +15,11 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 | Open-plan office | 50% | 82 of 160 (51%) | 96 of 160 | 1.08 | 1.1 |
 | Server room | 40% | 68 of 160 (43%) | 86 of 160 | 1.08 | 1.2 |
 | Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
-| Mail room, step 1 | 25% | 39 of 160 (24%) | new | 1.2 | 1.28 |
+| Mail room, step 2 | 25% | 93 of 320 (29%) | 39 of 160 | 1.32 | 1.32 |
 | Executive floor | 20 to 25% | 73 of 320 (23%) | 59 of 160 | 1.45 | 1.4 |
 
 - **Executive floor measured again:** Until version 0.1.81 the bot could not see the board's price line and red pencil, although this file said so, because `test.s` in `src/main.js` did not pass them on. The 21% of the first measurement came from that. With them it won 59 of 160 (37%) with damage 1.22 and number 1.32, more often than in the canteen. With damage 1.32 and 1.35 and number 1.36 it was 39 and 53 of 160.
+- **Mail room with its own bosses:** The meeting had called helpers, the guard dog comes alone. With the values of step 1 (damage 1.2, number 1.28) and a slower dog the bot therefore won 62 of 160 (39%). With the current ones it was 40 and 53 of 160. That is still a bit above the target, the final adjustment follows with its own enemies in step 3.
 - **Where the values are:** `dm` and `count` per floor in `PLACES` in `src/data/days.js`. They also apply in the daily shift. `dm` covers all damage to the player, including bosses, cables and trays.
 - **More enemies, same experience:** 30% more enemies alone changed nothing in the server room (57 of 100), presumably because they also bring more experience. So experience is divided by `count` when it is collected. With that it was 43 of 100. This also applies to the experience of bosses.
 - **Not only damage:** With 30% more damage alone, the bot won 32 of 100 runs in the server room, but many ended before 13:00.
@@ -198,6 +199,8 @@ Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 | Office clerk, all | 70 of 80 (88%) | 4:37 |
 
 Measured again with version 0.1.86, in which the bot sees the attacks of the board and enemies on the executive floor deal more damage: office clerk without upgrades 55 of 160 (34%). Not adjusted, the other values here are older.
+
+With the three bosses of the mail room, so fifteen in total, it is 45 of 160 (28%), median length of a win 6:33. Not adjusted.
 
 Without upgrades, most runs end at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
 

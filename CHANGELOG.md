@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.87] - 2026-12-26
+
+### Added
+- The pneumatic tube is waiting in the mail room at 12:00 instead of the printer. It disappears into the floor and shoots out of one of three openings. ([#86](https://github.com/enr-beck/cubicle-survivors/pull/86))
+- The guard dog comes at 15:00 instead of the meeting. It leaps at you three times and barks you away. Afterwards it is out of breath and takes 50% more damage. ([#86](https://github.com/enr-beck/cubicle-survivors/pull/86))
+
+### Changed
+- The boss marathon now also leads through the mail room and has fifteen bosses instead of twelve. ([#86](https://github.com/enr-beck/cubicle-survivors/pull/86))
+- Enemies in the mail room deal 10% more damage, and 3% more of them come. With the new bosses the bot had won too often. ([#86](https://github.com/enr-beck/cubicle-survivors/pull/86))
+
 ## [0.1.86] - 2026-12-26
 
 ### Added
