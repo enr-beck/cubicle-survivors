@@ -197,6 +197,8 @@ Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 | Office clerk, none | 28 of 160 (18%) | 4:49 |
 | Office clerk, all | 70 of 80 (88%) | 4:37 |
 
+Measured again with version 0.1.86, in which the bot sees the attacks of the board and enemies on the executive floor deal more damage: office clerk without upgrades 55 of 160 (34%). Not adjusted, the other values here are older.
+
 Without upgrades, most runs end at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
 
 ## HR office
