@@ -3558,6 +3558,277 @@ export const ART = {
         dot(c, x, y, 1.1, '#a3aebd');
     },
   ],
+  /* Postage stamp with perforated edge */
+  stamp: [
+    48,
+    46,
+    (c, f) => {
+      legs(c, 8, f);
+      const edge = [];
+      for (let i = 0; i < 6; i++) edge.push([-18 + i * 6, -40], [-15 + i * 6, -37.5]);
+      for (let i = 0; i < 5; i++) edge.push([18, -40 + i * 6], [15.5, -37 + i * 6]);
+      for (let i = 0; i < 6; i++) edge.push([18 - i * 6, -9], [15 - i * 6, -11.5]);
+      for (let i = 0; i < 5; i++) edge.push([-18, -10 - i * 6], [-15.5, -13 - i * 6]);
+      poly(c, edge, '#fbf6e9');
+      box(c, -12, -34, 24, 19, 1, '#dc3a35', false);
+      trace(c, 'M4-31l5 0M6.500-33l0 4', '#fff', 1.8);
+      eyes(c, 0, -26, 6, 4.4);
+      trace(c, 'M-4-17.5q4-2.500 8 0', INK, 2.2);
+    },
+  ],
+  /* Airmail letter with wings and a striped edge */
+  airmail: [
+    76,
+    48,
+    (c, f) => {
+      const w = f * 4;
+      for (const s of [-1, 1])
+        curl(
+          c,
+          '#dff3ff',
+          `M${s * 14}-26Q${s * 26} ${-46 - w} ${s * 35} ${-38 - w}Q${s * 33} ${-30 - w} ${s * 29} ${-28 - w}Q${s * 28}-20 ${s * 14}-17Z`,
+        );
+      box(c, -21, -37, 42, 28, 2, '#fff');
+      c.save();
+      c.beginPath();
+      c.roundRect(-20, -36, 40, 26, 1);
+      c.clip();
+      for (let i = 0; i < 9; i++)
+        for (const y of [-38, -13])
+          poly(
+            c,
+            [
+              [-24 + i * 6, y],
+              [-20 + i * 6, y],
+              [-23 + i * 6, y + 5],
+              [-27 + i * 6, y + 5],
+            ],
+            i % 2 ? '#dc3a35' : '#3d6fd0',
+            false,
+          );
+      c.restore();
+      box(c, 12, -31, 6, 7, 1, '#ffd94a', false);
+      eyes(c, -1, -24, 6.5, 4.6);
+      trace(c, 'M-5-15q4-2.500 8 0', INK, 2.2);
+    },
+  ],
+  /* Parcel tied up with string */
+  crate: [
+    66,
+    64,
+    (c, f) => {
+      legs(c, 13, f, 9);
+      box(c, -25, -52, 50, 45, 3, '#d9a066');
+      box(c, 15, -49, 8, 40, 1, '#b57f4a', false);
+      box(c, -25, -52, 50, 8, 2, '#f0d5a0');
+      trace(c, 'M0-52L0-44M-25-15L25-15', '#dc3a35', 3);
+      trace(c, 'M0-53q-11-11-10-2t10 2q11-11 10-2t-10 2', '#dc3a35', 3);
+      eyes(c, 0, -34, 8, 5.4);
+      trace(c, 'M-6-22q6-4 12 0', INK, 2.8);
+      box(c, 9, -26, 12, 9, 1, '#fff');
+      trace(c, 'M11.500-23l7 0M11.500-20.500l5 0', '#5b6488', 1.4);
+    },
+  ],
+  /* Brass doorbell with a name plate, the button is its nose */
+  doorbell: [
+    56,
+    62,
+    (c, f) => {
+      legs(c, 9, f, 8);
+      box(c, -17, -50, 34, 43, 7, '#c9862e');
+      box(c, -12, -45, 24, 33, 4, '#e8b04a', false);
+      for (const [x, y] of [
+        [-13, -46],
+        [13, -46],
+        [-13, -11],
+        [13, -11],
+      ])
+        dot(c, x, y, 1.5, '#7a4a1a');
+      eyes(c, 0, -36, 7, 4.8);
+      dot(c, 0, -23, 6.5, '#fff', true);
+      dot(c, 0, -23, 3.6, '#ffd94a');
+      box(c, -10, -15, 20, 5, 1, '#fff');
+      trace(c, 'M-7-12.500l11 0', '#5b6488', 1.5);
+      for (const s of [-1, 1])
+        trace(
+          c,
+          `M${s * (21 + f)}-44q${s * 4} 6 0 12M${s * (25 + f)}-48q${s * 6} 10 0 20`,
+          '#ffd94a',
+          2.4,
+        );
+    },
+  ],
+  /* Mailbag, letters stick out at the top */
+  mailbag: [
+    68,
+    74,
+    (c, f) => {
+      legs(c, 12, f, 8);
+      for (const [x, a, q] of [
+        [-9, -0.3, '#fff'],
+        [9, 0.25, '#ffe6a6'],
+        [0, -0.02, '#dff3ff'],
+      ]) {
+        c.save();
+        c.translate(x, -54 + f * (x ? 1 : -1));
+        c.rotate(a);
+        box(c, -9, -12, 18, 16, 1, q);
+        trace(c, 'M-8-11L0-4L8-11', '#8c8494', 1.6);
+        c.restore();
+      }
+      curl(c, '#3d6fd0', 'M-16-50Q-29-34-27-17Q-25-6 0-6Q25-6 27-17Q29-34 16-50Q0-46-16-50Z');
+      trace(c, 'M-22-26Q-24-16-19-11M21-30Q23-22 21-14', 'rgba(20,20,60,.35)', 2.2);
+      box(c, -18, -54, 36, 8, 4, '#2f4f8f');
+      trace(c, 'M12-47q9 3 7 11', '#ffd94a', 2.6);
+      eyes(c, 0, -33, 8, 5.4);
+      trace(c, 'M-6-20q6-4 12 0', INK, 2.8);
+    },
+  ],
+  letter: [
+    36,
+    34,
+    (c, f) => {
+      legs(c, 5, f, 6);
+      box(c, -13, -25, 26, 19, 2, '#fff');
+      trace(c, 'M-12-24L0-15.500L12-24', '#8c8494', 1.8);
+      eyes(c, 0, -17, 5, 3.6, 0);
+      dot(c, 0, -9.5, 2.6, '#dc3a35');
+    },
+  ],
+  /* Customs form on a clipboard */
+  customs: [
+    58,
+    68,
+    (c, f) => {
+      legs(c, 10, f, 8);
+      box(c, -22, -56, 44, 49, 4, '#2f6b4f');
+      box(c, -18, -51, 36, 41, 1, '#e4f3dc');
+      box(c, -9, -61, 18, 9, 3, '#c7d0dc');
+      eyes(c, 0, -40, 7.5, 5);
+      trace(c, 'M-5-30q5-3.500 10 0', INK, 2.6);
+      for (const [x, w] of [
+        [-14, 2.4],
+        [-10.5, 1.2],
+        [-7.5, 2.8],
+        [-3.5, 1.2],
+        [-0.5, 2],
+        [3, 1.2],
+      ])
+        box(c, x, -24, w, 10, 0, INK, false);
+      dot(c, 12, -18, 5, 'rgba(220,58,53,.85)');
+      trace(c, 'M9.500-18l2 2 3-4', '#fff', 1.6);
+    },
+  ],
+  /* what the customs form bursts into */
+  barcode: [
+    32,
+    22,
+    (c) => {
+      box(c, -14, -17, 28, 13, 2, '#fff');
+      for (const [x, w] of [
+        [-10.5, 2.4],
+        [-6.5, 1.2],
+        [-3.5, 2.8],
+        [1, 1.2],
+        [4, 2.4],
+        [8.5, 1.4],
+      ])
+        box(c, x, -15, w, 9, 0, INK, false);
+    },
+  ],
+  /* Carrier pigeon on foot, facing right, with a satchel for its loot */
+  pigeon: [
+    76,
+    66,
+    (c, f) => {
+      for (const s of [-1, 1]) {
+        const [x, y] = stride(s, f, 4, 4);
+        trace(c, `M${s * 5 - 2}-14L${s * 5 - 2 + x} ${-3 + y}l6 1`, '#e8823a', 3.4);
+      }
+      poly(
+        c,
+        [
+          [-16, -28],
+          [-34, -30],
+          [-32, -20],
+          [-14, -16],
+        ],
+        '#7e8aa0',
+      );
+      dot(c, -3, -24, 19, '#a3aebd', true, 14);
+      curl(c, '#7e8aa0', 'M-19-28Q-4-38 7-26Q2-14-10-15Q-20-18-19-28Z');
+      trace(c, 'M-12-18q8 1 13-6M-15-23q9 2 15-5', '#5b6488', 1.8);
+      /* neck with a green shimmer */
+      curl(c, '#5fae8c', 'M4-32Q5-46 14-48L22-38Q20-24 10-19Q3-24 4-32Z');
+      dot(c, 15, -47, 11.5, '#a3aebd', true);
+      poly(
+        c,
+        [
+          [24, -48],
+          [35, -43],
+          [24, -40],
+        ],
+        '#ffb03a',
+      );
+      eyes(c, 15, -49, 5.5, 4.4);
+      box(c, 7, -60, 17, 5, 2, '#2f4f8f');
+      trace(c, 'M23-55.500l7 0', INK, 3);
+      trace(c, 'M5-34L-8-17', '#8a4f2c', 3);
+      box(c, -14, -21, 14, 11, 2, '#c4693a');
+      trace(c, 'M-10-21l0-6q2.500-3 5 0l0 5', '#3d8ac4', 2);
+    },
+  ],
+  /* Franking machine: a stamp on a lever comes down on the letter */
+  franker: [
+    76,
+    82,
+    (c, f) => {
+      legs(c, 15, f, 9);
+      box(c, -28, -44, 56, 36, 6, '#5b6488');
+      box(c, 17, -41, 9, 30, 4, '#454d6e', false);
+      box(c, -28, -48, 56, 9, 4, '#c7d0dc');
+      box(c, -23, -36, 14, 7, 1, '#8ff0a8');
+      trace(c, 'M-20-32.500l7 0', '#235140', 1.8);
+      eyes(c, 6, -30, 8, 5.4);
+      /* letter coming out */
+      box(c, -20, -20, 34, 5, 2, INK);
+      poly(
+        c,
+        [
+          [-17, -18],
+          [11, -18],
+          [13 + f, -5],
+          [-16 + f, -5],
+        ],
+        '#fff',
+      );
+      dot(c, 5, -11.5, 4, 'rgba(220,58,53,.8)');
+      trace(c, 'M-13-12h9M-13-8.500h6', '#8c8494', 1.6);
+      /* lever with the stamp */
+      line(
+        c,
+        [
+          [22, -46],
+          [22, -70 + f * 2],
+          [-3, -70 + f * 3],
+        ],
+        7,
+      );
+      line(
+        c,
+        [
+          [22, -46],
+          [22, -70 + f * 2],
+          [-3, -70 + f * 3],
+        ],
+        3,
+        '#c7d0dc',
+      );
+      dot(c, -3, -74 + f * 3, 6, '#dc3a35', true);
+      box(c, -7, -69 + f * 3, 8, 10, 1, '#8a4f2c');
+      box(c, -13, -60 + f * 3, 20, 7, 2, '#dc3a35');
+    },
+  ],
   /* Pneumatic tube: bent brass pipe with a window, a capsule rattles behind it */
   tube: [
     140,
@@ -5954,6 +6225,7 @@ for (const k of [
   'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',
   'queue guest guest2 guest3 table traycart tray',
   'card share safe spider orgchart orgbox slides piggybank autopen',
+  'stamp airmail crate doorbell mailbag letter customs pigeon franker',
   'tube dog tireddog bonedog sorter fragile pigeonholes parcels mailcart packingtable',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))

@@ -61,11 +61,22 @@ export const PLACES = {
   },
   mailroom: {
     money: 1.75,
-    dm: 1.32,
+    dm: 1.37,
     count: 1.32,
     achievement: 'mailroom',
     requires: 'canteen',
     bosses: { printer: 'tube', meeting: 'dog', manager: 'sorter' },
+    foes: {
+      note: { stamp: 1 },
+      mail: { airmail: 1 },
+      binder: { crate: 1 },
+      phone: { doorbell: 1 },
+      cal: { mailbag: 1 },
+      mini: { letter: 1 },
+      xls: { customs: 1 },
+      thief: { pigeon: 1 },
+      copier: { franker: 1 },
+    },
   },
   executive: {
     money: 2,

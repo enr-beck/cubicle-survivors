@@ -731,13 +731,12 @@ const CHECKS = {
     const figures = new Set(Array.from({ length: 365 }, (_, i) => day(2027, 1, i + 1).character));
     assert.deepStrictEqual([...figures].sort(), Object.keys(CAREER.CHARACTERS).sort());
   },
-  'Daily shift: the open-plan office appears on about 40% of the days, the other floors on 20% each'() {
-    const share = { office: 0, server: 0, canteen: 0, executive: 0 };
-    for (let i = 0; i < 365; i++) share[day(2027, 1, i + 1).place] += 1 / 365;
-    assert(Math.abs(share.office - 0.4) < 0.08);
-    assert(Math.abs(share.server - 0.2) < 0.08);
-    assert(Math.abs(share.canteen - 0.2) < 0.08);
-    assert(Math.abs(share.executive - 0.2) < 0.08);
+  'Daily shift: the open-plan office appears on about 40% of the days, the other floors on 15% each'() {
+    const share = Object.fromEntries(Object.keys(DAYS.PLACES).map((k) => [k, 0])),
+      n = 3000;
+    for (let i = 0; i < n; i++) share[day(2027, 1, i + 1).place] += 1 / n;
+    for (const place in share)
+      assert(Math.abs(share[place] - (place === 'office' ? 0.4 : 0.15)) < 0.03, place);
   },
   'Characters: every weapon has exactly one character, all except the first have a task'() {
     const list = Object.values(CAREER.CHARACTERS);
@@ -1657,6 +1656,7 @@ const CHECKS = {
     for (const [place, ...thieves] of [
       ['server', 'octopus', 'error'],
       ['canteen', 'cutlery', 'pea'],
+      ['mailroom', 'pigeon', 'stamp'],
       ['executive', 'piggybank', 'card'],
     ]) {
       startIdle();
@@ -2188,7 +2188,7 @@ const CHECKS = {
   },
   'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
-      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart dog manager';
+      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart dog pigeon manager';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
     for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
     try {

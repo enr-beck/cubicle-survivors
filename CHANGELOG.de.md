@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.88] - 2026-12-26
+
+### Neu
+- Die Poststelle hat eigene Gegner: Briefmarke, Luftpostbrief, Paket, Türklingel, Postsack mit Briefen, Zollformular, Brieftaube und Frankiermaschine. Sie sind so stark wie ihre Gegenstücke im Großraumbüro.
+
+### Geändert
+- Die Poststelle kommt jetzt in der täglichen Schicht vor. Das Großraumbüro ist weiter an etwa 40 % der Tage dran, die vier anderen Stockwerke an je 15 %.
+- Gegner in der Poststelle machen 4 % mehr Schaden.
+
 ## [0.1.87] - 2026-12-26
 
 ### Neu
