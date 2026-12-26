@@ -32,6 +32,7 @@ Steuerung:
 - Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, ein Kopierer, der andere Gegner vervielfältigt, und eine Mikromanagerin, unter deren Blick Waffen langsamer laden
 - Zufallsereignisse, Bosse und Erfolge
 - Seitenleiste mit allen aktuellen Boni bei Auswahl und Pause, mit Erklärung zu jeder Waffe und Ausstattung
+- Statistik mit Runden und Siegen je Stockwerk, Arbeitstag, Figur und gekauften Upgrades, nur auf dem eigenen Gerät gespeichert
 - Fortschrittsbalken, der zeigt, wann die Bosse erscheinen
 - Tägliche Schicht mit gleichen Bedingungen für alle und Ergebnis zum Kopieren
 

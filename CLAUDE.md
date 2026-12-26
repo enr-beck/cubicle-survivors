@@ -17,7 +17,7 @@
 - `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Controller, Ton, Helfer
 - `src/changelog.js`: zerlegt `CHANGELOG.md` und `CHANGELOG.de.md` für „Was ist neu?“ im Spiel
 - `src/lang/`: alle Spieltexte, `de.js` und `en.js` mit gleichem Aufbau, `src/i18n.js`: Sprachwahl, Zahlen, Geld und Datum
-- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden, Ziele der Zielvereinbarung und Erfolge als reine Daten
+- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden, Ziele der Zielvereinbarung, Grenzwerte der Statistik und Erfolge als reine Daten
 - `src/game/`: Spiellogik, `update.js` ist ein Zeitschritt
 - `src/graphics/`: Figuren (`art.js`), Outfits (`outfits.js`), Bilder der Erfolge (`badges.js`), Böden zum Kaufen (`floors.js`) und Zeichnen (`render.js`)
 - `src/ui/`: Bildschirme und Anzeigen

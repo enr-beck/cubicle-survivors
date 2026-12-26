@@ -53,6 +53,8 @@ export const game = {
   bag: [],
   bonus: 0,
   paid: 0,
+  /* schon in der Statistik, siehe src/game/statistics.js */
+  recorded: false,
   character: CHARACTERS.hero,
   day: DAY_TYPES[0],
   place: 'office',
