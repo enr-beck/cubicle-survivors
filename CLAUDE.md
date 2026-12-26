@@ -19,9 +19,9 @@
 - `src/music.js`: übersetzt die Musikstücke aus `src/data/music.js` in Töne und wechselt sie in der Runde
 - `src/changelog.js`: zerlegt `CHANGELOG.md` und `CHANGELOG.de.md` für „Was ist neu?“ im Spiel
 - `src/lang/`: alle Spieltexte, `de.js` und `en.js` mit gleichem Aufbau, `src/i18n.js`: Sprachwahl, Zahlen, Geld und Datum
-- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden, Ziele der Zielvereinbarung, Grenzwerte der Statistik, Musikstücke und Erfolge als reine Daten
+- `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden, Ziele der Zielvereinbarung, Grenzwerte der Statistik, Musikstücke, Erfolge und worin Gegner zerfallen (`debris.js`) als reine Daten
 - `src/game/`: Spiellogik, `update.js` ist ein Zeitschritt
-- `src/graphics/`: Figuren (`art.js`), Outfits (`outfits.js`), Bilder der Erfolge (`badges.js`), Böden zum Kaufen (`floors.js`), Kleinkram am Boden (`decor.js`) und Zeichnen (`render.js`)
+- `src/graphics/`: Figuren (`art.js`), Outfits (`outfits.js`), Bilder der Erfolge (`badges.js`), Böden zum Kaufen (`floors.js`), Kleinkram am Boden (`decor.js`), Licht, Leuchten, Spuren und Teilchen (`effects.js`, abschaltbar über `level.js`) und Zeichnen (`render.js`)
 - `src/ui/`: Bildschirme und Anzeigen
 - `src/pwa.js`, `src/service-worker.js`: installierbare App, Offline-Betrieb und Aktualisierung. Die Dateiliste setzt `vite.config.js` beim Build ein
 - `public/`: Manifest und App-Symbole, werden unverändert in den Build kopiert

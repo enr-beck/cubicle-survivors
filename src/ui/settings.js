@@ -3,6 +3,7 @@ import { $, clamp } from '../util.js';
 import { texts } from '../i18n.js';
 import { game } from '../state.js';
 import { cv, resize, shaking } from '../canvas.js';
+import { effectLevel } from '../graphics/level.js';
 import { settings, changeSetting, VOLUME_STEP } from '../settings.js';
 import { audio, sound, isMuted, applyVolume, sfx } from '../sound.js';
 import { show } from './screens.js';
@@ -23,6 +24,7 @@ function refresh() {
   for (const b of $('resolution').querySelectorAll('button'))
     b.textContent = texts.percent(+b.dataset.value);
   $('resolutionHint').textContent = texts.settings.resolution(cv.width, cv.height);
+  press('effects', effectLevel());
   press('shake', shaking() ? 'on' : 'off');
 }
 
@@ -62,6 +64,7 @@ const actions = {
     changeSetting('resolution', +value);
     resize();
   },
+  effects: (value) => changeSetting('effects', value),
   shake: (value) => changeSetting('shake', value === 'on'),
 };
 for (const k of ['music', 'sounds'])

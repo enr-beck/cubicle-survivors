@@ -1,6 +1,9 @@
 /* Einstieg: startet die Spielschleife. */
 import { min, floor } from './util.js';
 import { drawTitle, draw } from './graphics/render.js';
+import { allEffects } from './graphics/level.js';
+import { calm } from './canvas.js';
+import { settings } from './settings.js';
 import { S } from './save.js';
 import { game, outsideRun } from './state.js';
 import { dailyShift } from './game/shift.js';
@@ -8,6 +11,7 @@ import { spawn } from './game/combat.js';
 import { event } from './game/events.js';
 import { goalLimit } from './game/goals.js';
 import { update } from './game/update.js';
+import { slowed } from './game/debris.js';
 import { reset } from './game/run.js';
 import { applyLanguage } from './ui/language.js';
 import { deal, choose, strike, decline } from './ui/offers.js';
@@ -32,7 +36,7 @@ function loop(ms) {
     return;
   }
   if (game.state === 'play' && !(game.bot && game.bot.manual)) {
-    update(dt);
+    update(allEffects() && !calm ? slowed(dt) : dt);
   }
   draw(ms / 1000);
   if (ms - game.hudT > 70 || game.state !== 'play') {
@@ -48,6 +52,7 @@ if (import.meta.env?.PROD) startServiceWorker();
 if (location.hash === '#test')
   window.test = {
     S,
+    settings,
     office,
     dailyShift,
     daily,

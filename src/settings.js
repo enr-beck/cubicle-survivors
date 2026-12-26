@@ -5,12 +5,14 @@ import { clamp } from './util.js';
 const KEY = 'cubicle-survivors-settings';
 /* Anteil der vollen Auflösung in Prozent */
 export const RESOLUTIONS = [100, 75, 50];
+/* Wie viele Effekte gezeichnet werden, siehe src/graphics/level.js */
+export const EFFECT_LEVELS = ['off', 'low', 'full'];
 export const VOLUME_STEP = 10;
 
-/* Ungültige Werte werden verworfen. shake bleibt null, bis jemand selbst wählt:
+/* Ungültige Werte werden verworfen. shake und effects bleiben null, bis jemand selbst wählt:
    Dann entscheidet, ob das Gerät weniger Bewegung wünscht. */
 export function loadSettings() {
-  const settings = { music: 100, sounds: 100, resolution: 100, shake: null };
+  const settings = { music: 100, sounds: 100, resolution: 100, shake: null, effects: null };
   try {
     const o = JSON.parse(localStorage.getItem(KEY)) || {};
     for (const k of ['music', 'sounds'])
@@ -18,6 +20,7 @@ export function loadSettings() {
         settings[k] = clamp(Math.round(o[k] / VOLUME_STEP) * VOLUME_STEP, 0, 100);
     if (RESOLUTIONS.includes(o.resolution)) settings.resolution = o.resolution;
     if (typeof o.shake === 'boolean') settings.shake = o.shake;
+    if (EFFECT_LEVELS.includes(o.effects)) settings.effects = o.effects;
   } catch (e) {}
   return settings;
 }

@@ -6,6 +6,7 @@ import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
 import { pl, extra, game, mealFactor, weaponSlots, gearSlots } from '../state.js';
+import { flare } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { slots } from './equipment.js';
@@ -180,6 +181,7 @@ export function choose(i) {
   } else game.p.w[o.k] = (game.p.w[o.k] || 0) + 1;
   if (o.evo) {
     game.shake = 10;
+    flare('promotion', game.p.x, game.p.y, 1.6);
     say(texts.messages.evolved(texts.weapons[o.k].name, texts.weapons[o.k].evolved));
     earn('promoted');
     unlockCharacters('promote');

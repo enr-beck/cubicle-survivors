@@ -1,5 +1,5 @@
 /* Vorgezeichnete Bilder der Figuren und Symbole für die Oberfläche. */
-import { max } from '../util.js';
+import { max, min } from '../util.js';
 import { g } from '../canvas.js';
 import { pen, dot, findEyes } from './primitives.js';
 import { ART } from './art.js';
@@ -60,6 +60,26 @@ export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '')
   if (rot) g.rotate(rot);
   if (sx !== 1 || sy !== 1) g.scale(sx, sy);
   g.drawImage(look === 'white' ? s.b : look === 'gray' ? grayscale(s) : s.a, s.x, s.y, s.w, s.h);
+  g.restore();
+}
+
+/* Stück aus der Zeichnung eines besiegten Gegners: eine von cells × cells Zellen, die davonfliegt */
+export function putPiece({ of, gray, i, j, cells, x, y, r, t, face }) {
+  const s = sprite(of),
+    img = gray ? grayscale(s) : s.a,
+    w = s.w / cells,
+    h = s.h / cells,
+    q = 0.55 + min(0.45, t);
+  g.save();
+  g.translate(x, y);
+  g.scale(face, 1);
+  /* fliegt vom Platz in der Zeichnung los */
+  g.translate(s.x + (i + 0.5) * w, s.y + (j + 0.5) * h);
+  g.rotate(r);
+  g.scale(q, q);
+  const u = img.width / cells,
+    v = img.height / cells;
+  g.drawImage(img, i * u, j * v, u, v, -w / 2, -h / 2, w, h);
   g.restore();
 }
 

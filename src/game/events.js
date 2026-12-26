@@ -7,7 +7,8 @@ import { game, mealFactor } from '../state.js';
 import { solid } from './map.js';
 import { bossAt } from './schedule.js';
 import { say, earn } from './messages.js';
-import { near, txt, burst } from './combat.js';
+import { near, txt } from './combat.js';
+import { burst } from './debris.js';
 
 export function event(k) {
   if (!k) {

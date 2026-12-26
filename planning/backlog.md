@@ -11,9 +11,9 @@ Die Kantine ist fertig, siehe [Phase 001](phase-001-canteen.md). Die Chefetage s
 
 ## Feinere Grafik
 Figuren, Möbel und Böden sind in allen Stockwerken fertig, siehe [decisions.md](decisions.md). Offen:
-- **Licht im Raum:** Lichtkegel, leuchtende Bildschirme, wärmeres Licht zum Feierabend
 - **Bewegungen:** mehr Zwischenbilder beim Laufen, Blinzeln, wippende Haare und Taschen
-- **Effekte:** Gegner zerfallen in Papierfetzen, Krümel oder Funken, dazu Mündungsblitze und Dampf
+- **Mündungsblitze** beim Tacker und Schaumstoffblaster
+- **WebGL als Versuch (beauftragt):** Das fertige Bild läuft zusätzlich durch die Grafikkarte, für echtes Überstrahlen, Hitzeflimmern und Bildstörungen beim Hacker. Die Zeichnungen bleiben Canvas 2D.
 
 ## Neue Gegner
 Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschläge.

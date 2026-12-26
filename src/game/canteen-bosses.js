@@ -4,7 +4,8 @@ import { QUEUE } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
-import { burst, hurt, puddle, shoot, spawn } from './combat.js';
+import { hurt, puddle, shoot, spawn } from './combat.js';
+import { burst } from './debris.js';
 
 /* Dampf: Radius, Vorwarnung in Sekunden und Schaden */
 export const STEAM = { r: 185, warn: 1.3, dm: 14 };

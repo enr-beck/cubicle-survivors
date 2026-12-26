@@ -492,6 +492,8 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await press(button('music', -1));
   await press(button('music', -1));
   await expect(page.locator('#music output')).toHaveText(de.percent(80));
+  await expect(button('effects', 'full')).toHaveAttribute('aria-pressed', 'true');
+  await press(button('effects', 'low'));
   await press(button('shake', 'off'));
   await page.keyboard.press('KeyM');
   await expect(button('soundSwitch', 'off')).toHaveAttribute('aria-pressed', 'true');
@@ -527,6 +529,7 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await expect.poll(() => page.evaluate(() => globalThis.notes)).toBeGreaterThan(0);
   await expect(page.locator('#music output')).toHaveText(en.percent(80));
   await expect(button('shake', 'off')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('effects', 'low')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('#title')).toBeVisible();
 });

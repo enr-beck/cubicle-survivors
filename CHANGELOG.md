@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.54] - 2026-12-26
+
+### Added
+- Defeated enemies fall apart into pieces, paper scraps, crumbs, splinters, sparks or drops, depending on what they are. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+- Light in every workplace: ceiling lamps cast cones of light, screens, server lights and the laser pointer glow, and the light turns warmer towards the end of the day. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+- Bosses enter with a moment of slow motion, a harmless shockwave and swaying lamps. Promotions shine in gold. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+- Office chairs and briefcases leave trails, and coffee steams. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+- New setting “Effects” with the choices off, low and full. ([#53](https://github.com/enr-beck/cubicle-survivors/pull/53))
+
 ## [0.1.53] - 2026-12-26
 
 ### Added
