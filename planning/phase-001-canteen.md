@@ -1,79 +1,79 @@
-# Phase 001: Kantine
+# Phase 001: Canteen
 
-**Stand:** fertig. Dieses Dokument bleibt als Beschreibung, Messwerte und Entscheidungen stehen in [decisions.md](decisions.md).
+**Status:** done. This document stays as a description, measurements and decisions are in [decisions.md](decisions.md).
 
-Die Kantine wird das dritte Stockwerk. Man rutscht auf Suppenpfützen, weicht rollenden Tabletts aus und trifft um 17 Uhr auf die Kantinenchefin.
+The canteen becomes the third floor. You slip on puddles of soup, dodge rolling trays and meet the head cook at 17:00.
 
-## Entscheidungen
-- **Freischalten:** durch einen Sieg im Serverraum (Enrico, 25.12.2026). Dafür gibt es seit dem ersten Pull Request den Erfolg „Update verschoben“. Frühere Siege dort hat das Spiel nicht gespeichert, sie müssen also wiederholt werden.
-- **Schwierigkeit und Gehalt:** etwas schwerer als der Serverraum, 50 % mehr Gehalt als im Großraumbüro (Enrico, 25.12.2026).
-- **Umfang:** neben der Kantinenchefin zwei eigene Bosse um 12 und 15 Uhr und ursprünglich zwei eigene Gegner, inzwischen acht (Enrico, 25.12.2026).
+## Decisions
+- **Unlocking:** by winning in the server room (Enrico, 2026-12-25). Since the first pull request there is an achievement for this, "Update postponed". The game did not store earlier wins there, so they have to be repeated.
+- **Difficulty and pay:** slightly harder than the server room, 50% more pay than in the open-plan office (Enrico, 2026-12-25).
+- **Scope:** besides the head cook, two bosses of its own at 12:00 and 15:00, and originally two enemies of its own, by now eight (Enrico, 2026-12-25).
 
-## Fest eingeplant
-- **Tägliche Schicht:** Das Großraumbüro ist an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Wie der Serverraum ist die Kantine dort auch spielbar, wenn sie noch gesperrt ist.
-- **Büro bleibt gleich:** Tagesablauf und Werte der anderen Stockwerke ändern sich nicht.
-- **Erfolge für das Großraumbüro** wie „Teamgeist“ und „Betriebsausflug“ zählen weiterhin nur dort. Die Rundmail schaltet man weiterhin über das Meeting frei, also nicht in der Kantine.
+## Firmly planned
+- **Daily shift:** The open-plan office comes up on about half of the days, the server room and canteen on a quarter each. Like the server room, the canteen is playable there even if it is still locked.
+- **The office stays the same:** The daily schedule and values of the other floors do not change.
+- **Achievements for the open-plan office** such as "Team spirit" and "Company outing" still only count there. The mass email is still unlocked through the meeting, so not in the canteen.
 
-## Umgebung
-Alles hier trifft auch Gegner, damit man die Umgebung für sich nutzen kann, so wie die Kabel im Serverraum.
+## Surroundings
+Everything here also hits enemies, so you can use the surroundings to your advantage, just like the cables in the server room.
 
-- **Möbel:** lange Esstische in Reihen mit breiten Gängen, dazu Tablettwagen und einzelne Pflanzen. Heller Fliesenboden, damit sie sich von beiden anderen Stockwerken abhebt.
-- **Suppenpfützen:** Wer hineinläuft, rutscht in seiner Richtung weiter und kann kaum lenken, nimmt aber keinen Schaden. Gegner rutschen ebenfalls. Sie müssen anders aussehen als die Kaffeepfützen des Spielers, die Gegnern schaden.
-- **Rollende Tabletts:** Sie fahren auf festen, am Boden markierten Bahnen zwischen den Tischen. Ein Klappern und ein Blinken kündigen sie an. Sie schaden dem Spieler und Gegnern und schieben beide weg.
-- **Handy:** Rutschen mit Touch fühlt sich anders an als mit Tasten. Das wird in beiden Bedienungen ausprobiert, bevor die Stärke feststeht.
+- **Furniture:** long dining tables in rows with wide aisles, plus tray carts and a few plants. Light tiled floor, so that it stands out from both other floors.
+- **Puddles of soup:** Anyone who walks into one keeps sliding in their direction and can hardly steer, but takes no damage. Enemies slide too. They must look different from the player's coffee puddles, which hurt enemies.
+- **Rolling trays:** They travel on fixed lanes between the tables, marked on the floor. Clattering and blinking announce them. They hurt the player and enemies and push both away.
+- **Phone:** Sliding with touch feels different from sliding with keys. Both controls are tried out before the strength is settled.
 
-## Kantinenchefin (17 Uhr)
-Sie steht an der Stelle des Chefs, ein Sieg über sie beendet den Tag. Kennung im Code: `cook`.
+## Head cook (17:00)
+She takes the place of the boss, and defeating her ends the day. ID in the code: `cook`.
 
-- **Kellenschlag:** Ein Kreis am Boden zeigt, wo die Kelle einschlägt. Danach bleibt dort eine Suppenpfütze.
-- **Suppenwelle:** Ein Ring läuft von ihr nach außen, mit Lücken zum Durchschlüpfen. Er lässt einige Pfützen zurück.
-- **Klöße:** Als dritter Angriff fliegen Klöße im Kreis und gefächert auf die Spielfigur.
-- **Leben:** 20.000, etwas mehr als das Zwangs-Update (18.000).
+- **Ladle strike:** A circle on the floor shows where the ladle will hit. Afterwards a puddle of soup stays there.
+- **Soup wave:** A ring runs outwards from her, with gaps to slip through. It leaves some puddles behind.
+- **Dumplings:** As a third attack, dumplings fly in a circle and fanned out at the player.
+- **Health:** 20,000, slightly more than the forced update (18,000).
 
-## Weitere Bosse und Gegner
-| Wer | Wann | Verhalten |
+## Other bosses and enemies
+| Who | When | Behaviour |
 |---|---|---|
-| Spülmaschine | 12 Uhr statt Drucker | wirft Teller im Fächer und im Kreis, bleibt dann stehen und stößt nach einer Ankündigung Dampf aus, der Pfützen hinterlässt |
-| Warteschlange | 15 Uhr statt Meeting | eine Kette hungriger Kollegen, die sich wie eine Schlange bewegt und den Spieler einkreist, vorprescht und Teller wirft. Schaden an den Gästen geht zum Teil an den Kopf, je weniger Leben, desto kürzer |
+| Dishwasher | 12:00 instead of the printer | throws plates in a fan and in a circle, then stands still and, after a warning, blows out steam that leaves puddles |
+| Queue | 15:00 instead of the meeting | a chain of hungry colleagues that moves like a snake, encircles the player, lunges forward and throws plates. Damage to the guests partly goes to the head, the less health, the shorter it gets |
 
-Eigene Gegner ersetzen vorhandene, statt dazuzukommen. Enrico möchte in jedem Stockwerk eigene (25.12.2026), deshalb bekommt jeder normale Gegner in der Kantine einen Vertreter. Werte und Verhalten bleiben wie beim Original, nur die Suppenterrine hinterlässt zusätzlich eine Pfütze. Berater und Quasselstrippe sind Kollegen und kommen überall vor.
+Its own enemies replace existing ones instead of being added on top. Enrico wants every floor to have its own (2026-12-25), so every normal enemy gets a counterpart in the canteen. Values and behaviour stay as in the original, only the soup tureen additionally leaves a puddle. The consultant and the chatty colleague are colleagues and appear everywhere.
 
-| Im Büro | In der Kantine |
+| In the office | In the canteen |
 |---|---|
-| Haftnotiz | Erbse |
-| E-Mail | Fliege |
-| Ordner | Suppenterrine |
-| Telefon | Mikrowelle |
-| Kalender | Torte, zerfällt in Stücke |
-| Tabelle | Speiseplan |
-| Büroklammer-Dieb | Besteckdieb |
-| Kopierer | Waffeleisen |
+| Sticky note | Pea |
+| Email | Fly |
+| Binder | Soup tureen |
+| Phone | Microwave |
+| Calendar | Cake, falls apart into pieces |
+| Spreadsheet | Menu board |
+| Paper clip thief | Cutlery thief |
+| Copier | Waffle iron |
 
-Sie erben vom Original wie die Gegner im Serverraum, siehe „Gegner im Serverraum“ in [decisions.md](decisions.md).
+They inherit from the original like the enemies in the server room, see "Enemies in the server room" in [decisions.md](decisions.md).
 
-## Schwierigkeit
-- **Zielwert:** Der Serverraum hat inzwischen eigene Bosse, sein alter Messwert (8 von 24) gilt danach nicht mehr. Mit ihnen gewann der kluge Bot 108 von 200 Runden. In der Kantine soll er etwa 5 bis 10 Prozentpunkte seltener gewinnen, also in 44 bis 49 % der Runden. Vor dem Ausgleich wird der Serverraum noch einmal gemessen.
-- **Bot:** Er weicht dem Kellenschlag aus, sieht aber weder Kabel noch Tabletts, Pfützen oder die Suppenwelle. Er schneidet also schlechter ab als ein Mensch, was beim Vergleich zählt. Den letzten Eindruck muss Enrico im Spiel geben.
-- **Gegenprobe:** Großraumbüro und Serverraum werden nach jedem Pull Request nachgemessen, der gemeinsamen Code ändert.
+## Difficulty
+- **Target:** The server room now has bosses of its own, after which its old measurement (8 of 24) no longer applies. With them, the smart bot won 108 of 200 runs. In the canteen it should win about 5 to 10 percentage points less often, so 44 to 49% of the runs. The server room is measured once more before balancing.
+- **Bot:** It dodges the ladle strike, but sees neither cables nor trays, puddles or the soup wave. So it does worse than a human, what counts is the comparison. Enrico has to give the final impression by playing.
+- **Cross-check:** The open-plan office and server room are measured again after every pull request that changes shared code.
 
-## Pull Requests
-Jeder Stand auf `main` geht sofort live. Deshalb ist die Kantine erst wählbar, wenn man einen ganzen Tag darin spielen kann.
+## Pull requests
+Every state of `main` goes live immediately. So the canteen can only be selected once a whole day in it is playable.
 
-1. **Stockwerke als Daten:** Bosse, Endboss, Boden, Umgebung, Bedingung zum Freischalten und Texte kommen je Stockwerk aus `PLACES` und `src/lang/`. Möbel und Boden stehen in `LAYOUTS` (`map.js`) und `FLOORS` (`render.js`). Dazu der Erfolg „Update verschoben“ für den Sieg im Serverraum. Sonst ändert sich im Spiel nichts.
-2. **Kantine spielbar:** Umgebung, Kantinenchefin, Auswahl im Personalbüro, Ton und Texte in beiden Sprachen. Um 12 und 15 Uhr kommen vorerst Drucker und Meeting.
-3. **Eigene Bosse:** Spülmaschine und Warteschlange, danach erste Messung.
-4. **Eigene Gegner:** die acht Vertreter aus der Tabelle oben, danach zweite Messung.
-5. **Abschluss:** Ausgleich nach Zielwert, Aufnahme in die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
+1. **Floors as data:** Bosses, final boss, floor, surroundings, unlock condition and texts come from `PLACES` and `src/lang/` for each floor. Furniture and floor are in `LAYOUTS` (`map.js`) and `FLOORS` (`render.js`). Plus the achievement "Update postponed" for winning in the server room. Nothing else changes in the game.
+2. **Canteen playable:** surroundings, head cook, selection in the HR office, sound and texts in both languages. For now, printer and meeting come at 12:00 and 15:00.
+3. **Its own bosses:** dishwasher and queue, then the first measurement.
+4. **Its own enemies:** the eight counterparts from the table above, then the second measurement.
+5. **Completion:** balancing towards the target, inclusion in the daily shift. Measurements move to [decisions.md](decisions.md).
 
-**Reihenfolge mit anderen Arbeiten:** Pull Request 1 beginnt, sobald „Serverschrank und Hacker“ gemergt ist, weil dort dieselben Stellen für die Bosse entstehen (erledigt). Ausgeglichen wird erst, wenn auch Figuren, Büroklammer-Dieb, Kopierer und Schaumstoffblaster gemergt sind.
+**Order with other work:** Pull request 1 starts as soon as "Server cabinet and hacker" is merged, because the same places for the bosses are created there (done). Balancing only happens once characters, paper clip thief, copier and foam blaster are merged too.
 
-## Prüfungen
+## Checks
 - **`tests/check.js`:**
-  - Freischalten
-  - Verteilung in der täglichen Schicht
-  - Rutschen, und Tabletts, die Spieler und Gegner treffen
-  - Sieg über die Kantinenchefin
-  - Bosse im Fortschrittsbalken
-  - ein ganzer Tag mit dem Bot
-- **`tests/simulation.js`:** `--place canteen` ergänzen.
-- **Browser:** Stockwerkauswahl mit drei Einträgen in Desktop- und Handygröße.
+  - unlocking
+  - distribution in the daily shift
+  - sliding, and trays that hit the player and enemies
+  - victory over the head cook
+  - bosses in the progress bar
+  - a whole day with the bot
+- **`tests/simulation.js`:** add `--place canteen`.
+- **Browser:** floor selection with three entries in desktop and phone size.

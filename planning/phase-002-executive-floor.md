@@ -1,83 +1,83 @@
-# Phase 002: Chefetage
+# Phase 002: Executive floor
 
-**Stand:** geplant. Dass die Chefetage kommt, hat Enrico am 26.12.2026 entschieden. Gegner, Bosse und Zahlen unten sind Vorschläge von Claude, solange nichts anderes dabeisteht.
+**Status:** planned. Enrico decided on 2026-12-26 that the executive floor is coming. Enemies, bosses and numbers below are suggestions by Claude unless stated otherwise.
 
-Die Chefetage wird das vierte Stockwerk. Man läuft über Teppich und Marmor, lässt sich von Drehtüren herumwirbeln und trifft um 17 Uhr auf den Vorstand: drei Gegner, die sich gegenseitig schützen.
+The executive floor becomes the fourth floor. You walk over carpet and marble, get whirled around by revolving doors and meet the executive board at 17:00: three opponents who protect each other.
 
-## Eckdaten
-- **Freischalten:** durch einen Sieg in der Kantine. Den Erfolg dafür („Aufgegessen“) gibt es schon, frühere Siege zählen also.
-- **Gehalt:** 75 % mehr als im Großraumbüro. Bisher waren es je Stockwerk 25 Prozentpunkte mehr.
-- **Erfolg:** Ein Sieg bringt 350 €, in der Kantine sind es 300 €.
-- **Kennung im Code:** `executive`
+## Key facts
+- **Unlocking:** by winning in the canteen. The achievement for this ("Clean plate") already exists, so earlier wins count.
+- **Pay:** 75% more than in the open-plan office. So far it has been 25 percentage points more per floor.
+- **Achievement:** A win brings €350, in the canteen it is €300.
+- **ID in the code:** `executive`
 
-## Umgebung
-Wie in den anderen Stockwerken wirkt alles auch auf Gegner.
+## Surroundings
+As on the other floors, everything also affects enemies.
 
-- **Aussehen:** dunkelroter Teppich, dazwischen breite Bahnen aus hellem Marmor. Als Möbel lange Konferenztische aus dunklem Holz, Ledersessel, Säulen und Pflanzen in goldenen Kübeln.
-- **Marmor:** frisch poliert. Spielfigur und Gegner sind darauf schneller, lenken aber normal. So bleibt er anders als die Suppe in der Kantine.
-- **Drehtüren:** Sie stehen auf dem Marmor und drehen sich langsam. Wer hineinläuft, wird eine halbe Drehung mitgenommen und auf der anderen Seite hinausgeschoben. Die Spielfigur nimmt dabei keinen Schaden, Gegner fliegen heraus und nehmen etwas Schaden. Fliegende Gegner und Bosse bleiben unberührt.
+- **Look:** dark red carpet with wide lanes of light marble in between. As furniture, long conference tables made of dark wood, leather armchairs, columns and plants in golden pots.
+- **Marble:** freshly polished. The player and enemies are faster on it, but steer normally. That keeps it different from the soup in the canteen.
+- **Revolving doors:** They stand on the marble and turn slowly. Anyone who walks into one is carried along for half a turn and pushed out on the other side. The player takes no damage from this, enemies are flung out and take some damage. Flying enemies and bosses are not affected.
 
-## Vorstand (17 Uhr)
-Der Chef im Großraumbüro ist ein Einzelner, der losstürmt und mit Aktenkoffern wirft. Der Vorstand stürmt nie, sondern arbeitet zusammen.
+## Executive board (17:00)
+The boss in the open-plan office is a loner who charges and throws briefcases. The board never charges, it works together.
 
-- **Schutz:** Immer eines der drei Mitglieder hat das Wort. Es greift an und nimmt vollen Schaden. Die beiden anderen schützt so lange ein goldener Schirm, durch den nur ein Viertel des Schadens kommt. Alle 7 Sekunden wechselt das Wort. Linien zwischen den dreien und eine Sprechblase zeigen, wer dran ist.
-- **Weniger werden:** Ist eines besiegt, wechseln sich die beiden anderen schneller ab. Das letzte hat keinen Schutz mehr, greift dafür öfter an.
-- **Sieg:** Der Tag ist gewonnen, wenn alle drei besiegt sind. Der Balken oben zeigt das Leben von allen zusammen.
-- **Leben:** je 6.000, zusammen 18.000. Durch den Schutz dauert der Kampf länger als bei anderen Bossen mit gleich viel Leben. Angepasst wird in vollen Tausendern.
+- **Protection:** One of the three members always has the floor. That member attacks and takes full damage. Meanwhile the other two are protected by a golden shield that lets only a quarter of the damage through. The floor passes on every 7 seconds. Lines between the three and a speech bubble show whose turn it is.
+- **Getting fewer:** Once one is defeated, the other two take turns faster. The last one has no protection left, but attacks more often.
+- **Victory:** The day is won once all three are defeated. The bar at the top shows the health of all of them together.
+- **Health:** 6,000 each, 18,000 together. Because of the protection, the fight takes longer than with other bosses with the same health. Adjustments are made in full thousands.
 
-| Mitglied | Kennung | Angriff |
+| Member | ID | Attack |
 |---|---|---|
-| Vorstandsvorsitzende | `ceo` | **Aktienkurs:** Eine Zickzacklinie erscheint am Boden, nach einer Sekunde schlägt der Kurs entlang der Linie ein |
-| Finanzvorstand | `cfo` | **Rotstift:** Streicht nacheinander drei gerade, vorher angezeigte Bahnen durch und wirft Münzen im Fächer |
-| Personalvorständin | `chro` | **Umstrukturierung:** Alle drei tauschen nach einer Ankündigung die Plätze, danach fliegen Kündigungen im Kreis |
+| Chief executive officer | `ceo` | **Share price:** A zigzag line appears on the floor, after one second the price crashes down along the line |
+| Chief financial officer | `cfo` | **Red pencil:** Strikes through three straight lanes one after another, each shown beforehand, and throws coins in a fan |
+| Chief human resources officer | `chro` | **Restructuring:** All three swap places after a warning, then dismissal letters fly in a circle |
 
-## Bosse um 12 und 15 Uhr
-| Wer | Wann | Verhalten |
+## Bosses at 12:00 and 15:00
+| Who | When | Behaviour |
 |---|---|---|
-| Aktenvernichter (`shredder`) | 12 Uhr statt Drucker, 1.000 Leben | wirft Papierstreifen und bleibt dann stehen und saugt: Spielfigur, Gegner und liegende Erfahrung zieht es zu ihm hin. Gegner, die hineingeraten, zerfallen. Erfahrung wirft er danach vollständig wieder aus |
-| Aufsichtsrat im Golfwagen (`golfcart`) | 15 Uhr statt Meeting, 4.000 Leben | fährt weite Bögen durch den Raum und überfährt dabei auch Gegner. Zum Abschlag hält er an und schlägt Golfbälle, die einmal vom Bildrand abprallen |
+| Paper shredder (`shredder`) | 12:00 instead of the printer, 1,000 health | throws strips of paper, then stands still and sucks: it pulls the player, enemies and experience lying around towards itself. Enemies that get into it fall apart. Afterwards it throws all of the experience back out |
+| Supervisory board in a golf cart (`golfcart`) | 15:00 instead of the meeting, 4,000 health | drives wide curves through the room and also runs over enemies. To tee off, it stops and hits golf balls that bounce off the edge of the screen once |
 
-Sie zählen wie in den anderen Stockwerken für die Erfolge von Drucker und Meeting.
+As on the other floors, they count towards the achievements for the printer and the meeting.
 
-## Gegner
-Jeder normale Gegner bekommt einen Vertreter mit gleichen Werten und gleichem Verhalten (Vorgabe von Enrico). Berater, Quasselkollege, Mikromanagerin und erkältete Kollegin kommen auch hier vor.
+## Enemies
+Every normal enemy gets a counterpart with the same values and the same behaviour (requirement by Enrico). The consultant, chatty colleague, micromanager and colleague with a cold appear here too.
 
-| Im Büro | In der Chefetage | Kennung |
+| In the office | On the executive floor | ID |
 |---|---|---|
-| Haftnotiz | Visitenkarte | `card` |
-| E-Mail | Papierflieger aus einer Aktie | `share` |
-| Ordner | Tresor | `safe` |
-| Telefon | Konferenzspinne, das Telefon für den Besprechungstisch, hier mit Beinen | `spider` |
-| Kalender | Organigramm, zerfällt in Kästchen | `orgchart`, `orgbox` |
-| Tabelle | Präsentation, schießt Aufzählungspunkte | `slides` |
-| Büroklammer-Dieb | Sparschwein | `piggybank` |
-| Kopierer | Unterschriftenautomat | `autopen` |
+| Sticky note | Business card | `card` |
+| Email | Paper plane made from a share certificate | `share` |
+| Binder | Safe | `safe` |
+| Phone | Conference spider, the phone for the meeting table, here with legs | `spider` |
+| Calendar | Org chart, falls apart into boxes | `orgchart`, `orgbox` |
+| Spreadsheet | Presentation, shoots bullet points | `slides` |
+| Paper clip thief | Piggy bank | `piggybank` |
+| Copier | Signature machine | `autopen` |
 
-## Schwierigkeit
-- **Zielwert:** Der kluge Bot gewann in der Kantine zuletzt 83 von 160 Runden (52 %). In der Chefetage soll er ohne Käufe 5 bis 10 Prozentpunkte seltener gewinnen, also in 42 bis 47 %. Vor dem Ausgleich wird die Kantine noch einmal gemessen.
-- **Voll ausgebaute Spielstände:** Mit allen Upgrades gewann der Bot am Quartalsabschluss im Serverraum 56 von 60 Runden. Das wird hier auch gemessen. Der Zielwert ohne Käufe geht vor. Bleibt es mit allen Upgrades zu leicht, entscheidet Enrico, ob es dafür etwas Eigenes gibt.
-- **Bot:** Er muss die Bahnen und den Kurs am Boden sehen, sonst ist der Vergleich mit der Kantine verzerrt. Drehtüren und Sog sieht er vorerst nicht.
-- **Gegenprobe:** Wo sich gemeinsamer Code ändert, werden die anderen Stockwerke nachgemessen.
+## Difficulty
+- **Target:** The smart bot most recently won 83 of 160 runs in the canteen (52%). On the executive floor it should win 5 to 10 percentage points less often without purchases, so 42 to 47%. The canteen is measured once more before balancing.
+- **Fully upgraded saves:** With all upgrades, the bot won 56 of 60 runs at the end of quarter in the server room. This is measured here too. The target without purchases takes priority. If it stays too easy with all upgrades, Enrico decides whether there will be something separate for that.
+- **Bot:** It has to see the lanes and the price line on the floor, otherwise the comparison with the canteen is skewed. For now it does not see revolving doors and suction.
+- **Cross-check:** Where shared code changes, the other floors are measured again.
 
-## Tägliche Schicht
-Die Chefetage kommt mit dem letzten Pull Request dazu, ohne Startdatum. Danach ist das Großraumbüro an etwa 40 % der Tage dran, die drei anderen an je 20 %. Spielbar ist sie dort auch, wenn sie sonst noch gesperrt ist.
+## Daily shift
+The executive floor joins with the last pull request, without a start date. After that, the open-plan office comes up on about 40% of the days, the three others on 20% each. It is playable there even if it is otherwise still locked.
 
-## Pull Requests
-Jeder Stand auf `main` geht sofort live. Deshalb ist die Chefetage erst wählbar, wenn man einen ganzen Tag darin spielen kann.
+## Pull requests
+Every state of `main` goes live immediately. So the executive floor can only be selected once a whole day in it is playable.
 
-1. **Chefetage spielbar:** Umgebung, Vorstand, Auswahl im Personalbüro, Titelbild, fünf Musikstücke, Texte in beiden Sprachen und der Erfolg. Um 12 und 15 Uhr kommen vorerst Drucker und Meeting, dazu die Gegner aus dem Büro. Erste Messung.
-2. **Eigene Bosse:** Aktenvernichter und Golfwagen, danach zweite Messung.
-3. **Eigene Gegner:** die acht Vertreter aus der Tabelle.
-4. **Abschluss:** Ausgleich nach Zielwert, Aufnahme in die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
+1. **Executive floor playable:** surroundings, executive board, selection in the HR office, title picture, five music tracks, texts in both languages and the achievement. For now, printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
+2. **Its own bosses:** paper shredder and golf cart, then the second measurement.
+3. **Its own enemies:** the eight counterparts from the table.
+4. **Completion:** balancing towards the target, inclusion in the daily shift. Measurements move to [decisions.md](decisions.md).
 
-## Prüfungen
+## Checks
 - **`tests/check.js`:**
-  - Freischalten, auch mit einem früheren Sieg in der Kantine
-  - Verteilung in der täglichen Schicht
-  - Marmor und Drehtüren mit Spielfigur und Gegnern
-  - Schutz im Vorstand: Wechsel, ein Viertel Schaden, kein Schutz für das letzte Mitglied
-  - Sieg erst nach allen dreien, auch wenn zwei gleichzeitig fallen
-  - Aktenvernichter gibt eingesaugte Erfahrung vollständig zurück
-  - ein ganzer Tag mit dem Bot
-- **`tests/simulation.js`:** `--place executive` ergänzen.
-- **Browser:** Stockwerkauswahl mit vier Einträgen in Desktop- und Handygröße.
+  - unlocking, also with an earlier win in the canteen
+  - distribution in the daily shift
+  - marble and revolving doors with the player and enemies
+  - protection in the board: handover, a quarter of the damage, no protection for the last member
+  - victory only after all three, even if two fall at the same time
+  - the paper shredder gives back all of the experience it sucked in
+  - a whole day with the bot
+- **`tests/simulation.js`:** add `--place executive`.
+- **Browser:** floor selection with four entries in desktop and phone size.
