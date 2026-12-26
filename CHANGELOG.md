@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.88] - 2026-12-26
+
+### Added
+- The mail room has its own enemies: postage stamp, airmail letter, parcel, doorbell, mailbag with letters, customs form, carrier pigeon and franking machine. They are as strong as their counterparts in the open-plan office. ([#87](https://github.com/enr-beck/cubicle-survivors/pull/87))
+- Picture of the mail room in the README (for development). ([#87](https://github.com/enr-beck/cubicle-survivors/pull/87))
+
+### Changed
+- The mail room now takes part in the daily shift. The open-plan office still appears on about 40% of the days, the four other floors on 15% each. ([#87](https://github.com/enr-beck/cubicle-survivors/pull/87))
+- Enemies in the mail room deal 4% more damage. ([#87](https://github.com/enr-beck/cubicle-survivors/pull/87))
+
 ## [0.1.87] - 2026-12-26
 
 ### Added

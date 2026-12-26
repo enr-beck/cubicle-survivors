@@ -15,11 +15,11 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 | Open-plan office | 50% | 82 of 160 (51%) | 96 of 160 | 1.08 | 1.1 |
 | Server room | 40% | 68 of 160 (43%) | 86 of 160 | 1.08 | 1.2 |
 | Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
-| Mail room, step 2 | 25% | 93 of 320 (29%) | 39 of 160 | 1.32 | 1.32 |
+| Mail room | 25% | 80 of 320 (25%) | 93 of 320 | 1.37 | 1.32 |
 | Executive floor | 20 to 25% | 73 of 320 (23%) | 59 of 160 | 1.45 | 1.4 |
 
 - **Executive floor measured again:** Until version 0.1.81 the bot could not see the board's price line and red pencil, although this file said so, because `test.s` in `src/main.js` did not pass them on. The 21% of the first measurement came from that. With them it won 59 of 160 (37%) with damage 1.22 and number 1.32, more often than in the canteen. With damage 1.32 and 1.35 and number 1.36 it was 39 and 53 of 160.
-- **Mail room with its own bosses:** The meeting had called helpers, the guard dog comes alone. With the values of step 1 (damage 1.2, number 1.28) and a slower dog the bot therefore won 62 of 160 (39%). With the current ones it was 40 and 53 of 160. That is still a bit above the target, the final adjustment follows with its own enemies in step 3.
+- **Mail room with its own bosses:** The meeting had called helpers, the guard dog comes alone. With the values of step 1 (damage 1.2, number 1.28) and a slower dog the bot therefore won 62 of 160 (39%). With damage 1.32 and number 1.32 it was 93 of 320 (29%), with the current 1.37 it is 80 of 320. Its own enemies have the same values as those of the office and change nothing.
 - **Where the values are:** `dm` and `count` per floor in `PLACES` in `src/data/days.js`. They also apply in the daily shift. `dm` covers all damage to the player, including bosses, cables and trays.
 - **More enemies, same experience:** 30% more enemies alone changed nothing in the server room (57 of 100), presumably because they also bring more experience. So experience is divided by `count` when it is collected. With that it was 43 of 100. This also applies to the experience of bosses.
 - **Not only damage:** With 30% more damage alone, the bot won 32 of 100 runs in the server room, but many ended before 13:00.
@@ -174,6 +174,8 @@ The executive floor still had the printer and the meeting from the office. After
 |---|---|---|---|---|
 | Won | 26 of 60 | 21 of 60 | 15 of 60 | 7 of 60 |
 
+The mail room came later, there it is 13 of 60.
+
 With the [extra effects for weak upgrades](#extra-effects-for-weak-upgrades) it is a little easier again.
 
 Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
@@ -200,7 +202,7 @@ Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 
 Measured again with version 0.1.86, in which the bot sees the attacks of the board and enemies on the executive floor deal more damage: office clerk without upgrades 55 of 160 (34%). Not adjusted, the other values here are older.
 
-With the three bosses of the mail room, so fifteen in total, it is 45 of 160 (28%), median length of a win 6:33. Not adjusted.
+With the three bosses of the mail room, so fifteen in total, it is 45 of 160 (28%), median length of a win 6:33. Not adjusted. Enemies in the mail room have dealt 4% more damage since then.
 
 Without upgrades, most runs end at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
 
@@ -311,15 +313,15 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 ## Floors
 - **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.
 - **Winning in the server room:** It brings the achievement "Update postponed" with €250 and unlocks the canteen.
-- **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about 20% of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
+- **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about 15% of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
 
-- **Mail room:** Conveyor belts carry the player and enemies at 70 pixels per second, slower than the slowest character while slowed down. Flying enemies, bosses, a rolling player and XP stay where they are. Parcels fall out of chutes onto marked spots. It pays 75% more, opens with a win in the canteen and does not appear in the daily shift yet. Until step 3 of [phase 003](phase-003-mail-room.md), the enemies from the office stand in.
+- **Mail room:** Conveyor belts carry the player and enemies at 70 pixels per second, slower than the slowest character while slowed down. Flying enemies, bosses, a rolling player and XP stay where they are. Parcels fall out of chutes onto marked spots. It pays 75% more, opens with a win in the canteen and appears in about 15% of the daily shifts. Every normal enemy has a counterpart with the same values. Details are in [phase 003](phase-003-mail-room.md).
 - **Pneumatic tube:** Replaces the printer. Nothing can hit it while it is in the floor, but that never lasts longer than 1.2 seconds. The openings are never right under the player.
 - **Guard dog:** Replaces the meeting. It aims every leap anew and keeps to the line shown. While it is out of breath it takes 50% more damage. Its bark does no damage, it only pushes, and enemies too. Once defeated, it gets a bone and trots off (`strays` in `game`, only for show).
 - **Parcel sorting machine:** Rolls out belts that pull the player in, drops fragile parcels that burst, and sweeps a beam across a quarter of the room. On its belts the normal ones have no effect, both together could be faster than the player.
 - **Where new floors go:** wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
-- **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays twice as much as the open-plan office and opens with a win in the mail room. It appears in about 20% of the daily shifts, like the server room and the canteen, the open-plan office in about 40%. Every normal enemy has a counterpart with the same values. Details are in [phase 002](phase-002-executive-floor.md).
+- **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays twice as much as the open-plan office and opens with a win in the mail room. It appears in about 15% of the daily shifts, like the server room, the canteen and the mail room, the open-plan office in about 40%. Every normal enemy has a counterpart with the same values. Details are in [phase 002](phase-002-executive-floor.md).
 - **Executive board:** The boss of 17:00 consists of three members with 6,000 health each. The one who has the floor attacks and is fully vulnerable, only a quarter of the damage gets through to the others. The day is won once all three are defeated, other bosses in the room do not matter.
 - **Paper shredder:** Replaces the printer. Its suction pulls the player at 125 pixels per second at most, so walking away always works. Enemies that get into it are defeated normally and drop their XP. It gives back all XP it swallowed, also when it is defeated. XP that is already flying to the player is left alone.
 - **Golf cart:** Replaces the meeting. It steers slowly and drives on when it is close, which gives the wide curves. Dashed lines show where the golf balls will fly, they bounce once off the edge of the standard view like the office chair.

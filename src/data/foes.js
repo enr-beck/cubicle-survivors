@@ -79,6 +79,16 @@ export const FOE = {
   slides: like('xls', { shot: 'bulletpoint' }),
   piggybank: like('thief'),
   autopen: like('copier'),
+  /* mail room */
+  stamp: like('note'),
+  airmail: like('mail'),
+  crate: like('binder'),
+  doorbell: like('phone'),
+  mailbag: like('cal', { parts: 'letter' }),
+  letter: like('mini'),
+  customs: like('xls', { shot: 'barcode' }),
+  pigeon: like('thief'),
+  franker: like('copier'),
   printer: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 4000, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   /* server room only: server cabinet instead of the printer, hacker instead of the meeting */
