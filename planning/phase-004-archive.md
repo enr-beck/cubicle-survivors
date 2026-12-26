@@ -1,6 +1,6 @@
 # Phase 004: Basement archive
 
-**Status:** in progress, steps 1 and 2 are done. Enrico commissioned the archive on 2026-12-26 and confirmed this plan on the same day. Names, values and attacks below are suggestions by Claude.
+**Status:** done. Enrico commissioned the archive on 2026-12-26 and confirmed this plan on the same day. Names, values and attacks below are suggestions by Claude.
 
 The archive becomes the fifth floor, between the mail room and the executive floor. Narrow aisles run between the shelves, there is little light, and at 17:00 the forgotten archivist is waiting.
 
@@ -61,8 +61,8 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 
 ## Difficulty
 - **Target:** Six floors have to fit between 50% and 20%. For the smart bot without purchases: mail room 27% (so far 25%), archive 24%, executive floor 21% (so far 20 to 25%). The targets for the other floors stay.
-- **Values:** `dm` 1.37, `count` 1.32 and `foeHp` 1.18, for now as in the mail room. After step 1 the bot won 29 of 160 (18%), after step 2 40 of 160 (25%) with the same values, and 39 of 160 (24%) with the status effects. Adjustments are made through damage and number of enemies, boss health stays in full thousands.
-- **Measuring:** 160 runs after each step. At the end 640 each in the mail room, archive and executive floor. The standard error is then still just under 2 percentage points, so the order of these three can only be shown roughly. Also stress 5 with all upgrades at the end of quarter.
+- **Values:** `dm` 1.37, `count` 1.32 and `foeHp` 1.18, as in the mail room. After step 1 the bot won 29 of 160 (18%), after step 2 40 of 160 (25%) with the same values, and 39 of 160 (24%) with the status effects. With its own enemies it was 62 of 320 (19%), so 101 of 480 (21%) together. Damage 1.32 hardly changed that (71 of 320). Adjustments are made through damage and number of enemies, boss health stays in full thousands.
+- **Measuring:** 160 runs after each step. At the end 320 in the archive and 160 each in the mail room and on the executive floor, instead of the 640 each planned at first. The standard error is 2 to 4 percentage points, so the order of these three can only be shown roughly. Also stress 5 with all upgrades at the end of quarter.
 - **Bot:** It has to see the shelf walls, black bars, falling shelves and returning cards, and it has to walk into the circle of the deletion deadline. New attacks must be passed on in `test.s` in `src/main.js`.
 - **The bot does not notice the darkness.** For humans the archive is therefore harder than measured. Enrico's impression after step 1 counts more here than the number.
 - **Getting stuck:** The bot and enemies only sidestep furniture, they don't look for a path. Too many got stuck at first, so the shelves were shortened from 280 to 220 pixels, and enemies walk all the way past them.
@@ -79,7 +79,7 @@ Every state of `main` goes live immediately. So the archive can only be selected
 
 1. **Archive playable (done):** shelves, light, forgotten archivist with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement, new pay and order of the floors. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
 2. **Its own bosses (done):** rolling shelf and data protection officer with portraits, second measurement.
-3. **Its own enemies and completion:** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
+3. **Its own enemies and completion (done):** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
 
 ## Checks
 - **`tests/check.js`:**

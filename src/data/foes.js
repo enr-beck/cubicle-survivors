@@ -89,6 +89,16 @@ export const FOE = {
   customs: like('xls', { shot: 'barcode' }),
   pigeon: like('thief'),
   franker: like('copier'),
+  /* archive */
+  indexcard: like('note'),
+  bat: like('mail'),
+  archivebox: like('binder'),
+  microfilm: like('phone'),
+  bundle: like('cal', { parts: 'leaf' }),
+  leaf: like('mini'),
+  inventory: like('xls', { shot: 'shelfmark' }),
+  mouse: like('thief'),
+  fax: like('copier'),
   printer: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 4000, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   /* server room only: server cabinet instead of the printer, hacker instead of the meeting */
