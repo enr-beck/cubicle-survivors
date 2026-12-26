@@ -25,7 +25,9 @@
      In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
      In the archive it sees everything the bosses do and walks to the gaps in the shelf walls and into the circle of
      the deletion deadline, but it does not notice how dark it is.
-     On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects. */
+     On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects.
+     In the car park it sees cars that are moving and everything the company car does. It walks between the cones of
+     the headlights and to the free lane of the motorcade, but it does not read the barriers. */
 
   /* Belts and scanner beam of the sorting machine count as lines too. It looks a little ahead of the beam. */
   const ray = (q, a, length) => ({
@@ -57,6 +59,10 @@
       .filter((q) => q.t > 0)
       .map((q) => ray({ x: q.x - Math.cos(q.a) * 165, y: q.y - Math.sin(q.a) * 165 }, q.a, 330)),
     ...(s.bars || []).map((q) => ray({ x: q.x - 115, y: q.y }, 0, 230)),
+    ...(s.cars || [])
+      .filter((q) => q.v > 60)
+      .map((q) => ray({ x: q.x - q.dir * 74, y: q.y }, q.dir > 0 ? 0 : Math.PI, 150 + q.v)),
+    ...(s.foes || []).filter((e) => e.race).map((e) => ray(e, e.race.a, e.race.left)),
     ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap.a, e.leap.left)),
   ];
   /* Where coffee and parcels land and the pneumatic tube may come out */
@@ -67,8 +73,22 @@
   ];
 
   /* Way to the place where it is safe, or null if it is already there: the circle of the deletion deadline or the
-     gap of the next shelf wall that has not passed yet */
-  const shelter = ({ p, deadline, walls = [] }) => {
+     gap of the next shelf wall that has not passed yet, in the car park the free lane or the way out of the headlights */
+  const shelter = ({ p, deadline, walls = [], convoy, foes }) => {
+    if (convoy) {
+      const y = convoy.y + convoy.free * 112 - p.y;
+      return Math.abs(y) > 20 ? [0, Math.sign(y)] : null;
+    }
+    const car = foes.find((e) => e.beams);
+    if (car) {
+      const { a, n, side } = car.beams,
+        /* the middle of the gap, seen from the car */
+        w = n % 2 ? a - side * 0.5 : a,
+        now = Math.atan2(p.y - car.y, p.x - car.x),
+        turn = Math.atan2(Math.sin(w - now), Math.cos(w - now));
+      if (Math.abs(turn) < 0.06) return null;
+      return [-Math.sin(now) * Math.sign(turn), Math.cos(now) * Math.sign(turn)];
+    }
     if (deadline) {
       const x = deadline.x - p.x,
         y = deadline.y - p.y,

@@ -11,6 +11,7 @@ import { cookAttack, slip } from './canteen.js';
 import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { carry, sorterAttack } from './mailroom.js';
+import { companyCarMove } from './carpark.js';
 import { archivistAttack } from './archive.js';
 import { privacyAttack, rollshelfAttack } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
@@ -204,6 +205,7 @@ export function brain(e, dt) {
   if (e.k === 'rollshelf' && !rollshelfAttack(e, a, dt)) v = 0;
   if (e.k === 'privacy' && !privacyAttack(e, dt)) v = 0;
   if (e.k === 'archivist') v = archivistAttack(e, a, v, d, dt);
+  if (e.k === 'companycar') [a, v] = companyCarMove(e, a, v, d, dt);
   if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;
   if (e.k === 'update') {
@@ -238,7 +240,13 @@ export function brain(e, dt) {
       e.act = 2.4;
     }
   }
-  if ((e.k === 'meeting' || e.k === 'manager') && e.tele <= 0 && e.dash <= 0 && e.act <= 0) {
+  /* the boss, also after getting out of the company car */
+  if (
+    (e.k === 'meeting' || e.k === 'manager' || e.foot) &&
+    e.tele <= 0 &&
+    e.dash <= 0 &&
+    e.act <= 0
+  ) {
     e.n++;
     const m = e.n % 3;
     if (m === 1) {

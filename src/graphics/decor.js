@@ -2,7 +2,7 @@
    for an enemy, experience or danger. Fixed for each chunk, depending only on its position. */
 import { TAU, floor, seededRandom } from '../util.js';
 import { g } from '../canvas.js';
-import { CS, beltAt, props } from '../game/map.js';
+import { CS, beltAt, onLane, props } from '../game/map.js';
 
 const SCALE = 2,
   SHADOW = 'rgba(10,30,40,.22)',
@@ -370,6 +370,65 @@ const EXECUTIVE = {
   ],
   scuffs: scuffs('rgba(40,10,24,.2)'),
 };
+/* Car park. No loose tickets, those will walk around. */
+const CARPARK = {
+  oil: [
+    110,
+    (c, r) => {
+      for (const [n, col] of [
+        [7, 'rgba(24,22,34,.3)'],
+        [4, 'rgba(110,90,150,.16)'],
+      ])
+        for (let i = 0; i < n; i++) {
+          c.fillStyle = col;
+          c.beginPath();
+          c.ellipse((r() - 0.5) * 44, (r() - 0.5) * 26, 8 + r() * 14, 6 + r() * 8, 0, 0, TAU);
+          c.fill();
+        }
+    },
+  ],
+  crack: [
+    110,
+    (c) =>
+      stroke(
+        c,
+        'rgba(24,22,34,.3)',
+        2,
+        'M-46-20L-24-8L-14 6L8 2L22 18L46 22M-14 6L-22 24M8 2L16-18L34-24',
+      ),
+  ],
+  nut: [
+    30,
+    (c) => {
+      stroke(c, 'rgba(24,22,34,.3)', 4, 'M-4 2L0-2L6 0L6 5L2 8L-3 6Z');
+      stroke(c, '#a3a9b4', 3.4, 'M-6-1L-2-5L4-3L4 2L0 5L-5 3Z');
+    },
+  ],
+  leaves: [
+    90,
+    (c, r) => {
+      for (let i = 0; i < 6; i++) {
+        c.save();
+        c.translate((r() - 0.5) * 60, (r() - 0.5) * 50);
+        c.rotate(r() * TAU);
+        fill(c, i % 2 ? '#9a8a5c' : '#a07658', 'M-8 0Q0-7 8 0Q0 7-8 0Z');
+        c.restore();
+      }
+    },
+  ],
+  tread: [
+    130,
+    (c) => {
+      for (const y of [-14, 14]) {
+        stroke(c, 'rgba(24,22,34,.17)', 9, `M-56 ${y + 8}Q0 ${y - 12} 56 ${y + 4}`);
+        c.setLineDash([3, 5]);
+        stroke(c, 'rgba(200,205,215,.1)', 9, `M-56 ${y + 8}Q0 ${y - 12} 56 ${y + 4}`);
+        c.setLineDash([]);
+      }
+    },
+    'own',
+  ],
+};
 const ITEMS = {
     office: OFFICE,
     server: SERVER,
@@ -377,6 +436,7 @@ const ITEMS = {
     mailroom: MAILROOM,
     archive: ARCHIVE,
     executive: EXECUTIVE,
+    carpark: CARPARK,
   },
   images = {};
 
@@ -401,6 +461,7 @@ const MATS = {
   canteen: ['table', 108, 112, 216, 136, 'rgba(96,56,32,.2)', 'rgba(255,240,214,.2)'],
   mailroom: ['packingtable', 96, 94, 192, 112, 'rgba(26,32,48,.2)', 'rgba(255,217,74,.35)'],
   archive: ['shelf', 122, 62, 244, 78, 'rgba(28,22,34,.22)', 'rgba(255,233,176,.14)'],
+  carpark: ['longcar', 88, 66, 176, 78, 'rgba(24,22,34,.14)', 'rgba(255,255,255,.4)'],
   executive: ['longtable', 106, 104, 212, 122, 'rgba(38,14,34,.28)', 'rgba(224,176,74,.4)'],
 };
 
@@ -431,11 +492,13 @@ function cell(place, i, j) {
       y: (j + r() - 0.5) * CS,
       a: r() * TAU,
     });
-  /* belts move, so nothing may lie on them */
+  /* belts and cars move, so nothing may lie there */
   const lying =
     place === 'mailroom'
       ? items.filter((q) => ![-30, 0, 30].some((v) => beltAt({ x: q.x, y: q.y + v, r: 0 })))
-      : items;
+      : place === 'carpark'
+        ? items.filter((q) => !onLane(q.y, 36))
+        : items;
   const mats = props(i, j)
     .filter((q) => q.k === k)
     .map((q) => ({ x: q.x - left, y: q.y - up, w, h }));

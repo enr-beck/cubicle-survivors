@@ -249,6 +249,7 @@ const LAMP = {
   mailroom: '#eef0dc',
   archive: '#ffe9b0',
   executive: '#ffe6bc',
+  carpark: '#dfeaf0',
 };
 /* Colour that tints the picture towards the evening: afternoon, sunset, dusk */
 const EVENING = {
@@ -282,9 +283,14 @@ const EVENING = {
     [255, 210, 182],
     [172, 138, 182],
   ],
+  carpark: [
+    [255, 255, 255],
+    [232, 226, 236],
+    [176, 168, 204],
+  ],
 };
 /* No evening sun reaches these floors */
-const WINDOWLESS = ['server', 'archive'];
+const WINDOWLESS = ['server', 'archive', 'carpark'];
 
 /* Lights of this frame: x, y, radius, colour, strength */
 let lights = [];

@@ -19,6 +19,7 @@ import { applyLanguage } from './ui/language.js';
 import { deal, choose, strike, decline } from './ui/offers.js';
 import { slots } from './ui/equipment.js';
 import { finish } from './ui/result.js';
+import { carsAround } from './game/carpark.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
 import { hud } from './ui/hud.js';
@@ -115,6 +116,8 @@ if (location.hash === '#test')
         topples: game.topples,
         lanterns: game.lanterns,
         lamps: game.lamps,
+        cars: carsAround(game.p),
+        convoy: game.convoy,
         strays: game.strays,
         kills: game.kills,
         won: game.won,
