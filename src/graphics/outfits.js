@@ -1,6 +1,6 @@
-/* Outfits, die jede Spielfigur tragen kann. Koordinaten wie in art.js: Der Kopf reicht
-   von -15 bis 15 und von -63 bis -36.
-   hat: ersetzt die eigene Kopfbedeckung, back: hinter der Figur, top: davor */
+/* Outfits that every character can wear. Coordinates as in art.js: the head reaches
+   from -15 to 15 and from -63 to -36.
+   hat: replaces the character's own headgear, back: behind the figure, top: in front of it */
 import { box, poly, dot, line, curl } from './primitives.js';
 
 export const OUTFITS = {

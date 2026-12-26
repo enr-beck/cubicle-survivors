@@ -1,15 +1,15 @@
-/* Installierbare App: meldet den Service Worker an, sucht neue Versionen und weist auf sie hin. */
+/* Installable app: registers the service worker, looks for new versions and points them out. */
 import { $ } from './util.js';
 import { game } from './state.js';
 import { showUpdate } from './ui/screens.js';
 
-/* So oft sieht ein offenes Spiel nach, in Millisekunden */
+/* How often an open game checks, in milliseconds */
 const INTERVAL = 5 * 60 * 1000;
 
 export function startServiceWorker() {
   const worker = navigator.serviceWorker;
   if (!worker) return;
-  /* Browser suchen nicht zuverlässig selbst nach einer neuen Offline-Kopie */
+  /* Browsers do not reliably look for a new offline copy by themselves */
   const update = async () => {
     try {
       await (await worker.register('./service-worker.js', { updateViaCache: 'none' })).update();
@@ -22,15 +22,15 @@ export function startServiceWorker() {
   setInterval(updateIfVisible, INTERVAL);
   document.addEventListener('visibilitychange', updateIfVisible);
 
-  /* Der Service Worker wechselt auch beim ersten Besuch oder wenn die Seite schon neu aus dem Netz kam.
-     Veraltet ist sie nur, wenn er die Dateien ihrer eigenen Version gelöscht hat. */
+  /* The service worker also changes on the first visit or if the page already came fresh from the network.
+     The page is only outdated if the service worker has deleted the files of its own version. */
   const { content: version } = document.querySelector('meta[name=version]');
   const compare = async () => {
     game.outdated = !(await caches.has('cubicle-survivors-files-' + version));
     showUpdate();
   };
   worker.addEventListener('controllerchange', () => {
-    /* Der Browser meldet den Wechsel schon, bevor die alten Dateien gelöscht sind */
+    /* The browser reports the change before the old files are deleted */
     const { controller } = worker;
     if (controller.state === 'activated') compare();
     else

@@ -1,5 +1,5 @@
-/* Kleinkram am Boden, nur Deko und kein Hindernis: blass und ohne Umriss, damit ihn niemand für einen
-   Gegner, Erfahrung oder eine Gefahr hält. Liegt je Feld fest, abhängig nur von dessen Lage. */
+/* Small items on the floor, only decoration and no obstacle: pale and without an outline, so that nobody takes them
+   for an enemy, experience or danger. Fixed for each chunk, depending only on its position. */
 import { TAU, floor, seededRandom } from '../util.js';
 import { g } from '../canvas.js';
 import { CS, props } from '../game/map.js';
@@ -28,15 +28,15 @@ const sheet = (c, x, y, a) => {
   c.restore();
 };
 
-/* Abdrücke von Rollen und Schuhen */
+/* Marks from wheels and shoes */
 const scuffs = (col) => [
   130,
   (c) => stroke(c, col, 3, 'M-52 12Q-20-20 10-6T54-22M-44 24Q-14-6 14 6T56-8M-10 34Q8 20 30 26'),
   'own',
 ];
 
-/* Je Stockwerk: Seitenlänge des Bilds und Zeichnung um die Mitte. own: gehört zum mitgelieferten Boden
-   und fehlt auf gekauften. */
+/* Per floor: side length of the picture and drawing around the centre. own: belongs to the floor that comes
+   with the game and is missing on bought ones. */
 const OFFICE = {
   sheet: [60, (c) => sheet(c, 0, 0, 0)],
   sheets: [
@@ -64,7 +64,7 @@ const OFFICE = {
       stroke(c, 'rgba(255,255,255,.35)', 1, 'M-14-1H6');
     },
   ],
-  /* Konfetti aus dem Locher */
+  /* Confetti from the hole punch */
   dots: [
     90,
     (c, r) => {
@@ -76,7 +76,7 @@ const OFFICE = {
       }
     },
   ],
-  /* Rand einer Tasse */
+  /* Ring left by a mug */
   ring: [
     70,
     (c) => {
@@ -109,7 +109,7 @@ const OFFICE = {
     'own',
   ],
   scuffs: scuffs('rgba(12,36,44,.2)'),
-  /* Bodendose, aus der Kabel kommen */
+  /* Floor socket with cables coming out */
   socket: [
     40,
     (c) => {
@@ -122,7 +122,7 @@ const OFFICE = {
     },
   ],
 };
-/* Serverraum. Keine Kabel, die stehen dort unter Strom. */
+/* Server room. No cables, those are live there. */
 const SERVER = {
   screws: [
     60,
@@ -149,7 +149,7 @@ const SERVER = {
       fill(c, '#3b4260', 'M1 2H8V8H1Z');
     },
   ],
-  /* abgezogenes Etikett */
+  /* peeled-off label */
   label: [
     50,
     (c) => {
@@ -170,7 +170,7 @@ const SERVER = {
   ],
   scuffs: scuffs('rgba(20,22,52,.2)'),
 };
-/* Kantine. Nichts Rundes und Grünes, das sähe aus wie Suppe oder Erbsen. */
+/* Canteen. Nothing round and green, that would look like soup or peas. */
 const CANTEEN = {
   napkin: [
     60,
@@ -300,7 +300,7 @@ function image(place, k) {
   return (images[id] = c);
 }
 
-/* Flächen unter den Möbeln: Abstand nach links, oben, Breite, Höhe und Farben für Füllung und Rand */
+/* Areas under the furniture: distance to the left, top, width, height and colours for fill and border */
 const MATS = {
   office: ['desk', 160, 112, 320, 190, 'rgba(22,58,78,.34)', 'rgba(150,208,200,.28)'],
   server: ['rack', 172, 74, 344, 98, 'rgba(24,26,60,.2)', 'rgba(255,217,74,.2)'],
@@ -308,7 +308,7 @@ const MATS = {
   executive: ['longtable', 106, 104, 212, 122, 'rgba(38,14,34,.28)', 'rgba(224,176,74,.4)'],
 };
 
-/* Was in einem Feld liegt: Flächen unter Möbeln, Kabel am Schreibtisch, dazu lose Kleinigkeiten */
+/* What lies in a chunk: areas under furniture, cables at the desk, plus loose bits and pieces */
 const cells = new Map();
 function cell(place, i, j) {
   const id = place + i + ',' + j;
@@ -344,7 +344,7 @@ function cell(place, i, j) {
   return a;
 }
 
-/* a und b: halbe Breite und Höhe des Ausschnitts um x und y, bought: gekaufter Boden */
+/* a and b: half the width and height of the section around x and y, bought: bought floor covering */
 export function drawDecor(place, x, y, a, b, bought) {
   const all = [];
   for (let i = floor((x - a) / CS); i <= (x + a) / CS + 1; i++)

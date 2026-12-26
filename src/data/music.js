@@ -1,16 +1,16 @@
-/* Hintergrundmusik: je Stockwerk mehrere Stücke, in src/music.js in Töne übersetzt.
+/* Background music: several tracks per floor, turned into sound in src/music.js.
 
-   chords    ein Akkord je Takt, zuerst der Basston
-   step      Sekunden je Sechzehntel, bar: Sechzehntel je Takt (sonst 16)
-   volume    gleicht aus, wie laut die Stücke im Vergleich zum ersten klingen (gemessen in LUFS)
-   swing     um so viele Sechzehntel kommt jede zweite Achtel später
-   bass      at: Sechzehntel im Takt und Abstand zum Basston in Halbtönen
-   hits      Akkordanschläge
-   arp       einzelne Akkordtöne reihum, odd: nur in jedem zweiten Takt, up: Halbtöne höher
-   lines     ausgeschriebene Stimmen, je Takt eine Zeile „Ton:Länge“, „-“ ist eine Pause
-   drums     kick, snare, hat und bell: Sechzehntel im Takt
+   chords    one chord per bar, bass note first
+   step      seconds per sixteenth, bar: sixteenths per bar (16 if missing)
+   volume    evens out how loud the tracks sound compared to the first one (measured in LUFS)
+   swing     every second eighth comes this many sixteenths later
+   bass      at: sixteenth within the bar and distance to the bass note in semitones
+   hits      chord strokes
+   arp       single chord notes in turn, odd: only in every second bar, up: semitones higher
+   lines     written-out voices, one line per bar with "note:length", "-" is a rest
+   drums     kick, snare, hat and bell: sixteenths within the bar
 
-   v ist die Lautstärke, d die Dauer in Sekunden, soft die Zeit zum Einschwingen. */
+   v is the volume, d the duration in seconds, soft the attack time. */
 
 const REST = '-:16';
 

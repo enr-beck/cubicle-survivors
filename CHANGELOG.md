@@ -4,12 +4,17 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.72] - 2026-12-26
+## [0.1.73] - 2026-12-26
 
 ### Added
 - New boss on the executive floor at 12:00: the paper shredder. It sucks in you, enemies and XP. Enemies fall apart inside, and afterwards it throws all of the XP back out. ([#72](https://github.com/enr-beck/cubicle-survivors/pull/72))
 - New boss on the executive floor at 15:00: the supervisory board in a golf cart. It runs over everyone in its way, and its golf balls bounce off the edge of the screen once. ([#72](https://github.com/enr-beck/cubicle-survivors/pull/72))
 - Large portraits for the paper shredder, the supervisory board and the board when they make their entrance. ([#72](https://github.com/enr-beck/cubicle-survivors/pull/72))
+
+## [0.1.72] - 2026-12-26
+
+### Changed
+- All comments in the code, test names and messages of tests and scripts are now in English (for development). ([#71](https://github.com/enr-beck/cubicle-survivors/pull/71))
 
 ## [0.1.71] - 2026-12-26
 

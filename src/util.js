@@ -1,4 +1,4 @@
-/* Kleine Helfer: Rechnen, Zufall und Schreibweisen. */
+/* Small helpers: maths, randomness and formatting. */
 
 export const $ = (i) => document.getElementById(i);
 export const TAU = Math.PI * 2;
@@ -8,7 +8,7 @@ export const clamp = (v, a, b) => max(a, min(b, v));
 export const rnd = (a, b) => a + random() * (b - a);
 export const pick = (a) => a[floor(random() * a.length)];
 
-/* Tägliche Schicht: Zufall aus dem Datum, damit alle dieselben Bedingungen haben */
+/* Daily shift: randomness from the date, so that everyone has the same conditions */
 export function seededRandom(t) {
   let h = 2166136261;
   for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619);

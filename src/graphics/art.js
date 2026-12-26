@@ -1,4 +1,4 @@
-/* Alle Figuren und Gegenstände als [Breite, Höhe, Zeichenfunktion]. Ursprung an den Füßen, gezeichnet nach oben. */
+/* All figures and objects as [width, height, drawing function]. Origin at the feet, drawn upwards. */
 import { TAU, PI, sin, cos } from '../util.js';
 import {
   INK,
@@ -19,7 +19,7 @@ import {
 } from './primitives.js';
 import { stride } from './motion.js';
 
-/* Tablett mit Teller, wie es die Gäste der Warteschlange vor sich hertragen */
+/* Tray with a plate, as carried by the guests in the queue */
 const servingTray = (c) => {
   box(c, -17, -25, 34, 7, 3, '#5b8fb0');
   dot(c, -4, -27, 9, '#fff', true, 4);
@@ -28,7 +28,7 @@ const servingTray = (c) => {
   box(c, 7, -35, 7, 11, 2, '#ffd94a');
 };
 
-/* Schreibtisch: Platte, Rückwand und Rollcontainer */
+/* Desk: top, back panel and drawer unit */
 const desktop = (c) => {
   box(c, -70, -52, 140, 50, 4, '#8e5a38');
   trace(c, 'M-64-20Q-40-24-14-20T26-19M-64-12Q-30-9 0-13T28-11');
@@ -42,10 +42,10 @@ const desktop = (c) => {
     'rgba(122,66,30,.4)',
     1.6,
   );
-  /* Kabeldurchlass */
+  /* Cable grommet */
   dot(c, 60, -63, 3, '#7b4527', false, 2);
 };
-/* Bildschirm mit Fenstern und Spiegelung, w ist die Breite */
+/* Screen with windows and reflection, w is the width */
 const monitor = (c, x, w, screen = '#8fd3cf') => {
   const dark = screen === '#28324a',
     X = x + 6,
@@ -73,7 +73,7 @@ const monitor = (c, x, w, screen = '#8fd3cf') => {
     false,
   );
   dot(c, x + w - 6, -69.5, 1.3, '#8ff0a8');
-  /* Zettel am Rand */
+  /* Note at the edge */
   box(c, x - 3, -78, 9, 9, 1, '#ffd94a', false);
 };
 const keyboard = (c, x) => {
@@ -609,7 +609,7 @@ export const ART = {
         ],
         '#d9a92a',
       );
-      /* Klebestreifen und Gekritzel */
+      /* Adhesive strip and scribbles */
       trace(c, 'M-11-32.5L11-34', 'rgba(255,255,255,.45)', 3);
       trace(c, 'M-10-17l4 0M-10-10.5l8 0l3-.5M9-29l3 0');
       eyes(c, 0, -24, 6, 4.4);
@@ -650,7 +650,7 @@ export const ART = {
         ],
         '#e2e9f2',
       );
-      /* Falze und Briefmarke */
+      /* Folds and stamp */
       trace(c, 'M-16-11L-6-19M16-11L6-19M-24-27l-5-3M24-27l5-3');
       box(c, -15, -16, 5, 5, 0.5, '#8fc7ea', false);
       eyes(c, 0, -24, 7, 4.6);
@@ -684,7 +684,7 @@ export const ART = {
         2,
         '#8c8494',
       );
-      /* Rückenfalz, Nieten und Lochring */
+      /* Spine fold, rivets and finger hole */
       trace(c, 'M-13-39L-13-12M4.5-40L4.5-10');
       for (const y of [-54, -12]) dot(c, 11.5, y, 1.4, '#ffd9b8');
       eyes(c, -1, -33, 7, 5);
@@ -757,7 +757,7 @@ export const ART = {
       box(c, -21, -54, 42, 46, 4, '#fff');
       box(c, -21, -54, 42, 14, 4, '#dc3a35');
       for (const x of [-11, 11]) box(c, x - 2.5, -60, 5, 11, 2, '#b9b3c4');
-      /* Seitenstapel, Kästchen und Lichtkante der Ringe */
+      /* Stack of pages, boxes and light edge of the rings */
       trace(
         c,
         'M-18-10.5L18-10.5M-18-12.8L-14-12.8M14-12.8L18-12.8M-17-37l3 0M-17-34l3 0M14-37l3 0M14-34l3 0M-17-24l2 0M15-24l2 0',
@@ -818,7 +818,7 @@ export const ART = {
           1.5,
           '#9db8a5',
         );
-      /* Spaltenköpfe, Zeilennummern und eine markierte Zelle */
+      /* Column headers, row numbers and a selected cell */
       trace(c, 'M-13-47.5l5 0M-2-47.5l5 0M9-47.5l5 0', 'rgba(255,255,255,.8)', 2);
       trace(c, 'M-16-38l3 0M-16-28.5l3 0M-16-20l3 0M-16-12.5l3 0M7-12.5l7 0', '#5e8f6c', 1.6);
       box(c, 5, -23.5, 12, 7, 0, 'rgba(47,158,91,.22)', false);
@@ -960,7 +960,7 @@ export const ART = {
       skin: '#b9cfae',
       bags: '#c98f8f',
       front: (c) => {
-        /* dicker Schal und Taschentuch */
+        /* thick scarf and tissue */
         box(c, -13, -39, 27, 8, 4, '#dc3a35');
         box(c, -10, -34, 8, 15, 2, '#dc3a35');
         poly(
@@ -1009,7 +1009,7 @@ export const ART = {
           ],
           '#fff',
         );
-        /* Klemmbrett mit Liste zum Abhaken */
+        /* Clipboard with a checklist */
         box(c, 10, -34, 18, 23, 2, '#b98a4e');
         box(c, 13, -30, 12, 16, 0, '#fff', false);
         for (const y of [-26, -21, -17])
@@ -1032,7 +1032,7 @@ export const ART = {
         dot(c, 0, -71, 5.5, '#3b2b3a', true);
       },
       top: (c) => {
-        /* strenge Brille */
+        /* strict glasses */
         c.save();
         c.lineWidth = 2.5;
         c.strokeStyle = '#dc3a35';
@@ -1111,7 +1111,7 @@ export const ART = {
     66,
     (c, f) => {
       legs(c, 14, f, 9);
-      /* Papierfach mit fertigen Kopien */
+      /* Paper tray with finished copies */
       poly(
         c,
         [
@@ -1125,7 +1125,7 @@ export const ART = {
       box(c, -23, -47, 46, 39, 4, '#cfd6de');
       box(c, 13, -45, 8, 35, 2, '#a9b3bf', false);
       box(c, -18, -18, 28, 7, 2, '#8c98a6');
-      /* offener Deckel, darunter das Licht */
+      /* open lid with the light underneath */
       box(c, -25, -52, 50, 7, 2, '#8ff0a8');
       c.save();
       c.translate(-24, -53);
@@ -1135,7 +1135,7 @@ export const ART = {
       c.restore();
       dot(c, 17, -40, 2.2, '#dc3a35');
       dot(c, 17, -33, 2.2, '#5cae5a');
-      /* Lüftung, Tasten und Papierkante */
+      /* Vents, keys and paper edge */
       trace(c, 'M15-27l5 0M15-24l5 0M15-21l5 0M-15-14.5L7-14.5M24-23l6-3');
       trace(c, 'M-22-49.5L6-49.5', SHINE, 2);
       trace(c, 'M-20-43L-20-14', 'rgba(255,255,255,.45)', 2);
@@ -1150,7 +1150,7 @@ export const ART = {
       );
     },
   ],
-  /* Kantine: Vertreter für die Gegner aus dem Büro */
+  /* Canteen: counterparts of the enemies from the office */
   pea: [
     42,
     42,
@@ -1168,7 +1168,7 @@ export const ART = {
         3,
         '#3f7a2c',
       );
-      /* Glanz, Naht und Sprenkel */
+      /* Shine, seam and speckles */
       trace(c, 'M-10-25Q-9-31-3-33', 'rgba(255,255,255,0.6)', 2.2);
       trace(c, 'M9-12Q13-18 12-24', 'rgba(30,70,20,.4)');
       for (const [x, y] of [
@@ -1258,7 +1258,7 @@ export const ART = {
         3,
         '#5b8fb0',
       );
-      /* Suppe läuft über den Rand */
+      /* Soup runs over the rim */
       curl(
         c,
         '#8fae3c',
@@ -1272,7 +1272,7 @@ export const ART = {
       trace(c, 'M-19-3L19-3', '#5b8fb0', 1.8);
       dot(c, 0, -17, 4, '#5b8fb0', true);
       c.restore();
-      /* Glasur, Streublumen und Kräuter */
+      /* Glaze, scattered flowers and herbs */
       trace(c, 'M-16-30L-13-17', 'rgba(255,255,255,0.9)', 2.4);
       trace(c, 'M-14-12L14-12', 'rgba(91,143,176,.6)');
       for (const [x, y] of [
@@ -1291,7 +1291,7 @@ export const ART = {
       legs(c, 13, f, 9);
       box(c, -25, -44, 50, 36, 5, '#dfe4ea');
       box(c, -21, -40, 32, 28, 4, '#ffcf6b');
-      /* Spiegelung in der Scheibe, Uhr und Tasten */
+      /* Reflection in the window, clock and buttons */
       trace(c, 'M-17-23L-8-37M-14-19L-9-27', 'rgba(255,255,255,0.55)', 2.6);
       trace(c, 'M16-37l1.5 0M19.5-37l1 0', '#2f8f6b', 1.6);
       trace(c, 'M-21-10l28 0M-22-42l24 0', 'rgba(255,255,255,0.8)', 1.4);
@@ -1324,7 +1324,7 @@ export const ART = {
         'M-24-37Q-25-49-16-49L16-49Q25-49 24-37Q20-29 15-37Q10-31 5-37Q0-30-5-37Q-10-31-15-37Q-20-29-24-37Z',
       );
       for (const x of [-14, 0, 14]) dot(c, x, -52, 5, '#dc3a35', true);
-      /* Krume, Streusel und Glanz auf Guss und Kirschen */
+      /* Crumb, sprinkles and shine on icing and cherries */
       trace(
         c,
         'M-19-11l3 0M-12-12.5l2 0M10-11.5l3 0M17-12.5l2 0M-20-25l2 0M18-25l2 0',
@@ -1395,7 +1395,7 @@ export const ART = {
         2.5,
         '#ffd94a',
       );
-      /* Maserung, Haken und Kreide */
+      /* Wood grain, hooks and chalk */
       trace(c, 'M-18-40l0 14M18-36l0 14M-10-10l14 0', 'rgba(70,36,14,.5)');
       trace(c, 'M-13-13L10-13M9-28L13-26', 'rgba(255,255,255,0.18)', 3);
       trace(c, 'M-12-41l3 0M9-41l3 0', '#ff9dae', 1.8);
@@ -1444,7 +1444,7 @@ export const ART = {
       legs: '#5b6488',
       skin: '#e0b48f',
       back: (c) => {
-        /* Gabel und Löffel ragen aus dem Beutel */
+        /* Fork and spoon stick out of the bag */
         line(
           c,
           [
@@ -1531,7 +1531,7 @@ export const ART = {
         ],
         7,
       );
-      /* Teigtropfen, Regler und Glanz */
+      /* Drops of batter, dial and shine */
       dot(c, -16, -29, 2, '#e9b257', false, 3);
       dot(c, 14, -28.5, 1.8, '#e9b257', false, 4);
       trace(c, 'M-19-27L-19-15', 'rgba(255,255,255,0.35)', 2.2);
@@ -1556,7 +1556,7 @@ export const ART = {
           2,
           '#a9702a',
         );
-      /* offener Deckel mit Waffelmuster */
+      /* open lid with waffle pattern */
       c.save();
       c.translate(-23, -39);
       c.rotate(-0.16 - f * 0.03);
@@ -1614,7 +1614,7 @@ export const ART = {
         '#c9f5a8',
       );
       dot(c, 42, -82, 6, '#dc3a35', true);
-      /* Lüftung, Tasten, Schrauben, Fugen und Glanz */
+      /* Vents, buttons, screws, joints and shine */
       trace(
         c,
         'M34-66l16 0M34-61l16 0M34-56l16 0M34-51l16 0M34-46l16 0M-54-70L-24-70M-54-18L26-18',
@@ -1652,7 +1652,7 @@ export const ART = {
         ],
         '#fff',
       );
-      /* Zeilen auf dem zerknitterten Ausdruck */
+      /* Lines on the crumpled printout */
       trace(c, 'M-26-26L22-26M-28-20.5L10-20.5M-20-16L-8-22M20-16L27-24', undefined, 2);
     },
   ],
@@ -1675,7 +1675,7 @@ export const ART = {
       }
       box(c, -96, -66, 192, 46, 20, '#a0623a');
       box(c, -90, -32, 180, 12, 8, '#7b4527', false);
-      /* Maserung und Glanz der Tischplatte */
+      /* Wood grain and shine of the tabletop */
       trace(
         c,
         'M-84-54Q-70-58-58-52M-86-46Q-74-49-62-44M62-52Q74-58 86-52M58-42Q72-47 88-43M-78-37Q-60-40-44-37M46-37Q60-40 76-37',
@@ -1786,7 +1786,7 @@ export const ART = {
         2,
         '#cbd3dd',
       );
-      /* Rahmen, Hinweistext und Lichtkante */
+      /* Frame, notice and light edge */
       trace(
         c,
         'M-68-107l26 0M-68-100l16 0M44-107l24 0M54-100l14 0M-68-70l14 0M54-70l14 0',
@@ -1806,7 +1806,7 @@ export const ART = {
     166,
     (c, f) => {
       for (const s of [-1, 1]) {
-        /* lose Kabel als Arme */
+        /* loose cables as arms */
         for (const [w, q] of [
           [9, INK],
           [4.5, s < 0 ? '#dc3a35' : '#ffd94a'],
@@ -1831,7 +1831,7 @@ export const ART = {
         dot(c, -27 + i * 8, -140.5, 2.4, i % 2 ? '#8ff0a8' : '#ffd94a');
         dot(c, -27 + i * 8, -36.5, 2.4, i % 2 === (f > 0 ? 1 : 0) ? '#8ff0a8' : '#dc3a35');
       }
-      /* Schlitze, Schrauben, Türgriff und Aufkleber */
+      /* Slots, screws, door handle and stickers */
       trace(
         c,
         'M34-90l7 0M34-84l7 0M34-78l7 0M34-72l7 0M34-66l7 0M34-60l7 0',
@@ -1863,7 +1863,7 @@ export const ART = {
         ],
         '#dc3a35',
       );
-      /* Qualm und Blitz auf dem Dach */
+      /* Smoke and lightning on the roof */
       poly(
         c,
         [
@@ -1912,14 +1912,14 @@ export const ART = {
         );
       }
       curl(c, '#5b4a80', 'M-34-88Q-46-40-32-24L32-24Q46-40 34-88Z');
-      /* Bauchtasche und Falten */
+      /* Front pocket and folds */
       trace(
         c,
         'M-22-40Q-24-34-22-28M22-40Q24-34 22-28M-30-70Q-34-60-33-50M30-70Q34-60 33-50',
         'rgba(20,10,44,.45)',
         2.4,
       );
-      /* Kapuze, darin nur ein dunkles Gesicht mit Augen */
+      /* Hood, with only a dark face with eyes inside */
       curl(c, '#5b4a80', 'M-36-86Q-46-140 0-142Q46-140 36-86Q0-70-36-86Z');
       curl(c, '#17151f', 'M-25-90Q-31-128 0-129Q31-128 25-90Q0-79-25-90Z');
       trace(c, 'M-30-100Q-32-128-10-135M-31-88L-31-92', 'rgba(255,255,255,0.32)', 3.4);
@@ -1954,7 +1954,7 @@ export const ART = {
           '#6d5a96',
         );
       }
-      /* Laptop, der Deckel zeigt nach vorn */
+      /* Laptop, the lid faces forwards */
       box(c, -27, -64, 54, 33, 4, '#cbd3dd');
       box(c, -33, -33, 66, 7, 3, '#8c8494');
       line(
@@ -1976,7 +1976,7 @@ export const ART = {
         3.5,
         '#2f9e5b',
       );
-      /* Kordeln, Aufkleber und Tasten */
+      /* Drawstrings, stickers and keys */
       trace(c, 'M-10-76L-12-66M10-76L12-66', '#e6def5', 2.4);
       dot(c, 18, -56, 4.5, '#dc3a35');
       box(c, 14, -48, 8, 5, 1, '#ffd94a', false);
@@ -2026,7 +2026,7 @@ export const ART = {
         2,
         '#fff',
       );
-      /* Titel, Textzeilen und Glanz */
+      /* Title, lines of text and shine */
       trace(c, 'M-13-33.5l12 0', 'rgba(255,255,255,0.75)', 2);
       trace(c, 'M-13-26l5 0M9-26l4 0M-13-9.5l3 0M10-9.5l3 0');
       eyes(c, 0, -20, 7, 4.4);
@@ -2040,7 +2040,7 @@ export const ART = {
       );
     },
   ],
-  /* Datenpaket: Karton aus Nullen und Einsen mit Flügeln */
+  /* Data packet: box of zeros and ones with wings */
   packet: [
     64,
     48,
@@ -2078,7 +2078,7 @@ export const ART = {
         '#2c4f9e',
       );
       box(c, -16, -31, 31, 23, 2, '#4f7fe0');
-      /* Klebeband, Kanten und Glanz */
+      /* Tape, edges and shine */
       trace(c, 'M-5-31L1-40M2-31L8-40', '#7fa4f5', 2.2);
       trace(c, 'M17.5-33L17.5-14', 'rgba(255,255,255,0.35)', 1.6);
       trace(c, 'M-13-28l4 0', SHINE, 2);
@@ -2104,7 +2104,7 @@ export const ART = {
       c.restore();
     },
   ],
-  /* Festplatte: Scheibe und Schreibarm liegen offen */
+  /* Hard drive: platter and actuator arm are exposed */
   drive: [
     54,
     68,
@@ -2115,7 +2115,7 @@ export const ART = {
       dot(c, -1, -42, 15, '#e8eef6', true);
       dot(c, -1, -42, 10.5, '#cfd9e6');
       for (const x of [-16, 16]) for (const y of [-58, -12]) dot(c, x, y, 1.6, INK);
-      /* Spuren der Platte, Lichtreflex und Typenschild */
+      /* Tracks of the platter, light reflection and label */
       dot(c, -1, -42, 3.4, '#8290a5');
       trace(c, 'M-11-47Q-8-53-2-53.5M8-36Q5-31 0-30.6', SHINE, 2.2);
       trace(c, 'M-16-26l4 0M-16-28.5l6 0', undefined, 1.2);
@@ -2163,10 +2163,10 @@ export const ART = {
       box(c, -19, -14, 38, 4, 1, '#262b42', false);
       for (let i = 0; i < 4; i++)
         dot(c, -12 + i * 8, -12, 1.8, i % 2 === (f > 0 ? 1 : 0) ? '#8ff0a8' : '#ffd94a');
-      /* Lüftung und Lichtkante */
+      /* Vents and light edge */
       trace(c, 'M-18-28l10 0M8-28l10 0M-19-25l5 0M14-25l5 0', 'rgba(255,255,255,0.28)', 1.6);
       eyes(c, 0, -22, 8, 5);
-      /* Funkwellen */
+      /* Radio waves */
       c.save();
       for (const [w, q] of [
         [6, INK],
@@ -2183,7 +2183,7 @@ export const ART = {
       c.restore();
     },
   ],
-  /* Pop-up-Fenster mit Werbung, dahinter schon das nächste */
+  /* Pop-up window with an ad, the next one already behind it */
   ad: [
     66,
     66,
@@ -2204,12 +2204,12 @@ export const ART = {
           1.8,
           '#fff',
         );
-      /* Werbung dahinter, Adresszeile und Sternchen */
+      /* Ad behind it, address bar and little stars */
       trace(c, 'M22-48l3 0M23-40l2 0M23-34l2 0M23-28l2 0', '#d9822b', 2);
       trace(c, 'M-21-48.5l14 0M-21-45l8 0', 'rgba(255,255,255,0.7)', 1.8);
       trace(c, 'M-20-37l3 0M12-37l4 0M-20-24l2 0M14-24l3 0');
       eyes(c, -2, -31, 8, 5.2);
-      /* der Knopf, den man besser nicht drückt */
+      /* the button you had better not press */
       box(c, -16, -20, 28, 8, 3, '#5cae5a');
       line(
         c,
@@ -2236,7 +2236,7 @@ export const ART = {
       eyes(c, 0, -14, 5, 3.4);
     },
   ],
-  /* Logdatei: Terminal voller Zeilen */
+  /* Log file: terminal full of lines */
   log: [
     52,
     62,
@@ -2265,7 +2265,7 @@ export const ART = {
           2,
           q,
         );
-      /* Zeilennummern, Rollbalken und Spiegelung */
+      /* Line numbers, scroll bar and reflection */
       trace(c, 'M15.5-42l0 30', 'rgba(255,255,255,0.16)', 2);
       trace(c, 'M15.5-40l0 9', 'rgba(255,255,255,0.5)', 2);
       trace(c, 'M-5-50.5l18 0', 'rgba(255,255,255,0.4)', 1.3);
@@ -2273,7 +2273,7 @@ export const ART = {
       eyes(c, 0, -31, 8, 5);
     },
   ],
-  /* Datenkrake: hält Büroklammern in den Armen */
+  /* Data octopus: holds paper clips in its arms */
   octopus: [
     76,
     76,
@@ -2308,7 +2308,7 @@ export const ART = {
       curl(c, '#a274d8', 'M-20-24Q-28-68 0-69Q28-68 20-24Q0-14-20-24Z');
       dot(c, 11, -57, 3, '#c9a5f0');
       dot(c, 4, -62, 2, '#c9a5f0');
-      /* Saugnäpfe, Bauch und Glanz */
+      /* Suckers, belly and shine */
       for (const s of [-1, 1])
         for (const [x, y] of [
           [9, -8],
@@ -2331,7 +2331,7 @@ export const ART = {
       );
     },
   ],
-  /* Backup-Laufwerk: Bandkassette hinter einer Klappe, oben kommt die Sicherung heraus */
+  /* Backup drive: tape cassette behind a flap, the backup comes out at the top */
   backup: [
     66,
     66,
@@ -2349,7 +2349,7 @@ export const ART = {
       }
       dot(c, 20.5, -42, 2.2, '#8ff0a8');
       dot(c, 20.5, -35, 2.2, '#8ff0a8');
-      /* Schlitze, Schrauben und Beschriftung der Kassette */
+      /* Slots, screws and label of the cassette */
       trace(c, 'M18.5-28l4 0M18.5-24l4 0M18.5-20l4 0M18.5-16l4 0', 'rgba(255,255,255,0.3)', 1.6);
       trace(c, 'M-22-45L-22-13', 'rgba(255,255,255,0.3)', 2);
       trace(c, `M-3 ${-55 - f}l9 0`, '#8c8494');
@@ -2357,7 +2357,7 @@ export const ART = {
       eyes(c, -4, -34, 8, 5);
     },
   ],
-  /* Virus-Mail: liegender Umschlag, aus dem ein Virus schaut */
+  /* Virus mail: envelope lying down with a virus peeking out */
   virus: [
     64,
     52,
@@ -2431,7 +2431,7 @@ export const ART = {
     (c) => {
       box(c, -150, -82, 300, 80, 4, '#2b2f45');
       box(c, -150, -82, 300, 28, 4, '#474d6b');
-      /* Dachlüfter, Kanten und Typenschilder */
+      /* Roof fans, edges and nameplates */
       for (const x of [-118, 0, 118]) {
         dot(c, x, -68, 13, '#363b56', false, 8);
         trace(
@@ -2460,7 +2460,7 @@ export const ART = {
       }
       for (let i = 0; i < 5; i++) {
         const x = -146 + i * 59;
-        /* Griffe und Aufkleber */
+        /* Handles and stickers */
         trace(c, `M${x + 47}-44l0 6M${x + 47}-23l0 6`, '#8087a8', 2);
         box(
           c,
@@ -2536,7 +2536,7 @@ export const ART = {
       c.fillStyle = '#443d63';
       c.fill();
       c.stroke();
-      /* Nadelstreifen, Taschen und Knöpfe */
+      /* Pinstripes, pockets and buttons */
       trace(
         c,
         'M-34-92Q-42-50-32-32M-25-94L-21-32M25-94L21-32M34-92Q42-50 32-32M-10-60L-9-32M10-60L9-32',
@@ -2568,7 +2568,7 @@ export const ART = {
         ],
         '#ffd94a',
       );
-      /* Revers, Einstecktuch und Krawattenmuster */
+      /* Lapels, pocket square and tie pattern */
       for (const s of [-1, 1])
         poly(
           c,
@@ -2621,7 +2621,7 @@ export const ART = {
         ],
         3,
       );
-      /* Nähte, Schloss und Glanz am Koffer */
+      /* Seams, lock and shine on the briefcase */
       trace(
         c,
         `M40 ${-38.5 + f * 5}L72 ${-38.5 + f * 5}M40 ${-17.5 + f * 5}L72 ${-17.5 + f * 5}`,
@@ -2633,7 +2633,7 @@ export const ART = {
       for (const s of [-1, 1]) {
         box(c, s * 28 - 6, -136, 12, 20, 5, '#8c8494');
       }
-      /* Falten, Wangen und Glanz auf der Glatze */
+      /* Wrinkles, cheeks and shine on the bald head */
       trace(
         c,
         'M-10-146Q0-149 10-146M-7-142Q0-144 7-142M-20-119q3 2 6 1M20-119q-3 2-6 1',
@@ -2742,14 +2742,14 @@ export const ART = {
       ])
         dot(c, x, -110, 4.5, q, true);
       box(c, 8, -116, 38, 12, 3, '#1f3a44');
-      /* Anzeige, Schrauben, Lüftung und Glanz */
+      /* Display, screws, vents and shine */
       trace(c, 'M12-110l8 0M24-110l5 0M33-110l8 0', '#8ff0a8', 2.6);
       trace(c, 'M34-88l14 0M34-82l14 0M34-76l14 0M34-70l14 0', 'rgba(42,50,80,.4)', 2.2);
       trace(c, 'M-50-92L-50-60', 'rgba(255,255,255,0.7)', 4);
       trace(c, 'M-50-118.5l70 0', 'rgba(255,255,255,0.4)', 2);
       for (const y of [-92, -18]) dot(c, 47, y, 2, '#7c8797');
       eyes(c, 0, -76, 19, 11);
-      /* offene Klappe als Maul mit Tellern als Zähnen */
+      /* open flap as a mouth with plates as teeth */
       box(c, -44, -56, 88, 34, 6, '#1f3a44');
       for (let i = 0; i < 5; i++) dot(c, -32 + i * 16, -49, 6.5, '#fff', true, 8);
       for (let i = 0; i < 4; i++) dot(c, -24 + i * 16, -28, 6.5, '#b8e8e2', true, 6);
@@ -2764,7 +2764,7 @@ export const ART = {
         '#a3aebd',
       );
       for (const x of [-22, 4, 26]) dot(c, x, -128 - f * 3 * (x > 0 ? 1 : -1), 6, '#fff', true);
-      /* Tropfen und Schaumglanz */
+      /* Drops and shiny foam */
       trace(c, 'M-24-130l1.5-1M2-130l1.5-1M24-130l1.5-1', '#8fc7ea', 2);
       trace(c, 'M-38-20L38-20', 'rgba(255,255,255,0.4)', 2);
       for (const [x, y] of [
@@ -2800,7 +2800,7 @@ export const ART = {
         );
         box(c, s * 18 + x - 13, -11 + y, 26, 11, 5, '#fff');
       }
-      /* linker Arm, in die Hüfte gestemmt */
+      /* left arm, hand on hip */
       for (const [w, q] of [
         [25, INK],
         [19, '#fff'],
@@ -2815,7 +2815,7 @@ export const ART = {
           w,
           q,
         );
-      /* Kittel und Schürze */
+      /* Smock and apron */
       c.beginPath();
       c.moveTo(-42, -102);
       c.quadraticCurveTo(-64, -40, -40, -28);
@@ -2839,12 +2839,12 @@ export const ART = {
           6,
           '#dc3a35',
         );
-      /* Knöpfe, Tasche, Nähte und Falten */
+      /* Buttons, pocket, seams and folds */
       trace(c, 'M-27-71L27-71M-27-29L27-29M-12-52L12-52', 'rgba(255,255,255,0.35)', 1.8);
       trace(c, 'M-46-52Q-49-42-44-34M46-52Q49-42 44-34M-39-90Q-43-80-44-70M39-90Q43-80 44-70');
       for (const s of [-1, 1]) for (const y of [-92, -83]) dot(c, s * 7, y, 2.4, '#8c9bb0');
       trace(c, 'M4-58l0-9M8-58l0-9M6-58l0-5', '#c7d0dc', 2);
-      /* rechter Arm mit Schöpfkelle */
+      /* right arm with a ladle */
       line(
         c,
         [
@@ -2883,7 +2883,7 @@ export const ART = {
           q,
         );
       dot(c, 66, -86 + f * 5, 10, '#f0b795', true);
-      /* Kopf mit Dutt unter der Haube */
+      /* Head with a bun under the cap */
       box(c, -31, -152, 62, 56, 23, '#f0b795');
       for (const s of [-1, 1]) dot(c, s * 20, -112, 6, '#ea8f7c');
       trace(c, 'M-24-138Q-23-144-18-146', 'rgba(255,255,255,0.55)', 3);
@@ -2908,7 +2908,7 @@ export const ART = {
         'M-28-152Q-46-166-32-178Q-24-190-8-182Q4-192 16-182Q34-188 36-172Q42-160 28-152Z',
       );
       box(c, -30, -157, 60, 11, 4, '#e6ebf2');
-      /* Falten der Haube */
+      /* Folds of the cap */
       trace(c, 'M-16-160Q-18-168-22-174M0-160Q0-168-2-176M16-160Q18-168 22-174', undefined, 2);
       trace(c, 'M-26-154L8-154', 'rgba(255,255,255,0.95)', 2);
       trace(c, `M54 ${-150 + f * 5}Q56 ${-146 + f * 5} 60 ${-145 + f * 5}`, SHINE, 2.4);
@@ -3515,7 +3515,7 @@ export const ART = {
       }
       trace(c, 'M-78-75L78-75', 'rgba(255,255,255,0.95)', 2);
       trace(c, 'M-20-42l28 0M30-41l30 0M-76-43l24 0', 'rgba(120,96,60,.35)', 1.8);
-      /* Besteck, Servietten und Krümel */
+      /* Cutlery, napkins and crumbs */
       trace(c, 'M-38-50l0-14M-34-50l0-14M20-48l0-14M24-48l0-14', '#dfe6ee', 1.8);
       poly(
         c,
@@ -3558,7 +3558,7 @@ export const ART = {
         box(c, -20, -76 + i * 17, 40, 12, 2, '#4b5568');
         box(c, -18, -70 + i * 17, 36, 5, 2, ['#5b8fb0', '#dc3a35', '#5b8fb0', '#e9b04a'][i]);
       }
-      /* Griffe, Kante und Glanz der Rollen */
+      /* Handles, edge and shine of the wheels */
       trace(c, 'M-22-80L-22-12', 'rgba(255,255,255,0.45)', 2);
       trace(
         c,
@@ -3584,7 +3584,7 @@ export const ART = {
       dot(c, -9, -30, 15, '#a9c653', true, 5);
       box(c, 13, -40, 12, 20, 3, '#ffd94a');
       box(c, 13, -40, 12, 6, 3, '#fff');
-      /* Kräuter, Spiegelung und Etikett */
+      /* Herbs, reflection and label */
       dot(c, -13, -30, 1.6, '#ff8a3c');
       dot(c, -5, -31, 1.6, '#4f6420');
       trace(c, 'M-19-25Q-17-20-13-18', '#c7d0dc', 1.8);
@@ -3632,7 +3632,7 @@ export const ART = {
       dot(c, -3, -9, 1.6, '#7f9c34');
     },
   ],
-  /* Drei Schreibtische, gleich groß, damit das Hindernis zum Bild passt */
+  /* Three desks of the same size, so that the obstacle matches the picture */
   desk: [
     170,
     124,
@@ -3652,7 +3652,7 @@ export const ART = {
       monitor(c, -56, 54, '#cfe0f5');
       monitor(c, 2, 54, '#28324a');
       keyboard(c, -30);
-      /* Quietscheente */
+      /* Rubber duck */
       curl(c, '#ffd94a', 'M46-46Q44-55 51-54Q50-61 56-61Q62-61 61-54Q64-46 56-45Z');
       poly(
         c,
@@ -3672,7 +3672,7 @@ export const ART = {
     124,
     (c) => {
       desktop(c);
-      /* Lampe */
+      /* Lamp */
       line(
         c,
         [
@@ -3703,12 +3703,12 @@ export const ART = {
         '#dc3a35',
       );
       dot(c, -52, -60, 9, '#4b4562', true, 4);
-      /* Aktenstapel */
+      /* Stack of files */
       for (const [i, col] of ['#3f7d8c', '#ef7f3a', '#5cae5a', '#6a4c93'].entries()) {
         box(c, 26 + (i % 2) * 3, -61 - i * 8, 34, 8, 2, col);
         box(c, 31 + (i % 2) * 3, -58.5 - i * 8, 10, 3, 1, '#fff', false);
       }
-      /* Klapprechner */
+      /* Laptop */
       box(c, -24, -94, 44, 32, 4, '#a9b3bf');
       box(c, -20, -90, 36, 24, 2, '#8fd3cf', false);
       trace(c, 'M-15-84l14 0M-15-79l22 0M-15-74l18 0', '#fff', 2);
@@ -3744,7 +3744,7 @@ export const ART = {
         trace(c, 'M0-8L0-50M0-22l-4-5M0-22l4-5M0-34l-4-5M0-34l4-5', 'rgba(20,60,36,.45)');
         c.restore();
       }
-      /* Erde und Topfrand */
+      /* Soil and rim of the pot */
       dot(c, 0, -36, 15, '#5a3825', true, 4);
       poly(
         c,
@@ -3780,7 +3780,7 @@ export const ART = {
       box(c, -10, -48, 18, 16, 3, '#4b4562');
       box(c, -15, -108, 30, 50, 11, '#7cc4ea');
       box(c, -10, -102, 6, 34, 3, '#c3e8f9', false);
-      /* Wasserstand, Blasen, Hähne und Becher */
+      /* Water level, bubbles, taps and cups */
       trace(c, 'M-13-94Q-6-97 0-94T13-94', 'rgba(255,255,255,.75)', 1.8);
       for (const [x, y, r] of [
         [2, -80, 2.4],
@@ -3855,7 +3855,7 @@ export const ART = {
       box(c, 7, -63, 7, 26, 4, '#2a6796', false);
     },
   ],
-  /* Stuhl der Ausweichrolle, von der Seite und in anderer Farbe als die Waffe */
+  /* Chair of the dodge roll, from the side and in a different colour than the weapon */
   rollchair: [
     72,
     72,
@@ -3928,7 +3928,7 @@ export const ART = {
       dim: '#5361a8',
       legs: '#4b4562',
       skin: '#e0ac80',
-      /* Umhängetasche mit Riemen */
+      /* Shoulder bag with strap */
       back: (c) => box(c, -25, -30, 17, 17, 4, '#8a5a34'),
       front: (c) => {
         line(
@@ -3961,7 +3961,7 @@ export const ART = {
           '#33241f',
           'M-17-48Q-23-60-14-66Q-10-75 0-71Q9-76 14-67Q22-62 16-49Q12-58 6-55Q2-60-3-55Q-10-60-17-48Z',
         ),
-      /* Kopfhörer um den Hals */
+      /* Headphones around the neck */
       top: (c) => {
         for (const x of [-14, 14]) box(c, x - 4, -43, 8, 10, 3, '#ff8a3c');
       },
@@ -3975,7 +3975,7 @@ export const ART = {
       dim: '#2f4a73',
       legs: '#2f3a55',
       skin: '#e8b48c',
-      /* Musterkoffer in der Hand */
+      /* Sample case in the hand */
       back: (c, f) => {
         box(c, -28, -23 - f * 2, 8, 6, 2, '#2a6f66');
         box(c, -32, -18 - f * 2, 17, 14, 3, '#3fa796');
@@ -4002,7 +4002,7 @@ export const ART = {
           '#ff8a3c',
         );
       },
-      /* nach hinten gekämmt */
+      /* combed back */
       detail: (c) => {
         trace(c, 'M-8-36L-1-22M8-36L1-22', 'rgba(255,255,255,.28)', 1.6);
         trace(c, 'M0-34l2 1M0-30l2 1', SHINE, 1.2);
@@ -4010,7 +4010,7 @@ export const ART = {
       },
       hair: (c) =>
         curl(c, '#8c8494', 'M-17-47Q-22-66-6-70Q12-73 18-60Q18-54 16-50Q14-59 4-61Q-9-61-17-47Z'),
-      /* Telefon im Ohr, das Mikrofon reicht bis zum Mund */
+      /* Earpiece, the microphone reaches to the mouth */
       top: (c) => {
         line(
           c,
@@ -4985,7 +4985,7 @@ export const ART = {
       box(c, 2, -47, 9, 7, 3, '#ff8a3c');
     },
   ],
-  /* Türkis, damit man ihn nicht mit den braunen Aktenkoffern des Chefs verwechselt */
+  /* Turquoise, so that it is not confused with the brown briefcases of the boss */
   salescase: [
     52,
     44,
@@ -5059,7 +5059,7 @@ export const ART = {
       for (const x of [-13, 15]) dot(c, x, -6, 5, '#4b4562', true);
     },
   ],
-  /* zeigt nach oben */
+  /* points upwards */
   dart: [
     14,
     28,
@@ -5233,7 +5233,7 @@ export const ART = {
   ],
 };
 
-/* Figuren und Möbel im Licht. Waffen, Geschosse und Symbole bleiben flächig. */
+/* Figures and furniture in the light. Weapons, projectiles and icons stay flat. */
 for (const k of [
   'hero intern janitor it accountant barista lead apprentice gardener student salesrep',
   'note mail binder phone cal mini xls consultant chatterbox thief copier sneezer micromanager',

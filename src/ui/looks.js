@@ -1,4 +1,4 @@
-/* Auswahl von Outfits und Böden im Personalbüro. */
+/* Selection of outfits and floor coverings in the HR office. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';
@@ -28,7 +28,7 @@ export function showLooks() {
       .join('');
 }
 
-/* redo speichert und zeichnet das Personalbüro neu */
+/* redo saves and redraws the HR office */
 export function connectLooks(redo) {
   for (const kind in LOOKS)
     $(kind + 's').onclick = (e) => {

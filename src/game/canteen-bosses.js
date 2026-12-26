@@ -1,4 +1,4 @@
-/* Bosse der Kantine um 12 und 15 Uhr: Spülmaschine und Warteschlange. Die Kantinenchefin steht in canteen.js. */
+/* Bosses of the canteen at 12:00 and 15:00: dishwasher and queue. The head cook is in canteen.js. */
 import { TAU, PI, ceil, cos, floor, hypot, max, min, sin, atan2 } from '../util.js';
 import { QUEUE } from '../data/foes.js';
 import { texts } from '../i18n.js';
@@ -7,7 +7,7 @@ import { game } from '../state.js';
 import { hurt, puddle, shoot, spawn } from './combat.js';
 import { burst } from './debris.js';
 
-/* Dampf: Radius, Vorwarnung in Sekunden und Schaden */
+/* Steam: radius, warning in seconds and damage */
 export const STEAM = { r: 185, warn: 1.3, dm: 14 };
 
 const talk = (e, text) => {
@@ -15,7 +15,7 @@ const talk = (e, text) => {
   e.sayT = 1.8;
 };
 
-/* a ist die Richtung zur Spielfigur. Liefert false, solange die Spülmaschine für den Dampf stehen bleibt. */
+/* a is the direction to the player. Returns false while the dishwasher stands still for the steam. */
 export function dishwasherAttack(e, a, dt) {
   e.puff -= dt;
   if (e.steam > 0) {
@@ -45,7 +45,7 @@ export function dishwasherAttack(e, a, dt) {
   return true;
 }
 
-/* Beim ersten Mal stellen sich alle Gäste hinter dem Kopf der Schlange an. */
+/* The first time, all guests line up behind the head of the queue. */
 function lineUp(e) {
   e.trail = [];
   e.guests = Array.from({ length: QUEUE.guests }, (_, i) => {
@@ -57,19 +57,19 @@ function lineUp(e) {
   });
 }
 
-/* Die Schlange läuft im Bogen um die Spielfigur und lenkt dabei nur langsam. Liefert Richtung und Tempo. */
+/* The queue runs in an arc around the player and only steers slowly. Returns direction and speed. */
 export function queueMove(e, a, v, d, dt) {
   if (!e.guests) lineUp(e);
   if (e.act <= 0 && e.tele <= 0 && e.dash <= 0) {
     e.n++;
     if (e.n % 2) {
-      /* vordrängeln: der Kopf rennt geradeaus los, nach einer Ankündigung */
+      /* jumping the queue: the head runs straight ahead, after a warning */
       e.tele = 0.8;
       e.ang = a;
       e.act = 4.2;
       talk(e, texts.queueTalk.push);
     } else {
-      /* jeder zweite Gast wirft seinen Teller auf die Spielfigur */
+      /* every second guest throws their plate at the player */
       for (const o of e.guests)
         if (!o.dead && o.place % 2)
           shoot('plate', o.x, o.y, atan2(game.p.y - o.y, game.p.x - o.x), 125, 11);
@@ -81,18 +81,18 @@ export function queueMove(e, a, v, d, dt) {
     e.dir = e.ang;
     return [a, v];
   }
-  /* weit weg geradewegs hin, in der Nähe quer dazu, also im Kreis */
+  /* straight there from far away, sideways when close, so in a circle */
   const goal = a + e.side * (PI / 2) * min(1, max(0, 1.25 - d / QUEUE.orbit / 2)) * 1.1,
     turn = atan2(sin(goal - (e.dir ?? a)), cos(goal - (e.dir ?? a)));
   e.dir = (e.dir ?? a) + max(-QUEUE.turn * dt, min(QUEUE.turn * dt, turn));
   return [e.dir, v];
 }
 
-/* Nach der Bewegung des Kopfes: Spur merken, Gäste nachrücken lassen, bei Schaden gehen die hintersten. */
+/* After the head has moved: record the trail, let guests move up, on damage the ones at the back leave. */
 export function queueFollow(e) {
   const { trail } = e,
     last = trail[0];
-  /* springt der Kopf an den Bildrand zurück, stellen sich alle dort neu an */
+  /* if the head jumps back to the edge of the screen, everyone lines up there again */
   if (last && hypot(e.x - last.x, e.y - last.y) > 120) trail.length = 0;
   if (!trail.length || hypot(e.x - trail[0].x, e.y - trail[0].y) >= QUEUE.step)
     trail.unshift({ x: e.x, y: e.y });
@@ -106,13 +106,13 @@ export function queueFollow(e) {
       continue;
     }
     const q = trail[min(trail.length - 1, floor((o.place * QUEUE.gap) / QUEUE.step))];
-    /* gleitet zum Platz, damit das Nachrücken nicht ruckelt */
+    /* glides into place, so that moving up does not jerk */
     o.x += (q.x - o.x) * 0.35;
     o.y += (q.y - o.y) * 0.35;
   }
 }
 
-/* Ein Gast läuft nur mit und tut bei Berührung weh. */
+/* A guest only walks along and hurts on contact. */
 export function guestStep(e, dt) {
   e.t += dt;
   e.fl -= dt;

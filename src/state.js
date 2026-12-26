@@ -1,16 +1,16 @@
-/* Zustand der laufenden Runde und daraus berechnete Werte. */
+/* State of the current run and values calculated from it. */
 import { random, ceil } from './util.js';
 import { DAY_TYPES } from './data/days.js';
 import { CHARACTERS, SLOTS } from './data/career.js';
 import { EXTRAS, PASS } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
 
-/* Alles, was sich im laufenden Spiel ändert. Die Module teilen sich dieses eine Objekt. */
+/* Everything that changes during the running game. The modules share this one object. */
 export const game = {
   state: 'title',
-  /* von wo die Einstellungen geöffnet wurden, dorthin geht es zurück */
+  /* where the settings were opened from, going back leads there */
   settingsFrom: 'title',
-  /* Es gibt eine neuere Version als die geöffnete, siehe src/pwa.js */
+  /* There is a newer version than the one that is open, see src/pwa.js */
   outdated: false,
   T: 0,
   p: null,
@@ -20,19 +20,19 @@ export const game = {
   pools: [],
   gems: [],
   bits: [],
-  /* kurze Lichteffekte, siehe src/game/debris.js */
+  /* short light effects, see src/game/debris.js */
   flares: [],
   texts: [],
   waves: [],
   chairs: [],
   cases: [],
   boss: null,
-  /* Stromstoß des Serverschranks und vertauschte Steuerung des Hackers */
+  /* Surge of the server cabinet and swapped controls of the hacker */
   surge: null,
   swap: null,
-  /* Niesen der erkälteten Kollegin */
+  /* Sneeze of the colleague with a cold */
   clouds: [],
-  /* Suppe, Kellenschläge und Suppenwellen der Kantinenchefin */
+  /* Soup, ladle strikes and soup waves of the head cook */
   soup: [],
   ladles: [],
   surf: [],
@@ -44,7 +44,7 @@ export const game = {
   spawnT: 0,
   rushT: 0,
   shake: 0,
-  /* restliche Zeitlupe in echten Sekunden */
+  /* slow motion left in real seconds */
   slowT: 0,
   won: false,
   winT: 0,
@@ -63,39 +63,39 @@ export const game = {
   bag: [],
   bonus: 0,
   paid: 0,
-  /* schon in der Statistik, siehe src/game/statistics.js */
+  /* already in the statistics, see src/game/statistics.js */
   recorded: false,
   character: CHARACTERS.hero,
   day: DAY_TYPES[0],
   place: 'office',
   dailyRun: null,
-  /* laufende Zielvereinbarung, siehe src/game/goals.js */
+  /* active performance target, see src/game/goals.js */
   goal: null,
   offerCount: 0,
   rerollCount: 0,
   eventRandom: random,
   rolls: 3,
-  /* Streichen: wie oft es noch geht und was heute nicht mehr angeboten wird */
+  /* Dismissing: how often it is still possible and what is no longer offered today */
   vetoes: 0,
   banned: [],
   lockT: 0,
   stick: null,
-  /* wann zuletzt die Ausweichrolle gedrückt wurde, siehe src/game/roll.js */
+  /* when the dodge roll was last pressed, see src/game/roll.js */
   rollPress: -Infinity,
   bot: null,
   hudT: 0,
 };
-/* Startbildschirm und alles, was sich von dort öffnet. Dahinter liegt das Titelbild. */
+/* Start screen and everything that opens from there. The title picture lies behind it. */
 export const outsideRun = () =>
   ['title', 'changelog', 'shop', 'daily'].includes(
     game.state === 'settings' ? game.settingsFrom : game.state,
   );
 export const pl = (k) => game.p.p[k] || 0;
-/* Summe eines kleinen Bonus, siehe EXTRAS */
+/* Sum of a small bonus, see EXTRAS */
 export const extra = (k) => (game.p.extras[k] || 0) * EXTRAS[k].n;
 export const shop = (k) => (game.dailyRun ? 0 : upgradeLevel(k));
-/* Summe einer Wirkung aus der Ausstattung, siehe PASS. Halbe Schüsse werden aufgerundet: Tacker und Gummiband
-   bekommen nur auf Stufe 1, 3 und 5 einen, sonst wird der Tag zu leicht. */
+/* Sum of an effect from the gear, see PASS. Half shots are rounded up: the stapler and rubber band
+   only get one at levels 1, 3 and 5, otherwise the day gets too easy. */
 export const fromGear = (field, gear = game.p.p) =>
   Object.entries(gear).reduce(
     (sum, [k, level]) => sum + roundUp(field, (PASS[k].gives?.[field] || 0) * level),
@@ -104,8 +104,8 @@ export const fromGear = (field, gear = game.p.p) =>
 const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
 const gearFactor = (field) => 1 + fromGear(field) / 100;
 
-/* Aktuelle Werte aus Figur, Shop, Ausstattung und kleinen Boni. Alle stehen auch in der Seitenleiste, siehe src/ui/equipment.js */
-/* Werte ohne jeden Bonus: Tempo, Heilung pro Sekunde, Sammelweite und Sekunden ohne Schaden nach einem Treffer */
+/* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
+/* Values without any bonus: speed, healing per second, pickup range and seconds without damage after a hit */
 export const BASE = { speed: 158, healing: 0.15, pickup: 62, hitPause: 0.45 };
 export const mulD = () =>
   gearFactor('dmg') *
@@ -118,25 +118,25 @@ export const armorFactor = () => gearFactor('armor');
 export const payFactor = () => (game.character.pay || 1) * (1 + 0.06 * shop('raise'));
 export const extraRolls = () => shop('council') + (game.character.rolls || 0);
 export const durationFactor = () => gearFactor('duration');
-/* zusätzliche Schüsse pro Salve, für andere Waffen 0 */
+/* additional shots per burst, 0 for other weapons */
 export const extraShots = (k) =>
   k === 'blaster'
     ? fromGear('blasterShots')
     : ['stapler', 'rubberband'].includes(k)
       ? fromGear('shots')
       : 0;
-/* Heilung pro Sekunde und Umkreis, aus dem Erfahrung angezogen wird */
+/* Healing per second and radius from which experience is attracted */
 export const healing = () =>
   BASE.healing + fromGear('regen') + 0.05 * shop('thermos') + (game.character.regen || 0);
 export const pickupRange = () =>
   BASE.pickup * gearFactor('mag') * (1 + 0.05 * shop('nametag')) * (game.character.mag || 1);
-/* Essensmarken: Butterbrot und Kuchen heilen mehr */
+/* Meal vouchers: sandwich and cake heal more */
 export const mealFactor = () => 1 + 0.05 * shop('vouchers');
 export const experienceFactor = () =>
   gearFactor('xp') * (1 + 0.006 * shop('course')) * (game.character.xp || 1);
-/* So viele Sekunden ist man nach einem Treffer unverwundbar */
+/* You are invulnerable for this many seconds after a hit */
 export const hitPause = () => BASE.hitPause + 0.01 * shop('protection');
-/* Aktenwagen: größere Geschosse */
+/* File cart: bigger projectiles */
 export const sizeFactor = () => gearFactor('size');
 export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
 export const gearSlots = (character = game.character) => character.gear || SLOTS;

@@ -1,4 +1,4 @@
-/* Zeichnet Titelbild und Spielfeld. */
+/* Draws the title picture and the playing field. */
 import {
   random,
   TAU,
@@ -50,7 +50,7 @@ import { STEAM } from '../game/canteen-bosses.js';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { SWAP } from '../game/server-bosses.js';
 
-/* Teppichfliesen im Büro, abwechselnd gedreht verlegt, mit feinem Flor */
+/* Carpet tiles in the office, laid with alternating rotation, with a fine pile */
 const floorTile = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
@@ -70,7 +70,7 @@ const floorTile = (() => {
         if (turned) x.fillRect(u + a, v + b, l, 2);
         else x.fillRect(u + b, v + a, 2, l);
       }
-      /* Fuge mit heller Kante */
+      /* Joint with a light edge */
       x.fillStyle = 'rgba(16,44,50,.3)';
       x.fillRect(u, v, 128, 2);
       x.fillRect(u, v, 2, 128);
@@ -80,10 +80,10 @@ const floorTile = (() => {
     }
   return c;
 })();
-/* Boden je Stockwerk */
+/* Floor covering of each floor */
 const FLOORS = {};
 FLOORS.office = g.createPattern(floorTile, 'repeat');
-/* Kachel aus Fliesen von 64, paint bekommt Ecke, Spalte und Zeile */
+/* Block of tiles of 64 each, paint receives corner, column and row */
 function tiled(paint) {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
@@ -91,7 +91,7 @@ function tiled(paint) {
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) paint(x, i * 64, j * 64, i, j);
   return g.createPattern(c, 'repeat');
 }
-/* Doppelboden mit Lochplatten, Schrauben und Kratzern */
+/* Raised floor with perforated panels, screws and scratches */
 FLOORS.server = tiled((x, u, v, i, j) => {
   x.fillStyle = (i * 5 + j * 3) % 11 === 2 ? '#525c7e' : (i + j) % 2 ? '#5b6488' : '#566083';
   x.fillRect(u, v, 64, 64);
@@ -124,7 +124,7 @@ FLOORS.server = tiled((x, u, v, i, j) => {
   x.lineWidth = 2;
   x.strokeRect(u, v, 64, 64);
 });
-/* Fliesen mit Glanz, Sprenkeln und einzelnen dunkleren Stücken */
+/* Tiles with shine, speckles and a few darker ones */
 FLOORS.canteen = tiled((x, u, v, i, j) => {
   x.fillStyle = (i * 3 + j * 5) % 13 === 4 ? '#b18e6b' : (i + j) % 2 ? '#b99673' : '#a9835f';
   x.fillRect(u, v, 64, 64);
@@ -227,7 +227,7 @@ function drawMarble(a, b) {
     for (const x of columns) g.fillRect(x - w - extra, cam.y - b, (w + extra) * 2, b * 2);
   }
 }
-/* Bild des mitgelieferten Bodens für die Auswahl im Personalbüro */
+/* Picture of the floor that comes with the game, for the selection in the HR office */
 export function placePreview(place) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -263,7 +263,7 @@ function ground(a, b, t) {
     }
   g.globalAlpha = 1;
 }
-/* Welcher der drei Schreibtische hier steht, hängt nur vom Ort ab. */
+/* Which of the three desks stands here depends only on the place. */
 const deskAt = ({ x, y }) => ['desk', 'desk2', 'desk3'][floor(abs(x * 3 + y * 7)) % 3];
 const shade = (x, y, r) => {
   g.fillStyle = 'rgba(12,26,36,.33)';
@@ -272,7 +272,7 @@ const shade = (x, y, r) => {
   g.fill();
 };
 
-/* Möbel auf dem Titelbild: Bild, x, y, Größe */
+/* Furniture in the title picture: image, x, y, size */
 const TITLE_FURNITURE = {
   office: [
     ['desk', -118, -88, 1.15],
@@ -294,7 +294,7 @@ const TITLE_FURNITURE = {
     ['chro', 118, -66, 1.05],
   ],
 };
-/* Figuren auf dem Titelbild, wie sie im Großraumbüro stehen */
+/* Figures in the title picture as they stand in the open-plan office */
 const TITLE_CAST = [
   ['manager', 28, -52, 1.2],
   ['cal', -140, -18, 1.35],
@@ -305,8 +305,8 @@ const TITLE_CAST = [
   ['note', -48, 146, 1.25],
   ['note', 74, 152, 1.35],
 ];
-/* Titelbild für ein Stockwerk. Boss und Gegner sind die Vertreter aus PLACES, höchstens so hoch
-   wie ihr Vorbild (role). Neue Vertreter erscheinen also von selbst. */
+/* Title picture for a floor. The boss and enemies are the counterparts from PLACES, at most as tall
+   as the one they stand in for (role). New counterparts therefore appear by themselves. */
 export const titleCast = (place) =>
   [...TITLE_FURNITURE[place], ...TITLE_CAST].map(([role, x, y, q]) => {
     const k = role === 'hero' ? S.character : bossIn(foeIn(role, place), place);
@@ -351,7 +351,7 @@ function drawCable(q, t, liveOnly) {
   const s = cableState(q),
     n = 8,
     l = hypot(q.x2 - q.x1, q.y2 - q.y1),
-    /* quer zum Kabel */
+    /* across the cable */
     u = (q.y2 - q.y1) / l,
     v = (q.x1 - q.x2) / l;
   if (liveOnly && !s) return;
@@ -380,12 +380,12 @@ function drawCable(q, t, liveOnly) {
   }
 }
 
-/* Suppe ist grün mit dunklem Rand, damit man sie nicht mit dem Kaffee der eigenen Waffe verwechselt */
+/* Soup is green with a dark rim, so that it is not confused with the coffee of your own weapon */
 function drawSoup(q) {
   const s = q.n ? min(1, (q.n - q.t) * 6) : 1,
     r = q.r * s;
   g.globalAlpha = q.n ? min(1, q.t * 2) : 1;
-  /* heller Saum, sonst geht sie auf dem gekauften Rasen unter */
+  /* light border, otherwise it gets lost on the bought lawn */
   dotE(q.x, q.y, r + 7, r * 0.68 + 7, 'rgba(251,246,233,.75)');
   const [rim, base, light] = q.water
     ? ['#2f6f8f', '#7fc4dd', '#b5e3f0']
@@ -405,7 +405,7 @@ function drawSoup(q) {
   g.globalAlpha = 1;
 }
 
-/* Dampf der Spülmaschine: erst ein Kreis, der sich füllt, dann Schwaden */
+/* Steam of the dishwasher: first a circle that fills up, then clouds */
 function drawSteam(o, t) {
   const { r } = STEAM;
   if (o.steam > 0) {
@@ -431,7 +431,7 @@ function drawSteam(o, t) {
   }
 }
 
-/* Bahn eines Tabletts, blinkt kurz bevor es losrollt */
+/* Lane of a tray, blinks shortly before it starts rolling */
 function drawLane(q, t) {
   const { state } = trayAt(q),
     on = state === 1 && (calm || sin(t * 20) > -0.2);
@@ -506,7 +506,7 @@ const drawTray = (o, t) => {
   put('tray', 0, o.x + shaky, o.y + 18, o.state === 2 ? o.dir * 0.06 : 0, o.dir);
 };
 
-/* Suppenwelle mit Lücken zum Durchschlüpfen */
+/* Soup wave with gaps to slip through */
 function drawSurf(w) {
   g.lineCap = 'round';
   g.globalAlpha = min(1, (SURF.R - w.r) / 90);
@@ -520,7 +520,7 @@ function drawSurf(w) {
     g.strokeStyle = c;
     for (let i = 0; i < SURF.gaps; i++) {
       const part = TAU / SURF.gaps,
-        /* die runden Enden ragen sonst in die Lücke */
+        /* otherwise the round ends stick out into the gap */
         cap = SURF.gap + SURF.thick / w.r;
       g.beginPath();
       g.arc(w.x, w.y, w.r, w.a + i * part + cap, w.a + (i + 1) * part - cap);
@@ -530,10 +530,10 @@ function drawSurf(w) {
   g.globalAlpha = 1;
 }
 
-/* Wo die Kelle gleich einschlägt */
+/* Where the ladle is about to strike */
 const drawLadleMark = (q) => drawMark(q.x, q.y, LADLE.r, LADLE.r * 0.68, 1 - q.t / LADLE.warn);
 
-/* Kreis am Boden, der sich bis zum Einschlag füllt, k läuft von 0 bis 1 */
+/* Circle on the floor that fills up until the impact, k runs from 0 to 1 */
 function drawMark(x, y, rx, ry, k) {
   g.globalAlpha = 0.35;
   dotE(x, y, rx, ry, '#dc3a35');
@@ -547,13 +547,13 @@ function drawMark(x, y, rx, ry, k) {
   g.stroke();
 }
 
-/* Wohin die erkältete Kollegin gleich niest */
+/* Where the colleague with a cold is about to sneeze */
 function drawSneezeMark(e) {
   const { x, y } = cloudSpot(e);
   drawMark(x, y, SNEEZE.r, SNEEZE.r, 1 - clamp(e.act / SNEEZE.warn, 0, 1));
 }
 
-/* Wolke aus Bällchen, zuerst alle Ränder, dann die Füllung */
+/* Cloud made of little balls, first all the edges, then the filling */
 function drawCloud(q, t) {
   const grow = min(1, (SNEEZE.last - q.t) * 7),
     fade = min(1, q.t * 2.5);
@@ -588,7 +588,7 @@ function drawCloud(q, t) {
   g.restore();
 }
 
-/* Blickfeld der Mikromanagerin, kräftiger, solange sie die Spielfigur sieht */
+/* Field of view of the micromanager, stronger while she sees the player */
 function drawGaze(e) {
   g.save();
   g.fillStyle = g.strokeStyle = e.sees ? '#ff9dae' : '#fff';
@@ -605,7 +605,7 @@ function drawGaze(e) {
   g.restore();
 }
 
-/* Auge über der Spielfigur: Jemand schaut zu, die Waffen laden langsamer */
+/* Eye above the player: someone is watching, the weapons reload more slowly */
 function watchedSign({ x, y }) {
   g.save();
   g.translate(x, y - 76);
@@ -789,7 +789,7 @@ function drawUmbrella(x, y) {
   g.restore();
 }
 
-/* Virus-Mail: gestrichelt, wie nah man ihr kommen darf, nach dem Zünden die Reichweite der Explosion */
+/* Virus mail: dashed, how close you may get to it, once triggered the range of the explosion */
 function drawVirusMark(e) {
   if (e.fuse !== undefined) {
     drawMark(e.x, e.y, VIRUS.r, VIRUS.r, 1 - max(0, e.fuse) / VIRUS.warn);
@@ -808,8 +808,8 @@ function drawVirusMark(e) {
 
 let drawnPlayer = null;
 export function draw(t) {
-  /* Bricht ein Bild mit einem Fehler ab, soll das nächste trotzdem normal beginnen. Bliebe etwa
-     „lighter“ stehen, würde das Spielfeld mit jedem Bild heller, bis es ganz weiß ist. */
+  /* If a frame stops with an error, the next one should still start normally. If 'lighter', for example,
+     stayed set, the playing field would get brighter with every frame until it is completely white. */
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
   /* A new round may take place on another floor, so the old figures would only use up memory */
@@ -877,7 +877,7 @@ export function draw(t) {
     if (e.suck > 0) drawSuction(e, t);
     if (e.tee > 0) drawTeeLines(e);
   }
-  /* Absperrseil durch die Warteschlange, damit man sie im Gedränge erkennt */
+  /* Barrier rope through the queue, so that you can spot it in the crowd */
   for (const e of game.foes)
     if (e.guests) {
       const rope = [e, ...e.guests.filter((o) => !o.dead)].map((o) => [o.x, o.y + o.r - 6]);
@@ -1044,7 +1044,7 @@ export function draw(t) {
         g.setLineDash([]);
         g.globalAlpha = 1;
       }
-      /* wer liegt, wippt nicht */
+      /* whoever is lying down does not bob */
       const w = o.f.v ? sin(o.t * (o.f.boss ? 7 : 11)) : 0,
         f = frameAt(o.f.v ? o.t * (o.f.boss ? 7 : 11) : null, !calm && blinks(o.t)),
         up = o.f.fly ? 12 + sin(o.t * 5) * 4 : 0;
@@ -1059,7 +1059,7 @@ export function draw(t) {
         g.restore();
       }
       const j = o.tele > 0 ? rnd(-3, 3) : 0;
-      /* zum Spieler gewandt, nur der fliehende Dieb dreht ihm den Rücken zu */
+      /* facing the player, only the fleeing thief turns their back */
       let left = o.x > game.p.x !== o.flee > 0;
       /* the golf cart faces where it drives */
       if (o.heading !== undefined) left = cos(o.heading) < 0;
@@ -1089,7 +1089,7 @@ export function draw(t) {
         g.globalAlpha = 1;
       }
       if (o.port) {
-        /* Der Hacker löst sich auf, sein Ziel ist schon als enger werdender Kreis zu sehen */
+        /* The hacker dissolves, the destination is already visible as a shrinking circle */
         const q = o.port.t / o.port.n,
           { x, y: v } = o.port;
         g.globalAlpha = 0.3;
@@ -1146,7 +1146,7 @@ export function draw(t) {
         );
     }
   }
-  /* bei Stromausfall erst weiter unten, über der Dunkelheit */
+  /* during a power cut only further below, on top of the darkness */
   if (game.ev?.k !== 'dark') for (const q of game.clouds) drawCloud(q, t);
   for (const q of game.ladles)
     if (q.t < 0.3) put('ladle', 0, q.x, q.y + 12 - (q.t / 0.3) * 260, 0.2);
@@ -1222,7 +1222,7 @@ export function draw(t) {
     if (cableState(q) === 2)
       for (const w of [0.15, 0.5, 0.85])
         light(q.x1 + (q.x2 - q.x1) * w, q.y1 + (q.y2 - q.y1) * w, 70, '#6fd0ff', 0.4);
-  /* Dämmerung */
+  /* Dusk */
   const n = clamp((game.T - 240) / 300, 0, 1);
   if (!drawLight(a, b, t) && n) {
     g.fillStyle = `rgba(52,18,74,${n * 0.3})`;
@@ -1308,7 +1308,7 @@ export function draw(t) {
   }
 }
 
-/* Ring unter der Spielfigur. Lädt die Ausweichrolle, füllt er sich wieder und blitzt zum Schluss kurz auf. */
+/* Ring under the player. While the dodge roll recharges, it fills up again and flashes briefly at the end. */
 const FLASH = 0.25;
 function drawRing(p, y) {
   const left = p.rollWait,
@@ -1321,12 +1321,12 @@ function drawRing(p, y) {
     };
   if (left > FLASH) {
     arc(0, 1, 'rgba(20,14,28,.6)', 5);
-    /* beginnt vorne, wo die Figur ihn nicht verdeckt */
+    /* starts at the front, where the figure does not cover it */
     arc(TAU / 4, 1 - left / ROLL.every, '#ffd94a', 3.5);
   } else arc(0, 1, left > 0 ? '#fff' : '#ffd94a', left > 0 ? 6 : 3.5);
 }
 
-/* Spielfigur auf dem Stuhl der Ausweichrolle, dahinter Striche für das Tempo */
+/* Player on the chair of the dodge roll, with speed lines behind */
 function drawRoll(p, y) {
   const { x: dx, y: dy, t } = p.roll;
   g.strokeStyle = '#fff';
@@ -1351,7 +1351,7 @@ function drawRoll(p, y) {
   put('rollchair', 0, p.x, y, lean, p.fx);
 }
 
-/* Vertauschte Steuerung: Ring um die Spielfigur. Er füllt sich als Ankündigung und läuft dann ab. */
+/* Swapped controls: ring around the player. It fills up as a warning and then runs down. */
 function swapSign(t) {
   const { warn, t: left } = game.swap,
     on = warn <= 0,
@@ -1369,7 +1369,7 @@ function swapSign(t) {
     g.arc(x, y - 14, 52, -TAU / 4, -TAU / 4 + TAU * clamp(part, 0, 1));
     g.stroke();
   }
-  /* zwei Pfeile, die in entgegengesetzte Richtungen zeigen */
+  /* two arrows pointing in opposite directions */
   pen(g);
   for (const s of blink ? [-1, 1] : [])
     poly(

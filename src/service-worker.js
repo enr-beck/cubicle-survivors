@@ -1,8 +1,8 @@
-/* Service Worker: macht das Spiel ohne Netz spielbar.
-   Der Build (vite.config.js) setzt FILES und VERSION davor und legt die Datei neben index.html. */
+/* Service worker: makes the game playable without a network.
+   The build (vite.config.js) puts FILES and VERSION in front and places the file next to index.html. */
 /* global FILES, VERSION */
-/* Unter derselben Adresse können weitere Projekte liegen, deshalb nur eigene Speicher anfassen */
-/* An diesem Namen erkennt auch die Seite ihre Version, siehe src/pwa.js */
+/* Other projects may live at the same address, so only touch our own caches */
+/* The page also recognises its version by this name, see src/pwa.js */
 const PREFIX = 'cubicle-survivors-files-';
 const CACHE = PREFIX + VERSION;
 const PAGE = 'index.html';
@@ -10,8 +10,8 @@ const PATIENCE = 4000;
 
 const cached = async (request) => (await caches.open(CACHE)).match(request, { ignoreSearch: true });
 
-/* Seite zuerst aus dem Netz, damit neue Versionen sofort ankommen. Ohne oder mit sehr
-   langsamem Netz aus dem Speicher, dessen Dateien immer zusammenpassen. */
+/* Page from the network first, so that new versions arrive immediately. Without a network or with a very
+   slow one from the cache, whose files always match each other. */
 async function page(request) {
   const fresh = fetch(request.url, { cache: 'no-cache' });
   const late = new Promise((_, reject) => setTimeout(reject, PATIENCE));

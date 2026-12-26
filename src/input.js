@@ -1,11 +1,11 @@
-/* Laufrichtung aus Tastatur, Finger, Controller oder Bot. */
+/* Walking direction from keyboard, finger, controller or bot. */
 import { game } from './state.js';
 
 export const keys = {};
-/* Stick oder Steuerkreuz, gefüllt von gamepad.js */
+/* Stick or D-pad, filled by gamepad.js */
 export const pad = { x: 0, y: 0 };
 
-/* Der Hacker vertauscht nach seiner Ankündigung kurz alle Richtungen, auch für Finger und Bot. */
+/* After a warning, the hacker briefly swaps all directions, also for finger and bot. */
 export const swapped = () => game.swap?.warn <= 0;
 
 export function input() {

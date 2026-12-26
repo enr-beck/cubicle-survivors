@@ -1,5 +1,5 @@
-/* Effekte für die Stimmung: Teilchen, Leuchten, Licht im Raum, Spuren und Dampf. Sie zeigen nie etwas an,
-   das man zum Spielen braucht, und lassen sich in den Einstellungen verringern oder abschalten. */
+/* Effects for the mood: particles, glow, light in the room, trails and steam. They never show anything
+   you need for playing, and can be reduced or turned off in the settings. */
 import { TAU, sin, cos, min, max, exp, abs, floor, hypot, clamp, ceil } from '../util.js';
 import { g, calm, cam, shaking, W, Z } from '../canvas.js';
 import { game } from '../state.js';
@@ -13,10 +13,10 @@ const canvas = (w, h) => {
   return c;
 };
 
-/* '#fff' ausgeschrieben, damit sich die Deckkraft anhängen lässt */
+/* '#fff' written out, so that the opacity can be appended */
 const full = (color) => (color.length === 4 ? color.replace(/[^#]/g, '$&$&') : color);
 
-/* Weicher Fleck in einer Farbe, einmal gezeichnet und dann gemerkt */
+/* Soft spot in one colour, drawn once and then remembered */
 const spots = {};
 function spot(color) {
   if (spots[color]) return spots[color];
@@ -43,10 +43,10 @@ function spot(color) {
   return (spots[color] = c);
 }
 
-/* ---- Teilchen ---- */
+/* ---- Particles ---- */
 
 const SHAPES = {
-  /* Blätter drehen sich im Fallen, dabei sieht man sie mal breit und mal schmal */
+  /* Sheets turn as they fall, so you see them wide at times and narrow at others */
   paper(q) {
     g.scale(1, 0.25 + 0.75 * abs(sin(q.r * 1.7)));
     g.fillRect(-q.s / 2, -q.s * 0.65, q.s, q.s * 1.3);
@@ -77,7 +77,7 @@ export function drawBits() {
   for (const q of game.bits) {
     g.globalAlpha = min(1, q.t * (q.k === 'piece' ? 4 : 3));
     if (q.k === 'spark') {
-      /* Strich entlang der Flugbahn */
+      /* Line along the trajectory */
       g.strokeStyle = q.c;
       g.lineWidth = q.s;
       g.lineCap = 'round';
@@ -102,11 +102,11 @@ export function drawBits() {
   g.globalAlpha = 1;
 }
 
-/* ---- Spuren ---- */
+/* ---- Trails ---- */
 
 const paths = new WeakMap();
 
-/* Merkt sich den Weg von o und zeichnet ihn als Schweif mit verblassenden Abbildern */
+/* Remembers the path of o and draws it as a trail of fading images */
 export function trail(o, color, ghost) {
   if (!someEffects()) return;
   let a = paths.get(o);
@@ -131,9 +131,9 @@ export function trail(o, color, ghost) {
   g.globalAlpha = 1;
 }
 
-/* ---- Dampf ---- */
+/* ---- Steam ---- */
 
-/* Drei Schwaden, die beim Aufsteigen breiter werden und verwehen */
+/* Three wisps that get wider as they rise and then drift away */
 export function steam(x, y, t, size = 1, strength = 1) {
   if (!someEffects()) return;
   const c = spot('#ffffff');
@@ -152,9 +152,9 @@ export function steam(x, y, t, size = 1, strength = 1) {
   g.globalAlpha = 1;
 }
 
-/* ---- Licht ---- */
+/* ---- Light ---- */
 
-/* Wo Möbel leuchten: Abstand vom Fußpunkt, Radius und Farbe. Dampf steigt über den Tassen auf. */
+/* Where furniture glows: distance from the base, radius and colour. Steam rises above the mugs. */
 const SHINING = {
   desk: { lights: [[0, -88, 78, '#8fdcff']], mug: [49, -62] },
   desk2: {
@@ -183,7 +183,7 @@ const FOE_LIGHTS = {
   printer: [0, -60, 80, '#8ff0a8'],
 };
 const LAMP = { office: '#fff0c4', server: '#c4d4ff', canteen: '#ffe2a8', executive: '#ffe6bc' };
-/* Farbe, mit der das Bild gegen Abend abgetönt wird: Nachmittag, Sonnenuntergang, Dämmerung */
+/* Colour that tints the picture towards the evening: afternoon, sunset, dusk */
 const EVENING = {
   office: [
     [255, 255, 255],
@@ -209,7 +209,7 @@ const EVENING = {
 const LX = 520,
   LY = 420;
 
-/* Lichter dieses Bildes: x, y, Radius, Farbe, Stärke */
+/* Lights of this frame: x, y, radius, colour, strength */
 let lights = [];
 export const light = (x, y, r, color, a = 0.4) => {
   if (allEffects()) lights.push([x, y, r, color, a]);
@@ -225,7 +225,7 @@ export function foeLight(e) {
   const o = FOE_LIGHTS[e.k];
   if (o && !e.by) light(e.x + o[0], e.y + e.r + o[1], o[2], o[3], 0.26);
 }
-/* Leuchten entlang einer Linie, zum Beispiel für den Laserpointer */
+/* Glow along a line, for example for the laser pointer */
 export function beam([x1, y1], [x2, y2], width, color) {
   if (!allEffects()) return;
   g.save();
@@ -250,13 +250,13 @@ export function beam([x1, y1], [x2, y2], width, color) {
     light(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, 60, color, i === n ? 0.6 : 0.2);
 }
 
-/* Kegel einer Deckenlampe, oben schmal und unten im hellen Fleck am Boden endend */
+/* Cone of a ceiling lamp, narrow at the top and ending at the bottom in the bright spot on the floor */
 const cones = {};
 function cone(color) {
   if (cones[color]) return cones[color];
   const c = canvas(256, 256),
     x = c.getContext('2d');
-  /* mehrere ineinander, damit der Rand weich wird */
+  /* several inside each other, so that the edge gets soft */
   for (let i = 0; i < 12; i++) {
     const w = 1 - i * 0.055,
       r = x.createLinearGradient(0, 0, 0, 256);
@@ -276,7 +276,7 @@ function cone(color) {
   return (cones[color] = c);
 }
 
-/* Fortschritt des Feierabends von 0 bis 1 */
+/* Progress of the evening from 0 to 1 */
 const evening = () => clamp((game.T - 240) / 300, 0, 1);
 const mix = (a, b, q) => a.map((v, i) => v + (b[i] - v) * q);
 
@@ -284,15 +284,15 @@ const map = canvas(1, 1),
   m = map.getContext('2d');
 const SCALE = 0.17;
 
-/* Alles Licht auf einmal, nach den Figuren: erst abdunkeln, wo kein Licht hinfällt, dann leuchten lassen.
-   Gibt false zurück, wenn stattdessen die einfache Dämmerung gezeichnet werden soll. */
+/* All light at once, after the figures: first darken where no light falls, then make things glow.
+   Returns false if the simple dusk should be drawn instead. */
 export function drawLight(a, b, t) {
   if (!allEffects()) return false;
   g.save();
   try {
     paintLight(a, b, t);
   } finally {
-    /* auch nach einem Fehler, sonst sammeln sich die Lichter von Bild zu Bild an */
+    /* even after an error, otherwise the lights pile up from frame to frame */
     g.restore();
     shown = lights;
     lights = [];
@@ -308,7 +308,7 @@ function paintLight(a, b, t) {
     h = b * 2 + 24,
     color = LAMP[game.place],
     boss = game.flares.find((o) => o.k === 'boss');
-  /* nach dem Auftritt eines Bosses schaukeln die Lampen langsam aus */
+  /* after a boss has appeared, the lamps slowly swing out */
   const swing = boss && shaking() ? sin(boss.t * 6.5) * exp(-boss.t * 1.3) * 46 : 0;
   const lamps = [];
   if (!dark)
@@ -342,7 +342,7 @@ function paintLight(a, b, t) {
   g.save();
   g.globalCompositeOperation = 'lighter';
   if (n && n < 1 && game.place !== 'server') {
-    /* rötlicher Schein, sonst wird der Teppich im Abendlicht nur grün */
+    /* reddish glow, otherwise the carpet just turns green in the evening light */
     g.globalAlpha = 0.1 * sin(n * TAU * 0.5);
     g.fillStyle = '#ff6a3c';
     g.fillRect(left, top, w, h);
@@ -369,7 +369,7 @@ function paintLight(a, b, t) {
   g.restore();
 }
 
-/* Lichtquellen des letzten Bildes als kleine Karte, für das Überstrahlen auf der Grafikkarte (post.js) */
+/* Light sources of the last frame as a small map, for the bloom on the graphics card (post.js) */
 let shown = [];
 export function drawGlowMap(c, w, h) {
   c.width = w;
@@ -393,7 +393,7 @@ export function drawGlowMap(c, w, h) {
       add(game.p.x, game.p.y - 14, 130, '#ffd94a', 0.5 * (1 - o.t / o.n));
 }
 
-/* Tief stehende Sonne durch die Lamellen der Fenster */
+/* Low sun through the slats of the windows */
 function sunbeams(left, top, w, h, strength) {
   m.fillStyle = '#ff9a3c';
   m.globalAlpha = 0.3 * strength;
@@ -401,7 +401,7 @@ function sunbeams(left, top, w, h, strength) {
     for (let k = 0; k < 4; k++) {
       const x = i * 620 + k * 62;
       m.beginPath();
-      /* die Streifen liegen fest im Raum, auch wenn sich das Bild bewegt */
+      /* the stripes are fixed in the room, even when the picture moves */
       m.moveTo(x - top * 0.55, top);
       m.lineTo(x + 36 - top * 0.55, top);
       m.lineTo(x + 36 - (top + h) * 0.55, top + h);
@@ -410,7 +410,7 @@ function sunbeams(left, top, w, h, strength) {
     }
 }
 
-/* Staub, der durch den Lichtkegel schwebt */
+/* Dust floating through the cone of light */
 function dust(x, y, t) {
   const s = calm ? 0 : t;
   g.fillStyle = '#fff';
@@ -430,7 +430,7 @@ const FLARES = {
     g.drawImage(spot('#ffd98a'), x - r, y - r, r * 2, r * 2);
     ring(x, y, r * 1.1, 30 * (1 - q) + 4, '#fff0c4', (1 - q) ** 2 * 0.16);
   },
-  /* goldene Strahlen um die Spielfigur */
+  /* golden rays around the player */
   promotion({ t, n }) {
     const q = t / n,
       a = sin(min(1, q * 1.6) * TAU * 0.25) * (1 - q),
@@ -456,7 +456,7 @@ const FLARES = {
 
 const ring = (x, y, r, w, color, a) => {
   g.strokeStyle = color;
-  /* drei Striche übereinander wirken weich */
+  /* three strokes on top of each other look soft */
   for (const q of [1, 0.6, 0.25]) {
     g.globalAlpha = max(0, a) * 0.6;
     g.lineWidth = w * q;
@@ -466,7 +466,7 @@ const ring = (x, y, r, w, color, a) => {
   }
 };
 
-/* Druckwelle beim Auftritt eines Bosses, am Boden unter den Figuren. Sie schadet niemandem und ist deshalb blass. */
+/* Shockwave when a boss appears, on the floor below the figures. It hurts nobody and is therefore pale. */
 export function drawShockwaves() {
   if (!allEffects() || calm) return;
   for (const o of game.flares)

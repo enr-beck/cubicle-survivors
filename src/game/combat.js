@@ -1,4 +1,4 @@
-/* Gegner finden, treffen und erscheinen lassen. */
+/* Finding, hitting and spawning enemies. */
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { field } from '../canvas.js';
 import { FOE, THEFT, COPY, QUEUE, BOARD } from '../data/foes.js';
@@ -13,7 +13,7 @@ import { bossRole } from './schedule.js';
 import { flare, shatter } from './debris.js';
 import { finish } from '../ui/result.js';
 
-/* So viele Gegner in 60 Sekunden schalten den Schaumstoffblaster frei */
+/* This many enemies within 60 seconds unlock the foam blaster */
 export const RUSH_KILLS = 500;
 
 const grid = new Map();
@@ -58,13 +58,13 @@ export function rim() {
     : [game.p.x + (s - 2 ? 1 : -1) * (a + m), game.p.y + rnd(-b, b)];
 }
 
-/* Einarbeitungszeit, siehe TRAINING. In der täglichen Schicht sind alle Waffen verfügbar, dort gilt sie nicht. */
+/* Training period, see TRAINING. All weapons are available in the daily shift, so it does not apply there. */
 const training = () =>
   game.dailyRun
     ? 1
     : 1 - TRAINING.relief * TRAINING.weapons.filter((k) => !isUnlocked(WEAP[k])).length;
 
-/* Wer im aktuellen Stockwerk für den Gegner k erscheint, siehe PLACES */
+/* Who appears on the current floor instead of the enemy k, see PLACES */
 function localFoe(k) {
   let r = random();
   for (const [id, share] of Object.entries(PLACES[game.place].foes?.[k] || {}))
@@ -72,7 +72,7 @@ function localFoe(k) {
   return k;
 }
 
-/* Wessen Verhalten ein Gegner hat: Das Datenpaket verhält sich zum Beispiel wie die E-Mail */
+/* Whose behaviour an enemy has: the data packet, for example, behaves like the email */
 const roleOf = (k) => FOE[k].like || k;
 
 const tooMany = (k) => {
@@ -85,7 +85,7 @@ const tooMany = (k) => {
   );
 };
 
-/* by: der Kopierer, wenn der neue Gegner eine Kopie ist */
+/* by: the copier, if the new enemy is a copy */
 export function spawn(k, x, y, by = null) {
   if (!by) k = localFoe(k);
   if (tooMany(k)) k = localFoe('note');
@@ -180,7 +180,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
 }
 
 /* Returns the new clip, or nothing if there are so many that another one takes its value.
-   safe: Rückgabe vom Dieb, die kein anderer noch einmal stehlen und verdoppeln kann */
+   safe: given back by a thief, no other thief can steal and double it again */
 export function gem(x, y, v, safe = false) {
   if (game.gems.length > 300) {
     pick(game.gems).v += v;
@@ -199,10 +199,10 @@ export function gem(x, y, v, safe = false) {
   return q;
 }
 
-/* Pfütze am Boden: Suppe oder Spülwasser (water), beide gleich rutschig, t ist ihre Dauer in Sekunden */
+/* Puddle on the floor: soup or dishwater (water), both equally slippery, t is its duration in seconds */
 export const puddle = (x, y, r, t, water = false) => game.soup.push({ x, y, r, t, n: t, water });
 
-/* Mit dem Kopf der Warteschlange gehen auch alle Gäste */
+/* All guests leave together with the head of the queue */
 const disband = (e) => {
   for (const o of e.guests || []) {
     if (o.dead) continue;
@@ -213,7 +213,7 @@ const disband = (e) => {
 
 function die(e) {
   e.dead = 1;
-  /* Kopien zählen nicht und lassen nichts fallen, sonst wäre der Kopierer eine Goldgrube */
+  /* Copies do not count and drop nothing, otherwise the copier would be a gold mine */
   if (!e.by) {
     if (++game.kills === 300) earn('crowd');
     game.killTimes.push(game.T);
@@ -241,7 +241,7 @@ function die(e) {
       }
   if (e.f.boss) {
     game.bonus += e.f.xp;
-    /* Bosse anderer Stockwerke zählen für dieselben Erfolge wie ihre Kollegen im Büro */
+    /* Bosses of other floors count towards the same achievements as their colleagues in the office */
     const role = bossRole(e.board ? e.board.members[0].k : e.k);
     if (role === 'printer') {
       earn('paperjam');

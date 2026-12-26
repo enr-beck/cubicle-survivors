@@ -1,5 +1,5 @@
-/* Controller: Laufen, alle Menüs und Pause. Der Browser meldet Knöpfe nicht als Ereignis,
-   deshalb fragt die Spielschleife ihn in jedem Bild ab. */
+/* Controller: walking, all menus and pause. The browser does not report buttons as events,
+   so the game loop polls it every frame. */
 import { $, abs, hypot, max, min } from './util.js';
 import { game } from './state.js';
 import { pad } from './input.js';
@@ -7,7 +7,7 @@ import { roll, rolledJustNow } from './game/roll.js';
 import { back, toggle } from './controls.js';
 import { toggleSound } from './ui/settings.js';
 
-/* Knöpfe der Standardbelegung, benannt wie bei Xbox: https://w3c.github.io/gamepad/#remapping */
+/* Buttons of the standard mapping, named as on Xbox: https://w3c.github.io/gamepad/#remapping */
 const A = 0,
   B = 1,
   LB = 4,
@@ -18,16 +18,16 @@ const A = 0,
   DOWN = 13,
   LEFT = 14,
   RIGHT = 15;
-/* Ruhende Sticks stehen selten genau auf null */
+/* Sticks at rest are rarely exactly at zero */
 const DEAD = 0.2,
-  /* So weit muss der Stick im Menü ausschlagen */
+  /* The stick has to be pushed this far in a menu */
   TILT = 0.5,
-  /* Wiederholung bei gehaltener Richtung, in Millisekunden */
+  /* Repetition while a direction is held, in milliseconds */
   FIRST_REPEAT = 400,
   NEXT_REPEAT = 130,
   SCROLL_SPEED = 1100;
 
-/* Worauf der Controller zuerst steht, wenn der Bildschirm selbst nichts auswählt */
+/* Where the controller starts if the screen itself does not select anything */
 const FIRST = {
   title: '#start',
   changelog: '#newsBack',
@@ -37,17 +37,17 @@ const FIRST = {
   end: '#again',
 };
 
-/* Wurde zuletzt der Controller benutzt? Dann ist die Auswahl deutlich umrandet und der Mauszeiger weg. */
+/* Was the controller used last? Then the selection has a clear outline and the mouse pointer is hidden. */
 let active = false,
   held = [],
   screen = '',
-  /* So lange nimmt A nichts, wenn es gerade noch die Ausweichrolle war */
+  /* A picks nothing for this long if it was just used for the dodge roll */
   lockedUntil = 0,
-  /* gehaltene Richtung im Menü und wann sie das nächste Mal zählt */
+  /* direction held in the menu and when it counts next */
   direction = '',
   repeatAt = 0,
   before = 0,
-  /* zuletzt gedrückter Knopf auf dem Startbildschirm, dorthin geht es zurück */
+  /* button pressed last on the start screen, going back leads there */
   titleButton = null;
 
 function setActive(on) {
@@ -57,11 +57,11 @@ function setActive(on) {
 }
 for (const type of ['keydown', 'pointerdown', 'mousemove'])
   addEventListener(type, (e) => {
-    /* Chrome meldet auch dann eine Mausbewegung, wenn sich nur die Seite unter dem Zeiger ändert */
+    /* Chrome also reports a mouse movement if only the page under the pointer changes */
     if (type !== 'mousemove' || e.movementX || e.movementY) setActive(false);
   });
 
-/* Alle angeschlossenen Controller zusammen. Andere Belegungen als die übliche hätten die Knöpfe woanders. */
+/* All connected controllers together. Mappings other than the usual one would have the buttons elsewhere. */
 function read() {
   let pads = [];
   try {
@@ -87,17 +87,17 @@ function read() {
   return { x, y, scroll: stick(2)[1], pressed };
 }
 
-/* Knöpfe und aufklappbare Überschriften */
+/* Buttons and collapsible headings */
 const SELECTABLE = 'button:enabled, summary',
   usable = (b) => b.matches(SELECTABLE) && b.getClientRects().length > 0,
-  /* auch der Hinweis auf eine neue Version über dem Bildschirm */
+  /* also the notice about a new version above the screen */
   buttons = () =>
     [$(game.state), $('update')]
       .flatMap((box) => [...box.querySelectorAll(SELECTABLE)])
       .filter(usable),
   center = (r) => [r.left + r.width / 2, r.top + r.height / 2];
 
-/* Hinweis auf eine neue Version und Bereiche des Personalbüros oben, Fußzeile unten, dazwischen der Inhalt */
+/* Notice about a new version and tabs of the HR office at the top, footer at the bottom, content in between */
 const CONTENT = 1,
   zone = (b) => (b.closest('.foot') ? 2 : b.closest('#tabs, #update') ? 0 : CONTENT);
 
@@ -106,7 +106,7 @@ function focus(b) {
   if (zone(b) === CONTENT) b.scrollIntoView({ block: 'center' });
 }
 
-/* Der nächste Knopf in einer Richtung. overlapping: Leisten liegen über dem Inhalt, dort zählt nur die Mitte. */
+/* The next button in a direction. overlapping: bars lie on top of the content, only the centre counts there. */
 function nearest(list, from, dx, dy, overlapping = false) {
   const [fx, fy] = center(from);
   let best = null,
@@ -118,7 +118,7 @@ function nearest(list, from, dx, dy, overlapping = false) {
       below = max(r.top - from.bottom, from.top - r.bottom),
       [along, across] = dx ? [right, below] : [below, right],
       ahead = (x - fx) * dx + (y - fy) * dy;
-    /* Haftnotizen sind schräg, ihre Kanten dürfen sich etwas überschneiden */
+    /* Sticky notes are tilted, their edges may overlap a little */
     if (ahead <= 0 || (!overlapping && along < -10)) continue;
     const cost = max(0, along) + max(0, across) * 2 + hypot(x - fx, y - fy) / 100;
     if (cost < least) [best, least] = [b, cost];
@@ -128,7 +128,7 @@ function nearest(list, from, dx, dy, overlapping = false) {
 
 const step = () => $(game.state).clientHeight * 0.6;
 
-/* Rollt ein Stück weiter. Liefert true, wenn danach noch etwas kommt. */
+/* Scrolls on a bit. Returns true if there is more to come after that. */
 function scroll(dy) {
   const box = $(game.state),
     rest = dy > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
@@ -142,7 +142,7 @@ function move(dx, dy) {
     others = buttons().filter((b) => b !== current),
     here = zone(current);
   if (dx) {
-    /* nur in derselben Zeile, außer beim Wechsel zwischen Karten und Seitenleiste */
+    /* only within the same row, except when switching between cards and sidebar */
     const sidebar = (b) => !!b.closest('.equipment'),
       sameRow = (b) => {
         const r = b.getBoundingClientRect();
@@ -168,7 +168,7 @@ function move(dx, dy) {
   let target = inZone((z) => z === here);
   if (!target && here !== CONTENT) target = inZone((z) => z === CONTENT, true);
   if (target) {
-    /* Dazwischen liegt viel Gesperrtes, zum Beispiel Figuren mit ihren Aufgaben: erst dorthin rollen */
+    /* There are many locked things in between, for example characters with their tasks: scroll there first */
     const r = target.getBoundingClientRect(),
       hidden = dy > 0 ? r.top - $(game.state).clientHeight : -r.bottom;
     if (hidden > step() && scroll(dy)) return;
@@ -179,7 +179,7 @@ function move(dx, dy) {
   if (target) focus(target);
 }
 
-/* Nach einem Wechsel oder Kauf steht die Auswahl manchmal auf nichts oder auf einem gesperrten Knopf */
+/* After a switch or purchase, the selection is sometimes on nothing or on a disabled button */
 function keepFocus(from) {
   const box = $(game.state),
     list = buttons();
@@ -206,7 +206,7 @@ function press() {
   if (game.state === state) keepFocus(from);
 }
 
-/* LB und RB blättern im Personalbüro durch die Bereiche */
+/* LB and RB go through the tabs of the HR office */
 function turnTab(by) {
   const tabs = [...$('tabs').children],
     i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true'),
@@ -220,18 +220,18 @@ function menu(now, dt, input, hit) {
     tilted = max(abs(x), abs(y)) > TILT,
     wanted = !tilted ? '' : abs(x) > abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up';
   if (screen !== game.state) {
-    /* Wer beim Laufen in die Auswahl gerät, soll nicht gleich verrutschen: erst loslassen */
+    /* If the selection opens while walking, it should not slip right away: let go first */
     if (screen === 'play' && rolledJustNow()) lockedUntil = now + 900;
     screen = game.state;
     direction = wanted;
     repeatAt = wanted ? Infinity : 0;
   }
-  /* Der erste Druck nach Maus oder Tastatur zeigt nur, was ausgewählt ist */
+  /* The first press after mouse or keyboard only shows what is selected */
   const waking = !active;
   if (waking && (tilted || input.scroll || hit.some(Boolean))) setActive(true);
   if (!active) return;
   keepFocus();
-  /* Nach einem Wechsel des Bildschirms zählt erst wieder eine neue Richtung aus der Mitte */
+  /* After a change of screen, only a new direction starting from the centre counts */
   const blocked = wanted && repeatAt === Infinity;
   let moves = false;
   if (!blocked && wanted !== direction) {
@@ -255,12 +255,12 @@ function menu(now, dt, input, hit) {
 export function pollGamepad(now) {
   const dt = min(0.05, (now - before) / 1000);
   before = now;
-  /* In einem anderen Fenster soll der Controller hier nichts auslösen */
+  /* While another window is active, the controller should not trigger anything here */
   const input = document.hasFocus() ? read() : null;
   pad.x = input?.x || 0;
   pad.y = input?.y || 0;
   if (!input) {
-    /* Verbindung weg oder Akku leer: nicht schutzlos weiterlaufen */
+    /* Connection lost or battery empty: do not keep walking defenceless */
     if (active && game.state === 'play') toggle();
     if (active) setActive(false);
     return;

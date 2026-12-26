@@ -1,6 +1,6 @@
-/* Bei „Effekte: voll“ läuft das fertige Bild zusätzlich durch die Grafikkarte. Dort kommt dazu, was Canvas 2D nicht kann:
-   echtes Überstrahlen heller Stellen und Verzerrungen durch Druckwelle, Hitze und Hacker.
-   Gezeichnet wird weiter mit Canvas 2D, ohne WebGL bleibt einfach dessen Bild stehen. */
+/* With "Effects: full" the finished picture also goes through the graphics card. That adds what Canvas 2D cannot do:
+   real bloom on bright spots and distortions from shockwave, heat and hacker.
+   Drawing still happens with Canvas 2D, without WebGL its picture simply stays. */
 import { $, min, max, sin, ceil, TAU } from '../util.js';
 import { cv, calm, cam, W, H, Z } from '../canvas.js';
 import { game } from '../state.js';
@@ -15,7 +15,7 @@ let gl = null,
 const VERTEX = `attribute vec2 p; varying vec2 uv;
 void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 
-/* Nur was hell ist und in der Nähe einer Lichtquelle liegt, strahlt über. Sonst würde jedes Blatt Papier leuchten. */
+/* Only what is bright and near a light source gets bloom. Otherwise every sheet of paper would glow. */
 const BRIGHT = `precision mediump float; varying vec2 uv; uniform sampler2D image, glow;
 void main() {
   vec3 c = texture2D(image, uv).rgb, l = texture2D(glow, uv).rgb;
@@ -31,7 +31,7 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-/* Orte und Längen in Pixeln der Seite, von links oben. wave: Mitte, Radius und Stärke. */
+/* Positions and lengths in pixels of the page, from the top left. wave: centre, radius and strength. */
 const FINAL = `precision highp float; varying vec2 uv;
 uniform sampler2D image, near, far;
 uniform vec2 size; uniform float time, heat, storm; uniform vec4 waves[3]; uniform vec4 hacker;
@@ -47,10 +47,10 @@ void main() {
     shift -= d / l * push;
     split += push * .12;
   }
-  /* Hitze steigt in Schlieren auf */
+  /* heat rises in streaks */
   shift.x += heat * (sin(q.y * .045 + time * 5.) + sin(q.y * .11 - time * 7.3 + q.x * .02)) * .9;
   shift.y += heat * sin(q.x * .05 + time * 4.) * .5;
-  /* Bildstörung: verschobene Streifen, die sechsmal in der Sekunde wechseln, ohne hell und dunkel */
+  /* glitch: shifted stripes that change six times a second, without light and dark */
   float tick = floor(time * 6.), band = floor(q.y / 9.);
   float close = hacker.w * (1. - smoothstep(hacker.z * .4, hacker.z, distance(q, hacker.xy)));
   float power = max(close, storm * .35);
@@ -61,9 +61,9 @@ void main() {
   vec2 one = vec2(1. / size.x, 0.);
   at.y = 1. - at.y;
   vec3 c = vec3(texture2D(image, at + one * split).r, texture2D(image, at).g, texture2D(image, at - one * split).b);
-  /* wo es schon hell ist, kommt weniger dazu, sonst werden Figuren zu weißen Flecken */
+  /* less is added where it is already bright, otherwise figures turn into white spots */
   c += (texture2D(near, at).rgb * .42 + texture2D(far, at).rgb * .7) * (1. - c * .75);
-  /* etwas mehr Kontrast und dunklere Ecken wie bei einer Kamera */
+  /* a bit more contrast and darker corners as with a camera */
   c = mix(c, c * c * (3. - 2. * c), .16);
   vec2 e = uv - .5;
   c *= 1. - dot(e, e) * .42;
@@ -108,14 +108,14 @@ function start() {
     depth: false,
     failIfMajorPerformanceCaveat: true,
   });
-  if (!gl) throw new Error('kein WebGL');
-  /* Wo nur der Prozessor eine Grafikkarte nachahmt, wäre es zu langsam. Nicht jeder Browser lehnt das von selbst ab. */
+  if (!gl) throw new Error('no WebGL');
+  /* Where only the processor imitates a graphics card, it would be too slow. Not every browser refuses that by itself. */
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   if (
     info &&
     /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
   )
-    throw new Error('keine echte Grafikkarte');
+    throw new Error('no real graphics card');
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
@@ -150,7 +150,7 @@ function resize(o, w, h) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.t, 0);
   }
 }
-/* Zeichnet das Ergebnis eines Programms bildfüllend in o oder auf den Schirm */
+/* Draws the result of a program full-frame into o or onto the screen */
 function pass({ p, at }, o, textures, set) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, o ? o.f : null);
   gl.viewport(0, 0, o ? o.w : screen.width, o ? o.h : screen.height);
@@ -169,7 +169,7 @@ function blur([a, b], w, h, source) {
   pass(tools.blur, a, { image: b.t }, (at) => gl.uniform2f(at('dir'), 0, 1 / h));
 }
 
-/* Verzerrungen des Augenblicks. Mit „weniger Bewegung“ gibt es keine. */
+/* Distortions of the moment. With reduced motion there are none. */
 function disturbances() {
   const o = { waves: new Float32Array(12), heat: 0, storm: 0, hacker: [0, 0, 1, 0] };
   if (calm) return o;
@@ -193,7 +193,7 @@ function disturbances() {
   return o;
 }
 
-/* Nach jedem Bild der Runde aufrufen. t ist die Zeit in Sekunden. */
+/* Call after every frame of the run. t is the time in seconds. */
 export function post(t, active) {
   const on = active && allEffects() && !failed;
   if (screen.hidden === on) screen.hidden = !on;
@@ -225,7 +225,7 @@ export function post(t, active) {
       gl.uniform4f(at('hacker'), ...o.hacker);
     });
   } catch (e) {
-    /* Grafikkarte kann oder will nicht: Das Bild von Canvas 2D liegt fertig darunter */
+    /* The graphics card cannot or will not: the picture from Canvas 2D lies finished underneath */
     failed = true;
     screen.hidden = true;
   }

@@ -1,8 +1,8 @@
-/* Statistik im Personalbüro. */
+/* Statistics in the HR office. */
 
-/* So viele Runden bleiben gespeichert, danach fallen die ältesten weg */
+/* This many runs stay stored, after that the oldest ones are dropped */
 export const ROUND_LIMIT = 500;
-/* Bricht man vorher ab, zählt die Runde nicht (Sekunden, eine Minute ist eine Stunde im Spiel) */
+/* Quitting earlier than this does not count as a run (seconds, one minute is one hour in the game) */
 export const MIN_TIME = 60;
-/* Gruppen nach gekauften Stufen im Büro-Shop, jeweils ab dieser Zahl */
+/* Groups by levels bought in the office shop, each starting at this number */
 export const UPGRADE_GROUPS = [0, 1, 31, 61];

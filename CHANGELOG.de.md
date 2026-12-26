@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.72] - 2026-12-26
+## [0.1.73] - 2026-12-26
 
 ### Neu
 - Neuer Boss in der Chefetage um 12:00 Uhr: der Aktenvernichter. Er saugt dich, Gegner und Erfahrung ein. Gegner zerfallen darin, danach wirft er die ganze Erfahrung wieder aus.

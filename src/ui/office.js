@@ -1,4 +1,4 @@
-/* Personalbüro, aufgeteilt in die Bereiche Team, Arbeitstag, Shop und Erfolge. */
+/* HR office, divided into the tabs Team, Workday, Shop and Achievements. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { icon, badge, portrait } from '../graphics/sprites.js';
@@ -14,14 +14,14 @@ import { agreement, goalText } from '../game/goals.js';
 import { showLooks, connectLooks } from './looks.js';
 import { showStatistics } from './statistics.js';
 
-/* Die Ausstattung wird nur genannt, wenn sie mit der Waffe freigeschaltet wird. */
+/* The gear is only mentioned if it is unlocked together with the weapon. */
 function weaponReward(k) {
   const { mate } = WEAP[k],
     name = texts.weapons[k].name;
   return PASS[mate].requires ? texts.office.weaponWithGear(name, texts.gear[mate].name) : name;
 }
 
-/* Zielvereinbarung: erst das Ziel, dann der Einsatz. Ohne genug Geld ist nichts wählbar. */
+/* Performance target: first the target, then the stake. Without enough money nothing can be selected. */
 function showGoals() {
   const t = texts.goal,
     goal = agreement(),
@@ -94,7 +94,7 @@ export function office() {
     .join('');
 }
 
-/* Neuer Bereich: Knopf und Abschnitt in index.html, Kennung hier. Der zuletzt offene bleibt offen. */
+/* New tab: button and section in index.html, ID here. The one opened last stays open. */
 const TABS = ['team', 'day', 'shop', 'achievements'];
 function openTab(k) {
   for (const tab of TABS) {
@@ -177,7 +177,7 @@ for (const b of document.querySelectorAll('.toshop'))
     show('shop');
     $('shop').scrollTop = 0;
   };
-/* Vom Startbildschirm direkt zur Überschrift der Auswahl, die man ändern will */
+/* From the start screen directly to the heading of the selection you want to change */
 $('today').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;

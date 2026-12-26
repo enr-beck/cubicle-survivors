@@ -1,12 +1,12 @@
-/* Statistik: merkt sich gespielte Runden und zählt Siege. */
+/* Statistics: remembers the runs played and counts wins. */
 import { S } from '../save.js';
 import { game, shop } from '../state.js';
 import { DAY_TYPES, PLACES } from '../data/days.js';
 import { CHARACTERS, UPGRADES } from '../data/career.js';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';
 
-/* Zählt eine Runde nur einmal, am ersten Ende: Überstunden nach dem Sieg ändern nichts mehr.
-   Wer kurz nach dem Start abbricht, hat sich nur umentschieden. Späteres Abbrechen gilt als Niederlage. */
+/* Counts a run only once, at its first end: overtime after a win no longer changes anything.
+   Quitting shortly after the start just means a change of mind. Quitting later counts as a loss. */
 export function recordRound(win) {
   if (game.recorded) return;
   game.recorded = true;
@@ -15,7 +15,7 @@ export function recordRound(win) {
     character: game.p.k,
     place: game.place,
     day: DAY_TYPES.indexOf(game.day),
-    /* gekaufte Stufen aus dem Shop, in der täglichen Schicht zählen sie nicht */
+    /* levels bought in the shop, they do not count in the daily shift */
     upgrades: Object.keys(UPGRADES).reduce((sum, k) => sum + shop(k), 0),
     won: win,
     daily: !!game.dailyRun,
@@ -25,11 +25,11 @@ export function recordRound(win) {
 
 const count = (rounds) => ({ rounds: rounds.length, wins: rounds.filter((r) => r.won).length });
 
-/* Runden und Siege je Wert von key, in der Reihenfolge von values. Was noch nie vorkam, fehlt. */
+/* Runs and wins per value of key, in the order of values. Whatever has never occurred is left out. */
 const countBy = (rounds, values, key) =>
   values.map((k) => ({ k, ...count(rounds.filter((r) => key(r) === k)) })).filter((o) => o.rounds);
 
-/* Die tägliche Schicht zählt extra: Dort gelten keine Upgrades, dafür sind alle Waffen dabei. */
+/* The daily shift is counted separately: upgrades do not apply there, but all weapons are included. */
 export function statistics() {
   const normal = S.rounds.filter((r) => !r.daily);
   return {

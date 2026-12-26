@@ -1,6 +1,6 @@
-/* Bilder der Erfolge mit Prämie, unter der Kennung des Erfolgs. Erfolge, die eine Waffe
-   freischalten, zeigen stattdessen die Waffe. Alle sind 56 x 56 groß, x von -28 bis 28,
-   y von -56 bis 0. */
+/* Pictures of achievements with a reward, under the ID of the achievement. Achievements that unlock
+   a weapon show the weapon instead. All are 56 x 56, x from -28 to 28,
+   y from -56 to 0. */
 import { TAU, PI } from '../util.js';
 import { INK, box, poly, dot, line, curl } from './primitives.js';
 
@@ -17,7 +17,7 @@ const star = (c, x, y, r) =>
     '#ffd94a',
   );
 
-/* Kopf mit Schultern, hair ist ein Pfad um die Mitte des Kopfes */
+/* Head with shoulders, hair is a path around the centre of the head */
 const colleague = (c, x, y, shirt, skin, color, hair) => {
   c.save();
   c.translate(x, y);
@@ -30,7 +30,7 @@ const colleague = (c, x, y, shirt, skin, color, hair) => {
 };
 
 export const BADGES = {
-  /* Drucker mit zerknittertem Blatt */
+  /* Printer with a crumpled sheet */
   paperjam: (c) => {
     poly(
       c,
@@ -70,7 +70,7 @@ export const BADGES = {
       3,
     );
   },
-  /* Daumen hoch, in Grün und mit Blatt */
+  /* Thumbs up, in green and with a leaf */
   greenthumb: (c) => {
     curl(c, '#4fa65b', 'M4-42Q6-55 23-54Q23-39 8-38Z');
     line(
@@ -97,7 +97,7 @@ export const BADGES = {
       );
     box(c, -25, -29, 13, 26, 3, '#3d72b8');
   },
-  /* Zigarette im Verbotsschild */
+  /* Cigarette in a prohibition sign */
   smokebreak: (c) => {
     dot(c, 0, -28, 25, '#fff', true);
     box(c, -16, -28, 22, 8, 1, '#fff');
@@ -129,7 +129,7 @@ export const BADGES = {
       c.restore();
     }
   },
-  /* Tortenstück mit Kirsche */
+  /* Slice of cake with a cherry */
   cake: (c) => {
     dot(c, 0, -7, 27, '#fff', true, 5);
     poly(
@@ -154,7 +154,7 @@ export const BADGES = {
     curl(c, '#ff9dae', 'M-23-29Q-10-43 15-43Q21-43 21-35L21-31Q17-26 13-31Q8-25 3-29Q-2-23-7-28Z');
     dot(c, 8, -46, 5.5, '#dc3a35', true);
   },
-  /* Aktenvernichter */
+  /* Paper shredder */
   paperless: (c) => {
     box(c, -14, -54, 28, 28, 2, '#fff');
     for (const y of [-47, -40])
@@ -171,7 +171,7 @@ export const BADGES = {
     box(c, -26, -33, 52, 15, 5, '#4b4562');
     dot(c, 19, -25.5, 2.8, '#8ccf8a');
   },
-  /* Bildschirm mit Update-Pfeil */
+  /* Screen with an update arrow */
   update: (c) => {
     box(c, -5, -14, 10, 9, 0, '#8b8494');
     box(c, -14, -7, 28, 5, 2, '#8b8494');
@@ -194,7 +194,7 @@ export const BADGES = {
       false,
     );
   },
-  /* leerer Teller mit Besteck */
+  /* empty plate with cutlery */
   canteen: (c) => {
     dot(c, 0, -28, 17, '#fff', true);
     dot(c, 0, -28, 10, '#e4e9f2');
@@ -264,13 +264,13 @@ export const BADGES = {
       '#dc3a35',
     );
   },
-  /* drei Sterne wie bei beförderten Waffen */
+  /* three stars as on promoted weapons */
   triple: (c) => {
     star(c, -14, -17, 14);
     star(c, 14, -17, 14);
     star(c, 0, -38, 16);
   },
-  /* Vorschriftenbuch */
+  /* Rule book */
   worktorule: (c) => {
     box(c, -21, -53, 42, 50, 4, '#a82a2a');
     box(c, -17, -12, 38, 7, 1, '#fff');
@@ -287,7 +287,7 @@ export const BADGES = {
     );
     c.restore();
   },
-  /* schwarze Balken, es geht aufwärts */
+  /* black bars, things are looking up */
   quarter: (c) => {
     box(c, -26, -54, 52, 51, 4, '#fff');
     [10, 16, 23].forEach((h, i) => box(c, -19 + i * 14, -9 - h, 9, h, 1, INK, false));
@@ -313,7 +313,7 @@ export const BADGES = {
       false,
     );
   },
-  /* Sachbearbeiter, Praktikantin, Hausmeister und IT-Kollegin */
+  /* Office clerk, intern, janitor and IT colleague */
   team: (c) => {
     colleague(
       c,
@@ -352,7 +352,7 @@ export const BADGES = {
       'M-11 2Q-14-12 0-12Q13-12 11 2Q9-5 4-7Q-2-1-11 2Z',
     );
   },
-  /* Reisebus mit Kollegen */
+  /* Coach with colleagues */
   allstaff: (c) => {
     box(c, -27, -48, 54, 38, 7, '#ffd94a');
     box(c, -27, -21, 54, 6, 0, '#dc3a35', false);

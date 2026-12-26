@@ -1,4 +1,4 @@
-/* Musik und Geräusche. */
+/* Music and sound effects. */
 import { random, $ } from './util.js';
 import { S, stored } from './save.js';
 import { game } from './state.js';
@@ -7,7 +7,7 @@ import { volume } from './settings.js';
 
 let AC = null,
   out = null,
-  /* eigene Lautstärke für Musik und Geräusche */
+  /* separate volume for music and sound effects */
   musicOut = null,
   soundsOut = null,
   mute = false,
@@ -101,7 +101,7 @@ export function sfx(k) {
   if (k === 'win')
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.13, 0.4, 0.2));
 }
-/* Auch in den Einstellungen, damit man die Lautstärke hört. Beim Stromausfall schweigt die Musik nur im Spiel. */
+/* Also in the settings, so that you can hear the volume. During a power cut the music is only silent in the game. */
 const musicPlays = () =>
   game.state === 'settings' || (game.state === 'play' && game.ev?.k !== 'dark');
 setInterval(() => {
@@ -109,10 +109,10 @@ setInterval(() => {
     nextT = 0;
     return;
   }
-  /* Jede Runde hat eine neue Spielfigur und beginnt mit einem neuen Stück */
+  /* Every run has a new player and starts with a new track */
   if (!music || game.p !== player) {
     player = game.p;
-    /* In den Einstellungen gab es vielleicht noch gar keine Runde */
+    /* In the settings there may not have been a run at all yet */
     music = playlist(player ? game.place : S.place);
   }
   if (!nextT) nextT = AC.currentTime + 0.05;

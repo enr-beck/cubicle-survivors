@@ -1,5 +1,5 @@
-/* Outfits und Böden aus dem Personalbüro. Sie ändern nur das Aussehen.
-   Namen stehen in src/lang/, gezeichnet wird in src/graphics/outfits.js und src/graphics/floors.js. */
+/* Outfits and floor coverings from the HR office. They only change the looks.
+   Names are in src/lang/, drawing happens in src/graphics/outfits.js and src/graphics/floors.js. */
 
 export const LOOKS = {
   outfit: {
@@ -12,8 +12,8 @@ export const LOOKS = {
     wizardhat: { p: 600 },
     crown: { p: 1500 },
   },
-  /* c: die beiden Grundfarben. Sie sind ähnlich hell wie die Böden der Stockwerke,
-     damit Kabel, Pfützen und Warnkreise genauso gut zu sehen sind. */
+  /* c: the two base colours. They are about as light as the floors that come with the game,
+     so that cables, puddles and warning circles are just as easy to see. */
   floor: {
     parquet: { p: 250, c: ['#7f7263', '#786b5d'] },
     chess: { p: 300, c: ['#4d6f8e', '#5c7f9d'] },

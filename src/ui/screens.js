@@ -1,4 +1,4 @@
-/* Wechsel zwischen den Bildschirmen. */
+/* Switching between the screens. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { S } from '../save.js';
@@ -6,7 +6,7 @@ import { game, outsideRun } from '../state.js';
 import { hideTip, showEquipment } from './equipment.js';
 import { agreement, goalStatus, stakeHint } from '../game/goals.js';
 
-/* Hinweis auf eine neue Version. Neuladen bricht die Runde ab, deshalb erscheint er erst nach ihr. */
+/* Notice about a new version. Reloading aborts the run, so it only appears afterwards. */
 export function showUpdate() {
   $('update').hidden = !(game.outdated && (outsideRun() || game.state === 'end'));
 }
@@ -23,14 +23,14 @@ export function show(s) {
   hideTip();
   const choosing = s === 'level' || s === 'pause';
   if (choosing) showEquipment(s);
-  /* Die Seitenleiste zeigt dieselben Symbole */
+  /* The sidebar shows the same icons */
   $('slots').style.visibility = choosing || s === 'settings' ? 'hidden' : '';
   $('msg').style.visibility = s === 'play' ? '' : 'hidden';
   game.stick = null;
   if (s === 'play') game.hudT = 0;
 }
 
-/* Gewählte Figur, Stockwerk, Arbeitstag und Zielvereinbarung in einer Zeile */
+/* Selected character, floor, workday and performance target in one line */
 export const choiceText = () =>
   texts.characters[S.character].name +
   ', ' +
