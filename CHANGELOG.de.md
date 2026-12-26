@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.51] - 2026-12-26
+
+### Neu
+- 14 neue Musikstücke: Jedes Stockwerk hat jetzt fünf eigene, in jeder Runde neu gemischt.
+
+### Geändert
+- Die bisherige Musik läuft nur noch im Großraumbüro.
+
 ## [0.1.50] - 2026-12-26
 
 ### Geändert
