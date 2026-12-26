@@ -3923,6 +3923,150 @@ export const ART = {
   dog: [220, 170, guardDog('angry')],
   tireddog: [220, 170, guardDog('tired')],
   bonedog: [220, 170, guardDog('bone')],
+  /* Rolling shelf: a mobile shelf on rails, the hand wheel turns while it moves */
+  rollshelf: [
+    150,
+    176,
+    (c, f) => {
+      box(c, -62, -9, 124, 7, 2, '#5b6488');
+      for (const x of [-40, 40]) dot(c, x, -9, 8, '#28213a');
+      box(c, -54, -158, 108, 146, 5, '#7d8794');
+      box(c, -54, -158, 108, 15, 5, '#a9b3c0');
+      box(c, 41, -143, 12, 129, 2, '#66707d', false);
+      /* files on two boards, below and above the face */
+      for (const [y, h] of [
+        [-139, 34],
+        [-46, 30],
+      ]) {
+        box(c, -46, y, 86, h, 2, '#2f3442');
+        for (let i = 0, x = -43; x < 30; i++) {
+          const w = 8 + ((i * 5 + h) % 6),
+            top = 5 + ((i * 7 + h) % 8);
+          if (x + w < 39) {
+            box(c, x, y + top, w, h - top - 1, 1, SPINES[(i * 5 + h) % 6], false);
+            box(c, x + 2, y + top + 4, w - 4, 7, 0.5, '#fbf6e9', false);
+          }
+          x += w + 1.4;
+        }
+      }
+      trace(c, 'M-48-151H34', 'rgba(255,255,255,.5)', 2.4);
+      eyes(c, -4, -86, 18, 13);
+      /* gap between two boards as a mouth */
+      box(c, -30, -65, 52, 13, 4, '#17131d');
+      for (const x of [-22, -9, 4]) box(c, x, -65, 9, 6, 1, '#fbf6e9', false);
+      /* hand wheel at the side */
+      c.save();
+      c.translate(56, -80);
+      c.rotate(f * 0.5);
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * TAU;
+        line(
+          c,
+          [
+            [0, 0],
+            [cos(a) * 13, sin(a) * 15],
+          ],
+          5,
+        );
+      }
+      c.lineWidth = 9;
+      c.beginPath();
+      c.ellipse(0, 0, 14, 17, 0, 0, TAU);
+      c.stroke();
+      c.lineWidth = 4.4;
+      c.strokeStyle = '#dc3a35';
+      c.stroke();
+      c.restore();
+      dot(c, 56, -80, 4.5, '#ffd94a');
+    },
+  ],
+  /* File that the rolling shelf throws */
+  file: [
+    34,
+    30,
+    (c) => {
+      box(c, -13, -26, 26, 22, 2, '#c9966a');
+      box(c, -13, -26, 6, 22, 1, '#a87648', false);
+      box(c, -4, -22, 13, 7, 1, '#fbf6e9', false);
+      trace(c, 'M-2-18.5H7', '#dc3a35', 2);
+    },
+  ],
+  /* Data protection officer: grey suit with a padlock, a redacted form and a thick black marker */
+  privacy: [
+    140,
+    152,
+    scaled(
+      1.8,
+      person({
+        shirt: '#3b4a6b',
+        dim: '#2d3a57',
+        legs: '#28213a',
+        skin: '#d9a57c',
+        wide: 1,
+        bags: '#b98462',
+        front: (c) => {
+          poly(
+            c,
+            [
+              [-6, -37],
+              [6, -37],
+              [0, -26],
+            ],
+            '#fff',
+          );
+          /* form with black lines */
+          box(c, -30, -35, 19, 24, 1, '#fff');
+          for (const [y, w] of [
+            [-31, 12],
+            [-26.5, 8],
+            [-22, 13],
+            [-17.5, 10],
+          ])
+            box(c, -27, y, w, 2.8, 0, '#17131d', false);
+          /* padlock on the lapel */
+          c.save();
+          c.lineWidth = 2;
+          c.strokeStyle = '#ffd94a';
+          c.beginPath();
+          c.arc(8, -27, 2.6, PI, 0);
+          c.stroke();
+          c.restore();
+          box(c, 4.5, -27, 7, 6, 1, '#ffd94a', false);
+          /* marker */
+          c.save();
+          c.translate(21, -22);
+          c.rotate(0.35);
+          box(c, -3.5, -14, 7, 19, 2, '#17131d');
+          box(c, -2, -18, 4, 5, 1, '#5b6488');
+          box(c, -3.5, -3, 7, 3, 0, '#dc3a35', false);
+          c.restore();
+        },
+        detail: (c) => trace(c, 'M-7-36L0-24M7-36L1-25', 'rgba(255,255,255,.3)', 1.6),
+        hair: (c) => {
+          curl(c, '#8a8794', 'M-17-44Q-22-69 0-70Q21-69 17-44Q15-58 6-61Q-8-62-13-52Z');
+          dot(c, 0, -73, 6.5, '#8a8794', true);
+          line(
+            c,
+            [
+              [-9, -78],
+              [9, -69],
+            ],
+            2.6,
+            '#dc3a35',
+          );
+        },
+        top: (c) => {
+          /* square glasses and strict brows */
+          c.save();
+          c.lineWidth = 2.4;
+          c.strokeStyle = '#17131d';
+          for (const x of [-4, 8]) c.strokeRect(x - 5.5, -53, 11, 10);
+          c.restore();
+          trace(c, 'M-11-58L0-55M15-58L5-55', INK, 2.6);
+        },
+      }),
+    ),
+  ],
   /* Forgotten archivist: long beard, cardigan with patches, card index under the arm, lantern in the hand */
   archivist: [
     146,
@@ -6600,7 +6744,7 @@ for (const k of [
   'card share safe spider orgchart orgbox slides piggybank autopen',
   'stamp airmail crate doorbell mailbag letter customs pigeon franker',
   'tube dog tireddog bonedog sorter fragile pigeonholes parcels mailcart packingtable',
-  'archivist shelf cardcabinet readingtable stepstool',
+  'rollshelf privacy archivist shelf cardcabinet readingtable stepstool',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

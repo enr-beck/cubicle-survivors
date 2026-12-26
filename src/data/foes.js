@@ -113,7 +113,10 @@ export const FOE = {
   tube: { hp: 1000, v: 46, dm: 15, r: 42, xp: 40, boss: true },
   dog: { hp: 4000, v: 92, dm: 23, r: 42, xp: 80, boss: true },
   sorter: { hp: 19000, v: 46, dm: 24, r: 50, xp: 120, boss: true },
-  /* archive only: the forgotten archivist instead of the boss, see ARCHIVIST */
+  /* archive only: the rolling shelf instead of the printer, the data protection officer instead of the meeting
+     and the forgotten archivist instead of the boss, see ROLLSHELF, PRIVACY and ARCHIVIST */
+  rollshelf: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
+  privacy: { hp: 4000, v: 66, dm: 21, r: 40, xp: 80, boss: true },
   archivist: { hp: 19000, v: 52, dm: 24, r: 44, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
@@ -200,6 +203,34 @@ export const SORTER = {
   lane: { warn: 1, last: 5, length: 430, half: 42, pull: 80, every: 0.8, v: 230, dm: 13 },
   fragile: { count: 4, every: 0.6, warn: 1, r: 46, rest: 1.4, dm: 17, v: 190, shardDm: 12 },
   scan: { warn: 1.1, last: 2.4, sweep: Math.PI / 2, length: 560, half: 9, dm: 17 },
+};
+/* Rolling shelf. Times in seconds, warn is always the announcement, distances in pixels.
+   wall: count shelf walls come one after the other from the distance away on alternating sides and roll just as
+   far past the player. half is half their depth, gap the height of the opening. It lies shift pixels above or below
+   the middle, less in an aisle so that the player can always get there.
+   fan: n files at once, rest is the pause afterwards. */
+export const ROLLSHELF = {
+  wall: {
+    count: 2,
+    every: 1.5,
+    warn: 1.2,
+    away: 330,
+    v: 250,
+    half: 17,
+    length: 480,
+    gap: 92,
+    shift: { aisle: 28, room: 58 },
+    dm: 16,
+    foeDm: 40,
+  },
+  fan: { n: 6, spread: 0.23, v: 195, rest: 1.8, dm: 11 },
+};
+/* Data protection officer. bar: count black bars one after the other, every second one where the player is. They
+   stay for last seconds and hurt whoever touches them. deadline: a circle with the radius r at the distance away
+   from the player. After warn seconds everyone outside it takes damage, enemies only within range. */
+export const PRIVACY = {
+  bar: { count: 5, every: 0.5, warn: 1.1, last: 3, length: 230, half: 17, dm: 14, foeDm: 30 },
+  deadline: { warn: 2, r: 92, away: [130, 185], rest: 1.5, dm: 20, foeDm: 30, range: 500 },
 };
 /* Forgotten archivist. Times in seconds, warn is always the announcement, distances in pixels.
    cards: rings of n index cards fly outwards for out seconds, stop for hold and return with the speed back.

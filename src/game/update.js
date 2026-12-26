@@ -44,6 +44,7 @@ import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
 import { carry, updateMailroom } from './mailroom.js';
 import { updateArchive } from './archive.js';
+import { updateArchiveBosses } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
 import { updateRoll } from './roll.js';
 import { updateBits } from './debris.js';
@@ -256,6 +257,8 @@ export function update(dt) {
   updateMailroom(dt);
   if (game.state !== 'play') return;
   updateArchive(dt);
+  if (game.state !== 'play') return;
+  updateArchiveBosses(dt);
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;

@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.92] - 2026-12-26
+
+### Neu
+- Das Archiv hat eigene Bosse um 12:00 und 15:00 Uhr. Das Rollregal schickt zwei Regalwände auf dich zu, jede mit einer Lücke zum Durchschlüpfen. Die Datenschutzbeauftragte schwärzt Streifen des Bodens, und wenn die Löschfrist läuft, ist nur der grüne Kreis sicher.
+
+### Geändert
+- Der Boss-Marathon hat jetzt achtzehn Bosse. „Papierstau behoben“ und „Meeting vertagt“ zählen auch die beiden neuen.
+
 ## [0.1.91] - 2026-12-26
 
 ### Neu

@@ -45,6 +45,10 @@ export const game = {
   lanes: [],
   fragile: [],
   scan: null,
+  /* Walls of the rolling shelf, black bars and circle of the data protection officer */
+  walls: [],
+  bars: [],
+  deadline: null,
   /* Falling shelves and false lanterns of the archivist, lamps that are on in the archive */
   topples: [],
   lanterns: [],
@@ -124,6 +128,8 @@ export function clearRoom() {
     'strikes',
     'lanes',
     'fragile',
+    'walls',
+    'bars',
     'topples',
     'lanterns',
     'lamps',
@@ -136,7 +142,7 @@ export function clearRoom() {
     'litter',
   ])
     game[k] = [];
-  game.boss = game.surge = game.swap = game.scan = game.ev = game.cake = null;
+  game.boss = game.surge = game.swap = game.scan = game.deadline = game.ev = game.cake = null;
 }
 /* Start screen and everything that opens from there. The title picture lies behind it. */
 export const outsideRun = () =>
