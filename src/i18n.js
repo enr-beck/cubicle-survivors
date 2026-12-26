@@ -1,8 +1,11 @@
 /* Language: selected game texts and formatting of numbers, money and dates. */
 import de from './lang/de.js';
 import en from './lang/en.js';
+import es from './lang/es.js';
+import fr from './lang/fr.js';
 
-export const LANGUAGES = { de, en };
+/* A new language only needs its file and its place here. The switches show them in this order */
+export const LANGUAGES = { de, en, es, fr };
 const KEY = 'cubicle-survivors-language';
 
 /* First of the preferred languages with a translation. Regions such as de-AT don't matter */

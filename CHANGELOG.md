@@ -4,6 +4,17 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.103] - 2026-12-26
+
+### Added
+- The game now also speaks Spanish and French, and starts in them if your browser prefers them. "What's new?" stays in English there. ([#102](https://github.com/enr-beck/cubicle-survivors/pull/102))
+
+### Changed
+- On the start screen, the language is now a list with full names. ([#102](https://github.com/enr-beck/cubicle-survivors/pull/102))
+
+### Fixed
+- In the statistics, long names no longer push the numbers out of their row on a phone. ([#102](https://github.com/enr-beck/cubicle-survivors/pull/102))
+
 ## [0.1.102] - 2026-12-26
 
 ### Added

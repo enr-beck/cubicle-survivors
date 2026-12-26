@@ -1,5 +1,6 @@
 /* All game texts in English, same structure as de.js. */
 export default {
+  name: 'English',
   locale: 'en-GB',
   money: (n) => '€' + n,
   date: { day: 'numeric', month: 'short', year: 'numeric' },

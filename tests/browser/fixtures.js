@@ -24,4 +24,11 @@ export const test = base.extend({
   press: async ({ hasTouch }, use) => {
     await use((locator) => (hasTouch ? locator.tap() : locator.click()));
   },
+  /* on the title */
+  chooseLanguage: async ({ page, press }, use) => {
+    await use(async (k) => {
+      await press(page.locator('#language summary'));
+      await press(page.locator(`#language [data-language=${k}]`));
+    });
+  },
 });
