@@ -37,6 +37,9 @@ export const game = {
   swap: null,
   /* Sneeze of the colleague with a cold */
   clouds: [],
+  /* Pieces of cake of the birthday colleague and barrier tape of the system administrator */
+  treats: [],
+  tapes: [],
   /* Soup, ladle strikes and soup waves of the head cook */
   soup: [],
   ladles: [],
@@ -141,6 +144,8 @@ export function clearRoom() {
     'texts',
     'waves',
     'clouds',
+    'treats',
+    'tapes',
     'soup',
     'ladles',
     'surf',

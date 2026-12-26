@@ -40,6 +40,13 @@ const OFFICE = {
   copier: { hp: 90, v: 40, dm: 10, r: 21, xp: 5, cap: 1, pause: 18 },
   sneezer: { hp: 48, v: 60, dm: 6, r: 15, xp: 6, cap: 2 },
   micromanager: { hp: 46, v: 62, dm: 6, r: 15, xp: 6, cap: 2 },
+  /* gets smaller and faster with every hit, see REPORT */
+  report: { hp: 58, v: 42, dm: 11, r: 21, xp: 4 },
+  racer: { hp: 46, v: 62, dm: 13, r: 17, xp: 6, cap: 2, pause: 6 },
+  auditor: { hp: 60, v: 48, dm: 12, r: 16, xp: 8, cap: 1, pause: 16 },
+  council: { hp: 52, v: 58, dm: 6, r: 15, xp: 6, cap: 1, pause: 12 },
+  /* open-plan office only */
+  birthday: { hp: 48, v: 60, dm: 6, r: 15, xp: 6, cap: 1, pause: 14 },
 };
 /* Counterparts take over the values and behaviour of the original (like), only looks and hints are their own.
    Which one appears where is defined in PLACES in days.js. */
@@ -59,6 +66,7 @@ export const FOE = {
   backup: like('copier'),
   /* stays where it is and explodes, see VIRUS */
   virus: { hp: 44, v: 0, dm: 16, r: 16, xp: 3, cap: 5, pause: 4 },
+  sysadmin: { hp: 48, v: 60, dm: 6, r: 15, xp: 6, cap: 1, pause: 14 },
   /* Canteen */
   pea: like('note'),
   fly: like('mail'),
@@ -69,6 +77,7 @@ export const FOE = {
   menu: like('xls', { shot: 'price' }),
   cutlery: like('thief'),
   waffle: like('copier'),
+  queuejumper: { hp: 50, v: 70, dm: 10, r: 16, xp: 6, cap: 2, pause: 6 },
   /* executive floor */
   card: like('note'),
   share: like('mail'),
@@ -169,6 +178,24 @@ export const SNEEZE = {
 /* Gaze of the micromanager: reach, half the width and rotation per second (in radians).
    While she watches, weapons only reload at the share reload. Two of them do not slow you down more. */
 export const GAZE = { range: 300, half: 0.42, turn: 0.45, reload: 0.6 };
+/* Internship report: share of its size that is left at the end and how much faster it gets by then */
+export const REPORT = { size: 0.5, haste: 1.3 };
+/* Swivel chair racer. Takes a run-up when closer than near: rolls back for warn seconds at the speed back, then races
+   in a straight line at the speed v for last seconds and bounces off furniture. Dizzy for rest seconds afterwards. */
+export const RACE = { near: 330, warn: 0.9, back: 55, v: 390, last: 2.3, rest: 1.6 };
+/* Tax auditor: half the angle that the shield covers and how fast it turns towards the player, in radians.
+   At close range you run around it faster than that. through: weapons that get past it. */
+export const AUDIT = { half: 1.2, turn: 0.9, through: ['spill', 'plant'] };
+/* Works council member: the first hit on every enemy within the radius r bounces off, once per enemy */
+export const COUNCIL = { r: 135 };
+/* Birthday colleague: puts down at most count pieces of cake, one every so many seconds. After last seconds a piece
+   heals all enemies within the radius r by the share heal of their health. Whoever snatches it first gets the points bite. */
+export const TREAT = { count: 4, every: 5, last: 4, r: 120, heal: 0.5, bite: 5 };
+/* System administrator: tape across the way of the player, at the distance ahead. It reaches up to the next piece of furniture,
+   at most reach to both sides, and blocks everyone who walks. Only a dodge roll gets through. */
+export const TAPE = { range: 340, ahead: 125, reach: 150, half: 5, warn: 0.9, last: 5, every: 8 };
+/* Queue jumper: charges when closer than near, announced for warn seconds. push is how hard others are shoved aside. */
+export const JUMP = { near: 290, warn: 0.75, every: 4.2, push: 420 };
 /* Virus mail: if the player comes closer than near, it explodes after warn seconds within the radius r.
    foeDm is the damage to other enemies, damage to the player is set by dm. */
 export const VIRUS = { near: 90, r: 95, warn: 1, foeDm: 60 };

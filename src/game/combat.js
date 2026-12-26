@@ -1,7 +1,7 @@
 /* Finding, hitting and spawning enemies. */
-import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
+import { floor, rnd, max, random, TAU, PI, sin, cos, atan2, abs, pick, min } from '../util.js';
 import { field } from '../canvas.js';
-import { FOE, THEFT, COPY, QUEUE, BOARD, DOG, COMPANY_CAR } from '../data/foes.js';
+import { FOE, THEFT, COPY, QUEUE, BOARD, DOG, COMPANY_CAR, AUDIT } from '../data/foes.js';
 import { ACHIEVEMENTS } from '../data/career.js';
 import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.js';
@@ -38,12 +38,21 @@ export function near(x, y, r, fn) {
     }
 }
 
+/* Is the shield of the tax auditor between them and something at the angle a, seen from them? */
+export const shielded = (e, a) =>
+  e.shield !== undefined && abs(((((a - e.shield + PI) % TAU) + TAU) % TAU) - PI) < AUDIT.half;
+
+/* The nearest enemy. Whoever would only be hit on the shield comes last. */
 export function target(rng = 560) {
   let b = null,
-    bd = rng * rng;
+    bd = Infinity;
   for (const e of game.foes) {
     if (e.under > 0) continue;
-    const d = (e.x - game.p.x) ** 2 + (e.y - game.p.y) ** 2;
+    const x = game.p.x - e.x,
+      y = game.p.y - e.y;
+    let d = x * x + y * y;
+    if (d >= rng * rng) continue;
+    if (shielded(e, atan2(y, x))) d += rng * rng;
     if (d < bd) {
       bd = d;
       b = e;
@@ -165,12 +174,27 @@ export function txt(x, y, s, c = '#fff', z = 17) {
 const weakTo = (e, src) =>
   Object.keys(STATUS).some((k) => e[k] > 0 && STATUS[k].weapons.includes(src));
 
+/* Does the hit bounce off? The shield of the tax auditor only stops the player's weapons, and those come from where
+   they push away from. The works council saves everyone near them once, no matter from what. */
+function bounces(e, src, kx, ky) {
+  if (e.shield !== undefined && WEAP[src] && !AUDIT.through.includes(src))
+    return shielded(e, kx || ky ? atan2(-ky, -kx) : atan2(game.p.y - e.y, game.p.x - e.x));
+  if (!(e.covered > 0) || e.spared) return false;
+  return (e.spared = true);
+}
+
 export function hit(e, d, src, kx = 0, ky = 0) {
   /* the pneumatic tube is out of reach in the floor */
   if (e.dead || e.under > 0) return;
   if (e.head) {
     e.fl = 0.09;
     hit(e.head, d * QUEUE.share, src);
+    return;
+  }
+  if (bounces(e, src, kx, ky)) {
+    e.blocked = 0.15;
+    txt(e.x, e.y - e.r - 10, '0', '#8fc7ea');
+    sfx('block');
     return;
   }
   d *= mulD();

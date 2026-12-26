@@ -1,10 +1,20 @@
-/* Colleagues who get in the way through their position: colleague with a cold and micromanager. */
-import { abs, atan2, cos, hypot, sin, max, min, pick, PI, TAU } from '../util.js';
-import { SNEEZE, GAZE } from '../data/foes.js';
+/* Colleagues with a behaviour of their own: most get in the way through their position. */
+import { abs, atan2, cos, hypot, round, sin, max, min, pick, rnd, PI, TAU } from '../util.js';
+import { SNEEZE, GAZE, RACE, AUDIT, COUNCIL, TREAT, TAPE, JUMP } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
-import { near, hit, hurt } from './combat.js';
+import { game, healed, mealFactor } from '../state.js';
+import { near, hit, hurt, txt } from './combat.js';
+import { burst } from './debris.js';
+import { furnitureAt, solid } from './map.js';
+
+/* Shortest way from the angle b to the angle a, from -PI to PI */
+const between = (a, b) => ((((a - b + PI) % TAU) + TAU) % TAU) - PI;
+
+function speak(e, words, last) {
+  e.say = words;
+  e.sayT = last;
+}
 
 /* Where the cloud forms when e sneezes in its direction ang */
 export const cloudSpot = (e) => ({
@@ -53,7 +63,7 @@ export function updateClouds(dt) {
    During a fire alarm and power cut she does not look. */
 export function watch(e, a, d, dt) {
   e.gaze ??= a;
-  const turn = ((((a - e.gaze + PI) % TAU) + TAU) % TAU) - PI;
+  const turn = between(a, e.gaze);
   e.gaze += max(-GAZE.turn * dt, min(GAZE.turn * dt, turn));
   e.sees = !game.ev && d < GAZE.range && abs(turn) < GAZE.half;
   if (!e.sees) return;
@@ -63,4 +73,166 @@ export function watch(e, a, d, dt) {
     e.sayT = 2;
     e.talk = e.t + 6;
   }
+}
+
+/* The swivel chair racer rolls back to take a run-up, which fixes the line, and then races along it. Whoever is confused
+   or running from the fire alarm loses their momentum. heading is only for the drawing. Returns direction and speed. */
+export function race(e, a, v, d, dt) {
+  if (game.ev?.k === 'fire' || e.confused > 0) {
+    e.windup = e.race = e.dizzy = 0;
+    e.heading = undefined;
+    return [a, v];
+  }
+  if (e.windup > 0) {
+    if ((e.windup -= dt) <= 0) {
+      e.race = RACE.last;
+      sfx('roll');
+    }
+    return [e.ang + PI, RACE.back];
+  }
+  if (e.race > 0) {
+    if ((e.race -= dt) <= 0) {
+      e.dizzy = RACE.rest;
+      e.heading = undefined;
+    }
+    return [e.ang, RACE.v];
+  }
+  if (e.dizzy > 0) {
+    e.dizzy -= dt;
+    return [a, 0];
+  }
+  if (e.act > 0 || d > RACE.near) return [a, v];
+  e.windup = RACE.warn;
+  e.ang = e.heading = a;
+  speak(e, pick(texts.racerTalk), RACE.warn);
+  return [a, 0];
+}
+
+/* x and y: how far the furniture has pushed the racer away, this is where they bounce off to */
+export function bounceRacer(e, x, y) {
+  const l = hypot(x, y);
+  if (!l) return;
+  const u = x / l,
+    w = y / l,
+    into = cos(e.ang) * u + sin(e.ang) * w;
+  if (into >= 0) return;
+  e.ang = e.heading = atan2(sin(e.ang) - 2 * into * w, cos(e.ang) - 2 * into * u);
+}
+
+/* The tax auditor only turns the shield slowly towards the player, so you can get behind it */
+export function turnShield(e, a, dt) {
+  e.shield ??= a;
+  if (e.confused > 0) return;
+  const step = AUDIT.turn * dt;
+  e.shield += max(-step, min(step, between(a, e.shield)));
+}
+
+/* Everyone near the works council member is covered, see hit() in combat.js */
+export const protect = (e) =>
+  near(e.x, e.y, COUNCIL.r, (o) => {
+    if (o.f.boss || o === e || hypot(o.x - e.x, o.y - e.y) > COUNCIL.r) return;
+    o.covered = 0.2;
+  });
+
+/* The birthday colleague puts a piece of cake on the floor next to them */
+export function handOut(e) {
+  if (e.act > 0 || e.n >= TREAT.count) return;
+  e.n++;
+  e.act = TREAT.every;
+  const a = rnd(0, TAU),
+    q = { x: e.x + cos(a) * 60, y: e.y + sin(a) * 60, r: 16, t: TREAT.last };
+  solid(q);
+  game.treats.push(q);
+  speak(e, pick(texts.birthdayTalk), 1.6);
+}
+
+/* Whoever is first gets something out of the cake */
+export function updateTreats(dt) {
+  const { p } = game;
+  for (const q of game.treats) {
+    q.t -= dt;
+    if (hypot(p.x - q.x, p.y - q.y) < p.r + q.r) {
+      q.t = 0;
+      const heal = healed(TREAT.bite * mealFactor());
+      p.hp = min(p.mh, p.hp + heal);
+      txt(p.x, p.y - 44, '+' + max(1, round(heal)), '#a8f0a0', 22);
+      sfx('munch');
+    } else if (q.t <= 0) {
+      burst(q.x, q.y, 12, ['#ff9dae', '#fbf6e9', '#8ff0a8']);
+      near(q.x, q.y, TREAT.r, (e) => {
+        if (e.f.boss || e.hp >= e.mh || hypot(e.x - q.x, e.y - q.y) > TREAT.r) return;
+        e.hp = min(e.mh, e.hp + e.mh * TREAT.heal);
+        txt(e.x, e.y - e.r - 10, '+', '#8ff0a8', 24);
+      });
+    }
+  }
+  game.treats = game.treats.filter((q) => q.t > 0);
+}
+
+/* How far the tape reaches from the point x, y in the direction u, w until it meets furniture */
+function reach(x, y, u, w) {
+  let l = 0;
+  while (l < TAPE.reach && !furnitureAt(x + u * l, y + w * l)) l += 6;
+  return min(l, TAPE.reach);
+}
+
+/* The system administrator closes off the way the player is walking */
+export function closeOff(e, d) {
+  if (e.act > 0 || d > TAPE.range) return;
+  const { p } = game,
+    along = abs(p.dx) >= abs(p.dy),
+    x = p.x + (along ? (p.dx < 0 ? -1 : 1) * TAPE.ahead : 0),
+    y = p.y + (along ? 0 : (p.dy < 0 ? -1 : 1) * TAPE.ahead);
+  /* there is a rack anyway */
+  if (furnitureAt(x, y)) {
+    e.act = 0.5;
+    return;
+  }
+  e.act = TAPE.every;
+  const [u, w] = along ? [0, 1] : [1, 0],
+    from = reach(x, y, -u, -w),
+    to = reach(x, y, u, w),
+    { half } = TAPE;
+  /* x is the middle and y the lower edge, as with furniture */
+  game.tapes.push({
+    x: x + (u * (to - from)) / 2,
+    y: along ? y + to : y + half,
+    w: along ? half : (from + to) / 2,
+    h: along ? from + to : half * 2,
+    upright: along,
+    warn: TAPE.warn,
+    t: TAPE.last,
+  });
+  speak(e, pick(texts.sysadminTalk), 1.8);
+  sfx('tape');
+}
+
+export function updateTapes(dt) {
+  for (const q of game.tapes) {
+    if (q.warn > 0) q.warn -= dt;
+    else q.t -= dt;
+  }
+  game.tapes = game.tapes.filter((q) => q.t > 0);
+}
+
+/* The queue jumper fixes the direction, then charges like the meeting, see tele and dash in behavior.js */
+export function jumpQueue(e, a, d) {
+  if (e.act > 0 || e.tele > 0 || e.dash > 0 || d > JUMP.near) return;
+  if (game.ev?.k === 'fire' || e.confused > 0) return;
+  e.act = JUMP.every;
+  e.tele = JUMP.warn;
+  e.ang = a;
+  speak(e, pick(texts.queuejumperTalk), 1.4);
+}
+
+/* Everyone in the way is pushed aside, away from the line of the charge */
+export function shove(e) {
+  const x = -sin(e.ang),
+    y = cos(e.ang);
+  near(e.x, e.y, e.r + 10, (o) => {
+    if (o === e || o.f.boss || hypot(o.x - e.x, o.y - e.y) > e.r + o.r + 10) return;
+    const side = (o.x - e.x) * x + (o.y - e.y) * y < 0 ? -1 : 1;
+    o.kx = x * side * JUMP.push;
+    o.ky = y * side * JUMP.push;
+  });
 }

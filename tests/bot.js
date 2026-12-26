@@ -63,7 +63,10 @@
       .filter((q) => q.v > 60)
       .map((q) => ray({ x: q.x - q.dir * 74, y: q.y }, q.dir > 0 ? 0 : Math.PI, 150 + q.v)),
     ...(s.tows || []).map((q) => ray({ x: s.p.x - 500, y: q.y }, 0, q.hit ? 0 : 1000)),
-    ...(s.foes || []).filter((e) => e.race).map((e) => ray(e, e.race.a, e.race.left)),
+    ...(s.foes || []).filter((e) => e.race?.left).map((e) => ray(e, e.race.a, e.race.left)),
+    ...(s.foes || [])
+      .filter((e) => e.windup > 0 || e.race > 0 || (e.role === 'queuejumper' && e.tele > 0))
+      .map((e) => ray(e, e.ang, 330)),
     ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap.a, e.leap.left)),
   ];
   /* Where coffee, parcels, coins and wheel clamps land and the pneumatic tube may come out */
@@ -196,7 +199,8 @@
       }
       let goal = null,
         nearest = 1e9;
-      for (const g of s.gems) {
+      /* it also fetches the cake of the birthday colleague, but does not see the barrier tape */
+      for (const g of [...s.gems, ...(s.treats || [])]) {
         const d = Math.hypot(g.x - p.x, g.y - p.y);
         if (d < nearest) {
           nearest = d;
