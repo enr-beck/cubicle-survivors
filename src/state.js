@@ -63,6 +63,9 @@ export const game = {
   rerollCount: 0,
   eventRandom: random,
   rolls: 3,
+  /* Streichen: wie oft es noch geht und was heute nicht mehr angeboten wird */
+  vetoes: 0,
+  banned: [],
   lockT: 0,
   stick: null,
   bot: null,
@@ -84,6 +87,17 @@ export const durationFactor = () => 1 + 0.12 * pl('battery');
 /* Ersatzmagazin: zusätzliche Schüsse pro Salve. Der Blaster bekommt auf jeder Stufe einen,
    Tacker und Gummiband nur auf Stufe 1, 3 und 5, sonst wird der Tag zu leicht. */
 export const extraShots = (k) => (k === 'blaster' ? pl('magazine') : ceil(pl('magazine') / 2));
+/* Heilung pro Sekunde und Umkreis, aus dem Erfahrung angezogen wird */
+export const healing = () =>
+  0.15 + 0.5 * pl('fruit') + 0.1 * shop('thermos') + (game.character.regen || 0);
+export const pickupRange = () =>
+  62 * (1 + 0.3 * pl('magnet')) * (1 + 0.1 * shop('nametag')) * (game.character.mag || 1);
+/* Essensmarken: Butterbrot und Kuchen heilen mehr */
+export const mealFactor = () => 1 + 0.15 * shop('vouchers');
+export const experienceFactor = () =>
+  (1 + 0.06 * pl('magnet')) * (1 + 0.03 * shop('course')) * (game.character.xp || 1);
+/* So viele Sekunden ist man nach einem Treffer unverwundbar */
+export const hitPause = () => 0.45 + 0.05 * shop('protection');
 /* Aktenwagen: größere Geschosse */
 export const sizeFactor = () => 1 + 0.1 * pl('filecart');
 export const weaponSlots = (character = game.character) => character.weapons || SLOTS;

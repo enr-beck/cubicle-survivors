@@ -5,7 +5,7 @@ import { sound, audio } from './sound.js';
 import { game, outsideRun } from './state.js';
 import { reset } from './game/run.js';
 import { show } from './ui/screens.js';
-import { choose } from './ui/offers.js';
+import { choose, cancelVeto } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { keys } from './input.js';
 
@@ -22,7 +22,8 @@ addEventListener('keydown', (e) => {
     if (game.state === 'level') e.preventDefault();
     return;
   }
-  if (e.code === 'Escape' && outsideRun()) show('title');
+  if (e.code === 'Escape' && game.state === 'level') cancelVeto();
+  else if (e.code === 'Escape' && outsideRun()) show('title');
   else if (e.code === 'Escape' || e.code === 'KeyP') toggle();
   if (e.code === 'KeyM') sound();
   if (game.state === 'level') {
@@ -33,7 +34,7 @@ addEventListener('keydown', (e) => {
     ];
     if (s) {
       e.preventDefault();
-      const b = [...$('cards').children],
+      const b = [...$('cards').children].filter((o) => !o.disabled),
         i = b.indexOf(document.activeElement);
       b[(i + s + b.length) % b.length].focus();
     }

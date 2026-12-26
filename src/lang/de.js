@@ -71,6 +71,7 @@ export default {
   },
   offers: {
     levelUp: (level) => 'Level ' + level + ': Such dir was aus',
+    flextime: 'Gleitzeit: Such dir vorab was aus',
     parcel: 'Hauspost für dich',
     newWeapon: 'Neue Waffe',
     newGear: 'Neue Ausstattung',
@@ -79,10 +80,13 @@ export default {
     instant: 'Sofort',
     extra: 'Kleiner Bonus',
     sandwich: 'Butterbrot',
-    sandwichText: 'Heilt 40 Leben.',
+    sandwichText: (n) => 'Heilt ' + n + ' Leben.',
     neededFor: (weapon) => 'Nötig, um „' + weapon + '“ zu befördern.',
     evolvesWith: (gear) => 'Danach mit „' + gear + '“ beförderbar.',
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
+    veto: (n) => 'Streichen (' + n + ' übrig)',
+    cancelVeto: 'Nichts streichen',
+    strike: 'Was willst du heute nicht mehr sehen?',
   },
   /* Kleine Boni, wenn es nichts anderes mehr gibt */
   extras: {
@@ -166,7 +170,8 @@ export default {
     weapons: { name: 'Leichtes Gepäck', text: (n) => 'Höchstens ' + n + ' verschiedene Waffen.' },
     gear: {
       name: 'Sparkurs',
-      text: (n) => 'Höchstens ' + n + ' verschiedene Ausstattungen.',
+      text: (n) =>
+        n === 1 ? 'Höchstens eine Ausstattung.' : 'Höchstens ' + n + ' verschiedene Ausstattungen.',
     },
     health: { name: 'Gesund bleiben', text: (n) => 'Nie unter ' + n + ' Leben fallen.' },
     early: {
@@ -560,6 +565,20 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     council: { name: 'Betriebsrat', text: 'Einmal mehr neu mischen' },
     raise: { name: 'Gehaltserhöhung', text: '10 % mehr Gehalt' },
     sicknote: { name: 'Krankenschein', text: 'Rettet dich einmal pro Tag vor dem Burnout' },
+    veto: {
+      name: 'Veto',
+      text: 'Einmal mehr pro Tag etwas aus den Angeboten streichen',
+    },
+    thermos: { name: 'Thermoskanne', text: 'Heilt jede Sekunde 0,1 Leben' },
+    nametag: { name: 'Namensschild mit Magnet', text: '10 % größere Sammelweite' },
+    regular: { name: 'Stammplatz', text: 'Deine Startwaffe beginnt auf Stufe 2' },
+    flextime: { name: 'Gleitzeit', text: 'Du darfst dir gleich zu Beginn etwas aussuchen' },
+    course: { name: 'Fortbildung', text: '3 % mehr Erfahrung' },
+    protection: {
+      name: 'Kündigungsschutz',
+      text: 'Nach einem Treffer 0,05 Sekunden länger unverwundbar',
+    },
+    vouchers: { name: 'Essensmarken', text: 'Butterbrot und Kuchen heilen 15 % mehr' },
   },
   achievements: {
     noon: { name: 'Mittagspause', text: 'Halte bis 12:00 Uhr durch.' },

@@ -136,4 +136,12 @@ export const UPGRADES = {
     i: 'sicknote',
     p: [500],
   },
+  veto: { i: 'veto', p: [250, 500] },
+  thermos: { i: 'thermos', p: [200, 400] },
+  nametag: { i: 'nametag', p: [200, 400] },
+  regular: { i: 'reserved', p: [800] },
+  flextime: { i: 'timeclock', p: [800] },
+  course: { i: 'certificate', p: [300, 600] },
+  protection: { i: 'shield', p: [300, 600] },
+  vouchers: { i: 'voucher', p: [200, 400] },
 };

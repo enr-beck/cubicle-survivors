@@ -1,11 +1,11 @@
 /* Misst die Schwierigkeit: Der Bot spielt viele Arbeitstage, verteilt auf mehrere Prozesse.
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen]
                             [--day 0|1|2] [--character hero|intern|...] [--weapons all|start]
-                            [--upgrades none|all] [--goal weapons|gear|...]
+                            [--upgrades none|all|cushion:5,veto:3] [--goal weapons|gear|...]
                             [--file src/main.js]
    Mit --weapons start ist noch nichts freigeschaltet, wie in der ersten Runde.
-   Mit --upgrades all ist im Büro-Shop alles gekauft, mit --goal gilt eine Zielvereinbarung.
-   Alle Figuren stehen in src/data/career.js, alle Ziele in src/data/goals.js. */
+   --upgrades legt fest, was im Büro-Shop gekauft ist, mit --goal gilt eine Zielvereinbarung.
+   Alle Figuren und Upgrades stehen in src/data/career.js, alle Ziele in src/data/goals.js. */
 import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -31,9 +31,23 @@ const ALLOWED = {
   day: ['0', '1', '2'],
   character: Object.keys(CHARACTERS),
   weapons: ['all', 'start'],
-  upgrades: ['none', 'all'],
   goal: ['none', ...Object.keys(GOALS)],
 };
+
+/* Aus „cushion:5,veto:3“ werden die Stufen für den Spielstand */
+function parseUpgrades(s) {
+  if (s === 'none') return {};
+  if (s === 'all')
+    return Object.fromEntries(Object.entries(UPGRADES).map(([k, { p }]) => [k, p.length]));
+  return Object.fromEntries(
+    s.split(',').map((part) => {
+      const [k, level] = part.split(':');
+      if (!Object.hasOwn(UPGRADES, k) || !(+level >= 0 && +level <= UPGRADES[k].p.length))
+        throw new Error('Unbekanntes Upgrade oder falsche Stufe: ' + part);
+      return [k, +level];
+    }),
+  );
+}
 
 function parseOptions(args) {
   const o = { ...DEFAULTS };
@@ -47,6 +61,7 @@ function parseOptions(args) {
     o[k] = v;
   }
   if (!/^[1-9]\d*$/.test(o.rounds)) throw new Error('--rounds muss eine ganze Zahl ab 1 sein');
+  parseUpgrades(o.upgrades);
   return o;
 }
 
@@ -55,15 +70,12 @@ async function runPart(o) {
   await import('./bot.js');
   const results = [];
   for (let i = 0; i < +o.rounds; i++) {
-    /* Jede Runde startet gleich: keine oder alle Upgrades, alle oder nur die ersten Waffen freigeschaltet. */
+    /* Jede Runde startet gleich: dieselben Käufe, alle oder nur die ersten Waffen freigeschaltet. */
     Object.assign(test.S, {
       character: o.character,
       day: +o.day,
       place: o.place,
-      upgrades:
-        o.upgrades === 'all'
-          ? Object.fromEntries(Object.entries(UPGRADES).map(([k, u]) => [k, u.p.length]))
-          : {},
+      upgrades: parseUpgrades(o.upgrades),
       money: STAKES[0],
       goal: o.goal === 'none' ? null : { k: o.goal, stake: STAKES[0] },
       achievements:

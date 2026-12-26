@@ -4,8 +4,9 @@ import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
 import { shop, game } from '../state.js';
+import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
-import { slots } from '../ui/offers.js';
+import { slots, offer } from '../ui/offers.js';
 import { startGoal } from './goals.js';
 
 export function reset(d) {
@@ -55,6 +56,9 @@ export function reset(d) {
   game.day = DAY_TYPES[h.day];
   game.place = h.place;
   game.rolls = 3 + shop('council') + (game.character.rolls || 0);
+  /* Einmal streichen darf jeder, auch in der täglichen Schicht */
+  game.vetoes = 1 + shop('veto');
+  game.banned = [];
   const mh = game.character.hp + 8 * shop('cushion');
   game.p = {
     k: h.character,
@@ -78,7 +82,7 @@ export function reset(d) {
     hits: 0,
     las: 0,
     lasT: 0,
-    w: { [game.character.w]: 1 },
+    w: { [game.character.w]: 1 + shop('regular') },
     p: {},
     extras: {},
     cd: {},
@@ -89,4 +93,6 @@ export function reset(d) {
   startGoal();
   show('play');
   slots();
+  /* Gleitzeit: die erste Auswahl gibt es schon vor dem ersten Gegner */
+  if (shop('flextime')) offer(texts.offers.flextime);
 }

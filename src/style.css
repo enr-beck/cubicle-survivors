@@ -475,6 +475,13 @@ dd {
   background: #fff;
   outline: 5px solid var(--red);
 }
+#cards.striking strong {
+  text-decoration: line-through 3px var(--red);
+}
+#cards button:disabled {
+  filter: grayscale(1) brightness(0.8);
+  cursor: default;
+}
 #cards img {
   width: 76px;
   height: 76px;

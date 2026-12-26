@@ -164,6 +164,19 @@ for (const [language, texts] of Object.entries({ de, en }))
     await press(page.locator('#stake-500'));
     await readable('#panel-day', texts.goals.gear.name);
     await press(page.locator('#start2'));
+    /* Gleitzeit: Der Tag beginnt mit einer Auswahl. Dabei wird auch zweimal gestrichen. */
+    await readable('#level', texts.offers.flextime);
+    /* gleich nach dem Erscheinen und nach dem Veto zählt ein Tippen auf eine Karte noch nicht */
+    await page.waitForTimeout(400);
+    for (let i = 0; i < 2; i++) {
+      await press(page.locator('#veto'));
+      await readable('#level', texts.offers.strike);
+      await press(page.locator('#cards button').first());
+      await readable('#level', texts.offers.flextime);
+      await page.waitForTimeout(400);
+    }
+    await expect(page.locator('#veto')).toBeDisabled();
+    await press(page.locator('#cards button').first());
     await readable('#hud', texts.hud.level(1, 0));
     /* Spät am Tag sind die Zahlen länger. 290 ist das höchste Leben: Hausmeister mit 150,
        dazu 40 aus dem Shop und 100 durch Dickes Fell */

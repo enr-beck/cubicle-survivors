@@ -10,7 +10,7 @@ import { goalLimit } from './game/goals.js';
 import { update } from './game/update.js';
 import { reset } from './game/run.js';
 import { applyLanguage } from './ui/language.js';
-import { deal, choose, decline, slots } from './ui/offers.js';
+import { deal, choose, strike, decline, slots } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
@@ -104,6 +104,10 @@ if (location.hash === '#test')
     choose: (i) => {
       game.lockT = 0;
       choose(i);
+    },
+    strike,
+    get vetoes() {
+      return game.vetoes;
     },
     decline: () => {
       game.lockT = 0;

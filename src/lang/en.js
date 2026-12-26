@@ -70,6 +70,7 @@ export default {
   },
   offers: {
     levelUp: (level) => 'Level ' + level + ': take your pick',
+    flextime: 'Flexitime: take an early pick',
     parcel: 'Internal mail for you',
     newWeapon: 'New weapon',
     newGear: 'New gear',
@@ -78,10 +79,13 @@ export default {
     instant: 'Instant',
     extra: 'Small bonus',
     sandwich: 'Sandwich',
-    sandwichText: 'Restores 40 health.',
+    sandwichText: (n) => 'Restores ' + n + ' health.',
     neededFor: (weapon) => 'Needed to promote “' + weapon + '”.',
     evolvesWith: (gear) => 'After that, “' + gear + '” lets you promote it.',
     reroll: (n) => 'Reshuffle (' + n + ' left)',
+    veto: (n) => 'Dismiss (' + n + ' left)',
+    cancelVeto: 'Keep them all',
+    strike: 'What do you never want to see again today?',
   },
   /* Kleine Boni, wenn es nichts anderes mehr gibt */
   extras: {
@@ -163,7 +167,10 @@ export default {
   },
   goals: {
     weapons: { name: 'Travel light', text: (n) => 'At most ' + n + ' different weapons.' },
-    gear: { name: 'Budget cuts', text: (n) => 'At most ' + n + ' different pieces of gear.' },
+    gear: {
+      name: 'Budget cuts',
+      text: (n) => 'At most ' + n + (n === 1 ? ' piece of gear.' : ' different pieces of gear.'),
+    },
     health: { name: 'Stay healthy', text: (n) => 'Never drop below ' + n + ' health.' },
     early: { name: 'Out on time', text: (clock) => 'Defeat the final boss before ' + clock + '.' },
     promotions: { name: 'Promotion round', text: (n) => 'Promote ' + n + ' weapons.' },
@@ -548,6 +555,17 @@ ${r.points} points on attempt ${r.attempt}`,
     council: { name: 'Works council', text: 'One more reshuffle' },
     raise: { name: 'Pay rise', text: '10% more pay' },
     sicknote: { name: 'Sick note', text: 'Saves you from burnout once a day' },
+    veto: { name: 'Veto', text: 'Dismiss one more offer per day' },
+    thermos: { name: 'Thermos flask', text: 'Restores 0.1 health every second' },
+    nametag: { name: 'Magnetic name tag', text: '10% larger pickup range' },
+    regular: { name: 'Reserved desk', text: 'Your starting weapon begins at level 2' },
+    flextime: { name: 'Flexitime', text: 'Pick something right at the start' },
+    course: { name: 'Training course', text: '3% more experience' },
+    protection: {
+      name: 'Dismissal protection',
+      text: 'Stay invulnerable for 0.05 seconds longer after a hit',
+    },
+    vouchers: { name: 'Meal vouchers', text: 'Sandwiches and cake restore 15% more' },
   },
   achievements: {
     noon: { name: 'Lunch break', text: 'Hold out until 12:00.' },

@@ -5,9 +5,9 @@ export const GOALS = {
   /* höchstens so viele verschiedene Waffen */
   weapons: { limit: 2 },
   /* höchstens so viele verschiedene Ausstattungen */
-  gear: { limit: 2 },
+  gear: { limit: 1 },
   /* nie unter diesen Anteil des Lebens fallen */
-  health: { limit: 0.5 },
+  health: { limit: 0.7 },
   /* den letzten Boss vor diesem Zeitpunkt besiegen, 525 ist 17:45 Uhr */
   early: { limit: 525 },
   /* so viele Waffen befördern, 4 sind alle, die man tragen kann.

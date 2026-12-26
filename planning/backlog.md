@@ -50,7 +50,7 @@ Jede Waffe bekommt eine Ausstattung, eine Superwaffe, eine eigene Figur und eine
 | Ventilator | im Serverraum gewinnen |
 
 - **Reihenfolge:** eine Waffe nach der anderen, jeweils mit dem Bot nachgemessen.
-- **Zu beachten:** Je mehr Waffen es gibt, desto seltener taucht die passende Ausstattung auf. Das muss ausgeglichen werden.
+- **Zu beachten:** Je mehr Waffen es gibt, desto seltener taucht die passende Ausstattung auf. Das Streichen hilft dagegen, reicht bei noch mehr Waffen aber vielleicht nicht.
 
 ## Gemeinsame Bestenliste für die tägliche Schicht
 Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste müsste die Ergebnisse zentral speichern, das Spiel bräuchte also zum ersten Mal einen Server.
