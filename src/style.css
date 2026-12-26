@@ -579,11 +579,46 @@ button:focus-visible {
 #title .card {
   position: relative;
 }
-/* next to the short first line of the title */
+/* next to the short first line of the title, the list opens above everything else */
 #language {
   position: absolute;
   top: 18px;
   right: 18px;
+  z-index: 1;
+}
+#language summary {
+  width: max-content;
+  margin-left: auto;
+  padding: 0 12px;
+  font: 700 18px/44px var(--head);
+  background: #e6dcc4;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#language summary:hover {
+  background: #dacdb0;
+}
+#language div {
+  display: grid;
+  margin-top: 4px;
+  background: #e6dcc4;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(20, 10, 30, 0.35);
+}
+#language button {
+  min-height: 44px;
+  padding: 0 16px;
+  text-align: left;
+  background: none;
+  border-radius: 8px;
+}
+#language button:hover {
+  background: #dacdb0;
+}
+#language button[aria-pressed='true'] {
+  background: var(--red);
+  color: #fff;
+  box-shadow: none;
 }
 /* Switch with buttons side by side */
 .segments {
@@ -1537,7 +1572,9 @@ dd {
   margin: 0 0 6px;
   font: 700 20px/1.1 var(--head);
 }
+/* long names wrap, the numbers don't */
 #statistics dd {
+  flex-shrink: 0;
   white-space: nowrap;
 }
 /* Overview of enemies */

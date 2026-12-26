@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/enr-beck/cubicle-survivors/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/cubicle-survivors/actions/workflows/ci.yml)
 
-An office nightmare as a survivors game for your browser. Hold out from 9 to 5 against living binders, emails and meetings, then the boss just wants a quick word. It is free and needs no account. The game is available in German and English and starts in the preferred language of your browser, or in English if there is no translation. Switch with **DE** and **EN** on the start screen.
+An office nightmare as a survivors game for your browser. Hold out from 9 to 5 against living binders, emails and meetings, then the boss just wants a quick word. It is free and needs no account. The game is available in German, English, Spanish and French and starts in the preferred language of your browser, or in English if there is no translation. Switch in the list at the top of the start screen or in the settings.
 
 ![Open-plan office: the accountant with a laser pointer against emails, phones and the printer](docs/images/office.webp)
 
@@ -79,7 +79,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 | `index.html`, `src/style.css` | Page skeleton and styling |
 | `src/main.js` | Entry point with the game loop |
 | `src/state.js`, `src/save.js`, `src/settings.js` | State of the current run, save and settings |
-| `src/lang/`, `src/i18n.js` | Game texts in German (`de.js`) and English (`en.js`), language choice |
+| `src/lang/`, `src/i18n.js` | Game texts in German (`de.js`), English (`en.js`), Spanish (`es.js`) and French (`fr.js`), language choice |
 | `src/data/` | Values for weapons, enemies, daily schedule, characters, shop and achievements, music tracks |
 | `src/game/` | Game logic |
 | `src/graphics/` | Figures and drawing |
@@ -107,7 +107,7 @@ Every push is checked. On `main` the build is then published to GitHub Pages, bu
 ## Testing
 
 - `node tests/check.js` checks important game rules in a few seconds, for example that the daily shift is the same for everyone.
-- `npm run test:browser` builds the game and operates it in a real browser, in desktop and phone size: starting a run, levelling up, reloading, all screens in both languages (does text stick out, is it covered, too small or too pale?) as well as starting offline and updating the app. The browser for this is downloaded once with `npx playwright install chromium`.
+- `npm run test:browser` builds the game and operates it in a real browser, in desktop and phone size: starting a run, levelling up, reloading, all screens in all languages (does text stick out, is it covered, too small or too pale?) as well as starting offline and updating the app. The browser for this is downloaded once with `npx playwright install chromium`.
 - `node tests/simulation.js` measures the difficulty: a bot plays 40 workdays, and the output gives the share of runs won. `--rounds 100 --place server --bot random` changes the number of runs, the floor and the play style, further options are listed at the top of the file.
 
 The two commands with `node` also work without `npm install`.

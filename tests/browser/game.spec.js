@@ -4,6 +4,8 @@ import { test, expect } from './fixtures.js';
 import { WEAP } from '../../src/data/weapons.js';
 import de from '../../src/lang/de.js';
 import en from '../../src/lang/en.js';
+import es from '../../src/lang/es.js';
+import fr from '../../src/lang/fr.js';
 import { findTextProblems } from './readability.js';
 
 test('Game starts, the run is going and the player moves', async ({
@@ -76,10 +78,15 @@ test('Card when levelling up can be picked with keyboard and pointer', async ({
   await levelUp(1, () => press(cards.nth(1)));
 });
 
-test('Save and language are kept after reloading', async ({ page, server, press }) => {
+test('Save and language are kept after reloading', async ({
+  page,
+  server,
+  press,
+  chooseLanguage,
+}) => {
   await page.goto(server.url + '#test');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await press(page.locator('#language [data-language=en]'));
+  await chooseLanguage('en');
   await press(page.locator('#start'));
   await page.evaluate(() => window.test.at(120));
   await expect(page.locator('#clock')).toHaveText(/^11:/);
@@ -97,21 +104,55 @@ test('Save and language are kept after reloading', async ({ page, server, press 
 });
 
 test.describe('Browser in a language without a translation', () => {
-  test.use({ locale: 'fr-FR' });
+  test.use({ locale: 'it-IT' });
 
-  test('Game starts in English and keeps a different choice', async ({ page, server, press }) => {
+  test('Game starts in English and keeps a different choice', async ({
+    page,
+    server,
+    chooseLanguage,
+  }) => {
     await page.goto(server.url);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#start')).toHaveText(en.ui.clockIn);
-    await press(page.locator('#language [data-language=de]'));
+    await chooseLanguage('de');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await expect(page.locator('#start')).toHaveText(de.ui.clockIn);
   });
 });
 
-for (const [language, texts] of Object.entries({ de, en }))
-  test(`All screens are readable in the language ${language}`, async ({ page, server, press }) => {
+test('The list of languages opens above the title and closes again', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url);
+  const list = page.locator('#language'),
+    buttons = list.locator('button');
+  await press(list.locator('summary'));
+  await expect(buttons).toHaveText(['Deutsch', 'English', 'Español', 'Français']);
+  expect(await page.evaluate(findTextProblems, '#language')).toEqual([]);
+  await press(page.locator('#title h1'));
+  await expect(buttons.first()).toBeHidden();
+  await list.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(buttons.first()).toBeHidden();
+  await page.keyboard.press('Enter');
+  await buttons.last().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(list.locator('summary')).toHaveText('FR');
+  await expect(list.locator('summary')).toBeFocused();
+});
+
+for (const [language, texts] of Object.entries({ de, en, es, fr }))
+  test(`All screens are readable in the language ${language}`, async ({
+    page,
+    server,
+    press,
+    chooseLanguage,
+  }) => {
     /* It goes through everything, which takes almost 30 seconds on a slow computer */
     test.slow();
     /* The same randomness and date in every run, otherwise the displayed texts change */
@@ -132,7 +173,7 @@ for (const [language, texts] of Object.entries({ de, en }))
     };
 
     await page.goto(server.url + '#test');
-    await press(page.locator(`#language [data-language=${language}]`));
+    await chooseLanguage(language);
     await readable('#title', texts.ui.intro);
     await press(page.locator('#news'));
     await readable('#changelog', texts.ui.changelog);
@@ -408,6 +449,7 @@ test('The changelog screen shows the versions in the selected language', async (
   page,
   server,
   press,
+  chooseLanguage,
 }) => {
   await page.goto(server.url);
   const first = page.locator('#versions section').last();
@@ -419,7 +461,7 @@ test('The changelog screen shows the versions in the selected language', async (
   await expect(page.locator('#newsBack')).toBeInViewport({ ratio: 1 });
   await press(page.locator('#newsBack'));
 
-  await press(page.locator('#language [data-language=en]'));
+  await chooseLanguage('en');
   await press(page.locator('#news'));
   await expect(first).toContainText('First version:');
   await page.keyboard.press('Escape');
@@ -965,6 +1007,7 @@ test('Closing credits are readable and can be skipped and watched again', async 
   server,
   press,
   hasTouch,
+  chooseLanguage,
 }) => {
   const credits = page.locator('#credits'),
     win = (t) =>
@@ -978,9 +1021,9 @@ test('Closing credits are readable and can be skipped and watched again', async 
       }, t);
 
   await page.goto(server.url + '#test');
-  for (const texts of [de, en]) {
+  for (const [language, texts] of Object.entries({ de, en, es, fr })) {
     await page.reload();
-    await press(page.locator(`#language [data-language=${texts === de ? 'de' : 'en'}]`));
+    await chooseLanguage(language);
     await win(10);
     await expect(credits).toBeVisible();
     await expect(page.locator('#creditsBox')).toHaveCSS('opacity', '1');

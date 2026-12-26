@@ -7,7 +7,7 @@
 ## Language
 - **English:** file names, comments, test names and messages, and all identifiers in the code, meaning functions, variables, CSS classes, element IDs, internal IDs, save fields and test options.
 - **English:** all Markdown files, commit messages, and pull request titles and descriptions. The only exception is `CHANGELOG.de.md`, because the game shows it to German players.
-- **German and English:** all game texts, kept apart in `src/lang/de.js` and `src/lang/en.js`. In documentation, use the names from `en.js`.
+- **German, English, Spanish and French:** all game texts, one file per language in `src/lang/`. In documentation, use the names from `en.js`.
 
 ## Files
 - `index.html`: page skeleton, `src/style.css`: styling
@@ -18,7 +18,7 @@
 - `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.js`: canvas, walking direction, keyboard and buttons, controller, sound, helpers
 - `src/music.js`: turns the tracks from `src/data/music.js` into sound and switches between them during a run
 - `src/changelog.js`: parses `CHANGELOG.md` and `CHANGELOG.de.md` for "What's new?" in the game
-- `src/lang/`: all game texts, `de.js` and `en.js` with the same structure, `src/i18n.js`: language choice, numbers, money and dates
+- `src/lang/`: all game texts, `de.js`, `en.js`, `es.js` and `fr.js` with the same structure, `src/i18n.js`: language choice, numbers, money and dates
 - `src/data/`: weapons, enemies, daily schedule, floors, characters, shop, outfits, floor coverings, performance targets, limits for the statistics, music tracks, achievements and what enemies break into (`debris.js`), as plain data
 - `src/game/`: game logic, `update.js` is one time step
 - `src/game/mailroom.js`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.js`: pneumatic tube and guard dog
@@ -52,7 +52,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 ## Rules
 - **State belongs in `game`** if more than one module changes it. Imported variables cannot be reassigned.
 - **Rules never depend on the camera:** code in `src/game/` uses `field()` from `src/canvas.js`, only drawing uses `vis()`.
-- **No game text outside `src/lang/`,** except for the two changelogs. Always add new texts in both languages, and fixed labels in `index.html` via `data-text` and `data-label`. Read texts from `texts` only when displaying them and don't store them, otherwise they stay in the old language after switching.
+- **No game text outside `src/lang/`,** except for the two changelogs. Always add new texts in all four languages, and fixed labels in `index.html` via `data-text` and `data-label`. Read texts from `texts` only when displaying them and don't store them, otherwise they stay in the old language after switching.
 - **Modules must not import each other in a circle.**
 - **No backward compatibility until the next minor version** (Enrico, 2026-12-26). Save fields, ids, prices and the daily shift may simply change, without converting older saves and without start dates. If something in a current save gets lost, say so in the pull request. Loading must still only discard broken or unknown values, never fail on them.
 - **The daily shift is the same for everyone.** Character, floor, workday, events and upgrade offers depend only on the date. Randomness for them comes from `seededRandom`, never from `Math.random`. Enemies may appear at random.
