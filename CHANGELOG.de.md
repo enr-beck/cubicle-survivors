@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.43] - 2026-12-26
+
+### Neu
+- Streichen: Einmal pro Runde kannst du beim Levelaufstieg eine Waffe oder Ausstattung aus den Angeboten streichen, sie kommt dann den ganzen Tag nicht wieder. Das geht auch in der täglichen Schicht.
+- Acht neue Upgrades im Shop: öfter streichen, langsame Heilung, größere Sammelweite, Startwaffe auf Stufe 2, eine Auswahl gleich zu Beginn, mehr Erfahrung, nach einem Treffer länger unverwundbar und mehr Heilung durch Butterbrot und Kuchen.
+
+### Geändert
+- Zwei Ziele der Zielvereinbarung sind strenger: höchstens eine statt zwei Ausstattungen und nie unter 70 % statt 50 % Leben.
+
 ## [0.1.42] - 2026-12-26
 
 ### Neu

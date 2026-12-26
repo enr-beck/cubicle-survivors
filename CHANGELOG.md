@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.43] - 2026-12-26
+
+### Added
+- Dismiss: once per run, strike a weapon or piece of gear from the offers when you level up, and it stays away for the rest of the day. This also works in the daily shift. ([#43](https://github.com/enr-beck/cubicle-survivors/pull/43))
+- Eight new upgrades in the shop: more dismissals, slow healing, larger pickup range, a starting weapon at level 2, a pick right at the start, more experience, longer invulnerability after a hit, and more healing from sandwiches and cake. ([#43](https://github.com/enr-beck/cubicle-survivors/pull/43))
+
+### Changed
+- Two performance targets are stricter: at most one instead of two pieces of gear, and never below 70% instead of 50% health. ([#43](https://github.com/enr-beck/cubicle-survivors/pull/43))
+
 ## [0.1.42] - 2026-12-26
 
 ### Added
