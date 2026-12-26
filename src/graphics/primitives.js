@@ -22,7 +22,7 @@ function shape(c, path, size, f, line) {
     c.fillStyle = f;
     c.fill(path);
   }
-  if (light && f && line && f !== INK) {
+  if (light && f && line && f !== INK && f !== 'transparent') {
     /* Die Hälfte des Umrisses liegt auf der Kante, deshalb dort etwas mehr */
     const d = 1.4 + min(5, size * 0.07);
     c.save();

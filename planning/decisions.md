@@ -257,12 +257,12 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 - **Lautstärke:** gemessen und angeglichen, die Stücke liegen höchstens etwa 1 LU auseinander. Nach Gehör abgestimmt ist sie noch nicht.
 
 ## Feinere Grafik
-Erst nur im Großraumbüro, damit Enrico den Vergleich sieht, bevor die anderen Stockwerke folgen (26.12.2026).
+Zuerst im Großraumbüro, nach dem Vergleich auch in Serverraum und Kantine (26.12.2026).
 
-- **Licht von links oben:** `lit()` in `src/graphics/primitives.js` gibt jeder umrandeten Form eine helle und eine dunkle Kante. Welche Zeichnungen es bekommen, steht am Ende von `art.js`. Feine Linien zeichnet `trace()`. Spielfiguren und Kollegen, die überall vorkommen, sehen damit auch in den anderen Stockwerken so aus.
-- **Kleinkram am Boden:** `src/graphics/decor.js`, blass und ohne Umriss, damit ihn niemand für Gegner, Erfahrung oder Gefahr hält. Keine Büroklammern, die sind Erfahrung. Er ist kein Hindernis und ändert die Karte nicht. Flecken und Teppichinseln entfallen auf gekauften Böden.
+- **Licht von links oben:** `lit()` in `src/graphics/primitives.js` gibt jeder umrandeten Form eine helle und eine dunkle Kante. Welche Zeichnungen es bekommen, steht am Ende von `art.js`. Feine Linien zeichnet `trace()`. Waffen, Geschosse und Symbole bleiben flächig.
+- **Kleinkram am Boden:** `src/graphics/decor.js`, blass und ohne Umriss, damit ihn niemand für Gegner, Erfahrung oder Gefahr hält. Keine Büroklammern, die sind Erfahrung, im Serverraum keine Kabel, die stehen unter Strom, und in der Kantine nichts, was wie Suppe oder Erbsen aussieht. Er ist kein Hindernis und ändert die Karte nicht. Flecken und die Flächen unter den Möbeln entfallen auf gekauften Böden.
 - **Schreibtische:** drei Varianten mit gleicher Größe und an denselben Stellen wie vorher, also bleibt die Schwierigkeit gleich.
-- **Leistung:** Ein Bild mit 220 Gegnern dauerte ohne Grafikkarte vorher rund 23,5 und nachher 25,6 Millisekunden.
+- **Leistung:** Ein Bild mit 220 Gegnern dauerte ohne Grafikkarte vorher rund 23,5 und nachher 25,6 Millisekunden, in der Kantine 26,1 und 27,5.
 
 ## Outfits und Böden
 - **Nur fürs Aussehen:** kein Einfluss auf Werte oder Schwierigkeit. Deshalb gelten sie auch in der täglichen Schicht.
