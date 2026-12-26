@@ -3,7 +3,7 @@ import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { field } from '../canvas.js';
 import { FOE, THEFT, COPY, QUEUE, BOARD, DOG } from '../data/foes.js';
 import { MARATHON, PLACES, TRAINING } from '../data/days.js';
-import { WEAP } from '../data/weapons.js';
+import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
 import { game, mulD, critChance, armorFactor, hitPause, stressFactor } from '../state.js';
@@ -160,6 +160,10 @@ export function txt(x, y, s, c = '#fff', z = 17) {
   if (game.texts.length < 70) game.texts.push({ x: x + rnd(-8, 8), y, s, c, z, t: 0.7 });
 }
 
+/* Does the enemy have a status that this weapon benefits from? */
+const weakTo = (e, src) =>
+  Object.keys(STATUS).some((k) => e[k] > 0 && STATUS[k].weapons.includes(src));
+
 export function hit(e, d, src, kx = 0, ky = 0) {
   /* the pneumatic tube is out of reach in the floor */
   if (e.dead || e.under > 0) return;
@@ -172,6 +176,8 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   /* The board protects every member who does not have the floor */
   if (e.guarded) d *= BOARD.guard;
   if (e.tired > 0) d *= DOG.tired.dm;
+  const weak = weakTo(e, src);
+  if (weak) d *= WEAK_POINT;
   const cr = random() * 100 < critChance();
   if (cr) d *= 2;
   d = min(d, e.hp);
@@ -187,7 +193,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
       e.x,
       e.y - e.r - 10,
       Math.round(d),
-      cr ? '#ffd94a' : e.guarded ? '#c9b98a' : '#fff',
+      weak ? '#7ef0e0' : cr ? '#ffd94a' : e.guarded ? '#c9b98a' : '#fff',
       cr ? 24 : 17,
     );
   sfx('hit');

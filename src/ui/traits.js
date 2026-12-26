@@ -1,6 +1,6 @@
 /* Bonuses and penalties as text: in general and for the characters, calculated from the game data. */
 import { texts, formatNumber } from '../i18n.js';
-import { WEAP } from '../data/weapons.js';
+import { STATUS, WEAP } from '../data/weapons.js';
 import { CHARACTERS, SLOTS } from '../data/career.js';
 
 const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));
@@ -46,6 +46,16 @@ export function weaponChanges(k, level) {
     ...bonusList(changes),
   ];
 }
+
+/* Which status effects a weapon causes or benefits from, one sentence each */
+export const statusHints = (weapon) =>
+  Object.entries(STATUS)
+    .filter(([, { by, weapons }]) => by === weapon || weapons.includes(weapon))
+    .map(([k, { by, weapons }]) =>
+      texts.offers[by === weapon ? 'causes' : 'benefits'][k](
+        (by === weapon ? weapons : [by]).map((w) => texts.weapons[w].name).join(', '),
+      ),
+    );
 
 export function traits(k) {
   const o = CHARACTERS[k],

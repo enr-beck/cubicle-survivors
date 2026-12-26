@@ -2,6 +2,7 @@
 import { TAU, atan2, cos, sin, hypot, max, pick, rnd } from '../util.js';
 import { STICKY } from '../data/weapons.js';
 import { game } from '../state.js';
+import { afflict } from './status.js';
 import { near, hit } from './combat.js';
 import { burst } from './debris.js';
 
@@ -77,6 +78,7 @@ export function updateNotes(dt) {
     if (q.e) {
       q.x = q.e.x + q.u;
       q.y = q.e.y + q.v;
+      afflict(q.e, 'stuck');
       /* bosses are too heavy to be slowed down */
       if (!q.e.f.boss) q.e.slow = max(q.e.slow, 0.1);
       /* If the enemy is defeated beforehand, the note bursts right there */

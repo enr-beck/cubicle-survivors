@@ -63,20 +63,6 @@ Every weapon gets a piece of gear, a super weapon, a character of its own and a 
 - **Order:** one weapon after the other, each measured with the bot.
 - **Keep in mind:** The more weapons there are, the less often the matching gear turns up. Dismissing helps against that, but may not be enough with even more weapons.
 
-## Status effects
-Enemies can be stuck, scalded or confused. Matching weapons then deal extra damage, which makes combinations worthwhile. Like the workshop below, the idea comes from the comparison with [Soulstone Survivors](https://gog.com/game/soulstone_survivors), Enrico accepted them for the backlog on 2026-12-26. Being stuck is half there since the [sticky notes](decisions.md#sticky-notes): they slow enemies down, but no weapon benefits from it yet. The rest was planned together with them and is a suggestion by Claude, not commissioned yet:
-
-| Status | Caused by | What it does | Extra damage from |
-|---|---|---|---|
-| Stuck | Sticky notes | slows down (done) | Stapler, Hole Punch |
-| Scalded | Spilled Coffee | keeps burning for 2 seconds | Potted Plant, Laser Pointer |
-| Confused | Mass Email | stumbles in a random direction for 1 second | Rubber Band, Office Chair |
-
-- **Extra damage:** around 25%, the same for every pair. That is easy to remember and fits in one line on the card.
-- **Bosses:** take the extra damage, but are neither slowed down nor confused. The sticky notes already work this way.
-- **Display:** a small sign on the enemy and a different colour of the damage number.
-- **Order:** first stuck, then the other two, each in its own pull request and measured on all floors. Every pair makes the game easier, so enemies probably have to be balanced again.
-
 ## Workshop for starting weapons
 You build variants of your own starting weapon, for example a slow but powerful stapler.
 

@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.90] - 2026-12-26
+## [0.1.91] - 2026-12-26
 
 ### Added
 - Archive as a new floor between the mail room and the executive floor: narrow aisles between shelves and little light. Ceiling lamps switch on where you walk, and also for bosses and special enemies. It opens with a win in the mail room and pays twice as much as the open-plan office. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
@@ -13,6 +13,15 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 
 ### Changed
 - The executive floor now opens with a win in the archive, even if you could already play it. It pays 125% more than the open-plan office instead of 100% more, and its achievement brings €450 instead of €400. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
+
+## [0.1.90] - 2026-12-26
+
+### Added
+- Status effects: sticky notes make enemies stuck, spilled coffee scalds them and the mass email confuses them. Two matching weapons each then deal 25% more damage, for example the stapler to stuck enemies. The cards of new weapons and the sidebar name the pairs. ([#90](https://github.com/enr-beck/cubicle-survivors/pull/90))
+
+### Changed
+- Scalded enemies keep burning for two seconds after leaving the puddle, confused ones stumble around for a second. Bosses burn too, but do not get confused. ([#90](https://github.com/enr-beck/cubicle-survivors/pull/90))
+- Enemies on the executive floor deal 5% more damage, because the combinations make it easier. ([#90](https://github.com/enr-beck/cubicle-survivors/pull/90))
 
 ## [0.1.89] - 2026-12-26
 

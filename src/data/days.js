@@ -88,7 +88,7 @@ export const PLACES = {
   },
   executive: {
     money: 2.25,
-    dm: 1.45,
+    dm: 1.52,
     count: 1.4,
     achievement: 'executive',
     requires: 'archive',

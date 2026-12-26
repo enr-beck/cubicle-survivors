@@ -25,6 +25,7 @@
 - `src/game/archive.js`: lamps with motion detectors and the forgotten archivist, `src/graphics/gloom.js`: darkness of the archive
 - `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder and golf cart, the executive board
 - `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.js`
+- `src/game/status.js`: status effects of the enemies, values in `STATUS` in `src/data/weapons.js`
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`
 - `src/game/marathon.js`: boss marathon, values in `MARATHON` in `src/data/days.js`

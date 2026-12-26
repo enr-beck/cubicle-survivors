@@ -31,7 +31,7 @@ import {
   rangeFactor,
   BASE,
 } from '../state.js';
-import { bonusList, percent, traitList } from './traits.js';
+import { bonusList, percent, statusHints, traitList } from './traits.js';
 
 const isEvolved = (k) => game.p.w[k] > 5;
 const weaponName = (k) => (isEvolved(k) ? texts.weapons[k].evolved : texts.weapons[k].name);
@@ -132,6 +132,7 @@ export function explain(k) {
       ...(isEvolved(k) ? [evolvedText] : []),
       (perSecond ? t.damagePerSecond : t.damage)(formatNumber(Math.round(value('dmg') * mulD()))),
       ...(fields.includes('count') ? [t.count(value('count') + extraShots(k))] : []),
+      ...statusHints(k),
       ...(isEvolved(k) ? [] : [t.promotion(texts.gear[mate].name)]),
     )
   );
