@@ -406,6 +406,7 @@ Enrico wanted more "cool" effects that can be turned off in the settings (2026-1
 - **Only for the eye:** No effect changes rules, values or the randomness of the daily shift. The slow motion when a boss appears only shortens the time steps in the game loop (`src/main.js`). The clock, result and bot are not affected.
 - **No flashing:** Nothing flickers quickly or brightly over large areas. The lamps swing out slowly when a boss appears, but only with screen shake.
 - **Breaking apart:** Things break into pieces of their own drawing, people and animals never do. They lose paper, drops or crumbs. New enemies need an entry in `src/data/debris.js`.
+- **Muzzle flashes:** Stapler and foam blaster only, including their super weapons, from "Low" on. Small, without an outline and gone after 0.1 seconds, so that nobody takes them for a projectile. The next shot replaces the flash, so a burst glows instead of flickering.
 - **Avoiding confusion:** The shockwave is pale and wide, so that nobody takes it for an attack.
 - **Evening light:** A small, blurred light map tints the finished picture, lamps, screens and lasers brighten it. With "Full" it replaces the simple dusk.
 - **Performance:** Without a graphics card, a frame with 220 enemies takes 26.9 (off), 26.8 (low) and 31.3 milliseconds (full) in the office in the morning, and 27.8, 27.7 and 37.7 in the evening. In the server room it is 36.4 and 41.7 at full.

@@ -22,10 +22,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-## Finer graphics
-Figures, furniture and floors are finished on all floors, see [decisions.md](decisions.md). Open:
-- **Muzzle flashes** for the stapler and foam blaster
-
 ## New enemies
 Wanted is behaviour that does not exist yet. The times are rough suggestions.
 
