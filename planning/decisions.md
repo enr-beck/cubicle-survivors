@@ -1,416 +1,418 @@
-# Entscheidungen
+# Decisions
 
-Getroffene Entscheidungen und Messwerte zur Schwierigkeit. Offene Ideen stehen in [backlog.md](backlog.md).
+Decisions made and measurements of the difficulty. Open ideas are in [backlog.md](backlog.md).
 
-## Genre und Thema
-Ein Survivors-Spiel, weil es im Browser ohne Server läuft, mit Tastatur und Touch funktioniert und sich gut erweitern lässt. Beim Thema hat sich der Büro-Albtraum gegen eine Tiefsee-Variante durchgesetzt.
+## Genre and theme
+A survivors game, because it runs in the browser without a server, works with keyboard and touch and is easy to extend. For the theme, the office nightmare won over a deep-sea variant.
 
-## Schwierigkeit
-Der normale Tag im Großraumbüro soll so schwer bleiben, wie er ist. Nach jeder Änderung an Gegnern, Waffen oder Ereignissen wird mit dem Bot nachgemessen. Neue Waffen werden an die Stärke der vorhandenen angeglichen.
+## Difficulty
+The normal day in the open-plan office should stay as hard as it is. After every change to enemies, weapons or events, it is measured again with the bot. New weapons are matched to the strength of the existing ones.
 
-Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
+Reference values without shop purchases, with all weapons unlocked:
 
-| Ort | Bot | Gewonnen |
+| Place | Bot | Won |
 |---|---|---|
-| Großraumbüro | klug | 91 von 160 |
-| Großraumbüro | zufällig | 10 von 160, noch ohne Rolle |
-| Serverraum | klug | 89 von 160 |
-| Kantine | klug | 83 von 160 |
+| Open-plan office | smart | 91 of 160 |
+| Open-plan office | random | 10 of 160, still without the roll |
+| Server room | smart | 89 of 160 |
+| Canteen | smart | 83 of 160 |
 
-Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
+Earlier measurements with the smart bot were between just over 50 and just under 70%, so such fluctuations are normal. With some shop purchases it won 5 of 9 runs each on Monday and at the end of quarter. The server room may be noticeably harder. The bot does not avoid the cables there, so it does worse than a human.
 
-**Leben der Bosse:** immer runde Tausender (Enrico, 26.12.2026). 12 Uhr 1.000, 15 Uhr 4.000, 17 Uhr 18.000 bis 20.000. Mit der Umstellung von 950, 3.600 und 19.500 gewann der kluge Bot im Großraumbüro 112 statt 118 von 200 Runden, im Serverraum 95 von 200 und in der Kantine 46 von 100. Erkältete Kollegin und Mikromanagerin waren dabei noch nicht im Spiel, mit ihnen waren es im Großraumbüro 70 von 100.
+**Health of the bosses:** always round thousands (Enrico, 2026-12-26). 12:00 1,000, 15:00 4,000, 17:00 18,000 to 20,000. With the change from 950, 3,600 and 19,500, the smart bot won 112 instead of 118 of 200 runs in the open-plan office, 95 of 200 in the server room and 46 of 100 in the canteen. The colleague with a cold and the micromanager were not in the game yet at that point, with them it was 70 of 100 in the open-plan office.
 
-## Ausweichrolle
-- **Wirkung:** Auf dem Bürostuhl rollt man 180 Pixel in Laufrichtung, 0,35 Sekunden lang und dabei unverwundbar. Suppe, Bremser und Tabletts wirken so lange nicht, Möbel halten auf. Die Ladezeit von 6 Sekunden läuft ab dem Losrollen. Alle haben die Rolle von Anfang an.
-- **Anzeige:** Der gelbe Ring unter der Spielfigur füllt sich wieder und blitzt am Ende kurz weiß auf, auf dem Handy füllt sich auch der Knopf.
-- **Nicht mit der Waffe verwechseln:** Der Stuhl der Rolle ist orange, steht aufrecht, und die Figur sitzt darauf. Die Stühle der Waffe sind blau und drehen sich.
-- **Nichts aus Versehen auswählen:** Leertaste und A nehmen in Menüs auch die Auswahl. Wer in der letzten Sekunde vor dem Levelaufstieg oder der Niederlage gerollt ist, kann deshalb kurz (0,9 Sekunden) noch nichts nehmen.
-- **Ausgleich:** Gegner halten 8 % mehr aus, in der Kantine 18 % (`foeHp` in `ROLL` in `src/data/days.js`), Bosse bleiben bei ihren vollen Tausendern. Mehr Schaden der Gegner half dagegen kaum.
-- **Tägliche Schicht:** Rolle und Ausgleich gelten erst ab dem 1. Januar 2027, damit schon gespielte Tage vergleichbar bleiben.
-- **So spielt der Bot:** Er rollt nach 0,2 Sekunden Schrecksekunde dorthin, wo am meisten Platz ist, wenn drei Gegner dicht um ihn herum sind, ein Boss ganz nah ist oder er in einer angekündigten Gefahr steht.
+## Dodge roll
+- **Effect:** On the office chair you roll 180 pixels in the walking direction, for 0.35 seconds and invulnerable while doing so. Soup, slowing enemies and trays have no effect during that time, furniture stops you. The recharge time of 6 seconds runs from the start of the roll. Everyone has the roll from the beginning.
+- **Display:** The yellow ring under the character fills up again and briefly flashes white at the end, on a phone the button fills up too.
+- **Not to be confused with the weapon:** The chair of the roll is orange, stands upright, and the character sits on it. The chairs of the weapon are blue and spin.
+- **No accidental picks:** Space bar and A also confirm the selection in menus. So anyone who rolled in the last second before levelling up or losing cannot pick anything for a short time (0.9 seconds).
+- **Balancing:** Enemies can take 8% more, in the canteen 18% (`foeHp` in `ROLL` in `src/data/days.js`), bosses stay at their full thousands. More damage from enemies hardly helped.
+- **Daily shift:** The roll and the balancing only apply from 1 January 2027, so that days already played stay comparable.
+- **How the bot plays:** After 0.2 seconds of reaction time it rolls to where there is most space, if three enemies are close around it, a boss is very near or it is standing in an announced danger.
 
-Gemessen am 26.12.2026 mit dem Stand von Version 0.1.47, Sachbearbeiter, normaler Tag im Großraumbüro, alle Waffen, ohne Upgrades, kluger Bot. Die Upgrades sind mit Rolle noch nicht neu gemessen:
+Measured on 2026-12-26 with version 0.1.47, office clerk, normal day in the open-plan office, all weapons, without upgrades, smart bot. The upgrades have not been measured again with the roll yet:
 
-| Stand | Gewonnen |
+| State | Won |
 |---|---|
-| Vorher, ohne Rolle | 182 von 320 |
-| Mit Rolle, ohne Ausgleich | 132 von 200 |
-| dazu 15 % mehr Schaden der Gegner | 102 von 160 |
-| dazu 5 % mehr Leben der Gegner | 98 von 160 |
-| **dazu 8 % mehr Leben, eingebaut** | 91 von 160 |
-| dazu 10 % mehr Leben | 91 von 160 |
+| Before, without the roll | 182 of 320 |
+| With the roll, without balancing | 132 of 200 |
+| plus 15% more damage from enemies | 102 of 160 |
+| plus 5% more enemy health | 98 of 160 |
+| **plus 8% more health, built in** | 91 of 160 |
+| plus 10% more health | 91 of 160 |
 
-In den anderen Stockwerken, je 160 Runden. „Nachher“ enthält schon die feinere Grafik aus 0.1.50, die am Spielablauf nichts ändert:
+On the other floors, 160 runs each. "After" already includes the finer graphics from 0.1.50, which change nothing about the gameplay:
 
-| Ort | Vorher | Nachher |
+| Place | Before | After |
 |---|---|---|
-| Serverraum, 8 % mehr Leben | 97 | 89 |
-| Kantine, 8 % mehr Leben | 74 | 103 |
-| **Kantine, 18 % mehr Leben, eingebaut** | 74 | 83 |
-| Kantine, 28 % mehr Leben | 74 | 70 |
+| Server room, 8% more health | 97 | 89 |
+| Canteen, 8% more health | 74 | 103 |
+| **Canteen, 18% more health, built in** | 74 | 83 |
+| Canteen, 28% more health | 74 | 70 |
 
-In der Kantine hilft die Rolle dem Bot am meisten, vermutlich gegen die Kellenschläge. Mit früheren Messungen zusammen gewann er dort vorher 175 von 360 Runden (49 %), 18 % liegt also am nächsten.
+In the canteen the roll helps the bot the most, presumably against the ladle strikes. Together with earlier measurements it won 175 of 360 runs there before (49%), so 18% comes closest.
 
 
-## Streichen
-- **Für alle:** Einmal pro Runde darf jeder eine Waffe oder Ausstattung aus den Angeboten streichen, auch in der täglichen Schicht. Das Upgrade „Veto“ gibt weitere Male dazu, dort zählt es wie alle Käufe nicht.
-- **Was passiert:** Das Gestrichene kommt an diesem Tag nicht wieder, nur seine Karte wird ersetzt. Die übrigen neuen Waffen oder Ausstattungen rücken nach, sonst käme insgesamt seltener etwas Neues. Was man schon trägt, bleibt, wird aber nicht mehr verbessert. Beförderung, kleine Boni und Butterbrot lassen sich nicht streichen.
-- **Schwierigkeit:** Der normale Tag wird etwas leichter. Ohne Käufe gewann der kluge Bot vorher 105 von 200 Runden, mit einmal Streichen 125 von 200.
+## Dismissing
+- **For everyone:** Once per run, everyone may dismiss one weapon or piece of gear from the offers, also in the daily shift. The "Veto" upgrade adds further uses, which like all purchases does not count there.
+- **What happens:** The dismissed item does not come back that day, only its card is replaced. The remaining new weapons or gear move up, otherwise something new would come less often overall. What you already carry stays, but is no longer improved. Promotions, small bonuses and the sandwich cannot be dismissed.
+- **Difficulty:** The normal day gets a little easier. Without purchases, the smart bot won 105 of 200 runs before, 125 of 200 with one dismissal.
 
-## Upgrades im Büro-Shop
-- **Zehn Stufen, wo es passt** (Enrico, 26.12.2026): neun der 14 Upgrades. Bei Betriebsrat, Veto, Krankenschein, Stammplatz und Gleitzeit lässt sich die Wirkung nicht weiter teilen, und mehr davon würde das Spiel deutlich leichter machen.
-- **Kleinere Stufen, gleiches Maximum:** Sitzkissen 40 Leben, Lesebrille 20 % Schaden, Fortbildung 6 % Erfahrung, Kündigungsschutz 0,1 Sekunden. Weiche Einlagen geben jetzt 10 statt 9 % Tempo.
-- **Höheres Maximum:** Gehaltserhöhung 60 statt 30 %, Namensschild 50 statt 20 %, Essensmarken 50 statt 30 %, Thermoskanne 0,5 statt 0,2 Leben pro Sekunde (Enrico, 26.12.2026: 0,2 waren zu schwach).
-- **Preise nach Nutzen** (Enrico, 26.12.2026): rund 180 € je Prozentpunkt, den der Bot mit dem voll ausgebauten Upgrade häufiger gewinnt, zusammen 25.400 €. Jede Stufe kostet mehr als die vorige.
-- **Dauer bis zum Maximum:** Enrico möchte mehr als 15 Siege. Mit 680 € je Sieg am normalen Tag und der Gehaltserhöhung nebenbei sind es dort rund 29. Wer alle Stockwerke und Arbeitstage reihum gewinnt, braucht rund 17. Niederlagen, Erfolge und Zielvereinbarungen sind nicht mitgerechnet.
-- **Alte Spielstände:** Die Wirkung bleibt mindestens gleich, und was heute weniger kostet als damals bezahlt, gibt es als Geld zurück.
+## Upgrades in the office shop
+- **Ten levels where it fits** (Enrico, 2026-12-26): nine of the 14 upgrades. For Works council, Veto, Sick note, Reserved desk and Flexitime the effect cannot be divided further, and more of it would make the game much easier.
+- **Smaller steps, same maximum:** Seat cushion 40 health, Reading glasses 20% damage, Training course 6% experience, Dismissal protection 0.1 seconds. Soft insoles now give 10 instead of 9% speed.
+- **Higher maximum:** Pay rise 60 instead of 30%, Magnetic name tag 50 instead of 20%, Meal vouchers 50 instead of 30%, Thermos flask 0.5 instead of 0.2 health per second (Enrico, 2026-12-26: 0.2 was too weak).
+- **Prices by benefit** (Enrico, 2026-12-26): around €180 per percentage point that the bot wins more often with the upgrade maxed, €25,400 in total. Every level costs more than the previous one.
+- **Time to the maximum:** Enrico wants more than 15 wins. With €680 per win on the normal day and the pay rise along the way, it is around 29 there. Anyone who wins all floors and workdays in turn needs around 17. Losses, achievements and performance targets are not included.
+- **Old saves:** The effect stays at least the same, and whatever costs less today than was paid back then is refunded as money.
 
-Gemessen in 1.200 Runden mit klugem Bot und Sachbearbeiter am Quartalsabschluss im Großraumbüro. In jeder Runde war jedes Upgrade mit halber Wahrscheinlichkeit voll ausgebaut, der Bot gewann 65 %. Der Standardfehler liegt bei 2,7 Prozentpunkten, die Reihenfolge naher Werte ist also Zufall. Die Thermoskanne ist nach ihrer Verstärkung in 600 weiteren Runden gemessen, mit einem Standardfehler von 3,9. Alle Werte stammen aus der Zeit vor der Ausweichrolle. Nachmessen mit `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
+Measured in 1,200 runs with the smart bot and the office clerk at the end of quarter in the open-plan office. In each run, every upgrade was maxed with a probability of one half, the bot won 65%. The standard error is 2.7 percentage points, so the order of close values is chance. The Thermos flask was measured in 600 further runs after it was strengthened, with a standard error of 3.9. All values date from before the dodge roll. Measure again with `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
 
-| Upgrade | Häufiger gewonnen, gemessen | Preis zusammen |
+| Upgrade | Won more often, measured | Total price |
 |---|---|---|
-| Krankenschein | +19,4 | 3.500 € |
-| Stammplatz | +17,2 | 3.100 € |
-| Lesebrille | +16,5 | 3.000 € |
-| Sitzkissen | +10,6 | 1.900 € |
-| Gleitzeit | +10,1 | 1.800 € |
-| Namensschild | +9,1 | 1.600 € |
-| Fortbildung | +6,4 | 1.200 € |
-| Veto | +6,1 | 1.100 € |
-| Essensmarken | +4,9 | 900 € |
-| Thermoskanne | +4,9 | 900 € |
-| Weiche Einlagen | +4,0 | 700 € |
-| Kündigungsschutz | +3,8 | 700 € |
+| Sick note | +19.4 | €3,500 |
+| Reserved desk | +17.2 | €3,100 |
+| Reading glasses | +16.5 | €3,000 |
+| Seat cushion | +10.6 | €1,900 |
+| Flexitime | +10.1 | €1,800 |
+| Magnetic name tag | +9.1 | €1,600 |
+| Training course | +6.4 | €1,200 |
+| Veto | +6.1 | €1,100 |
+| Meal vouchers | +4.9 | €900 |
+| Thermos flask | +4.9 | €900 |
+| Soft insoles | +4.0 | €700 |
+| Dismissal protection | +3.8 | €700 |
 
-Geschätzt statt gemessen:
+Estimated instead of measured:
 
-| Upgrade | Grund | Preis zusammen |
+| Upgrade | Reason | Total price |
 |---|---|---|
-| Betriebsrat | Der Bot mischt nie neu. Angenommen ist derselbe Nutzen wie beim Veto. | 1.100 € |
-| Gehaltserhöhung | Hilft nicht beim Gewinnen. Voll ausgebaut bringt sie am normalen Tag rund 400 € mehr je Sieg und hat sich dort nach zehn Siegen bezahlt gemacht. | 3.900 € |
+| Works council | The bot never reshuffles. The assumption is the same benefit as for Veto. | €1,100 |
+| Pay rise | Does not help with winning. Maxed, it brings around €400 more per win on the normal day and has paid for itself there after ten wins. | €3,900 |
 
-Mit allen Upgrades gewann der Bot am Quartalsabschluss im Serverraum 56 von 60 Runden, vor der Umstellung 92 von 100. Der Unterschied kann Zufall sein, leicht war es schon vorher. Ohne Käufe ändert sich nichts.
+With all upgrades, the bot won 56 of 60 runs at the end of quarter in the server room, 92 of 100 before the change. The difference may be chance, it was already easy before. Without purchases nothing changes.
 
-### Frühere Messungen
-Vor den zehn Stufen, die acht neueren Upgrades kamen mit Version 0.1.44. Der erste Entwurf war stärker:
+### Earlier measurements
+From before the ten levels, the eight newer upgrades came with version 0.1.44. The first draft was stronger:
 
-| Nur dieses Upgrade voll ausgebaut, erster Entwurf, normaler Tag im Großraumbüro | Gewonnen |
+| Only this upgrade maxed, first draft, normal day in the open-plan office | Won |
 |---|---|
-| Nichts | 105 von 200 |
-| Thermoskanne, dreimal 0,2 Leben pro Sekunde | 75 von 100 |
-| Thermoskanne, dreimal 0,1 Leben pro Sekunde | 59 von 100 |
-| Gleitzeit | 73 von 100 |
-| Stammplatz | 72 von 100 |
-| Fortbildung, dreimal 4 % | 71 von 100 |
-| Veto, dreimal streichen | 63 von 100 |
-| Kündigungsschutz, dreimal 0,1 Sekunden | 63 von 100 |
-| Namensschild, dreimal 10 % | 62 von 100 |
-| Essensmarken, dreimal 20 % | 62 von 100 |
+| Nothing | 105 of 200 |
+| Thermos flask, three times 0.2 health per second | 75 of 100 |
+| Thermos flask, three times 0.1 health per second | 59 of 100 |
+| Flexitime | 73 of 100 |
+| Reserved desk | 72 of 100 |
+| Training course, three times 4% | 71 of 100 |
+| Veto, three dismissals | 63 of 100 |
+| Dismissal protection, three times 0.1 seconds | 63 of 100 |
+| Magnetic name tag, three times 10% | 62 of 100 |
+| Meal vouchers, three times 20% | 62 of 100 |
 
-Mit allen damaligen sechs Upgrades gewann der Bot den normalen Tag schon vorher 95 von 100 Mal. Aussagekräftiger ist deshalb der Quartalsabschluss im Serverraum, gemessen vor dessen eigenen Gegnern:
+With all six upgrades of that time, the bot already won the normal day 95 out of 100 times. The end of quarter in the server room is therefore more meaningful, measured before it had its own enemies:
 
-| Gekauft | Gewonnen |
+| Bought | Won |
 |---|---|
-| Die ersten sechs Upgrades, ohne Streichen | 27 von 60 |
-| Die ersten sechs Upgrades, einmal Streichen | 40 von 60 |
-| Alle, erster Entwurf | 59 von 60 |
-| Alle, eingebaut | 56 von 60 |
+| The first six upgrades, without dismissing | 27 of 60 |
+| The first six upgrades, one dismissal | 40 of 60 |
+| All, first draft | 59 of 60 |
+| All, built in | 56 of 60 |
 
-Die Abschwächung ändert also wenig: Wer alles gekauft hat, hat es auch am schwersten Tag leicht. Weitere Upgrades sollten deshalb keine Stärke mehr dazugeben.
+So the weakening changes little: anyone who has bought everything has it easy even on the hardest day. Further upgrades should therefore not add any more strength.
 
-## Personalbüro
-- **Vier Bereiche statt einer langen Seite:** Team, Arbeitstag, Shop und Erfolge. Die Bereiche und „Einstempeln“ bleiben beim Scrollen sichtbar, darüber steht die aktuelle Auswahl.
-- **Wohin Neues gehört:** alles zu den Figuren ins Team, alles zur nächsten Runde zum Arbeitstag, dauerhafte Käufe in den Shop. Ein fünfter Bereich passt auf schmalen Handys nicht mehr in die Zeile.
-- **Auswahl auf dem Startbildschirm:** vier Felder über „Einstempeln“ für Figur, Arbeitsplatz, Arbeitstag und Zielvereinbarung, auch bei Großraumbüro und „Kein Ziel“. Jedes führt direkt zu seiner Auswahl im Personalbüro.
-- **Titelbild:** zeigt den gewählten Arbeitsplatz. Boss und Gegner kommen aus `PLACES`, neue Vertreter erscheinen dort von selbst. Nur die Möbel stehen je Stockwerk in `TITLE_FURNITURE` in `src/graphics/render.js`.
+## HR office
+- **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
+- **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
+- **Selection on the start screen:** four fields above "Clock in" for character, workplace, workday and performance target, also for the open-plan office and "No target". Each leads directly to its selection in the HR office.
+- **Title picture:** shows the selected workplace. The boss and enemies come from `PLACES`, new counterparts appear there by themselves. Only the furniture is defined per floor in `TITLE_FURNITURE` in `src/graphics/render.js`.
 
-## Statistik
-Sie soll zeigen, ob die Schwierigkeit für echte Spieler passt, der Bot allein sagt das nicht. Sie steht oben bei den Erfolgen, die Einzelheiten sind zugeklappt, damit die Erfolge erreichbar bleiben.
+## Statistics
+They should show whether the difficulty is right for real players, the bot alone does not tell. They are at the top of the achievements, with the details collapsed so that the achievements stay within reach.
 
-- **Einzelne Runden statt Zähler:** Gespeichert sind Figur, Stockwerk, Arbeitstag, gekaufte Stufen im Shop und Sieg oder Niederlage (`rounds` im Spielstand). So lassen sich später auch Kombinationen auswerten. Es bleiben die letzten 500 Runden.
-- **Upgrades:** Sie beeinflussen die Siegquote stark, deshalb gibt es Gruppen nach gekauften Stufen (`UPGRADE_GROUPS` in `src/data/statistics.js`). Seit den zehn Stufen gibt es 98 statt 34, früher gezählte Runden werden anteilig umgerechnet und bleiben in ihrer Gruppe.
-- **Was zählt:** das erste Ende der Runde, Überstunden ändern nichts mehr. Abbrechen gilt als Niederlage, sonst sähe die Quote zu gut aus. Nur vor 10 Uhr zählt es nicht, da hat man sich meist umentschieden. Wer die Seite mitten in der Runde schließt, taucht nicht auf.
-- **Tägliche Schicht:** zählt extra, weil dort keine Upgrades gelten und alle Waffen dabei sind.
-- **Alte Spielstände:** Frühere Runden sind nicht bekannt, gezählt wird ab Version 0.1.46.
+- **Individual runs instead of counters:** Stored are character, floor, workday, shop levels bought and win or loss (`rounds` in the save). This way, combinations can also be evaluated later. The last 500 runs are kept.
+- **Upgrades:** They strongly affect the win rate, so there are groups by levels bought (`UPGRADE_GROUPS` in `src/data/statistics.js`). Since the ten levels there are 98 instead of 34, runs counted earlier are converted proportionally and stay in their group.
+- **What counts:** the first end of the run, overtime no longer changes anything. Quitting counts as a loss, otherwise the rate would look too good. Only before 10:00 does it not count, because by then people have usually just changed their mind. Anyone who closes the page in the middle of a run does not show up.
+- **Daily shift:** counted separately, because upgrades don't apply there and all weapons are included.
+- **Old saves:** Earlier runs are not known, counting starts with version 0.1.46.
 
-## Bosse im Serverraum
-- **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
-- **Bilder der Erfolge:** Wer eine Waffe freischaltet, zeigt die Waffe. Alle anderen haben ein eigenes Bild passend zum Namen (`src/graphics/badges.js`) statt eines Geldscheins, die Prämie steht im Text (Enrico, 25.12.2026).
-- **Erfolge:** Der Serverschrank zählt wie der Drucker für „Papierstau behoben“ und „Papierlos“, der Hacker wie das Meeting für „Meeting vertagt“. So lassen sich Gummiband und Rundmail in beiden Stockwerken freischalten.
-- **Vertauschte Steuerung:** 1,6 Sekunden Ankündigung, dann 2,6 Sekunden vertauscht, mit Ring, Pfeilen und Text an der Spielfigur. Der Hacker steht dabei still. Der Bot denkt nach 0,6 Sekunden um.
-- **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann mit Drucker und Meeting 180 von 400 Runden, mit den neuen Bossen 95 von 200. Zusammen mit Dieb und Kopierer waren es danach 108 von 200.
+## Bosses in the server room
+- **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.
+- **Achievement pictures:** Those that unlock a weapon show the weapon. All others have a picture of their own matching the name (`src/graphics/badges.js`) instead of a banknote, the reward is in the text (Enrico, 2026-12-25).
+- **Achievements:** The server cabinet counts like the printer for "Paper jam cleared" and "Paperless", the hacker like the meeting for "Meeting adjourned". This way, the rubber band and mass email can be unlocked on both floors.
+- **Swapped controls:** 1.6 seconds of warning, then 2.6 seconds swapped, with a ring, arrows and text at the character. The hacker stands still meanwhile. The bot adapts after 0.6 seconds.
+- **Difficulty:** stayed the same. The smart bot won 180 of 400 runs with the printer and meeting, 95 of 200 with the new bosses. Together with the thief and copier it was then 108 of 200.
 
-## Gegner im Serverraum
-Im Serverraum sollen nicht dieselben Gegner erscheinen wie im Büro (Enrico, 26.12.2026). Jeder hat dort einen Vertreter: Fehlermeldung, Datenpaket, Festplatte, Router, Pop-up-Fenster, Logdatei, Datenkrake und Backup-Laufwerk. Nur Berater, Quasselkollege, Mikromanagerin und erkältete Kollegin kommen überall vor.
+## Enemies in the server room
+The server room should not have the same enemies as the office (Enrico, 2026-12-26). Each has a counterpart there: error message, data packet, hard drive, router, pop-up window, log file, data octopus and backup drive. Only the consultant, chatty colleague, micromanager and colleague with a cold appear everywhere.
 
-- **Gleiche Werte, gleiches Verhalten:** Vertreter erben beides vom Original (`like` in `src/data/foes.js`). Das Verhalten im Code fragt nach `e.role`, also wen jemand vertritt, Zeichnung und Hinweis nach `e.k`. Anteile je Stockwerk stehen in `PLACES` in `src/data/days.js`.
-- **Keine Haftnotizen mehr:** Vorher ersetzte die Fehlermeldung nur 60 % davon, jetzt alle.
-- **Virus-Mail:** Sie ersetzt ab 11 Uhr ein Viertel der Festplatten, höchstens fünf liegen gleichzeitig herum. Kommt man ihr zu nah, explodiert sie nach einer Sekunde und trifft auch Gegner. Wer sie vorher abschießt, entschärft sie. Was sie selbst in die Luft jagt, zählt als erledigt, sie selbst dann nicht.
-- **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann vorher 172 und nachher 176 von 320 Runden. Er weicht einer gezündeten Virus-Mail aus, einer ruhenden aber kaum. Für das Großraumbüro ändert sich nichts.
+- **Same values, same behaviour:** Counterparts inherit both from the original (`like` in `src/data/foes.js`). Behaviour in the code asks for `e.role`, meaning whom someone stands in for, drawing and hint ask for `e.k`. Shares per floor are in `PLACES` in `src/data/days.js`.
+- **No more sticky notes:** Previously the error message replaced only 60% of them, now all.
+- **Virus mail:** From 11:00 it replaces a quarter of the hard drives, at most five lie around at the same time. If you get too close, it explodes after one second and also hits enemies. Shooting it beforehand defuses it. Whatever it blows up itself counts as dealt with, but then it does not count itself.
+- **Difficulty:** stayed the same. The smart bot won 172 of 320 runs before and 176 after. It dodges a triggered virus mail, but hardly a dormant one. Nothing changes for the open-plan office.
 
-## Dieb und Kopierer
-Beide ersetzen im Tagesablauf vorhandene Gegner, der Dieb ab 12 Uhr und der Kopierer ab 13 Uhr. Es gibt höchstens einen von jeder Sorte, und nach dem Erscheinen dauert es mindestens 16 beziehungsweise 18 Sekunden bis zum nächsten. Dazwischen kommen Haftnotizen.
+## Thief and copier
+Both replace existing enemies in the daily schedule, the thief from 12:00 and the copier from 13:00. There is at most one of each kind, and after one appears it takes at least 16 or 18 seconds respectively until the next. Sticky notes come in between.
 
-- **Dieb:** Er stiehlt nur Erfahrung, die auf dem Boden liegt, höchstens sechs Klammern. Auf der Flucht ist er immer langsamer als der Spieler, bleibt in der Nähe und behält die Beute, bis er besiegt ist. Außerhalb des Bildes zeigt ein gelber Pfeil auf ihn. Was er doppelt zurückgibt, kann kein Dieb noch einmal stehlen.
-- **Kopierer:** Höchstens sechs graue Kopien gleichzeitig, mit 80 % der Ausdauer. Sie bringen keine Erfahrung und zählen nicht als erledigt, damit sich das Farmen nicht lohnt. Ist der Kopierer besiegt, verschwinden sie.
+- **Thief:** They only steal experience lying on the floor, at most six clips. When fleeing they are always slower than the player, stay nearby and keep the loot until they are defeated. Off screen, a yellow arrow points to them. What they give back doubled cannot be stolen again by any thief.
+- **Copier:** At most six grey copies at the same time, with 80% of the stamina. They give no experience and do not count as dealt with, so that farming is not worthwhile. Once the copier is defeated, they disappear.
 
-Gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro:
+Measured with the office clerk on the normal day in the open-plan office:
 
-| Bot | Vorher | Nachher |
+| Bot | Before | After |
 |---|---|---|
-| klug | 162 von 320 | 170 von 320 |
-| zufällig | 4 von 80 | 10 von 80 |
+| smart | 162 of 320 | 170 of 320 |
+| random | 4 of 80 | 10 of 80 |
 
-In der ersten Runde (`--weapons start`) gewann der kluge Bot nachher 35 von 80 Runden, im Serverraum mit allen Waffen 37 von 80.
+In the first run (`--weapons start`) the smart bot afterwards won 35 of 80 runs, in the server room with all weapons 37 of 80.
 
-## Erkältete Kollegin und Mikromanagerin
-Beide zwingen dazu, die Position zu ändern, statt nur mehr Schaden zu machen. Sie kommen in allen Stockwerken vor, höchstens zwei von jeder Sorte gleichzeitig, und ersetzen im Tagesablauf zum Teil Telefon, Dieb und E-Mail.
+## Colleague with a cold and micromanager
+Both force you to change position instead of just dealing more damage. They appear on all floors, at most two of each kind at the same time, and partly replace the phone, thief and email in the daily schedule.
 
-- **Erkältete Kollegin, ab 14 Uhr:** Sie bleibt stehen und holt 0,9 Sekunden lang Luft, ein roter Kreis zeigt, wohin sie niest. Die Richtung steht dann fest. Die Wolke bleibt 2,6 Sekunden und schadet der Spielfigur und anderen Gegnern, aber weder ihr selbst noch Bossen.
-- **Mikromanagerin, ab 15 Uhr:** In ihrem sichtbaren Blickfeld laden Waffen mit 60 % der Geschwindigkeit, ein Auge über der Spielfigur zeigt es an. Sie dreht sich langsamer, als man um sie herumlaufen kann. Zwei bremsen nicht stärker als eine. Kaffeetassen laden nicht und bleiben unberührt. Bei Feueralarm und Stromausfall schaut sie nicht hin, weil man ihr Blickfeld im Dunkeln nicht sehen würde.
+- **Colleague with a cold, from 14:00:** She stops and takes a breath for 0.9 seconds, a red circle shows where she will sneeze. The direction is then fixed. The cloud stays for 2.6 seconds and hurts the player and other enemies, but neither herself nor bosses.
+- **Micromanager, from 15:00:** In her visible field of view, weapons reload at 60% of their speed, an eye above the character shows it. She turns more slowly than you can walk around her. Two do not slow you down more than one. Coffee mugs do not reload and are not affected. During a fire alarm and power cut she does not look, because you would not see her field of view in the dark.
 
-Gemessen mit dem Sachbearbeiter am normalen Tag. Der Bot weicht der Wolke aus, aber weder der Ankündigung noch dem Blick:
+Measured with the office clerk on the normal day. The bot dodges the cloud, but neither the warning nor the gaze:
 
-| Ort | Bot | Vorher | Nachher |
+| Place | Bot | Before | After |
 |---|---|---|---|
-| Großraumbüro | klug | 169 von 320 | 183 von 320 |
-| Großraumbüro | zufällig | 23 von 240 | 17 von 240 |
-| Serverraum | klug | 176 von 320 | 166 von 320 |
-| Kantine | klug | 98 von 200 | 101 von 200 |
+| Open-plan office | smart | 169 of 320 | 183 of 320 |
+| Open-plan office | random | 23 of 240 | 17 of 240 |
+| Server room | smart | 176 of 320 | 166 of 320 |
+| Canteen | smart | 98 of 200 | 101 of 200 |
 
-## Waffen freischalten
-- **Von Anfang an:** Tacker, Kaffeetassen, Locher und Verschütteter Kaffee, genau genug für die vier Waffenplätze. Noch weniger würde die ersten Runden alle gleich aussehen lassen.
-- **Bürostuhl:** 300 Gegner in einer Runde erledigen. **Rundmail:** das Meeting oder den Hacker besiegen. Turnschuhe und Magnet gibt es trotzdem von Anfang an, weil sie auch ohne die Waffe nützen.
-- **Gummiband:** eine Waffe befördern. **Zimmerpflanze:** den Tag im Großraumbüro überstehen. **Schaumstoffblaster:** 500 Gegner in einer Minute, aber erst nach dem ersten Sieg. Vorher reichten für Gummiband und Zimmerpflanze der Drucker und Level 20, dadurch kam fast alles in einer Runde.
-- **Prämien getauscht:** „Karriereleiter“ und „Endlich Feierabend“ schalten jetzt Waffen frei. Ihre 100 € und 200 € gibt es dafür für „Papierstau behoben“ und „Grüner Daumen“.
-- **Alte Spielstände:** Wer vor der Sperre schon gespielt hat, behält Bürostuhl und Rundmail. Wer Gummiband oder Zimmerpflanze nach den früheren Aufgaben hatte, behält sie auch, ohne die neuen Erfolge geschenkt zu bekommen (`formerly` im Spielstand).
-- **Einarbeitungszeit:** Solange Bürostuhl oder Rundmail gesperrt ist, halten Gegner je gesperrter Waffe 20 % weniger aus, außer in der täglichen Schicht. So bleiben die vier Startwaffen und das spätere Spiel unverändert. Die Stärke steht als `TRAINING` in `src/data/days.js`.
+## Unlocking weapons
+- **From the beginning:** stapler, coffee mugs, hole punch and spilled coffee, exactly enough for the four weapon slots. Even fewer would make the first runs all look the same.
+- **Office chair:** deal with 300 enemies in one run. **Mass email:** defeat the meeting or the hacker. Sneakers and Magnet are available from the beginning anyway, because they are useful without the weapon too.
+- **Rubber band:** promote a weapon. **Potted plant:** survive the day in the open-plan office. **Foam blaster:** 500 enemies in one minute, but only after the first win. Previously the printer and level 20 were enough for the rubber band and potted plant, so almost everything came in one run.
+- **Rewards swapped:** "Career ladder" and "Quitting time" now unlock weapons. Their €100 and €200 are now given for "Paper jam cleared" and "Green thumb" instead.
+- **Old saves:** Anyone who had already played before the lock keeps the office chair and mass email. Anyone who had the rubber band or potted plant through the earlier tasks keeps them too, without being given the new achievements (`formerly` in the save).
+- **Training period:** As long as the office chair or mass email is locked, enemies take 20% less per locked weapon, except in the daily shift. This way the four starting weapons and the later game stay unchanged. The strength is defined as `TRAINING` in `src/data/days.js`.
 
-Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons start`):
+Measured on the first run, so without purchases and without achievements (`--weapons start`):
 
-| Erste Runde | Bot klug | Bot zufällig |
+| First run | Smart bot | Random bot |
 |---|---|---|
-| Vorher, Bürostuhl und Rundmail sofort dabei | 106 von 240 | 42 von 240 |
-| Gesperrt, ohne Einarbeitungszeit | 32 von 120 | 4 von 120 |
-| Gesperrt, 12 % je Waffe | 48 von 120 | 11 von 120 |
-| Gesperrt, 20 % je Waffe | 51 von 120 | 13 von 120 |
-| Gesperrt, 25 % je Waffe | 53 von 120 | 12 von 120 |
+| Before, office chair and mass email included right away | 106 of 240 | 42 of 240 |
+| Locked, without training period | 32 of 120 | 4 of 120 |
+| Locked, 12% per weapon | 48 of 120 | 11 of 120 |
+| Locked, 20% per weapon | 51 of 120 | 13 of 120 |
+| Locked, 25% per weapon | 53 of 120 | 12 of 120 |
 
-**Neue Reihenfolge:** Die erste Runde ist nicht schwerer geworden, der kluge Bot gewann vorher 51 und nachher 64 von 120, der zufällige 2 und 5 von 60. Über sechs Runden hintereinander gewann der kluge Bot 141 von 240 vorher und 127 nachher, der zufällige 25 und 15 von 150.
+**New order:** The first run has not become harder, the smart bot won 51 of 120 before and 64 after, the random one 2 and 5 of 60. Over six runs in a row, the smart bot won 141 of 240 before and 127 after, the random one 25 and 15 of 150.
 
-Neue Waffen je Runde im Durchschnitt, ohne Käufe, gemessen mit einem Prototyp:
+New weapons per run on average, without purchases, measured with a prototype:
 
-| Bot | Stand | Runde 1 | Runde 2 | Runde 3 |
+| Bot | State | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|---|
-| klug (40 Spielstände) | vorher | 4,9 | 0,9 | 0,2 |
-| klug (40 Spielstände) | nachher | 3,5 | 1,2 | 0,6 |
-| zufällig (25 Spielstände) | vorher | 2,8 | 1,4 | 1,0 |
-| zufällig (25 Spielstände) | nachher | 2,4 | 0,6 | 0,6 |
+| smart (40 saves) | before | 4.9 | 0.9 | 0.2 |
+| smart (40 saves) | after | 3.5 | 1.2 | 0.6 |
+| random (25 saves) | before | 2.8 | 1.4 | 1.0 |
+| random (25 saves) | after | 2.4 | 0.6 | 0.6 |
 
-Wer gleich die erste Runde gewinnt, bekommt weiterhin meist fünf Waffen auf einmal (18 von 40). Dem zufälligen Bot fehlte nach sechs Runden die Zimmerpflanze in 13 von 25 Spielständen und der Schaumstoffblaster in 19, vorher je in einem.
+Anyone who wins the very first run still usually gets five weapons at once (18 of 40). After six runs, the random bot was missing the potted plant in 13 of 25 saves and the foam blaster in 19, before that in one each.
 
-## Kleine Boni
-Mit vier Waffen, vier Ausstattungen und allen Beförderungen ist etwa ab Level 44 alles voll. Danach gab es bei jedem Aufstieg nur noch das Butterbrot.
+## Small bonuses
+With four weapons, four pieces of gear and all promotions, everything is full from about level 44. After that, every level up only offered the sandwich.
 
-- **Drei Boni ohne Obergrenze:** Fleißsternchen (2 % Schaden), Kurzer Dienstweg (1 % Tempo) und Nervenkeks (5 Leben). Sie gelten nur für die laufende Runde und zählen zusammen, nicht aufeinander.
-- **Nur zum Auffüllen:** Sie kommen erst, wenn weniger als zwei normale Angebote übrig sind. Das Butterbrot bleibt immer als letzte Karte dabei.
-- **Tägliche Schicht:** erst ab dem 1. Januar 2027, damit schon gespielte Tage dieselben Angebote behalten.
-- **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann im Großraumbüro vorher 59 und nachher 55 von 100 Runden. Er sammelt an einem normalen Tag höchstens sieben Boni und meist gar keinen, mehr werden es erst in den Überstunden.
+- **Three bonuses without a limit:** Gold Star (2% damage), Shortcut (1% speed) and Comfort Cookie (5 health). They only apply to the current run and add up instead of multiplying.
+- **Only as filler:** They only come when fewer than two normal offers are left. The sandwich always stays as the last card.
+- **Daily shift:** only from 1 January 2027, so that days already played keep the same offers.
+- **Difficulty:** stayed the same. The smart bot won 59 of 100 runs in the open-plan office before and 55 after. On a normal day it collects at most seven bonuses and usually none at all, there are only more in overtime.
 
-## Stockwerke
-- **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
-- **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und schaltet die Kantine frei.
-- **Kantine:** Esstische, Suppe, Tabletts und Kantinenchefin sind fertig, Spülmaschine und Warteschlange ersetzen Drucker und Meeting und zählen für dieselben Erfolge. Sie zahlt 50 % mehr und kommt ab dem 1. Januar 2027 an etwa einem Viertel der täglichen Schichten vor. Suppe schadet nicht, sondern lässt Spielfigur und Gegner rutschen. Tabletts treffen beide. Jeder normale Gegner hat einen Vertreter mit gleichen Werten, nur die Suppenterrine hinterlässt zusätzlich eine kleine Pfütze.
-- **Schwierigkeit der Kantine:** Mit den ersten Werten gewann der kluge Bot 55 von 160 Runden, mit weniger Tischen, weniger Schaden und einer schwächeren Kantinenchefin 46 von 105. Mit Spülmaschine und Warteschlange blieb es bei 46 von 108, mit den eigenen Gegnern waren es 104 von 200 (56 und 48 von je 100). Mit 19.500 statt 17.500 Leben für die Kantinenchefin sind es 98 von 200, also etwa 6 Prozentpunkte weniger als im Serverraum (176 von 320). Vor Suppenwelle, Pfützen und Tabletts weicht der Bot nicht aus, dem Kellenschlag schon.
+## Floors
+- **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.
+- **Winning in the server room:** It brings the achievement "Update postponed" with €250 and unlocks the canteen.
+- **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about a quarter of the daily shifts from 1 January 2027. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
+- **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
 
-## Schaumstoffblaster
-- **Name:** Enricos Idee einer Nerf Gun. „Nerf“ ist eine eingetragene Marke, deshalb der neutrale Name, auf Englisch „Foam Blaster“.
-- **Unterschied zum Tacker:** Er zielt nicht selbst, sondern über die Laufrichtung. Dafür prallen die Pfeile auf andere Gegner ab.
-- **Freischalten:** 500 Gegner in einer Minute nach dem ersten Sieg, zusammen mit dem Ersatzmagazin. Die zuerst geplanten 100 schaffte sogar der zufällige Bot fast immer schon in der ersten Spielminute. Kopien des Kopierers zählen nicht mit. An 500 kommt (gemessen vor Dieb und Kopierer) in der ersten Runde der kluge Bot in 21 von 30 Runden, meist kurz vor 14 Uhr, der zufällige in 4 von 30.
-- **Keine Einarbeitungszeit:** Solange er gesperrt ist, sind die Runden wie vorher, es fehlt also nichts, was auszugleichen wäre.
-- **Ersatzmagazin:** Tacker und Gummiband bekommen nur auf Stufe 1, 3 und 5 einen Schuss mehr. Auf jeder Stufe wäre der Tag für den zufälligen Bot zu leicht geworden.
+## Foam blaster
+- **Name:** Enrico's idea of a Nerf gun. "Nerf" is a registered trademark, hence the neutral name, "Schaumstoffblaster" in German.
+- **Difference to the stapler:** It does not aim by itself but by the walking direction. In return, the darts bounce on to other enemies.
+- **Unlocking:** 500 enemies in one minute after the first win, together with the Spare Magazine. Even the random bot almost always managed the originally planned 100 in the first minute of play. Copies made by the copier do not count. In the first run (measured before the thief and copier), the smart bot reaches 500 in 21 of 30 runs, usually shortly before 14:00, the random one in 4 of 30.
+- **No training period:** As long as it is locked, runs are as before, so nothing is missing that would need balancing.
+- **Spare Magazine:** The stapler and rubber band only get one more shot at levels 1, 3 and 5. At every level, the day would have become too easy for the random bot.
 
-Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
+Measured in the open-plan office with all weapons, office clerk:
 
-| Stand | Bot klug | Bot zufällig |
+| State | Smart bot | Random bot |
 |---|---|---|
-| Vorher | 110 von 200 | 25 von 320 |
-| Ersatzmagazin auf jeder Stufe für alle | 104 von 190 | 47 von 320 |
-| Eingebaut | 58 von 100 | 19 von 200 |
-| Eingebaut, dazu Dieb und Kopierer | 53 von 100 | 8 von 100 |
+| Before | 110 of 200 | 25 of 320 |
+| Spare Magazine at every level for all | 104 of 190 | 47 of 320 |
+| Built in | 58 of 100 | 19 of 200 |
+| Built in, plus thief and copier | 53 of 100 | 8 of 100 |
 
-## Aktenkoffer
-- **Bumerang:** Er fliegt zum nächsten Gegner, kehrt um und trifft jeden auf beiden Wegen einmal.
-- **Rollkoffer:** zieht Gegner nur auf dem Hinweg mit, also von der Spielfigur weg. Auf dem Rückweg würde er sie ihr vor die Füße bringen. Bosse zieht er nicht.
-- **Farbe:** türkis, damit man ihn nicht mit den braunen Aktenkoffern verwechselt, die der Chef wirft.
-- **Freischalten:** den Chef im Großraumbüro besiegen, ohne den Krankenschein zu brauchen. Ihn zu besitzen stört nicht. Wer ihn noch nicht gekauft hat, bekommt den Koffer deshalb schon mit dem ersten Sieg.
-- **Aktenwagen:** Koffer, Stühle, Klammern, Pfeile und Konfetti werden je Stufe 10 % größer.
-- **Stärke:** Mit den ersten Werten (16 Schaden alle 1,5 Sekunden) gewann der Außendienstler nur 25 von 120 Runden, deshalb startet der Koffer jetzt mit 24 Schaden alle 1,05 Sekunden. Noch einmal 15 % mehr Schaden am Anfang brachte kaum etwas (67 von 160).
+## Briefcase
+- **Boomerang:** It flies to the nearest enemy, turns around and hits everyone once on each way.
+- **Wheeled Suitcase:** drags enemies along only on the way out, so away from the character. On the way back it would bring them right to the character's feet. It does not drag bosses.
+- **Colour:** turquoise, so that it is not confused with the brown briefcases the boss throws.
+- **Unlocking:** defeat the boss in the open-plan office without needing the sick note. Owning it does no harm. Anyone who has not bought it yet therefore gets the briefcase with the very first win.
+- **File Cart:** Cases, chairs, staples, darts and confetti get 10% bigger per level.
+- **Strength:** With the first values (16 damage every 1.5 seconds) the sales rep won only 25 of 120 runs, so the briefcase now starts with 24 damage every 1.05 seconds. Another 15% more damage at the start hardly helped (67 of 160).
 
-Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
+Measured in the open-plan office with all weapons, office clerk:
 
-| Stand | Bot klug | Bot zufällig |
+| State | Smart bot | Random bot |
 |---|---|---|
-| Vorher | 110 von 200 | 15 von 160 |
-| Mit Aktenkoffer | 60 von 100 | 18 von 160 |
-| dazu Erkältete und Mikromanagerin | 43 von 70 | nicht gemessen |
+| Before | 110 of 200 | 15 of 160 |
+| With the briefcase | 60 of 100 | 18 of 160 |
+| plus the colleague with a cold and micromanager | 43 of 70 | not measured |
 
-## Spielfiguren
-- **Außendienstler:** trägt fünf Waffen, aber nur drei Ausstattungen (`weapons` und `gear` in `src/data/career.js`, sonst gilt `SLOTS`). Jede Beförderung braucht ihre Ausstattung, er kann also höchstens drei Waffen befördern. Die Beförderungsrunde verlangt von ihm deshalb nur drei. Mit allen Upgrades schaffte der kluge Bot das in 38 von 60 Runden.
-- **Fünf Waffen sind nicht zu stark:** Mit vier und vier Plätzen gewann der Außendienstler 38 von 60 normalen Runden, mit fünf und drei nur 76 von 190. Mit Erkälteter und Mikromanagerin waren es danach 35 von 70. Dem klugen Bot fehlt die vierte Ausstattung also mehr, als ihm die fünfte Waffe hilft.
-- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Buchhalterin und Barista kommen dazu, sobald ihre Waffe befördert ist, denn die gibt es von Anfang an. Bei den sieben weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte oder nach alten Aufgaben freigeschaltete Figuren bleiben erhalten.
-- **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.
-- **Erfolge:** „Teamgeist“ verlangt weiterhin nur die ersten vier Figuren, „Betriebsausflug“ alle. Kommt eine Figur dazu, behält ihn, wer ihn schon hat, alle anderen brauchen auch die neue.
+## Characters
+- **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.js`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
+- **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
+- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the seven others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
+- **Bonuses and penalties:** The displayed values are calculated from `src/data/career.js`, compared with the office clerk.
+- **Achievements:** "Team spirit" still only requires the first four characters, "Company outing" all of them. If a character is added, anyone who already has it keeps it, everyone else needs the new one too.
 
-Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe:
+The smart bot won in the open-plan office on the normal day without shop purchases:
 
-| Figur | Gewonnen |
+| Character | Won |
 |---|---|
-| Hausmeister | 124 von 200 |
-| Werkstudent | 49 von 80 |
-| Sachbearbeiter | 206 von 360 |
-| Gärtnerin | 44 von 80 |
-| IT-Kollegin | 41 von 80 |
-| Praktikantin | 100 von 200 |
-| Barista | 38 von 80 |
-| Azubi | 33 von 80 |
-| Außendienstler | 76 von 190 |
-| Abteilungsleiter | 31 von 80 |
-| Buchhalterin | 30 von 80 |
+| Janitor | 124 of 200 |
+| Working student | 49 of 80 |
+| Office clerk | 206 of 360 |
+| Gardener | 44 of 80 |
+| IT colleague | 41 of 80 |
+| Intern | 100 of 200 |
+| Barista | 38 of 80 |
+| Apprentice | 33 of 80 |
+| Sales rep | 76 of 190 |
+| Department head | 31 of 80 |
+| Accountant | 30 of 80 |
 
-Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
+The bot never reshuffles, so it does not use the apprentice's advantage.
 
-**Ausgleich von Hausmeister und Praktikantin:** Vorher gewann der Hausmeister 123 von 160 Runden (150 Leben, 10 % weniger Schaden) und die Praktikantin 95 von 260 (75 Leben, keine zusätzliche Erfahrung). Die Praktikantin liegt absichtlich etwas unter dem Sachbearbeiter, weil ein Mensch ihr Tempo vermutlich besser nutzt als der Bot. Mit Dieb und Kopierer bestätigt sich das: Hausmeister 62 von 100, Praktikantin 53 von 100, Sachbearbeiter 112 von 200. Verworfen:
+**Balancing the janitor and intern:** Before, the janitor won 123 of 160 runs (150 health, 10% less damage) and the intern 95 of 260 (75 health, no additional experience). The intern is deliberately slightly below the office clerk, because a human probably makes better use of their speed than the bot. With the thief and copier this is confirmed: janitor 62 of 100, intern 53 of 100, office clerk 112 of 200. Rejected:
 
-| Figur | Variante | Gewonnen |
+| Character | Variant | Won |
 |---|---|---|
-| Hausmeister | 120 Leben, weiter 10 % weniger Schaden | 74 von 100 |
-| Hausmeister | 120 Leben, kein Schadensbonus | 66 von 100 |
-| Praktikantin | 85 Leben, sonst wie vorher | 132 von 300 |
-| Praktikantin | 90 Leben, sonst wie vorher | 90 von 200 |
-| Praktikantin | 85 Leben, +50 % Sammelweite | 78 von 200 |
-| Praktikantin | 85 Leben, +15 % Erfahrung | 114 von 200 |
+| Janitor | 120 health, still 10% less damage | 74 of 100 |
+| Janitor | 120 health, no damage bonus | 66 of 100 |
+| Intern | 85 health, otherwise as before | 132 of 300 |
+| Intern | 90 health, otherwise as before | 90 of 200 |
+| Intern | 85 health, +50% pickup range | 78 of 200 |
+| Intern | 85 health, +15% experience | 114 of 200 |
 
-100 Runden können täuschen: Die Praktikantin mit +60 % Sammelweite gewann 59 von 100, mit +50 % in 200 Runden war davon nichts zu sehen. Knappe Ergebnisse deshalb mit frischen Runden bestätigen.
+100 runs can be deceptive: the intern with +60% pickup range won 59 of 100, with +50% in 200 runs there was no sign of that. So confirm close results with fresh runs.
 
-## Tägliche Schicht
-- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster, Ersatzmagazin, Aktenkoffer und Aktenwagen. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`). Aus demselben Grund darf sich die Reihenfolge der Figuren in `src/data/career.js` ab dann nicht mehr ändern.
-- Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
-- Ab dem 1. Januar 2027 ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Man kann beide dort auch spielen, solange sie sonst noch gesperrt sind.
-- Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
-- Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.
+## Daily shift
+- From 1 January 2027 all characters appear, plus the foam blaster, Spare Magazine, briefcase and File Cart. Earlier days keep their character and their offers, so that results already played stay correct. New weapons and gear get a start date for this (`since` in `src/data/weapons.js`). For the same reason, the order of the characters in `src/data/career.js` must not change any more from then on.
+- Character, floor, workday, order of events and upgrade offers depend only on the date. Enemies still appear at random.
+- From 1 January 2027 the open-plan office comes up on about half of the days, the server room and canteen on a quarter each. Both can be played there even while they are otherwise still locked.
+- Shop purchases don't count, but all weapons are available.
+- Mondays are "Monday", the last day of a quarter is "End of quarter".
 
-## Anzeige im Spiel
-Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es zusammen höchstens acht sind.
+## Display in the game
+Weapons and gear are at the bottom left in two labelled groups: weapons square and light, gear round and turquoise. Both fit side by side even on a width of 360 pixels, as long as there are at most eight in total.
 
-- **Seitenleiste bei Auswahl und Pause:** Sie zeigt dieselben Symbole und darunter die Summe aller Boni aus Figur, Shop, Ausstattung und kleinen Boni. Verglichen wird mit dem Sachbearbeiter ohne Einkäufe. Arbeitstag und Ereignisse zählen nicht mit. Unter 1000 Pixel Breite steht sie unter den Karten.
-- **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
-- **Karten beim Levelaufstieg:** Enrico wollte genaue Werte statt „Mehr Schaden“ (26.12.2026). Bis Stufe 5 zeigt die Karte nur, was sich gegenüber der jetzigen Stufe ändert, bei neuen Waffen die Beschreibung und bei der Beförderung beides. Die Werte entstehen in `weaponChanges` aus `s` und `fields` in `src/data/weapons.js`. Prozente gelten für den Wert der Waffe, Boni ändern daran nichts. Verschlechterungen stehen rot dabei, zum Beispiel −7 % Schaden beim zweiten Laserstrahl. Nicht angezeigt wird, dass länger lebende Pflanzen auch entsprechend seltener gesetzt werden.
-- **Wirkung der Ausstattung:** steht als Zahl je Stufe in `PASS` unter `gives`. Spiel und Anzeige rechnen mit denselben Werten.
+- **Sidebar when picking and pausing:** It shows the same icons and below them the sum of all bonuses from character, shop, gear and small bonuses. The comparison is with the office clerk without purchases. Workday and events are not included. Below a width of 1000 pixels it is placed under the cards.
+- **Explanation per icon:** on hover, on a phone when tapped. Damage and count are the values with all current bonuses.
+- **Cards when levelling up:** Enrico wanted exact values instead of "More damage" (2026-12-26). Up to level 5 the card only shows what changes compared to the current level, for new weapons the description and for a promotion both. The values are created in `weaponChanges` from `s` and `fields` in `src/data/weapons.js`. Percentages apply to the value of the weapon, bonuses do not change that. Downsides are shown in red, for example −7% damage for the second laser beam. Not shown is that plants that live longer are also placed correspondingly less often.
+- **Effect of gear:** given as a number per level in `PASS` under `gives`. The game and the display calculate with the same values.
 
-## Grafische Effekte
-Enrico wollte mehr „coole“ Effekte, abschaltbar in den Einstellungen (26.12.2026).
+## Graphical effects
+Enrico wanted more "cool" effects that can be turned off in the settings (2026-12-26).
 
-- **Stufen:** „Voll“ ist die Vorgabe. „Wenig“ lässt Licht, Leuchten, Druckwelle und Zeitlupe weg und gilt von selbst, wenn das Gerät weniger Bewegung wünscht. „Aus“ sieht aus wie vorher.
-- **Nur fürs Auge:** Kein Effekt ändert Regeln, Werte oder Zufall der täglichen Schicht. Die Zeitlupe beim Auftritt eines Bosses verkürzt nur in der Spielschleife (`src/main.js`) die Zeitschritte. Uhr, Ergebnis und der Bot bleiben davon unberührt.
-- **Kein Blitzen:** Nichts flackert schnell oder hell über große Flächen. Die Lampen schaukeln beim Bossauftritt langsam aus, aber nur mit Bildschirmwackeln.
-- **Zerfallen:** Dinge brechen in Stücke ihrer eigenen Zeichnung, Menschen und Tiere nie. Sie verlieren Papier, Tropfen oder Krümel. Neue Gegner brauchen einen Eintrag in `src/data/debris.js`.
-- **Verwechslung vermeiden:** Die Druckwelle ist blass und breit, damit sie niemand für einen Angriff hält.
-- **Abendlicht:** Eine kleine, unscharfe Lichtkarte färbt das fertige Bild, Lampen, Bildschirme und Laser hellen sie auf. Sie ersetzt bei „Voll“ die einfache Dämmerung.
-- **Leistung:** Ein Bild mit 220 Gegnern dauert ohne Grafikkarte im Büro morgens 26,9 (aus), 26,8 (wenig) und 31,3 Millisekunden (voll), abends 27,8, 27,7 und 37,7. Im Serverraum sind es voll 36,4 und 41,7.
+- **Levels:** "Full" is the default. "Low" leaves out light, glow, shockwave and slow motion and applies by itself if the device asks for reduced motion. "Off" looks as before.
+- **Only for the eye:** No effect changes rules, values or the randomness of the daily shift. The slow motion when a boss appears only shortens the time steps in the game loop (`src/main.js`). The clock, result and bot are not affected.
+- **No flashing:** Nothing flickers quickly or brightly over large areas. The lamps swing out slowly when a boss appears, but only with screen shake.
+- **Breaking apart:** Things break into pieces of their own drawing, people and animals never do. They lose paper, drops or crumbs. New enemies need an entry in `src/data/debris.js`.
+- **Avoiding confusion:** The shockwave is pale and wide, so that nobody takes it for an attack.
+- **Evening light:** A small, blurred light map tints the finished picture, lamps, screens and lasers brighten it. With "Full" it replaces the simple dusk.
+- **Performance:** Without a graphics card, a frame with 220 enemies takes 26.9 (off), 26.8 (low) and 31.3 milliseconds (full) in the office in the morning, and 27.8, 27.7 and 37.7 in the evening. In the server room it is 36.4 and 41.7 at full.
 
 ## WebGL
-Keine andere Grafik-Engine: Alle Zeichnungen bleiben Canvas 2D. `src/graphics/post.js` schickt das fertige Bild bei „Effekte: voll“ zusätzlich durch die Grafikkarte (26.12.2026).
+No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `src/graphics/post.js` additionally sends the finished picture through the graphics card (2026-12-26).
 
-- **Was dazukommt:** Überstrahlen heller Stellen in der Nähe von Lichtquellen, Verzerrung durch Druckwellen, Hitzeflimmern beim Feueralarm, Bildstörungen um den Hacker, etwas Kontrast und dunklere Ecken.
-- **Kein eigener Schalter:** Nach dem Versuch wollte Enrico keinen (26.12.2026), es gehört fest zu „Effekte: voll“.
-- **Rückfall:** Ohne WebGL, ohne echte Grafikkarte dafür oder nach einem Fehler bleibt das Bild von Canvas 2D stehen, es liegt fertig darunter.
-- **Lesbarkeit:** Figuren und Geschosse dürfen nicht ausbleichen, deshalb kommt an hellen Stellen weniger Leuchten dazu. Bei „weniger Bewegung“ gibt es keine Verzerrungen.
-- **Leistung:** auf echten Geräten noch nicht gemessen, die Cloud-Umgebung hat keine Grafikkarte.
+- **What is added:** bloom on bright spots near light sources, distortion by shockwaves, heat haze during the fire alarm, picture glitches around the hacker, a bit of contrast and darker corners.
+- **No switch of its own:** After the trial Enrico did not want one (2026-12-26), it is a fixed part of "Effects: full".
+- **Fallback:** Without WebGL, without a real graphics card for it or after an error, the Canvas 2D picture remains, it lies finished underneath.
+- **Readability:** Figures and projectiles must not wash out, so less glow is added in bright spots. With reduced motion there are no distortions.
+- **Performance:** not measured on real devices yet, the cloud environment has no graphics card.
 
-## Einstellungen
-- **Zugang:** vom Startbildschirm und aus der Pause. Zurück geht es dorthin, wo man herkam, die Runde bleibt angehalten.
-- **Eigener Speicherschlüssel** `cubicle-survivors-settings`, getrennt vom Spielstand: Lautstärke und Auflösung passen zum Gerät. Gleicht Steam später Spielstände ab, bleiben sie je Gerät.
-- **Auflösung in Prozent** des Fensters (100, 75, 50) statt fester Werte wie 1920 × 1080. So stimmt sie in jedem Fenster und auf dem Handy, und das Bild wird nie verzerrt. Menüs und Anzeigen bleiben scharf. Bei 100 % gilt weiter die Grenze von zwei Bildpunkten je Pixel.
-- **Lautstärke:** Musik und Geräusche getrennt in Zehnerschritten, 100 % ist die bisherige Lautstärke. In den Einstellungen läuft die Musik, damit man den Unterschied hört.
-- **Bildschirmwackeln:** ohne eigene Wahl aus, wenn das Gerät weniger Bewegung wünscht.
-- **Vollbild wird nicht gespeichert,** weil Browser es nur nach Klick, Tippen oder Taste erlauben. Ein Knopf am Controller zählt dafür nicht unbedingt, dann erscheint ein Hinweis. Wo der Browser kein Vollbild kann, fehlt die Zeile.
+## Settings
+- **Access:** from the start screen and from the pause menu. Back leads to where you came from, the run stays paused.
+- **Its own storage key** `cubicle-survivors-settings`, separate from the save: volume and resolution fit the device. If Steam syncs saves later, they stay per device.
+- **Resolution as a percentage** of the window (100, 75, 50) instead of fixed values such as 1920 × 1080. This way it is right in every window and on a phone, and the picture is never distorted. Menus and displays stay sharp. At 100% the limit of two picture elements per pixel still applies.
+- **Volume:** music and sound effects separately in steps of ten, 100% is the previous volume. The music plays in the settings, so that you can hear the difference.
+- **Screen shake:** off without an explicit choice if the device asks for reduced motion.
+- **Full screen is not stored,** because browsers only allow it after a click, tap or key press. A button on the controller does not necessarily count, in which case a hint appears. Where the browser does not support full screen, the row is missing.
 
-## Musik
-- **Fünf Stücke je Stockwerk:** im Großraumbüro ruhig und jazzig, im Serverraum elektronisch, in der Kantine Tänze wie Polka, Walzer und Mambo. Das erste Stück im Großraumbüro gefällt Enrico und bleibt Ton für Ton gleich, `tests/check.js` prüft das.
-- **Wechsel:** In jeder Runde werden die Stücke neu gemischt (Wunsch von Enrico). Jedes läuft rund anderthalb Minuten bis zum Ende seiner Melodie, an einem Arbeitstag kommen alle fünf dran. Auch in der täglichen Schicht ist die Reihenfolge zufällig, weil Musik nichts am Spiel ändert.
-- **Noten statt Audiodateien:** Die Stücke stehen als Noten in `src/data/music.js` und entstehen beim Spielen. So bleibt der Download klein, und beim Boss kann jedes Stück schneller laufen.
-- **Lautstärke:** gemessen und angeglichen, die Stücke liegen höchstens etwa 1 LU auseinander. Nach Gehör abgestimmt ist sie noch nicht.
+## Music
+- **Five tracks per floor:** calm and jazzy in the open-plan office, electronic in the server room, dances such as polka, waltz and mambo in the canteen. Enrico likes the first track in the open-plan office, it stays the same note for note, `tests/check.js` checks that.
+- **Switching:** The tracks are reshuffled in every run (Enrico's wish). Each runs for around a minute and a half until the end of its melody, all five get their turn on one workday. The order is random in the daily shift too, because music changes nothing about the game.
+- **Notes instead of audio files:** The tracks are written as notes in `src/data/music.js` and are generated while playing. This keeps the download small, and every track can run faster during a boss.
+- **Volume:** measured and matched, the tracks are at most about 1 LU apart. It has not been tuned by ear yet.
 
-## Feinere Grafik
-Zuerst im Großraumbüro, nach dem Vergleich auch in Serverraum und Kantine (26.12.2026).
+## Finer graphics
+First in the open-plan office, after the comparison also in the server room and canteen (2026-12-26).
 
-- **Licht von links oben:** `lit()` in `src/graphics/primitives.js` gibt jeder umrandeten Form eine helle und eine dunkle Kante. Welche Zeichnungen es bekommen, steht am Ende von `art.js`. Feine Linien zeichnet `trace()`. Waffen, Geschosse und Symbole bleiben flächig.
-- **Kleinkram am Boden:** `src/graphics/decor.js`, blass und ohne Umriss, damit ihn niemand für Gegner, Erfahrung oder Gefahr hält. Keine Büroklammern, die sind Erfahrung, im Serverraum keine Kabel, die stehen unter Strom, und in der Kantine nichts, was wie Suppe oder Erbsen aussieht. Er ist kein Hindernis und ändert die Karte nicht. Flecken und die Flächen unter den Möbeln entfallen auf gekauften Böden.
-- **Schreibtische:** drei Varianten mit gleicher Größe und an denselben Stellen wie vorher, also bleibt die Schwierigkeit gleich.
-- **Leistung:** Ein Bild mit 220 Gegnern dauerte ohne Grafikkarte vorher rund 23,5 und nachher 25,6 Millisekunden, in der Kantine 26,1 und 27,5.
+- **Light from the top left:** `lit()` in `src/graphics/primitives.js` gives every outlined shape a light and a dark edge. Which drawings get it is listed at the end of `art.js`. `trace()` draws fine lines. Weapons, projectiles and icons stay flat.
+- **Small items on the floor:** `src/graphics/decor.js`, pale and without an outline, so that nobody takes them for enemies, experience or danger. No paper clips, those are experience, no cables in the server room, those are live, and nothing in the canteen that looks like soup or peas. They are not an obstacle and do not change the map. Stains and the areas under the furniture are left out on bought floor coverings.
+- **Desks:** three variants with the same size and in the same places as before, so the difficulty stays the same.
+- **Performance:** Without a graphics card, a frame with 220 enemies took around 23.5 milliseconds before and 25.6 after, in the canteen 26.1 and 27.5.
 
-## Outfits und Böden
-- **Nur fürs Aussehen:** kein Einfluss auf Werte oder Schwierigkeit. Deshalb gelten sie auch in der täglichen Schicht.
-- **Preise:** acht Outfits für zusammen 3.700 €, fünf Böden für 2.600 €. Ein Sieg am normalen Tag bringt rund 680 €, die Krone für 1.500 € ist das Ziel für später.
-- **Outfits** passen jeder Figur, eines zur Zeit. Hüte ersetzen die eigene Kopfbedeckung der Figur.
-- **Böden** werden einmal gekauft und je Stockwerk verlegt.
-- **Gefahren bleiben sichtbar:** Böden sind ähnlich hell wie die mitgelieferten, Muster sind blass und ohne Formen, die an Pfützen oder Kabel erinnern.
+## Outfits and floor coverings
+- **Only for looks:** no influence on values or difficulty. That is why they also apply in the daily shift.
+- **Prices:** eight outfits for €3,700 in total, five floor coverings for €2,600. A win on the normal day brings around €680, the crown for €1,500 is the goal for later.
+- **Outfits** fit every character, one at a time. Hats replace the character's own headgear.
+- **Floor coverings** are bought once and laid per floor.
+- **Dangers stay visible:** Floor coverings are about as light as the built-in ones, patterns are pale and without shapes that resemble puddles or cables.
 
-## Zielvereinbarung
-Vor dem Arbeitstag setzt man 100, 250 oder 500 € auf ein Ziel. Wer es schafft und den Tag übersteht, bekommt das Doppelte zurück. So bleibt Geld nützlich, wenn alles gekauft ist.
+## Performance target
+Before the workday you stake €100, €250 or €500 on a target. If you hit it and survive the day, you get double back. This way money stays useful once everything is bought.
 
-- **Gilt für einen Tag:** Danach wählt man neu, damit niemand aus Versehen weiter Geld einsetzt.
-- **Abbruch und Neuladen:** Der Einsatz wird beim Einstempeln abgebucht und gespeichert. Wer abbricht oder die Seite schließt, verliert ihn, sonst ließe sich jede schlechte Runde retten.
-- **Überstunden:** Abgerechnet wird beim Sieg über den letzten Boss. Danach kann nichts mehr schiefgehen.
-- **Tägliche Schicht:** ohne Zielvereinbarung, weil sie für alle gleich ist. Eine schon gewählte bleibt für den nächsten normalen Tag stehen.
-- **Kein Ziel „ohne Heilung“:** Butterbrote sammelt man beim Laufen aus Versehen ein, das wäre ärgerlich statt schwer.
+- **Applies for one day:** After that you choose again, so that nobody keeps staking money by accident.
+- **Quitting and reloading:** The stake is deducted and saved when clocking in. Anyone who quits or closes the page loses it, otherwise every bad run could be rescued.
+- **Overtime:** It is settled on defeating the final boss. After that, nothing can go wrong any more.
+- **Daily shift:** without a performance target, because it is the same for everyone. One that is already selected stays for the next normal day.
+- **No target "without healing":** You pick up sandwiches by accident while walking, that would be annoying instead of hard.
 
-So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am normalen Tag im Großraumbüro mit allen Waffen. Neue Upgrades verschieben die rechte Spalte nach oben, dann `limit` in `src/data/goals.js` prüfen. Ab 50 % lohnt sich der Einsatz im Schnitt:
+This is how often the smart bot managed the target and the day, measured with the office clerk on the normal day in the open-plan office with all weapons. New upgrades shift the right column upwards, in that case check `limit` in `src/data/goals.js`. From 50% the stake pays off on average:
 
-| Ziel | Ohne Upgrades | Alle Upgrades |
+| Target | Without upgrades | All upgrades |
 |---|---|---|
-| Höchstens 2 Waffen | 14 von 60 | 43 von 60 |
-| Höchstens eine Ausstattung | 1 von 60 | 28 von 60 |
-| Nie unter 70 % Leben | 7 von 60 | 43 von 60 |
-| Letzter Boss vor 17:45 Uhr | 14 von 60 | 40 von 60 |
-| 4 Waffen befördern | 22 von 60 | 27 von 60 |
+| At most 2 weapons | 14 of 60 | 43 of 60 |
+| At most one piece of gear | 1 of 60 | 28 of 60 |
+| Never below 70% health | 7 of 60 | 43 of 60 |
+| Final boss before 17:45 | 14 of 60 | 40 of 60 |
+| Promote 4 weapons | 22 of 60 | 27 of 60 |
 
-Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Die rechte Spalte gilt mit den zehn Stufen, außer bei „Nie unter 70 % Leben“ aber noch der schwächeren Thermoskanne (dort waren es damit 33 von 60). Vorher waren es 42, 31, 46, 38 und 35 von 60, die Grenzen bleiben. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
+Apart from "Never below 70% health", the "Without upgrades" column dates from before dismissing, which makes all runs a little easier. The right column applies with the ten levels, but except for "Never below 70% health" still with the weaker Thermos flask (there it was 33 of 60 with it). Before, it was 42, 31, 46, 38 and 35 of 60, the limits stay. With the eight newer upgrades, two targets became stricter: at most 2 pieces of gear succeeded in 55 of 60 runs, never below 50% health in 53 of 60. Rejected: at most one weapon (8 of 60 with the first six upgrades). Measure again with `node tests/simulation.js --goal weapons --upgrades all`.
 
 ## Controller
-- **Belegung:** linker Stick oder Steuerkreuz zum Laufen und Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt, Back schaltet den Ton. Namen wie bei Xbox, auf anderen Controllern zählt die Lage der Knöpfe.
-- **Auswahl nach Lage:** Der nächste Knopf in der gedrückten Richtung wird aus seiner Position auf dem Bildschirm bestimmt. Neue Bildschirme und Knöpfe funktionieren deshalb ohne eigene Liste. Lange Abschnitte ohne benutzbare Knöpfe werden durchgescrollt.
-- **A beim Spielen:** löst die Ausweichrolle aus, siehe [Ausweichrolle](#ausweichrolle).
-- **Kein Verrutschen beim Levelaufstieg:** Wer noch läuft, verschiebt die Auswahl erst, nachdem der Stick einmal losgelassen wurde.
-- **Verbindung weg:** Das Spiel macht Pause.
-- **Nur Controller mit Standardbelegung,** weil bei anderen die Knöpfe an unbekannten Stellen liegen.
+- **Mapping:** left stick or D-pad to move and select, A confirms, B goes back, Start pauses, LB and RB switch tabs in the HR office, the right stick scrolls, Back toggles the sound. Names as on Xbox, on other controllers the position of the buttons counts.
+- **Selection by position:** The next button in the pressed direction is determined from its position on the screen. New screens and buttons therefore work without a list of their own. Long sections without usable buttons are scrolled through.
+- **A while playing:** triggers the dodge roll, see [dodge roll](#dodge-roll).
+- **No slipping when levelling up:** Anyone still walking only moves the selection after the stick has been released once.
+- **Connection lost:** The game pauses.
+- **Only controllers with the standard mapping,** because on others the buttons are in unknown places.
 
-## Sprache
-Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.
+## Language
+Without a stored choice, the game starts in German, the browser language does not matter. The daily shift is the same in both languages.
 
-## Changelog im Spiel
-„Was ist neu?“ auf dem Startbildschirm zeigt alle Versionen, in denen sich für Spieler etwas geändert hat. Die englischen Texte kommen unverändert aus `CHANGELOG.md`, die deutschen aus `CHANGELOG.de.md`. So gibt es keine dritte Fassung zu pflegen, und eine vergessene Übersetzung fällt in `tests/check.js` auf.
+**English in the repository:** Markdown files, commit messages, pull requests and comments in the code are in English (Enrico, 2026-12-26). `CHANGELOG.de.md` stays German, because the game shows it.
 
-## Installierbare App
-- Die Seite kommt zuerst aus dem Netz, damit neue Versionen sofort ankommen. Die gespeicherte Kopie springt nur ohne Netz ein oder wenn es länger als vier Sekunden braucht.
-- **Hinweis auf eine neue Version:** Ein offenes Spiel sieht alle fünf Minuten und bei jeder Rückkehr nach. Gibt es eine neue Version, steht oben „Neue Version verfügbar“ mit dem Knopf „Neu laden“. Von selbst lädt es nicht mehr neu.
-- Während der Runde und in der Pause fehlt der Hinweis, weil Neuladen die Runde und den Einsatz der Zielvereinbarung kosten würde. Er erscheint, sobald sie vorbei ist.
-- Die Schriften liegen im Build statt bei Google Fonts, damit sie auch ohne Netz da sind.
+## Changelog in the game
+"What's new?" on the start screen shows all versions in which something changed for players. The English texts come unchanged from `CHANGELOG.md`, the German ones from `CHANGELOG.de.md`. This way there is no third version to maintain, and `tests/check.js` notices a forgotten translation.
 
-## Tests und Veröffentlichung
-- Veröffentlicht wird nur, wenn alle Prüfungen bestanden sind, und zwar genau der geprüfte Build.
-- Wenige Browser-Tests mit Playwright prüfen, was `tests/check.js` mit seinen Attrappen nicht sehen kann: Start, Bedienung, Speicher, Platz für Texte und die installierte App.
-- **Lesbare Texte:** mindestens 12 Pixel und Kontrast 4,5 zu 1 (WCAG AA), für große Schrift und gesperrte Knöpfe 3 zu 1. Text, der auf die Spielfläche gezeichnet wird, sehen die Tests nicht.
-- **Keine Screenshot-Vergleiche:** Sie schlagen bei jeder kleinen Grafikänderung an.
-- **Keine ganzen Arbeitstage im Browser:** Die spielt der Bot in Node viel schneller.
-- **Laufzeit der CI:** Spielregeln und Browser-Tests laufen in zwei Jobs gleichzeitig, veröffentlicht wird erst nach beiden. Mehr als zwei Browser-Tests gleichzeitig bringen auf den Rechnern von GitHub nichts, gemessen je zweimal: 22 bis 23 s mit zwei, 20 bis 26 s mit drei und 22 bis 26 s mit vier.
-- Getestet wird nur mit Chromium. Playwright ist auf Version 1.63.0 festgelegt, weil dazu der Browser passt, der in Claudes Arbeitsumgebung installiert ist.
+## Installable app
+- The page comes from the network first, so that new versions arrive immediately. The stored copy only steps in without a network or if it takes longer than four seconds.
+- **Notice about a new version:** An open game checks every five minutes and on every return. If there is a new version, "New version available" appears at the top with the button "Reload". It no longer reloads by itself.
+- The notice is missing during a run and in the pause menu, because reloading would cost the run and the stake of the performance target. It appears as soon as the run is over.
+- The fonts are in the build instead of on Google Fonts, so that they are there without a network too.
+
+## Tests and publishing
+- Publishing only happens if all checks have passed, and it publishes exactly the build that was checked.
+- A few browser tests with Playwright check what `tests/check.js` cannot see with its stand-ins: startup, controls, storage, space for texts and the installed app.
+- **Readable texts:** at least 12 pixels and a contrast of 4.5 to 1 (WCAG AA), 3 to 1 for large type and disabled buttons. The tests do not see text drawn onto the canvas.
+- **No screenshot comparisons:** They fail on every small graphics change.
+- **No full workdays in the browser:** The bot plays those much faster in Node.
+- **CI run time:** Game rules and browser tests run in two jobs at the same time, publishing only happens after both. More than two browser tests at the same time bring nothing on GitHub's machines, measured twice each: 22 to 23 s with two, 20 to 26 s with three and 22 to 26 s with four.
+- Testing is done with Chromium only. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
 
 ## Name
-Das Spiel heißt „Feierabend: Cubicle Survivors“, in beiden Sprachen gleich. Zuerst hieß es nur „Feierabend“, danach nur „Cubicle Survivors“. Der zweite Teil macht Thema und Genre auch auf Englisch sofort klar, und eine Websuche fand kein gleichnamiges Spiel. Eine Markenprüfung gab es nicht.
+The game is called "Feierabend: Cubicle Survivors", the same in both languages. At first it was just "Feierabend", then just "Cubicle Survivors". The second part makes the theme and genre immediately clear in English too, and a web search found no game of the same name. There has been no trademark check.
 
-- **Schon vergeben:** „Clocking Out“, „Survive Till Five“ und „Office Survivors“
-- **Verworfen:** „Quitting Time“, „Dead by Five“, „Staplegeddon“ und „Overtime Survivors“
-- **Möglicher Untertitel:** „Make It to Five“
+- **Already taken:** "Clocking Out", "Survive Till Five" and "Office Survivors"
+- **Rejected:** "Quitting Time", "Dead by Five", "Staplegeddon" and "Overtime Survivors"
+- **Possible subtitle:** "Make It to Five"
