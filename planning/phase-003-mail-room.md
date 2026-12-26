@@ -6,7 +6,7 @@ The mail room becomes the fourth floor, between the canteen and the executive fl
 
 ## Key facts
 - **Unlocking:** by winning in the canteen. Winning in the mail room then opens the executive floor.
-- **Open question for Enrico:** Earlier wins in the canteen open the mail room straight away. Does the executive floor close for those who can already play it, until they win in the mail room once? The backlog says nobody loses anything, the later rule says that older saves need no consideration until the next minor version. Suggestion: it closes, which needs no extra code.
+- **Executive floor closes:** Earlier wins in the canteen open the mail room straight away, but the executive floor stays closed until the mail room is won once, even for those who could already play it. New floors may go wherever they fit, changed unlocks and achievements are no problem (Enrico, 2026-12-26).
 - **Pay:** 75% more than in the open-plan office. The executive floor goes up from 75% to 100% more.
 - **Achievement:** "Return to sender" (`mailroom`), €350. The one for the executive floor goes up from €350 to €400.
 - **ID in the code:** `mailroom`

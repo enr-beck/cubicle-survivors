@@ -19,7 +19,7 @@ Seven floors are intended, each with a special feature of its own in the room. M
 - **Closing credits:** Winning in the underground car park is followed by short closing credits with the real end of the workday.
 - **Executive floor first:** It is the fourth floor for now. The mail room is inserted before it next, the archive can follow later.
 - **Keep in mind when inserting:**
-  - Nobody loses anything they have unlocked. Anyone who can already play the executive floor keeps it, even if it afterwards only opens by winning in the archive. Whether this still applies is an open question in [phase 003](phase-003-mail-room.md).
+  - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
 ## Finer graphics
