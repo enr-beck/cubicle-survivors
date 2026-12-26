@@ -12,6 +12,7 @@ import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { carry, sorterAttack } from './mailroom.js';
 import { companyCarMove } from './carpark.js';
+import { attendantAttack, paystationAttack } from './carpark-bosses.js';
 import { archivistAttack } from './archive.js';
 import { privacyAttack, rollshelfAttack } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
@@ -205,6 +206,8 @@ export function brain(e, dt) {
   if (e.k === 'rollshelf' && !rollshelfAttack(e, a, dt)) v = 0;
   if (e.k === 'privacy' && !privacyAttack(e, dt)) v = 0;
   if (e.k === 'archivist') v = archivistAttack(e, a, v, d, dt);
+  if (e.k === 'paystation' && !paystationAttack(e, a)) v = 0;
+  if (e.k === 'attendant' && !attendantAttack(e, dt)) v = 0;
   if (e.k === 'companycar') [a, v] = companyCarMove(e, a, v, d, dt);
   if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;

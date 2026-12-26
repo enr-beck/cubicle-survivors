@@ -20,6 +20,7 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 | Executive floor | 20 to 25% | 48 of 200 (24%) | 84 of 280 | 1.52 | 1.4 |
 
 - **Car park, first measurement:** With the values of the executive floor (damage 1.52, number 1.4) the bot won 41 of 160 (26%), the target is 18%. Printer, meeting and the enemies are still those of the office, so nothing is adjusted until its own bosses are in. The bot sees moving cars and all attacks of the company car.
+- **Car park with its own bosses:** With the same values the bot won 29 of 160 (18%), exactly the target, so nothing was adjusted. It walks to the open side of the gate and dodges coins, wheel clamps and the tow truck, but it never stands still, so "No stopping" cannot hurt it.
 - **Executive floor measured again:** Until version 0.1.81 the bot could not see the board's price line and red pencil, although this file said so, because `test.s` in `src/main.js` did not pass them on. The 21% of the first measurement came from that. With them it won 59 of 160 (37%) with damage 1.22 and number 1.32, more often than in the canteen. With damage 1.32 and 1.35 and number 1.36 it was 39 and 53 of 160.
 - **Mail room with its own bosses:** The meeting had called helpers, the guard dog comes alone. With the values of step 1 (damage 1.2, number 1.28) and a slower dog the bot therefore won 62 of 160 (39%). With damage 1.32 and number 1.32 it was 93 of 320 (29%), with the current 1.37 it is 80 of 320. Its own enemies have the same values as those of the office and change nothing.
 - **Archive, first measurement:** With shelves 280 pixels long the bot won only 14 of 160 (9%), because it kept getting stuck on them. With 220 pixels it was 30 of 160 (19%), and with slightly less damage and fewer enemies (1.37 and 1.32, as in the mail room) 29 of 160 (18%). The target is 24%. The bot does not notice the darkness.
@@ -188,7 +189,7 @@ Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place 
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
 
-- **Order:** first the seven bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "nineteen", `tests/check.js` reports that.
+- **Order:** first the eight bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "twenty-two", `tests/check.js` reports that.
 - **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change. Only the printer and the coffee machine come one after the other in the office, without a ride.
 - **Only bosses:** no reinforcements and no events. Helpers that a boss calls still come, but bring no experience, otherwise farming them would be worthwhile. They leave with the boss.
 - **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
@@ -196,7 +197,7 @@ A mode of its own in which only bosses come, one after the other (Enrico, 2026-1
 - **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
 - **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €500 once.
 - **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
-- **Best marathon:** the number of bosses, with all nineteen the time.
+- **Best marathon:** the number of bosses, with all twenty-two the time.
 
 Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 
@@ -212,6 +213,8 @@ With the three bosses of the mail room, so fifteen in total, it is 45 of 160 (28
 With the three bosses of the archive, so eighteen in total, it is 55 of 160 (34%), median length of a win 6:28. Measured again with the status effects it is 44 of 160 (28%), median 6:10, so the difference is chance. Not adjusted.
 
 With the coffee machine, so nineteen in total, it is 45 of 160 (28%), median length of a win 6:53. Not adjusted.
+
+With the three bosses of the car park, so twenty-two in total, it is 37 of 160 (23%), median length of a win 6:42. The difference can be chance, but three more bosses at the end do not make it easier. Not adjusted.
 
 Without upgrades, most runs of the first measurement ended at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
 
@@ -357,7 +360,9 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Forgotten archivist:** Index cards fly out and come back, shelves fall across the aisle so that the way out is along it, and during "Lights out" only the real lantern swings and can be hit.
 - **Where new floors go:** wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
 - **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays 125% more than the open-plan office and opens with a win in the archive. It appears in about 12% of the daily shifts, like the server room, the canteen, the mail room and the archive, the open-plan office in about 40%. Every normal enemy has a counterpart with the same values. Details are in [phase 002](phase-002-executive-floor.md).
-- **Car park:** Every second row of the map has a lane. Barriers stand along it and open together every 9.5 seconds, after 1.5 seconds of yellow light. Where the cars are depends only on the time, so it can be checked that they never drive through a closed barrier. Headlights reach 1.25 seconds ahead, enough for the slowest character while slowed down. Waiting cars only stand in the way. It pays 150% more than the open-plan office and opens with a win on the executive floor. It is not part of the daily shift and the boss marathon until it has its own enemies and bosses. Details are in [phase 005](phase-005-car-park.md).
+- **Car park:** Every second row of the map has a lane. Barriers stand along it and open together every 9.5 seconds, after 1.5 seconds of yellow light. Where the cars are depends only on the time, so it can be checked that they never drive through a closed barrier. Headlights reach 1.25 seconds ahead, enough for the slowest character while slowed down. Waiting cars only stand in the way. It pays 150% more than the open-plan office and opens with a win on the executive floor. It is not part of the daily shift until it has its own enemies. Details are in [phase 005](phase-005-car-park.md).
+- **Pay station:** Replaces the printer. The gate follows the player at first and then shows its open side for half a second, always one without furniture in the way. The arms stop the player and normal enemies, only a dodge roll gets through. The last coin lands before the arms open.
+- **Parking attendant:** Replaces the meeting. "No stopping" only counts whether the player steers, so nobody gets hurt for being stuck on something, and it takes 0.7 seconds of standing still, which leaves time to put the finger back on the screen after a pick. Wheel clamps slow down without damage and catch normal enemies too.
 - **The boss's company car:** Down to 30% of its health it drives, then the boss gets out and fights as in the open-plan office. A strong hit cannot skip the second part. Skid marks are as slippery as soup, the wreck stops his briefcases.
 - **Executive board:** The boss of 17:00 consists of three members with 6,000 health each. The one who has the floor attacks and is fully vulnerable, only a quarter of the damage gets through to the others. The day is won once all three are defeated, other bosses in the room do not matter.
 - **Paper shredder:** Replaces the printer. Its suction pulls the player at 125 pixels per second at most, so walking away always works. Enemies that get into it are defeated normally and drop their XP. It gives back all XP it swallowed, also when it is defeated. XP that is already flying to the player is left alone.

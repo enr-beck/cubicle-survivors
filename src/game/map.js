@@ -262,7 +262,8 @@ function pushOut(o, q) {
   if (d > 0.01) {
     o.x = nx + (dx / d) * o.r;
     o.y = ny + (dy / d) * o.r;
-  } else if (o.y - (q.y - q.h) < q.y - o.y) o.y = q.y - q.h - o.r;
+  } else if (q.upright) o.x = o.x < q.x ? q.x - q.w - o.r : q.x + q.w + o.r;
+  else if (o.y - (q.y - q.h) < q.y - o.y) o.y = q.y - q.h - o.r;
   else o.y = q.y + o.r;
   return true;
 }
@@ -274,6 +275,7 @@ export function solid(o) {
   let hit = null;
   for (let i = -1; i < 2; i++)
     for (let j = -1; j < 2; j++) for (const q of props(cx + i, cy + j)) if (pushOut(o, q)) hit = q;
-  for (const q of game.blocks) if (pushOut(o, q)) hit = q;
+  /* a dodge roll gets through the arms of the pay station */
+  for (const q of game.blocks) if (!(q.gate && o.roll) && pushOut(o, q)) hit = q;
   return hit;
 }

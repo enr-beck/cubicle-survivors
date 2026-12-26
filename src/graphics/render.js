@@ -43,7 +43,9 @@ import {
   COFFEE,
   DOG,
   ARCHIVIST,
+  ATTENDANT,
   COMPANY_CAR,
+  PAYSTATION,
   PRIVACY,
   ROLLSHELF,
   GAZE,
@@ -84,6 +86,7 @@ import {
   flashCones,
   TRAFFIC,
 } from '../game/carpark.js';
+import { gateArms, SIDES, towX } from '../game/carpark-bosses.js';
 import { teeAngles } from '../game/executive-bosses.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
 import { LADLE, SKID, SURF, trayAt } from '../game/canteen.js';
@@ -706,6 +709,164 @@ function drawCompanyCarMarks(e) {
       g.stroke();
     }
   }
+}
+/* Gate of the pay station: dashed while it follows the player, then the way out is marked in green */
+function drawGateFloor(q) {
+  const { half } = PAYSTATION.gate,
+    corner = SIDES.map(([u, v]) => [q.x + (u - v) * half, q.y + (v + u) * half]);
+  g.save();
+  g.globalAlpha = q.t > 0 ? 0.16 : 0.1;
+  g.fillStyle = '#ffd94a';
+  g.fillRect(q.x - half, q.y - half, half * 2, half * 2);
+  g.globalAlpha = 1;
+  g.lineCap = 'round';
+  if (q.t > 0) {
+    g.setLineDash([16, 13]);
+    corner.forEach((to, i) => {
+      const from = corner[(i + 3) % 4];
+      if (i !== q.open) line(g, [from, to], 6, '#ffd94a');
+    });
+    g.setLineDash([]);
+  }
+  if (q.open !== null) {
+    const [u, v] = SIDES[q.open];
+    line(g, [corner[(q.open + 3) % 4], corner[q.open]], 7, '#8ff0a8');
+    g.fillStyle = '#8ff0a8';
+    g.translate(q.x + u * (half + 4), q.y + v * (half + 4));
+    g.rotate(atan2(v, u));
+    for (const x of [-34, -8, 18]) {
+      g.beginPath();
+      for (const [m, n] of [
+        [0, -17],
+        [17, 0],
+        [0, 17],
+        [7, 0],
+      ])
+        g.lineTo(x + m, n);
+      g.fill();
+    }
+  }
+  g.restore();
+}
+/* One arm of the gate, lying on two short posts */
+function drawGateArm({ x, y, w, h, upright }) {
+  const drop = min(1, -game.gate.t * 7),
+    up = 26 + (1 - drop) * 40,
+    ends = upright
+      ? [
+          [x, y - h - up],
+          [x, y - up],
+        ]
+      : [
+          [x - w, y - h / 2 - up],
+          [x + w, y - h / 2 - up],
+        ],
+    at = (k) => ends[0].map((o, i) => o + (ends[1][i] - o) * k);
+  for (const [u, v] of ends) {
+    shade(u, v + up, 13);
+    line(
+      g,
+      [
+        [u, v + up],
+        [u, v + up - 34],
+      ],
+      14,
+    );
+    line(
+      g,
+      [
+        [u, v + up],
+        [u, v + up - 34],
+      ],
+      8,
+      '#ff9a3c',
+    );
+  }
+  g.lineCap = 'round';
+  line(g, ends, 14);
+  line(g, ends, 8.5, '#fff');
+  g.lineCap = 'butt';
+  for (let i = 0; i < 6; i++) line(g, [at(i / 6 + 0.03), at(i / 6 + 0.11)], 8.5, '#dc3a35');
+}
+function drawCoin(q, flying) {
+  const { r, warn, last } = PAYSTATION.coin,
+    k = 1 - q.t / warn;
+  if (!flying) {
+    if (q.t > 0) drawMark(q.x, q.y, r, r * 0.8, k);
+    return;
+  }
+  const y = q.y - max(0, q.t) * 620;
+  g.globalAlpha = q.t > 0 ? min(1, k * 3) : clamp((last + q.t) * 5, 0, 1);
+  putMid('coin', q.x, y - 4, 0, 1.9);
+  g.globalAlpha = 1;
+}
+function drawClamp(q) {
+  const { fly, r } = ATTENDANT.clamp,
+    k = 1 - q.t / fly;
+  if (q.t <= 0) {
+    shade(q.x, q.y + 2, r);
+    put('clamp', 0, q.x, q.y + 8);
+    return;
+  }
+  drawMark(q.x, q.y, r, r * 0.8, k);
+  putMid(
+    'clamp',
+    q.from.x + (q.x - q.from.x) * k,
+    q.from.y - 40 + (q.y - q.from.y + 40) * k - sin(k * PI) * 110,
+    k * 9,
+  );
+}
+/* No stopping: the sign hangs above the player, the ring shows how long they have been standing still */
+function drawNoStopping({ t, still }) {
+  const { x, y } = game.p,
+    { warn, last } = ATTENDANT.stop,
+    on = t <= 0,
+    size = on ? 1 : 0.6 + 0.4 * min(1, (warn - t) * 5),
+    v = y - 92,
+    left = on ? 1 + t / last : 1;
+  g.save();
+  g.globalAlpha = on || calm || sin(t * 22) > -0.3 ? 1 : 0.45;
+  dotE(x, v, 21 * size, 21 * size, INK);
+  dotE(x, v, 18.5 * size, 18.5 * size, '#dc3a35');
+  dotE(x, v, 13 * size, 13 * size, '#3d6fd0');
+  g.lineCap = 'butt';
+  for (const s of [-1, 1])
+    line(
+      g,
+      [
+        [x - 9.5 * size, v - 9.5 * size * s],
+        [x + 9.5 * size, v + 9.5 * size * s],
+      ],
+      5 * size,
+      '#dc3a35',
+    );
+  g.globalAlpha = 1;
+  g.lineCap = 'round';
+  for (const [w, c, end] of [
+    [10, INK, 1],
+    [5, '#8ff0a8', left],
+    [5, '#dc3a35', still / ATTENDANT.stop.still],
+  ]) {
+    if (end <= 0) continue;
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.beginPath();
+    g.ellipse(x, y + 12, 34, 22, 0, -PI / 2, -PI / 2 + TAU * min(1, end));
+    g.stroke();
+  }
+  g.restore();
+}
+function drawTowMark(q, a) {
+  if (q.t <= 0) return;
+  const k = 1 - q.t / ATTENDANT.tow.warn,
+    h = ATTENDANT.tow.h + 11;
+  g.globalAlpha = 0.3;
+  g.fillStyle = '#dc3a35';
+  g.fillRect(cam.x - a, q.y - h, a * 2, h * 2);
+  g.fillRect(q.dir > 0 ? cam.x - a : cam.x + a - a * 2 * k, q.y - h, a * 2 * k, h * 2);
+  g.globalAlpha = 1;
+  g.fillStyle = '#fff';
+  for (const s of [-1, 1]) g.fillRect(cam.x - a, q.y + s * h - 1.5, a * 2, 3);
 }
 function drawConvoyMark(q, a) {
   if (q.t <= 0) return;
@@ -1724,6 +1885,13 @@ export function draw(t) {
         barriers.push([barrierX(k), j]);
     }
   for (const q of cars) drawHeadlights(q);
+  if (game.gate) drawGateFloor(game.gate);
+  for (const q of game.coins) drawCoin(q, false);
+  for (const q of game.clamps) drawClamp(q);
+  for (const q of game.tows) {
+    drawTowMark(q, a + 12);
+    if (q.t <= 0) cars.push({ x: towX(q), y: q.y, dir: q.dir, v: 99, k: 'towtruck' });
+  }
   if (game.convoy) drawConvoyMark(game.convoy, a + 12);
   const convoy = game.convoy?.t <= 0 ? convoyLanes(game.convoy) : [];
   for (const y of convoy)
@@ -1820,6 +1988,8 @@ export function draw(t) {
   for (const q of game.lanterns) L.push([q.y + 40, 11, q]);
   for (const q of cars) L.push([q.y + 21, 12, q]);
   for (const q of barriers) L.push([q[1] * CS - LANE.half, 13, q]);
+  if (game.gate?.t <= 0)
+    for (const q of gateArms(game.gate)) L.push([q.upright ? q.y - 2 : q.y, 15, q]);
   if (game.wreck) L.push([game.wreck.y + 24, 14, game.wreck]);
   L.push([game.p.y + 14, 3, game.p]);
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
@@ -1865,6 +2035,8 @@ export function draw(t) {
       shade(o.x, y - 4, 100);
       put('wreck', 0, o.x, y + 4, 0, o.dir);
       steam(o.x + o.dir * 74, y - 62, t, 1.6, 0.9);
+    } else if (k === 15) {
+      drawGateArm(o);
     } else if (k === 13) {
       drawBarrier(...o, t);
     } else if (k === 12) {
@@ -2047,8 +2219,10 @@ export function draw(t) {
           o.hurt > 0.1 ? 'white' : '',
           S.looks.outfit,
         );
+      if (o.clamped > 0) putMid('clamp', o.x, y + 1, 0, 0.8);
     }
   }
+  for (const q of game.coins) drawCoin(q, true);
   /* in the dark only further below, on top of the darkness */
   if (!gloomy) for (const q of game.clouds) drawCloud(q, t);
   for (const q of game.ladles)
@@ -2171,6 +2345,13 @@ export function draw(t) {
     for (const [e, pose] of poses) if (!inLight(e)) putEyes(e.look || e.k, ...pose);
     for (const q of game.topples) if (q.t > 0) drawToppleMark(q);
     if (game.deadline) drawDeadline(game.deadline, a, b);
+    if (game.gate) {
+      drawGateFloor(game.gate);
+      if (game.gate.t <= 0) for (const q of gateArms(game.gate)) drawGateArm(q);
+    }
+    for (const q of game.coins) drawCoin(q, false);
+    for (const q of game.clamps) drawClamp(q);
+    for (const q of game.tows) drawTowMark(q, a + 12);
     if (game.convoy) drawConvoyMark(game.convoy, a + 12);
     for (const q of cars) {
       drawHeadlights(q);
@@ -2196,6 +2377,7 @@ export function draw(t) {
     for (const o of game.bad) if (inV(o)) putMid(o.k, o.x, o.y, o.k === 'ring' ? 0 : o.rot);
     g.globalAlpha = 1;
   }
+  if (game.noStopping) drawNoStopping(game.noStopping);
   g.textAlign = 'center';
   g.lineJoin = 'round';
   for (const q of game.texts) {

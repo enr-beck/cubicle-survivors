@@ -24,7 +24,7 @@
 - `src/game/mailroom.js`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.js`: pneumatic tube and guard dog
 - `src/game/archive.js`: lamps with motion detectors and the forgotten archivist, `src/game/archive-bosses.js`: rolling shelf and data protection officer, `src/graphics/gloom.js`: darkness of the archive
 - `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder and golf cart, the executive board
-- `src/game/carpark.js`: car park with moving cars, barriers and the boss's company car, values in `TRAFFIC` there and `COMPANY_CAR` in `src/data/foes.js`
+- `src/game/carpark.js`: car park with moving cars, barriers and the boss's company car, values in `TRAFFIC` there and `COMPANY_CAR` in `src/data/foes.js`, `src/game/carpark-bosses.js`: pay station and parking attendant
 - `src/game/office-bosses.js`: coffee machine, values in `COFFEE` in `src/data/foes.js`
 - `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.js`
 - `src/game/status.js`: status effects of the enemies, values in `STATUS` in `src/data/weapons.js`

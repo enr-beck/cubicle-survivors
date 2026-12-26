@@ -62,19 +62,33 @@
     ...(s.cars || [])
       .filter((q) => q.v > 60)
       .map((q) => ray({ x: q.x - q.dir * 74, y: q.y }, q.dir > 0 ? 0 : Math.PI, 150 + q.v)),
+    ...(s.tows || []).map((q) => ray({ x: s.p.x - 500, y: q.y }, 0, q.hit ? 0 : 1000)),
     ...(s.foes || []).filter((e) => e.race).map((e) => ray(e, e.race.a, e.race.left)),
     ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap.a, e.leap.left)),
   ];
-  /* Where coffee and parcels land and the pneumatic tube may come out */
+  /* Where coffee, parcels, coins and wheel clamps land and the pneumatic tube may come out */
   const landing = (s) => [
     ...(s.brews || []),
     ...(s.fragile || []).filter((q) => q.t > 0),
+    ...(s.coins || []).filter((q) => q.t > 0),
+    ...(s.clamps || []),
     ...s.foes.flatMap((e) => (e.under > 0 ? e.holes : [])),
   ];
 
   /* Way to the place where it is safe, or null if it is already there: the circle of the deletion deadline or the
-     gap of the next shelf wall that has not passed yet, in the car park the free lane or the way out of the headlights */
-  const shelter = ({ p, deadline, walls = [], convoy, foes }) => {
+     gap of the next shelf wall that has not passed yet, in the car park the free lane, the way out of the
+     headlights or the open side of the gate */
+  const shelter = ({ p, deadline, walls = [], convoy, gate, foes }) => {
+    if (gate && gate.open != null) {
+      const x = p.x - gate.x,
+        y = p.y - gate.y;
+      if (Math.max(Math.abs(x), Math.abs(y)) < 150) {
+        const a = (gate.open * Math.PI) / 2,
+          w = [Math.cos(a) * 170 - x, Math.sin(a) * 170 - y],
+          l = Math.hypot(...w);
+        return [w[0] / l, w[1] / l];
+      }
+    }
     if (convoy) {
       const y = convoy.y + convoy.free * 112 - p.y;
       return Math.abs(y) > 20 ? [0, Math.sign(y)] : null;

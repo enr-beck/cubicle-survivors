@@ -29,6 +29,7 @@ function move(place) {
     rollStart: false,
     door: null,
     slow: 0,
+    clamped: 0,
     watched: 0,
   });
   sfx('door');

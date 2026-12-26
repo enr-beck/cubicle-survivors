@@ -34,6 +34,8 @@ export const ACHIEVEMENTS = {
   shredder: { g: 225, boss: 'shredder' },
   golfcart: { g: 250, boss: 'golfcart' },
   executive: { g: 450 },
+  paystation: { g: 250, boss: 'paystation' },
+  attendant: { g: 275, boss: 'attendant' },
   carpark: { g: 500 },
   triple: { g: 250 },
   worktorule: {

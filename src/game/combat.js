@@ -306,6 +306,15 @@ function die(e) {
       game.topples = [];
       game.lanterns = [];
     }
+    if (e.k === 'paystation') {
+      game.gate = null;
+      game.coins = [];
+    }
+    if (e.k === 'attendant') {
+      game.clamps = [];
+      game.tows = [];
+      game.noStopping = null;
+    }
     if (e.k === 'companycar') game.convoy = null;
     if (e.k === 'cook') {
       game.ladles = [];

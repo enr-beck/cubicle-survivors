@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.98] - 2026-12-26
+
+### Added
+- The pay station as the boss at 12:00 in the car park. It spits tickets and closes barriers around you while coins drop from above. One side stays open, or you roll through the arms. ([#97](https://github.com/enr-beck/cubicle-survivors/pull/97))
+- The parking attendant as the boss at 15:00 in the car park. He throws wheel clamps, calls a tow truck and announces no stopping, during which you must not stand still. ([#97](https://github.com/enr-beck/cubicle-survivors/pull/97))
+- Achievements "Exact change" and "Free parking" for the two of them. ([#97](https://github.com/enr-beck/cubicle-survivors/pull/97))
+
+### Changed
+- The boss marathon now has twenty-two bosses, the company car comes last. ([#97](https://github.com/enr-beck/cubicle-survivors/pull/97))
+
 ## [0.1.97] - 2026-12-26
 
 ### Added

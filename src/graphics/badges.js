@@ -514,6 +514,37 @@ export const BADGES = {
       '#dc3a35',
     );
   },
+  /* Paid parking ticket with a coin */
+  paystation: (c) => {
+    c.save();
+    c.translate(-3, -29);
+    c.rotate(-0.14);
+    box(c, -19, -24, 34, 47, 3, '#fff');
+    box(c, -19, -24, 34, 13, 3, '#3d6f9e');
+    c.lineWidth = 4.5;
+    c.strokeStyle = '#28a05a';
+    c.lineCap = c.lineJoin = 'round';
+    c.stroke(new Path2D('M-11 3L-4 11L8-5'));
+    c.restore();
+    dot(c, 15, -14, 11, '#ffc93c', true);
+    box(c, 13, -20, 4, 12, 1, '#fff3b0', false);
+  },
+  /* Wheel clamp that has been sawn open */
+  attendant: (c) => {
+    dot(c, 0, -28, 24, '#4b4562', true);
+    dot(c, 0, -28, 12, '#c7d0dc', true);
+    dot(c, 0, -28, 4, INK);
+    c.save();
+    c.translate(-15, -17);
+    c.rotate(-0.5);
+    box(c, -8, -24, 14, 36, 4, '#ffd94a');
+    c.restore();
+    c.save();
+    c.translate(17, -13);
+    c.rotate(0.75);
+    box(c, -7, -22, 14, 32, 4, '#ffd94a');
+    c.restore();
+  },
   /* small car driving into the sunset */
   carpark: (c) => {
     dot(c, 0, -30, 19, '#ffb04a', true);
