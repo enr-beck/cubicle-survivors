@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.48] - 2026-12-26
+## [0.1.49] - 2026-12-26
 
 ### Changed
 - Finer graphics in the open-plan office: characters, enemies, bosses and furniture have light, shadow and many small details. ([#46](https://github.com/enr-beck/cubicle-survivors/pull/46))
@@ -12,6 +12,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 
 ### Fixed
 - The leaves of the office plants are no longer cut off at the sides. ([#46](https://github.com/enr-beck/cubicle-survivors/pull/46))
+
+## [0.1.48] - 2026-12-26
+
+### Changed
+- The German notes on the controller now say “scrollt” instead of the ambiguous “rollt” (for development). ([#49](https://github.com/enr-beck/cubicle-survivors/pull/49))
 
 ## [0.1.47] - 2026-12-26
 

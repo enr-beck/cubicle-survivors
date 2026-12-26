@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.48] - 2026-12-26
+## [0.1.49] - 2026-12-26
 
 ### Geändert
 - Feinere Grafik im Großraumbüro: Figuren, Gegner, Bosse und Möbel haben Licht, Schatten und viele kleine Details.
@@ -14,7 +14,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ## [0.1.47] - 2026-12-26
 
 ### Neu
-- Spielen mit dem Controller: Mit dem linken Stick oder dem Steuerkreuz läufst du und wählst in allen Menüs aus. A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick rollt und Back schaltet den Ton an oder aus.
+- Spielen mit dem Controller: Mit dem linken Stick oder dem Steuerkreuz läufst du und wählst in allen Menüs aus. A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt und Back schaltet den Ton an oder aus.
 - Verliert der Controller mitten in der Runde die Verbindung, macht das Spiel Pause.
 
 ## [0.1.46] - 2026-12-26
