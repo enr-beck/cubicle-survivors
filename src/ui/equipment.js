@@ -29,7 +29,7 @@ import {
   rangeFactor,
   BASE,
 } from '../state.js';
-import { bonusList, percent } from './traits.js';
+import { bonusList, percent, traitList } from './traits.js';
 
 const isEvolved = (k) => game.p.w[k] > 5;
 const weaponName = (k) => (isEvolved(k) ? texts.weapons[k].evolved : texts.weapons[k].name);
@@ -87,14 +87,11 @@ export const currentBonuses = () => [
   ...(game.p.rev ? [{ text: texts.upgrades.sicknote.name, good: true }] : []),
 ];
 
-const list = (bonuses) =>
-  `<ul class="traits">${bonuses.map((o) => `<li class="${o.good ? 'good' : 'bad'}">${o.text}</li>`).join('')}</ul>`;
-
 export function showEquipment(screen) {
   const bonuses = currentBonuses();
   $(screen).querySelector('.equipment').innerHTML =
     groups('button') +
-    `<section><h3>${texts.ui.bonuses}</h3>${bonuses.length ? list(bonuses) : `<p>${texts.equipment.none}</p>`}</section>`;
+    `<section><h3>${texts.ui.bonuses}</h3>${bonuses.length ? traitList(bonuses) : `<p>${texts.equipment.none}</p>`}</section>`;
 }
 
 /* Erklärung zu einer Waffe oder Ausstattung, die man gerade hat */
@@ -110,7 +107,7 @@ export function explain(k) {
       weapon = Object.keys(WEAP).find((w) => WEAP[w].mate === k);
     return (
       `<strong>${t.title(texts.gear[k].name, texts.offers.level(level))}</strong>` +
-      list(bonusList(Object.fromEntries(gives))) +
+      traitList(bonusList(Object.fromEntries(gives))) +
       lines(
         t.perLevel(texts.gear[k].text),
         ...(game.p.w[weapon] && !isEvolved(weapon)
@@ -119,17 +116,17 @@ export function explain(k) {
       )
     );
   }
-  const { s, mate, count = 0, damage = 1, perSecond } = WEAP[k],
+  const { s, fields, mate, perSecond } = WEAP[k],
     level = game.p.w[k],
-    values = s[level - 1],
-    { levels } = texts.weapons[k];
+    value = (field) => s[level - 1][fields.indexOf(field)],
+    { text, evolvedText } = texts.weapons[k];
   return (
     `<strong>${t.title(weaponName(k), isEvolved(k) ? t.promoted : texts.offers.level(level))}</strong>` +
     lines(
-      levels[0],
-      ...(isEvolved(k) ? [levels[5]] : []),
-      (perSecond ? t.damagePerSecond : t.damage)(formatNumber(Math.round(values[damage] * mulD()))),
-      ...(count === null ? [] : [t.count(values[count] + extraShots(k))]),
+      text,
+      ...(isEvolved(k) ? [evolvedText] : []),
+      (perSecond ? t.damagePerSecond : t.damage)(formatNumber(Math.round(value('dmg') * mulD()))),
+      ...(fields.includes('count') ? [t.count(value('count') + extraShots(k))] : []),
       ...(isEvolved(k) ? [] : [t.promotion(texts.gear[mate].name)]),
     )
   );

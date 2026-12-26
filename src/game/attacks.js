@@ -25,7 +25,7 @@ export function fire(dt) {
       evo = L === 5;
     game.p.cd[k] = (game.p.cd[k] ?? 0.3) - load;
     if (k === 'mugs') {
-      game.p.spin += dt * (evo ? 3.6 : 2.9);
+      game.p.spin += dt * s[3];
       for (let i = 0; i < s[0]; i++) {
         const a = game.p.spin + (i / s[0]) * TAU,
           x = game.p.x + cos(a) * s[2],
@@ -110,7 +110,7 @@ export function fire(dt) {
           vx: cos(b) * v,
           vy: sin(b) * v,
           d: s[1],
-          pc: evo ? 2 : 1,
+          pc: s[3],
           t: rnd(0.4, 0.62),
           r: 6 * size,
           size,
@@ -132,8 +132,8 @@ export function fire(dt) {
           y: e.y,
           r: s[1] * rangeFactor(),
           d: s[2],
-          t: (evo ? 4 : 3.2) * durationFactor(),
-          n: (evo ? 4 : 3.2) * durationFactor(),
+          t: s[3] * durationFactor(),
+          n: s[3] * durationFactor(),
           tick: 0,
           slow: evo,
           a: rnd(0, 6),
@@ -153,7 +153,7 @@ export function fire(dt) {
           d: s[1],
           b: s[2] + fromGear('pierce'),
           evo,
-          r: (evo ? 38 : 22) * size,
+          r: s[3] * size,
           size,
           t: 6,
           rot: 0,
@@ -205,6 +205,7 @@ export function fire(dt) {
             d: s[1],
             t: s[3] * durationFactor(),
             tick: rnd(0.1, 0.5),
+            targets: s[4],
             evo,
             bite: 0,
             born: game.T,
@@ -261,7 +262,7 @@ export function fire(dt) {
           a: a + (i / s[0]) * TAU,
           d: s[1],
           reach: s[3],
-          r: (evo ? 26 : 17) * size,
+          r: s[4] * size,
           size,
           evo,
           t: 0,

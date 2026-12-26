@@ -34,6 +34,7 @@ Steuerung:
 - 15 Musikstücke, fünf je Stockwerk, in jeder Runde neu gemischt
 - Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, ein Kopierer, der andere Gegner vervielfältigt, und eine Mikromanagerin, unter deren Blick Waffen langsamer laden
 - Zufallsereignisse, Bosse und Erfolge
+- Genaue Werte beim Levelaufstieg, zum Beispiel „+40 % Schaden“
 - Seitenleiste mit allen aktuellen Boni bei Auswahl und Pause, mit Erklärung zu jeder Waffe und Ausstattung
 - Statistik mit Runden und Siegen je Stockwerk, Arbeitstag, Figur und gekauften Upgrades, nur auf dem eigenen Gerät gespeichert
 - Fortschrittsbalken, der zeigt, wann die Bosse erscheinen

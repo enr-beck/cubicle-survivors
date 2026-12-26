@@ -121,6 +121,9 @@ if (location.hash === '#test')
     get vetoes() {
       return game.vetoes;
     },
+    get banned() {
+      return game.banned;
+    },
     decline: () => {
       game.lockT = 0;
       decline();

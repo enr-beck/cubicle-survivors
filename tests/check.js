@@ -108,6 +108,7 @@ const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
 const { currentBonuses, explain } = await import('../src/ui/equipment.js');
+const { weaponChanges } = await import('../src/ui/traits.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
@@ -911,6 +912,36 @@ const CHECKS = {
     assert.match(explain('mail'), /Schaden pro Treffer: 17</);
     assert.doesNotMatch(explain('mail'), /Anzahl/);
   },
+  'Levelaufstieg: Jede Stufe nennt genau, was sich an der Waffe ändert'() {
+    const list = (k, level) =>
+      weaponChanges(k, level).map((o) => (o.good ? 'gut ' : 'schlecht ') + o.text);
+    try {
+      for (const language in LANGUAGES) {
+        setLanguage(language);
+        for (const k in WEAPONS.WEAP)
+          for (let level = 1; level <= 5; level++) {
+            const text = list(k, level).join();
+            assert.match(text, /gut /, `${language} ${k} ${level}`);
+            assert.doesNotMatch(text, /undefined|NaN|null/, `${language} ${k} ${level}`);
+          }
+        /* Die Texte der Ausstattung nennen dieselben Prozente, die auch gelten */
+        for (const [k, { gives }] of Object.entries(WEAPONS.PASS))
+          for (const n of Object.values(gives))
+            if (Math.abs(n) > 1)
+              assert.match(LANGUAGES[language].gear[k].text, new RegExp(`\\b${Math.abs(n)}\\b`), k);
+      }
+    } finally {
+      setLanguage('de');
+    }
+    /* Schaden 10 auf 14, Pause 0,66 auf 0,6 Sekunden, dazu ein Durchschlag */
+    assert.deepStrictEqual(list('stapler', 2), [
+      'gut +40 % Schaden',
+      'gut −9 % Ladezeit',
+      'gut +1 Treffer je Geschoss',
+    ]);
+    assert.deepStrictEqual(list('mugs', 1).slice(0, 2), ['gut +1 Tasse', 'gut +10 % Schaden']);
+    assert.deepStrictEqual(list('blaster', 5)[0], 'schlecht −1 Pfeil');
+  },
   'Figuren: Neue Figuren werden gespeichert und wieder geladen'() {
     const all = Object.keys(CAREER.CHARACTERS),
       saved = { ...NEW_SAVE, owned: all, winners: all, character: 'gardener' };
@@ -1610,7 +1641,7 @@ const CHECKS = {
       same = (texts, data) => assert.deepStrictEqual(Object.keys(texts), Object.keys(data));
     same(de.weapons, WEAPONS.WEAP);
     for (const k in WEAPONS.WEAP)
-      assert.strictEqual(de.weapons[k].levels.length, WEAPONS.WEAP[k].s.length);
+      assert.strictEqual(!!de.weapons[k].units, WEAPONS.WEAP[k].fields.includes('count'), k);
     same(de.gear, WEAPONS.PASS);
     same(de.characters, CAREER.CHARACTERS);
     same(de.upgrades, CAREER.UPGRADES);

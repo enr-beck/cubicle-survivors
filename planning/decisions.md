@@ -272,6 +272,7 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 
 - **Seitenleiste bei Auswahl und Pause:** Sie zeigt dieselben Symbole und darunter die Summe aller Boni aus Figur, Shop, Ausstattung und kleinen Boni. Verglichen wird mit dem Sachbearbeiter ohne Einkäufe. Arbeitstag und Ereignisse zählen nicht mit. Unter 1000 Pixel Breite steht sie unter den Karten.
 - **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
+- **Karten beim Levelaufstieg:** Enrico wollte genaue Werte statt „Mehr Schaden“ (26.12.2026). Bis Stufe 5 zeigt die Karte nur, was sich gegenüber der jetzigen Stufe ändert, bei neuen Waffen die Beschreibung und bei der Beförderung beides. Die Werte entstehen in `weaponChanges` aus `s` und `fields` in `src/data/weapons.js`. Prozente gelten für den Wert der Waffe, Boni ändern daran nichts. Verschlechterungen stehen rot dabei, zum Beispiel −7 % Schaden beim zweiten Laserstrahl. Nicht angezeigt wird, dass länger lebende Pflanzen auch entsprechend seltener gesetzt werden.
 - **Wirkung der Ausstattung:** steht als Zahl je Stufe in `PASS` unter `gives`. Spiel und Anzeige rechnen mit denselben Werten.
 
 ## Grafische Effekte

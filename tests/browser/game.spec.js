@@ -1,6 +1,7 @@
 /* Startet das gebaute Spiel in einem echten Browser und bedient es wie ein Mensch.
    Spielregeln prüft tests/check.js, hier geht es um Start, Bedienung, Speicher und Darstellung. */
 import { test, expect } from './fixtures.js';
+import { WEAP } from '../../src/data/weapons.js';
 import de from '../../src/lang/de.js';
 import en from '../../src/lang/en.js';
 import { findTextProblems } from './readability.js';
@@ -219,6 +220,42 @@ for (const [language, texts] of Object.entries({ de, en }))
       await press(page.locator('#reroll'));
       await readable('#level');
     }
+
+    /* Werte jeder Waffe bei Stufe 5 mit Hinweis auf die Beförderung und bei der Beförderung selbst. Je drei auf einmal,
+       alles andere ist voll, deshalb stehen genau sie auf den Karten */
+    const weapons = Object.keys(texts.weapons);
+    for (const level of [4, 5])
+      for (let i = 0; i < weapons.length; i += 3) {
+        const shown = weapons.slice(Math.min(i, weapons.length - 3)).slice(0, 3);
+        const mates = shown.map((k) => WEAP[k].mate),
+          spare = Object.keys(texts.gear)
+            .filter((k) => !mates.includes(k))
+            .slice(0, 4);
+        /* So lange nimmt das Spiel absichtlich keine Wahl an */
+        await page.waitForTimeout(400);
+        await page.evaluate(
+          ([level, shown, full, gear, spare]) => {
+            const { banned, decline, s } = window.test,
+              { p } = s;
+            decline();
+            banned.length = 0;
+            p.w = { [full]: 6, ...Object.fromEntries(shown.map((k) => [k, level])) };
+            p.p =
+              level > 4
+                ? Object.fromEntries(gear.map((k) => [k, 5]))
+                : Object.fromEntries(spare.map((k) => [k, 5]));
+            p.xp = p.need;
+          },
+          [level, shown, weapons.find((k) => !shown.includes(k)), Object.keys(texts.gear), spare],
+        );
+        const names = shown.map((k) => texts.weapons[k][level > 4 ? 'evolved' : 'name']);
+        for (const name of names)
+          await expect(
+            page.locator('#cards strong').getByText(name, { exact: true }),
+          ).toBeVisible();
+        await expect(page.locator('#cards .traits')).toHaveCount(3);
+        await readable('#level');
+      }
 
     /* kleine Boni, wenn alles andere voll ist, mit hohen Summen */
     await page.evaluate(() => {
@@ -454,7 +491,7 @@ test('Auswahl und Pause zeigen die aktuellen Boni und erklären jedes Symbol', a
     await expect(tip).toContainText(de.gear.tiepin.text);
     await expect(tip).toBeInViewport({ ratio: 1 });
     await point(icon('stapler'));
-    await expect(tip).toContainText(de.weapons.stapler.levels[0]);
+    await expect(tip).toContainText(de.weapons.stapler.text);
     await point(page.locator(screen + ' h2'));
     await expect(tip).toBeHidden();
   };
