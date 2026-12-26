@@ -33,6 +33,7 @@ The browser creates a random key of 32 to 64 characters (`A–Z a–z 0–9 _ -`
 | `POST /v1/runs` | `date`, `conditions` | `run`, send it at the start of a run |
 | `POST /v1/results` | `run`, `time`, `kills`, `bonus`, `won` | `points`, `improved` and the board |
 | `GET /v1/board?date=&conditions=` | | `rows` (the best 50), `own` with `rank` or `null`, `total`. The key is optional here. |
+| `GET /v1/imprint` | | `name`, `address`, `email` of the operator |
 | `GET /health` | | `status`, `version`, `lastBackup` |
 
 `conditions` are character, floor and workday of the shift, for example `hero/office/0`.
@@ -57,6 +58,10 @@ Then in this repository under Settings → Secrets and variables → Actions:
 | `LEADERBOARD_KNOWN_HOSTS` | secret | the same content as `DEPLOY_KNOWN_HOSTS` in quadrant-reign |
 
 Start the first deployment under Actions → Deploy leaderboard → Run workflow. After that, every change to the service on `main` is deployed by itself. If the new version does not answer, the previous one comes back.
+
+The name and address for the imprint are in `/etc/cubicle-survivors/imprint.json` and not in the repository. `setup.sh` copies them from Quadrant Reign if they are there.
+
+The game shows the leaderboard once the variable `LEADERBOARD_URL` (`https://cubicle-survivors.5-222-85-223.sslip.io`) exists here too and `main` has been built again.
 
 `setup.sh` adds one import line to the Caddyfile. `setup-server.sh` of quadrant-reign writes that file anew and has to contain the line too, see phase 007.
 

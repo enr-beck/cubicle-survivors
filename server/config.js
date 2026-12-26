@@ -14,6 +14,8 @@ export const readConfig = (env = process.env) => ({
   database: env.DATABASE_FILE || 'leaderboard.db',
   /* Without a folder there are no backups */
   backups: env.BACKUP_DIR || '',
+  /* JSON file with name, address (list of lines) and email of the operator, it stays out of the repository */
+  imprint: env.IMPRINT_FILE || '',
   /* Pages that may use the leaderboard. Browsers enforce this, other programs don't. */
   origins: (env.ALLOWED_ORIGINS || 'http://localhost:5173')
     .split(',')

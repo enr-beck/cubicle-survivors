@@ -10,6 +10,8 @@ export const game = {
   state: 'title',
   /* where the settings were opened from, going back leads there */
   settingsFrom: 'title',
+  rankingFrom: 'daily',
+  legalFrom: 'title',
   /* There is a newer version than the one that is open, see src/pwa.js */
   outdated: false,
   /* closing credits: seconds t, character and what comes afterwards, see src/ui/credits.js */
@@ -193,10 +195,14 @@ export function clearRoom() {
     game[k] = null;
 }
 /* Start screen and everything that opens from there. The title picture lies behind it. */
-export const outsideRun = () =>
-  ['title', 'changelog', 'shop', 'daily', 'marathon'].includes(
-    game.state === 'settings' ? game.settingsFrom : game.state,
-  );
+export function outsideRun() {
+  let { state } = game;
+  /* These open from different screens, the leaderboard also from the result of a run */
+  if (state === 'legal') state = game.legalFrom;
+  if (state === 'ranking') state = game.rankingFrom;
+  if (state === 'settings') state = game.settingsFrom;
+  return ['title', 'changelog', 'shop', 'daily', 'marathon'].includes(state);
+}
 export const pl = (k) => game.p.p[k] || 0;
 /* Sum of a small bonus, see EXTRAS */
 export const extra = (k) => (game.p.extras[k] || 0) * EXTRAS[k].n;

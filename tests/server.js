@@ -319,6 +319,20 @@ const CHECKS = {
       );
     });
   },
+  'Imprint: only the known fields, 404 without a file'() {
+    return folder(async (dir) => {
+      const file = path.join(dir, 'imprint.json'),
+        imprint = { name: 'A B', address: ['Street 1', '12345 Town'], email: 'a@example.org' };
+      await service(
+        async ({ call }) => {
+          assert.strictEqual((await call('GET', '/v1/imprint')).status, 404);
+          writeFileSync(file, JSON.stringify({ ...imprint, secret: 1 }));
+          assert.deepStrictEqual((await call('GET', '/v1/imprint')).body, imprint);
+        },
+        { IMPRINT_FILE: file },
+      );
+    });
+  },
   'Limits count per visitor, a forged header does not help'() {
     return service(async ({ call }) => {
       let n = 100;

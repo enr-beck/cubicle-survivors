@@ -1,4 +1,5 @@
 /* Requests to the leaderboard. All answers are JSON, errors are { error: code }. */
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { LIMITS } from './config.js';
 import { addressGroup, limiter } from './limiter.js';
@@ -50,6 +51,16 @@ export function createApp({ store, config, lastBackup = () => null, now = Date.n
       version: config.version,
       lastBackup: lastBackup(),
     }),
+
+    /* Read every time, so that a change needs no restart */
+    async 'GET /v1/imprint'() {
+      try {
+        const { name, address, email } = JSON.parse(await readFile(config.imprint, 'utf8'));
+        return { name: String(name), address: address.map(String), email: String(email) };
+      } catch (e) {
+        throw new Refusal(404, 'imprint');
+      }
+    },
 
     /* Chooses a name or changes it */
     async 'PUT /v1/player'({ request, address }) {

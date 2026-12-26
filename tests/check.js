@@ -93,6 +93,8 @@ const { NEAR, field, resize, vis } = await import('../src/canvas.js');
 const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
+const { conditions } = await import('../src/leaderboard.js');
+const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { BASE, critChance, game, mulD, pushFactor, rangeFactor } = await import('../src/state.js');
@@ -2322,6 +2324,14 @@ const CHECKS = {
     assert.deepStrictEqual(points(CLOSING + 100), [3, CLOSING * 10 + 1]);
     const at = (time) => dailyPoints({ time, kills: 0, bonus: 0, won: true });
     assert.strictEqual(at(500) - at(510), 100);
+  },
+  'Leaderboard: the service accepts the conditions of every shift and every suggested name'() {
+    for (const character in CAREER.CHARACTERS)
+      for (const place in DAYS.PLACES)
+        for (const day in Object.keys(DAYS.DAY_TYPES))
+          checkConditions(conditions({ character, place, day }));
+    for (const { ranking } of Object.values(LANGUAGES))
+      assert.strictEqual(checkName(ranking.suggestion(999)), ranking.suggestion(999));
   },
   'Virus mail: it stays where it is, is triggered nearby and hits everyone around'() {
     const p = startIdle();
