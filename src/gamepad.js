@@ -90,12 +90,16 @@ function read() {
 /* Knöpfe und aufklappbare Überschriften */
 const SELECTABLE = 'button:enabled, summary',
   usable = (b) => b.matches(SELECTABLE) && b.getClientRects().length > 0,
-  buttons = () => [...$(game.state).querySelectorAll(SELECTABLE)].filter(usable),
+  /* auch der Hinweis auf eine neue Version über dem Bildschirm */
+  buttons = () =>
+    [$(game.state), $('update')]
+      .flatMap((box) => [...box.querySelectorAll(SELECTABLE)])
+      .filter(usable),
   center = (r) => [r.left + r.width / 2, r.top + r.height / 2];
 
-/* Mitlaufende Leisten im Personalbüro: Bereiche oben, Fußzeile unten, dazwischen der Inhalt */
+/* Hinweis auf eine neue Version und Bereiche des Personalbüros oben, Fußzeile unten, dazwischen der Inhalt */
 const CONTENT = 1,
-  zone = (b) => (b.closest('.foot') ? 2 : b.closest('#tabs') ? 0 : CONTENT);
+  zone = (b) => (b.closest('.foot') ? 2 : b.closest('#tabs, #update') ? 0 : CONTENT);
 
 function focus(b) {
   b.focus({ preventScroll: true });
@@ -177,10 +181,9 @@ function move(dx, dy) {
 
 /* Nach einem Wechsel oder Kauf steht die Auswahl manchmal auf nichts oder auf einem gesperrten Knopf */
 function keepFocus(from) {
-  const current = document.activeElement,
-    box = $(game.state);
-  if (box.contains(current) && usable(current)) return;
-  const list = buttons();
+  const box = $(game.state),
+    list = buttons();
+  if (list.includes(document.activeElement)) return;
   let target = null;
   if (from) {
     const distance = (b) => {

@@ -11,6 +11,8 @@ export default {
     clockIn: 'Clock in',
     dailyShift: 'Daily shift',
     changelog: "What's new?",
+    newVersion: 'New version available',
+    reload: 'Reload',
     settings: 'Settings',
     on: 'On',
     off: 'Off',
