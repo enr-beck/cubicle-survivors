@@ -84,8 +84,10 @@ function read() {
   return { x, y, scroll: stick(2)[1], pressed };
 }
 
-const usable = (b) => b.matches('button:enabled') && b.getClientRects().length > 0,
-  buttons = () => [...$(game.state).querySelectorAll('button')].filter(usable),
+/* Knöpfe und aufklappbare Überschriften */
+const SELECTABLE = 'button:enabled, summary',
+  usable = (b) => b.matches(SELECTABLE) && b.getClientRects().length > 0,
+  buttons = () => [...$(game.state).querySelectorAll(SELECTABLE)].filter(usable),
   center = (r) => [r.left + r.width / 2, r.top + r.height / 2];
 
 /* Mitlaufende Leisten im Personalbüro: Bereiche oben, Fußzeile unten, dazwischen der Inhalt */
@@ -185,7 +187,7 @@ function keepFocus(from) {
     };
     target = list.reduce((a, b) => (a && distance(a) <= distance(b) ? a : b), null);
   } else if (game.state === 'title') target = titleButton;
-  target ||= box.querySelector(FIRST[game.state] || 'button:enabled') || list[0];
+  target ||= box.querySelector(FIRST[game.state] || SELECTABLE) || list[0];
   if (target) focus(target);
 }
 

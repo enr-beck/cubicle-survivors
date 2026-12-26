@@ -69,11 +69,11 @@ button:focus-visible {
 .controller * {
   cursor: none !important;
 }
-.controller button:focus {
+.controller :is(button, summary):focus {
   outline: 4px solid #fff;
   outline-offset: 3px;
 }
-.controller .card button:focus {
+.controller .card :is(button, summary):focus {
   outline-color: var(--ink);
 }
 [hidden] {

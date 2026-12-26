@@ -505,7 +505,13 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
     });
 
   await page.goto(server.url + '#test');
-  await page.evaluate(() => (window.test.S.money = 100));
+  await page.evaluate(() => {
+    const { S } = window.test;
+    S.money = 100;
+    S.rounds = [
+      { character: 'hero', place: 'office', day: 0, upgrades: 0, won: true, daily: false },
+    ];
+  });
 
   /* Der erste Druck zeigt nur die Auswahl, danach geht es ins Personalbüro */
   await push(A);
@@ -524,9 +530,11 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   expect(await page.evaluate(() => window.test.S.money)).toBeLessThan(100);
   await expect(page.locator('button:enabled:focus')).toBeInViewport({ ratio: 1 });
 
-  /* Die Erfolge haben keine Knöpfe, trotzdem lässt sich bis ans Ende rollen */
+  /* Statistik aufklappen. Die Erfolge haben keine Knöpfe, trotzdem lässt sich bis ans Ende rollen */
   await push(RB);
   await expect(page.locator('#tab-achievements')).toBeFocused();
+  await push(DOWN, A);
+  await expect(page.locator('#statistics')).toBeVisible();
   for (let i = 0; i < 40 && !(await page.locator('.foot :focus').count()); i++) await push(DOWN);
   await expect(page.locator('#achievements > div').last()).toBeInViewport();
   await expect(page.locator('#shop .foot button:focus')).toBeVisible();
