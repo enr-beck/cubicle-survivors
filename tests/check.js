@@ -96,7 +96,10 @@ const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { BASE, critChance, game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
-const { currentBonuses, explain } = await import('../src/ui/equipment.js');
+const { explain } = await import('../src/ui/equipment.js');
+const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
+const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
+  await import('../src/ui/stats.js');
 const { weaponChanges } = await import('../src/ui/traits.js');
 const { MAXED_GEAR } = await import('../src/ui/offers.js');
 const { shareText } = await import('../src/ui/result.js');
@@ -1163,6 +1166,113 @@ const CHECKS = {
     Object.assign(test.S, { character: 'salesrep', upgrades: {} });
     test.reset();
     assert.deepStrictEqual(list(), ['good +1 Waffenplatz', 'bad −1 Ausstattungsplatz']);
+  },
+  'Pause: the table shows every value and its sources add up to it'() {
+    const fields = Object.values(STATS).flatMap(Object.entries),
+      upgrades = Object.fromEntries(Object.keys(CAREER.UPGRADES).map((k) => [k, 1]));
+    Object.assign(test.S, { day: 0, place: 'office', character: 'hero', upgrades: {} });
+    test.reset();
+    for (const [field] of fields) assert.deepStrictEqual(sources(field), [], field);
+    assert.doesNotMatch(statTable(), /good|bad|sicknote/);
+
+    try {
+      for (const character in CAREER.CHARACTERS) {
+        Object.assign(test.S, { character, upgrades });
+        test.reset();
+        const { p } = game;
+        p.p = Object.fromEntries(Object.keys(WEAPONS.PASS).map((k) => [k, 3]));
+        p.extras = { praise: 2, shortcut: 2, cookie: 2 };
+        /* health is added when picking */
+        p.mh += 3 * WEAPONS.PASS.thickskin.gives.hp + 2 * WEAPONS.EXTRAS.cookie.n;
+        for (const [field, { base, factor }] of fields) {
+          const from = {};
+          for (const o of sources(field)) from[o.from] = (from[o.from] || 0) + o.n;
+          const parts = Object.values(from),
+            expected = factor
+              ? parts.reduce((n, part) => n * (1 + part / 100), 100)
+              : parts.reduce((n, part) => n + part, base);
+          assert(Math.abs(valueOf(field) - expected) <= 0.51, `${character} ${field} ${expected}`);
+        }
+        for (const language in LANGUAGES) {
+          setLanguage(language);
+          const all = [statTable(), ...fields.map(([field]) => explainStat(field))].join();
+          assert.doesNotMatch(all, /undefined|NaN|null/, `${language} ${character}`);
+        }
+      }
+      setLanguage('de');
+      Object.assign(test.S, { character: 'it', upgrades: { sicknote: 1 } });
+      test.reset();
+      game.p.p = { caffeine: 1 };
+      assert.match(statTable(), /stat bad" data-stat="hp".*?85</);
+      assert.match(statTable(), /stat good" data-stat="cd".*?79\u00a0%</);
+      assert.match(statTable(), /Krankenschein/);
+      assert.match(
+        explainStat('cd'),
+        /Figur: .*−14\u00a0%.*Koffeintabletten.*−8\u00a0%.*multipliziert/,
+      );
+      /* used up */
+      game.p.rev = 0;
+      assert.doesNotMatch(statTable(), /Krankenschein/);
+    } finally {
+      setLanguage('de');
+    }
+  },
+  'Pause: the cards show the values with which the weapons really attack'() {
+    /* What a weapon leaves behind when it attacks, and the names of the fields there */
+    const TRACES = {
+      stapler: ['shots', { dmg: 'd', pierce: 'pc' }],
+      punch: ['shots', { dmg: 'd', pierce: 'pc' }],
+      blaster: ['shots', { dmg: 'd', bounces: 'bounce' }],
+      spill: ['pools', { dmg: 'd', reach: 'r', duration: 't' }],
+      chair: ['chairs', { dmg: 'd', bounces: 'b', size: 'r' }],
+      rubberband: ['bands', { dmg: 'd', jumps: 'j' }],
+      plant: ['plants', { dmg: 'd', reach: 'R', duration: 't', targets: 'targets' }],
+      briefcase: ['cases', { dmg: 'd', reach: 'reach', size: 'r' }],
+      mail: ['waves', { dmg: 'd', reach: 'R' }],
+      sticky: ['notes', { dmg: 'd', reach: 'R' }],
+    };
+    Object.assign(test.S, { day: 0, place: 'office', character: 'gardener', upgrades: {} });
+    try {
+      for (const k in WEAPONS.WEAP)
+        for (let level = 1; level <= 6; level++) {
+          test.reset();
+          const { p } = game;
+          p.w = { [k]: level };
+          p.p = Object.fromEntries(Object.keys(WEAPONS.PASS).map((g) => [g, 3]));
+          p.cd = { [k]: 0 };
+          spawn('mail', p.x + 60, p.y);
+          const shown = Object.fromEntries(weaponValues(k).map((o) => [o.field, o.value])),
+            close = (real, field) =>
+              assert(
+                Math.abs(real - shown[field]) < 1e-6,
+                `${k} ${level} ${field}: ${real}, shown ${shown[field]}`,
+              );
+          fire(0);
+          if (TRACES[k]) {
+            const [list, names] = TRACES[k],
+              things = game[list];
+            for (const [field, name] of Object.entries(names))
+              /* damage bonuses only count when hitting */
+              close(things[0][name] * (field === 'dmg' ? mulD() : 1), field);
+            /* The darts of a burst follow one by one */
+            if (k !== 'blaster' || level === 6) {
+              if ('count' in shown) close(things.length, 'count');
+              else assert.strictEqual(things.length, 1);
+              close(p.cd[k], 'cd');
+            }
+          }
+          if (k === 'laser' && level < 6) {
+            close(p.lasT, 'duration');
+            close(p.cd[k] - p.lasT, 'cd');
+          }
+          for (const language in LANGUAGES) {
+            setLanguage(language);
+            assert.doesNotMatch(weaponRows(k), /undefined|NaN|null/, `${language} ${k} ${level}`);
+          }
+        }
+    } finally {
+      setLanguage('de');
+    }
   },
   'Sidebar: every weapon and piece of gear is explained at every level in both languages'() {
     Object.assign(test.S, { character: 'hero', upgrades: {} });

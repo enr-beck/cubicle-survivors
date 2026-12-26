@@ -4,6 +4,8 @@
    when levelling up are made from this, so everything that depends on the level belongs here.
    cd: pause in seconds, reach: radius or range, size: radius of the projectile, spin: rotation per second,
    targets: enemies per bite. The projector has no duration because it never goes out.
+   pause: seconds between two uses that are the same at every level, for the laser from going out to coming on.
+   pauseShare: the same as a share of the duration.
    perSecond: the damage applies per second instead of per hit. */
 
 export const WEAP = {
@@ -49,6 +51,7 @@ export const WEAP = {
   spill: {
     i: 'spill',
     perSecond: true,
+    pause: 3,
     mate: 'fruit',
     fields: ['count', 'reach', 'dmg', 'duration'],
     s: [
@@ -62,6 +65,7 @@ export const WEAP = {
   },
   chair: {
     i: 'chair',
+    pause: 2.9,
     mate: 'sneakers',
     requires: 'crowd',
     fields: ['count', 'dmg', 'bounces', 'size'],
@@ -90,6 +94,7 @@ export const WEAP = {
   },
   laser: {
     i: 'laser',
+    pause: 2.4,
     mate: 'battery',
     requires: 'noon',
     fields: ['count', 'dmg', 'reach', 'duration'],
@@ -118,6 +123,7 @@ export const WEAP = {
   },
   plant: {
     i: 'snap',
+    pauseShare: 0.75,
     mate: 'wateringcan',
     requires: 'manager',
     fields: ['count', 'dmg', 'reach', 'duration', 'targets'],
