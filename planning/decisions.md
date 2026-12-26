@@ -15,7 +15,8 @@ Reference values without shop purchases, with all weapons unlocked:
 | Open-plan office | smart | 91 of 160 |
 | Open-plan office | random | 10 of 160, still without the roll |
 | Server room | smart | 89 of 160 |
-| Canteen | smart | 83 of 160 |
+| Canteen | smart | 83 of 160, measured again later 90 of 160 |
+| Executive floor | smart | 73 of 160, still with the bosses for 12:00 and 15:00 and the enemies from the office |
 
 Earlier measurements with the smart bot were between just over 50 and just under 70%, so such fluctuations are normal. With some shop purchases it won 5 of 9 runs each on Monday and at the end of quarter. The server room may be noticeably harder. The bot does not avoid the cables there, so it does worse than a human.
 
@@ -219,6 +220,9 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about a quarter of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
 
+- **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays 75% more and opens with a win in the canteen. It is not part of the daily shift yet, that follows with its own bosses and enemies, see [phase 002](phase-002-executive-floor.md).
+- **Executive board:** The boss of 17:00 consists of three members with 6,000 health each. The one who has the floor attacks and is fully vulnerable, only a quarter of the damage gets through to the others. The day is won once all three are defeated, other bosses in the room do not matter.
+
 ## Foam blaster
 - **Name:** Enrico's idea of a Nerf gun. "Nerf" is a registered trademark, hence the neutral name, "Schaumstoffblaster" in German.
 - **Difference to the stapler:** It does not aim by itself but by the walking direction. In return, the darts bounce on to other enemies.
@@ -331,6 +335,9 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 - **Resolution as a percentage** of the window (100, 75, 50) instead of fixed values such as 1920 × 1080. This way it is right in every window and on a phone, and the picture is never distorted. Menus and displays stay sharp. At 100% the limit of two picture elements per pixel still applies.
 - **Volume:** music and sound effects separately in steps of ten, 100% is the previous volume. The music plays in the settings, so that you can hear the difference.
 - **Screen shake:** off without an explicit choice if the device asks for reduced motion.
+- **Camera, normal or close** (idea confirmed by Enrico on 2026-12-26): normal stays the default. Close enlarges the picture by 30 %, so details are easier to see, but enemies come into view later.
+- **The camera changes no rule:** where enemies appear, where chairs bounce and how far thieves run always follows the normal view (`field()` in `src/canvas.js`), only drawing uses `vis()`. Nothing pops up inside the picture, and the setting is allowed in the daily shift, because close brings no advantage. The bot does not look at the picture, so it cannot measure how much harder close is for people. In exchange, chairs bounce slightly outside the close picture.
+- **Less zoom in small windows:** at least 235 units stay visible in every direction, because copiers, consultants and phones stop up to 230 away. On a phone close therefore only enlarges by about 20 %.
 - **Full screen is not stored,** because browsers only allow it after a click, tap or key press. A button on the controller does not necessarily count, in which case a hint appears. Where the browser does not support full screen, the row is missing.
 
 ## Music
@@ -346,6 +353,23 @@ First in the open-plan office, after the comparison also in the server room and 
 - **Small items on the floor:** `src/graphics/decor.js`, pale and without an outline, so that nobody takes them for enemies, experience or danger. No paper clips, those are experience, no cables in the server room, those are live, and nothing in the canteen that looks like soup or peas. They are not an obstacle and do not change the map. Stains and the areas under the furniture are left out on bought floor coverings.
 - **Desks:** three variants with the same size and in the same places as before, so the difficulty stays the same.
 - **Performance:** Without a graphics card, a frame with 220 enemies took around 23.5 milliseconds before and 25.6 after, in the canteen 26.1 and 27.5.
+
+## Portraits
+Requested by Enrico on 2026-12-26, details chosen by Claude.
+- **Where:** the character cards in the HR office show a large portrait instead of the small figure, and each boss gets one when it appears. In the game itself the figures stay as simple as they are, more detail would only be clutter there.
+- **Outfits:** the head has the same measurements as the small figure, so every outfit fits. `OUTFIT_DETAILS` in `portraits.js` only adds finer lines, a new outfit also works without an entry.
+- **Boss entrance:** about three seconds in a lower corner, on the desktop on the side the boss does not come from. On touch screens always on the left, because the button for the dodge roll is on the right. It does not block the clock or the controls and disappears early if the boss, or an enemy or shot close to the player, is behind it. With "Effects: off" there is no portrait.
+- **New characters and bosses:** a new character needs a portrait, `tests/check.js` checks this. A new boss without one shows its figure from the game until it gets an entry in `boss-portraits.js`.
+
+## Movement of the figures
+Commissioned by Enrico on 2026-12-26. Only for the eye: rules, bot and daily shift are unchanged.
+
+- **Twelve frames per walking cycle** instead of two (`STEPS` in `src/graphics/motion.js`). The feet move against each other, and the one moving forward is lifted.
+- **No extra work for new figures:** anything built from `person()`, `legs()` and `eye()` walks, swings and blinks by itself. In `person()`, `back` is a bag, `tail` is hair hanging behind the head, and `stiff` keeps beards and masks in place. Figures with their own legs use `stride()`.
+- **Blinking:** about every four seconds, at a different moment for each enemy. During a power cut the glowing eyes blink too. Closed eyes use only half the frames.
+- **Reduced motion:** more frames when walking, but no blinking and no swinging hair or bags.
+- **Memory:** frames are drawn when first needed, only as sharp as the screen shows, and discarded at the start of the next run. The white shape after a hit is stored small. With ten kinds of enemies, a boss and an outfit, all pictures together take 29 MB instead of 25 on a phone and a normal screen, and 61 instead of 25 on a sharp large screen.
+- **Speed:** A picture with 220 enemies takes as long as before, 28.9 milliseconds on the desktop and 24.6 instead of 25.2 in phone size (without a graphics card).
 
 ## Outfits and floor coverings
 - **Only for looks:** no influence on values or difficulty. That is why they also apply in the daily shift.

@@ -4,6 +4,37 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.71] - 2026-12-26
+
+### Added
+- New place to work: the executive floor. It opens once you win in the canteen and pays 75% more. You are faster on polished marble, and revolving doors carry you to the other side. Nothing can hurt you inside, but enemies are flung out. ([#70](https://github.com/enr-beck/cubicle-survivors/pull/70))
+- New final boss: the board. Its three members protect each other, only the one who has the floor takes full damage. You win once all three are defeated. ([#70](https://github.com/enr-beck/cubicle-survivors/pull/70))
+- Five music tracks for the executive floor and the achievement “Voted out” for €350. ([#70](https://github.com/enr-beck/cubicle-survivors/pull/70))
+
+## [0.1.70] - 2026-12-26
+
+### Added
+- Large portraits of all eleven characters in the HR office, also in the outfit you bought. ([#69](https://github.com/enr-beck/cubicle-survivors/pull/69))
+- Every boss shows its portrait in a corner of the screen when it appears. It never blocks the controls and makes way when danger is behind it. With “Effects: off” there is no portrait. ([#69](https://github.com/enr-beck/cubicle-survivors/pull/69))
+
+## [0.1.69] - 2026-12-26
+
+### Added
+- Characters, enemies and bosses blink now and then, and hair and bags swing along when walking. With “reduced motion” on your device, both stay still. ([#68](https://github.com/enr-beck/cubicle-survivors/pull/68))
+
+### Changed
+- Walking looks smoother: twelve drawings per cycle instead of two, for your character, enemies and bosses. Feet move against each other and lift off the floor. ([#68](https://github.com/enr-beck/cubicle-survivors/pull/68))
+
+## [0.1.68] - 2026-12-26
+
+### Fixed
+- Leftover merge conflict markers in the rule checks and the documentation, which blocked publishing (for development). ([#67](https://github.com/enr-beck/cubicle-survivors/pull/67))
+
+## [0.1.67] - 2026-12-26
+
+### Added
+- Setting “Camera”: “Close” enlarges the playing field so that details are easier to see, but you spot enemies later. Nothing else changes, also not in the daily shift. ([#66](https://github.com/enr-beck/cubicle-survivors/pull/66))
+
 ## [0.1.66] - 2026-12-26
 
 ### Changed

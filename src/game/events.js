@@ -3,7 +3,7 @@ import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.js';
 import { EVENT } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, mealFactor } from '../state.js';
+import { game, healed, mealFactor } from '../state.js';
 import { solid } from './map.js';
 import { bossAt } from './schedule.js';
 import { say, earn } from './messages.js';
@@ -78,7 +78,7 @@ export function events(dt) {
     if (n) game.cake.foe = 1;
     if (game.p.hp < game.p.mh && hypot(game.p.x - game.cake.x, game.p.y - game.cake.y) < 95) {
       /* Mit Essensmarken heilt dasselbe Stück Kuchen mehr */
-      const f = mealFactor(),
+      const f = healed(mealFactor()),
         h = min(8 * f * dt, game.p.mh - game.p.hp, max(0, game.cake.hp * f));
       game.p.hp += h;
       game.cake.hp -= h / f;

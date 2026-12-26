@@ -13,7 +13,7 @@ const upgradeGroup = (from) => {
 
 export function showStatistics() {
   const t = texts.statistics,
-    { total, daily, places, days, characters, upgrades } = statistics();
+    { total, daily, places, days, stress, characters, upgrades } = statistics();
   $('statisticsTotal').textContent = total.rounds
     ? t.total(total.rounds, total.wins, share(total))
     : t.none;
@@ -22,6 +22,7 @@ export function showStatistics() {
   $('statistics').innerHTML = [
     [texts.daily.place, places, (k) => texts.places[k].name],
     [texts.daily.day, days, (k) => texts.days[k].name],
+    [texts.ui.stress, stress, texts.stress.level],
     [t.upgrades, upgrades, upgradeGroup],
     [texts.daily.character, characters, (k) => texts.characters[k].name],
     [texts.ui.dailyShift, daily.rounds ? [daily] : [], () => t.attempts],

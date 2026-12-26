@@ -81,6 +81,10 @@ export const FOE = {
   queue: { hp: 4000, v: 140, dm: 18, r: 30, xp: 80, boss: true },
   guest: { hp: 1, v: 0, dm: 13, r: 17, xp: 0, boss: true, part: true },
   cook: { hp: 20000, v: 56, dm: 24, r: 46, xp: 120, boss: true },
+  /* executive floor only: the board instead of the boss, see BOARD */
+  ceo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
+  cfo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
+  chro: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
 /* Büroklammer-Dieb: trägt höchstens max Klammern, flieht unterhalb des Abstands shy und
@@ -119,4 +123,16 @@ export const QUEUE = {
   orbit: 150,
   share: 0.35,
   looks: ['guest', 'guest2', 'guest3'],
+};
+/* The board: only the member who has the floor takes full damage, the others take the share guard.
+   turn: how long a member keeps the floor while one, two or three are left. warn: announcement,
+   live: how long a strike can hit, both in seconds. width is half the width of price line and pen stroke. */
+export const BOARD = {
+  members: ['ceo', 'cfo', 'chro'],
+  guard: 0.25,
+  turn: [Infinity, 4.5, 7],
+  warn: { strike: 1, swap: 1.4 },
+  live: 0.3,
+  width: 17,
+  dm: { course: 17, pen: 17 },
 };

@@ -1,6 +1,6 @@
 /* Misst die Schwierigkeit: Der Bot spielt viele Arbeitstage, verteilt auf mehrere Prozesse.
-   node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen]
-                            [--day 0|1|2] [--character hero|intern|...] [--weapons all|start]
+   node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|executive]
+                            [--day 0|1|2] [--stress 0-5] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--file src/main.js]
    Mit --weapons start ist noch nichts freigeschaltet, wie in der ersten Runde.
@@ -83,6 +83,7 @@ async function runPart(o) {
       character: o.character,
       day: +o.day,
       stress: +o.stress,
+      maxStress: { [o.place]: +o.stress },
       place: o.place,
       upgrades: parseUpgrades(o.upgrades),
       money: STAKES[0],

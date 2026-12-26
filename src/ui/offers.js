@@ -5,7 +5,7 @@ import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { pl, extra, game, mealFactor, weaponSlots, gearSlots } from '../state.js';
+import { pl, extra, game, healed, mealFactor, weaponSlots, gearSlots } from '../state.js';
 import { rolledJustNow } from '../game/roll.js';
 import { flare } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';
@@ -121,7 +121,7 @@ function paint() {
       } else if (o.x) {
         n = texts.offers.sandwich;
         ic = 'bread';
-        d = texts.offers.sandwichText(SANDWICH * mealFactor());
+        d = texts.offers.sandwichText(Math.round(healed(SANDWICH * mealFactor())));
       } else if (q) {
         n = texts.gear[o.k].name;
         ic = q.i;
@@ -181,7 +181,7 @@ export function choose(i) {
       game.p.mh += EXTRAS.cookie.n;
       game.p.hp += EXTRAS.cookie.n;
     }
-  } else if (o.x) game.p.hp = min(game.p.mh, game.p.hp + SANDWICH * mealFactor());
+  } else if (o.x) game.p.hp = min(game.p.mh, game.p.hp + healed(SANDWICH * mealFactor()));
   else if (o.ps) {
     game.p.p[o.k] = pl(o.k) + 1;
     const hp = PASS[o.k].gives?.hp || 0;

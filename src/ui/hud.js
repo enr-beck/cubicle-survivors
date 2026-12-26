@@ -1,11 +1,12 @@
 /* Anzeigen während des Spiels. */
-import { $, min, clamp, clock } from '../util.js';
+import { $, max, min, clamp, clock } from '../util.js';
 import { texts } from '../i18n.js';
-import { ROLL } from '../data/days.js';
 import { GOALS } from '../data/goals.js';
 import { game } from '../state.js';
+import { rollPause } from '../game/roll.js';
 import { daySection } from '../game/schedule.js';
 import { icon } from '../graphics/sprites.js';
+import { showEntrance } from './entrance.js';
 
 const last = {};
 const set = (k, v, fn) => {
@@ -22,7 +23,11 @@ function progress() {
   set('p', percent(game.T).toFixed(1), (v) => ($('track').firstElementChild.style.width = v + '%'));
   const marks = bosses.map(({ k, t }) => {
     const status =
-      game.T < t ? '' : game.foes.some((e) => e.k === k && !e.dead) ? 'fighting' : 'done';
+      game.T < t
+        ? ''
+        : game.foes.some((e) => (e.k === k || e.board?.members[0].k === k) && !e.dead)
+          ? 'fighting'
+          : 'done';
     return `<div class="${status}" style="left:${percent(t)}%"><span>${
       k === 'random' ? '?' : `<img src="${icon(k)}" alt="" />`
     }</span><b>${clock(t)}</b></div>`;
@@ -33,13 +38,21 @@ function progress() {
 /* Knopf für die Ausweichrolle, sichtbar nur auf Geräten mit Touch */
 function rollButton() {
   set('i', icon('rollchair'), (v) => ($('roll').firstElementChild.src = v));
-  set('u', Math.ceil((game.p.rollWait / ROLL.every) * 100), (v) => {
+  set('u', Math.ceil((game.p.rollWait / rollPause()) * 100), (v) => {
     $('roll').style.setProperty('--left', v + '%');
     $('roll').className = v ? 'loading' : '';
   });
 }
 
+/* Share of health left, for the board of all members together */
+const bossHealth = (e) => {
+  const all = e.board?.members || [e],
+    sum = (k) => all.reduce((n, o) => n + max(0, o[k]), 0);
+  return sum('hp') / sum('mh');
+};
+
 export function hud() {
+  showEntrance();
   rollButton();
   set('c', clock(game.T), (v) => ($('clock').textContent = v));
   progress();
@@ -76,11 +89,8 @@ export function hud() {
   if (game.boss || game.ev || game.cake)
     $('boss').querySelector('i').style.width =
       clamp(
-        (game.boss
-          ? game.boss.hp / game.boss.mh
-          : game.ev
-            ? game.ev.t / game.ev.n
-            : game.cake.hp / 60) * 100,
+        (game.boss ? bossHealth(game.boss) : game.ev ? game.ev.t / game.ev.n : game.cake.hp / 60) *
+          100,
         0,
         100,
       ) + '%';

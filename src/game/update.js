@@ -15,7 +15,7 @@ import {
   pick,
   clock,
 } from '../util.js';
-import { vis } from '../canvas.js';
+import { field } from '../canvas.js';
 import { DAY, STRESS } from '../data/days.js';
 import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
@@ -27,7 +27,7 @@ import {
   pickupRange,
   experienceFactor,
   mealFactor,
-  stressFactor,
+  healed,
 } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
@@ -35,9 +35,11 @@ import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
 import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
+import { updateBoards } from './board.js';
 import { glide, updateCanteen } from './canteen.js';
 import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
+import { marbleFactor, revolve } from './executive.js';
 import { updateRoll } from './roll.js';
 import { flare, SLOW, updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
@@ -145,7 +147,7 @@ function walk(ix, iy, dt) {
     vy = 0;
   if (l > 0.12) {
     const s = min(1, l),
-      v = game.p.v * speedFactor() * (game.p.slow > 0 ? 0.64 : 1);
+      v = game.p.v * speedFactor() * marbleFactor(game.p) * (game.p.slow > 0 ? 0.64 : 1);
     game.p.dx = ix / l;
     game.p.dy = iy / l;
     vx = game.p.dx * v * s;
@@ -174,7 +176,8 @@ export function update(dt) {
     const b = bossAt(m, game.place);
     if (b) {
       for (const { extra } of STRESS.slice(0, game.stress))
-        if (extra?.[m]) spawn(bossIn(extra[m], game.place));
+        /* it attacks a bit later, so both don't act at the same moment */
+        if (extra?.[m]) spawn(bossIn(extra[m], game.place)).act += 1;
       game.boss = spawn(
         b === 'random' ? bossIn(pick(['printer', 'meeting', 'manager']), game.place) : b,
       );
@@ -197,7 +200,7 @@ export function update(dt) {
   game.rushT -= dt;
   if (game.rushT <= 0) {
     game.rushT = max(22, 40 - m * 2);
-    const [a, b] = vis(),
+    const [a, b] = field(),
       n = 12 + m * 4;
     if (random() < 0.5 || m < 1)
       for (let i = 0; i < n; i++) {
@@ -214,18 +217,22 @@ export function update(dt) {
   /* Spieler */
   updateSwap(dt);
   const [ix, iy] = input();
-  if (!updateRoll(ix, iy, dt)) walk(ix, iy, dt);
+  /* Rolling gets you past a revolving door or out of it */
+  if (updateRoll(ix, iy, dt)) game.p.door = null;
+  else if (!revolve(game.p, dt)) walk(ix, iy, dt);
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;
   game.p.watched -= dt;
-  game.p.hp = min(game.p.mh, game.p.hp + healing() * dt);
+  game.p.hp = min(game.p.mh, game.p.hp + healed(healing() * dt));
   checkGoal();
   regrid();
   events(dt);
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);
+  if (game.state !== 'play') return;
+  updateBoards(dt);
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;
@@ -272,7 +279,7 @@ export function update(dt) {
     c.x += c.vx * dt;
     c.y += c.vy * dt;
     c.rot += dt * 3 * (c.vx < 0 ? -1 : 1);
-    const [a, b] = vis();
+    const [a, b] = field();
     if (c.b > 0) {
       if (abs(c.x - game.p.x) > a - 20 && (c.x - game.p.x) * c.vx > 0) {
         c.vx *= -1;
@@ -411,9 +418,9 @@ export function update(dt) {
         sfx('get');
         game.p.xp += q.v * experienceFactor();
       } else if (q.k === 'bread') {
-        const heal = 35 * mealFactor();
+        const heal = healed(35 * mealFactor());
         game.p.hp = min(game.p.mh, game.p.hp + heal);
-        txt(game.p.x, game.p.y - 44, '+' + heal, '#a8f0a0', 22);
+        txt(game.p.x, game.p.y - 44, '+' + Math.round(heal), '#a8f0a0', 22);
         sfx('get');
       } else if (q.k === 'magnet') {
         for (const o of game.gems) if (o.v) o.go = 300;
@@ -448,7 +455,7 @@ export function update(dt) {
     game.p.lv++;
     if (game.p.lv === 20) earn('greenthumb');
     game.p.need = floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
-    game.p.hp = min(game.p.mh, game.p.hp + 4 * stressFactor('heal'));
+    game.p.hp = min(game.p.mh, game.p.hp + healed(4));
     offer(texts.offers.levelUp(game.p.lv));
   }
 }

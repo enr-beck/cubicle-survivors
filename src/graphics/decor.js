@@ -228,7 +228,62 @@ const CANTEEN = {
   ],
   scuffs: scuffs('rgba(70,42,28,.17)'),
 };
-const ITEMS = { office: OFFICE, server: SERVER, canteen: CANTEEN },
+/* Executive floor. No coins or letters, the board throws those. */
+const EXECUTIVE = {
+  /* Paper strips from the shredder */
+  shreds: [
+    80,
+    (c, r) => {
+      for (let i = 0; i < 13; i++) {
+        const x = (r() + r() - 1) * 28,
+          y = (r() + r() - 1) * 20,
+          s = (r() - 0.5) * 10;
+        stroke(
+          c,
+          i % 3 ? '#c9b3b4' : '#a98f95',
+          2,
+          `M${x} ${y}q${s} ${5 + r() * 4} ${6 - s} ${12 + r() * 5}`,
+        );
+      }
+    },
+  ],
+  cork: [
+    40,
+    (c) => {
+      fill(c, 'rgba(40,12,26,.3)', 'M-7-2H10V9H-7Z');
+      fill(c, '#b08a63', 'M-9-5H3V5H-9Z');
+      fill(c, '#c9a57c', 'M3-7Q10-7 10 0T3 7Z');
+      stroke(c, 'rgba(70,36,20,.5)', 1.4, 'M-5-3v3M-1 0v3');
+    },
+  ],
+  pen: [
+    50,
+    (c) => {
+      stroke(c, 'rgba(40,12,26,.3)', 4.5, 'M-14 3H17');
+      stroke(c, '#2f2a3d', 4.5, 'M-16 0H8');
+      stroke(c, '#c49a4a', 4.5, 'M-3 0H0M8 0H10');
+      stroke(c, '#c49a4a', 2, 'M10 0L16 0');
+    },
+  ],
+  tee: [
+    40,
+    (c) => {
+      stroke(c, 'rgba(40,12,26,.3)', 3, 'M-9 8L9-4');
+      stroke(c, '#c9b3b4', 3, 'M-10 5L6-5');
+      stroke(c, '#c9b3b4', 3, 'M3-10L9-1');
+    },
+  ],
+  report: [
+    70,
+    (c) => {
+      fill(c, 'rgba(40,12,26,.28)', 'M-13-16H17V21H-13Z');
+      fill(c, '#c0aaae', 'M-15-19H14V17H-15Z');
+      stroke(c, 'rgba(90,50,70,.5)', 1.6, 'M-10-13H4M-10 5H9M-10 10H5M-10-1L-4-6L1-3L8-9');
+    },
+  ],
+  scuffs: scuffs('rgba(40,10,24,.2)'),
+};
+const ITEMS = { office: OFFICE, server: SERVER, canteen: CANTEEN, executive: EXECUTIVE },
   images = {};
 
 function image(place, k) {
@@ -250,6 +305,7 @@ const MATS = {
   office: ['desk', 160, 112, 320, 190, 'rgba(22,58,78,.34)', 'rgba(150,208,200,.28)'],
   server: ['rack', 172, 74, 344, 98, 'rgba(24,26,60,.2)', 'rgba(255,217,74,.2)'],
   canteen: ['table', 108, 112, 216, 136, 'rgba(96,56,32,.2)', 'rgba(255,240,214,.2)'],
+  executive: ['longtable', 106, 104, 212, 122, 'rgba(38,14,34,.28)', 'rgba(224,176,74,.4)'],
 };
 
 /* Was in einem Feld liegt: Flächen unter Möbeln, Kabel am Schreibtisch, dazu lose Kleinigkeiten */

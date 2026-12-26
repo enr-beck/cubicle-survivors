@@ -52,6 +52,7 @@
         <span></span>
         <div><i></i></div>
       </div>
+      <div id="entrance" aria-hidden="true"><canvas width="400" height="400"></canvas></div>
       <div id="slots"></div>
       <button id="roll" tabindex="-1" data-label="dodge"><img alt="" /></button>
     </div>
@@ -159,6 +160,14 @@
           </div>
           <p id="resolutionHint"></p>
         </div>
+        <div class="setting" id="camera" role="group" data-label="camera">
+          <span data-text="camera"></span>
+          <div class="segments">
+            <button data-value="far" data-text="cameraFar"></button
+            ><button data-value="near" data-text="cameraNear"></button>
+          </div>
+          <p data-text="cameraHint"></p>
+        </div>
         <div class="setting" id="effects" role="group" data-label="effects">
           <span data-text="effects"></span>
           <div class="segments">
@@ -209,6 +218,9 @@
           <div id="places"></div>
           <h3 data-text="whichDay"></h3>
           <div id="days"></div>
+          <h3 data-text="stress"></h3>
+          <p data-text="stressHint"></p>
+          <div id="stress"></div>
           <h3 data-text="goalTitle"></h3>
           <p id="goalHint"></p>
           <div id="goals"></div>

@@ -8,6 +8,7 @@ import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
 import { offer } from '../ui/offers.js';
 import { slots } from '../ui/equipment.js';
+import { currentStress } from './stress.js';
 import { startGoal } from './goals.js';
 
 export function reset(d) {
@@ -28,6 +29,7 @@ export function reset(d) {
   game.soup = [];
   game.ladles = [];
   game.surf = [];
+  game.strikes = [];
   game.chairs = [];
   game.cases = [];
   game.boss = game.surge = game.swap = null;
@@ -59,7 +61,7 @@ export function reset(d) {
   game.character = CHARACTERS[h.character];
   game.day = DAY_TYPES[h.day];
   game.place = h.place;
-  game.stress = d ? 0 : S.stress;
+  game.stress = d ? 0 : currentStress();
   game.rolls = 3 + extraRolls();
   /* Einmal streichen darf jeder, auch in der täglichen Schicht */
   game.vetoes = 1 + shop('veto');
@@ -83,6 +85,7 @@ export function reset(d) {
     inv: 0,
     walk: 0,
     slow: 0,
+    door: null,
     watched: 0,
     /* Ausweichrolle: Richtung und Restzeit, Sekunden bis zur nächsten */
     roll: null,

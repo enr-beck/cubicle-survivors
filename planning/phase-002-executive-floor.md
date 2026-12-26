@@ -1,6 +1,6 @@
 # Phase 002: Executive floor
 
-**Status:** planned. Enrico decided on 2026-12-26 that the executive floor is coming. Enemies, bosses and numbers below are suggestions by Claude unless stated otherwise.
+**Status:** step 1 is done, the floor is playable. Enrico decided on 2026-12-26 that the executive floor is coming and approved this plan on the same day.
 
 The executive floor becomes the fourth floor. You walk over carpet and marble, get whirled around by revolving doors and meet the executive board at 17:00: three opponents who protect each other.
 
@@ -15,7 +15,7 @@ As on the other floors, everything also affects enemies.
 
 - **Look:** dark red carpet with wide lanes of light marble in between. As furniture, long conference tables made of dark wood, leather armchairs, columns and plants in golden pots.
 - **Marble:** freshly polished. The player and enemies are faster on it, but steer normally. That keeps it different from the soup in the canteen.
-- **Revolving doors:** They stand on the marble and turn slowly. Anyone who walks into one is carried along for half a turn and pushed out on the other side. The player takes no damage from this, enemies are flung out and take some damage. Flying enemies and bosses are not affected.
+- **Revolving doors:** They stand on the marble and turn slowly. Anyone who walks into one is carried along for half a turn and pushed out on the other side. Nothing can hurt the player inside, and the dodge roll gets them out early. Enemies are flung out and take some damage. A door does not take the same figure again for 2.5 seconds. Flying enemies and bosses are not affected.
 
 ## Executive board (17:00)
 The boss in the open-plan office is a loner who charges and throws briefcases. The board never charges, it works together.
@@ -54,7 +54,9 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 | Copier | Signature machine | `autopen` |
 
 ## Difficulty
-- **Target:** The smart bot most recently won 83 of 160 runs in the canteen (52%). On the executive floor it should win 5 to 10 percentage points less often without purchases, so 42 to 47%. The canteen is measured once more before balancing.
+- **Target:** The smart bot most recently won 83 of 160 runs in the canteen (52%). On the executive floor it should win 5 to 10 percentage points less often without purchases, so 42 to 47%. Measured again before step 1, it won 90 of 160 in the canteen (56%).
+- **After step 1:** 73 of 160 runs won (46%). The first version was too hard with 24 of 80. In the revolving doors, which it does not see, the bot was surrounded by enemies, so nothing can hurt the player there any more. Of 91 runs that reached 17:00, it won 73, so the board is noticeably harder than the head cook.
+- **All upgrades, end of quarter:** After step 1 the bot won 51 of 60 runs (85%).
 - **Fully upgraded saves:** With all upgrades, the bot won 56 of 60 runs at the end of quarter in the server room. This is measured here too. The target without purchases takes priority. If it stays too easy with all upgrades, Enrico decides whether there will be something separate for that.
 - **Bot:** It has to see the lanes and the price line on the floor, otherwise the comparison with the canteen is skewed. For now it does not see revolving doors and suction.
 - **Cross-check:** Where shared code changes, the other floors are measured again.
@@ -65,7 +67,7 @@ The executive floor joins with the last pull request, without a start date. Afte
 ## Pull requests
 Every state of `main` goes live immediately. So the executive floor can only be selected once a whole day in it is playable.
 
-1. **Executive floor playable:** surroundings, executive board, selection in the HR office, title picture, five music tracks, texts in both languages and the achievement. For now, printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
+1. **Executive floor playable (done):** surroundings, executive board, selection in the HR office, title picture, five music tracks, texts in both languages and the achievement. For now, printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
 2. **Its own bosses:** paper shredder and golf cart, then the second measurement.
 3. **Its own enemies:** the eight counterparts from the table.
 4. **Completion:** balancing towards the target, inclusion in the daily shift. Measurements move to [decisions.md](decisions.md).

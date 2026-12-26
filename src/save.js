@@ -1,6 +1,6 @@
 /* Spielstand im Browserspeicher. */
 import { max, floor, clamp } from './util.js';
-import { DAY_TYPES, PLACES } from './data/days.js';
+import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 import { LOOKS } from './data/looks.js';
 import { GOALS, STAKES } from './data/goals.js';
@@ -12,6 +12,9 @@ export const save = () => {
     localStorage.setItem('cubicle-survivors-career', JSON.stringify(S));
   } catch (e) {}
 };
+
+/* Unknown stress levels become valid ones */
+const level = (n) => clamp(floor(+n) || 0, 0, STRESS.length);
 
 /* Übernimmt nur Runden mit bekannten Kennungen */
 const loadRounds = (list) =>
@@ -28,6 +31,7 @@ const loadRounds = (list) =>
       character: r.character,
       place: r.place,
       day: r.day,
+      stress: level(r.stress),
       upgrades: max(0, floor(+r.upgrades) || 0),
       won: !!r.won,
       daily: !!r.daily,
@@ -46,7 +50,9 @@ export function loadCareer() {
     achievements: [],
     winners: [],
     place: 'office',
+    /* chosen stress level and the highest unlocked one per floor, see src/game/stress.js */
     stress: 0,
+    maxStress: {},
     /* gekaufte Outfits und Böden, getragenes Outfit und Boden je Stockwerk */
     looks: { owned: [], outfit: '', floors: {} },
     /* Zielvereinbarung für den nächsten Tag: Ziel k und Einsatz stake */
@@ -68,6 +74,8 @@ export function loadCareer() {
       S.achievements = Object.keys(ACHIEVEMENTS).filter((k) => o.achievements?.includes(k));
       if (o.goal && Object.hasOwn(GOALS, o.goal.k) && STAKES.includes(o.goal.stake))
         S.goal = { k: o.goal.k, stake: o.goal.stake };
+      S.stress = level(o.stress);
+      for (const k in PLACES) if (level(o.maxStress?.[k])) S.maxStress[k] = level(o.maxStress[k]);
       S.rounds = loadRounds(o.rounds);
       const { owned, outfit, floors } = o.looks || {};
       S.looks.owned = Object.values(LOOKS)

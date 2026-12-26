@@ -1,7 +1,7 @@
 /* Schnelle Prüfungen der Spielregeln: node tests/check.js */
 import assert from 'node:assert';
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import load from './environment.js';
 
@@ -11,6 +11,7 @@ const days = [
   ['office', 'de'],
   ['server', 'en'],
   ['canteen', 'de'],
+  ['executive', 'en'],
 ].map(
   (options) =>
     new Promise((ok) =>
@@ -45,6 +46,8 @@ const SAVE = {
   character: 'janitor',
   day: 1,
   maxDay: 2,
+  stress: 3,
+  maxStress: { office: 4 },
   achievements: [
     'noon',
     'crowd',
@@ -72,6 +75,7 @@ const SAVE_KEY = 'cubicle-survivors-career';
 
 const storage = {};
 const test = await load(undefined, storage);
+const { NEAR, field, resize, vis } = await import('../src/canvas.js');
 const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
@@ -84,16 +88,18 @@ const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
-const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
+const { spawn, hit, hurt, rim, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
+const { maxStress, currentStress, drawback } = await import('../src/game/stress.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
-const { props } = await import('../src/game/map.js');
+const { props, onMarble, MARBLE, CS } = await import('../src/game/map.js');
+const { DOOR } = await import('../src/game/executive.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -105,8 +111,11 @@ const { goalText } = await import('../src/game/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES } = await import('../src/graphics/badges.js');
 const { ART } = await import('../src/graphics/art.js');
+const { PORTRAITS, paintPortrait } = await import('../src/graphics/portraits.js');
+const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.js');
 const { draw, titleCast } = await import('../src/graphics/render.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
+const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.js');
 
 /* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
 const loadSave = (entries) => {
@@ -1047,8 +1056,24 @@ const CHECKS = {
     p.hp = 0;
     test.finish(false);
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: storage[SAVE_KEY] }).rounds, [
-      { character: 'intern', place: 'server', day: 1, upgrades: 9, won: true, daily: false },
-      { character: 'hero', place: 'office', day: 0, upgrades: 0, won: false, daily: false },
+      {
+        character: 'intern',
+        place: 'server',
+        day: 1,
+        stress: 0,
+        upgrades: 9,
+        won: true,
+        daily: false,
+      },
+      {
+        character: 'hero',
+        place: 'office',
+        day: 0,
+        stress: 0,
+        upgrades: 0,
+        won: false,
+        daily: false,
+      },
     ]);
     const { total, places, days, characters, upgrades } = statistics();
     assert.deepStrictEqual(total, { rounds: 2, wins: 1 });
@@ -1086,7 +1111,15 @@ const CHECKS = {
     assert.strictEqual(test.S.rounds[0].upgrades, 0);
   },
   'Statistik: Unbekannte Einträge fallen beim Laden weg, die ältesten Runden auch'() {
-    const good = { character: 'it', place: 'office', day: 2, upgrades: 3, won: true, daily: false },
+    const good = {
+        character: 'it',
+        place: 'office',
+        day: 2,
+        stress: 4,
+        upgrades: 3,
+        won: true,
+        daily: false,
+      },
       load = (rounds) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, rounds }) });
     const loaded = load([
       null,
@@ -1107,6 +1140,102 @@ const CHECKS = {
     assert.strictEqual(test.S.rounds.length, ROUND_LIMIT);
     assert.strictEqual(test.S.rounds.at(-1).character, 'hero');
     test.S.rounds = [];
+  },
+  'Stress: A win unlocks the next level on this floor only, up to the last one'() {
+    const { S } = test,
+      win = (place, stress, shift) => {
+        startAs('hero', { place, stress, achievements: [...S.achievements] }, shift);
+        test.finish(true);
+      };
+    Object.assign(S, { achievements: [], maxStress: {} });
+    win('office', 5);
+    assert.strictEqual(game.stress, 0);
+    assert.deepStrictEqual([maxStress('office'), maxStress('server')], [1, 0]);
+    win('office', 0);
+    assert.strictEqual(maxStress('office'), 1);
+    for (let n = 1; n <= DAYS.STRESS.length; n++) {
+      win('office', n);
+      assert.strictEqual(game.stress, n);
+      assert.strictEqual(maxStress('office'), Math.min(n + 1, DAYS.STRESS.length));
+    }
+    /* The choice stays, but only counts as far as the floor allows */
+    S.place = 'server';
+    assert.deepStrictEqual([S.stress, currentStress()], [5, 0]);
+    /* A loss unlocks nothing */
+    S.maxStress = { office: 2 };
+    startAs('hero', { stress: 2 });
+    test.finish(false);
+    assert.strictEqual(maxStress('office'), 2);
+  },
+  'Stress: The daily shift has none and unlocks no further level'() {
+    const { S } = test;
+    startAs('hero', { stress: 2, maxStress: { office: 2 } }, day(2026, 12, 29));
+    assert.strictEqual(game.stress, 0);
+    test.finish(true);
+    assert.strictEqual(S.maxStress.office, 2);
+  },
+  'Stress: Each level adds its drawback, keeps the previous ones and pays more'() {
+    const at = (stress) => {
+      const p = startAs('hero', { stress, maxStress: { office: 5 }, money: 0 });
+      p.w = {};
+      p.hp = 50;
+      step();
+      const heal = p.hp - 50;
+      p.hp = 100;
+      p.inv = 0;
+      hurt(10);
+      const damage = 100 - p.hp;
+      test.roll();
+      step();
+      const note = spawn('note', 900, 900).hp,
+        boss = spawn('printer', 900, 900).hp;
+      const wait = p.rollWait;
+      game.T = 480;
+      game.kills = 0;
+      test.finish(true);
+      return { heal, damage, wait, note, boss, money: game.paid };
+    };
+    const base = at(0),
+      close = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max(1, b), `${a} statt ${b}`);
+    const [coffee, pressure, chair, , crunch] = DAYS.STRESS;
+    for (let n = 1; n <= 5; n++) {
+      const now = at(n);
+      close(now.heal, base.heal * coffee.heal);
+      close(now.damage, base.damage * (n >= 2 ? pressure.dm : 1));
+      close(now.wait, base.wait * (n >= 3 ? chair.roll : 1));
+      close(now.note, base.note * (n >= 5 ? crunch.hp : 1));
+      close(now.boss, base.boss);
+      assert(Math.abs(now.money - base.money * (1 + n * DAYS.STRESS_PAY)) <= 1, 'pay ' + n);
+      assert(drawback(n));
+    }
+  },
+  'Stress: From level 4 on, a second boss comes along, and only the final boss ends the day'() {
+    for (const place of Object.keys(DAYS.PLACES))
+      for (const [stress, count] of [
+        [3, 1],
+        [4, 2],
+      ])
+        for (const m of [3, 6, 8]) {
+          startAs('hero', { place, stress, maxStress: { [place]: 5 } });
+          game.p.hp = game.p.mh = 1e9;
+          game.T = m * 60;
+          step();
+          /* The board counts as one */
+          const bosses = game.foes.filter(
+            (e) => e.f.boss && !e.f.part && (!e.board || e.board.members[0] === e),
+          );
+          assert.strictEqual(bosses.length, count, [place, stress, m].join(' '));
+          if (count === 1 || m < 8) continue;
+          const extra = bosses.find((e) => e !== game.boss && !e.board);
+          hit(extra, 1e9);
+          assert.strictEqual(game.won, false);
+          assert(game.boss && !game.boss.dead);
+          const main = game.boss.board?.members || [game.boss];
+          for (const e of [...main]) hit(e, 1e9);
+          for (const e of [...main]) if (!e.dead) hit(e, 1e9);
+          assert.strictEqual(game.won, true);
+        }
+    Object.assign(test.S, { stress: 0, maxStress: {} });
   },
   'Zielvereinbarung: Der Einsatz ist beim Start weg und kommt nur nach einem Sieg doppelt zurück'() {
     const { S } = test;
@@ -1437,7 +1566,7 @@ const CHECKS = {
     assert(GAZE.turn < p.v / 230);
   },
   'Neue Kollegen: Sie kommen in jedem Stockwerk vor, höchstens zwei von jeder Sorte'() {
-    for (const place of ['office', 'server', 'canteen']) {
+    for (const place of Object.keys(DAYS.PLACES)) {
       startIdle();
       game.place = place;
       for (const k of ['sneezer', 'micromanager']) {
@@ -1450,12 +1579,37 @@ const CHECKS = {
   'Stromausfall: Bei jedem Gegner leuchten Augen innerhalb seiner Zeichnung'() {
     const canvas = document.createElement('canvas').getContext('2d');
     for (const k in FOE) {
-      const [w, h, paint] = ART[k],
-        found = findEyes(() => paint(canvas, 1));
-      assert(found.length >= 2, k);
-      for (const { x, y, r } of found)
-        assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k);
+      const [w, h, paint] = ART[k];
+      for (let frame = 0; frame <= STEPS; frame++) {
+        const found = findEyes(() => posed(framePose(frame, true), (f) => paint(canvas, f)));
+        assert(found.length >= 2, k);
+        for (const { x, y, r } of found)
+          assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k + ' ' + frame);
+      }
+      const shut = findEyes(() =>
+        posed(framePose(frameAt(null, true), true), (f) => paint(canvas, f)),
+      );
+      assert(shut.length >= 2 && shut.every((o) => o.shut), k);
     }
+  },
+  'Movement: Walking runs through all frames, standing and reduced motion stay calm'() {
+    const cycle = (shut) =>
+      Array.from({ length: 600 }, (_, i) => frameAt((i / 100) * Math.PI * 2, shut));
+    assert.strictEqual(new Set(cycle(false)).size, STEPS);
+    assert.strictEqual(new Set(cycle(true)).size, STEPS / 2);
+    assert(!cycle(false).includes(frameAt(null)));
+    assert.strictEqual(frameAt(null), 0);
+    for (const frame of cycle(true)) assert(framePose(frame, true).shut);
+    for (const frame of cycle(false)) {
+      const { f, sway, bounce, shut } = framePose(frame, false);
+      assert(Math.abs(f) <= 1 && !shut);
+      assert(sway === 0 && bounce === 0);
+    }
+    const { f, lift, sway, bounce } = framePose(0, true);
+    assert.deepStrictEqual([f, lift, sway, bounce], [0, 0, 0, 0]);
+    /* eyes are closed for a small part of the time only */
+    const closed = Array.from({ length: 11100 }, (_, i) => blinks(i / 1000)).filter(Boolean).length;
+    assert(closed > 300 && closed < 600, closed);
   },
   'Erfolge: Jeder zeigt seine Waffe oder ein eigenes Bild'() {
     const rewarded = Object.entries(CAREER.ACHIEVEMENTS).filter(([, o]) => !o.w);
@@ -1622,6 +1776,50 @@ const CHECKS = {
       setLanguage('de');
     }
   },
+  'Camera: the near view changes what is visible, but no rule'() {
+    const { innerWidth, innerHeight } = globalThis;
+    const view = (camera) => {
+      settings.camera = camera;
+      resize();
+      return vis();
+    };
+    try {
+      test.reset();
+      for (const [w, h, zoom] of [
+        [1920, 1080, 1.3],
+        [1280, 720, 1.3],
+        [360, 740, 1.22],
+        [740, 360, 1.22],
+        [320, 480, 1.1],
+        [280, 280, 1],
+      ]) {
+        const size = `${w} × ${h}`;
+        Object.assign(globalThis, { innerWidth: w, innerHeight: h });
+        const far = view('far');
+        assert.deepStrictEqual(field(), far, size);
+        const near = view('near');
+        assert.deepStrictEqual(field(), far, size);
+        assert.strictEqual(+(far[0] / near[0]).toFixed(2), zoom, size);
+        /* foes that keep their distance stay in the picture */
+        assert.ok(Math.min(...near) >= Math.min(NEAR.view, ...far) - 1e-9, size);
+        for (let i = 0; i < 100; i++) {
+          const [x, y] = rim(),
+            { p } = test.s;
+          assert.ok(Math.abs(x - p.x) > far[0] || Math.abs(y - p.y) > far[1], size);
+        }
+      }
+      /* rules must use field(), never what the camera shows */
+      const folder = path.join(import.meta.dirname, '..', 'src', 'game');
+      for (const file of readdirSync(folder))
+        for (const [, names] of readFileSync(path.join(folder, file), 'utf8').matchAll(
+          /import \{([^}]*)\} from '\.\.\/canvas\.js'/g,
+        ))
+          assert.doesNotMatch(names, /\b(vis|Z|W|H)\b/, file);
+    } finally {
+      Object.assign(globalThis, { innerWidth, innerHeight });
+      view('far');
+    }
+  },
   'Einstellungen: Ungültige Werte werden verworfen, gültige bleiben'() {
     const KEY = 'cubicle-survivors-settings',
       read = (value) => {
@@ -1632,6 +1830,7 @@ const CHECKS = {
         music: 100,
         sounds: 100,
         resolution: 100,
+        camera: 'far',
         shake: null,
         effects: null,
       };
@@ -1642,15 +1841,18 @@ const CHECKS = {
         '{',
         'null',
         '7',
-        '{"music":"laut","resolution":13,"shake":1,"effects":"viel"}',
+        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel"}',
       ])
         assert.deepStrictEqual(read(broken), standard, broken);
       assert.deepStrictEqual(
-        read('{"music":-5,"sounds":34,"resolution":50,"shake":false,"effects":"low"}'),
+        read(
+          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low"}',
+        ),
         {
           music: 0,
           sounds: 30,
           resolution: 50,
+          camera: 'near',
           shake: false,
           effects: 'low',
         },
@@ -1916,6 +2118,193 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
+  'Chefetage: Möbel stehen nie auf dem Marmor, Drehtüren immer'() {
+    startIdle();
+    game.place = 'executive';
+    let doors = 0;
+    for (let i = -12; i < 12; i++)
+      for (let j = -12; j < 12; j++) {
+        const all = props(i, j);
+        for (const { x, y, w, h, k } of all)
+          for (const [u, v] of [
+            [x - w, y],
+            [x + w, y],
+            [x - w, y - h],
+            [x + w, y - h],
+            [x, y - h / 2],
+          ])
+            assert(!onMarble({ x: u, y: v }), `${k} in Feld ${i}, ${j}`);
+        for (const q of all.doors) assert(onMarble(q));
+        doors += all.doors.length;
+      }
+    assert(doors > 50);
+    assert(!onMarble(game.p));
+    assert(DOOR.r < MARBLE.half);
+  },
+  'Chefetage: Auf Marmor sind Spielfigur und Gegner schneller'() {
+    const way = (y) => {
+      const p = startIdle(),
+        right = () => [1, 0];
+      right.manual = true;
+      test.bot(right);
+      game.place = 'executive';
+      Object.assign(p, { x: 620, y });
+      const e = spawn('binder', 1050, y);
+      Object.assign(e, { v: 50 });
+      run(0.5);
+      return [p.x - 620, 1050 - e.x];
+    };
+    /* once on a lane, once between two lanes, without doors or furniture in between */
+    const [fast, slow] = [way(CS - 60), way(CS - 205)];
+    for (const i of [0, 1]) assert(Math.abs(fast[i] / slow[i] - 1.2) < 0.02, `${fast} ${slow}`);
+  },
+  'Chefetage: Die Drehtür setzt auf der anderen Seite ab, schadet Gegnern, aber nicht der Spielfigur'() {
+    const p = startIdle();
+    game.place = 'executive';
+    let door;
+    for (let i = 0; !door; i++) [door] = props(i, 1).doors;
+    Object.assign(p, { x: door.x - DOOR.r + 2, y: door.y });
+    run(DOOR.turn + 0.1);
+    assert(p.x > door.x + DOOR.r && Math.abs(p.y - door.y) < 20, `${p.x - door.x}`);
+    assert.strictEqual(p.hits, 0);
+    /* inside, nothing can hurt the player */
+    Object.assign(p, { x: door.x - 30, y: door.y, doorUntil: 0 });
+    step();
+    hurt(10);
+    assert.strictEqual(p.hits, 0);
+    run(DOOR.turn + 0.1);
+    const x = p.x;
+    run(0.5);
+    assert.strictEqual(p.x, x);
+    /* Enemies are thrown out, flying ones and bosses are left alone */
+    p.x = door.x + 500;
+    p.y = door.y + 150;
+    const [binder, mail, boss] = ['binder', 'mail', 'printer'].map((k) =>
+      spawn(k, door.x - DOOR.r + 2, door.y),
+    );
+    const { hp } = binder;
+    run(0.1);
+    assert(binder.door && !mail.door && !boss.door);
+    run(DOOR.turn);
+    assert(binder.hp <= hp - DOOR.foeDm);
+    /* the dodge roll gets you out */
+    Object.assign(p, { x: door.x - 30, y: door.y, doorUntil: 0, door: null });
+    game.foes = [];
+    step();
+    assert(p.door);
+    test.roll();
+    step();
+    assert(!p.door && p.roll);
+  },
+  'Vorstand: Immer einer hat das Wort, die anderen nehmen nur einen Teil des Schadens'() {
+    const { boss } = fight('ceo', 'executive');
+    step();
+    const { board } = boss;
+    assert.deepStrictEqual(board.members.map((e) => e.k).sort(), [...BOARD.members].sort());
+    const speakers = [];
+    for (let i = 0; i < 30 * 22; i++) {
+      step();
+      assert.strictEqual(board.members.filter((e) => !e.guarded).length, 1);
+      if (speakers.at(-1) !== board.speaker.k) speakers.push(board.speaker.k);
+    }
+    assert.deepStrictEqual(new Set(speakers).size, 3);
+    /* many hits, so critical ones do not matter */
+    const loss = (e) => {
+      const { hp } = e;
+      e.hp = 1e9;
+      for (let i = 0; i < 4000; i++) hit(e, 1);
+      const lost = 1e9 - e.hp;
+      e.hp = hp;
+      return lost;
+    };
+    const ratio = loss(board.members.find((e) => e.guarded)) / loss(board.speaker);
+    assert(Math.abs(ratio - BOARD.guard) < 0.03, `${ratio}`);
+  },
+  'Vorstand: Erst wenn alle drei besiegt sind, ist der Tag gewonnen'() {
+    for (const order of [
+      ['ceo', 'cfo', 'chro'],
+      ['chro', 'ceo', 'cfo'],
+    ])
+      for (const together of [false, true]) {
+        const { boss } = fight('ceo', 'executive');
+        test.S.achievements = [];
+        /* another boss does not change that */
+        const other = spawn('printer', 400, 300);
+        step();
+        const { members } = boss.board;
+        for (const [i, k] of order.entries()) {
+          assert.strictEqual(game.won, false);
+          hit(
+            members.find((e) => e.k === k),
+            1e9,
+          );
+          if (!together) step();
+          if (i === 2) continue;
+          assert(members.includes(game.boss) && !game.boss.dead);
+          assert(!game.gems.some((q) => q.k === 'parcel'));
+        }
+        assert.strictEqual(game.won, true);
+        assert.strictEqual(game.boss, other);
+        assert(!other.dead);
+        assert.strictEqual(game.gems.filter((q) => q.k === 'parcel').length, 1);
+        run(1.5);
+        assert.strictEqual(test.s.state, 'end');
+        assert(test.S.achievements.includes('executive'));
+      }
+  },
+  'Vorstand: Wer allein übrig ist, hat keinen Schutz mehr und behält das Wort'() {
+    const { boss } = fight('ceo', 'executive');
+    step();
+    const [, cfo, last] = boss.board.members;
+    hit(boss, 1e9);
+    hit(cfo, 1e9);
+    for (let i = 0; i < 300; i++) {
+      step();
+      assert(!last.guarded && boss.board.speaker === last);
+    }
+  },
+  'Vorstand: Kurs und Rotstift treffen nach der Ankündigung einmal und nur auf der Linie'() {
+    for (const [y, hits] of [
+      [0, 1],
+      [BOARD.width + 30, 0],
+    ]) {
+      const { p } = fight('ceo', 'executive');
+      game.foes = [];
+      const points = [
+        [-300, 0],
+        [300, 0],
+      ];
+      game.strikes = [{ k: 'pen', points, t: BOARD.warn.strike }];
+      p.y = y;
+      run(BOARD.warn.strike - 0.1);
+      assert.strictEqual(p.hits, 0);
+      run(0.6);
+      assert.strictEqual(p.hits, hits);
+      assert.strictEqual(game.strikes.length, 0);
+    }
+  },
+  'Vorstand: Jedes Mitglied greift auf seine Art an, beim Umstrukturieren tauschen alle die Plätze'() {
+    const { p, boss } = fight('ceo', 'executive');
+    step();
+    const { board } = boss,
+      seen = new Set();
+    let swapped = false;
+    for (let i = 0; i < 30 * 30; i++) {
+      /* never run out of health */
+      p.hp = p.mh;
+      const before = board.swap;
+      step();
+      for (const q of game.strikes) seen.add(q.k);
+      for (const q of game.bad) seen.add(q.k);
+      if (before && !board.swap) {
+        swapped = true;
+        for (const { e, x, y } of before.spots) assert(Math.hypot(e.x - x, e.y - y) < 30);
+        assert.strictEqual(new Set(before.spots.map((q) => q.x + ',' + q.y)).size, 3);
+      }
+    }
+    assert(swapped);
+    assert.deepStrictEqual([...seen].sort(), ['coin', 'course', 'notice', 'pen']);
+  },
   'Schreibtische: Alle drei sind gleich groß, damit das Hindernis zum Bild passt'() {
     for (const k of ['desk2', 'desk3'])
       assert.deepStrictEqual(ART[k].slice(0, 2), ART.desk.slice(0, 2), k);
@@ -1933,6 +2322,14 @@ const CHECKS = {
         file,
       );
     }
+  },
+  'Portraits: Every character has one in every outfit, bosses without one show their figure'() {
+    const c = document.createElement('canvas').getContext('2d');
+    assert.deepStrictEqual(Object.keys(PORTRAITS).sort(), Object.keys(CAREER.CHARACTERS).sort());
+    for (const k in PORTRAITS)
+      for (const outfit of ['', ...Object.keys(LOOKS.outfit)]) paintPortrait(c, k, outfit, 400);
+    for (const k in FOE) if (FOE[k].boss) paintBoss(c, k, 400);
+    assert(hasPortrait('manager') && !hasPortrait('guest'));
   },
   'Titelbild: Es zeigt Boss, Gegner und Möbel des gewählten Stockwerks'() {
     const stand = (place) => titleCast(place).map((o) => o.k);
@@ -1953,6 +2350,7 @@ const CHECKS = {
       ['office', 'printer', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
+      ['executive', 'printer', 'meeting', 'ceo'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
       assert.deepStrictEqual([from, to], [0, 480]);

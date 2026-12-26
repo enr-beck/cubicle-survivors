@@ -1,5 +1,6 @@
 /* Grundformen, aus denen alle Figuren bestehen. */
 import { TAU, PI, min, max } from '../util.js';
+import { stride, sway, bounce, eyesShut } from './motion.js';
 
 export const INK = '#1f1a24';
 
@@ -112,8 +113,39 @@ export const scaled = (q, paint) => (c, f) => {
   for (const o of found?.slice(n) || []) for (const k in o) o[k] *= q;
 };
 
+/* Moves part of a figure, including the remembered eyes */
+export function moved(c, dx, dy, paint) {
+  const n = found?.length;
+  c.save();
+  c.translate(dx, dy);
+  paint();
+  c.restore();
+  for (const o of found?.slice(n) || []) {
+    o.x += dx;
+    o.px += dx;
+    o.y += dy;
+    o.py += dy;
+  }
+}
+
+/* Swings something hanging from the point x, y, such as a bag or long hair */
+export function hanging(c, x, y, angle, paint) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  c.translate(-x, -y);
+  paint();
+  c.restore();
+}
+
 /* Ein Auge: Mitte und Radius, dann Mitte und Radius der Pupille */
 export function eye(c, x, y, r, px, py, pr) {
+  if (eyesShut()) {
+    const w = r * 0.9;
+    trace(c, `M${x - w} ${y}q${w} ${r * 0.8} ${w * 2} 0`, INK, max(2.4, r * 0.32));
+    found?.push({ x, y, r, px, py, pr, shut: true });
+    return;
+  }
   dot(c, x, y, r, '#fff', true);
   dot(c, px, py, pr, INK);
   if (light) dot(c, px - pr * 0.35, py - pr * 0.4, pr * 0.36, '#fff');
@@ -136,71 +168,59 @@ export function eyes(c, x, y, d, r, mad = 1) {
 }
 
 export function legs(c, d, f, h = 8, col = INK) {
-  line(
-    c,
-    [
-      [-d, -h],
-      [-d - f * 3, -1],
-    ],
-    5,
-    col,
-  );
-  line(
-    c,
-    [
-      [d, -h],
-      [d - f * 3, -1],
-    ],
-    5,
-    col,
-  );
+  for (const s of [-1, 1]) {
+    const [x, y] = stride(s, f, 3, h * 0.35);
+    line(
+      c,
+      [
+        [s * d, -h],
+        [s * d + x, -1 + y],
+      ],
+      5,
+      col,
+    );
+  }
 }
 export const curl = (c, f, d) => {
   /* Größe unbekannt, 20 passt zu Haaren, Mützen und Taschen */
   shape(c, new Path2D(d), 20, f, true);
 };
 
-/* bald: Glatze, der Glanz sitzt dann auf der Haut statt auf den Haaren, detail: feine Linien auf der Kleidung */
+/* back: bag that swings, tail: hair hanging behind the head, stiff: hair stays put, for beards and masks
+   bald: Glatze, der Glanz sitzt dann auf der Haut statt auf den Haaren, detail: feine Linien auf der Kleidung */
 export function person(o) {
   const w = o.wide || 0;
   /* outfit: aus outfits.js, darf die eigene Kopfbedeckung ersetzen */
   return (c, f, outfit) => {
     outfit?.back?.(c, f);
-    if (o.back) o.back(c, f);
-    line(
-      c,
-      [
-        [-6, -16],
-        [-6 - f * 5, -3],
-      ],
-      8,
-      o.legs,
-    );
-    line(
-      c,
-      [
-        [6, -16],
-        [6 - f * 5, -3],
-      ],
-      8,
-      o.legs,
-    );
-    line(
-      c,
-      [
-        [-9 - f * 5, -2],
-        [-3 - f * 5, -2],
-      ],
-      5,
-    );
-    line(
-      c,
-      [
-        [4 - f * 5, -2],
-        [10 - f * 5, -2],
-      ],
-      5,
-    );
+    if (o.back) hanging(c, -12, -37, sway() * 0.09, () => o.back(c, f));
+    const head = (paint) => moved(c, 0, bounce() * 0.7, paint),
+      /* Hair moves a bit more than the head it sits on */
+      hair = (paint) => moved(c, sway() * -0.5, bounce() * 0.6, paint);
+    if (o.tail) head(() => hanging(c, 0, -62, sway() * 0.07, () => o.tail(c, f)));
+    for (const s of [-1, 1]) {
+      const [x, y] = stride(s, f, 5, 4);
+      line(
+        c,
+        [
+          [s * 6, -16],
+          [s * 6 + x, -3 + y],
+        ],
+        8,
+        o.legs,
+      );
+    }
+    for (const s of [-1, 1]) {
+      const [x, y] = stride(s, f, 5, 4);
+      line(
+        c,
+        [
+          [s * 6.5 - 3 + x, -2 + y],
+          [s * 6.5 + 3 + x, -2 + y],
+        ],
+        5,
+      );
+    }
     line(
       c,
       [
@@ -245,50 +265,53 @@ export function person(o) {
     o.detail?.(c);
     /* Schatten des Kopfs */
     if (light) box(c, -11.5 - w, -37, 23 + w * 2, 4.5, 2, 'rgba(42,22,74,.24)', false);
-    box(c, -15, -63, 30, 27, 11, o.skin);
-    if (o.bags)
-      line(
-        c,
-        [
-          [-1, -39],
-          [6, -39],
-        ],
-        2,
-      );
-    else {
-      c.save();
-      c.lineWidth = 2;
-      c.beginPath();
-      c.arc(2, -42, 4, 0.4, PI - 0.4);
-      c.stroke();
-      c.restore();
-    }
-    if (light && !o.bags)
-      for (const x of [-10, 11]) dot(c, x, -42.5, 2.8, 'rgba(226,84,76,.28)', false, 1.8);
-    o.hair(c);
-    if (light)
-      trace(
-        c,
-        o.bald ? 'M-9-56Q-7-60-2-60.5' : 'M-11-59Q-8-65-2-66M2-66.4L3.5-66.4',
-        'rgba(255,255,255,.4)',
-        2.4,
-      );
-    if (!outfit?.hat) o.hat?.(c);
-    for (const x of [-4, 8]) {
-      eye(c, x, -48, 4.6, x + 1, -47.5, 2);
+    head(() => {
+      box(c, -15, -63, 30, 27, 11, o.skin);
       if (o.bags)
         line(
           c,
           [
-            [x - 4, -41.5],
-            [x + 3, -41.5],
+            [-1, -39],
+            [6, -39],
           ],
           2,
-          o.bags,
         );
-    }
-    if (o.top) o.top(c);
-    outfit?.top?.(c, f);
+      else {
+        c.save();
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(2, -42, 4, 0.4, PI - 0.4);
+        c.stroke();
+        c.restore();
+      }
+      if (light && !o.bags)
+        for (const x of [-10, 11]) dot(c, x, -42.5, 2.8, 'rgba(226,84,76,.28)', false, 1.8);
+      if (o.stiff) o.hair(c);
+      else hair(() => o.hair(c));
+      if (light)
+        trace(
+          c,
+          o.bald ? 'M-9-56Q-7-60-2-60.5' : 'M-11-59Q-8-65-2-66M2-66.4L3.5-66.4',
+          'rgba(255,255,255,.4)',
+          2.4,
+        );
+      if (!outfit?.hat) o.hat?.(c);
+      for (const x of [-4, 8]) {
+        eye(c, x, -48, 4.6, x + 1, -47.5, 2);
+        if (o.bags)
+          line(
+            c,
+            [
+              [x - 4, -41.5],
+              [x + 3, -41.5],
+            ],
+            2,
+            o.bags,
+          );
+      }
+      if (o.top) o.top(c);
+      outfit?.top?.(c, f);
+    });
   };
 }
 

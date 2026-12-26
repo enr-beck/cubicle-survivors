@@ -1,7 +1,7 @@
 /* Gegner finden, treffen und erscheinen lassen. */
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
-import { vis } from '../canvas.js';
-import { FOE, THEFT, COPY, QUEUE } from '../data/foes.js';
+import { field } from '../canvas.js';
+import { FOE, THEFT, COPY, QUEUE, BOARD } from '../data/foes.js';
 import { PLACES, ROLL, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
@@ -50,7 +50,7 @@ export function target(rng = 560) {
 }
 
 export function rim() {
-  const [a, b] = vis(),
+  const [a, b] = field(),
     s = floor(rnd(0, 4)),
     m = 50;
   return s < 2
@@ -158,6 +158,8 @@ export function hit(e, d, src, kx = 0, ky = 0) {
     return;
   }
   d *= mulD();
+  /* The board protects every member who does not have the floor */
+  if (e.guarded) d *= BOARD.guard;
   const cr = random() < 0.08;
   if (cr) d *= 2;
   d = min(d, e.hp);
@@ -168,7 +170,14 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   const kr = e.f.boss ? 0.05 : 1;
   e.kx += kx * kr;
   e.ky += ky * kr;
-  if (d >= 1) txt(e.x, e.y - e.r - 10, Math.round(d), cr ? '#ffd94a' : '#fff', cr ? 24 : 17);
+  if (d >= 1)
+    txt(
+      e.x,
+      e.y - e.r - 10,
+      Math.round(d),
+      cr ? '#ffd94a' : e.guarded ? '#c9b98a' : '#fff',
+      cr ? 24 : 17,
+    );
   sfx('hit');
   if (e.hp <= 0.01) die(e);
 }
@@ -202,6 +211,9 @@ const disband = (e) => {
   }
 };
 
+/* With stress a second boss may still be around, the display then shows that one */
+const otherBoss = () => game.foes.find((o) => o.f.boss && !o.f.part && !o.dead) || null;
+
 function die(e) {
   e.dead = 1;
   /* Kopien zählen nicht und lassen nichts fallen, sonst wäre der Kopierer eine Goldgrube */
@@ -233,7 +245,7 @@ function die(e) {
   if (e.f.boss) {
     game.bonus += e.f.xp;
     /* Bosse anderer Stockwerke zählen für dieselben Erfolge wie ihre Kollegen im Büro */
-    const role = bossRole(e.k);
+    const role = bossRole(e.board ? e.board.members[0].k : e.k);
     if (role === 'printer') {
       earn('paperjam');
       if (e.hits === game.p.hits) earn('paperless');
@@ -242,12 +254,15 @@ function die(e) {
     sfx('boom');
     game.shake = 14;
     flare('bang', e.x, e.y, 0.8);
-    if (game.boss === e)
-      game.boss = game.foes.find((o) => o.f.boss && !o.f.part && !o.dead) || null;
+    /* Other board members may be left, the board is only defeated with the last one */
+    const next = e.board?.members.find((o) => !o.dead) || null;
+    if (game.boss === e) game.boss = next || otherBoss();
     for (let i = 0; i < 10; i++) gem(e.x + rnd(-60, 60), e.y + rnd(-60, 60), e.f.xp / 10);
+    if (next) return;
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
     game.bad = [];
-    if (e.k === 'cabinet') game.surge = null;
+    if (e.board) game.strikes = [];
+    if (game.surge?.by === e) game.surge = null;
     if (e.k === 'queue') disband(e);
     if (e.k === 'cook') {
       game.ladles = [];

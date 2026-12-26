@@ -4,6 +4,7 @@ import { texts, euro } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun } from '../state.js';
 import { hideTip, showEquipment } from './equipment.js';
+import { currentStress, stressStatus } from '../game/stress.js';
 import { agreement, goalStatus, stakeHint } from '../game/goals.js';
 
 /* Hinweis auf eine neue Version. Neuladen bricht die Runde ab, deshalb erscheint er erst nach ihr. */
@@ -19,7 +20,8 @@ export function show(s) {
   showUpdate();
   if (s === 'title' || s === 'end') labels();
   if (s === 'level') $('levelGoal').textContent = goalStatus();
-  if (s === 'pause') $('pauseGoal').textContent = [goalStatus(), stakeHint()].join(' ').trim();
+  if (s === 'pause')
+    $('pauseGoal').textContent = [stressStatus(), goalStatus(), stakeHint()].join(' ').trim();
   hideTip();
   const choosing = s === 'level' || s === 'pause';
   if (choosing) showEquipment(s);
@@ -35,8 +37,12 @@ export const choiceText = () =>
   texts.characters[S.character].name +
   ', ' +
   (S.place === 'office' ? '' : texts.places[S.place].name + ', ') +
-  texts.days[S.day].name +
+  dayChoice() +
   goalChoice();
+
+/* Stress belongs to the workday, it only shows when there is any */
+const dayChoice = () =>
+  texts.days[S.day].name + (currentStress() ? ', ' + texts.stress.level(currentStress()) : '');
 
 function goalChoice() {
   const goal = agreement();
@@ -50,7 +56,7 @@ export function labels() {
     choice = {
       people: [texts.daily.character, texts.characters[S.character].name],
       places: [texts.daily.place, texts.places[S.place].name],
-      days: [texts.daily.day, texts.days[S.day].name],
+      days: [texts.daily.day, dayChoice()],
       goals: [
         texts.ui.goalTitle,
         goal ? texts.goals[goal.k].name + ', ' + euro(goal.stake) : texts.goal.none,

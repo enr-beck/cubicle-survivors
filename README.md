@@ -40,14 +40,15 @@ Controls:
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
 - Outfits and floor coverings to buy, only for looks
 - Performance target: stake money on a target before the workday and get double back
-- Three floors with their own enemies and bosses: open-plan office, server room and canteen
-- Settings for volume, language, full screen, resolution, effects and screen shake, also from the pause menu
-- 15 music tracks, five per floor, shuffled anew in every run
+- Four floors: open-plan office, server room, canteen and executive floor. The first three have their own enemies and bosses, the executive floor so far has its own final boss
+- Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
+- 20 music tracks, five per floor, shuffled anew in every run
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, and a micromanager under whose gaze weapons reload more slowly
 - Random events, bosses and achievements
 - Exact values when levelling up, for example "+40% damage"
 - Sidebar with all current bonuses when picking and pausing, with an explanation of every weapon and piece of gear
 - Statistics with runs and wins per floor, workday, character and upgrades bought, stored only on your own device
+- Large portraits of the characters in the HR office, also in the bought outfit, and of each boss when it appears
 - Progress bar that shows when the bosses appear
 - Daily shift with the same conditions for everyone and a result to copy
 

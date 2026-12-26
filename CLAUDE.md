@@ -22,8 +22,10 @@
 - `src/lang/`: all game texts, `de.js` and `en.js` with the same structure, `src/i18n.js`: language choice, numbers, money and dates
 - `src/data/`: weapons, enemies, daily schedule, floors, characters, shop, outfits, floor coverings, performance targets, limits for the statistics, music tracks, achievements and what enemies break into (`debris.js`), as plain data
 - `src/game/`: game logic, `update.js` is one time step
+- `src/game/executive.js`, `src/game/board.js`: marble and revolving doors, the executive board
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
-- `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), achievement pictures (`badges.js`), floor coverings to buy (`floors.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
+- `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), achievement pictures (`badges.js`), floor coverings to buy (`floors.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
+- `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
 - `src/ui/`: screens and displays
 - `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build
 - `public/`: manifest and app icons, copied into the build unchanged
@@ -39,6 +41,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 
 ## Rules
 - **State belongs in `game`** if more than one module changes it. Imported variables cannot be reassigned.
+- **Rules never depend on the camera:** code in `src/game/` uses `field()` from `src/canvas.js`, only drawing uses `vis()`.
 - **No game text outside `src/lang/`,** except for the two changelogs. Always add new texts in both languages, and fixed labels in `index.html` via `data-text` and `data-label`. Read texts from `texts` only when displaying them and don't store them, otherwise they stay in the old language after switching.
 - **Modules must not import each other in a circle.**
 - **No backward compatibility until the next minor version** (Enrico, 2026-12-26). Save fields, ids, prices and the daily shift may simply change, without converting older saves and without start dates. If something in a current save gets lost, say so in the pull request. Loading must still only discard broken or unknown values, never fail on them.

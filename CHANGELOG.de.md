@@ -2,6 +2,32 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.71] - 2026-12-26
+
+### Neu
+- Neuer Arbeitsplatz: die Chefetage. Sie öffnet sich nach einem Sieg in der Kantine und zahlt 75 % mehr Gehalt. Auf poliertem Marmor bist du schneller, und Drehtüren bringen dich auf die andere Seite. Darin kann dir nichts passieren, Gegner fliegen dagegen heraus.
+- Neuer Endboss: der Vorstand. Seine drei Mitglieder schützen sich gegenseitig, nur wer gerade das Wort hat, nimmt vollen Schaden. Du gewinnst, wenn alle drei besiegt sind.
+- Fünf Musikstücke für die Chefetage und der Erfolg „Abgewählt“ für 350 €.
+
+## [0.1.70] - 2026-12-26
+
+### Neu
+- Große Porträts aller elf Figuren im Personalbüro, auch mit dem gekauften Outfit.
+- Jeder Boss zeigt beim Auftritt sein Porträt in einer Ecke des Bildschirms. Es stört die Steuerung nicht und verschwindet, wenn dahinter Gefahr droht. Bei „Effekte: Aus“ gibt es kein Porträt.
+
+## [0.1.69] - 2026-12-26
+
+### Neu
+- Spielfiguren, Gegner und Bosse blinzeln ab und zu, Haare und Taschen schwingen beim Laufen mit. Wünscht dein Gerät weniger Bewegung, bleibt beides ruhig.
+
+### Geändert
+- Laufen sieht flüssiger aus: zwölf statt zwei Bilder je Bewegung, bei Spielfigur, Gegnern und Bossen. Die Füße gehen gegeneinander und heben vom Boden ab.
+
+## [0.1.67] - 2026-12-26
+
+### Neu
+- Einstellung „Kamera“: „Nah“ vergrößert das Spielfeld. Details sind besser zu erkennen, Gegner siehst du aber erst später. Sonst ändert sich nichts, auch nicht in der täglichen Schicht.
+
 ## [0.1.65] - 2026-12-26
 
 ### Geändert
