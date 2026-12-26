@@ -13,6 +13,7 @@ import { GOALS, STAKES } from '../data/goals.js';
 import { agreement, goalText } from '../game/goals.js';
 import { showLooks, connectLooks } from './looks.js';
 import { showStatistics } from './statistics.js';
+import { showFoes } from './foes.js';
 
 /* The gear is only mentioned if it is unlocked together with the weapon. */
 function weaponReward(k) {
@@ -82,6 +83,7 @@ export function office() {
     })
     .join('');
   showStatistics();
+  showFoes();
   $('achievementsTitle').textContent = t.achievements(
     S.achievements.length,
     Object.keys(ACHIEVEMENTS).length,

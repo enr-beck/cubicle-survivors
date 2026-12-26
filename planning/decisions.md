@@ -132,6 +132,14 @@ They should show whether the difficulty is right for real players, the bot alone
 - **What counts:** the first end of the run, overtime no longer changes anything. Quitting counts as a loss, otherwise the rate would look too good. Only before 10:00 does it not count, because by then people have usually just changed their mind. Anyone who closes the page in the middle of a run does not show up.
 - **Daily shift:** counted separately, because upgrades don't apply there and all weapons are included.
 
+## Overview of enemies
+Shows who appears on which floor and whom you have already defeated there (Enrico, 2026-12-26). It is in the achievements tab, collapsed like the statistics.
+
+- **Never defeated:** only a shadow with "???", without name, values or time (Enrico, 2026-12-26). Once defeated on any floor, an enemy is known everywhere, but it only counts as defeated on the floors where you beat it.
+- **What counts:** the same as for the enemies dealt with in a run, so no copies made by the copier. The daily shift counts too. Defeats are saved at the end of the run.
+- **Values:** health at 09:00 on a normal day including the compensation for the dodge roll. Speed is relative to the basic speed of the player.
+- **Nothing to maintain:** The list is derived from `DAY`, `BOSSES` and `PLACES` (`src/game/defeated.js`). New enemies only need a name and text in `foes` in both languages. Bosses use their name from `bosses`, and a hint in `foeIntros` can replace the text. `tests/check.js` reports what is missing.
+
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.
 - **Achievement pictures:** Those that unlock a weapon show the weapon. All others have a picture of their own matching the name (`src/graphics/badges.js`) instead of a banknote, the reward is in the text (Enrico, 2026-12-25).

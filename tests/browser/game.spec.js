@@ -98,6 +98,8 @@ test('Save and language are kept after reloading', async ({ page, server, press 
 
 for (const [language, texts] of Object.entries({ de, en }))
   test(`All screens are readable in the language ${language}`, async ({ page, server, press }) => {
+    /* It goes through everything, which takes almost 30 seconds on a slow computer */
+    test.slow();
     /* The same randomness and date in every run, otherwise the displayed texts change */
     await page.addInitScript(() => {
       let seed = 1;
@@ -159,6 +161,22 @@ for (const [language, texts] of Object.entries({ de, en }))
     await press(page.locator('#tab-achievements'));
     await press(page.locator('#statisticsDetails summary'));
     await readable('#statistics', texts.statistics.attempts);
+    /* overview of enemies: first all unknown, then all defeated, one floor after the other */
+    await press(page.locator('#foesDetails summary'));
+    await readable('#foesDetails', texts.foeOverview.unknownText);
+    await page.evaluate(
+      (foes) => {
+        const { S, office } = window.test;
+        for (const place in S.defeated) for (const k of foes) S.defeated[place][k] = 12345;
+        office();
+      },
+      Object.keys({ ...texts.foes, ...texts.bosses }),
+    );
+    for (const place of Object.keys(texts.places)) {
+      await press(page.locator('#foes-' + place));
+      await readable('#foesDetails', texts.foeOverview.health);
+      await expect(page.locator('#foes .unknown')).toHaveCount(0);
+    }
     await readable('#panel-achievements');
     await press(page.locator('#back'));
 

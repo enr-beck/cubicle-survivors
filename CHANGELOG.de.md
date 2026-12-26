@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.73] - 2026-12-26
+
+### Neu
+- Übersicht der Gegner im Personalbüro unter Erfolge: wer dir in welchem Stockwerk begegnet, mit Leben, Schaden, Tempo und wie oft du ihn dort schon besiegt hast. Wen du noch nie besiegt hast, siehst du nur als Schatten.
+
 ## [0.1.71] - 2026-12-26
 
 ### Neu

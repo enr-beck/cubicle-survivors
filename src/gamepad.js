@@ -89,7 +89,11 @@ function read() {
 
 /* Buttons and collapsible headings */
 const SELECTABLE = 'button:enabled, summary',
-  usable = (b) => b.matches(SELECTABLE) && b.getClientRects().length > 0,
+  /* Chrome also measures what is inside collapsed details, although nothing there can be selected */
+  usable = (b) =>
+    b.matches(SELECTABLE) &&
+    b.getClientRects().length > 0 &&
+    !b.closest('details:not([open]) > :not(summary)'),
   /* also the notice about a new version above the screen */
   buttons = () =>
     [$(game.state), $('update')]
