@@ -246,13 +246,21 @@ At 12:00 in the open-plan office, the coffee machine takes turns with the printe
 - **Hot puddles:** seven in a row, in turn at the player's feet and ahead of them. They stay for 6 seconds. A glowing rim and light crema tell them from the coffee of your own weapon.
 - **Steam jet:** turns around once while the machine stands still. The circle shows how far it reaches, arrows show which way it turns. It starts far enough away that even the slowest character gets out of the circle from right next to the machine.
 - **Other enemies** get hurt by both as well.
-- **Achievements:** It counts like the printer for "Paper jam cleared" and "Paperless".
+- **Achievements:** "Descaled", see [achievements of the bosses](#achievements-of-the-bosses).
 - **Difficulty:** the same as with the printer. In 320 runs each, the smart bot won 183 with the printer (57%) and 182 with the coffee machine (57%). Its first version was too easy with 223 of 320 (70%), so its puddles and jet hit harder, the puddles grew and the breaks became shorter. The printer figure is above the target of 50% for the office, probably because of the status effects from version 0.1.90.
+
+## Achievements of the bosses
+Every boss has an achievement of its own (Enrico, 2026-12-26). Names and rewards are suggestions by Claude.
+
+- **Final bosses** already had one through winning on their floor (`achievement` in `PLACES`), nothing changes there. The three members of the board count as one boss.
+- **Bosses at 12:00 and 15:00** have an entry with `boss` in `ACHIEVEMENTS` (`src/data/career.js`) and earn it wherever they are defeated, also in the boss marathon and the daily shift.
+- **Only their own:** "Paper jam cleared" now needs the printer and "Meeting adjourned" the meeting. Before, the bosses of the other floors counted too. The mass email therefore only unlocks with the meeting, which everyone meets on the first floor.
+- **"Paperless"** still counts for every boss at 12:00.
+- **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day.
 
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.
 - **Achievement pictures:** Those that unlock a weapon show the weapon. All others have a picture of their own matching the name (`src/graphics/badges.js`) instead of a banknote, the reward is in the text (Enrico, 2026-12-25).
-- **Achievements:** The server cabinet counts like the printer for "Paper jam cleared" and "Paperless", the hacker like the meeting for "Meeting adjourned". This way, the rubber band and mass email can be unlocked on both floors.
 - **Swapped controls:** 1.6 seconds of warning, then 2.6 seconds swapped, with a ring, arrows and text at the character. The hacker stands still meanwhile. The bot adapts after 0.6 seconds.
 - **Difficulty:** stayed the same. The smart bot won 180 of 400 runs with the printer and meeting, 95 of 200 with the new bosses. Together with the thief and copier it was then 108 of 200.
 
@@ -334,7 +342,7 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 ## Floors
 - **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.
 - **Winning in the server room:** It brings the achievement "Update postponed" with €250 and unlocks the canteen.
-- **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about 12% of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
+- **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting. It pays 50% more and appears in about 12% of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
 
 - **Mail room:** Conveyor belts carry the player and enemies at 70 pixels per second, slower than the slowest character while slowed down. Flying enemies, bosses, a rolling player and XP stay where they are. Parcels fall out of chutes onto marked spots. It pays 75% more, opens with a win in the canteen and appears in about 12% of the daily shifts. Every normal enemy has a counterpart with the same values. Details are in [phase 003](phase-003-mail-room.md).

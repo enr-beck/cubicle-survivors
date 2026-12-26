@@ -2,6 +2,7 @@
 import { floor, rnd, max, random, TAU, sin, cos, pick, min } from '../util.js';
 import { field } from '../canvas.js';
 import { FOE, THEFT, COPY, QUEUE, BOARD, DOG, COMPANY_CAR } from '../data/foes.js';
+import { ACHIEVEMENTS } from '../data/career.js';
 import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
@@ -269,13 +270,11 @@ function die(e) {
       }
   if (e.f.boss) {
     game.bonus += e.f.xp;
-    /* Bosses of other floors count towards the same achievements as their colleagues in the office */
+    const own = Object.keys(ACHIEVEMENTS).find((k) => ACHIEVEMENTS[k].boss === e.k);
+    if (own) earn(own);
+    /* On every floor someone else stands in for the bosses of the office */
     const role = bossRole(e.board ? e.board.members[0].k : e.k);
-    if (role === 'printer') {
-      earn('paperjam');
-      if (e.hits === game.p.hits) earn('paperless');
-    }
-    if (role === 'meeting') earn('meeting');
+    if (role === 'printer' && e.hits === game.p.hits) earn('paperless');
     /* The paper shredder never keeps any XP */
     for (const { v, safe } of e.belly || [])
       gem(e.x + rnd(-110, 110), e.y + rnd(-110, 110), v, safe);

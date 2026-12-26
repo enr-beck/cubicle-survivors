@@ -291,17 +291,36 @@ const CHECKS = {
     defeat('meeting');
     assert.deepStrictEqual(test.S.achievements, ['crowd', 'meeting']);
   },
-  'Bosses: server cabinet and hacker count towards the same achievements as printer and meeting'() {
+  'Achievements: every boss has exactly one of its own, on every floor and in the marathon'() {
+    const own = (k) =>
+      Object.keys(CAREER.ACHIEVEMENTS).filter((id) => CAREER.ACHIEVEMENTS[id].boss === k);
+    const floors = Object.values(DAYS.PLACES),
+      final = floors.map((o) => o.bosses?.manager || 'manager');
+    for (const { k, place } of MARATHON_BOSSES) {
+      assert.strictEqual(own(k).length, final.includes(k) ? 0 : 1, k);
+      if (final.includes(k)) continue;
+      const { boss } = fight(k, place);
+      test.S.achievements = [];
+      game.p.hits++;
+      const { money } = test.S,
+        [id] = own(k);
+      hit(boss, 1e9);
+      assert.deepStrictEqual(test.S.achievements, [id]);
+      assert.strictEqual(test.S.money - money, CAREER.ACHIEVEMENTS[id].g || 0);
+    }
+    assert.strictEqual(new Set(floors.map((o) => o.achievement)).size, floors.length);
+  },
+  'Bosses: whoever comes at 12:00 counts for getting past them without a hit'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'server', achievements: [] });
     test.reset();
     const cabinet = spawn('cabinet', 900, 900);
     test.s.p.hits++;
     hit(cabinet, 1e9);
-    assert.deepStrictEqual(test.S.achievements, ['paperjam']);
+    assert.deepStrictEqual(test.S.achievements, ['cabinet']);
     hit(spawn('cabinet', 900, 900), 1e9);
-    assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless']);
+    assert.deepStrictEqual(test.S.achievements, ['cabinet', 'paperless']);
     hit(spawn('hacker', 900, 900), 1e9);
-    assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless', 'meeting']);
+    assert.deepStrictEqual(test.S.achievements, ['cabinet', 'paperless', 'hacker']);
   },
   'Server cabinet: its cables warn first and then hit, once defeated it switches them off'() {
     const { p, boss } = fight('cabinet');
@@ -357,7 +376,7 @@ const CHECKS = {
     assert.deepStrictEqual([...met].sort(), ['coffeemaker', 'printer']);
     test.S.alternate = false;
   },
-  'Coffee machine: counts like the printer and takes its puddles along'() {
+  'Coffee machine: counts as a boss of 12:00 and takes its puddles along'() {
     const { boss } = fight('coffeemaker', 'office');
     test.S.achievements = [];
     boss.act = 0;
@@ -365,7 +384,7 @@ const CHECKS = {
     assert(game.brews.length > 0);
     hit(boss, 1e9);
     assert.strictEqual(game.brews.length, 0);
-    assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless']);
+    assert.deepStrictEqual(test.S.achievements, ['coffeemaker', 'paperless']);
   },
   'Coffee machine: puddles warn first, stay hot for a while and also hit enemies where they land'() {
     const { puddle } = COFFEE,
@@ -2880,7 +2899,7 @@ const CHECKS = {
     step();
     assert.strictEqual(guests().length, 0);
     assert.strictEqual(game.kills, kills + 1);
-    assert(test.S.achievements.includes('meeting'));
+    assert(test.S.achievements.includes('queue'));
   },
   'Head cook: the ladle strike only hits whoever stays in the circle, and leaves soup'() {
     for (const [x, hits] of [
@@ -3055,7 +3074,7 @@ const CHECKS = {
       assert(boss.hp < hp);
     }
     hit(boss, 1e9);
-    assert(test.S.achievements.includes('paperjam'));
+    assert(test.S.achievements.includes('tube'));
   },
   'Guard dog: three leaps along the line shown, then it is out of breath and takes more damage'() {
     const { p, boss } = fight('dog', 'mailroom');
@@ -3134,7 +3153,7 @@ const CHECKS = {
   'Guard dog: once defeated, it trots off and counts like the meeting'() {
     const { p, boss } = fight('dog', 'mailroom');
     hit(boss, 1e9);
-    assert(test.S.achievements.includes('meeting'));
+    assert(test.S.achievements.includes('dog'));
     const [stray] = game.strays,
       { hits } = p;
     assert(stray);
@@ -3355,7 +3374,7 @@ const CHECKS = {
     assert.strictEqual(game.bad.length, fan.n);
     hit(boss, 1e9);
     assert.deepStrictEqual([game.walls, game.bad], [[], []]);
-    assert(test.S.achievements.includes('paperjam'));
+    assert(test.S.achievements.includes('rollshelf'));
   },
   'Data protection officer: black bars announce themselves, stay for a while and can be left in time'() {
     const { bar } = PRIVACY,
@@ -3429,7 +3448,7 @@ const CHECKS = {
       assert(game.bars.length);
       hit(boss, 1e9);
       assert.deepStrictEqual([game.bars, game.deadline], [[], null]);
-      assert(test.S.achievements.includes('meeting'));
+      assert(test.S.achievements.includes('privacy'));
     }
   },
   'Archivist: attacks take turns, and defeating the archivist ends the day'() {
@@ -3621,7 +3640,7 @@ const CHECKS = {
       if (defeated) {
         hit(boss, 1e9);
         assert.strictEqual(total(), before + boss.f.xp);
-        assert(test.S.achievements.includes('paperjam'));
+        assert(test.S.achievements.includes('shredder'));
       } else {
         run(0.5);
         assert.strictEqual(total(), before);
@@ -3671,7 +3690,7 @@ const CHECKS = {
     run(9);
     assert(ball.x < p.x - A, 'it does not bounce a second time');
     hit(boss, 1e9);
-    assert(test.S.achievements.includes('meeting'));
+    assert(test.S.achievements.includes('golfcart'));
   },
   'Board: one member always has the floor, the others only take part of the damage'() {
     const { boss } = fight('ceo', 'executive');
