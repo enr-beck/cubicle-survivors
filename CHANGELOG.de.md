@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.49] - 2026-12-26
+## [0.1.50] - 2026-12-26
 
 ### Geändert
 - Feinere Grafik im Großraumbüro: Figuren, Gegner, Bosse und Möbel haben Licht, Schatten und viele kleine Details.
@@ -10,6 +10,11 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Behoben
 - Die Blätter der Büropflanzen sind an den Seiten nicht mehr abgeschnitten.
+
+## [0.1.49] - 2026-12-26
+
+### Behoben
+- In der Kantine stehen wieder Tablettwagen statt des Rollkoffers.
 
 ## [0.1.47] - 2026-12-26
 

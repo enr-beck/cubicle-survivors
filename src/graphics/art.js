@@ -2729,7 +2729,7 @@ export const ART = {
       for (const x of [-56, 0, 56]) dot(c, x, -14, 14, '#dc3a35', true, 6);
     },
   ],
-  trolley: [
+  traycart: [
     64,
     96,
     (c) => {
