@@ -1,6 +1,6 @@
 # Phase 003: Mail room
 
-**Status:** steps 1 and 2 are done. Enrico commissioned the mail room on 2026-12-26, wanted a plan first and merged it on the same day. Names, values and attacks below are suggestions by Claude.
+**Status:** done. Enrico commissioned the mail room on 2026-12-26, wanted a plan first and merged it on the same day. Names, values and attacks below are suggestions by Claude.
 
 The mail room becomes the fourth floor, between the canteen and the executive floor. Conveyor belts carry you and the enemies along, and at 17:00 the parcel sorting machine is waiting.
 
@@ -69,7 +69,7 @@ Every state of `main` goes live immediately. So the mail room can only be select
 
 1. **Mail room playable (done):** belts, chutes, parcel sorting machine with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement, new pay and order of the floors. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
 2. **Its own bosses (done):** pneumatic tube and guard dog with portraits, then the second measurement.
-3. **Its own enemies and completion:** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
+3. **Its own enemies and completion (done):** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
 
 ## Checks
 - **`tests/check.js`:**

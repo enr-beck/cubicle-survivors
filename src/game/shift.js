@@ -6,7 +6,15 @@ import { CHARACTERS } from '../data/career.js';
 export const shiftDate = (d) => new Date(d + 'T12:00');
 
 const placeOn = (r) =>
-  r < 0.4 ? 'office' : r < 0.6 ? 'server' : r < 0.8 ? 'canteen' : 'executive';
+  r < 0.4
+    ? 'office'
+    : r < 0.55
+      ? 'server'
+      : r < 0.7
+        ? 'canteen'
+        : r < 0.85
+          ? 'mailroom'
+          : 'executive';
 
 export function dailyShift(t = new Date()) {
   const j = t.getFullYear(),
