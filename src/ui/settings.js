@@ -4,7 +4,7 @@ import { texts } from '../i18n.js';
 import { game } from '../state.js';
 import { cv, resize, shaking } from '../canvas.js';
 import { settings, changeSetting, VOLUME_STEP } from '../settings.js';
-import { sound, isMuted, applyVolume, sfx } from '../sound.js';
+import { audio, sound, isMuted, applyVolume, sfx } from '../sound.js';
 import { show } from './screens.js';
 
 /* Auf dem iPhone kann der Browser keine Seite im Vollbild zeigen */
@@ -16,7 +16,7 @@ const press = (id, value) => {
 };
 function refresh() {
   press('soundSwitch', isMuted() ? 'off' : 'on');
-  for (const k of ['music', 'effects'])
+  for (const k of ['music', 'sounds'])
     $(k).querySelector('output').textContent = texts.percent(settings[k]);
   press('fullscreen', document.fullscreenElement ? 'on' : 'off');
   press('resolution', settings.resolution);
@@ -64,13 +64,13 @@ const actions = {
   },
   shake: (value) => changeSetting('shake', value === 'on'),
 };
-for (const k of ['music', 'effects'])
+for (const k of ['music', 'sounds'])
   actions[k] = (value) => {
     changeSetting(k, clamp(settings[k] + value * VOLUME_STEP, 0, 100));
     applyVolume();
     /* lauter stellen und nichts hören wäre verwirrend */
     if (value > 0 && isMuted()) sound();
-    if (k === 'effects') sfx('get');
+    if (k === 'sounds') sfx('get');
   };
 
 $('settings').onclick = (e) => {
@@ -83,6 +83,8 @@ addEventListener('resize', refresh);
 
 function open(from) {
   game.settingsFrom = from;
+  /* vor der ersten Runde ist der Ton noch nicht gestartet */
+  audio();
   $('settingsStatus').textContent = '';
   refresh();
   show('settings');

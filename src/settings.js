@@ -10,10 +10,10 @@ export const VOLUME_STEP = 10;
 /* Ungültige Werte werden verworfen. shake bleibt null, bis jemand selbst wählt:
    Dann entscheidet, ob das Gerät weniger Bewegung wünscht. */
 export function loadSettings() {
-  const settings = { music: 100, effects: 100, resolution: 100, shake: null };
+  const settings = { music: 100, sounds: 100, resolution: 100, shake: null };
   try {
     const o = JSON.parse(localStorage.getItem(KEY)) || {};
-    for (const k of ['music', 'effects'])
+    for (const k of ['music', 'sounds'])
       if (Number.isFinite(o[k]))
         settings[k] = clamp(Math.round(o[k] / VOLUME_STEP) * VOLUME_STEP, 0, 100);
     if (RESOLUTIONS.includes(o.resolution)) settings.resolution = o.resolution;

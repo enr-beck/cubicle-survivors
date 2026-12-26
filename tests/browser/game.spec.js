@@ -496,7 +496,7 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await page.keyboard.press('KeyM');
   await expect(button('soundSwitch', 'off')).toHaveAttribute('aria-pressed', 'true');
   /* lauter stellen schaltet den Ton wieder an */
-  await press(button('effects', 1));
+  await press(button('sounds', 1));
   await expect(button('soundSwitch', 'on')).toHaveAttribute('aria-pressed', 'true');
 
   await press(button('fullscreen', 'on'));
@@ -512,9 +512,19 @@ test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async
   await press(page.locator('#resume'));
   await expect(page.locator('#slots')).toContainText(en.hud.weapons);
 
+  /* auch ohne laufende Runde hört man in den Einstellungen die Musik */
+  await page.addInitScript(() => {
+    globalThis.notes = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...values) {
+      globalThis.notes++;
+      return start.apply(this, values);
+    };
+  });
   await page.reload();
   expect(await width()).toBe(Math.floor(full / 2));
   await press(page.locator('#titleSettings'));
+  await expect.poll(() => page.evaluate(() => globalThis.notes)).toBeGreaterThan(0);
   await expect(page.locator('#music output')).toHaveText(en.percent(80));
   await expect(button('shake', 'off')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');

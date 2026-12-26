@@ -16,7 +16,7 @@ export default {
     off: 'Off',
     sound: 'Sound',
     music: 'Music',
-    effects: 'Sound effects',
+    sounds: 'Sound effects',
     quieter: 'Quieter',
     louder: 'Louder',
     fullscreen: 'Full screen',
