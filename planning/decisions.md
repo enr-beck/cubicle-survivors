@@ -521,6 +521,7 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - **Readable texts:** at least 12 pixels and a contrast of 4.5 to 1 (WCAG AA), 3 to 1 for large type and disabled buttons. The tests do not see text drawn onto the canvas.
 - **No screenshot comparisons:** They fail on every small graphics change.
 - **No full workdays in the browser:** The bot plays those much faster in Node.
+- **No CI for Markdown only:** Pushes that only change Markdown files skip CI (Enrico, 2026-12-26). `CHANGELOG.md` and `CHANGELOG.de.md` are the exception, because they are part of the build and `tests/check.js` compares them. If CI ever becomes a required check for `main`, this has to change: skipped workflows leave such pull requests waiting forever.
 - **CI run time:** Game rules and browser tests run in two jobs at the same time, publishing only happens after both. More than two browser tests at the same time bring nothing on GitHub's machines, measured twice each: 22 to 23 s with two, 20 to 26 s with three and 22 to 26 s with four.
 - Testing is done with Chromium only. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
 
