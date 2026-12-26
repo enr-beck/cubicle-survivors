@@ -1,5 +1,5 @@
 /* Alle Figuren und Gegenstände als [Breite, Höhe, Zeichenfunktion]. Ursprung an den Füßen, gezeichnet nach oben. */
-import { TAU, PI } from '../util.js';
+import { TAU, PI, sin, cos } from '../util.js';
 import {
   INK,
   box,
@@ -13,6 +13,9 @@ import {
   person,
   scaled,
   clip,
+  lit,
+  trace,
+  SHINE,
 } from './primitives.js';
 
 /* Tablett mit Teller, wie es die Gäste der Warteschlange vor sich hertragen */
@@ -20,6 +23,93 @@ const servingTray = (c) => {
   box(c, -17, -25, 34, 7, 3, '#5b8fb0');
   dot(c, -4, -27, 9, '#fff', true, 4);
   box(c, 7, -35, 7, 11, 2, '#ffd94a');
+};
+
+/* Schreibtisch: Platte, Rückwand und Rollcontainer */
+const desktop = (c) => {
+  box(c, -70, -52, 140, 50, 4, '#8e5a38');
+  trace(c, 'M-64-20Q-40-24-14-20T26-19M-64-12Q-30-9 0-13T28-11');
+  box(c, 28, -29, 38, 26, 3, '#a86d45');
+  for (const y of [-24, -12]) trace(c, `M42 ${y}l10 0`, INK, 3);
+  trace(c, 'M31-16.5L63-16.5', INK, 1.8);
+  box(c, -70, -70, 140, 40, 5, '#d79a63');
+  trace(
+    c,
+    'M-62-36Q-30-40 0-36T62-37M20-64Q40-67 62-63M-64-52Q-50-54-40-51',
+    'rgba(122,66,30,.4)',
+    1.6,
+  );
+  /* Kabeldurchlass */
+  dot(c, 60, -63, 3, '#7b4527', false, 2);
+};
+/* Bildschirm mit Fenstern und Spiegelung, w ist die Breite */
+const monitor = (c, x, w, screen = '#8fd3cf') => {
+  const dark = screen === '#28324a',
+    X = x + 6,
+    W = w - 12;
+  box(c, x + w / 2 - 14, -66, 28, 8, 3, '#4b4562');
+  box(c, x, -112, w, 46, 5, '#4b4562');
+  box(c, X, -106, W, 33, 2, screen, false);
+  if (dark)
+    trace(c, `M${X + 4}-100l12 0M${X + 8}-94l18 0M${X + 8}-88l10 0M${X + 4}-82l20 0`, '#8ff0a8', 2);
+  else {
+    box(c, X + 4, -102, W * 0.55, 19, 1.5, '#fff', false);
+    box(c, X + 4, -102, W * 0.55, 5, 1.5, '#3d6fd1', false);
+    trace(c, `M${X + 7}-93l${W * 0.36} 0M${X + 7}-88l${W * 0.24} 0`, '#8c98a6', 1.6);
+    box(c, X + W * 0.6, -94, W * 0.3, 16, 1.5, '#ffd94a', false);
+  }
+  poly(
+    c,
+    [
+      [X + W * 0.62, -106],
+      [X + W * 0.8, -106],
+      [X + W * 0.5, -73],
+      [X + W * 0.32, -73],
+    ],
+    'rgba(255,255,255,.2)',
+    false,
+  );
+  dot(c, x + w - 6, -69.5, 1.3, '#8ff0a8');
+  /* Zettel am Rand */
+  box(c, x - 3, -78, 9, 9, 1, '#ffd94a', false);
+};
+const keyboard = (c, x) => {
+  box(c, x, -53, 40, 12, 3, '#efe9da');
+  trace(
+    c,
+    `M${x + 5}-49.5l30 0M${x + 5}-45.5l5 0M${x + 13}-45.5l14 0M${x + 30}-45.5l5 0`,
+    undefined,
+    2,
+  );
+  dot(c, x + 48, -46, 4, '#efe9da', true, 5);
+};
+const papers = (c) => {
+  poly(
+    c,
+    [
+      [-64, -58],
+      [-46, -62],
+      [-41, -42],
+      [-60, -38],
+    ],
+    '#e2e9f2',
+  );
+  poly(
+    c,
+    [
+      [-60, -60],
+      [-42, -63],
+      [-38, -44],
+      [-57, -41],
+    ],
+    '#fff',
+  );
+  trace(c, 'M-55-56l11-2M-54-52l11-2M-53-48l7-1', '#8c8494');
+};
+const mugOnDesk = (c, x, col = '#dc3a35', y = -46) => {
+  trace(c, `M${x + 13} ${y - 10}q7 0 6 4t-6 4`, INK, 3);
+  box(c, x, y - 14, 13, 14, 3, col);
+  dot(c, x + 6.5, y - 13, 4.5, '#6b3d22', false, 1.6);
 };
 
 export const ART = {
@@ -46,6 +136,12 @@ export const ART = {
           ],
           '#dc3a35',
         ),
+      detail: (c) => {
+        trace(c, 'M-7-36l3 4M8-36l-3 4');
+        trace(c, 'M-1-31l3 1.5M-2-26l4 2', 'rgba(255,255,255,.55)');
+        box(c, 6, -31, 5, 5, 1, '#c3cbe0', false);
+        trace(c, 'M8-34L8-29', '#3d6fd1', 1.6);
+      },
       hair: (c) =>
         curl(c, '#5a3825', 'M-17-50Q-19-70-3-68Q2-74 8-68Q19-66 16-51Q10-59 3-58Q-8-57-17-50Z'),
     }),
@@ -72,6 +168,9 @@ export const ART = {
           '#dc3a35',
         );
         box(c, -5, -28, 10, 9, 2, '#fff');
+      },
+      detail: (c) => {
+        trace(c, 'M-3-25.5l6 0M-3-22.5l4 0', '#8c8494');
       },
       hair: (c) => curl(c, '#d5542b', 'M-17-48Q-20-70 0-70Q20-70 16-49Q13-58 7-60Q-2-52-17-48Z'),
     }),
@@ -106,6 +205,11 @@ export const ART = {
           '#2c5691',
         );
         dot(c, 0, -24, 2.5, '#ffd94a');
+      },
+      bald: true,
+      detail: (c) => {
+        trace(c, 'M-6-20l12 0M-7-29l14 0', 'rgba(255,255,255,.35)');
+        trace(c, 'M11-22l0 5M9-17l4 0', '#c9c4cf', 2);
       },
       hair: (c) => {
         curl(c, '#c9c4cf', 'M-10-43Q1-50 13-43Q12-34 2-37Q-8-34-10-43Z');
@@ -156,6 +260,9 @@ export const ART = {
           '#8ff0a8',
         );
       },
+      detail: (c) => {
+        trace(c, 'M-10-18L10-18M7-25l3 0');
+      },
       hair: (c) => {
         curl(c, '#28202f', 'M-17-46Q-21-70 0-70Q20-70 17-46L13-56L-13-56Z');
         c.save();
@@ -200,6 +307,10 @@ export const ART = {
         box(c, -8, -28, 15, 13, 2, '#28202f');
         box(c, -5, -26, 9, 3, 1, '#8ff0a8', false);
         for (const x of [-4, 0, 4]) dot(c, x - 0.5, -19, 1.3, '#fff');
+      },
+      detail: (c) => {
+        trace(c, 'M-9-33l-2 6M9-33l2 6');
+        trace(c, 'M-4-24.8l4 0', SHINE, 1);
       },
       hair: (c) => curl(c, '#8c6a4f', 'M-17-48Q-20-70 0-70Q20-70 17-48Q14-59 4-61Q-8-60-17-48Z'),
       top: (c) => {
@@ -268,6 +379,12 @@ export const ART = {
         );
         box(c, 15, -32, 14, 4, 2, '#8a4f2c');
       },
+      bald: true,
+      detail: (c) => {
+        trace(c, 'M-5-22l10 0l0 5M-5-22l0 5');
+        trace(c, 'M18-26l1 7', 'rgba(143,199,234,.9)', 1.8);
+        dot(c, 0, -28, 2.2, '#f4ead2');
+      },
       hair: (c) => {
         curl(c, '#3a2620', 'M-16-46Q-15-33 1-33Q17-33 16-46Q11-41 2-43Q-9-41-16-46Z');
         line(
@@ -335,6 +452,10 @@ export const ART = {
         );
         dot(c, 28, -27, 3, '#ff4a3d');
       },
+      detail: (c) => {
+        trace(c, 'M-8-36L-1-20M8-36L1-20', 'rgba(255,255,255,.3)', 1.6);
+        trace(c, 'M20-23l4-2.6', SHINE, 1);
+      },
       hair: (c) => curl(c, '#77707f', 'M-17-47Q-21-69-2-70Q17-72 17-57Q6-64-7-60Q-12-57-12-49Z'),
       top: (c) => {
         for (const [a, b] of [
@@ -383,6 +504,9 @@ export const ART = {
             2,
             '#fff',
           );
+      },
+      detail: (c) => {
+        trace(c, 'M-2-24l0 4l8 0');
       },
       hair: (c) => {
         curl(c, '#e0a63a', 'M-16-50Q-16-60 0-60Q16-60 16-50Q10-57 5-53Q1-58-3-53Q-9-58-16-50Z');
@@ -433,6 +557,10 @@ export const ART = {
         );
         curl(c, '#a8e07a', 'M0-18Q-7-20-6-27Q0-26 0-18Q1-26 7-27Q7-20 0-18Z');
       },
+      detail: (c) => {
+        trace(c, 'M-7-29l14 0', 'rgba(255,255,255,.35)');
+        trace(c, 'M0-19Q3-22 5-25M0-19Q-2-22-4-24', '#4d8a4a', 1.2);
+      },
       hair: (c) => {
         curl(c, '#2b1c1a', 'M-17-47Q-18-62 0-62Q18-62 17-47Q12-56 3-57Q-8-56-17-47Z');
       },
@@ -476,6 +604,9 @@ export const ART = {
         ],
         '#d9a92a',
       );
+      /* Klebestreifen und Gekritzel */
+      trace(c, 'M-11-32.5L11-34', 'rgba(255,255,255,.45)', 3);
+      trace(c, 'M-10-17l4 0M-10-10.5l8 0l3-.5M9-29l3 0');
       eyes(c, 0, -24, 6, 4.4);
       line(
         c,
@@ -514,8 +645,12 @@ export const ART = {
         ],
         '#e2e9f2',
       );
+      /* Falze und Briefmarke */
+      trace(c, 'M-16-11L-6-19M16-11L6-19M-24-27l-5-3M24-27l5-3');
+      box(c, -15, -16, 5, 5, 0.5, '#8fc7ea', false);
       eyes(c, 0, -24, 7, 4.6);
       dot(c, 16, -34, 6, '#dc3a35', true);
+      trace(c, 'M14-36.5l1.5-1', SHINE, 2);
     },
   ],
   binder: [
@@ -544,9 +679,13 @@ export const ART = {
         2,
         '#8c8494',
       );
+      /* Rückenfalz, Nieten und Lochring */
+      trace(c, 'M-13-39L-13-12M4.5-40L4.5-10');
+      for (const y of [-54, -12]) dot(c, 11.5, y, 1.4, '#ffd9b8');
       eyes(c, -1, -33, 7, 5);
       dot(c, -1, -18, 6, INK);
       dot(c, -1, -18, 3, '#ef7f3a');
+      trace(c, 'M-4.5-20Q-3.5-22.5-1-22.6', SHINE, 1.6);
     },
   ],
   phone: [
@@ -576,6 +715,7 @@ export const ART = {
         false,
       );
       dot(c, 0, -19, 9, '#fff', true);
+      trace(c, 'M-15-12L6-12M-16-10L8-10');
       eyes(c, 0, -20, 4, 3, 0);
       line(
         c,
@@ -599,6 +739,8 @@ export const ART = {
       box(c, -22, -5, 44, 9, 4, '#dc3a35');
       box(c, -24, -7, 13, 16, 5, '#dc3a35');
       box(c, 11, -7, 13, 16, 5, '#dc3a35');
+      trace(c, 'M-20-4.5L-15-4.5M15-4.5L20-4.5M-8-2.8L6-2.8', 'rgba(255,255,255,.6)', 2);
+      trace(c, 'M-20 5l5 0M-20 2.5l5 0M15 5l5 0M15 2.5l5 0');
       c.restore();
     },
   ],
@@ -610,6 +752,13 @@ export const ART = {
       box(c, -21, -54, 42, 46, 4, '#fff');
       box(c, -21, -54, 42, 14, 4, '#dc3a35');
       for (const x of [-11, 11]) box(c, x - 2.5, -60, 5, 11, 2, '#b9b3c4');
+      /* Seitenstapel, Kästchen und Lichtkante der Ringe */
+      trace(
+        c,
+        'M-18-10.5L18-10.5M-18-12.8L-14-12.8M14-12.8L18-12.8M-17-37l3 0M-17-34l3 0M14-37l3 0M14-34l3 0M-17-24l2 0M15-24l2 0',
+      );
+      trace(c, 'M-4-49l8 0', 'rgba(255,255,255,.75)', 2.2);
+      trace(c, 'M-12-58L-12-53M10-58L10-53', SHINE, 1.3);
       eyes(c, 0, -31, 8, 5.2);
       c.beginPath();
       c.moveTo(-12, -20);
@@ -631,6 +780,8 @@ export const ART = {
       legs(c, 5, f, 6);
       box(c, -11, -28, 22, 23, 3, '#fff');
       box(c, -11, -28, 22, 8, 3, '#dc3a35');
+      trace(c, 'M-8-7L8-7');
+      trace(c, 'M-5-24.5l7 0', 'rgba(255,255,255,.7)', 1.6);
       eyes(c, 0, -14, 5, 3.4);
     },
   ],
@@ -662,6 +813,10 @@ export const ART = {
           1.5,
           '#9db8a5',
         );
+      /* Spaltenköpfe, Zeilennummern und eine markierte Zelle */
+      trace(c, 'M-13-47.5l5 0M-2-47.5l5 0M9-47.5l5 0', 'rgba(255,255,255,.8)', 2);
+      trace(c, 'M-16-38l3 0M-16-28.5l3 0M-16-20l3 0M-16-12.5l3 0M7-12.5l7 0', '#5e8f6c', 1.6);
+      box(c, 5, -23.5, 12, 7, 0, 'rgba(47,158,91,.22)', false);
       eyes(c, 0, -31, 8, 5);
       line(
         c,
@@ -717,6 +872,10 @@ export const ART = {
           '#8ff0a8',
         );
       },
+      detail: (c) => {
+        trace(c, 'M-6-36L0-22M5-36L1-24', 'rgba(255,255,255,.35)', 1.6);
+        trace(c, 'M11-28L15-28M11-25l2 0', 'rgba(255,255,255,.55)', 1.4);
+      },
       hair: (c) => curl(c, '#c9a24a', 'M-16-51Q-18-71 2-71Q19-70 16-54Q4-63-16-51Z'),
       top: (c) => {
         box(c, -11, -53, 11, 8, 2, INK);
@@ -741,6 +900,7 @@ export const ART = {
       legs: '#5b4a3a',
       skin: '#b9cfae',
       wide: 3,
+      bald: true,
       front: (c) => {
         line(
           c,
@@ -761,6 +921,10 @@ export const ART = {
           '#ffd94a',
         );
         box(c, 15, -27, 11, 11, 2, '#fff');
+      },
+      detail: (c) => {
+        trace(c, 'M17-24l0 5', '#8fc7ea', 1.8);
+        trace(c, 'M18-31q2-2 0-4M22-31q2-2 0-4', 'rgba(255,255,255,.7)', 1.6);
       },
       hair: (c) => {
         curl(c, '#8a5a34', 'M-17-50Q-20-62-13-63Q-11-52-10-52Z');
@@ -805,6 +969,15 @@ export const ART = {
           '#fff',
         );
       },
+      detail: (c) => {
+        trace(
+          c,
+          'M-9-37l0 4M-4-37l0 4M2-37l0 4M8-37l0 4M-8-24l4 0M-8-28l4 0M-8-20l4 0',
+          'rgba(255,255,255,.4)',
+          1.6,
+        );
+        trace(c, 'M17-28l4 5M22-28l1 4');
+      },
       hair: (c) => {
         curl(c, '#a8552f', 'M-17-40Q-23-68 0-69Q22-68 17-52Q7-61-6-59Q-14-55-13-41Z');
         dot(c, -9, -70, 6, '#a8552f', true);
@@ -843,6 +1016,10 @@ export const ART = {
             1.8,
             '#5cae5a',
           );
+      },
+      detail: (c) => {
+        trace(c, 'M-7-36L0-25M7-36L1-26', 'rgba(255,255,255,.3)', 1.6);
+        box(c, 16, -36, 6, 4, 1, '#c9c4cf', false);
       },
       hair: (c) => {
         curl(c, '#3b2b3a', 'M-17-46Q-21-69 0-70Q20-69 16-51Q9-62-2-60Q-13-58-13-46Z');
@@ -911,6 +1088,10 @@ export const ART = {
       front: (c) => {
         for (const y of [-32, -25, -18]) box(c, -12, y, 24, 3.5, 0, '#3a3450', false);
       },
+      detail: (c) => {
+        trace(c, 'M-28-31Q-24-26-26-20M-20-33Q-17-27-19-20');
+        trace(c, 'M-29-35L-30-28', 'rgba(255,255,255,.5)', 2);
+      },
       hair: (c) => {
         curl(c, '#3a3450', 'M-16-54Q-17-73 0-73Q17-73 16-54Z');
         box(c, -17, -57, 34, 5, 2, '#dc3a35');
@@ -943,9 +1124,14 @@ export const ART = {
       c.translate(-24, -53);
       c.rotate(-0.12 - f * 0.03);
       box(c, 0, -7, 50, 7, 3, '#5b6488');
+      trace(c, 'M4-4.5L30-4.5', 'rgba(255,255,255,.4)', 1.6);
       c.restore();
       dot(c, 17, -40, 2.2, '#dc3a35');
       dot(c, 17, -33, 2.2, '#5cae5a');
+      /* Lüftung, Tasten und Papierkante */
+      trace(c, 'M15-27l5 0M15-24l5 0M15-21l5 0M-15-14.5L7-14.5M24-23l6-3');
+      trace(c, 'M-22-49.5L6-49.5', SHINE, 2);
+      trace(c, 'M-20-43L-20-14', 'rgba(255,255,255,.45)', 2);
       eyes(c, -4, -32, 8, 5);
       line(
         c,
@@ -1358,6 +1544,29 @@ export const ART = {
         '#c9f5a8',
       );
       dot(c, 42, -82, 6, '#dc3a35', true);
+      /* Lüftung, Tasten, Schrauben, Fugen und Glanz */
+      trace(
+        c,
+        'M34-66l16 0M34-61l16 0M34-56l16 0M34-51l16 0M34-46l16 0M-54-70L-24-70M-54-18L26-18',
+        undefined,
+        2,
+      );
+      trace(c, 'M-52-87L-52-26M-48-93.5L10-93.5', 'rgba(255,255,255,.55)', 3);
+      trace(c, 'M-46-85.5l12 0', SHINE, 2);
+      for (const [x, col] of [
+        [-6, '#5cae5a'],
+        [6, '#ffd94a'],
+        [18, '#8c98a6'],
+      ])
+        box(c, x - 4, -86, 8, 7, 2, col);
+      for (const [x, y] of [
+        [-52, -90],
+        [-52, -19],
+        [50, -21],
+        [50, -72],
+      ])
+        dot(c, x, y, 1.8, '#8c8494');
+      trace(c, 'M39.5-84.5l2-1.5', SHINE, 2.4);
       eyes(c, 0, -58, 18, 11);
       box(c, -42, -39, 84, 17, 4, INK);
       poly(
@@ -1373,6 +1582,8 @@ export const ART = {
         ],
         '#fff',
       );
+      /* Zeilen auf dem zerknitterten Ausdruck */
+      trace(c, 'M-26-26L22-26M-28-20.5L10-20.5M-20-16L-8-22M20-16L27-24', undefined, 2);
     },
   ],
   meeting: [
@@ -1381,6 +1592,7 @@ export const ART = {
     (c, f) => {
       for (const x of [-74, 74]) {
         box(c, x - 15, -104, 30, 46, 9, '#4b4562');
+        trace(c, `M${x - 8}-94l16 0M${x - 8}-88l16 0`, 'rgba(255,255,255,.2)', 2);
         line(
           c,
           [
@@ -1392,6 +1604,14 @@ export const ART = {
       }
       box(c, -96, -66, 192, 46, 20, '#a0623a');
       box(c, -90, -32, 180, 12, 8, '#7b4527', false);
+      /* Maserung und Glanz der Tischplatte */
+      trace(
+        c,
+        'M-84-54Q-70-58-58-52M-86-46Q-74-49-62-44M62-52Q74-58 86-52M58-42Q72-47 88-43M-78-37Q-60-40-44-37M46-37Q60-40 76-37',
+        undefined,
+        2,
+      );
+      trace(c, 'M-78-62L-20-62M-12-62L-2-62', 'rgba(255,255,255,.45)', 3);
       line(
         c,
         [
@@ -2000,8 +2220,8 @@ export const ART = {
       );
       for (let i = 0; i < 7; i++) {
         const a = PI + (i / 6) * PI,
-          x = Math.cos(a) * (18 + f),
-          y = -24 + Math.sin(a) * (18 + f);
+          x = cos(a) * (18 + f),
+          y = -24 + sin(a) * (18 + f);
         line(
           c,
           [
@@ -2143,6 +2363,16 @@ export const ART = {
       c.fillStyle = '#443d63';
       c.fill();
       c.stroke();
+      /* Nadelstreifen, Taschen und Knöpfe */
+      trace(
+        c,
+        'M-34-92Q-42-50-32-32M-25-94L-21-32M25-94L21-32M34-92Q42-50 32-32M-10-60L-9-32M10-60L9-32',
+        'rgba(255,255,255,.13)',
+        1.8,
+      );
+      trace(c, 'M-33-48l14 2M33-48l-14 2M0-48L0-30', 'rgba(15,8,34,.6)', 2.2);
+      dot(c, 4, -43, 2.2, '#ffd94a');
+      dot(c, 4, -35, 2.2, '#ffd94a');
       poly(
         c,
         [
@@ -2165,6 +2395,32 @@ export const ART = {
         ],
         '#ffd94a',
       );
+      /* Revers, Einstecktuch und Krawattenmuster */
+      for (const s of [-1, 1])
+        poly(
+          c,
+          [
+            [s * 18, -99],
+            [s * 27, -88],
+            [s * 20, -84],
+            [s * 22, -79],
+            [s * 2, -50],
+          ],
+          '#574f7c',
+        );
+      poly(
+        c,
+        [
+          [21, -75],
+          [25, -81],
+          [28, -76],
+          [32, -79],
+          [31, -72],
+          [21, -71],
+        ],
+        '#dc3a35',
+      );
+      trace(c, 'M-4-86L4-82M-5-77L5-72M-6-68L5-62', '#c98f1f', 2.2);
       line(
         c,
         [
@@ -2192,10 +2448,27 @@ export const ART = {
         ],
         3,
       );
+      /* Nähte, Schloss und Glanz am Koffer */
+      trace(
+        c,
+        `M40 ${-38.5 + f * 5}L72 ${-38.5 + f * 5}M40 ${-17.5 + f * 5}L72 ${-17.5 + f * 5}`,
+        'rgba(255,255,255,.3)',
+        1.8,
+      );
+      box(c, 51, -33 + f * 5, 10, 8, 2, '#ffd94a');
       box(c, -29, -154, 58, 58, 22, '#eeb08c');
       for (const s of [-1, 1]) {
         box(c, s * 28 - 6, -136, 12, 20, 5, '#8c8494');
       }
+      /* Falten, Wangen und Glanz auf der Glatze */
+      trace(
+        c,
+        'M-10-146Q0-149 10-146M-7-142Q0-144 7-142M-20-119q3 2 6 1M20-119q-3 2-6 1',
+        undefined,
+        1.8,
+      );
+      trace(c, 'M-20-140Q-17-149-8-150M-3-150.6l3 0', SHINE, 3.4);
+      for (const x of [-20, 20]) dot(c, x, -115, 5, 'rgba(226,84,76,.3)', false, 3.4);
       eyes(c, 0, -130, 12, 8);
       c.beginPath();
       c.moveTo(-17, -112);
@@ -2456,7 +2729,7 @@ export const ART = {
       for (const x of [-56, 0, 56]) dot(c, x, -14, 14, '#dc3a35', true, 6);
     },
   ],
-  trolley: [
+  traycart: [
     64,
     96,
     (c) => {
@@ -2525,51 +2798,102 @@ export const ART = {
       dot(c, -3, -9, 1.6, '#7f9c34');
     },
   ],
+  /* Drei Schreibtische, gleich groß, damit das Hindernis zum Bild passt */
   desk: [
     170,
     124,
     (c) => {
-      box(c, -70, -52, 140, 50, 4, '#8e5a38');
-      box(c, -70, -70, 140, 40, 5, '#d79a63');
-      box(c, 34, -26, 30, 20, 3, '#a86d45');
+      desktop(c);
+      monitor(c, -32, 64);
+      keyboard(c, -22);
+      papers(c);
+      mugOnDesk(c, 42);
+    },
+  ],
+  desk2: [
+    170,
+    124,
+    (c) => {
+      desktop(c);
+      monitor(c, -56, 54, '#cfe0f5');
+      monitor(c, 2, 54, '#28324a');
+      keyboard(c, -30);
+      /* Quietscheente */
+      curl(c, '#ffd94a', 'M46-46Q44-55 51-54Q50-61 56-61Q62-61 61-54Q64-46 56-45Z');
+      poly(
+        c,
+        [
+          [61, -57],
+          [66, -55],
+          [61, -53],
+        ],
+        '#ff8a3c',
+      );
+      dot(c, 57.5, -57, 1.2, INK);
+      mugOnDesk(c, 24, '#3d8ac4');
+    },
+  ],
+  desk3: [
+    170,
+    124,
+    (c) => {
+      desktop(c);
+      /* Lampe */
       line(
         c,
         [
-          [45, -16],
-          [53, -16],
+          [-52, -62],
+          [-60, -84],
+          [-44, -100],
         ],
-        3,
+        6,
       );
-      box(c, -14, -66, 28, 8, 3, '#4b4562');
-      box(c, -32, -112, 64, 46, 5, '#4b4562');
-      box(c, -26, -106, 52, 33, 2, '#8fd3cf', false);
+      line(
+        c,
+        [
+          [-52, -62],
+          [-60, -84],
+          [-44, -100],
+        ],
+        2.6,
+        '#dc3a35',
+      );
       poly(
         c,
         [
-          [-26, -106],
-          [2, -106],
-          [-18, -73],
-          [-26, -73],
+          [-50, -106],
+          [-40, -108],
+          [-28, -92],
+          [-46, -88],
         ],
-        '#b8e8e2',
-        false,
+        '#dc3a35',
       );
-      box(c, -22, -52, 38, 10, 3, '#efe9da');
+      dot(c, -52, -60, 9, '#4b4562', true, 4);
+      /* Aktenstapel */
+      for (const [i, col] of ['#3f7d8c', '#ef7f3a', '#5cae5a', '#6a4c93'].entries()) {
+        box(c, 26 + (i % 2) * 3, -61 - i * 8, 34, 8, 2, col);
+        box(c, 31 + (i % 2) * 3, -58.5 - i * 8, 10, 3, 1, '#fff', false);
+      }
+      /* Klapprechner */
+      box(c, -24, -94, 44, 32, 4, '#a9b3bf');
+      box(c, -20, -90, 36, 24, 2, '#8fd3cf', false);
+      trace(c, 'M-15-84l14 0M-15-79l22 0M-15-74l18 0', '#fff', 2);
       poly(
         c,
         [
-          [-60, -60],
-          [-42, -63],
-          [-38, -44],
-          [-57, -41],
+          [-24, -62],
+          [20, -62],
+          [26, -48],
+          [-30, -48],
         ],
-        '#fff',
+        '#cfd6de',
       );
-      box(c, 40, -60, 13, 14, 3, '#dc3a35');
+      trace(c, 'M-22-58L18-58M-24-54L20-54', undefined, 2);
+      mugOnDesk(c, -48, '#ffd94a', -42);
     },
   ],
   plant: [
-    80,
+    116,
     104,
     (c) => {
       for (const a of [-1.15, -0.6, -0.1, 0.45, 1]) {
@@ -2583,8 +2907,11 @@ export const ART = {
         c.fillStyle = a < 0 ? '#5cae5a' : '#3f8f4f';
         c.fill();
         c.stroke();
+        trace(c, 'M0-8L0-50M0-22l-4-5M0-22l4-5M0-34l-4-5M0-34l4-5', 'rgba(20,60,36,.45)');
         c.restore();
       }
+      /* Erde und Topfrand */
+      dot(c, 0, -36, 15, '#5a3825', true, 4);
       poly(
         c,
         [
@@ -2606,6 +2933,8 @@ export const ART = {
         '#d5cbb2',
         false,
       );
+      trace(c, 'M-16-30L16-30');
+      trace(c, 'M-12-25L-10-8', SHINE, 2.4);
     },
   ],
   cooler: [
@@ -2617,6 +2946,28 @@ export const ART = {
       box(c, -10, -48, 18, 16, 3, '#4b4562');
       box(c, -15, -108, 30, 50, 11, '#7cc4ea');
       box(c, -10, -102, 6, 34, 3, '#c3e8f9', false);
+      /* Wasserstand, Blasen, Hähne und Becher */
+      trace(c, 'M-13-94Q-6-97 0-94T13-94', 'rgba(255,255,255,.75)', 1.8);
+      for (const [x, y, r] of [
+        [2, -80, 2.4],
+        [7, -87, 1.6],
+        [4, -70, 1.8],
+      ])
+        dot(c, x, y, r, 'rgba(255,255,255,.65)');
+      box(c, -8, -47, 5, 5, 1, '#3d8ac4', false);
+      box(c, 1, -47, 5, 5, 1, '#dc3a35', false);
+      poly(
+        c,
+        [
+          [-6, -39],
+          [2, -39],
+          [0, -33],
+          [-4, -33],
+        ],
+        '#fff',
+        false,
+      );
+      trace(c, 'M-13-24L4-24M-13-20L4-20M-13-16L4-16');
     },
   ],
   mug: [
@@ -2766,6 +3117,10 @@ export const ART = {
           '#ff8a3c',
         );
       },
+      detail: (c) => {
+        trace(c, 'M4-25l5 0', '#8c8494');
+        trace(c, 'M-6-34l-1 4M4-34l0 3', '#e0ac80', 1.4);
+      },
       hair: (c) =>
         curl(
           c,
@@ -2814,6 +3169,11 @@ export const ART = {
         );
       },
       /* nach hinten gekämmt */
+      detail: (c) => {
+        trace(c, 'M-8-36L-1-22M8-36L1-22', 'rgba(255,255,255,.28)', 1.6);
+        trace(c, 'M0-34l2 1M0-30l2 1', SHINE, 1.2);
+        box(c, 6, -30, 5, 3, 0.5, '#fff', false);
+      },
       hair: (c) =>
         curl(c, '#8c8494', 'M-17-47Q-22-66-6-70Q12-73 18-60Q18-54 16-50Q14-59 4-61Q-9-61-17-47Z'),
       /* Telefon im Ohr, das Mikrofon reicht bis zum Mund */
@@ -3076,7 +3436,7 @@ export const ART = {
       const points = Array.from({ length: 10 }, (_, i) => {
         const a = (i * Math.PI) / 5 - Math.PI / 2,
           r = i % 2 ? 10 : 22;
-        return [Math.cos(a) * r, Math.sin(a) * r - 24];
+        return [cos(a) * r, sin(a) * r - 24];
       });
       poly(c, points, '#ff8a3c');
     },
@@ -3608,7 +3968,7 @@ export const ART = {
       for (let i = 0; i < 10; i++) {
         const a = (i * PI) / 5 - PI / 2,
           r = i % 2 ? 5 : 12;
-        star.push([Math.cos(a) * r, -32 + Math.sin(a) * r]);
+        star.push([cos(a) * r, -32 + sin(a) * r]);
       }
       poly(c, star, '#ffd94a', false);
     },
@@ -4038,3 +4398,11 @@ export const ART = {
     },
   ],
 };
+
+/* Figuren und Möbel des Großraumbüros im Licht, die anderen Stockwerke sind noch flächig */
+for (const k of [
+  'hero intern janitor it accountant barista lead apprentice gardener student salesrep',
+  'note mail binder phone cal mini xls consultant chatterbox thief copier sneezer micromanager',
+  'printer meeting manager desk desk2 desk3 plant cooler',
+].flatMap((o) => o.split(' ')))
+  ART[k][2] = lit(ART[k][2]);
