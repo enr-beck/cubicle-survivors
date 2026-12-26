@@ -4,7 +4,15 @@ import { vis } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { sfx } from '../sound.js';
-import { pl, mulC, durationFactor, rangeFactor, sizeFactor, extraShots, game } from '../state.js';
+import {
+  fromGear,
+  mulC,
+  durationFactor,
+  rangeFactor,
+  sizeFactor,
+  extraShots,
+  game,
+} from '../state.js';
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
 
@@ -77,7 +85,7 @@ export function fire(dt) {
           vx: cos(b) * 540,
           vy: sin(b) * 540,
           d: s[1],
-          pc: s[3] + pl('clipchain'),
+          pc: s[3] + fromGear('pierce'),
           t: 1.1,
           r: 7 * size,
           size,
@@ -143,7 +151,7 @@ export function fire(dt) {
           vx: cos(a) * 390,
           vy: sin(a) * 390,
           d: s[1],
-          b: s[2] + pl('clipchain'),
+          b: s[2] + fromGear('pierce'),
           evo,
           r: (evo ? 38 : 22) * size,
           size,
@@ -174,7 +182,7 @@ export function fire(dt) {
           y: game.p.y - 8,
           e: c[i % c.length],
           d: s[1],
-          j: s[2] + pl('clipchain'),
+          j: s[2] + fromGear('pierce'),
           h: [],
           t: 4,
           px: game.p.x,

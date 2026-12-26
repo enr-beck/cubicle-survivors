@@ -229,6 +229,10 @@ Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 ## Anzeige im Spiel
 Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es zusammen höchstens acht sind.
 
+- **Seitenleiste bei Auswahl und Pause:** Sie zeigt dieselben Symbole und darunter die Summe aller Boni aus Figur, Shop, Ausstattung und kleinen Boni. Verglichen wird mit dem Sachbearbeiter ohne Einkäufe. Arbeitstag und Ereignisse zählen nicht mit. Unter 1000 Pixel Breite steht sie unter den Karten.
+- **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
+- **Wirkung der Ausstattung:** steht als Zahl je Stufe in `PASS` unter `gives`. Spiel und Anzeige rechnen mit denselben Werten.
+
 ## Outfits und Böden
 - **Nur fürs Aussehen:** kein Einfluss auf Werte oder Schwierigkeit. Deshalb gelten sie auch in der täglichen Schicht.
 - **Preise:** acht Outfits für zusammen 3.700 €, fünf Böden für 2.600 €. Ein Sieg am normalen Tag bringt rund 680 €, die Krone für 1.500 € ist das Ziel für später.

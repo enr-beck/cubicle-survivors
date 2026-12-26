@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.45] - 2026-12-26
+
+### Neu
+- Beim Levelaufstieg und in der Pause zeigt eine Seitenleiste deine Waffen, deine Ausstattung und die Summe aller aktuellen Boni.
+- Fährst du dort mit der Maus über das Symbol einer Waffe oder Ausstattung oder tippst es auf dem Handy an, siehst du, was sie bewirkt und wie viel sie dir bringt.
+
 ## [0.1.44] - 2026-12-26
 
 ### Neu

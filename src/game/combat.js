@@ -6,7 +6,7 @@ import { PLACES, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { game, mulD, pl, hitPause } from '../state.js';
+import { game, mulD, armorFactor, hitPause } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
@@ -278,7 +278,7 @@ function die(e) {
 
 export function hurt(d) {
   if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
-  d *= (1 - 0.07 * pl('thickskin')) * game.day.dm;
+  d *= armorFactor() * game.day.dm;
   game.p.hp -= d;
   game.p.hits++;
   game.p.inv = hitPause();

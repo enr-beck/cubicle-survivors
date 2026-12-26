@@ -3,10 +3,11 @@ import { random, seededRandom } from '../util.js';
 import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
-import { shop, game } from '../state.js';
+import { shop, game, extraRolls, BASE } from '../state.js';
 import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
-import { slots, offer } from '../ui/offers.js';
+import { offer } from '../ui/offers.js';
+import { slots } from '../ui/equipment.js';
 import { startGoal } from './goals.js';
 
 export function reset(d) {
@@ -55,7 +56,7 @@ export function reset(d) {
   game.character = CHARACTERS[h.character];
   game.day = DAY_TYPES[h.day];
   game.place = h.place;
-  game.rolls = 3 + shop('council') + (game.character.rolls || 0);
+  game.rolls = 3 + extraRolls();
   /* Einmal streichen darf jeder, auch in der täglichen Schicht */
   game.vetoes = 1 + shop('veto');
   game.banned = [];
@@ -68,7 +69,7 @@ export function reset(d) {
     r: 13,
     hp: mh,
     mh,
-    v: 158 * game.character.v * (1 + 0.03 * shop('insoles')),
+    v: BASE.speed * game.character.v * (1 + 0.03 * shop('insoles')),
     lv: 1,
     xp: 0,
     need: 6,
