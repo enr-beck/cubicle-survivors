@@ -242,13 +242,12 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 - **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
 - **Wirkung der Ausstattung:** steht als Zahl je Stufe in `PASS` unter `gives`. Spiel und Anzeige rechnen mit denselben Werten.
 
-<<<<<<< HEAD
 ## Musik
 - **Drei Stücke je Stockwerk:** im Großraumbüro ruhig und jazzig, im Serverraum elektronisch, in der Kantine Polka, Walzer und Mambo. Das erste Stück im Großraumbüro gefällt Enrico und bleibt Ton für Ton gleich, `tests/check.js` prüft das.
 - **Wechsel:** Jede Runde beginnt mit einem zufälligen Stück des Stockwerks. Nach mindestens 70 Sekunden kommt am Ende der Melodie das nächste, an einem Arbeitstag laufen also alle drei. Auch in der täglichen Schicht ist der Anfang zufällig, weil Musik nichts am Spiel ändert.
 - **Noten statt Audiodateien:** Die Stücke stehen als Noten in `src/data/music.js` und entstehen beim Spielen. So bleibt der Download klein, und beim Boss kann jedes Stück schneller laufen.
 - **Lautstärke:** gemessen und angeglichen, die Stücke liegen höchstens etwa 1 LU auseinander. Nach Gehör abgestimmt ist sie noch nicht.
-=======
+
 ## Feinere Grafik
 Erst nur im Großraumbüro, damit Enrico den Vergleich sieht, bevor die anderen Stockwerke folgen (26.12.2026).
 
@@ -256,7 +255,6 @@ Erst nur im Großraumbüro, damit Enrico den Vergleich sieht, bevor die anderen 
 - **Kleinkram am Boden:** `src/graphics/decor.js`, blass und ohne Umriss, damit ihn niemand für Gegner, Erfahrung oder Gefahr hält. Keine Büroklammern, die sind Erfahrung. Er ist kein Hindernis und ändert die Karte nicht. Flecken und Teppichinseln entfallen auf gekauften Böden.
 - **Schreibtische:** drei Varianten mit gleicher Größe und an denselben Stellen wie vorher, also bleibt die Schwierigkeit gleich.
 - **Leistung:** Ein Bild mit 220 Gegnern dauerte ohne Grafikkarte vorher rund 23,5 und nachher 25,6 Millisekunden.
->>>>>>> origin/main
 
 ## Outfits und Böden
 - **Nur fürs Aussehen:** kein Einfluss auf Werte oder Schwierigkeit. Deshalb gelten sie auch in der täglichen Schicht.
