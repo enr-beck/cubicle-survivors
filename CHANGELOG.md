@@ -7,11 +7,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.90] - 2026-12-26
 
 ### Added
-- Status effects: sticky notes make enemies stuck, spilled coffee scalds them and the mass email confuses them. Two matching weapons each then deal 25% more damage, for example the stapler to stuck enemies. The cards of new weapons and the sidebar name the pairs. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
+- Status effects: sticky notes make enemies stuck, spilled coffee scalds them and the mass email confuses them. Two matching weapons each then deal 25% more damage, for example the stapler to stuck enemies. The cards of new weapons and the sidebar name the pairs. ([#90](https://github.com/enr-beck/cubicle-survivors/pull/90))
 
 ### Changed
-- Scalded enemies keep burning for two seconds after leaving the puddle, confused ones stumble around for a second. Bosses burn too, but do not get confused. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
-- Enemies on the executive floor deal 5% more damage, because the combinations make it easier. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
+- Scalded enemies keep burning for two seconds after leaving the puddle, confused ones stumble around for a second. Bosses burn too, but do not get confused. ([#90](https://github.com/enr-beck/cubicle-survivors/pull/90))
+- Enemies on the executive floor deal 5% more damage, because the combinations make it easier. ([#90](https://github.com/enr-beck/cubicle-survivors/pull/90))
 
 ## [0.1.89] - 2026-12-26
 
