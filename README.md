@@ -49,6 +49,7 @@ Controls:
 - Exact values when levelling up, for example "+40% damage"
 - Sidebar with all current bonuses when picking and pausing, with an explanation of every weapon and piece of gear
 - Statistics with runs and wins per floor, workday, stress level, character and upgrades bought, stored only on your own device
+- Overview of all enemies per floor with their values and how often you defeated them, unknown ones stay a shadow
 - Large portraits of the characters in the HR office, also in the bought outfit, and of each boss when it appears
 - Progress bar that shows when the bosses appear
 - Daily shift with the same conditions for everyone and a result to copy

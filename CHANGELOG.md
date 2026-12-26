@@ -4,9 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.75] - 2026-12-26
+
+### Added
+- Overview of enemies in the HR office under Achievements: who appears on which floor, with health, damage, speed and how often you have defeated them there. Anyone you have never defeated is only a shadow. ([#74](https://github.com/enr-beck/cubicle-survivors/pull/74))
+
 ## [0.1.74] - 2026-12-26
 
 ### Added
+
 - New boss on the executive floor at 12:00: the paper shredder. It sucks in you, enemies and XP. Enemies fall apart inside, and afterwards it throws all of the XP back out. ([#72](https://github.com/enr-beck/cubicle-survivors/pull/72))
 - New boss on the executive floor at 15:00: the supervisory board in a golf cart. It runs over everyone in its way, and its golf balls bounce off the edge of the screen once. ([#72](https://github.com/enr-beck/cubicle-survivors/pull/72))
 - Large portraits for the paper shredder, the supervisory board and the board when they make their entrance. ([#72](https://github.com/enr-beck/cubicle-survivors/pull/72))
@@ -14,6 +20,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.73] - 2026-12-26
 
 ### Added
+
 - Five stress levels on every floor, chosen below the workday. Each adds a drawback and keeps the previous ones: half the healing, 40% more damage from enemies, a slower dodge roll, two bosses at once and tougher enemies. Each level pays 10% more. ([#73](https://github.com/enr-beck/cubicle-survivors/pull/73))
 - The first win on a floor opens stress 1 there, a win at the highest open level the next one. Floors you have already won count. The daily shift stays without stress. ([#73](https://github.com/enr-beck/cubicle-survivors/pull/73))
 - The statistics show runs and wins per stress level. ([#73](https://github.com/enr-beck/cubicle-survivors/pull/73))

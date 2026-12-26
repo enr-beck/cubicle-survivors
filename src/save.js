@@ -2,6 +2,7 @@
 import { max, floor, clamp } from './util.js';
 import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
+import { FOE } from './data/foes.js';
 import { LOOKS } from './data/looks.js';
 import { GOALS, STAKES } from './data/goals.js';
 import { ROUND_LIMIT } from './data/statistics.js';
@@ -59,6 +60,8 @@ export function loadCareer() {
     goal: null,
     /* runs played for the statistics, see src/game/statistics.js */
     rounds: [],
+    /* enemies defeated per floor, see src/game/defeated.js */
+    defeated: Object.fromEntries(Object.keys(PLACES).map((k) => [k, {}])),
     shift: null,
   };
   try {
@@ -77,6 +80,11 @@ export function loadCareer() {
       S.stress = level(o.stress);
       for (const k in PLACES) if (level(o.maxStress?.[k])) S.maxStress[k] = level(o.maxStress[k]);
       S.rounds = loadRounds(o.rounds);
+      for (const place in PLACES)
+        for (const k in FOE) {
+          const n = floor(+o.defeated?.[place]?.[k]);
+          if (n > 0 && n < Infinity) S.defeated[place][k] = n;
+        }
       const { owned, outfit, floors } = o.looks || {};
       S.looks.owned = Object.values(LOOKS)
         .flatMap(Object.keys)
