@@ -60,6 +60,9 @@ export default {
     outfitTitle: 'What are you wearing?',
     looksHint: 'Fits every character and only changes how they look.',
     floorHint: 'Buy it once, lay it on any floor. Only changes the look.',
+    stress: 'Stress',
+    stressHint:
+      'Each level keeps the drawbacks of the previous ones. A win unlocks the next, separately on each floor.',
     goalTitle: 'Performance target',
     stakeLabel: 'Stake',
     shop: 'Office shop',
@@ -67,7 +70,7 @@ export default {
     statisticsDetails: 'Where and with whom you win',
     foesDetails: 'Who you meet where',
     foesHint:
-      'Anyone you have never defeated is only a shadow. Values are for 09:00 on a normal day, regular enemies get tougher every hour. A speed of 100% is the basic speed of your character.',
+      'Anyone you have never defeated is only a shadow. Values are for 09:00 on a normal day without stress, regular enemies get tougher every hour. A speed of 100% is the basic speed of your character.',
     dailyIntro:
       "Today's shift is the same for everyone. Purchases don't count, but every weapon is available.",
     decline: 'Decline',
@@ -269,6 +272,7 @@ export default {
     won: 'Finally, time to go home!',
     lostLate: 'Burnout after hours',
     lost: (clock) => 'Burnout at ' + clock,
+    stressUnlocked: (level) => ' New choice: ' + level + '.',
     dayUnlocked: (day) => ' Newly unlocked: ' + day + '.',
     comfort: [
       'HR wishes you a speedy recovery.',
@@ -372,6 +376,30 @@ ${r.points} points on attempt ${r.attempt}`,
     { name: 'Monday', text: 'Enemies are tougher and hit harder.' },
     { name: 'End of quarter', text: 'More enemies, tougher and faster.' },
   ],
+  stress: {
+    none: 'No stress',
+    noneText: 'Same as always.',
+    level: (n) => (n ? 'Stress ' + n : 'No stress'),
+    locked: (n) =>
+      n === 1 ? 'Win on this floor first.' : 'Win here with stress ' + (n - 1) + ' first.',
+    status: (n, drawbacks) => 'Stress ' + n + ': ' + drawbacks.join(' '),
+    levels: {
+      coffee: { name: 'Out of coffee', text: (n) => n + '% less healing.' },
+      pressure: {
+        name: 'Pressure from above',
+        text: (n) => 'Enemies deal ' + n + '% more damage.',
+      },
+      chair: {
+        name: 'Chair is stuck',
+        text: (n) => 'The roll takes ' + n + '% longer to recharge.',
+      },
+      double: { name: 'Double-booked', text: (hours) => 'Two bosses at once (' + hours + ').' },
+      crunch: {
+        name: 'Peak season',
+        text: (n) => 'Enemies can take ' + n + '% more, bosses don’t.',
+      },
+    },
+  },
 
   bosses: {
     printer: 'The Printer (Paper Jam)',

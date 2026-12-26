@@ -1,6 +1,6 @@
 /* State of the current run and values calculated from it. */
 import { random, ceil } from './util.js';
-import { DAY_TYPES } from './data/days.js';
+import { DAY_TYPES, STRESS } from './data/days.js';
 import { CHARACTERS, SLOTS } from './data/career.js';
 import { EXTRAS, PASS } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
@@ -68,6 +68,8 @@ export const game = {
   character: CHARACTERS.hero,
   day: DAY_TYPES[0],
   place: 'office',
+  /* Stress level, 0 is no stress, see STRESS */
+  stress: 0,
   dailyRun: null,
   /* active performance target, see src/game/goals.js */
   goal: null,
@@ -103,6 +105,12 @@ export const fromGear = (field, gear = game.p.p) =>
   );
 const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
 const gearFactor = (field) => 1 + fromGear(field) / 100;
+
+/* Combined factor of all drawbacks up to the current stress level */
+export const stressFactor = (field) =>
+  STRESS.slice(0, game.stress).reduce((n, o) => n * (o[field] ?? 1), 1);
+/* What is left of n points of healing. Bonuses in the sidebar don't include it. */
+export const healed = (n) => n * stressFactor('heal');
 
 /* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
 /* Values without any bonus: speed, healing per second, pickup range and seconds without damage after a hit */

@@ -61,6 +61,9 @@ export default {
     outfitTitle: 'Was ziehst du an?',
     looksHint: 'Passt jeder Figur und ändert nur das Aussehen.',
     floorHint: 'Einmal kaufen, in jedem Stockwerk verlegen. Ändert nur das Aussehen.',
+    stress: 'Stress',
+    stressHint:
+      'Jede Stufe behält die Nachteile der vorigen. Ein Sieg öffnet die nächste, in jedem Stockwerk einzeln.',
     goalTitle: 'Zielvereinbarung',
     stakeLabel: 'Einsatz',
     shop: 'Büro-Shop',
@@ -68,7 +71,7 @@ export default {
     statisticsDetails: 'Wo und mit wem du gewinnst',
     foesDetails: 'Wer dir wo begegnet',
     foesHint:
-      'Wen du noch nie besiegt hast, erkennst du nur am Schatten. Die Werte gelten um 09:00 Uhr an einem normalen Tag, normale Gegner werden mit jeder Stunde zäher. Tempo 100 % ist das Grundtempo deiner Figur.',
+      'Wen du noch nie besiegt hast, erkennst du nur am Schatten. Die Werte gelten um 09:00 Uhr an einem normalen Tag ohne Stress, normale Gegner werden mit jeder Stunde zäher. Tempo 100 % ist das Grundtempo deiner Figur.',
     dailyIntro:
       'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit.',
     decline: 'Ablehnen',
@@ -282,6 +285,7 @@ export default {
     won: 'Endlich Feierabend!',
     lostLate: 'Burnout nach Dienstschluss',
     lost: (clock) => 'Burnout um ' + clock + ' Uhr',
+    stressUnlocked: (level) => ' Neu wählbar: ' + level + '.',
     dayUnlocked: (day) => ' Neu freigeschaltet: ' + day + '.',
     comfort: [
       'Die Personalabteilung wünscht gute Besserung.',
@@ -385,6 +389,29 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     { name: 'Montag', text: 'Gegner halten mehr aus und schlagen härter zu.' },
     { name: 'Quartalsabschluss', text: 'Mehr, zähere und schnellere Gegner.' },
   ],
+  stress: {
+    none: 'Kein Stress',
+    noneText: 'So wie immer.',
+    level: (n) => (n ? 'Stress ' + n : 'Kein Stress'),
+    locked: (n) =>
+      n === 1
+        ? 'Gewinne zuerst in diesem Stockwerk.'
+        : 'Gewinne hier zuerst mit Stress ' + (n - 1) + '.',
+    status: (n, drawbacks) => 'Stress ' + n + ': ' + drawbacks.join(' '),
+    levels: {
+      coffee: { name: 'Kaffee ist alle', text: (n) => n + ' % weniger Heilung.' },
+      pressure: { name: 'Druck von oben', text: (n) => 'Gegner machen ' + n + ' % mehr Schaden.' },
+      chair: { name: 'Stuhl klemmt', text: (n) => 'Die Rolle lädt ' + n + ' % länger.' },
+      double: {
+        name: 'Doppelt besetzt',
+        text: (hours) => 'Zwei Bosse auf einmal (' + hours + ').',
+      },
+      crunch: {
+        name: 'Hochsaison',
+        text: (n) => 'Gegner halten ' + n + ' % mehr aus, Bosse nicht.',
+      },
+    },
+  },
 
   bosses: {
     printer: 'Der Drucker (Papierstau)',

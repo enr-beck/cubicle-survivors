@@ -39,6 +39,7 @@ Controls:
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
 - Outfits and floor coverings to buy, only for looks
+- Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back
 - Four floors: open-plan office, server room, canteen and executive floor. The first three have their own enemies and bosses, the executive floor so far has its own final boss
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
@@ -47,7 +48,7 @@ Controls:
 - Random events, bosses and achievements
 - Exact values when levelling up, for example "+40% damage"
 - Sidebar with all current bonuses when picking and pausing, with an explanation of every weapon and piece of gear
-- Statistics with runs and wins per floor, workday, character and upgrades bought, stored only on your own device
+- Statistics with runs and wins per floor, workday, stress level, character and upgrades bought, stored only on your own device
 - Overview of all enemies per floor with their values and how often you defeated them, unknown ones stay a shadow
 - Large portraits of the characters in the HR office, also in the bought outfit, and of each boss when it appears
 - Progress bar that shows when the bosses appear

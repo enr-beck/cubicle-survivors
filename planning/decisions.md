@@ -118,6 +118,31 @@ With all six upgrades of that time, the bot already won the normal day 95 out of
 
 So the weakening changes little: anyone who has bought everything has it easy even on the hardest day. Further upgrades should therefore not add any more strength.
 
+## Stress levels
+They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.js`.
+
+- **Name:** not "overtime", that already means playing on after the win.
+- **Drawbacks add up:** 1 half the healing, 2 enemies deal 40% more damage, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health. Bosses keep their full thousands.
+- **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
+- **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
+- **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.
+- **On the title screen:** no fifth tile, stress stands behind the workday ("Monday, Stress 2") and only if there is any.
+- **Sidebar:** shows bonuses without stress, just as the workday does not count there. The drawbacks are on the pause screen.
+- **Daily shift:** always without stress. A first win there opens level 1, like it opens floors, but no further level. Performance targets stay the same.
+
+Measured with the smart bot, clerk, all upgrades, end of quarter, 40 runs each (standard error up to 8 percentage points). The aim for level 5 was the difficulty of a normal day without purchases:
+
+| Stress | Open-plan office | Server room | Canteen | Executive floor |
+|---|---|---|---|---|
+| none | 40 of 40 | 39 of 40 | 35 of 40 | 38 of 40 |
+| 1 | not measured | 38 of 40 | not measured | not measured |
+| 2 | not measured | 34 of 40 | not measured | not measured |
+| 3 | not measured | 34 of 40 | not measured | not measured |
+| 4 | not measured | 28 of 40 | not measured | not measured |
+| 5 | 19 of 40 | 19 of 40 | 20 of 40 | 13 of 40 |
+
+The executive floor still had the printer and the meeting from the office. Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
+
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
 - **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
@@ -137,7 +162,7 @@ Shows who appears on which floor and whom you have already defeated there (Enric
 
 - **Never defeated:** only a shadow with "???", without name, values or time (Enrico, 2026-12-26). Once defeated on any floor, an enemy is known everywhere, but it only counts as defeated on the floors where you beat it.
 - **What counts:** the same as for the enemies dealt with in a run, so no copies made by the copier. The daily shift counts too. Defeats are saved at the end of the run.
-- **Values:** health at 09:00 on a normal day including the compensation for the dodge roll. Speed is relative to the basic speed of the player.
+- **Values:** health at 09:00 on a normal day without stress, including the compensation for the dodge roll. Speed is relative to the basic speed of the player.
 - **Nothing to maintain:** The list is derived from `DAY`, `BOSSES` and `PLACES` (`src/game/defeated.js`). New enemies only need a name and text in `foes` in both languages. Bosses use their name from `bosses`, and a hint in `foeIntros` can replace the text. `tests/check.js` reports what is missing.
 
 ## Bosses in the server room

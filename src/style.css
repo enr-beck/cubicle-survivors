@@ -1079,7 +1079,7 @@ dd {
   margin: 9px 8px 0;
 }
 #people em,
-:is(#days, #places, #goals) em {
+:is(#days, #places, #stress, #goals) em {
   font: 700 17px/1.2 var(--head);
   font-style: normal;
   margin-top: 9px;
@@ -1095,15 +1095,15 @@ dd {
   color: #fff;
 }
 #people button:hover:enabled,
-:is(#days, #places, #goals) button:hover:enabled {
+:is(#days, #places, #stress, #goals) button:hover:enabled {
   background: #fff6d2;
 }
-:is(#days, #places, #goals) {
+:is(#days, #places, #stress, #goals) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
-:is(#days, #places, #goals) button {
+:is(#days, #places, #stress, #goals) button {
   background: #fff;
   border: 3px solid var(--ink);
   border-radius: 8px;
@@ -1113,14 +1113,14 @@ dd {
   flex-direction: column;
   align-items: flex-start;
 }
-:is(#days, #places, #goals) button:disabled {
+:is(#days, #places, #stress, #goals) button:disabled {
   opacity: 0.6;
   cursor: default;
 }
-:is(#days, #places, #goals) strong {
+:is(#days, #places, #stress, #goals) strong {
   font: 700 21px/1.1 var(--head);
 }
-:is(#days, #places, #goals) span {
+:is(#days, #places, #stress, #goals) span {
   font:
     500 14px/1.35 Barlow,
     sans-serif;
@@ -1464,7 +1464,7 @@ dd {
     columns: 1;
   }
   #upgrades,
-  :is(#days, #places, #goals),
+  :is(#days, #places, #stress, #goals),
   #achievements,
   #foes {
     grid-template-columns: minmax(0, 1fr);

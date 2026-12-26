@@ -6,7 +6,7 @@ import { PLACES, TRAINING } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { game, mulD, armorFactor, hitPause } from '../state.js';
+import { game, mulD, armorFactor, hitPause, stressFactor } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
@@ -105,7 +105,9 @@ export function spawn(k, x, y, by = null) {
     training() *
     (by ? COPY.hp : 1) *
     baseHealth(k, game.place) *
-    (f.boss ? 1 + late * 0.4 : 1 + m * 0.2 + m * m * 0.052 + late * late * 0.7);
+    (f.boss
+      ? 1 + late * 0.4
+      : stressFactor('hp') * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,
     role,
@@ -208,6 +210,9 @@ const disband = (e) => {
   }
 };
 
+/* With stress a second boss may still be around, the display then shows that one */
+const otherBoss = () => game.foes.find((o) => o.f.boss && !o.f.part && !o.dead) || null;
+
 function die(e) {
   e.dead = 1;
   /* Copies do not count and drop nothing, otherwise the copier would be a gold mine */
@@ -251,13 +256,13 @@ function die(e) {
     flare('bang', e.x, e.y, 0.8);
     /* Other board members may be left, the board is only defeated with the last one */
     const next = e.board?.members.find((o) => !o.dead) || null;
-    if (game.boss === e) game.boss = next;
+    if (game.boss === e) game.boss = next || otherBoss();
     for (let i = 0; i < 10; i++) gem(e.x + rnd(-60, 60), e.y + rnd(-60, 60), e.f.xp / 10);
     if (next) return;
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
     game.bad = [];
     if (e.board) game.strikes = [];
-    if (e.k === 'cabinet') game.surge = null;
+    if (game.surge?.by === e) game.surge = null;
     if (e.k === 'queue') disband(e);
     if (e.k === 'cook') {
       game.ladles = [];
@@ -279,7 +284,7 @@ function die(e) {
 
 export function hurt(d) {
   if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
-  d *= armorFactor() * game.day.dm;
+  d *= armorFactor() * game.day.dm * stressFactor('dm');
   game.p.hp -= d;
   game.p.hits++;
   game.p.inv = hitPause();
