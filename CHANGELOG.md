@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.79] - 2026-12-26
 
 ### Added
-- Plan for the mail room, a new place to work before the executive floor: surroundings, bosses, enemies and steps (for development).
+- Plan for the mail room, a new place to work before the executive floor: surroundings, bosses, enemies and steps (for development). ([#79](https://github.com/enr-beck/cubicle-survivors/pull/79))
 
 ## [0.1.78] - 2026-12-26
 
