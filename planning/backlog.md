@@ -10,14 +10,14 @@ Seven floors are intended, each with a special feature of its own in the room. M
 | 1 | Open-plan office | easy start | Boss | done |
 | 2 | Server room | live cables | Forced update | done |
 | 3 | Canteen | slippery soup | Head cook | done |
-| 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | planned, see [phase 003](phase-003-mail-room.md) |
+| 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | playable, own bosses for 12:00 and 15:00 and enemies to follow, see [phase 003](phase-003-mail-room.md) |
 | 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | idea |
 | 6 | Executive floor | revolving doors and marble | Executive board | done |
 | 7 | Underground car park | moving cars and barriers | The boss's company car | idea |
 
 - **Underground car park as the finale:** The board is defeated, now it is only a matter of getting to the car and going home.
 - **Closing credits:** Winning in the underground car park is followed by short closing credits with the real end of the workday.
-- **Executive floor first:** It is the fourth floor for now. The mail room is inserted before it next, the archive can follow later.
+- **Executive floor first:** It was built as the fourth floor. The mail room now lies before it, the archive can follow later.
 - **Keep in mind when inserting:**
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.

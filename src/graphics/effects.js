@@ -231,10 +231,17 @@ const FOE_LIGHTS = {
   router: [0, -14, 34, '#ffd94a'],
   cabinet: [0, -70, 120, '#6fd0ff'],
   hacker: [0, -36, 90, '#8ff0a8'],
+  sorter: [2, -146, 70, '#ff6a5c'],
   update: [0, -70, 140, '#8fb8ff'],
   printer: [0, -60, 80, '#8ff0a8'],
 };
-const LAMP = { office: '#fff0c4', server: '#c4d4ff', canteen: '#ffe2a8', executive: '#ffe6bc' };
+const LAMP = {
+  office: '#fff0c4',
+  server: '#c4d4ff',
+  canteen: '#ffe2a8',
+  mailroom: '#eef0dc',
+  executive: '#ffe6bc',
+};
 /* Colour that tints the picture towards the evening: afternoon, sunset, dusk */
 const EVENING = {
   office: [
@@ -251,6 +258,11 @@ const EVENING = {
     [255, 255, 255],
     [255, 212, 178],
     [178, 138, 168],
+  ],
+  mailroom: [
+    [255, 255, 255],
+    [250, 212, 190],
+    [158, 142, 188],
   ],
   executive: [
     [255, 255, 255],

@@ -2,7 +2,7 @@
    for an enemy, experience or danger. Fixed for each chunk, depending only on its position. */
 import { TAU, floor, seededRandom } from '../util.js';
 import { g } from '../canvas.js';
-import { CS, props } from '../game/map.js';
+import { CS, beltAt, props } from '../game/map.js';
 
 const SCALE = 2,
   SHADOW = 'rgba(10,30,40,.22)',
@@ -228,6 +228,48 @@ const CANTEEN = {
   ],
   scuffs: scuffs('rgba(70,42,28,.17)'),
 };
+/* Mail room. Nothing that looks like a parcel in the air or its shadow. */
+const MAILROOM = {
+  letter: [
+    60,
+    (c) => {
+      fill(c, 'rgba(20,26,40,.25)', 'M-15-9H19V15H-15Z');
+      fill(c, '#a9b0ba', 'M-18-12H16V12H-18Z');
+      stroke(c, 'rgba(60,66,84,.5)', 1.6, 'M-17-11L-1 2L15-11');
+    },
+  ],
+  tape: [
+    60,
+    (c) => {
+      stroke(c, 'rgba(20,26,40,.22)', 6, 'M-18 6Q-4-6 6 4T22 2');
+      stroke(c, '#a08a68', 6, 'M-20 3Q-6-9 4 1T20-1');
+    },
+  ],
+  chips: [
+    80,
+    (c, r) => {
+      for (let i = 0; i < 9; i++) {
+        const x = (r() + r() - 1) * 28,
+          y = (r() + r() - 1) * 20;
+        stroke(c, '#a3aab4', 4.5, `M${x} ${y}q3-4 6 0t5 1`);
+      }
+    },
+  ],
+  form: [
+    70,
+    (c) => {
+      fill(c, 'rgba(20,26,40,.24)', 'M-12-15H17V20H-12Z');
+      fill(c, '#a9b0ba', 'M-15-18H14V17H-15Z');
+      stroke(
+        c,
+        'rgba(60,66,84,.5)',
+        1.6,
+        'M-10-12H3M-10-6H9M-10 0H7M-10 6V12M-7 6V12M-3 6V12M-1 6V12M3 6V12M6 6V12',
+      );
+    },
+  ],
+  scuffs: scuffs('rgba(24,30,44,.2)'),
+};
 /* Executive floor. No coins or letters, the board throws those. */
 const EXECUTIVE = {
   /* Paper strips from the shredder */
@@ -283,7 +325,13 @@ const EXECUTIVE = {
   ],
   scuffs: scuffs('rgba(40,10,24,.2)'),
 };
-const ITEMS = { office: OFFICE, server: SERVER, canteen: CANTEEN, executive: EXECUTIVE },
+const ITEMS = {
+    office: OFFICE,
+    server: SERVER,
+    canteen: CANTEEN,
+    mailroom: MAILROOM,
+    executive: EXECUTIVE,
+  },
   images = {};
 
 function image(place, k) {
@@ -305,6 +353,7 @@ const MATS = {
   office: ['desk', 160, 112, 320, 190, 'rgba(22,58,78,.34)', 'rgba(150,208,200,.28)'],
   server: ['rack', 172, 74, 344, 98, 'rgba(24,26,60,.2)', 'rgba(255,217,74,.2)'],
   canteen: ['table', 108, 112, 216, 136, 'rgba(96,56,32,.2)', 'rgba(255,240,214,.2)'],
+  mailroom: ['packingtable', 96, 94, 192, 112, 'rgba(26,32,48,.2)', 'rgba(255,217,74,.35)'],
   executive: ['longtable', 106, 104, 212, 122, 'rgba(38,14,34,.28)', 'rgba(224,176,74,.4)'],
 };
 
@@ -335,10 +384,15 @@ function cell(place, i, j) {
       y: (j + r() - 0.5) * CS,
       a: r() * TAU,
     });
+  /* belts move, so nothing may lie on them */
+  const lying =
+    place === 'mailroom'
+      ? items.filter((q) => ![-30, 0, 30].some((v) => beltAt({ x: q.x, y: q.y + v, r: 0 })))
+      : items;
   const mats = props(i, j)
     .filter((q) => q.k === k)
     .map((q) => ({ x: q.x - left, y: q.y - up, w, h }));
-  const a = { mats, cable, items };
+  const a = { mats, cable, items: lying };
   if (cells.size > 900) cells.clear();
   cells.set(id, a);
   return a;

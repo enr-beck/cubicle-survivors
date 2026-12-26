@@ -2,6 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.86] - 2026-12-26
+
+### Neu
+- Poststelle als neues Stockwerk zwischen Kantine und Chefetage: Förderbänder nehmen dich und die Gegner mit, und aus Schächten fallen Pakete. Sie öffnet sich mit einem Sieg in der Kantine und bringt 75 % mehr Gehalt.
+- Die Paketsortieranlage ist der Endboss der Poststelle. Sie zieht dich auf ihren Bändern heran, wirft zerbrechliche Pakete ab und tastet den Raum mit einem Strahl ab, durch den du rollen kannst.
+- Erfolg „Zurück an Absender“ für den Sieg über sie, mit 350 €, und fünf Musikstücke für die Poststelle.
+
+### Geändert
+- Die Chefetage öffnet sich jetzt mit einem Sieg in der Poststelle, auch wenn du sie schon spielen konntest. Sie bringt doppelt so viel Gehalt wie das Großraumbüro statt 75 % mehr, und ihr Erfolg bringt 400 € statt 350 €.
+- Die Chefetage ist schwerer: Gegner machen 19 % mehr Schaden, und es kommen 6 % mehr. Der Bot hatte dort öfter gewonnen als in der Kantine.
+
 ## [0.1.83] - 2026-12-26
 
 ### Geändert

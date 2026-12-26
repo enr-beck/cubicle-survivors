@@ -1,5 +1,5 @@
 /* Measures the difficulty: the bot plays many workdays, spread over several processes.
-   node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|executive]
+   node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|mailroom|executive]
                             [--day 0|1|2] [--stress 0-5] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--mode day|marathon]

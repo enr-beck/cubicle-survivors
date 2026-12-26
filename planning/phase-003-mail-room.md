@@ -1,6 +1,6 @@
 # Phase 003: Mail room
 
-**Status:** plan, waiting for Enrico's approval. Enrico commissioned the mail room on 2026-12-26 and wanted a plan first. Names, values and attacks below are suggestions by Claude.
+**Status:** step 1 is done. Enrico commissioned the mail room on 2026-12-26, wanted a plan first and merged it on the same day. Names, values and attacks below are suggestions by Claude.
 
 The mail room becomes the fourth floor, between the canteen and the executive floor. Conveyor belts carry you and the enemies along, and at 17:00 the parcel sorting machine is waiting.
 
@@ -53,21 +53,21 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 
 ## Difficulty
 - **Target:** The smart bot without purchases should win 25% here and 20% on the executive floor. That fits between the canteen (30%, measured 33%) and the executive floor, which was measured at 21% and therefore stays as it is.
-- **Starting values:** `dm` 1.18, `count` 1.28 and `foeHp` 1.18, between the two neighbours. Adjustments are made through damage and number of enemies, boss health stays in full thousands.
+- **Values:** `dm` 1.2, `count` 1.28 and `foeHp` 1.18, between the two neighbours. Adjustments are made through damage and number of enemies, boss health stays in full thousands.
 - **Measuring:** 160 runs after each step, 320 at the end, because the targets are only 5 percentage points apart. Also stress 5 with all upgrades at the end of quarter.
-- **Bot:** It has to see the landing spots of parcels, the leaps of the dog, the belts of the sorting machine and the scanner beam. For now it does not see the normal belts.
+- **Bot:** It has to see the landing spots of parcels, the leaps of the dog, the belts of the sorting machine and the scanner beam. It does not see the normal belts and chutes.
 - **Cross-check:** Where shared code changes, the other floors are measured again.
 
 ## Daily shift
 The open-plan office stays at about 40% of the days, the four others get 15% each.
 
 ## Boss marathon
-It is being built at the same time, with every boss fighting on its own floor. Whichever is merged second adds the three new bosses to the marathon, at the latest in step 2.
+It is being built at the same time, with every boss fighting on its own floor. The marathon was merged first. It leaves the mail room out as long as the printer and meeting still stand in there, otherwise both would come twice (`MARATHON_BOSSES`). With step 2 all three new bosses join by themselves, then "twelve" in the texts has to change and the marathon is measured again.
 
 ## Pull requests
 Every state of `main` goes live immediately. So the mail room can only be selected once a whole day in it is playable.
 
-1. **Mail room playable:** belts, chutes, parcel sorting machine with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement, new pay and order of the floors. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
+1. **Mail room playable (done):** belts, chutes, parcel sorting machine with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement, new pay and order of the floors. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
 2. **Its own bosses:** pneumatic tube and guard dog with portraits, then the second measurement.
 3. **Its own enemies and completion:** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
 

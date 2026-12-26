@@ -21,6 +21,7 @@
 - `src/lang/`: all game texts, `de.js` and `en.js` with the same structure, `src/i18n.js`: language choice, numbers, money and dates
 - `src/data/`: weapons, enemies, daily schedule, floors, characters, shop, outfits, floor coverings, performance targets, limits for the statistics, music tracks, achievements and what enemies break into (`debris.js`), as plain data
 - `src/game/`: game logic, `update.js` is one time step
+- `src/game/mailroom.js`: conveyor belts, parcel chutes and the parcel sorting machine
 - `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder and golf cart, the executive board
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`

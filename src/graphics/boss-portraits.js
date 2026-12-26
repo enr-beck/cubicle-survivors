@@ -974,6 +974,63 @@ const PORTRAITS = {
   },
 
   /* the chairwoman makes the entrance for the whole board */
+  sorter: {
+    back: ['#3f6fa8', '#4f80ba'],
+    paint: (c) => {
+      /* parcel sliding down the chute */
+      part(c, 'M128 40L186 -4L204 14L150 62Z', '#8c9bb0', () =>
+        patch(c, 'M140 58L204 8V24L154 66Z', SHADE),
+      );
+      part(c, 'M150 10L172 -8L190 14L168 32Z', '#d9a066', () =>
+        stroke(c, 'M161 1L179 23', 7, '#f0d5a0'),
+      );
+      /* scanner */
+      part(c, rect(72, 26, 46, 30, 7), '#5b6488', () => patch(c, 'M104 20H122V60H104Z', SHADE));
+      part(c, round(95, 26, 19), '#dc3a35', () => {
+        patch(c, 'M76 32H116V48H76Z', SHADE);
+        dot(c, 88, 19, 5, 'rgba(255,255,255,.85)');
+      });
+      /* body with warning stripes */
+      part(c, rect(12, 48, 176, 170, 20), '#e8a33a', () => {
+        patch(c, 'M156 44H192V220H156Z', 'rgba(120,60,20,.28)');
+        patch(c, 'M10 44H190V66H10Z', '#28213a');
+        for (let i = 0; i < 9; i++)
+          patch(
+            c,
+            `M${2 + i * 24} 66L${14 + i * 24} 46H${26 + i * 24}L${14 + i * 24} 66Z`,
+            '#ffd94a',
+          );
+        stroke(c, 'M22 78V128', 5, 'rgba(255,255,255,.7)');
+        for (const y of [80, 148, 190]) dot(c, 178, y, 2.8, '#8f5a1c');
+      });
+      for (const [y, q] of [
+        [96, '#dc3a35'],
+        [114, '#5cae5a'],
+      ])
+        part(c, round(170, y, 7), q, () => dot(c, 168, y - 2, 2, '#fff'), 2.8);
+      eye(c, 62, 102, 23, -1, '#3f6fa8');
+      eye(c, 122, 102, 23, 1, '#3f6fa8');
+      /* mouth: rubber strips, a parcel is just disappearing behind them */
+      part(c, rect(28, 134, 128, 54, 9), '#241a30', () => {
+        part(c, rect(70, 158, 44, 40, 3), '#d9a066', () => {
+          patch(c, 'M88 156H97V200H88Z', '#f0d5a0');
+          patch(c, 'M70 156H116V166H70Z', SHADE);
+        });
+        for (let i = 0; i < 8; i++)
+          part(
+            c,
+            rect(29 + i * 16, 130, 14, [44, 38, 31, 27, 28, 33, 40, 46][i], 3),
+            i % 2 ? '#5b6488' : '#4b5474',
+            () => patch(c, `M${31 + i * 16} 130h3v50h-3Z`, 'rgba(255,255,255,.2)'),
+            2.6,
+          );
+      });
+      part(c, rect(18, 182, 148, 30, 10), '#474c60', () => {
+        for (let i = 0; i < 6; i++) stroke(c, `M${28 + i * 24} 188l9 8-9 8`, 5, '#ffd94a');
+      });
+    },
+  },
+
   ceo: {
     back: ['#8f2f3a', '#a43f49'],
     paint: (c) => {

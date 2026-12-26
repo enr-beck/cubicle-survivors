@@ -226,6 +226,12 @@ export const BADGES = {
     curl(c, '#c9d3e0', 'M21-52Q28-44 26-27L21-27Z');
     box(c, 20.5, -27, 5, 20, 2, '#4b4562');
   },
+  /* Parcel that is going back, with an arrow */
+  mailroom: (c) => {
+    box(c, -21, -42, 42, 38, 3, '#d9a066');
+    box(c, -4, -42, 8, 38, 0, '#f0d5a0', false);
+    curl(c, '#dc3a35', 'M-24-33L-7-49L-7-40Q22-42 22-20Q14-29-7-27L-7-18Z');
+  },
   /* crossed-out executive chair */
   executive: (c) => {
     box(c, -3, -18, 6, 10, 1, '#8c8494');

@@ -20,11 +20,36 @@
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
+     In the mail room it sees the attacks of the sorting machine, but neither belts nor chutes.
      On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects. */
+
+  /* Belts and scanner beam of the sorting machine count as lines too. It looks a little ahead of the beam. */
+  const ray = (q, a, length) => ({
+    points: [
+      [q.x, q.y],
+      [q.x + Math.cos(a) * length, q.y + Math.sin(a) * length],
+    ],
+  });
+  const lines = (s) => [
+    ...(s.strikes || []),
+    ...(s.lanes || []).flatMap((q) =>
+      [0, 1, 2, 3].map((i) => ray(q, q.a + (i * Math.PI) / 2, 430)),
+    ),
+    ...(s.scan
+      ? [
+          ray(
+            s.scan,
+            s.scan.from + s.scan.dir * (Math.PI / 2) * (Math.max(0, s.scan.t / 2.4) + 0.1),
+            560,
+          ),
+        ]
+      : []),
+  ];
+  const landing = (s) => (s.fragile || []).filter((q) => q.t > 0);
 
   /* Points along the announced lines of the board, close enough to treat them as circles */
   const linePoints = (s) =>
-    (s.strikes || []).flatMap(({ points }) =>
+    lines(s).flatMap(({ points }) =>
       points.slice(1).flatMap(([x2, y2], i) => {
         const [x1, y1] = points[i],
           n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 24);
@@ -74,7 +99,7 @@
         }
       }
       /* it walks out of the circles shown for the ladle strike and virus mail */
-      for (const q of [...(s.ladles || []), ...s.foes.filter((e) => e.fuse > 0)]) {
+      for (const q of [...(s.ladles || []), ...landing(s), ...s.foes.filter((e) => e.fuse > 0)]) {
         const dx = p.x - q.x || 0.1,
           dy = p.y - q.y,
           d = Math.hypot(dx, dy);
@@ -83,8 +108,8 @@
           y += (dy / d) * caution * 12;
         }
       }
-      /* takes the shortest way out of every line of the board */
-      for (const strike of s.strikes || []) {
+      /* takes the shortest way out of every line of the board and the sorting machine */
+      for (const strike of lines(s)) {
         let closest = null,
           l = 65;
         for (const q of linePoints({ strikes: [strike] })) {
@@ -137,6 +162,7 @@
         zones = [
           ...(s.clouds || []).map((q) => ({ x: q.x, y: q.y, r: 64 })),
           ...(s.ladles || []).map((q) => ({ x: q.x, y: q.y, r: 80 })),
+          ...landing(s).map((q) => ({ x: q.x, y: q.y, r: 46 })),
           ...linePoints(s),
           ...s.foes.filter((e) => e.fuse > 0).map((e) => ({ x: e.x, y: e.y, r: 95 })),
         ],

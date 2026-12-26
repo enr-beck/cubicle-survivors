@@ -3447,6 +3447,232 @@ export const ART = {
         dot(c, x, y, 1.1, '#a3aebd');
     },
   ],
+  /* Parcel sorting machine: rolls on crawler tracks, swallows parcels behind rubber strips, warning light on top */
+  sorter: [
+    176,
+    184,
+    (c, f) => {
+      /* chute with a parcel sliding in */
+      poly(
+        c,
+        [
+          [44, -128],
+          [84, -160],
+          [84, -138],
+          [56, -108],
+        ],
+        '#8c9bb0',
+      );
+      c.save();
+      c.translate(66 - f * 2, -146 + f * 2);
+      c.rotate(-0.65);
+      box(c, -13, -12, 26, 20, 2, '#d9a066');
+      box(c, -3, -12, 6, 20, 0, '#f0d5a0', false);
+      c.restore();
+      /* tracks */
+      for (const x of [-46, 46]) {
+        box(c, x - 34, -26, 68, 24, 12, '#4b4562');
+        for (const i of [-1, 0, 1]) dot(c, x + i * 19, -14, 7, '#a3aebd', true);
+        trace(
+          c,
+          `M${x - 24 + f * 3}-26v4M${x - 8 + f * 3}-26v4M${x + 8 + f * 3}-26v4M${x + 22 + f * 3}-26v4`,
+          '#a3aebd',
+          2.4,
+        );
+      }
+      box(c, -68, -128, 136, 106, 12, '#e8a33a');
+      box(c, 46, -124, 20, 98, 9, '#c98527', false);
+      /* mouth with rubber strips, teeth of the roller below */
+      box(c, -46, -76, 88, 42, 6, '#28213a');
+      for (let i = 0; i < 6; i++)
+        box(
+          c,
+          -43 + i * 14 + f * (i % 2 ? 1.5 : -1.5),
+          -75,
+          12,
+          23 + (i % 3) * 4,
+          2,
+          i % 2 ? '#5b6488' : '#4b5474',
+        );
+      /* tongue made of a belt */
+      box(c, -52, -40, 100, 16, 7, '#565b70');
+      trace(
+        c,
+        `M${-40 + f * 3}-37l6 5-6 5M${-18 + f * 3}-37l6 5-6 5M${4 + f * 3}-37l6 5-6 5M${26 + f * 3}-37l6 5-6 5`,
+        '#ffd94a',
+        2.6,
+      );
+      /* warning stripes */
+      c.save();
+      c.beginPath();
+      c.roundRect(-66, -126, 132, 11, 5);
+      c.clip();
+      c.fillStyle = '#28213a';
+      for (let i = 0; i < 8; i++) {
+        c.beginPath();
+        c.moveTo(-66 + i * 18, -114);
+        c.lineTo(-57 + i * 18, -127);
+        c.lineTo(-48 + i * 18, -127);
+        c.lineTo(-57 + i * 18, -114);
+        c.fill();
+      }
+      c.restore();
+      trace(c, 'M-60-108L-60-60', SHINE, 3.2);
+      for (const y of [-106, -92]) dot(c, 56, y, 4.5, y < -100 ? '#dc3a35' : '#5cae5a', true);
+      /* scanner on top */
+      box(c, -12, -144, 28, 18, 4, '#5b6488');
+      dot(c, 2, -146, 10, '#dc3a35', true);
+      dot(c, -1, -150, 2.8, '#fff');
+      eyes(c, -4, -95, 20, 13);
+    },
+  ],
+  /* Parcel on the belts and in the air */
+  express: [
+    40,
+    38,
+    (c) => {
+      box(c, -15, -31, 30, 26, 3, '#d9a066');
+      box(c, -3.5, -31, 7, 26, 0, '#f0d5a0', false);
+      box(c, 5, -15, 8, 7, 1, '#fff', false);
+      trace(c, 'M-11-27l5 0', 'rgba(255,255,255,.6)', 2);
+    },
+  ],
+  /* Parcel with a glass on its label */
+  fragile: [
+    72,
+    66,
+    (c) => {
+      box(c, -29, -54, 58, 50, 4, '#c98a52');
+      box(c, -29, -42, 58, 9, 0, '#dc3a35', false);
+      box(c, -14, -34, 28, 26, 3, '#fff');
+      poly(
+        c,
+        [
+          [-6, -30],
+          [6, -30],
+          [4, -21],
+          [-4, -21],
+        ],
+        '#6fd0ff',
+        false,
+      );
+      trace(c, 'M-6-30L-4-21L4-21L6-30M0-21v7M-5-13h10M1-30l-2 4 3 2', '#dc3a35', 2.2);
+      trace(c, 'M-24-49L-8-49', SHINE, 2.4);
+    },
+  ],
+  shard: [
+    26,
+    26,
+    (c) =>
+      poly(
+        c,
+        [
+          [-9, -8],
+          [1, -23],
+          [10, -11],
+          [2, -4],
+        ],
+        '#b8e8f2',
+      ),
+  ],
+  /* Shelf with pigeonholes full of letters */
+  pigeonholes: [
+    188,
+    132,
+    (c) => {
+      for (const x of [-78, 78]) box(c, x - 6, -14, 12, 12, 2, '#4d2a1c');
+      box(c, -88, -124, 176, 114, 6, '#8a5f3e');
+      for (let i = 0; i < 6; i++)
+        for (let j = 0; j < 3; j++) {
+          const x = -81 + i * 27.6,
+            y = -117 + j * 34;
+          box(c, x, y, 24, 29, 2, '#4a3328');
+          const n = (i * 5 + j * 7) % 4;
+          for (let q = 0; q < n; q++)
+            box(
+              c,
+              x + 3 + q * 6,
+              y + 7 + ((q + i) % 2) * 4,
+              5,
+              21 - ((q + i) % 2) * 4,
+              1,
+              ['#fff', '#ffe2a8', '#b8d8f2', '#ff9dae'][(i + q + j) % 4],
+              false,
+            );
+        }
+      trace(c, 'M-82-121L78-121', 'rgba(255,226,180,.6)', 2.2);
+    },
+  ],
+  /* Pile of parcels */
+  parcels: [
+    84,
+    104,
+    (c) => {
+      box(c, -32, -42, 38, 40, 3, '#c98a52');
+      box(c, -17, -42, 8, 40, 0, '#f0d5a0', false);
+      box(c, 4, -34, 29, 32, 3, '#b57f4a');
+      box(c, 10, -20, 13, 10, 1, '#fff', false);
+      box(c, -22, -76, 42, 34, 3, '#d9a066');
+      box(c, -22, -63, 42, 7, 0, '#8fb4d8', false);
+      box(c, -10, -98, 24, 22, 3, '#c98a52');
+      trace(c, 'M2-98L2-76M-10-87L14-87', '#dc3a35', 2.6);
+      trace(c, 'M-28-38l8 0M-18-72l12 0', 'rgba(255,255,255,.55)', 2);
+    },
+  ],
+  /* Mail trolley with a sack */
+  mailcart: [
+    86,
+    88,
+    (c) => {
+      for (const x of [-22, 22]) dot(c, x, -7, 7, '#4b4562', true);
+      line(
+        c,
+        [
+          [30, -20],
+          [36, -74],
+        ],
+        6,
+      );
+      line(
+        c,
+        [
+          [30, -20],
+          [36, -74],
+        ],
+        3,
+        '#a3aebd',
+      );
+      curl(c, '#e4d6b8', 'M-28-44Q-34-70-14-68L16-70Q32-68 26-44Z');
+      for (const [x, y, q] of [
+        [-14, -72, '#fff'],
+        [4, -76, '#b8d8f2'],
+      ])
+        box(c, x, y, 17, 14, 1, q);
+      box(c, -32, -48, 64, 34, 5, '#3f6fa8');
+      trace(c, 'M-26-42L20-42', 'rgba(255,255,255,.5)', 2.4);
+      box(c, -11, -37, 22, 15, 2, '#ffd94a');
+      trace(c, 'M-10-36L0-28L10-36', INK, 1.8);
+    },
+  ],
+  /* Table for packing: roll of paper, scales, tape */
+  packingtable: [
+    166,
+    102,
+    (c) => {
+      for (const x of [-60, 60]) box(c, x - 6, -40, 12, 37, 3, '#5b6488');
+      box(c, -76, -46, 152, 12, 4, '#6f7a96');
+      box(c, -76, -74, 152, 32, 6, '#b9a184');
+      box(c, -68, -96, 44, 22, 10, '#d9a066');
+      dot(c, -28, -85, 9, '#f0d5a0', true, 11);
+      dot(c, -28, -85, 3, INK);
+      box(c, -10, -88, 34, 24, 4, '#5b6488');
+      box(c, -14, -92, 42, 7, 3, '#c7d0dc');
+      box(c, 0, -80, 16, 9, 2, '#8ff0a8');
+      box(c, 40, -86, 28, 22, 2, '#c98a52');
+      box(c, 50, -86, 7, 22, 0, '#f0d5a0', false);
+      trace(c, 'M-70-70L30-70', 'rgba(255,240,210,.6)', 2.2);
+    },
+  ],
   /* Chairwoman: white trouser suit, necklace, tablet showing the share price */
   ceo: [
     124,
@@ -5564,6 +5790,7 @@ for (const k of [
   'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',
   'queue guest guest2 guest3 table traycart tray',
   'card share safe spider orgchart orgbox slides piggybank autopen',
+  'sorter fragile pigeonholes parcels mailcart packingtable',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

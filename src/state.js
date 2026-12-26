@@ -39,6 +39,10 @@ export const game = {
   surf: [],
   /* Share price and red pencil of the board */
   strikes: [],
+  /* Belts, fragile parcels and scanner beam of the parcel sorting machine */
+  lanes: [],
+  fragile: [],
+  scan: null,
   kills: 0,
   dealt: {},
   hour: -1,
@@ -110,6 +114,8 @@ export function clearRoom() {
     'ladles',
     'surf',
     'strikes',
+    'lanes',
+    'fragile',
     'chairs',
     'cases',
     'bands',
@@ -117,7 +123,7 @@ export function clearRoom() {
     'litter',
   ])
     game[k] = [];
-  game.boss = game.surge = game.swap = game.ev = game.cake = null;
+  game.boss = game.surge = game.swap = game.scan = game.ev = game.cake = null;
 }
 /* Start screen and everything that opens from there. The title picture lies behind it. */
 export const outsideRun = () =>
