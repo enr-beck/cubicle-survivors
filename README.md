@@ -72,7 +72,7 @@ HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`
 | `public/` | Manifest und Symbole der installierbaren App |
 | `src/pwa.js`, `src/service-worker.js` | Offline-Betrieb und Hinweis auf neue Versionen |
 
-Die Speicherschlüssel beginnen mit `cubicle-survivors-`. Früher hieß das Spiel nur „Feierabend“ und speicherte unter `feierabend-` mit deutschen Feldnamen. Gibt es noch keinen neuen Stand, übernimmt das Spiel den alten automatisch.
+Die Speicherschlüssel beginnen mit `cubicle-survivors-`.
 
 Bezeichner und Dateinamen sind auf Englisch, Kommentare und Dokumentation auf Deutsch.
 
