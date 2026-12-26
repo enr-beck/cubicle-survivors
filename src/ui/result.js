@@ -186,7 +186,7 @@ export function finish(win) {
 
 function recordDaily(win) {
   const q = game.dailyRun,
-    points = dailyPoints({ time: game.T, kills: game.kills, bonus: game.bonus, won: win }),
+    points = dailyPoints({ time: game.T, kills: game.countedKills, bonus: game.bonus, won: win }),
     previous = S.shift?.d === q.d ? S.shift : null,
     n = (previous?.n || 0) + 1;
   /* only the values are stored, the text for them is created when displayed in the selected language */

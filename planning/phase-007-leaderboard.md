@@ -11,6 +11,7 @@
 ## Rules
 - **Only the daily shift.** Everyone has the same conditions there and purchases don't count. The boss marathon could follow.
 - **Voluntary:** Nothing is sent before a player has chosen a name. There is no account. The browser keeps a random key, the server only stores its hash.
+- **Enemies only count until 17:00** (Enrico, 2026-12-27), see [decisions](decisions.md#points-of-the-daily-shift).
 - **Best attempt of the day** counts, the earlier one in case of a tie.
 - **Same conditions, same board:** A board belongs to a date and its conditions (character, floor, workday). If an update of the game changes the conditions during the day, there are two boards instead of an unfair one.
 - **Offline:** The game works as before. A run that started without the server is not ranked.
@@ -22,9 +23,6 @@ The game runs in the browser, so a skilled cheater cannot be stopped. The servic
 - A run is registered at its start and can be submitted once. At least as much time as the run claims must have passed.
 - Values that cannot occur in the game are rejected, for example a win before 17:00.
 - Requests are limited per address.
-
-## Open question
-**Delaying the last boss pays off:** From 17:00 on, enemies come so fast that they bring more points than the win bonus loses. The bonus falls by 10 points per second, the bot dealt with more than 20 enemies per second at that time. Its best run took 683 seconds and dealt with 16,381 enemies, wins after 516 to 575 seconds had between 6,211 and 13,060. To be decided before step 2, for example by only counting enemies until 17:00 or by raising the bonus for a fast win.
 
 ## Privacy
 - **Stored:** name, hash of the key, results. **Deleted:** results after 90 days, players without results along with them. Players can delete everything from the game.

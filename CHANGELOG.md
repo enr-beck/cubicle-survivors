@@ -9,6 +9,9 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Added
 - Service for a shared leaderboard of the daily shift, with setup and deployment for the server of Quadrant Reign. It is not live yet. ([#105](https://github.com/enr-beck/cubicle-survivors/pull/105)) (for development)
 
+### Changed
+- In the daily shift, enemies only bring points until 17:00. After that, only bosses and a quick win do, so it no longer pays to let the last boss live. ([#105](https://github.com/enr-beck/cubicle-survivors/pull/105))
+
 ## [0.1.105] - 2026-12-26
 
 ### Changed

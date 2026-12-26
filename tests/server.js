@@ -121,10 +121,9 @@ const CHECKS = {
   'Results: everything the bot reached in real runs is accepted'() {
     /* seconds, enemies, bonus, won */
     for (const [time, kills, bonus, won] of [
-      [557, 9026, 240, true],
-      [575, 10491, 240, true],
-      [683, 16381, 320, true],
-      [566, 13060, 240, true],
+      [557, 6100, 240, true],
+      [575, 6300, 240, true],
+      [683, 7443, 320, true],
       [491, 6354, 120, false],
       [299, 1437, 40, false],
       [135, 370, 0, false],

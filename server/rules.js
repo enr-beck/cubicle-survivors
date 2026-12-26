@@ -1,5 +1,5 @@
 /* What the leaderboard accepts. Everything from outside goes through here. */
-import { dailyPoints } from '../src/game/points.js';
+import { CLOSING, dailyPoints } from '../src/game/points.js';
 
 /* An error the player may see as an answer */
 export class Refusal extends Error {
@@ -55,9 +55,12 @@ export const maxBonus = (time) =>
   (time >= 480 ? 120 : 0) +
   Math.max(0, Math.floor((time - 480) / 120)) * 120;
 
-/* Ever more enemies come during the day. The bot gets to about 1,000 after 4 minutes, 9,000 after 9 and 16,000 after 11.
-   This is more than twice as much, so that no good player is rejected. */
-export const maxKills = (time) => 100 + time * 2 + time ** 2 / 12;
+/* Ever more enemies come during the day, those after 17:00 don't count. The bot gets to about 1,000 after 4 minutes
+   and 6,000 after 8. This is more than twice as much, so that no good player is rejected. */
+export const maxKills = (time) => {
+  const t = Math.min(time, CLOSING);
+  return 100 + t * 2 + t ** 2 / 12;
+};
 
 /* The start is only registered once the request arrives, so the server may have seen a bit less time */
 const LATE = 15;
