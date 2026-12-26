@@ -93,7 +93,7 @@ export function hud() {
   set(
     'b',
     game.boss
-      ? texts.bosses[game.boss.k]
+      ? texts.bosses[game.boss.foot ? 'manager' : game.boss.k]
       : game.ev
         ? texts.events[game.ev.k].name
         : game.cake

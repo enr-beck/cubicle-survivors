@@ -104,5 +104,6 @@ export const DEBRIS = {
     spark: SPARK,
     shard: ['#e8a33a', '#3f5f8f', '#d9a066'],
   },
+  companycar: worker('#ffd94a', '#5cae5a'),
   manager: worker('#ffd94a', '#5cae5a'),
 };

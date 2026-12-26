@@ -46,6 +46,169 @@ const oilLantern = (c, x, y) => {
   box(c, x - 9, y + 23, 18, 5, 2, '#8a5a30');
 };
 
+/* Car from the side, driving to the right. color and dark: paint, long: pixels it is longer than the small ones */
+const wheel = (c, x, f) => {
+  dot(c, x, -13, 13.5, INK);
+  dot(c, x, -13, 7.5, '#c7d0dc', true);
+  c.save();
+  c.translate(x, -13);
+  c.rotate(f * 0.8);
+  trace(c, 'M-5.5 0H5.5M0-5.5V5.5', '#5b6488', 2);
+  c.restore();
+};
+const sideCar = (color, dark) => (c, f) => {
+  const y = f * 0.8;
+  curl(
+    c,
+    color,
+    `M-72 ${-14 + y}V${-34 + y}Q-72 ${-41 + y}-62 ${-42 + y}L-46 ${-44 + y}L-30 ${-63 + y}Q-27 ${-67 + y}-20 ${-67 + y}H14Q20 ${-67 + y} 25 ${-62 + y}L42 ${-44 + y}L62 ${-39 + y}Q73 ${-36 + y} 73 ${-26 + y}V${-14 + y}Z`,
+  );
+  /* windows */
+  poly(
+    c,
+    [
+      [-37, -44 + y],
+      [-24, -60 + y],
+      [-6, -60 + y],
+      [-6, -44 + y],
+    ],
+    '#bfe3f2',
+  );
+  poly(
+    c,
+    [
+      [0, -44 + y],
+      [0, -60 + y],
+      [15, -60 + y],
+      [32, -44 + y],
+    ],
+    '#bfe3f2',
+  );
+  trace(c, `M-26 ${-50 + y}l7-7M10 ${-49 + y}l7-7`, SHINE, 2.4);
+  box(c, -72, -22 + y, 145, 8, 3, dark);
+  trace(c, `M-3 ${-42 + y}V${-23 + y}M8 ${-36 + y}h8M-30 ${-36 + y}h8`, INK, 2);
+  box(c, 63, -35 + y, 10, 9, 3, '#fff3b0');
+  box(c, -73, -36 + y, 7, 10, 2, '#dc3a35');
+  for (const x of [-44, 44]) wheel(c, x, f);
+};
+/* The boss's company car, long, black and with a flag. broken: what is left of it after the fight */
+const limousine = (broken) => (c, f) => {
+  const y = broken ? 5 : f * 1.2;
+  if (broken)
+    /* open bonnet */
+    curl(c, '#3a3550', 'M46-60L92-104Q98-108 100-100L62-56Z');
+  else {
+    line(
+      c,
+      [
+        [84, -52 + y],
+        [84, -86 + y],
+      ],
+      4,
+    );
+    curl(
+      c,
+      '#dc3a35',
+      `M84 ${-86 + y}Q74 ${-92 + y} 66 ${-85 + y}Q58 ${-79 + y} 52 ${-84 + y}V${-70 + y}Q60 ${-65 + y} 67 ${-71 + y}Q75 ${-77 + y} 84 ${-71 + y}Z`,
+    );
+  }
+  curl(
+    c,
+    '#3a3550',
+    `M-104 ${-18 + y}V${-44 + y}Q-104 ${-54 + y}-92 ${-55 + y}L-68 ${-58 + y}L-50 ${-88 + y}Q-46 ${-94 + y}-38 ${-94 + y}H24Q32 ${-94 + y} 37 ${-88 + y}L58 ${-58 + y}L92 ${-52 + y}Q105 ${-49 + y} 105 ${-36 + y}V${-18 + y}Z`,
+  );
+  poly(
+    c,
+    [
+      [-56, -58 + y],
+      [-42, -85 + y],
+      [-14, -85 + y],
+      [-14, -58 + y],
+    ],
+    '#28324a',
+  );
+  poly(
+    c,
+    [
+      [-4, -58 + y],
+      [-4, -85 + y],
+      [25, -85 + y],
+      [46, -58 + y],
+    ],
+    broken ? '#28324a' : '#bfe3f2',
+  );
+  if (!broken) {
+    /* the boss at the wheel */
+    c.save();
+    c.beginPath();
+    c.rect(-2, -84 + y, 45, 25);
+    c.clip();
+    box(c, 0, -70 + y, 24, 20, 6, '#443d63');
+    c.restore();
+    box(c, 1, -84 + y, 23, 22, 8, '#eeb08c');
+    trace(c, `M1 ${-72 + y}Q-1 ${-79 + y} 4 ${-80 + y}`, '#8c8494', 4);
+    eye(c, 11, -74 + y, 4, 12.4, -73.6 + y, 1.9);
+    eye(c, 20, -74 + y, 4, 21.4, -73.6 + y, 1.9);
+    trace(c, `M7 ${-80.5 + y}l7 2.5M24 ${-80.5 + y}l-6 2.5M12 ${-66 + y}q4-2.5 8 0`, INK, 2.4);
+    line(
+      c,
+      [
+        [33, -58 + y],
+        [28, -68 + y],
+      ],
+      4,
+    );
+  }
+  trace(c, `M-48 ${-66 + y}l12-14`, 'rgba(255,255,255,.35)', 4);
+  box(c, -104, -30 + y, 209, 11, 4, '#c7d0dc');
+  trace(
+    c,
+    `M-9 ${-57 + y}V${-31 + y}M2 ${-48 + y}h11M-46 ${-48 + y}h11`,
+    'rgba(255,255,255,.5)',
+    2.4,
+  );
+  box(c, 92, -48 + y, 13, 12, 4, broken ? '#8c8494' : '#fff3b0');
+  box(c, -105, -48 + y, 8, 13, 2, '#dc3a35');
+  /* number plate */
+  box(c, 60, -24 + y, 34, 11, 2, '#fff');
+  trace(c, `M66 ${-18.5 + y}h5M74 ${-18.5 + y}h5M82 ${-18.5 + y}h6`, INK, 3);
+  for (const x of [-64, 62]) {
+    c.save();
+    c.translate(x, 0);
+    if (broken && x > 0) {
+      c.rotate(0.12);
+      c.scale(1.1, 0.8);
+    }
+    c.scale(1.28, 1.28);
+    wheel(c, 0, broken ? 0 : f);
+    c.restore();
+  }
+};
+/* Parked car seen from the front */
+const frontCar = (color, dark) => (c) => {
+  for (const x of [-31, 31]) box(c, x - 8, -14, 16, 13, 3, INK);
+  curl(c, dark, 'M-29-50L-23-76Q-21-82-14-82H14Q21-82 23-76L29-50Z');
+  poly(
+    c,
+    [
+      [-24, -51],
+      [-18, -75],
+      [18, -75],
+      [24, -51],
+    ],
+    '#bfe3f2',
+  );
+  trace(c, 'M-14-56l12-15M-4-56l8-10', SHINE, 2.6);
+  for (const s of [-1, 1]) box(c, s * 36 - 5, -56, 10, 8, 3, color);
+  curl(c, color, 'M-42-10V-36Q-42-52-28-53H28Q42-52 42-36V-10Z');
+  trace(c, 'M-24-46Q0-50 24-46', 'rgba(255,255,255,.55)', 2.4);
+  for (const s of [-1, 1]) dot(c, s * 29, -34, 7.5, '#fff3b0', true);
+  box(c, -17, -39, 34, 9, 3, dark);
+  box(c, -42, -21, 84, 11, 4, '#c7d0dc');
+  box(c, -14, -21, 28, 10, 2, '#fff');
+  trace(c, 'M-9-16h4M-2-16h4M5-16h4', INK, 2.6);
+};
+
 /* Spines of the files on a shelf: x from the left, height, width, colour */
 const SPINES = ['#c9966a', '#8fa8bd', '#b9665a', '#d8c8a0', '#8a9a72', '#9a7f9c'];
 
@@ -5124,6 +5287,79 @@ export const ART = {
       trace(c, 'M-20-152L14-152M-20-14L14-14', SHINE, 2);
     },
   ],
+  /* Cars that drive through the car park, cars in the parking bays and one parked along the lane */
+  car: [152, 72, sideCar('#d9604c', '#a83f35')],
+  car2: [152, 72, sideCar('#5b9fc4', '#3b7599')],
+  car3: [152, 72, sideCar('#e3bf52', '#b18a2c')],
+  convoycar: [152, 72, sideCar('#3a3550', '#1f1a2c')],
+  longcar: [152, 72, sideCar('#8fae8a', '#64835f')],
+  parkedcar: [92, 86, frontCar('#a8b2c4', '#7c879c')],
+  parkedcar2: [92, 86, frontCar('#6fa58c', '#4a7a64')],
+  parkedcar3: [92, 86, frontCar('#b98ab0', '#8a6184')],
+  companycar: [214, 110, limousine(false)],
+  wreck: [214, 116, limousine(true)],
+  /* Concrete pillar with a bumper in warning colours */
+  pillar: [
+    52,
+    158,
+    (c) => {
+      box(c, -19, -152, 38, 150, 3, '#b9bcc2');
+      box(c, -19, -106, 38, 26, 1, '#3d8a6a');
+      trace(c, 'M-8-100V-86M-8-93H-2M-2-100V-86M5-98L9-101V-86', '#fff', 3.4);
+      box(c, -21, -38, 42, 34, 2, '#ffd94a');
+      c.save();
+      c.beginPath();
+      c.rect(-19.5, -36.5, 39, 31);
+      c.clip();
+      for (const x of [-26, -8, 10])
+        poly(
+          c,
+          [
+            [x, -4],
+            [x + 9, -4],
+            [x + 27, -39],
+            [x + 18, -39],
+          ],
+          INK,
+          false,
+        );
+      c.restore();
+      trace(c, 'M-15-148V-112M-13-70L-9-58L-13-48', 'rgba(255,255,255,.45)', 2);
+    },
+  ],
+  cones: [
+    62,
+    48,
+    (c) => {
+      for (const [x, y] of [
+        [12, -6],
+        [-13, 0],
+      ]) {
+        box(c, x - 14, y - 7, 28, 6, 2, '#c4532c');
+        poly(
+          c,
+          [
+            [x - 9, y - 7],
+            [x - 3, y - 38],
+            [x + 3, y - 38],
+            [x + 9, y - 7],
+          ],
+          '#ff8a3c',
+        );
+        poly(
+          c,
+          [
+            [x - 6.6, y - 17],
+            [x - 4.8, y - 27],
+            [x + 4.8, y - 27],
+            [x + 6.6, y - 17],
+          ],
+          '#fff',
+          false,
+        );
+      }
+    },
+  ],
   /* Palm in a golden pot */
   goldplant: [
     124,
@@ -7081,6 +7317,7 @@ for (const k of [
   'tube dog tireddog bonedog sorter fragile pigeonholes parcels mailcart packingtable',
   'indexcard bat archivebox microfilm bundle leaf inventory mouse fax',
   'rollshelf privacy archivist shelf cardcabinet readingtable stepstool',
+  'car car2 car3 convoycar longcar parkedcar parkedcar2 parkedcar3 companycar wreck pillar cones',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

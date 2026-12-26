@@ -124,6 +124,14 @@ export const PLACES = {
       copier: { autopen: 1 },
     },
   },
+  carpark: {
+    money: 2.5,
+    dm: 1.52,
+    count: 1.4,
+    achievement: 'carpark',
+    requires: 'executive',
+    bosses: { manager: 'companycar' },
+  },
 };
 export const EVENT = {
   fire: { t: 12 },
@@ -176,6 +184,7 @@ export const ROLL = {
     mailroom: 1.18,
     archive: 1.18,
     executive: 1.18,
+    carpark: 1.18,
   },
 };
 /* Boss marathon: only bosses, one after the other, first those of 12:00, then 15:00, then 17:00.

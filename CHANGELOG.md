@@ -4,13 +4,20 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.95] - 2026-12-26
+## [0.1.96] - 2026-12-26
 
 ### Added
 - The pause screen shows a card with the current values for every weapon and what every piece of gear gives in total. ([#95](https://github.com/enr-beck/cubicle-survivors/pull/95))
 
 ### Changed
 - Instead of only the bonuses, the pause screen lists all values of your character. Hover or tap to see where a value comes from, for example character, shop or gear. ([#95](https://github.com/enr-beck/cubicle-survivors/pull/95))
+
+## [0.1.95] - 2026-12-26
+
+### Added
+- Underground car park as the seventh and last floor. Cars drive along the lanes and hit you and your enemies, but wait at the barriers. A yellow light means that a barrier is about to open. It opens with a win on the executive floor and pays two and a half times as much as the open-plan office. ([#94](https://github.com/enr-beck/cubicle-survivors/pull/94))
+- The boss's company car as the final boss. It races along a line shown beforehand, flashes its headlights and calls a motorcade. When the engine gives out, the boss gets out and carries on on foot. ([#94](https://github.com/enr-beck/cubicle-survivors/pull/94))
+- Achievement "Drive home safely" for a win in the car park and five music tracks for it. ([#94](https://github.com/enr-beck/cubicle-survivors/pull/94))
 
 ## [0.1.94] - 2026-12-26
 

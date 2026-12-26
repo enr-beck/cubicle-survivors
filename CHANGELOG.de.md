@@ -2,13 +2,20 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.95] - 2026-12-26
+## [0.1.96] - 2026-12-26
 
 ### Neu
 - Die Pause zeigt für jede Waffe eine Karte mit den aktuellen Werten und für jede Ausstattung, was sie insgesamt bringt.
 
 ### Geändert
 - Statt nur der Boni stehen in der Pause jetzt alle Werte deiner Figur. Beim Überfahren oder Antippen siehst du, woher ein Wert kommt, zum Beispiel von Figur, Shop oder Ausstattung.
+
+## [0.1.95] - 2026-12-26
+
+### Neu
+- Tiefgarage als siebtes und letztes Stockwerk. Autos fahren die Spuren entlang und erwischen dich und deine Gegner, an den Schranken müssen sie aber warten. Gelbes Licht heißt, dass eine Schranke gleich aufgeht. Sie öffnet mit einem Sieg in der Chefetage und bringt zweieinhalbmal so viel Gehalt wie das Großraumbüro.
+- Der Firmenwagen des Chefs als Endboss. Er rast eine vorher angezeigte Linie entlang, gibt Lichthupe und ruft eine Kolonne. Wenn der Motor aufgibt, steigt der Chef aus und macht zu Fuß weiter.
+- Erfolg „Komm gut heim“ für einen Sieg in der Tiefgarage und fünf Musikstücke für sie.
 
 ## [0.1.94] - 2026-12-26
 

@@ -14,6 +14,7 @@ const days = [
   ['mailroom', 'de'],
   ['archive', 'en'],
   ['executive', 'en'],
+  ['carpark', 'de'],
 ].map(
   (options) =>
     new Promise((ok) =>
@@ -35,6 +36,7 @@ const SAVE = {
     mailroom: {},
     archive: {},
     executive: {},
+    carpark: {},
   },
   upgrades: {
     cushion: 4,
@@ -119,10 +121,14 @@ const { inCoffee, jetAngle } = await import('../src/game/office-bosses.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
   await import('../src/game/map.js');
+const { laneRow, onLane, LANE, BAY } = await import('../src/game/map.js');
 const { DOOR } = await import('../src/game/executive.js');
 const { underShelf } = await import('../src/game/archive.js');
 const { startDeadline, startWall } = await import('../src/game/archive-bosses.js');
 const { CHUTE, STRAY, chuteWait } = await import('../src/game/mailroom.js');
+const { TRAFFIC, barrierState, barrierX, carsAround, carsOn, convoyLanes, flashCones, inCone } =
+  await import('../src/game/carpark.js');
+const { inSoup } = await import('../src/game/canteen.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
 const {
   FOE,
@@ -139,6 +145,7 @@ const {
   ARCHIVIST,
   PRIVACY,
   ROLLSHELF,
+  COMPANY_CAR,
   SORTER,
   TUBE,
   DOG,
@@ -1057,7 +1064,8 @@ const CHECKS = {
       n = 3000;
     for (let i = 0; i < n; i++) share[day(2027, 1, i + 1).place] += 1 / n;
     for (const place in share)
-      assert(Math.abs(share[place] - (place === 'office' ? 0.4 : 0.12)) < 0.03, place);
+      /* the car park joins once it has its own enemies */
+      assert(Math.abs(share[place] - ({ office: 0.4, carpark: 0 }[place] ?? 0.12)) < 0.03, place);
   },
   'Characters: every weapon has exactly one character, all except the first have a task'() {
     const list = Object.values(CAREER.CHARACTERS);
@@ -1760,6 +1768,7 @@ const CHECKS = {
       mailroom: {},
       archive: {},
       executive: {},
+      carpark: {},
     });
   },
   'Enemy overview: unknown and broken entries are dropped when loading'() {
@@ -1866,6 +1875,8 @@ const CHECKS = {
           assert.strictEqual(game.won, false);
           assert(game.boss && !game.boss.dead);
           const main = game.boss.board?.members || [game.boss];
+          /* the boss has to get out of the company car first */
+          for (const e of [...main]) if (e.k === 'companycar') e.foot = true;
           for (const e of [...main]) hit(e, 1e9);
           for (const e of [...main]) if (!e.dead) hit(e, 1e9);
           assert.strictEqual(game.won, true);
@@ -2637,6 +2648,7 @@ const CHECKS = {
         for (const k in FOE) {
           startIdle();
           const e = spawn(k, 300, 0);
+          if (k === 'companycar') e.foot = true;
           hit(e, e.hp + 1, 'mail');
           assert(game.bits.length > 0, level + '/' + k);
           assert.strictEqual(
@@ -2661,6 +2673,7 @@ const CHECKS = {
             startIdle();
             game.place = place;
             const e = spawn(k, 300, 0, by);
+            if (k === 'companycar') e.foot = true;
             game.T = 500;
             game.boss = e.f.boss ? e : null;
             draw(1);
@@ -3806,6 +3819,215 @@ const CHECKS = {
     assert(stand('server').includes('drive') && !stand('server').includes('binder'));
     assert(stand('server').includes('rack') && !stand('server').includes('desk'));
   },
+  'Car park: it comes after the executive floor, an earlier win there opens it'() {
+    const { executive, carpark } = DAYS.PLACES;
+    assert.strictEqual(carpark.requires, executive.achievement);
+    assert.strictEqual(Object.keys(DAYS.PLACES).at(-1), 'carpark');
+  },
+  'Car park: nothing stands on the lanes, and the starting place is clear'() {
+    startIdle();
+    game.place = 'carpark';
+    let parked = 0;
+    for (let i = -9; i < 9; i++)
+      for (let j = -9; j < 9; j++)
+        for (const q of props(i, j)) {
+          parked++;
+          for (const y of [q.y, q.y - q.h]) assert(!onLane(y), `${q.k} ${i}, ${j}`);
+          /* and there is room for everyone who has to walk between furniture and lane */
+          assert(!onLane(q.y - q.h, 30) && !onLane(q.y, 30), `${q.k} ${i}, ${j}`);
+        }
+    assert(parked > 200);
+    assert.strictEqual(props(0, 0).length, 0);
+    const widest = Math.max(
+      ...Object.values(FOE)
+        .filter((f) => !f.boss && !f.fly)
+        .map((f) => f.r),
+    );
+    assert(BAY.x - 88 > widest * 2, 'between two parked cars');
+  },
+  'Car park: cars wait at closed barriers, and a yellow light comes before they drive'() {
+    startIdle();
+    game.place = 'carpark';
+    for (const cy of [-1, 1, 3]) {
+      const dir = laneRow(cy);
+      let before = null,
+        drove = 0,
+        yellow = 0;
+      for (let i = 0; i < 40 * 30; i++) {
+        game.T = 5 + i / 30;
+        const { state } = barrierState(cy),
+          cars = carsOn(cy, -3000, 3000);
+        assert(cars.length > 1);
+        for (const q of cars) {
+          assert.strictEqual(q.dir, dir);
+          if (state === 1) assert.strictEqual(q.v, 0);
+          /* nobody drives through an arm that is down */
+          for (let k = -3; k < 4; k++)
+            if (state !== 2) assert(Math.abs(q.x - barrierX(k)) > TRAFFIC.w, `${cy} ${game.T}`);
+          /* the same car never jumps */
+          const last = before?.find((o) => o.id === q.id);
+          if (last) assert(Math.abs(q.x - last.x) <= TRAFFIC.v / 30 + 0.01);
+          if (q.v > 0) drove++;
+        }
+        if (state === 1) yellow++;
+        before = cars;
+      }
+      assert(drove > 0);
+      assert(Math.abs(yellow / 1200 - TRAFFIC.warn / TRAFFIC.every) < 0.06);
+    }
+  },
+  'Car park: the headlights leave even the slowest character enough time to get off the lane'() {
+    const p = startIdle(),
+      slowest = BASE.speed * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)) * 0.64;
+    assert(slowest * TRAFFIC.look > TRAFFIC.h + p.r);
+    assert(slowest * COMPANY_CAR.convoy.warn > TRAFFIC.h + p.r, 'motorcade');
+    assert(COMPANY_CAR.convoy.gap - TRAFFIC.h > TRAFFIC.h + p.r, 'room on the free lane');
+    assert(LANE.half > TRAFFIC.h);
+  },
+  'Car park: cars hit the player and normal enemies, but not flying ones, bosses or a rolling player'() {
+    /* puts everyone right in front of a car that is driving */
+    const meet = (roll) => {
+      const p = startIdle();
+      game.place = 'carpark';
+      const cy = 1;
+      let car = null;
+      for (game.T = 5; !car; game.T += 0.1)
+        car = carsOn(cy, -2000, 2000).find((q) => q.v === TRAFFIC.v && Math.abs(q.x) < 400);
+      const x = car.x + car.dir * 100;
+      Object.assign(p, { x: roll === null ? x - 700 : x, y: car.y, hits: 0, inv: 0 });
+      if (roll) Object.assign(p, { rollWait: 0, dx: -car.dir, dy: 0 });
+      const foes = ['binder', 'mail', 'printer'].map((k) =>
+        Object.assign(spawn(k, x, car.y), { v: 0, act: 1e9, hp: 1e6 }),
+      );
+      for (const e of foes) if (roll !== null) Object.assign(e, { x: x + 9999 });
+      if (roll) test.roll();
+      for (let i = 0; i < 9; i++) step();
+      return { p, hurt: foes.map((e) => e.hp < 1e6) };
+    };
+    const { p, hurt } = meet(null);
+    assert.deepStrictEqual(hurt, [true, false, false]);
+    assert.strictEqual(p.hits, 0);
+    assert.strictEqual(meet(false).p.hits, 1);
+    assert.strictEqual(meet(true).p.hits, 0);
+  },
+  'Car park: waiting cars stand in the way, but do no damage'() {
+    const p = startIdle();
+    game.place = 'carpark';
+    let car = null;
+    for (game.T = 5; !car; game.T += 0.1)
+      if (barrierState(1).state === 1) [car] = carsOn(1, -1500, 1500);
+    Object.assign(p, { x: car.x, y: car.y, hits: 0, inv: 0 });
+    step();
+    step();
+    assert(game.blocks.length);
+    assert(Math.abs(p.y - car.y) >= TRAFFIC.h + p.r - 1);
+    assert.strictEqual(p.hits, 0);
+    assert(carsAround(p).some((q) => q.id === car.id));
+  },
+  'Company car: attacks take turns, then the boss gets out once and has to be defeated on foot'() {
+    const { p, boss } = fight('companycar', 'carpark');
+    const seen = new Set();
+    for (let i = 0; i < 30 * 26; i++) {
+      p.inv = 1;
+      step();
+      if (boss.race) seen.add('race');
+      if (boss.beams) seen.add('beams');
+      if (game.convoy) seen.add('convoy');
+    }
+    assert.deepStrictEqual([...seen], ['race', 'beams', 'convoy']);
+    hit(boss, 1e9);
+    assert.strictEqual(boss.hp, boss.mh * COMPANY_CAR.keep);
+    assert.deepStrictEqual([boss.dead, game.won, game.wreck], [undefined, false, null]);
+    step();
+    const { wreck } = game;
+    assert(boss.foot && wreck);
+    assert.strictEqual(boss.look, 'manager');
+    run(COMPANY_CAR.out + 3);
+    assert.strictEqual(game.wreck, wreck);
+    assert(!boss.race && !boss.beams && !game.convoy);
+    assert(boss.n > 0, 'attacks like the boss in the office');
+    assert.strictEqual(game.won, false);
+    hit(boss, 1e9);
+    assert.strictEqual(game.won, true);
+    run(1.5);
+    assert.strictEqual(test.s.state, 'end');
+    assert(test.S.achievements.includes('carpark'));
+  },
+  'Company car: it keeps to the line shown and leaves slippery marks'() {
+    const { throttle } = COMPANY_CAR,
+      { p, boss } = fight('companycar', 'carpark');
+    Object.assign(p, { x: 400, y: 30, inv: 1e9 });
+    Object.assign(boss, { x: 0, y: 0, act: 0, n: 0 });
+    step();
+    const { a } = boss.race;
+    p.y = 400;
+    run(throttle.warn - 0.1);
+    assert.deepStrictEqual([boss.x, boss.y], [0, 0]);
+    run(throttle.length / throttle.v + 0.1);
+    assert(Math.abs(boss.y * Math.cos(a) - boss.x * Math.sin(a)) < 1);
+    assert(Math.abs(Math.hypot(boss.x, boss.y) - throttle.length) < throttle.v / 15);
+    const middle = { x: boss.x / 2, y: boss.y / 2, r: p.r };
+    assert(inSoup(middle));
+    game.skids = [];
+    assert(!inSoup(middle));
+  },
+  'Company car: there is always a gap between the headlights, and only once is it where you stand'() {
+    const { flash } = COMPANY_CAR,
+      { p, boss } = fight('companycar', 'carpark');
+    Object.assign(boss, { x: 0, y: 0, v: 0, act: 0, n: 1 });
+    Object.assign(p, { x: 250, y: 0, inv: 0, hits: 0 });
+    step();
+    assert.strictEqual(boss.beams.n, 0);
+    assert(!flashCones(boss.beams).some((w) => inCone(boss, w, p)));
+    run(flash.warn + 0.15);
+    assert.strictEqual(p.hits, 0);
+    run(flash.live);
+    assert.strictEqual(boss.beams.n, 1);
+    const cones = flashCones(boss.beams);
+    assert(cones.some((w) => inCone(boss, w, p)));
+    assert(flash.apart * 2 - flash.half * 2 > 0.2, 'gap');
+    /* even the slowest character gets out of the cone in time, also far away from the car */
+    const slowest = BASE.speed * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
+    assert(slowest * flash.warn > flash.length * Math.sin(flash.half));
+    run(flash.warn);
+    assert.strictEqual(p.hits, 1);
+  },
+  'Company car: the motorcade leaves one lane next to the player free'() {
+    const { convoy } = COMPANY_CAR;
+    for (let round = 0; round < 12; round++)
+      for (const moves of [true, false]) {
+        const { p, boss } = fight('companycar', 'carpark');
+        Object.assign(p, { x: 0, y: 0, inv: 0, hits: 0 });
+        Object.assign(boss, { x: 0, y: round % 2 ? -190 : 190, v: 0, act: 0, n: 2 });
+        step();
+        const q = game.convoy,
+          lanes = convoyLanes(q);
+        assert.strictEqual(lanes.length, convoy.lanes - 1);
+        const free = q.y + q.free * convoy.gap;
+        assert(!lanes.includes(free) && Math.abs(q.free) === 1);
+        assert(Math.abs(free - boss.y) > convoy.gap, 'not where the company car stands');
+        if (moves) p.y = free;
+        run(convoy.warn - 0.1);
+        assert.strictEqual(p.hits, 0);
+        run((convoy.away * 2) / convoy.v + 0.3);
+        assert.strictEqual(game.convoy, null);
+        assert.strictEqual(p.hits, moves ? 0 : 1);
+      }
+  },
+  'Company car: the wreck stops briefcases and stands in the way'() {
+    const p = startIdle();
+    game.place = 'carpark';
+    game.wreck = { x: 300, y: 0, dir: 1 };
+    Object.assign(p, { x: 300, y: 5, inv: 1e9 });
+    step();
+    step();
+    assert(Math.abs(p.y) > COMPANY_CAR.wreck.h);
+    const shot = { k: 'briefcase', x: 300, y: 0, vx: 0, vy: 0, dm: 1, t: 5, rot: 0 };
+    game.bad = [{ ...shot }, { ...shot, k: 'sheet' }, { ...shot, x: 600 }];
+    p.y = 300;
+    step();
+    assert.strictEqual(game.bad.length, 2);
+  },
   'Progress bar: it shows exactly the bosses that then appear'() {
     const idle = () => [0, 0];
     idle.manual = true;
@@ -3818,6 +4040,7 @@ const CHECKS = {
       ['mailroom', 'tube', 'dog', 'sorter'],
       ['archive', 'rollshelf', 'privacy', 'archivist'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
+      ['carpark', 'printer', 'meeting', 'companycar'],
     ]) {
       const alternate = kinds[0] === 'coffeemaker';
       const { from, to, bosses } = daySection(0, place, false, alternate);

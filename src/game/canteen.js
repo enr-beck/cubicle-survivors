@@ -4,6 +4,7 @@ import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { CS, props } from './map.js';
+import { toSegment } from './executive.js';
 import { near, hit, hurt, shoot, puddle } from './combat.js';
 import { burst } from './debris.js';
 
@@ -20,11 +21,18 @@ export const SURF = { v: 190, R: 560, thick: 13, gaps: 4, gap: 0.36, dm: 14 };
 /* Puddles are flattened circles */
 const within = (q, x, y) => hypot(x - q.x, (y - q.y) / 0.68) < q.r;
 
-/* Is o standing in soup with its feet? Fixed puddles always lie completely within their chunk. */
+/* Half the width of the skid marks of the company car */
+export const SKID = 30;
+
+/* Is o standing in soup or on skid marks with its feet? Fixed puddles always lie completely within their chunk. */
 export function inSoup(o) {
   const y = o.y + o.r * 0.6,
     { soup } = props(floor(o.x / CS + 0.5), floor(y / CS + 0.5));
-  return !!soup?.some((q) => within(q, o.x, y)) || game.soup.some((q) => within(q, o.x, y));
+  return (
+    !!soup?.some((q) => within(q, o.x, y)) ||
+    game.soup.some((q) => within(q, o.x, y)) ||
+    game.skids.some((q) => toSegment({ x: o.x, y }, [q.x1, q.y1], [q.x2, q.y2]) < SKID)
+  );
 }
 
 /* Velocity of the player: in soup it only changes slowly, otherwise the target applies immediately. */
