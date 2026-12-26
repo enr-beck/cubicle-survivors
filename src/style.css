@@ -1788,6 +1788,46 @@ dd {
 #places {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* HR office on wide screens: more columns instead of empty space on both sides */
+@media (min-width: 1240px) {
+  #shop .card {
+    width: min(1600px, 100% - 48px);
+  }
+  #people {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #places {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #floors {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #foePlaces {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  #statistics {
+    columns: 3;
+  }
+  :is(#upgrades, #achievements, #foes) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* the buttons stay together in the middle */
+  #shop .foot {
+    grid-template-columns: minmax(0, 290px) minmax(0, 580px);
+    justify-content: center;
+  }
+}
+@media (min-width: 1600px) {
+  #people {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  :is(#stress, #goals) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  :is(#achievements, #foes) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 @media (max-width: 700px) {
   /* above the weapons and boss bar, which need the whole width here */
   #roll {
