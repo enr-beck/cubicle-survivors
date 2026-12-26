@@ -6,7 +6,7 @@ import { CHARACTERS, SLOTS } from '../data/career.js';
 const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));
 export const percent = (f) => Math.round((f - 1) * 100);
 /* Fields where a smaller value is better */
-const LESS_IS_BETTER = ['cd', 'armor'];
+const LESS_IS_BETTER = ['cd', 'armor', 'roll'];
 
 /* Turns { field: value } into texts with signs. Whatever has no effect is left out. */
 export const bonusList = (values) =>

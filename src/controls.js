@@ -44,7 +44,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') toggleSound();
   if (game.state === 'level') {
     const n = +e.key;
-    if (n > 0 && n < 4) choose(n - 1);
+    if (n > 0 && n < 5) choose(n - 1);
     const s = { ArrowLeft: -1, ArrowUp: -1, KeyA: -1, ArrowRight: 1, ArrowDown: 1, KeyD: 1 }[
       e.code
     ];

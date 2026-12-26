@@ -96,6 +96,25 @@ Estimated instead of measured:
 
 With all upgrades, the bot won 56 of 60 runs at the end of quarter in the server room, 92 of 100 before the change. The difference may be chance, it was already easy before. Without purchases nothing changes.
 
+### Extra effects for weak upgrades
+Enrico wanted weak upgrades to become more useful without making the game much easier, and accepted these on 2026-12-26. Prices stay the same.
+
+- **Works council and Veto:** Every bought reshuffle or dismissal that is left pays €10 after a win (`UNUSED_PAY` in `src/data/career.js`). It is a fixed amount without the factors for floor, workday, stress and pay rise. Nothing after a loss, otherwise quitting right away would bring money. The ones everyone has don't count.
+- **Training course:** At level 10 there are four cards to pick from at every fifth level (`EXTRA_CARD`).
+- **Soft insoles:** The dodge roll is ready 2% sooner per level, so after 4.8 instead of 6 seconds at the most.
+- **Thermos flask:** Its own healing counts twice below 30% health (`LOW_HEALTH`). The sidebar shows the value without that.
+- **Totals in the shop:** Every upgrade with several levels shows what it gives now and at the next level, calculated from `n` in `UPGRADES`.
+- **Left out for now,** because each would have made the bot win around 5 percentage points more often: Meal vouchers turn surplus healing into a reserve, Dismissal protection pushes enemies away after a hit.
+
+Smart bot, clerk, all upgrades, end of quarter, stress 5, 60 runs each. Together that is 88 instead of 69 of 240 runs, about 8 percentage points more with a standard error of 4. Single floors fluctuate more. The performance targets have not been measured again:
+
+| | Open-plan office | Server room | Canteen | Executive floor |
+|---|---|---|---|---|
+| Before | 26 | 21 | 15 | 7 |
+| After | 37 | 23 | 16 | 12 |
+
+Measured with the dodge roll, before the floors became harder and before these effects, in 400 runs at the end of quarter in the open-plan office at stress 2 with `--upgrades random`. The standard error is 4.8 percentage points: Dismissal protection +14.5, Seat cushion +13.4, Sick note +12.6, Reading glasses +12.4, Reserved desk +12.0, Soft insoles +7.7, Magnetic name tag +6.6, Meal vouchers +5.9, Flexitime +5.1, Training course +4.5, Thermos flask +3.0, Veto +0.2.
+
 ### Earlier measurements
 From before the ten levels, the eight newer upgrades came with version 0.1.44. The first draft was stronger:
 
@@ -151,6 +170,8 @@ The executive floor still had the printer and the meeting from the office. After
 | Stress 5 | Open-plan office | Server room | Canteen | Executive floor |
 |---|---|---|---|---|
 | Won | 26 of 60 | 21 of 60 | 15 of 60 | 7 of 60 |
+
+With the [extra effects for weak upgrades](#extra-effects-for-weak-upgrades) it is a little easier again.
 
 Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
 

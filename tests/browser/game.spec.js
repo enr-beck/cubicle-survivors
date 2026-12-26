@@ -235,6 +235,19 @@ for (const [language, texts] of Object.entries({ de, en }))
       await readable('#level');
     }
 
+    /* The finished training course gives four cards at every fifth level */
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      const { S, decline, s } = window.test,
+        { p } = s;
+      decline();
+      S.upgrades.course = 10;
+      p.lv = 4;
+      p.xp = p.need;
+    });
+    await readable('#level', texts.offers.levelUp(5));
+    await expect(page.locator('#cards button')).toHaveCount(4);
+
     /* Values of every weapon at level 5 with the hint about the promotion, and at the promotion itself. Three at a time,
        everything else is full, so exactly these are on the cards */
     const weapons = Object.keys(texts.weapons);

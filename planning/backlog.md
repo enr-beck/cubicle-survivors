@@ -100,9 +100,6 @@ This would need rethinking in two cases:
 - **AI disclosure:** [Content created with AI](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) must be disclosed, which applies to this game. According to [GamingOnLinux](https://gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players), since January 2026 this is about content that players see or hear, such as graphics, sound and texts, and not about tools used in development. Check again before the release.
 - **Name:** There has been no [trademark check](decisions.md#name) yet. It should be done before selling the game.
 
-## Upgrade for the dodge roll
-A permanent upgrade in the office shop could shorten the recharge time of the [dodge roll](decisions.md#dodge-roll). Measure first, because anyone who has bought everything already has it easy.
-
 ## Still to be checked
 - **Sounds:** The volume of the music and the effects have not been tuned by ear yet, especially the siren during the fire alarm.
 - **Full screen:** Only tested in the automated browser. Check in a real one whether Escape pauses there and what happens when turning it on with the controller.

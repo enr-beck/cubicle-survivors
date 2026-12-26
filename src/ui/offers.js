@@ -17,6 +17,8 @@ import { show } from './screens.js';
 const SANDWICH = 40;
 export let deal = [];
 let heading = '',
+  /* How many cards there are to pick from */
+  hand = 3,
   /* Is the player choosing what to dismiss right now? */
   striking = false;
 
@@ -58,7 +60,7 @@ function options(shown = []) {
   }
   const r = [],
     fresh = (q) => !game.banned.includes(q.k) && !shown.some((d) => d.k === q.k),
-    missing = 3 - shown.length;
+    missing = hand - shown.length;
   const draw = (o, count) => {
     while (r.length < count && o.length) {
       let s = z() * o.reduce((a, b) => a + b.w, 0),
@@ -84,8 +86,10 @@ function options(shown = []) {
   return r;
 }
 
-export function offer(h) {
+/* cards: how many there are to pick from */
+export function offer(h, cards = 3) {
   heading = h;
+  hand = cards;
   striking = false;
   sfx('lvl');
   game.offerCount++;
