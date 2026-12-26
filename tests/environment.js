@@ -50,7 +50,11 @@ export default async (
     window: globalThis,
     self: globalThis,
     navigator: {},
-    Path2D: class {},
+    Path2D: class {
+      constructor() {
+        return new Proxy(this, { get: () => noop });
+      }
+    },
     innerWidth: 1211,
     innerHeight: 908,
     devicePixelRatio: 1,

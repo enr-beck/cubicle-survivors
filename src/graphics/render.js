@@ -19,6 +19,7 @@ import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
+import { drawDecor } from './decor.js';
 import { put, putEyes, putMid } from './sprites.js';
 import { COPY, FOE, GAZE, SNEEZE, VIRUS } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
@@ -32,22 +33,34 @@ import { STEAM } from '../game/canteen-bosses.js';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { SWAP } from '../game/server-bosses.js';
 
+/* Teppichfliesen im Büro, abwechselnd gedreht verlegt, mit feinem Flor */
 const floorTile = (() => {
   const c = document.createElement('canvas');
-  c.width = c.height = 256;
+  c.width = c.height = 512;
   const x = c.getContext('2d');
-  for (let i = 0; i < 2; i++)
-    for (let j = 0; j < 2; j++) {
-      x.fillStyle = (i + j) % 2 ? '#39777a' : '#347073';
-      x.fillRect(i * 128, j * 128, 128, 128);
-      x.strokeStyle = 'rgba(16,44,50,.28)';
-      x.lineWidth = 2;
-      x.strokeRect(i * 128, j * 128, 128, 128);
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 4; j++) {
+      const u = i * 128,
+        v = j * 128,
+        turned = (i + j) % 2;
+      x.fillStyle = (i * 5 + j * 3) % 8 === 1 ? '#327075' : turned ? '#39777a' : '#347073';
+      x.fillRect(u, v, 128, 128);
+      for (let n = 0; n < 170; n++) {
+        const l = 4 + random() * 9,
+          a = random() * (128 - l),
+          b = floor(random() * 32) * 4 + 1;
+        x.fillStyle = n % 2 ? 'rgba(255,255,255,.035)' : 'rgba(10,30,40,.065)';
+        if (turned) x.fillRect(u + a, v + b, l, 2);
+        else x.fillRect(u + b, v + a, 2, l);
+      }
+      /* Fuge mit heller Kante */
+      x.fillStyle = 'rgba(16,44,50,.3)';
+      x.fillRect(u, v, 128, 2);
+      x.fillRect(u, v, 2, 128);
+      x.fillStyle = 'rgba(200,240,232,.06)';
+      x.fillRect(u + 2, v + 2, 126, 2);
+      x.fillRect(u + 2, v + 2, 2, 126);
     }
-  for (let i = 0; i < 420; i++) {
-    x.fillStyle = random() < 0.5 ? 'rgba(255,255,255,.055)' : 'rgba(10,30,40,.09)';
-    x.fillRect(random() * 256, random() * 256, random() < 0.5 ? 6 : 2, 2);
-  }
   return c;
 })();
 /* Boden je Stockwerk */
@@ -126,6 +139,7 @@ function ground(a, b, t) {
     bought = S.looks.floors[place];
   g.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);
+  if (place === 'office' && !outsideRun()) drawDecor(cam.x, cam.y, a, b, bought);
   for (let i = floor((cam.x - a) / 520); i <= (cam.x + a) / 520 + 1; i++)
     for (let j = floor((cam.y - b) / 420); j <= (cam.y + b) / 420 + 1; j++) {
       g.globalAlpha =
@@ -134,6 +148,8 @@ function ground(a, b, t) {
     }
   g.globalAlpha = 1;
 }
+/* Welcher der drei Schreibtische hier steht, hängt nur vom Ort ab. */
+const deskAt = ({ x, y }) => ['desk', 'desk2', 'desk3'][floor(abs(x * 3 + y * 7)) % 3];
 const shade = (x, y, r) => {
   g.fillStyle = 'rgba(12,26,36,.33)';
   g.beginPath();
@@ -153,7 +169,7 @@ const TITLE_FURNITURE = {
   ],
   canteen: [
     ['table', -118, -84, 1.1],
-    ['trolley', 158, -88, 1.2],
+    ['traycart', 158, -88, 1.2],
   ],
 };
 /* Figuren auf dem Titelbild, wie sie im Großraumbüro stehen */
@@ -590,7 +606,7 @@ export function draw(t) {
               2.4,
               i % 3 ? '#8ff0a8' : '#ffd94a',
             );
-      } else put(o.k, 0, o.x, o.y);
+      } else put(o.k === 'desk' ? deskAt(o) : o.k, 0, o.x, o.y);
     } else if (k === 6) {
       drawTray(o, t);
     } else if (k === 5) {

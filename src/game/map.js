@@ -66,7 +66,7 @@ function diningHall(cx, cy, r) {
     a.trays.push({ x1: X - 200, x2: X + 660, y: Y - 170, ph: r() * 28 });
   if (start) return a;
   if (r() < 0.35)
-    a.push({ k: 'trolley', x: X + (r() - 0.5) * 340, y: Y - 10 + r() * 60, w: 24, h: 22 });
+    a.push({ k: 'traycart', x: X + (r() - 0.5) * 340, y: Y - 10 + r() * 60, w: 24, h: 22 });
   else if (r() < 0.3) a.push({ k: 'plant', x: X + (r() - 0.5) * 380, y: Y + 40, w: 15, h: 16 });
   for (let i = r() < 0.3 ? 2 : 1; i > 0; i--)
     if (r() < 0.75) {

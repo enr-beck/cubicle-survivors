@@ -1,33 +1,77 @@
 /* Grundformen, aus denen alle Figuren bestehen. */
-import { TAU, PI } from '../util.js';
+import { TAU, PI, min, max } from '../util.js';
 
 export const INK = '#1f1a24';
 
+/* Licht von links oben. Nur Zeichnungen in lit() bekommen es, alle anderen bleiben flächig. */
+let light = false;
+
+export const lit =
+  (paint) =>
+  (...a) => {
+    const before = light;
+    light = true;
+    paint(...a);
+    light = before;
+  };
+
+/* Füllt eine Form. Mit Umriss und im Licht bekommt sie rechts unten eine Schattenkante und
+   links oben eine helle Kante, so breit, wie es zu ihrer Größe size passt. */
+function shape(c, path, size, f, line) {
+  if (f) {
+    c.fillStyle = f;
+    c.fill(path);
+  }
+  if (light && f && line && f !== INK) {
+    /* Die Hälfte des Umrisses liegt auf der Kante, deshalb dort etwas mehr */
+    const d = 1.4 + min(5, size * 0.07);
+    c.save();
+    c.clip(path);
+    for (const [q, col] of [
+      [d * 0.8, 'rgba(255,255,255,.38)'],
+      [-d, 'rgba(42,22,74,.24)'],
+    ]) {
+      const edge = new Path2D();
+      edge.rect(-500, -500, 1000, 1000);
+      edge.addPath(path, { a: 1, b: 0, c: 0, d: 1, e: q, f: q });
+      c.fillStyle = col;
+      c.fill(edge, 'evenodd');
+    }
+    c.restore();
+  }
+  if (line) c.stroke(path);
+}
+
 export function box(c, x, y, w, h, r, f, line = true) {
-  c.beginPath();
-  c.roundRect(x, y, w, h, r);
-  c.fillStyle = f;
-  c.fill();
-  if (line) c.stroke();
+  const q = new Path2D();
+  q.roundRect(x, y, w, h, r);
+  shape(c, q, min(w, h), f, line);
 }
 
 export function poly(c, p, f, line = true) {
-  c.beginPath();
-  p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])));
-  c.closePath();
-  if (f) {
-    c.fillStyle = f;
-    c.fill();
-  }
-  if (line) c.stroke();
+  const q = new Path2D(),
+    size = (i) => max(...p.map((o) => o[i])) - min(...p.map((o) => o[i]));
+  p.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)));
+  q.closePath();
+  shape(c, q, min(size(0), size(1)), f, line);
 }
 
 export function dot(c, x, y, r, f, line = false, ry = r) {
-  c.beginPath();
-  c.ellipse(x, y, r, ry, 0, 0, TAU);
-  c.fillStyle = f;
-  c.fill();
-  if (line) c.stroke();
+  const q = new Path2D();
+  q.ellipse(x, y, r, ry, 0, 0, TAU);
+  shape(c, q, min(r, ry) * 2, f, line);
+}
+
+/* Feine Innenlinien wie Falten, Fugen und Glanz, d ist ein SVG-Pfad */
+export const DIM = 'rgba(42,22,74,.34)',
+  SHINE = 'rgba(255,255,255,.7)';
+
+export function trace(c, d, col = DIM, w = 1.4) {
+  c.save();
+  c.lineWidth = w;
+  c.strokeStyle = col;
+  c.stroke(new Path2D(d));
+  c.restore();
 }
 
 export function line(c, p, w = 3, col = INK) {
@@ -37,6 +81,13 @@ export function line(c, p, w = 3, col = INK) {
   c.beginPath();
   p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])));
   c.stroke();
+  /* Arme und Beine glänzen auf der Lichtseite */
+  if (light && w >= 5 && col !== INK) {
+    c.translate(-w * 0.22, -w * 0.08);
+    c.lineWidth = w * 0.24;
+    c.strokeStyle = 'rgba(255,255,255,.17)';
+    c.stroke();
+  }
   c.restore();
 }
 
@@ -65,6 +116,7 @@ export const scaled = (q, paint) => (c, f) => {
 export function eye(c, x, y, r, px, py, pr) {
   dot(c, x, y, r, '#fff', true);
   dot(c, px, py, pr, INK);
+  if (light) dot(c, px - pr * 0.35, py - pr * 0.4, pr * 0.36, '#fff');
   found?.push({ x, y, r, px, py, pr });
 }
 
@@ -104,12 +156,11 @@ export function legs(c, d, f, h = 8, col = INK) {
   );
 }
 export const curl = (c, f, d) => {
-  const q = new Path2D(d);
-  c.fillStyle = f;
-  c.fill(q);
-  c.stroke(q);
+  /* Größe unbekannt, 20 passt zu Haaren, Mützen und Taschen */
+  shape(c, new Path2D(d), 20, f, true);
 };
 
+/* bald: Glatze, der Glanz sitzt dann auf der Haut statt auf den Haaren, detail: feine Linien auf der Kleidung */
 export function person(o) {
   const w = o.wide || 0;
   /* outfit: aus outfits.js, darf die eigene Kopfbedeckung ersetzen */
@@ -186,7 +237,14 @@ export function person(o) {
       5,
       o.shirt,
     );
+    if (light) {
+      /* Falten im Stoff */
+      trace(c, `M${-10 - w}-20l4-2M${-10 - w}-24l3-1M${9 + w}-19l-4-3`);
+    }
     o.front(c);
+    o.detail?.(c);
+    /* Schatten des Kopfs */
+    if (light) box(c, -11.5 - w, -37, 23 + w * 2, 4.5, 2, 'rgba(42,22,74,.24)', false);
     box(c, -15, -63, 30, 27, 11, o.skin);
     if (o.bags)
       line(
@@ -205,7 +263,16 @@ export function person(o) {
       c.stroke();
       c.restore();
     }
+    if (light && !o.bags)
+      for (const x of [-10, 11]) dot(c, x, -42.5, 2.8, 'rgba(226,84,76,.28)', false, 1.8);
     o.hair(c);
+    if (light)
+      trace(
+        c,
+        o.bald ? 'M-9-56Q-7-60-2-60.5' : 'M-11-59Q-8-65-2-66M2-66.4L3.5-66.4',
+        'rgba(255,255,255,.4)',
+        2.4,
+      );
     if (!outfit?.hat) o.hat?.(c);
     for (const x of [-4, 8]) {
       eye(c, x, -48, 4.6, x + 1, -47.5, 2);
