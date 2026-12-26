@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.79] - 2026-12-26
 
 ### Added
-- Stapler and foam blaster have a muzzle flash when they fire, also as super weapons. With the effects off there is none. ([#PRNUM](https://github.com/enr-beck/cubicle-survivors/pull/PRNUM))
+- Stapler and foam blaster have a muzzle flash when they fire, also as super weapons. With the effects off there is none. ([#80](https://github.com/enr-beck/cubicle-survivors/pull/80))
 
 ## [0.1.78] - 2026-12-26
 
