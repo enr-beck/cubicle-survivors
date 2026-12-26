@@ -91,6 +91,7 @@ const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { spawn, hit, hurt, rim, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
+const { fire } = await import('../src/game/attacks.js');
 const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
@@ -2100,6 +2101,40 @@ const CHECKS = {
             for (let i = 0; i < 5; i++) shatter(e, 60, ['#fff']);
             draw(1);
           }
+    } finally {
+      settings.effects = null;
+    }
+  },
+  'Effects: stapler and foam blaster show a muzzle flash, but not when effects are off'() {
+    try {
+      for (const level of EFFECT_LEVELS)
+        for (const [k, l, flashes] of [
+          ['stapler', 1, 1],
+          ['stapler', 6, 1],
+          ['blaster', 1, 1],
+          ['blaster', 6, WEAPONS.WEAP.blaster.s[5][0]],
+        ]) {
+          const name = [level, k, l].join('/');
+          settings.effects = level;
+          startIdle();
+          game.p.w = { [k]: l };
+          game.p.cd = { [k]: 0 };
+          spawn('note', 300, 0);
+          fire(0.001);
+          assert(game.shots.length > 0, name);
+          assert.strictEqual(
+            game.muzzles.flatMap((o) => o.angles).length,
+            level === 'off' ? 0 : flashes,
+            name,
+          );
+          draw(1);
+          /* a second shot replaces the flash instead of adding one */
+          game.p.cd[k] = 0;
+          fire(0.001);
+          assert(game.muzzles.length <= 1, name);
+          updateBits(0.2);
+          assert.strictEqual(game.muzzles.length, 0, name);
+        }
     } finally {
       settings.effects = null;
     }

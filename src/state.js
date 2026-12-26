@@ -22,6 +22,7 @@ export const game = {
   bits: [],
   /* short light effects, see src/game/debris.js */
   flares: [],
+  muzzles: [],
   texts: [],
   waves: [],
   chairs: [],

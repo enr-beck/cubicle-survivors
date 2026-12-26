@@ -23,6 +23,7 @@ export function reset(d) {
   game.gems = [];
   game.bits = [];
   game.flares = [];
+  game.muzzles = [];
   game.texts = [];
   game.waves = [];
   game.clouds = [];
