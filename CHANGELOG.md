@@ -7,11 +7,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.78] - 2026-12-26
 
 ### Changed
-- Works council and Veto: every bought reshuffle or dismissal that is left pays €10 after a win. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
-- Training course: at level 10 there are four cards to pick from at every fifth level. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
-- Soft insoles: the dodge roll is ready up to 20% sooner. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
-- Thermos flask: it heals twice as much below 30% health. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
-- The office shop shows what an upgrade gives you now and at the next level. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+- Works council and Veto: every bought reshuffle or dismissal that is left pays €10 after a win. ([#77](https://github.com/enr-beck/cubicle-survivors/pull/77))
+- Training course: at level 10 there are four cards to pick from at every fifth level. ([#77](https://github.com/enr-beck/cubicle-survivors/pull/77))
+- Soft insoles: the dodge roll is ready up to 20% sooner. ([#77](https://github.com/enr-beck/cubicle-survivors/pull/77))
+- Thermos flask: it heals twice as much below 30% health. ([#77](https://github.com/enr-beck/cubicle-survivors/pull/77))
+- The office shop shows what an upgrade gives you now and at the next level. ([#77](https://github.com/enr-beck/cubicle-survivors/pull/77))
 
 ## [0.1.77] - 2026-12-26
 
