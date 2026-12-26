@@ -2,8 +2,9 @@
 import { MUSIC } from './data/music.js';
 import { floor, max, random } from './util.js';
 
-/* So lange läuft ein Stück mindestens, danach kommt am Ende seiner Melodie das nächste */
-export const TRACK_TIME = 70;
+/* So viele Sekunden läuft ein Stück mindestens, danach kommt am Ende seiner Melodie das nächste.
+   Das ergibt rund zweieinhalb Minuten je Stück, alle drei passen also einmal in einen Arbeitstag */
+export const TRACK_TIME = 135;
 /* Beim Boss läuft die Musik um ein Fünftel schneller */
 const BOSS = 5 / 6;
 /* Sechzehntel Pause zwischen zwei Stücken */

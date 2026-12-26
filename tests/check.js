@@ -1929,7 +1929,7 @@ const CHECKS = {
         for (let t = 0; t < 480; t += music.next(false).wait)
           if (music.track !== order.at(-1)) order.push(music.track);
         assert.strictEqual(new Set(order).size, tracks.length, place);
-        assert(order.length <= 7, `${place}: ${order.length} Stücke`);
+        assert(order.length <= 4, `${place}: ${order.length} Stücke`);
       });
   },
   async 'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
