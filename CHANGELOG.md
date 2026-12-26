@@ -4,13 +4,21 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.106] - 2026-12-27
+## [0.1.107] - 2026-12-27
 
 ### Added
-- Service for a shared leaderboard of the daily shift, with setup and deployment for the server of Quadrant Reign. It is not live yet. ([#105](https://github.com/enr-beck/cubicle-survivors/pull/105)) (for development)
+- Service for a shared leaderboard of the daily shift, with setup and deployment for the server of Quadrant Reign. It is not live yet (for development). ([#105](https://github.com/enr-beck/cubicle-survivors/pull/105))
 
 ### Changed
 - In the daily shift, enemies only bring points until 17:00. After that, only bosses and a quick win do, so it no longer pays to let the last boss live. ([#105](https://github.com/enr-beck/cubicle-survivors/pull/105))
+
+## [0.1.106] - 2026-12-26
+
+### Changed
+- Browser tests on GitHub finish faster: desktop and phone size run at the same time, and the check of all screens draws the game smaller (for development). ([#106](https://github.com/enr-beck/cubicle-survivors/pull/106))
+
+### Fixed
+- The test of the boss portrait no longer fails at random in phone size (for development). ([#106](https://github.com/enr-beck/cubicle-survivors/pull/106))
 
 ## [0.1.105] - 2026-12-26
 

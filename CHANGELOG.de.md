@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.106] - 2026-12-27
+## [0.1.107] - 2026-12-27
 
 ### Geändert
 - In der täglichen Schicht bringen Gegner nur noch bis 17:00 Uhr Punkte. Danach zählen nur Bosse und ein schneller Sieg, es lohnt sich also nicht mehr, den letzten Boss leben zu lassen.

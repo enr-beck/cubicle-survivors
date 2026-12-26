@@ -37,9 +37,15 @@ jobs:
       - name: Check game rules
         run: npm test
 
-  # A job of its own, so that it runs at the same time as the game rules
+  # Jobs of their own, so that they run at the same time as the game rules
   browser:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    strategy:
+      # A failure on one size should not hide the result of the other
+      fail-fast: false
+      matrix:
+        # The projects from playwright.config.js. A new one has to be added here too.
+        size: [desktop, phone]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -53,17 +59,18 @@ jobs:
       - name: Install browser
         run: npx playwright install --only-shell chromium
       - name: Build and check in the browser
-        run: npm run test:browser
+        run: npm run test:browser -- --project=${{ matrix.size }}
       - name: Save screenshots and traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-tests
+          name: browser-tests-${{ matrix.size }}
           path: test-results
           if-no-files-found: ignore
           retention-days: 7
+      # Both sizes check the same build, one of them hands it on
       - name: Save build for publishing
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && matrix.size == 'desktop'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist

@@ -172,6 +172,13 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       expect.soft(await page.evaluate(findTextProblems, selector), selector).toEqual([]);
     };
 
+    /* Only the texts count here. Drawing the game without a graphics card takes most of the time, so as little as possible. */
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'cubicle-survivors-settings',
+        JSON.stringify({ effects: 'off', resolution: 50 }),
+      ),
+    );
     await page.goto(server.url + '#test');
     await chooseLanguage(language);
     await readable('#title', texts.ui.intro);
@@ -950,19 +957,25 @@ test('Boss portrait appears in a free corner, waits during a pause and leaves by
 }) => {
   await page.goto(server.url + '#test');
   const portrait = page.locator('#entrance');
-  /* just before noon, with every slot taken */
-  const beforeNoon = () =>
+  /* the boss arrives at noon, with every slot taken. It comes from the top right with nobody else around: the portrait
+     makes way for danger behind it, and on the phone a random direction leads through its corner now and then. */
+  const noon = () =>
     page.evaluate(() => {
-      const { s, slots, at } = window.test;
+      const { s, slots, at, update } = window.test;
       s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
       s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
       s.p.hp = s.p.mh = 1e6;
       slots();
-      at(179.9);
+      at(179.99);
+      update(0.02);
+      const { boss, foes, p } = window.test.s;
+      foes.splice(0, foes.length, boss);
+      boss.x = p.x + 100;
+      boss.y = p.y - 300;
     });
   await press(page.locator('#start'));
   await expect(portrait).toBeHidden();
-  await beforeNoon();
+  await noon();
   await expect(portrait).toHaveClass(/on/);
   const { boss, T } = await page.evaluate(() => {
     const { s } = window.test;
@@ -1002,7 +1015,7 @@ test('Boss portrait appears in a free corner, waits during a pause and leaves by
     window.test.settings.effects = 'off';
     window.test.reset();
   });
-  await beforeNoon();
+  await noon();
   await expect(page.locator('#boss')).toBeVisible();
   await expect(portrait).toBeHidden();
 });
