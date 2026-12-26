@@ -7,10 +7,10 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.95] - 2026-12-26
 
 ### Added
-- The pause screen shows a card with the current values for every weapon and what every piece of gear gives in total. ([#94](https://github.com/enr-beck/cubicle-survivors/pull/94))
+- The pause screen shows a card with the current values for every weapon and what every piece of gear gives in total. ([#95](https://github.com/enr-beck/cubicle-survivors/pull/95))
 
 ### Changed
-- Instead of only the bonuses, the pause screen lists all values of your character. Hover or tap to see where a value comes from, for example character, shop or gear. ([#94](https://github.com/enr-beck/cubicle-survivors/pull/94))
+- Instead of only the bonuses, the pause screen lists all values of your character. Hover or tap to see where a value comes from, for example character, shop or gear. ([#95](https://github.com/enr-beck/cubicle-survivors/pull/95))
 
 ## [0.1.94] - 2026-12-26
 
