@@ -115,6 +115,7 @@ const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
+const { canRoll } = await import('../src/game/roll.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
@@ -349,6 +350,81 @@ const CHECKS = {
     while (boss.port) step();
     assert(Math.hypot(boss.x - x, boss.y - y) < 10);
     assert.strictEqual(test.s.bad.filter((b) => b.k === 'bit').length, 18);
+  },
+  'Ausweichrolle: Sie führt unverwundbar aus einer Umzingelung und lädt danach'() {
+    const { ROLL } = DAYS;
+    startAs('hero', { upgrades: {} });
+    const { p } = game,
+      heading = () => [0, 1];
+    heading.manual = true;
+    test.bot(heading);
+    p.w = {};
+    for (let i = 0; i < 12; i++)
+      spawn('binder', Math.cos((i / 12) * 2 * Math.PI) * 60, Math.sin((i / 12) * 2 * Math.PI) * 60);
+    const { x, y } = p;
+    test.roll();
+    step();
+    assert(p.roll);
+    while (p.roll) step();
+    assert.strictEqual(p.hits, 0);
+    const way = p.y - y;
+    assert(Math.abs(p.x - x) < 1 && Math.abs(way - ROLL.way) < 25, `${way} Pixel gerollt`);
+    /* Beim Laden passiert nichts, danach geht es wieder */
+    game.foes = [];
+    test.roll();
+    step();
+    assert.strictEqual(p.roll, null);
+    p.mh = p.hp = 1e6;
+    while (p.rollWait > 0) step();
+    test.roll();
+    step();
+    assert(p.roll);
+  },
+  'Ausweichrolle: Im Stehen geht es in die letzte Laufrichtung, Möbel halten sie auf'() {
+    startAs('hero', { upgrades: {} });
+    const { p } = game;
+    p.dx = -1;
+    p.dy = 0;
+    test.roll();
+    for (let i = 0; i < 5; i++) step();
+    assert(p.x < -50);
+
+    startAs('hero', { upgrades: {} });
+    let desk;
+    for (let i = 1; !desk; i++) desk = props(i, 0).find((q) => q.w > 40);
+    Object.assign(game.p, { x: desk.x - desk.w - 40, y: desk.y - desk.h / 2, dx: 1, dy: 0 });
+    test.roll();
+    do test.update(0.05);
+    while (game.p.roll);
+    assert(game.p.x < desk.x);
+  },
+  'Ausweichrolle: In der täglichen Schicht gilt sie samt stärkeren Gegnern erst ab 2027'() {
+    const { ROLL } = DAYS;
+    const rules = (shift) => {
+      startAs('hero', { upgrades: {}, achievements: ['crowd', 'meeting'] }, shift);
+      const foe = spawn('note', 900, 900),
+        { p } = game;
+      test.roll();
+      return [
+        canRoll(),
+        p.rollStart,
+        foe.mh / FOE.note.hp,
+        spawn('manager', 900, 900).mh / FOE.manager.hp,
+      ];
+    };
+    const old = day(2026, 12, 30),
+      later = day(2027, 1, 5);
+    const { hp } = DAYS.DAY_TYPES[later.day];
+    assert.deepStrictEqual(rules(old), [
+      false,
+      false,
+      DAYS.DAY_TYPES[old.day].hp,
+      DAYS.DAY_TYPES[old.day].hp,
+    ]);
+    /* Bosse bleiben bei ihren vollen Tausendern */
+    const [can, start, foe, boss] = rules(later);
+    assert.deepStrictEqual([can, start, boss], [true, true, hp]);
+    assert(Math.abs(foe - hp * ROLL.foeHp) < 1e-9);
   },
   'Einarbeitungszeit: Gegner halten je gesperrter Waffe weniger aus, außer in der täglichen Schicht'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });

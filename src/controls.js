@@ -3,6 +3,7 @@ import { $, hypot } from './util.js';
 import { cv } from './canvas.js';
 import { sound, audio } from './sound.js';
 import { game, outsideRun } from './state.js';
+import { roll, rolledJustNow } from './game/roll.js';
 import { reset } from './game/run.js';
 import { show } from './ui/screens.js';
 import { choose, cancelVeto } from './ui/offers.js';
@@ -21,6 +22,8 @@ export const back = () => {
   else if (outsideRun()) show('title');
   else toggle();
 };
+/* Leertaste, die noch von der Ausweichrolle gedrückt ist */
+let rollKey = false;
 addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (/^Arrow|Space/.test(e.code) && game.state === 'play') e.preventDefault();
@@ -28,6 +31,12 @@ addEventListener('keydown', (e) => {
     if (game.state === 'level') e.preventDefault();
     return;
   }
+  if (e.code === 'Space' && game.state === 'play') {
+    rollKey = true;
+    roll();
+  }
+  /* Sonst startet hastiges Drücken nach der Niederlage gleich den nächsten Tag */
+  if (e.code === 'Space' && game.state === 'end' && rolledJustNow()) e.preventDefault();
   if (e.code === 'Escape') back();
   if (e.code === 'KeyP') toggle();
   if (e.code === 'KeyM') sound();
@@ -47,6 +56,11 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   keys[e.code] = false;
+  if (e.code === 'Space' && rollKey) {
+    /* Öffnet sich dabei die Auswahl, soll das Loslassen keine Karte nehmen */
+    e.preventDefault();
+    rollKey = false;
+  }
 });
 addEventListener('blur', () => {
   for (const k in keys) keys[k] = false;
@@ -92,6 +106,8 @@ $('again').onclick = () => {
 $('resume').onclick = () => show('play');
 $('quit').onclick = () => finish(false);
 $('pau').onclick = toggle;
+/* Schon beim Berühren, ein zweiter Finger löst neben dem Laufen keinen Klick aus */
+$('roll').addEventListener('pointerdown', roll);
 $('snd').onclick = (e) => {
   sound();
   e.currentTarget.blur();

@@ -8,6 +8,7 @@ import { spawn } from './game/combat.js';
 import { event } from './game/events.js';
 import { goalLimit } from './game/goals.js';
 import { update } from './game/update.js';
+import { roll } from './game/roll.js';
 import { reset } from './game/run.js';
 import { applyLanguage } from './ui/language.js';
 import { deal, choose, strike, decline } from './ui/offers.js';
@@ -103,6 +104,7 @@ if (location.hash === '#test')
       game.bot = f;
     },
     update,
+    roll,
     choose: (i) => {
       game.lockT = 0;
       choose(i);

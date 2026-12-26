@@ -551,6 +551,18 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   await tilt(1, 0, 0, 0);
   await expect.poll(x).toBeGreaterThan(before + 40);
 
+  /* A rollt beim Spielen. Wer dabei in die Auswahl gerät, nimmt mit hastigem Drücken noch keine Karte */
+  const rolls = () => page.evaluate(() => window.test.s.p.rollWait > 0);
+  await push(A);
+  expect(await rolls()).toBe(true);
+  await levelUp();
+  await expect(page.locator('#level')).toBeVisible();
+  await push(A, A);
+  await expect(page.locator('#level')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await push(A);
+  await expect(page.locator('#level')).toBeHidden();
+
   /* Der noch gehaltene Stick verschiebt die Auswahl nicht, erst nach dem Loslassen */
   await levelUp();
   const cards = page.locator('#cards button');
@@ -579,4 +591,55 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   /* Ohne Verbindung hält das Spiel an */
   await page.evaluate(() => (globalThis.pad.connected = false));
   await expect(page.locator('#pause')).toBeVisible();
+});
+
+test('Ausweichrolle: Leertaste und Knopf auf dem Handy, ohne versehentlich eine Karte zu nehmen', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  const button = page.locator('#roll');
+  const wait = () => page.evaluate(() => window.test.s.p.rollWait);
+  if (hasTouch) {
+    /* Der Knopf liegt frei, auch wenn unten alles voll ist */
+    await page.evaluate(() => {
+      const { s, slots, event } = window.test;
+      s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
+      s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+      slots();
+      event('cake');
+    });
+    await expect(page.locator('#boss')).toBeVisible();
+    const [box, bar] = [await button.boundingBox(), await page.locator('#boss').boundingBox()];
+    expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await button.tap();
+  } else {
+    await expect(button).toBeHidden();
+    await page.keyboard.press('Space');
+  }
+  await expect.poll(wait).toBeGreaterThan(0);
+
+  /* Noch gehalten oder hastig weiter gedrückt, wenn die Auswahl aufgeht */
+  await page.keyboard.down('Space');
+  await page.evaluate(() => {
+    const { p } = window.test.s;
+    p.xp = p.need;
+  });
+  await expect(page.locator('#cards button').first()).toBeFocused();
+  await page.keyboard.up('Space');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#level')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#level')).toBeHidden();
+
+  /* Auch nach der Niederlage startet nicht gleich der nächste Tag */
+  await page.keyboard.press('Space');
+  await page.evaluate(() => window.test.finish(false));
+  await page.keyboard.press('Space');
+  await expect(page.locator('#end')).toBeVisible();
 });

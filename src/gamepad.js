@@ -4,6 +4,7 @@ import { $, abs, hypot, max, min } from './util.js';
 import { game } from './state.js';
 import { pad } from './input.js';
 import { sound } from './sound.js';
+import { roll, rolledJustNow } from './game/roll.js';
 import { back, toggle } from './controls.js';
 
 /* Knöpfe der Standardbelegung, benannt wie bei Xbox: https://w3c.github.io/gamepad/#remapping */
@@ -40,6 +41,8 @@ const FIRST = {
 let active = false,
   held = [],
   screen = '',
+  /* So lange nimmt A nichts, wenn es gerade noch die Ausweichrolle war */
+  lockedUntil = 0,
   /* gehaltene Richtung im Menü und wann sie das nächste Mal zählt */
   direction = '',
   repeatAt = 0,
@@ -215,6 +218,7 @@ function menu(now, dt, input, hit) {
     wanted = !tilted ? '' : abs(x) > abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up';
   if (screen !== game.state) {
     /* Wer beim Laufen in die Auswahl gerät, soll nicht gleich verrutschen: erst loslassen */
+    if (screen === 'play' && rolledJustNow()) lockedUntil = now + 900;
     screen = game.state;
     direction = wanted;
     repeatAt = wanted ? Infinity : 0;
@@ -239,8 +243,9 @@ function menu(now, dt, input, hit) {
   if (moves && direction)
     move({ left: -1, right: 1 }[direction] || 0, { up: -1, down: 1 }[direction] || 0);
   if (input.scroll) $(game.state).scrollTop += input.scroll * SCROLL_SPEED * dt;
-  if (hit[A]) press();
-  else if (hit[B]) back();
+  if (hit[A]) {
+    if (now >= lockedUntil) press();
+  } else if (hit[B]) back();
   else if (game.state === 'shop' && (hit[LB] || hit[RB])) turnTab(hit[RB] ? 1 : -1);
 }
 
@@ -265,6 +270,7 @@ export function pollGamepad(now) {
     toggle();
   } else if (game.state === 'play') {
     screen = 'play';
-    if (pad.x || pad.y) setActive(true);
+    if (pad.x || pad.y || hit[A]) setActive(true);
+    if (hit[A]) roll();
   } else menu(now, dt, input, hit);
 }

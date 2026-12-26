@@ -78,7 +78,7 @@ function updateTrays(dt) {
         if (o.state === 1 && abs(q.y - p.y) < 260 && p.x > q.x1 - 200 && p.x < q.x2 + 200)
           sfx('rattle');
         if (o.state < 2) continue;
-        if (hypot(p.x - o.x, p.y - o.y) < p.r + TRAY.r) {
+        if (!p.roll && hypot(p.x - o.x, p.y - o.y) < p.r + TRAY.r) {
           /* Das Tablett nimmt die Spielfigur mit und schiebt sie dabei zur Seite, Schaden gibt es einmal pro Fahrt. */
           p.x += o.dir * TRAY.speed * 0.8 * dt;
           p.y += (p.y < o.y ? -1 : 1) * 150 * dt;

@@ -70,6 +70,8 @@ export const game = {
   banned: [],
   lockT: 0,
   stick: null,
+  /* wann zuletzt die Ausweichrolle gedrückt wurde, siehe src/game/roll.js */
+  rollPress: -Infinity,
   bot: null,
   hudT: 0,
 };

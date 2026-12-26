@@ -2670,6 +2670,43 @@ export const ART = {
       box(c, 7, -63, 7, 26, 4, '#2a6796', false);
     },
   ],
+  /* Stuhl der Ausweichrolle, von der Seite und in anderer Farbe als die Waffe */
+  rollchair: [
+    72,
+    72,
+    (c) => {
+      for (const x of [-20, 0, 20]) {
+        line(
+          c,
+          [
+            [0, -16],
+            [x, -7],
+          ],
+          5,
+        );
+        dot(c, x, -5, 4.5, '#fbf6e9', true);
+      }
+      line(
+        c,
+        [
+          [0, -24],
+          [0, -14],
+        ],
+        7,
+      );
+      line(
+        c,
+        [
+          [-21, -26],
+          [-27, -40],
+        ],
+        6,
+      );
+      box(c, -33, -68, 11, 34, 5, '#f07f2e');
+      box(c, -24, -32, 48, 12, 6, '#f07f2e');
+      box(c, -20, -25, 40, 4, 2, '#c25a17', false);
+    },
+  ],
   throne: [
     84,
     102,

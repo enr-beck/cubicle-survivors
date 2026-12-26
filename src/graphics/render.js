@@ -21,6 +21,7 @@ import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
 import { put, putEyes, putMid } from './sprites.js';
 import { COPY, FOE, GAZE, SNEEZE, VIRUS } from '../data/foes.js';
+import { ROLL } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
@@ -30,6 +31,7 @@ import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
 import { bossIn, foeIn } from '../game/schedule.js';
+import { canRoll } from '../game/roll.js';
 import { SWAP } from '../game/server-bosses.js';
 
 const floorTile = (() => {
@@ -731,13 +733,10 @@ export function draw(t) {
         );
     } else {
       shade(o.x, y, 15);
-      g.strokeStyle = '#ffd94a';
-      g.lineWidth = 3.5;
-      g.beginPath();
-      g.ellipse(o.x, y, 23, 10, 0, 0, TAU);
-      g.stroke();
+      drawRing(o, y);
       const f = o.walk ? (sin(o.walk) > 0 ? 1 : -1) : 0;
-      if (!(o.inv > 0 && o.hurt <= 0 && floor(t * 18) % 2 && !calm))
+      if (o.roll) drawRoll(o, y);
+      else if (!(o.inv > 0 && o.hurt <= 0 && floor(t * 18) % 2 && !calm))
         put(
           game.p.k,
           f,
@@ -904,6 +903,49 @@ export function draw(t) {
     dotE(game.stick.x + game.stick.dx * 40, game.stick.y + game.stick.dy * 40, 24, 24, '#fbf6e9');
     g.globalAlpha = 1;
   }
+}
+
+/* Ring unter der Spielfigur. Lädt die Ausweichrolle, füllt er sich wieder und blitzt zum Schluss kurz auf. */
+const FLASH = 0.25;
+function drawRing(p, y) {
+  const left = canRoll() ? p.rollWait : 0,
+    arc = (from, part, color, width) => {
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.beginPath();
+      g.ellipse(p.x, y, 23, 10, 0, from, from + TAU * part);
+      g.stroke();
+    };
+  if (left > FLASH) {
+    arc(0, 1, 'rgba(20,14,28,.6)', 5);
+    /* beginnt vorne, wo die Figur ihn nicht verdeckt */
+    arc(TAU / 4, 1 - left / ROLL.every, '#ffd94a', 3.5);
+  } else arc(0, 1, left > 0 ? '#fff' : '#ffd94a', left > 0 ? 6 : 3.5);
+}
+
+/* Spielfigur auf dem Stuhl der Ausweichrolle, dahinter Striche für das Tempo */
+function drawRoll(p, y) {
+  const { x: dx, y: dy, t } = p.roll;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 4;
+  g.lineCap = 'round';
+  g.globalAlpha = 0.75 * min(1, (t / ROLL.last) * 1.5);
+  for (const [side, from, to] of [
+    [-20, 40, 78],
+    [0, 46, 100],
+    [20, 40, 78],
+  ]) {
+    const x = p.x - dy * side,
+      z = y - 24 + dx * side;
+    g.beginPath();
+    g.moveTo(x - dx * from, z - dy * from);
+    g.lineTo(x - dx * to, z - dy * to);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  const lean = calm ? 0 : p.fx * 0.1;
+  put(p.k, 0, p.x, y - 20, lean, p.fx, 1, '', S.looks.outfit);
+  put('rollchair', 0, p.x, y, lean, p.fx);
 }
 
 /* Vertauschte Steuerung: Ring um die Spielfigur. Er füllt sich als Ankündigung und läuft dann ab. */

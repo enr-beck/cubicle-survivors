@@ -78,6 +78,16 @@ export const DAY_TYPES = [
     money: 2,
   },
 ];
+/* Ausweichrolle: Strecke in Pixeln, Dauer und Ladezeit in Sekunden, die Ladezeit läuft ab dem Losrollen.
+   Mit ihr ist der Tag leichter, zum Ausgleich halten Gegner foeHp-mal so viel aus, Bosse
+   ausgenommen. In der täglichen Schicht gilt beides erst ab since. */
+export const ROLL = {
+  way: 180,
+  last: 0.35,
+  every: 6,
+  foeHp: 1.08,
+  since: '2027-01-01',
+};
 /* Einarbeitungszeit: Um diesen Anteil halten Gegner weniger aus, je Waffe, die hier genannt und noch gesperrt ist.
    Ohne sie wären die ersten Runden ohne Bürostuhl und Rundmail deutlich schwerer. */
 export const TRAINING = { relief: 0.2, weapons: ['chair', 'mail'] };
