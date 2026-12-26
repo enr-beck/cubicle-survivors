@@ -20,13 +20,14 @@ import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
 import { put, putEyes, putMid } from './sprites.js';
-import { COPY, FOE, VIRUS } from '../data/foes.js';
+import { COPY, FOE, GAZE, SNEEZE, VIRUS } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
 import { cableState, CS, props } from '../game/map.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
+import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { SWAP } from '../game/server-bosses.js';
@@ -354,6 +355,82 @@ function drawMark(x, y, rx, ry, k) {
   g.stroke();
 }
 
+/* Wohin die erkältete Kollegin gleich niest */
+function drawSneezeMark(e) {
+  const { x, y } = cloudSpot(e);
+  drawMark(x, y, SNEEZE.r, SNEEZE.r, 1 - clamp(e.act / SNEEZE.warn, 0, 1));
+}
+
+/* Wolke aus Bällchen, zuerst alle Ränder, dann die Füllung */
+function drawCloud(q, t) {
+  const grow = min(1, (SNEEZE.last - q.t) * 7),
+    fade = min(1, q.t * 2.5);
+  g.save();
+  for (const [extra, c, alpha] of [
+    [3, '#5d7a2a', 0.45],
+    [0, '#d6e87a', 0.32],
+  ]) {
+    g.globalAlpha = alpha * fade;
+    g.fillStyle = c;
+    g.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 8) * TAU + (calm ? 0 : t * 0.5),
+        l = i < 8 ? SNEEZE.r * 0.66 * grow : 0,
+        r = (i < 8 ? SNEEZE.r * 0.34 : SNEEZE.r * 0.62) * grow + extra,
+        x = q.x + cos(a) * l,
+        y = q.y + sin(a) * l;
+      g.moveTo(x + r, y);
+      g.arc(x, y, r, 0, TAU);
+    }
+    g.fill();
+  }
+  g.globalAlpha = 0.8 * fade;
+  for (let i = 0; i < 6; i++)
+    dotE(
+      q.x + cos(i * 2.4 + 1) * SNEEZE.r * 0.55 * grow,
+      q.y + sin(i * 2.4 + 1) * SNEEZE.r * 0.55 * grow,
+      4,
+      4,
+      '#7f9c34',
+    );
+  g.restore();
+}
+
+/* Blickfeld der Mikromanagerin, kräftiger, solange sie die Spielfigur sieht */
+function drawGaze(e) {
+  g.save();
+  g.fillStyle = g.strokeStyle = e.sees ? '#ff9dae' : '#fff';
+  g.beginPath();
+  g.moveTo(e.x, e.y);
+  g.arc(e.x, e.y, GAZE.range, e.gaze - GAZE.half, e.gaze + GAZE.half);
+  g.closePath();
+  g.globalAlpha = e.sees ? 0.24 : 0.13;
+  g.fill();
+  g.globalAlpha = 0.7;
+  g.lineWidth = 2.5;
+  g.setLineDash([10, 9]);
+  g.stroke();
+  g.restore();
+}
+
+/* Auge über der Spielfigur: Jemand schaut zu, die Waffen laden langsamer */
+function watchedSign({ x, y }) {
+  g.save();
+  g.translate(x, y - 76);
+  pen(g);
+  g.beginPath();
+  g.moveTo(-17, 0);
+  g.quadraticCurveTo(0, -18, 17, 0);
+  g.quadraticCurveTo(0, 18, -17, 0);
+  g.closePath();
+  g.fillStyle = '#fff';
+  g.fill();
+  g.stroke();
+  dotE(0, 0, 6.5, 6.5, '#dc3a35');
+  dotE(0, 0, 3, 3, INK);
+  g.restore();
+}
+
 /* Virus-Mail: gestrichelt, wie nah man ihr kommen darf, nach dem Zünden die Reichweite der Explosion */
 function drawVirusMark(e) {
   if (e.fuse !== undefined) {
@@ -418,6 +495,10 @@ export function draw(t) {
   for (const q of game.ladles) drawLadleMark(q);
   for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
   for (const w of game.surf) drawSurf(w);
+  for (const e of game.foes) {
+    if (e.gaze !== undefined && !game.ev) drawGaze(e);
+    if (e.inhale) drawSneezeMark(e);
+  }
   /* Absperrseil durch die Warteschlange, damit man sie im Gedränge erkennt */
   for (const e of game.foes)
     if (e.guests) {
@@ -670,6 +751,8 @@ export function draw(t) {
         );
     }
   }
+  /* bei Stromausfall erst weiter unten, über der Dunkelheit */
+  if (game.ev?.k !== 'dark') for (const q of game.clouds) drawCloud(q, t);
   for (const q of game.ladles)
     if (q.t < 0.3) put('ladle', 0, q.x, q.y + 12 - (q.t / 0.3) * 260, 0.2);
   if (game.p.w.mugs) {
@@ -771,6 +854,8 @@ export function draw(t) {
       if (hypot(e.x - game.p.x, e.y - game.p.y) > 165) putEyes(e.look || e.k, ...pose);
     for (const q of visibleCables) drawCable(q, t, true);
     for (const o of trays) if (o.state) drawTray(o, t);
+    for (const e of game.foes) if (e.inhale) drawSneezeMark(e);
+    for (const q of game.clouds) drawCloud(q, t);
     for (const o of game.bad) if (inV(o)) putMid(o.k, o.x, o.y, o.k === 'ring' ? 0 : o.rot);
     g.globalAlpha = 1;
   }
@@ -787,6 +872,7 @@ export function draw(t) {
   }
   g.globalAlpha = 1;
   if (game.swap) swapSign(t);
+  else if (game.p.watched > 0) watchedSign(game.p);
   const arrow = (o, c) => {
     const q = atan2(o.y - game.p.y, o.x - game.p.x),
       k = min((a - 40) / abs(cos(q) || 0.001), (b - 90) / abs(sin(q) || 0.001));

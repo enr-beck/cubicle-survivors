@@ -28,6 +28,7 @@ import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
 import { glide, updateCanteen } from './canteen.js';
+import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
 import { checkGoal } from './goals.js';
 import { bossAt, bossIn } from './schedule.js';
@@ -199,6 +200,7 @@ export function update(dt) {
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;
+  game.p.watched -= dt;
   game.p.hp = min(
     game.p.mh,
     game.p.hp + (0.15 + 0.5 * pl('fruit') + (game.character.regen || 0)) * dt,
@@ -209,6 +211,8 @@ export function update(dt) {
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);
+  if (game.state !== 'play') return;
+  updateClouds(dt);
   if (game.state !== 'play') return;
   fire(dt);
   for (let i = 0, n = game.foes.length; i < n; i++)

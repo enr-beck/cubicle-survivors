@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.38] - 2026-12-26
+## [0.1.41] - 2026-12-26
 
 ### Added
 - New weapon **Briefcase**: flies to the nearest enemy and comes back, hitting both ways. With the new File Cart, which makes projectiles bigger, it can be promoted to the Wheeled Suitcase, which drags enemies away from you. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
@@ -14,6 +14,28 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Changed
 - You now also need the sales rep for the achievement “Company outing”. If you already have it, you keep it. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
 - The “Promotion round” target asks the sales rep for three weapons instead of four, which is all they can promote. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+
+## [0.1.40] - 2026-12-26
+
+### Added
+- A colleague with a cold joins the enemies from 14:00. A red circle shows where she is about to sneeze, and the cloud hurts you and other enemies. ([#39](https://github.com/enr-beck/cubicle-survivors/pull/39))
+- The micromanager keeps her distance from 15:00 and watches you. While you are in her field of view, your weapons reload more slowly. ([#39](https://github.com/enr-beck/cubicle-survivors/pull/39))
+
+## [0.1.39] - 2026-12-26
+
+### Changed
+- CI checks the game rules and the build in the browser at the same time and no longer installs system packages (for development). ([#38](https://github.com/enr-beck/cubicle-survivors/pull/38))
+
+### Fixed
+- On small phones, the heading above the sticky notes could be cut off at the top when you levelled up with a performance target. ([#38](https://github.com/enr-beck/cubicle-survivors/pull/38))
+
+## [0.1.38] - 2026-12-26
+
+### Added
+- From January 1, 2027, the daily shift takes place in the canteen on about one day in four. ([#37](https://github.com/enr-beck/cubicle-survivors/pull/37))
+
+### Changed
+- The head cook takes a little more to defeat. ([#37](https://github.com/enr-beck/cubicle-survivors/pull/37))
 
 ## [0.1.37] - 2026-12-26
 

@@ -780,6 +780,104 @@ export const ART = {
       },
     }),
   ],
+  sneezer: [
+    62,
+    76,
+    person({
+      shirt: '#6fa3c7',
+      dim: '#4f82a6',
+      legs: '#3f4a63',
+      skin: '#b9cfae',
+      bags: '#c98f8f',
+      front: (c) => {
+        /* dicker Schal und Taschentuch */
+        box(c, -13, -39, 27, 8, 4, '#dc3a35');
+        box(c, -10, -34, 8, 15, 2, '#dc3a35');
+        poly(
+          c,
+          [
+            [12, -29],
+            [25, -32],
+            [27, -19],
+            [19, -22],
+            [13, -17],
+          ],
+          '#fff',
+        );
+      },
+      hair: (c) => {
+        curl(c, '#a8552f', 'M-17-40Q-23-68 0-69Q22-68 17-52Q7-61-6-59Q-14-55-13-41Z');
+        dot(c, -9, -70, 6, '#a8552f', true);
+      },
+      top: (c) => dot(c, 4, -41, 3.6, '#e2574c'),
+    }),
+  ],
+  micromanager: [
+    66,
+    78,
+    person({
+      shirt: '#7a4b8c',
+      dim: '#5f376f',
+      legs: '#2f2a45',
+      skin: '#b9cfae',
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-6, -37],
+            [6, -37],
+            [0, -27],
+          ],
+          '#fff',
+        );
+        /* Klemmbrett mit Liste zum Abhaken */
+        box(c, 10, -34, 18, 23, 2, '#b98a4e');
+        box(c, 13, -30, 12, 16, 0, '#fff', false);
+        for (const y of [-26, -21, -17])
+          line(
+            c,
+            [
+              [15, y],
+              [22, y],
+            ],
+            1.8,
+            '#5cae5a',
+          );
+      },
+      hair: (c) => {
+        curl(c, '#3b2b3a', 'M-17-46Q-21-69 0-70Q20-69 16-51Q9-62-2-60Q-13-58-13-46Z');
+        dot(c, 0, -71, 5.5, '#3b2b3a', true);
+      },
+      top: (c) => {
+        /* strenge Brille */
+        c.save();
+        c.lineWidth = 2.5;
+        c.strokeStyle = '#dc3a35';
+        for (const x of [-4, 8]) {
+          c.beginPath();
+          c.arc(x, -48, 6, 0, TAU);
+          c.stroke();
+        }
+        c.restore();
+        line(
+          c,
+          [
+            [-11, -57],
+            [0, -54],
+          ],
+          2.5,
+        );
+        line(
+          c,
+          [
+            [15, -57],
+            [5, -54],
+          ],
+          2.5,
+        );
+      },
+    }),
+  ],
   thief: [
     76,
     82,

@@ -1,5 +1,7 @@
 # Phase 001: Kantine
 
+**Stand:** fertig. Dieses Dokument bleibt als Beschreibung, Messwerte und Entscheidungen stehen in [decisions.md](decisions.md).
+
 Die Kantine wird das dritte Stockwerk. Man rutscht auf Suppenpfützen, weicht rollenden Tabletts aus und trifft um 17 Uhr auf die Kantinenchefin.
 
 ## Entscheidungen
@@ -8,7 +10,7 @@ Die Kantine wird das dritte Stockwerk. Man rutscht auf Suppenpfützen, weicht ro
 - **Umfang:** neben der Kantinenchefin zwei eigene Bosse um 12 und 15 Uhr und ursprünglich zwei eigene Gegner, inzwischen acht (Enrico, 25.12.2026).
 
 ## Fest eingeplant
-- **Tägliche Schicht:** Die Kantine kommt ab einem festen Datum nach ihrer Fertigstellung vor. Frühere Tage behalten ihr Stockwerk. Danach ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Dafür wird dieselbe Zufallszahl neu aufgeteilt und keine zusätzliche gezogen, sonst änderten sich andere Werte des Tages. Wie der Serverraum ist die Kantine dort auch spielbar, wenn sie noch gesperrt ist.
+- **Tägliche Schicht:** Die Kantine kommt ab dem 1. Januar 2027 vor. Frühere Tage behalten ihr Stockwerk. Danach ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Dafür wird dieselbe Zufallszahl neu aufgeteilt und keine zusätzliche gezogen, sonst änderten sich andere Werte des Tages. Wie der Serverraum ist die Kantine dort auch spielbar, wenn sie noch gesperrt ist.
 - **Büro bleibt gleich:** Tagesablauf und Werte der anderen Stockwerke ändern sich nicht.
 - **Erfolge für das Großraumbüro** wie „Teamgeist“ und „Betriebsausflug“ zählen weiterhin nur dort. Die Rundmail schaltet man weiterhin über das Meeting frei, also nicht in der Kantine.
 
@@ -26,15 +28,13 @@ Sie steht an der Stelle des Chefs, ein Sieg über sie beendet den Tag. Kennung i
 - **Kellenschlag:** Ein Kreis am Boden zeigt, wo die Kelle einschlägt. Danach bleibt dort eine Suppenpfütze.
 - **Suppenwelle:** Ein Ring läuft von ihr nach außen, mit Lücken zum Durchschlüpfen. Er lässt einige Pfützen zurück.
 - **Klöße:** Als dritter Angriff fliegen Klöße im Kreis und gefächert auf die Spielfigur.
-- **Leben:** 17.500, nach Messung etwas weniger als das Zwangs-Update (18.000).
+- **Leben:** 19.500, nach der letzten Messung etwas mehr als das Zwangs-Update (18.000).
 
 ## Weitere Bosse und Gegner
 | Wer | Wann | Verhalten |
 |---|---|---|
 | Spülmaschine | 12 Uhr statt Drucker | wirft Teller im Fächer und im Kreis, bleibt dann stehen und stößt nach einer Ankündigung Dampf aus, der Pfützen hinterlässt |
 | Warteschlange | 15 Uhr statt Meeting | eine Kette hungriger Kollegen, die sich wie eine Schlange bewegt und den Spieler einkreist, vorprescht und Teller wirft. Schaden an den Gästen geht zum Teil an den Kopf, je weniger Leben, desto kürzer |
-| Erbse | ab 9 Uhr statt eines Teils der Haftnotizen | gleiche Werte wie die Haftnotiz, wie die Fehlermeldung im Serverraum |
-| Suppenterrine | ab 11 Uhr statt eines Teils der Ordner | hinterlässt eine Suppenpfütze, wenn sie zerbricht |
 
 Eigene Gegner ersetzen vorhandene, statt dazuzukommen. Enrico möchte in jedem Stockwerk eigene (25.12.2026), deshalb bekommt jeder normale Gegner in der Kantine einen Vertreter. Werte und Verhalten bleiben wie beim Original, nur die Suppenterrine hinterlässt zusätzlich eine Pfütze. Berater und Quasselstrippe sind Kollegen und kommen überall vor.
 

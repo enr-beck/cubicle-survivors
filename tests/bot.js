@@ -47,6 +47,16 @@
           y += (dy / d) * caution * 8;
         }
       }
+      /* Wolken der erkälteten Kollegin sieht er, die Vorwarnung und den Blick der Mikromanagerin nicht */
+      for (const q of s.clouds || []) {
+        const dx = p.x - q.x || 0.1,
+          dy = p.y - q.y,
+          d = Math.hypot(dx, dy);
+        if (d < 95) {
+          x += (dx / d) * caution * 12;
+          y += (dy / d) * caution * 12;
+        }
+      }
       /* aus den angezeigten Kreisen von Kellenschlag und Virus-Mail läuft er heraus */
       for (const q of [...(s.ladles || []), ...s.foes.filter((e) => e.fuse > 0)]) {
         const dx = p.x - q.x || 0.1,

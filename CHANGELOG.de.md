@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.38] - 2026-12-26
+## [0.1.41] - 2026-12-26
 
 ### Neu
 - Neue Waffe **Aktenkoffer**: fliegt zum nächsten Gegner und kommt zurück, trifft also auf beiden Wegen. Mit der neuen Ausstattung Aktenwagen, die Geschosse größer macht, lässt er sich zum Rollkoffer befördern, der Gegner von dir wegzieht.
@@ -12,6 +12,25 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Für den Erfolg „Betriebsausflug“ brauchst du jetzt auch den Außendienstler. Wer ihn schon hat, behält ihn.
 - Die „Beförderungsrunde“ verlangt vom Außendienstler nur drei statt vier Waffen, denn mehr kann er nicht befördern.
+
+## [0.1.40] - 2026-12-26
+
+### Neu
+- Ab 14 Uhr mischt sich eine erkältete Kollegin unter die Gegner. Ein roter Kreis zeigt, wohin sie gleich niest, und die Wolke schadet dir und anderen Gegnern.
+- Ab 15 Uhr schaut dir die Mikromanagerin aus einigem Abstand zu. Solange du in ihrem Blickfeld stehst, laden deine Waffen langsamer.
+
+## [0.1.39] - 2026-12-26
+
+### Behoben
+- Auf kleinen Handys konnte beim Levelaufstieg mit Zielvereinbarung die Überschrift über den Haftnotizen oben abgeschnitten sein.
+
+## [0.1.38] - 2026-12-26
+
+### Neu
+- Ab dem 1. Januar 2027 findet die tägliche Schicht etwa jeden vierten Tag in der Kantine statt.
+
+### Geändert
+- Die Kantinenchefin hält etwas mehr aus.
 
 ## [0.1.37] - 2026-12-26
 

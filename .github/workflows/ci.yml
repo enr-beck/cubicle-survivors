@@ -33,8 +33,22 @@ jobs:
         run: npm run format:check
       - name: Spielregeln prüfen
         run: npm test
+
+  # Eigener Job, damit er gleichzeitig mit den Spielregeln läuft
+  browser:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      # Ohne --with-deps: Die nötigen Systempakete bringt ubuntu-latest mit, apt kostet nur Zeit
       - name: Browser installieren
-        run: npx playwright install --with-deps --only-shell chromium
+        run: npx playwright install --only-shell chromium
       - name: Bauen und im Browser prüfen
         run: npm run test:browser
       - name: Bilder und Aufzeichnungen fehlgeschlagener Tests sichern
@@ -53,7 +67,7 @@ jobs:
 
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: check
+    needs: [check, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -7,6 +7,7 @@ import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
 import { cookAttack, slip } from './canteen.js';
+import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hit, hurt, shoot, burst } from './combat.js';
@@ -134,6 +135,10 @@ export function brain(e, dt) {
     if (d < 230) v = 0;
     if (e.act <= 0) copy(e);
   }
+  if (e.role === 'micromanager') {
+    if (d < 230) v = d < 170 ? -v * 0.7 : 0;
+    watch(e, a, d, dt);
+  }
   if (e.role === 'virus') virus(e, d, dt);
   if (e.haste > 0) {
     e.haste -= dt;
@@ -159,6 +164,7 @@ export function brain(e, dt) {
       }
     }
   }
+  if (e.role === 'sneezer' && sneeze(e, atan2(dy, dx), d)) v = 0;
   if (e.flee > 0) v = min(v * 1.25, game.p.v * THEFT.speed);
   if (e.k === 'printer' && e.act <= 0) {
     e.n++;

@@ -23,7 +23,7 @@
 - `src/ui/`: Bildschirme und Anzeigen
 - `src/pwa.js`, `src/service-worker.js`: installierbare App, Offline-Betrieb und Aktualisierung. Die Dateiliste setzt `vite.config.js` beim Build ein
 - `public/`: Manifest und App-Symbole, werden unverändert in den Build kopiert
-- `tests/check.js`: schnelle Prüfungen der Spielregeln
+- `tests/check.js`: schnelle Prüfungen der Spielregeln, startet für die ganzen Arbeitstage des Bots `tests/day.js` je Stockwerk in einem eigenen Prozess
 - `tests/simulation.js`: Schwierigkeit messen, mit dem Bot aus `tests/bot.js`
 - `tests/environment.js`: lädt das Spiel in Node, mit Attrappen für Bildschirm, Ton und Speicher
 - `tests/browser/`: Playwright-Tests für den Build in einem echten Browser, in Desktop- und Handygröße (`playwright.config.js`)

@@ -1,6 +1,7 @@
 /* Angriffe der Waffen. */
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
 import { vis } from '../canvas.js';
+import { GAZE } from '../data/foes.js';
 import { WEAP } from '../data/weapons.js';
 import { sfx } from '../sound.js';
 import { pl, mulC, durationFactor, rangeFactor, sizeFactor, extraShots, game } from '../state.js';
@@ -9,11 +10,12 @@ import { near, target, hit } from './combat.js';
 
 export function fire(dt) {
   const size = sizeFactor();
+  const load = dt * (game.p.watched > 0 ? GAZE.reload : 1);
   for (const k in game.p.w) {
     const L = game.p.w[k] - 1,
       s = WEAP[k].s[L],
       evo = L === 5;
-    game.p.cd[k] = (game.p.cd[k] ?? 0.3) - dt;
+    game.p.cd[k] = (game.p.cd[k] ?? 0.3) - load;
     if (k === 'mugs') {
       game.p.spin += dt * (evo ? 3.6 : 2.9);
       for (let i = 0; i < s[0]; i++) {
