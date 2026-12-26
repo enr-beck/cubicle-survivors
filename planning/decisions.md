@@ -270,6 +270,13 @@ So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am n
 
 Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
 
+## Controller
+- **Belegung:** linker Stick oder Steuerkreuz zum Laufen und Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick rollt, Back schaltet den Ton. Namen wie bei Xbox, auf anderen Controllern zählt die Lage der Knöpfe.
+- **Auswahl nach Lage:** Der nächste Knopf in der gedrückten Richtung wird aus seiner Position auf dem Bildschirm bestimmt. Neue Bildschirme und Knöpfe funktionieren deshalb ohne eigene Liste. Lange Abschnitte ohne benutzbare Knöpfe werden durchgerollt.
+- **Kein Verrutschen beim Levelaufstieg:** Wer noch läuft, verschiebt die Auswahl erst, nachdem der Stick einmal losgelassen wurde.
+- **Verbindung weg:** Das Spiel macht Pause.
+- **Nur Controller mit Standardbelegung,** weil bei anderen die Knöpfe an unbekannten Stellen liegen.
+
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.
 

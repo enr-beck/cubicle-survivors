@@ -9,11 +9,17 @@ import { choose, cancelVeto } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { keys } from './input.js';
 
-const toggle = () => {
+export const toggle = () => {
   if (game.state === 'play') {
     show('pause');
     $('resume').focus({ preventScroll: true });
   } else if (game.state === 'pause') show('play');
+};
+/* Escape und B am Controller */
+export const back = () => {
+  if (game.state === 'level') cancelVeto();
+  else if (outsideRun()) show('title');
+  else toggle();
 };
 addEventListener('keydown', (e) => {
   keys[e.code] = true;
@@ -22,9 +28,8 @@ addEventListener('keydown', (e) => {
     if (game.state === 'level') e.preventDefault();
     return;
   }
-  if (e.code === 'Escape' && game.state === 'level') cancelVeto();
-  else if (e.code === 'Escape' && outsideRun()) show('title');
-  else if (e.code === 'Escape' || e.code === 'KeyP') toggle();
+  if (e.code === 'Escape') back();
+  if (e.code === 'KeyP') toggle();
   if (e.code === 'KeyM') sound();
   if (game.state === 'level') {
     const n = +e.key;

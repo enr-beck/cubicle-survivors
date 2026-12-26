@@ -18,7 +18,7 @@ import { office } from './ui/office.js';
 import { hud } from './ui/hud.js';
 import './ui/changelog.js';
 import { startServiceWorker } from './pwa.js';
-import './controls.js';
+import { pollGamepad } from './gamepad.js';
 
 let prev = 0;
 
@@ -26,6 +26,7 @@ function loop(ms) {
   requestAnimationFrame(loop);
   const dt = min(0.05, (ms - prev) / 1000 || 0);
   prev = ms;
+  pollGamepad(ms);
   if (outsideRun()) {
     drawTitle(ms / 1000);
     return;
