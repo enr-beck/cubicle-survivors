@@ -31,6 +31,7 @@ import { glide, updateCanteen } from './canteen.js';
 import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
 import { updateRoll } from './roll.js';
+import { flare, SLOW, updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
 import { bossAt, bossIn } from './schedule.js';
 import { offer } from '../ui/offers.js';
@@ -169,6 +170,8 @@ export function update(dt) {
       );
       sfx('boss');
       game.shake = 8;
+      flare('boss', game.boss.x, game.boss.y, 2.6);
+      game.slowT = SLOW.last;
     }
   }
   /* Nachschub */
@@ -408,13 +411,7 @@ export function update(dt) {
       } else if (q.k === 'parcel') mail = true;
     }
   }
-  for (const b of game.bits) {
-    b.t -= dt;
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-    b.vy += 260 * dt;
-    b.r += dt * 8;
-  }
+  updateBits(dt);
   for (const t of game.texts) {
     t.t -= dt;
     t.y -= 38 * dt;
@@ -430,7 +427,6 @@ export function update(dt) {
   game.waves = game.waves.filter((w) => w.r < w.R);
   game.bad = game.bad.filter((b) => b.t > 0);
   game.gems = game.gems.filter((q) => !q.dead);
-  game.bits = game.bits.filter((b) => b.t > 0);
   game.texts = game.texts.filter((t) => t.t > 0);
   game.shake = max(0, game.shake - dt * 30);
   if (mail) {

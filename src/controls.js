@@ -1,13 +1,14 @@
 /* Tastatur, Touch und Knöpfe. */
 import { $, hypot } from './util.js';
 import { cv } from './canvas.js';
-import { sound, audio } from './sound.js';
+import { audio } from './sound.js';
 import { game, outsideRun } from './state.js';
 import { roll, rolledJustNow } from './game/roll.js';
 import { reset } from './game/run.js';
 import { show } from './ui/screens.js';
 import { choose, cancelVeto } from './ui/offers.js';
 import { finish } from './ui/result.js';
+import { closeSettings, toggleSound } from './ui/settings.js';
 import { keys } from './input.js';
 
 export const toggle = () => {
@@ -19,6 +20,7 @@ export const toggle = () => {
 /* Escape und B am Controller */
 export const back = () => {
   if (game.state === 'level') cancelVeto();
+  else if (game.state === 'settings') closeSettings();
   else if (outsideRun()) show('title');
   else toggle();
 };
@@ -39,7 +41,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space' && game.state === 'end' && rolledJustNow()) e.preventDefault();
   if (e.code === 'Escape') back();
   if (e.code === 'KeyP') toggle();
-  if (e.code === 'KeyM') sound();
+  if (e.code === 'KeyM') toggleSound();
   if (game.state === 'level') {
     const n = +e.key;
     if (n > 0 && n < 4) choose(n - 1);
@@ -109,7 +111,7 @@ $('pau').onclick = toggle;
 /* Schon beim Berühren, ein zweiter Finger löst neben dem Laufen keinen Klick aus */
 $('roll').addEventListener('pointerdown', roll);
 $('snd').onclick = (e) => {
-  sound();
+  toggleSound();
   e.currentTarget.blur();
 };
 $('more').onclick = () => {

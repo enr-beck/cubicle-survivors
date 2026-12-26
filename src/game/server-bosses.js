@@ -4,7 +4,8 @@ import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid, SURGE } from './map.js';
-import { spawn, shoot, burst } from './combat.js';
+import { spawn, shoot } from './combat.js';
+import { burst } from './debris.js';
 
 /* Wie lange der Hacker die vertauschte Steuerung ankündigt und wie lange sie dann gilt, in Sekunden */
 export const SWAP = { warn: 1.6, last: 2.6 };

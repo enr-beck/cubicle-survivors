@@ -3,9 +3,9 @@
 import { $, abs, hypot, max, min } from './util.js';
 import { game } from './state.js';
 import { pad } from './input.js';
-import { sound } from './sound.js';
 import { roll, rolledJustNow } from './game/roll.js';
 import { back, toggle } from './controls.js';
+import { toggleSound } from './ui/settings.js';
 
 /* Knöpfe der Standardbelegung, benannt wie bei Xbox: https://w3c.github.io/gamepad/#remapping */
 const A = 0,
@@ -264,7 +264,7 @@ export function pollGamepad(now) {
   }
   const hit = input.pressed.map((on, i) => on && !held[i]);
   held = input.pressed;
-  if (hit[BACK]) sound();
+  if (hit[BACK]) toggleSound();
   if (hit[START] && (game.state === 'play' || game.state === 'pause')) {
     setActive(true);
     toggle();

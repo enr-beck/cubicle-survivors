@@ -11,6 +11,7 @@ import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
 import { canRoll } from './roll.js';
+import { flare, shatter } from './debris.js';
 import { finish } from '../ui/result.js';
 
 /* So viele Gegner in 60 Sekunden schalten den Schaumstoffblaster frei */
@@ -149,23 +150,6 @@ export function txt(x, y, s, c = '#fff', z = 17) {
   if (game.texts.length < 70) game.texts.push({ x: x + rnd(-8, 8), y, s, c, z, t: 0.7 });
 }
 
-export function burst(x, y, n, cols) {
-  for (let i = 0; i < n && game.bits.length < 260; i++) {
-    const a = rnd(0, TAU),
-      v = rnd(40, 190);
-    game.bits.push({
-      x,
-      y,
-      vx: cos(a) * v,
-      vy: sin(a) * v - 50,
-      t: rnd(0.3, 0.7),
-      c: pick(cols),
-      r: rnd(0, 3),
-      s: rnd(3, 7),
-    });
-  }
-}
-
 export function hit(e, d, src, kx = 0, ky = 0) {
   if (e.dead) return;
   if (e.head) {
@@ -214,7 +198,7 @@ const disband = (e) => {
   for (const o of e.guests || []) {
     if (o.dead) continue;
     o.dead = 1;
-    burst(o.x, o.y, 8, ['#fff', '#ffd94a', '#5b8fb0']);
+    shatter(o, 8, ['#fff', '#ffd94a', '#5b8fb0']);
   }
 };
 
@@ -227,7 +211,7 @@ function die(e) {
     if (game.killTimes.length > RUSH_KILLS) game.killTimes.shift();
     if (game.killTimes.length === RUSH_KILLS && game.T - game.killTimes[0] <= 60) earn('rush');
   }
-  burst(e.x, e.y, e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
+  shatter(e, e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
   if (e.role === 'xls')
     for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
       shoot(e.f.shot, e.x, e.y, a + (i / 5) * TAU, 190, 7);
@@ -244,7 +228,7 @@ function die(e) {
     for (const o of game.foes)
       if (o.by === e && !o.dead) {
         o.dead = 1;
-        burst(o.x, o.y, 5, ['#fff', '#d8d8d8', '#9a9a9a']);
+        shatter(o, 5, ['#fff', '#d8d8d8', '#9a9a9a']);
       }
   if (e.f.boss) {
     game.bonus += e.f.xp;
@@ -257,6 +241,7 @@ function die(e) {
     if (role === 'meeting') earn('meeting');
     sfx('boom');
     game.shake = 14;
+    flare('bang', e.x, e.y, 0.8);
     if (game.boss === e) game.boss = null;
     for (let i = 0; i < 10; i++) gem(e.x + rnd(-60, 60), e.y + rnd(-60, 60), e.f.xp / 10);
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });

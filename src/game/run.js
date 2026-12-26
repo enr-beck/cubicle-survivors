@@ -21,6 +21,7 @@ export function reset(d) {
   game.pools = [];
   game.gems = [];
   game.bits = [];
+  game.flares = [];
   game.texts = [];
   game.waves = [];
   game.clouds = [];
@@ -36,6 +37,7 @@ export function reset(d) {
   game.spawnT = 0;
   game.rushT = 35;
   game.shake = 0;
+  game.slowT = 0;
   game.won = false;
   game.winT = 0;
   game.bands = [];

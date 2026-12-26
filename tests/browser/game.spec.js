@@ -82,7 +82,7 @@ test('Spielstand und Sprache bleiben nach dem Neuladen erhalten', async ({
 }) => {
   await page.goto(server.url + '#test');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await press(page.locator('[data-language=en]'));
+  await press(page.locator('#language [data-language=en]'));
   await press(page.locator('#start'));
   await page.evaluate(() => window.test.at(120));
   await expect(page.locator('#clock')).toHaveText(/^11:/);
@@ -123,11 +123,14 @@ for (const [language, texts] of Object.entries({ de, en }))
     };
 
     await page.goto(server.url + '#test');
-    await press(page.locator(`[data-language=${language}]`));
+    await press(page.locator(`#language [data-language=${language}]`));
     await readable('#title', texts.ui.intro);
     await press(page.locator('#news'));
     await readable('#changelog', texts.ui.changelog);
     await press(page.locator('#newsBack'));
+    await press(page.locator('#titleSettings'));
+    await readable('#settings', texts.ui.shake);
+    await press(page.locator('#settingsBack'));
 
     /* jeder Bereich des Personalbüros, danach wieder der erste */
     const officeReadable = async (heading) => {
@@ -274,7 +277,7 @@ test('„Was ist neu?“ zeigt die Versionen in der gewählten Sprache', async (
   await expect(page.locator('#newsBack')).toBeInViewport({ ratio: 1 });
   await press(page.locator('#newsBack'));
 
-  await press(page.locator('[data-language=en]'));
+  await press(page.locator('#language [data-language=en]'));
   await press(page.locator('#news'));
   await expect(first).toContainText('First version:');
   await page.keyboard.press('Escape');
@@ -470,6 +473,67 @@ test('Auswahl und Pause zeigen die aktuellen Boni und erklären jedes Symbol', a
   await expect(page.locator('#level')).toBeVisible();
 });
 
+test('Einstellungen wirken sofort und bleiben nach dem Neuladen erhalten', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const button = (id, value) => page.locator(`#${id} [data-value="${value}"]`);
+  const width = () => page.evaluate(() => document.getElementById('cv').width);
+  const full = await width();
+  await press(page.locator('#start'));
+  await press(page.locator('#pau'));
+  await press(page.locator('#pauseSettings'));
+
+  await press(button('resolution', 50));
+  expect(await width()).toBe(Math.floor(full / 2));
+  await expect(page.locator('#resolutionHint')).toContainText(`${await width()} × `);
+  await press(button('music', -1));
+  await press(button('music', -1));
+  await expect(page.locator('#music output')).toHaveText(de.percent(80));
+  await expect(button('effects', 'full')).toHaveAttribute('aria-pressed', 'true');
+  await press(button('effects', 'low'));
+  await press(button('shake', 'off'));
+  await page.keyboard.press('KeyM');
+  await expect(button('soundSwitch', 'off')).toHaveAttribute('aria-pressed', 'true');
+  /* lauter stellen schaltet den Ton wieder an */
+  await press(button('sounds', 1));
+  await expect(button('soundSwitch', 'on')).toHaveAttribute('aria-pressed', 'true');
+
+  await press(button('fullscreen', 'on'));
+  await expect(button('fullscreen', 'on')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await press(button('fullscreen', 'off'));
+  await expect(button('fullscreen', 'off')).toHaveAttribute('aria-pressed', 'true');
+
+  /* zurück in dieselbe Runde, auch in der anderen Sprache */
+  await press(page.locator('#settingsLanguage [data-language=en]'));
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pause')).toContainText(en.ui.pauseTitle);
+  await press(page.locator('#resume'));
+  await expect(page.locator('#slots')).toContainText(en.hud.weapons);
+
+  /* auch ohne laufende Runde hört man in den Einstellungen die Musik */
+  await page.addInitScript(() => {
+    globalThis.notes = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...values) {
+      globalThis.notes++;
+      return start.apply(this, values);
+    };
+  });
+  await page.reload();
+  expect(await width()).toBe(Math.floor(full / 2));
+  await press(page.locator('#titleSettings'));
+  await expect.poll(() => page.evaluate(() => globalThis.notes)).toBeGreaterThan(0);
+  await expect(page.locator('#music output')).toHaveText(en.percent(80));
+  await expect(button('shake', 'off')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('effects', 'low')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#title')).toBeVisible();
+});
+
 test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, server }) => {
   /* Playwright kennt keine Controller, deshalb eine Attrappe mit der Standardbelegung */
   await page.addInitScript(() => {
@@ -586,6 +650,15 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
 
   await push(START);
   await expect(page.locator('#resume')).toBeFocused();
+  /* Einstellungen: leiser stellen, B führt zurück in die Pause */
+  await push(DOWN, A);
+  await expect(page.locator('#settings')).toBeVisible();
+  await push(DOWN, LEFT);
+  await expect(page.locator('#music button').first()).toBeFocused();
+  await push(A);
+  await expect(page.locator('#music output')).toHaveText(de.percent(90));
+  await push(B);
+  await expect(page.locator('#pauseSettings')).toBeFocused();
   await push(B);
   await expect(page.locator('#pause')).toBeHidden();
   /* Ohne Verbindung hält das Spiel an */
