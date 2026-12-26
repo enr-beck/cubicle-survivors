@@ -17,6 +17,7 @@ import {
   trace,
   SHINE,
 } from './primitives.js';
+import { stride } from './motion.js';
 
 /* Tablett mit Teller, wie es die Gäste der Warteschlange vor sich hertragen */
 const servingTray = (c) => {
@@ -156,7 +157,7 @@ export const ART = {
       dim: '#62b8a1',
       legs: '#35588a',
       skin: '#c98a5f',
-      back: (c, f) =>
+      tail: (c, f) =>
         curl(c, '#d5542b', `M-12-60Q-30-${62 + f * 3}-28-${40 + f * 3}Q-22-38-19-44Q-20-52-10-52Z`),
       front: (c) => {
         line(
@@ -213,6 +214,7 @@ export const ART = {
         trace(c, 'M-6-20l12 0M-7-29l14 0', 'rgba(255,255,255,.35)');
         trace(c, 'M11-22l0 5M9-17l4 0', '#c9c4cf', 2);
       },
+      stiff: true,
       hair: (c) => {
         curl(c, '#c9c4cf', 'M-10-43Q1-50 13-43Q12-34 2-37Q-8-34-10-43Z');
       },
@@ -230,7 +232,7 @@ export const ART = {
       dim: '#523876',
       legs: '#2d2a3a',
       skin: '#f0c9a4',
-      back: (c) => curl(c, '#28202f', 'M-17-58Q-24-36-18-28L17-28Q23-38 17-58Z'),
+      tail: (c) => curl(c, '#28202f', 'M-17-58Q-24-36-18-28L17-28Q23-38 17-58Z'),
       front: (c) => {
         line(
           c,
@@ -295,7 +297,7 @@ export const ART = {
       dim: '#832f46',
       legs: '#4a3f55',
       skin: '#f3cdb0',
-      back: (c) => dot(c, -3, -71, 7, '#8c6a4f', true),
+      tail: (c) => dot(c, -3, -71, 7, '#8c6a4f', true),
       front: (c) => {
         poly(
           c,
@@ -387,6 +389,7 @@ export const ART = {
         trace(c, 'M18-26l1 7', 'rgba(143,199,234,.9)', 1.8);
         dot(c, 0, -28, 2.2, '#f4ead2');
       },
+      stiff: true,
       hair: (c) => {
         curl(c, '#3a2620', 'M-16-46Q-15-33 1-33Q17-33 16-46Q11-41 2-43Q-9-41-16-46Z');
         line(
@@ -535,7 +538,7 @@ export const ART = {
       dim: '#c65a72',
       legs: '#4d8a4a',
       skin: '#8f5a3c',
-      back: (c, f) =>
+      tail: (c, f) =>
         curl(c, '#2b1c1a', `M-12-58Q-24-56-22-${36 + f * 2}Q-20-28-16-32Q-12-40-10-50Z`),
       front: (c) => {
         box(c, -9, -31, 18, 17, 3, '#4d8a4a');
@@ -928,6 +931,7 @@ export const ART = {
         trace(c, 'M17-24l0 5', '#8fc7ea', 1.8);
         trace(c, 'M18-31q2-2 0-4M22-31q2-2 0-4', 'rgba(255,255,255,.7)', 1.6);
       },
+      stiff: true,
       hair: (c) => {
         curl(c, '#8a5a34', 'M-17-50Q-20-62-13-63Q-11-52-10-52Z');
         curl(c, '#8a5a34', 'M17-50Q20-62 13-63Q12-52 11-52Z');
@@ -1094,6 +1098,7 @@ export const ART = {
         trace(c, 'M-28-31Q-24-26-26-20M-20-33Q-17-27-19-20');
         trace(c, 'M-29-35L-30-28', 'rgba(255,255,255,.5)', 2);
       },
+      stiff: true,
       hair: (c) => {
         curl(c, '#3a3450', 'M-16-54Q-17-73 0-73Q17-73 16-54Z');
         box(c, -17, -57, 34, 5, 2, '#dc3a35');
@@ -1504,6 +1509,7 @@ export const ART = {
         trace(c, 'M-29-35L-30-28', 'rgba(255,255,255,0.5)', 2);
         trace(c, 'M-32-56l-1-4M-21.5-62l0-2', SHINE, 1.4);
       },
+      stiff: true,
       hair: (c) => {
         curl(c, '#5b8fb0', 'M-16-54Q-17-73 0-73Q17-73 16-54Z');
         box(c, -17, -57, 34, 5, 2, '#ffd94a');
@@ -1656,12 +1662,13 @@ export const ART = {
     (c, f) => {
       for (const x of [-74, 74]) {
         box(c, x - 15, -104, 30, 46, 9, '#4b4562');
+        const far = stride(-Math.sign(x), f, 4, 5);
         trace(c, `M${x - 8}-94l16 0M${x - 8}-88l16 0`, 'rgba(255,255,255,.2)', 2);
         line(
           c,
           [
             [x, -30],
-            [x - f * 4, -3],
+            [x + far[0], -3 + far[1]],
           ],
           7,
         );
@@ -1676,22 +1683,17 @@ export const ART = {
         2,
       );
       trace(c, 'M-78-62L-20-62M-12-62L-2-62', 'rgba(255,255,255,.45)', 3);
-      line(
-        c,
-        [
-          [-50, -20],
-          [-54 - f * 4, -2],
-        ],
-        8,
-      );
-      line(
-        c,
-        [
-          [50, -20],
-          [54 - f * 4, -2],
-        ],
-        8,
-      );
+      for (const s of [-1, 1]) {
+        const [x, y] = stride(s, f, 4, 5);
+        line(
+          c,
+          [
+            [s * 50, -20],
+            [s * 54 + x, -2 + y],
+          ],
+          8,
+        );
+      }
       [
         [-62, -78, 9],
         [-30, -86, 11],
@@ -1882,11 +1884,12 @@ export const ART = {
     146,
     (c, f) => {
       for (const s of [-1, 1]) {
+        const [x, y] = stride(s, f, 5, 6);
         line(
           c,
           [
             [s * 13, -32],
-            [s * 15 - f * 5, -6],
+            [s * 15 + x, -6 + y],
           ],
           17,
         );
@@ -1894,7 +1897,7 @@ export const ART = {
           c,
           [
             [s * 13, -32],
-            [s * 15 - f * 5, -6],
+            [s * 15 + x, -6 + y],
           ],
           11,
           '#35588a',
@@ -1902,8 +1905,8 @@ export const ART = {
         line(
           c,
           [
-            [s * 15 - f * 5 - 8, -4],
-            [s * 15 - f * 5 + 8, -4],
+            [s * 15 + x - 8, -4 + y],
+            [s * 15 + x + 8, -4 + y],
           ],
           8,
         );
@@ -2486,40 +2489,26 @@ export const ART = {
     150,
     176,
     (c, f) => {
-      line(
-        c,
-        [
-          [-16, -36],
-          [-18 - f * 7, -6],
-        ],
-        20,
-        '#2c2740',
-      );
-      line(
-        c,
-        [
-          [16, -36],
-          [18 - f * 7, -6],
-        ],
-        20,
-        '#2c2740',
-      );
-      line(
-        c,
-        [
-          [-28 - f * 7, -4],
-          [-12 - f * 7, -4],
-        ],
-        10,
-      );
-      line(
-        c,
-        [
-          [12 - f * 7, -4],
-          [28 - f * 7, -4],
-        ],
-        10,
-      );
+      for (const s of [-1, 1]) {
+        const [x, y] = stride(s, f, 7, 7);
+        line(
+          c,
+          [
+            [s * 16, -36],
+            [s * 18 + x, -6 + y],
+          ],
+          20,
+          '#2c2740',
+        );
+        line(
+          c,
+          [
+            [s * 20 - 8 + x, -4 + y],
+            [s * 20 + 8 + x, -4 + y],
+          ],
+          10,
+        );
+      }
       line(
         c,
         [
@@ -2799,16 +2788,17 @@ export const ART = {
     190,
     (c, f) => {
       for (const s of [-1, 1]) {
+        const [x, y] = stride(s, f, 7, 7);
         line(
           c,
           [
             [s * 17, -36],
-            [s * 18 - f * 7, -8],
+            [s * 18 + x, -8 + y],
           ],
           22,
           '#8c9bb0',
         );
-        box(c, s * 18 - f * 7 - 13, -11, 26, 11, 5, '#fff');
+        box(c, s * 18 + x - 13, -11 + y, 26, 11, 5, '#fff');
       }
       /* linker Arm, in die Hüfte gestemmt */
       for (const [w, q] of [

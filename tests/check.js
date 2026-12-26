@@ -108,6 +108,7 @@ const { BADGES } = await import('../src/graphics/badges.js');
 const { ART } = await import('../src/graphics/art.js');
 const { draw, titleCast } = await import('../src/graphics/render.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
+const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.js');
 
 /* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
 const loadSave = (entries) => {
@@ -1451,12 +1452,37 @@ const CHECKS = {
   'Stromausfall: Bei jedem Gegner leuchten Augen innerhalb seiner Zeichnung'() {
     const canvas = document.createElement('canvas').getContext('2d');
     for (const k in FOE) {
-      const [w, h, paint] = ART[k],
-        found = findEyes(() => paint(canvas, 1));
-      assert(found.length >= 2, k);
-      for (const { x, y, r } of found)
-        assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k);
+      const [w, h, paint] = ART[k];
+      for (let frame = 0; frame <= STEPS; frame++) {
+        const found = findEyes(() => posed(framePose(frame, true), (f) => paint(canvas, f)));
+        assert(found.length >= 2, k);
+        for (const { x, y, r } of found)
+          assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k + ' ' + frame);
+      }
+      const shut = findEyes(() =>
+        posed(framePose(frameAt(null, true), true), (f) => paint(canvas, f)),
+      );
+      assert(shut.length >= 2 && shut.every((o) => o.shut), k);
     }
+  },
+  'Movement: Walking runs through all frames, standing and reduced motion stay calm'() {
+    const cycle = (shut) =>
+      Array.from({ length: 600 }, (_, i) => frameAt((i / 100) * Math.PI * 2, shut));
+    assert.strictEqual(new Set(cycle(false)).size, STEPS);
+    assert.strictEqual(new Set(cycle(true)).size, STEPS / 2);
+    assert(!cycle(false).includes(frameAt(null)));
+    assert.strictEqual(frameAt(null), 0);
+    for (const frame of cycle(true)) assert(framePose(frame, true).shut);
+    for (const frame of cycle(false)) {
+      const { f, sway, bounce, shut } = framePose(frame, false);
+      assert(Math.abs(f) <= 1 && !shut);
+      assert(sway === 0 && bounce === 0);
+    }
+    const { f, lift, sway, bounce } = framePose(0, true);
+    assert.deepStrictEqual([f, lift, sway, bounce], [0, 0, 0, 0]);
+    /* eyes are closed for a small part of the time only */
+    const closed = Array.from({ length: 11100 }, (_, i) => blinks(i / 1000)).filter(Boolean).length;
+    assert(closed > 300 && closed < 600, closed);
   },
   'Erfolge: Jeder zeigt seine Waffe oder ein eigenes Bild'() {
     const rewarded = Object.entries(CAREER.ACHIEVEMENTS).filter(([, o]) => !o.w);
