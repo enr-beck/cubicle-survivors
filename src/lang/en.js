@@ -469,6 +469,18 @@ ${r.points} points on attempt ${r.attempt}`,
         'Non-stop fire in every direction. Fallen darts slow enemies down.',
       ],
     },
+    briefcase: {
+      name: 'Briefcase',
+      evolved: 'Wheeled Suitcase',
+      levels: [
+        'Flies to the nearest enemy and comes back. Hits both ways.',
+        'More damage, flies further.',
+        'A second briefcase that flies backwards.',
+        'More damage, flies further.',
+        'Three briefcases in all directions.',
+        'Four big suitcases that drag enemies away from you.',
+      ],
+    },
   },
   gear: {
     caffeine: { name: 'Caffeine Pills', text: 'Weapons recharge 8% faster.' },
@@ -493,6 +505,10 @@ ${r.points} points on attempt ${r.attempt}`,
       name: 'Spare Magazine',
       text: 'One more shot for the blaster, at levels 1, 3 and 5 for stapler and rubber band too.',
     },
+    filecart: {
+      name: 'File Cart',
+      text: 'Cases, chairs, staples, darts and confetti get 10% bigger.',
+    },
   },
 
   characters: {
@@ -512,6 +528,10 @@ ${r.points} points on attempt ${r.attempt}`,
       name: 'Working student',
       text: 'Starts with the foam blaster. Has a lecture to catch.',
     },
+    salesrep: {
+      name: 'Sales rep',
+      text: 'Starts with the briefcase. Has a sample of everything.',
+    },
   },
   /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
   traits: {
@@ -525,6 +545,8 @@ ${r.points} points on attempt ${r.attempt}`,
     pay: (n) => n + '% pay',
     regen: (n) => n + ' health per second',
     rolls: (n) => n + ' reshuffle',
+    weapons: (n) => n + ' weapon slot',
+    gear: (n) => n + ' gear slot',
   },
   upgrades: {
     cushion: { name: 'Seat cushion', text: '8 more health' },
@@ -554,6 +576,10 @@ ${r.points} points on attempt ${r.attempt}`,
     rush: {
       name: 'Rush hour',
       text: 'After your first win against the boss, deal with 500 enemies within one minute.',
+    },
+    fit: {
+      name: 'Clean bill of health',
+      text: 'Defeat the boss without needing the sick note.',
     },
     paperjam: {
       name: 'Paper jam cleared',

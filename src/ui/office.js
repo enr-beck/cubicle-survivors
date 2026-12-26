@@ -29,7 +29,7 @@ function showGoals() {
   $('goals').innerHTML = ['', ...Object.keys(GOALS)]
     .map((k) => {
       const active = k === (goal?.k || '');
-      return `<button id="goal-${k || 'none'}" data-k="${k}" aria-pressed="${active}" ${k && poor ? 'disabled' : ''}><strong>${k ? texts.goals[k].name : t.none}</strong><span>${k ? goalText(k) : t.noneText}</span></button>`;
+      return `<button id="goal-${k || 'none'}" data-k="${k}" aria-pressed="${active}" ${k && poor ? 'disabled' : ''}><strong>${k ? texts.goals[k].name : t.none}</strong><span>${k ? goalText(k, CHARACTERS[S.character]) : t.noneText}</span></button>`;
     })
     .join('');
   $('stakes').hidden = !goal;

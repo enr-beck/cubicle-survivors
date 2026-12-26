@@ -372,27 +372,37 @@ test('Waffen und Ausstattung stehen getrennt und passen nebeneinander', async ({
   await expect(page.locator('#slots .weapons .slot')).toHaveCount(1);
   await expect(page.locator('#slots .gear')).toHaveCount(0);
 
-  /* volle Leiste, dazu ein Ereignis mit Balken direkt darüber */
-  await page.evaluate(
-    ([weapons, gear]) => {
-      const { s, slots, event } = window.test;
-      weapons.forEach((k, i) => (s.p.w[k] = i ? 5 : 6));
-      for (const k of gear) s.p.p[k] = 5;
-      slots();
-      event('cake');
-    },
-    [de.weapons, de.gear].map((group) => Object.keys(group).slice(0, 4)),
-  );
-  await expect(page.locator('#slots .weapons .slot')).toHaveCount(4);
-  await expect(page.locator('#slots .gear .slot')).toHaveCount(4);
-  await expect(page.locator('#boss')).toBeVisible();
-  expect(await page.evaluate(findTextProblems, '#hud')).toEqual([]);
+  const fits = async (counts) => {
+    await page.evaluate(
+      ([weapons, gear]) => {
+        const { s, slots, event } = window.test;
+        s.p.w = {};
+        s.p.p = {};
+        weapons.forEach((k, i) => (s.p.w[k] = i ? 5 : 6));
+        for (const k of gear) s.p.p[k] = 5;
+        slots();
+        event('cake');
+      },
+      [de.weapons, de.gear].map((group, i) => Object.keys(group).slice(0, counts[i])),
+    );
+    await expect(page.locator('#slots .weapons .slot')).toHaveCount(counts[0]);
+    await expect(page.locator('#slots .gear .slot')).toHaveCount(counts[1]);
+    await expect(page.locator('#boss')).toBeVisible();
+    expect(await page.evaluate(findTextProblems, '#hud')).toEqual([]);
 
-  const [weapons, gear, bar] = await Promise.all(
-    ['#slots .weapons', '#slots .gear', '#boss'].map((k) => page.locator(k).boundingBox()),
-  );
-  expect(gear.y).toBe(weapons.y);
-  expect(gear.x).toBeGreaterThanOrEqual(weapons.x + weapons.width);
-  expect(gear.x + gear.width).toBeLessThanOrEqual(page.viewportSize().width);
-  expect(bar.y + bar.height).toBeLessThanOrEqual(weapons.y);
+    const [weapons, gear, bar] = await Promise.all(
+      ['#slots .weapons', '#slots .gear', '#boss'].map((k) => page.locator(k).boundingBox()),
+    );
+    expect(gear.y).toBe(weapons.y);
+    expect(gear.x).toBeGreaterThanOrEqual(weapons.x + weapons.width);
+    expect(gear.x + gear.width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(bar.y + bar.height).toBeLessThanOrEqual(weapons.y);
+  };
+  /* volle Leiste, dazu ein Ereignis mit Balken direkt darüber. Der Außendienstler trägt fünf Waffen und drei
+     Ausstattungen, alle anderen vier und vier. */
+  for (const counts of [
+    [4, 4],
+    [5, 3],
+  ])
+    await fits(counts);
 });

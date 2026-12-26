@@ -5,7 +5,7 @@ import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { pl, extra, game, mealFactor } from '../state.js';
+import { pl, extra, game, mealFactor, weaponSlots, gearSlots } from '../state.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
@@ -37,14 +37,14 @@ function options(shown = []) {
     const l = game.p.w[k] || 0,
       w = WEAP[k];
     if (!l) {
-      if (nw < 4 && available(k))
+      if (nw < weaponSlots() && available(k))
         o.push({ k, w: (nw < 2 ? 2.2 : 1.1) * qw, t: texts.offers.newWeapon });
     } else if (l < 5) o.push({ k, w: 1.5, t: texts.offers.level(l + 1) });
     else if (l === 5 && pl(w.mate)) o.push({ k, w: 50, evo: 1, t: texts.offers.evolution });
   }
   for (const k in PASS) {
     const l = pl(k);
-    if (!l ? np < 4 && available(k) : l < 5)
+    if (!l ? np < gearSlots() && available(k) : l < 5)
       o.push({
         k,
         ps: 1,

@@ -1,7 +1,7 @@
 /* Zustand der laufenden Runde und daraus berechnete Werte. */
 import { random, ceil } from './util.js';
 import { DAY_TYPES } from './data/days.js';
-import { CHARACTERS } from './data/career.js';
+import { CHARACTERS, SLOTS } from './data/career.js';
 import { EXTRAS } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
 
@@ -19,6 +19,7 @@ export const game = {
   texts: [],
   waves: [],
   chairs: [],
+  cases: [],
   boss: null,
   /* Stromstoß des Serverschranks und vertauschte Steuerung des Hackers */
   surge: null,
@@ -97,4 +98,8 @@ export const experienceFactor = () =>
   (1 + 0.06 * pl('magnet')) * (1 + 0.03 * shop('course')) * (game.character.xp || 1);
 /* So viele Sekunden ist man nach einem Treffer unverwundbar */
 export const hitPause = () => 0.45 + 0.05 * shop('protection');
+/* Aktenwagen: größere Geschosse */
+export const sizeFactor = () => 1 + 0.1 * pl('filecart');
+export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
+export const gearSlots = (character = game.character) => character.gear || SLOTS;
 export const rangeFactor = () => (1 + 0.08 * pl('wateringcan')) * (game.character.range || 1);

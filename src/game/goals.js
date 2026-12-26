@@ -1,9 +1,9 @@
 /* Zielvereinbarung: Einsatz abbuchen, das Ziel während der Runde prüfen und am Ende auszahlen. */
 import { GOALS, PAYOUT } from '../data/goals.js';
-import { clock } from '../util.js';
+import { clock, min } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { S, save } from '../save.js';
-import { game } from '../state.js';
+import { game, gearSlots } from '../state.js';
 import { say } from './messages.js';
 
 const count = {
@@ -23,8 +23,12 @@ const broken = {
 /* Das gewählte Ziel für den nächsten Tag, solange das Geld für den Einsatz reicht */
 export const agreement = () => (S.goal && S.money >= S.goal.stake ? S.goal : null);
 
-export function goalText(k) {
-  const { limit } = GOALS[k];
+/* Jede Beförderung braucht ihre Ausstattung. Wer weniger davon trägt, muss auch weniger Waffen befördern. */
+export const goalLimit = (k, character = game.character) =>
+  k === 'promotions' ? min(GOALS[k].limit, gearSlots(character)) : GOALS[k].limit;
+
+export function goalText(k, character) {
+  const limit = goalLimit(k, character);
   return texts.goals[k].text(
     k === 'health' ? texts.percent(limit * 100) : k === 'early' ? clock(limit) : limit,
   );
@@ -48,7 +52,7 @@ export function startGoal() {
 /* Nach dem Sieg über den letzten Boss zählt nichts mehr, auch nicht in den Überstunden. */
 export function checkGoal() {
   const { goal } = game;
-  if (goal?.status !== 'open' || game.won || !broken[goal.k](GOALS[goal.k].limit)) return;
+  if (goal?.status !== 'open' || game.won || !broken[goal.k](goalLimit(goal.k))) return;
   goal.status = 'failed';
   say(texts.goal.failed(texts.goals[goal.k].name));
 }
@@ -58,7 +62,7 @@ export function settleGoal(win) {
   const { goal } = game;
   if (!goal || goal.settled) return null;
   goal.settled = true;
-  const { limit } = GOALS[goal.k],
+  const limit = goalLimit(goal.k),
     reached = goal.k !== 'promotions' || count.promotions() >= limit;
   goal.status = win && goal.status === 'open' && reached ? 'done' : 'failed';
   if (goal.status === 'done') S.money += goal.stake * PAYOUT;
@@ -74,7 +78,7 @@ export function goalStatus() {
   if (goal.status === 'failed') return t.failed(name);
   return (
     t.current(name, goalText(goal.k)) +
-    (count[goal.k] ? ' ' + t.progress(count[goal.k](), GOALS[goal.k].limit) : '')
+    (count[goal.k] ? ' ' + t.progress(count[goal.k](), goalLimit(goal.k)) : '')
   );
 }
 export const stakeHint = () => {
