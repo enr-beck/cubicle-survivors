@@ -339,7 +339,7 @@ Measured on 2026-12-26 with the smart bot and the office clerk on the normal day
 | Executive floor | 48 of 200 (24%) | 30 of 160 (19%) |
 | Car park | 58 of 320 (18%) | 62 of 260 (24%) |
 
-The runs date from before the fan was merged. No floor changed by more than chance can explain, so damage and number stay as they are.
+The runs date from before the fan was merged. No floor changed by more than chance can explain, so damage and number stay as they are. Together with the fan, the bot won 86 of 160 (54%) in the open-plan office.
 ## Unlocking weapons
 - **From the beginning:** stapler, coffee mugs, hole punch and spilled coffee, exactly enough for the four weapon slots. Even fewer would make the first runs all look the same.
 - **Office chair:** deal with 300 enemies in one run. **Mass email:** defeat the meeting or the hacker. Sneakers and Magnet are available from the beginning anyway, because they are useful without the weapon too.
