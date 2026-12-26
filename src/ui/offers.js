@@ -6,10 +6,12 @@ import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
 import { pl, extra, game, mealFactor, weaponSlots, gearSlots } from '../state.js';
+import { rolledJustNow } from '../game/roll.js';
 import { flare } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { slots } from './equipment.js';
+import { traitList, weaponChanges } from './traits.js';
 import { show } from './screens.js';
 
 const SANDWICH = 40;
@@ -91,7 +93,7 @@ export function offer(h) {
   deal = options();
   paint();
   show('level');
-  game.lockT = performance.now() + 350;
+  game.lockT = performance.now() + (rolledJustNow() ? 900 : 350);
   $('cards').firstChild.focus({ preventScroll: true });
 }
 
@@ -105,7 +107,11 @@ function paint() {
     .map((o, i) => {
       const w = WEAP[o.k],
         q = PASS[o.k];
-      let n, ic, d;
+      let n,
+        ic,
+        d = '',
+        changes = '',
+        hint = '';
       if (EXTRAS[o.k]) {
         const step = EXTRAS[o.k].n;
         n = texts.extras[o.k].name;
@@ -121,15 +127,18 @@ function paint() {
         ic = q.i;
         d = texts.gear[o.k].text;
         const f = Object.entries(WEAP).find((a) => a[1].mate === o.k);
-        if (!pl(o.k) && game.p.w[f[0]]) d += ' ' + texts.offers.neededFor(texts.weapons[f[0]].name);
+        if (!pl(o.k) && game.p.w[f[0]]) hint = texts.offers.neededFor(texts.weapons[f[0]].name);
       } else {
         const l = game.p.w[o.k] || 0;
         n = o.evo ? texts.weapons[o.k].evolved : texts.weapons[o.k].name;
         ic = o.evo ? EI[o.k] || w.i : w.i;
-        d = texts.weapons[o.k].levels[l];
-        if (l === 4 && !pl(w.mate)) d += ' ' + texts.offers.evolvesWith(texts.gear[w.mate].name);
+        /* Neu und befördert mit Beschreibung, dazwischen reichen die Werte, die sich ändern */
+        if (!l) d = texts.weapons[o.k].text;
+        else changes = traitList(weaponChanges(o.k, l));
+        if (o.evo) d = texts.weapons[o.k].evolvedText;
+        if (l === 4 && !pl(w.mate)) hint = texts.offers.evolvesWith(texts.gear[w.mate].name);
       }
-      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}><img src="${icon(ic)}" alt=""><strong>${n}</strong><em>${o.t}</em><span>${d}</span></button>`;
+      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}><img src="${icon(ic)}" alt=""><strong>${n}</strong><em>${o.t}</em>${d && `<span>${d}</span>`}${changes}${hint && `<span>${hint}</span>`}</button>`;
     })
     .join('');
   $('reroll').textContent = texts.offers.reroll(game.rolls);

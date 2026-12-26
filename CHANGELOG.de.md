@@ -2,11 +2,25 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.56] - 2026-12-26
+## [0.1.58] - 2026-12-26
 
 ### Geändert
 - Neun der 14 Upgrades im Shop gehen jetzt bis Stufe 10, in kleineren Schritten. Gehaltserhöhung, Namensschild, Essensmarken und Thermoskanne erreichen außerdem ein höheres Maximum als bisher.
 - Alle Preise der Upgrades richten sich jetzt danach, wie viel sie helfen. Die ersten Stufen sind oft billiger, alles zusammen kostet mehr. Schon Gekauftes wird umgerechnet: Es wirkt mindestens so stark wie bisher, und was du zu viel bezahlt hast, bekommst du zurück.
+
+## [0.1.57] - 2026-12-26
+
+### Geändert
+- Die Karten beim Levelaufstieg zeigen genau, was sich ändert, zum Beispiel „+40 % Schaden“ oder „+1 Tasse“ statt „Mehr Schaden“. Nachteile stehen in Rot, und auch Beförderungen nennen ihre Werte.
+- Der Magnet nennt seine Sammelweite: 30 % mehr pro Stufe.
+
+## [0.1.56] - 2026-12-26
+
+### Neu
+- Ausweichrolle: Mit der Leertaste, A am Controller oder dem neuen Knopf auf dem Handy rollst du auf dem Bürostuhl ein kurzes Stück. Dabei kann dir nichts passieren, und der Ring unter dir zeigt, wann du wieder rollen kannst. In der täglichen Schicht gibt es sie ab dem 1. Januar 2027.
+
+### Geändert
+- Gegner halten zum Ausgleich 8 % mehr aus, in der Kantine 18 %. Bosse bleiben gleich.
 
 ## [0.1.55] - 2026-12-26
 

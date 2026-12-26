@@ -12,14 +12,46 @@ Richtwerte ohne Shop-Käufe, mit allen freigeschalteten Waffen:
 
 | Ort | Bot | Gewonnen |
 |---|---|---|
-| Großraumbüro | klug | 50 von 80 |
-| Großraumbüro | zufällig | 8 von 80 |
-| Serverraum | klug | 95 von 200 |
-| Kantine | klug | 46 von 100 |
+| Großraumbüro | klug | 91 von 160 |
+| Großraumbüro | zufällig | 10 von 160, noch ohne Rolle |
+| Serverraum | klug | 89 von 160 |
+| Kantine | klug | 83 von 160 |
 
 Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solche Schwankungen sind also normal. Mit einigen Shop-Käufen gewann er am Montag und am Quartalsabschluss je 5 von 9 Runden. Der Serverraum darf spürbar schwerer sein. Den Kabeln dort weicht der Bot nicht aus, er schneidet also schlechter ab als ein Mensch.
 
 **Leben der Bosse:** immer runde Tausender (Enrico, 26.12.2026). 12 Uhr 1.000, 15 Uhr 4.000, 17 Uhr 18.000 bis 20.000. Mit der Umstellung von 950, 3.600 und 19.500 gewann der kluge Bot im Großraumbüro 112 statt 118 von 200 Runden, im Serverraum 95 von 200 und in der Kantine 46 von 100. Erkältete Kollegin und Mikromanagerin waren dabei noch nicht im Spiel, mit ihnen waren es im Großraumbüro 70 von 100.
+
+## Ausweichrolle
+- **Wirkung:** Auf dem Bürostuhl rollt man 180 Pixel in Laufrichtung, 0,35 Sekunden lang und dabei unverwundbar. Suppe, Bremser und Tabletts wirken so lange nicht, Möbel halten auf. Die Ladezeit von 6 Sekunden läuft ab dem Losrollen. Alle haben die Rolle von Anfang an.
+- **Anzeige:** Der gelbe Ring unter der Spielfigur füllt sich wieder und blitzt am Ende kurz weiß auf, auf dem Handy füllt sich auch der Knopf.
+- **Nicht mit der Waffe verwechseln:** Der Stuhl der Rolle ist orange, steht aufrecht, und die Figur sitzt darauf. Die Stühle der Waffe sind blau und drehen sich.
+- **Nichts aus Versehen auswählen:** Leertaste und A nehmen in Menüs auch die Auswahl. Wer in der letzten Sekunde vor dem Levelaufstieg oder der Niederlage gerollt ist, kann deshalb kurz (0,9 Sekunden) noch nichts nehmen.
+- **Ausgleich:** Gegner halten 8 % mehr aus, in der Kantine 18 % (`foeHp` in `ROLL` in `src/data/days.js`), Bosse bleiben bei ihren vollen Tausendern. Mehr Schaden der Gegner half dagegen kaum.
+- **Tägliche Schicht:** Rolle und Ausgleich gelten erst ab dem 1. Januar 2027, damit schon gespielte Tage vergleichbar bleiben.
+- **So spielt der Bot:** Er rollt nach 0,2 Sekunden Schrecksekunde dorthin, wo am meisten Platz ist, wenn drei Gegner dicht um ihn herum sind, ein Boss ganz nah ist oder er in einer angekündigten Gefahr steht.
+
+Gemessen am 26.12.2026 mit dem Stand von Version 0.1.47, Sachbearbeiter, normaler Tag im Großraumbüro, alle Waffen, ohne Upgrades, kluger Bot. Die Upgrades sind mit Rolle noch nicht neu gemessen:
+
+| Stand | Gewonnen |
+|---|---|
+| Vorher, ohne Rolle | 182 von 320 |
+| Mit Rolle, ohne Ausgleich | 132 von 200 |
+| dazu 15 % mehr Schaden der Gegner | 102 von 160 |
+| dazu 5 % mehr Leben der Gegner | 98 von 160 |
+| **dazu 8 % mehr Leben, eingebaut** | 91 von 160 |
+| dazu 10 % mehr Leben | 91 von 160 |
+
+In den anderen Stockwerken, je 160 Runden. „Nachher“ enthält schon die feinere Grafik aus 0.1.50, die am Spielablauf nichts ändert:
+
+| Ort | Vorher | Nachher |
+|---|---|---|
+| Serverraum, 8 % mehr Leben | 97 | 89 |
+| Kantine, 8 % mehr Leben | 74 | 103 |
+| **Kantine, 18 % mehr Leben, eingebaut** | 74 | 83 |
+| Kantine, 28 % mehr Leben | 74 | 70 |
+
+In der Kantine hilft die Rolle dem Bot am meisten, vermutlich gegen die Kellenschläge. Mit früheren Messungen zusammen gewann er dort vorher 175 von 360 Runden (49 %), 18 % liegt also am nächsten.
+
 
 ## Streichen
 - **Für alle:** Einmal pro Runde darf jeder eine Waffe oder Ausstattung aus den Angeboten streichen, auch in der täglichen Schicht. Das Upgrade „Veto“ gibt weitere Male dazu, dort zählt es wie alle Käufe nicht.
@@ -31,7 +63,7 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 - **Kleinere Stufen, gleiches Maximum:** Sitzkissen 40 Leben, Lesebrille 20 % Schaden, Fortbildung 6 % Erfahrung, Kündigungsschutz 0,1 Sekunden. Weiche Einlagen geben jetzt 10 statt 9 % Tempo.
 - **Höheres Maximum:** Gehaltserhöhung 60 statt 30 %, Namensschild 50 statt 20 %, Essensmarken 50 statt 30 %, Thermoskanne 0,5 statt 0,2 Leben pro Sekunde (Enrico, 26.12.2026: 0,2 waren zu schwach).
 - **Preise nach Nutzen** (Enrico, 26.12.2026): rund 180 € je Prozentpunkt, den der Bot mit dem voll ausgebauten Upgrade häufiger gewinnt, zusammen 25.400 €. Jede Stufe kostet mehr als die vorige.
-- **Dauer bis zum Maximum:** Enrico möchte mehr als 15 Siege. Mit 680 € je Sieg am normalen Tag und der Gehaltserhöhung nebenbei sind es dort rund 28. Wer alle Stockwerke und Arbeitstage reihum gewinnt, braucht rund 17. Niederlagen, Erfolge und Zielvereinbarungen sind nicht mitgerechnet.
+- **Dauer bis zum Maximum:** Enrico möchte mehr als 15 Siege. Mit 680 € je Sieg am normalen Tag und der Gehaltserhöhung nebenbei sind es dort rund 29. Wer alle Stockwerke und Arbeitstage reihum gewinnt, braucht rund 17. Niederlagen, Erfolge und Zielvereinbarungen sind nicht mitgerechnet.
 - **Alte Spielstände:** Die Wirkung bleibt mindestens gleich, und was heute weniger kostet als damals bezahlt, gibt es als Geld zurück.
 
 Gemessen in 1.200 Runden mit klugem Bot und Sachbearbeiter am Quartalsabschluss im Großraumbüro. In jeder Runde war jedes Upgrade mit halber Wahrscheinlichkeit voll ausgebaut, der Bot gewann 65 %. Der Standardfehler liegt bei 2,7 Prozentpunkten, die Reihenfolge naher Werte ist also Zufall. Die Thermoskanne ist nach ihrer Verstärkung in 600 weiteren Runden gemessen, mit einem Standardfehler von 3,9. Alle Werte stammen aus der Zeit vor der Ausweichrolle. Nachmessen mit `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
@@ -58,7 +90,7 @@ Geschätzt statt gemessen:
 | Betriebsrat | Der Bot mischt nie neu. Angenommen ist derselbe Nutzen wie beim Veto. | 1.100 € |
 | Gehaltserhöhung | Hilft nicht beim Gewinnen. Voll ausgebaut bringt sie am normalen Tag rund 400 € mehr je Sieg und hat sich dort nach zehn Siegen bezahlt gemacht. | 3.900 € |
 
-Mit allen Upgrades, aber noch der schwächeren Thermoskanne, gewann der Bot am Quartalsabschluss im Serverraum 59 von 60 Runden, vor der Umstellung 92 von 100. Der Unterschied kann Zufall sein, leicht war es schon vorher. Ohne Käufe ändert sich nichts.
+Mit allen Upgrades, gewann der Bot am Quartalsabschluss im Serverraum 56 von 60 Runden, vor der Umstellung 92 von 100. Der Unterschied kann Zufall sein, leicht war es schon vorher. Ohne Käufe ändert sich nichts.
 
 ### Frühere Messungen
 Vor den zehn Stufen, die acht neueren Upgrades kamen mit Version 0.1.44. Der erste Entwurf war stärker:
@@ -274,6 +306,7 @@ Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen 
 
 - **Seitenleiste bei Auswahl und Pause:** Sie zeigt dieselben Symbole und darunter die Summe aller Boni aus Figur, Shop, Ausstattung und kleinen Boni. Verglichen wird mit dem Sachbearbeiter ohne Einkäufe. Arbeitstag und Ereignisse zählen nicht mit. Unter 1000 Pixel Breite steht sie unter den Karten.
 - **Erklärung je Symbol:** beim Überfahren, auf dem Handy beim Antippen. Schaden und Anzahl sind die Werte mit allen aktuellen Boni.
+- **Karten beim Levelaufstieg:** Enrico wollte genaue Werte statt „Mehr Schaden“ (26.12.2026). Bis Stufe 5 zeigt die Karte nur, was sich gegenüber der jetzigen Stufe ändert, bei neuen Waffen die Beschreibung und bei der Beförderung beides. Die Werte entstehen in `weaponChanges` aus `s` und `fields` in `src/data/weapons.js`. Prozente gelten für den Wert der Waffe, Boni ändern daran nichts. Verschlechterungen stehen rot dabei, zum Beispiel −7 % Schaden beim zweiten Laserstrahl. Nicht angezeigt wird, dass länger lebende Pflanzen auch entsprechend seltener gesetzt werden.
 - **Wirkung der Ausstattung:** steht als Zahl je Stufe in `PASS` unter `gives`. Spiel und Anzeige rechnen mit denselben Werten.
 
 ## Grafische Effekte
@@ -340,15 +373,16 @@ So oft schaffte der kluge Bot Ziel und Tag, gemessen mit dem Sachbearbeiter am n
 |---|---|---|
 | Höchstens 2 Waffen | 14 von 60 | 43 von 60 |
 | Höchstens eine Ausstattung | 1 von 60 | 28 von 60 |
-| Nie unter 70 % Leben | 7 von 60 | 33 von 60 |
+| Nie unter 70 % Leben | 7 von 60 | 43 von 60 |
 | Letzter Boss vor 17:45 Uhr | 14 von 60 | 40 von 60 |
 | 4 Waffen befördern | 22 von 60 | 27 von 60 |
 
-Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Die rechte Spalte gilt mit den zehn Stufen, aber noch der schwächeren Thermoskanne. Vorher waren es 42, 31, 46, 38 und 35 von 60, die Grenzen bleiben. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
+Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der Zeit vor dem Streichen, das alle Runden etwas leichter macht. Die rechte Spalte gilt mit den zehn Stufen, außer bei „Nie unter 70 % Leben“ aber noch der schwächeren Thermoskanne (dort waren es damit 33 von 60). Vorher waren es 42, 31, 46, 38 und 35 von 60, die Grenzen bleiben. Mit den acht neueren Upgrades wurden zwei Ziele strenger: Höchstens 2 Ausstattungen gelangen in 55 von 60 Runden, nie unter 50 % Leben in 53 von 60. Verworfen: höchstens eine Waffe (8 von 60 mit den ersten sechs Upgrades). Nachmessen mit `node tests/simulation.js --goal weapons --upgrades all`.
 
 ## Controller
 - **Belegung:** linker Stick oder Steuerkreuz zum Laufen und Auswählen, A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt, Back schaltet den Ton. Namen wie bei Xbox, auf anderen Controllern zählt die Lage der Knöpfe.
 - **Auswahl nach Lage:** Der nächste Knopf in der gedrückten Richtung wird aus seiner Position auf dem Bildschirm bestimmt. Neue Bildschirme und Knöpfe funktionieren deshalb ohne eigene Liste. Lange Abschnitte ohne benutzbare Knöpfe werden durchgescrollt.
+- **A beim Spielen:** löst die Ausweichrolle aus, siehe [Ausweichrolle](#ausweichrolle).
 - **Kein Verrutschen beim Levelaufstieg:** Wer noch läuft, verschiebt die Auswahl erst, nachdem der Stick einmal losgelassen wurde.
 - **Verbindung weg:** Das Spiel macht Pause.
 - **Nur Controller mit Standardbelegung,** weil bei anderen die Knöpfe an unbekannten Stellen liegen.

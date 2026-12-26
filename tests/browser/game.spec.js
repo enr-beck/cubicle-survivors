@@ -1,6 +1,7 @@
 /* Startet das gebaute Spiel in einem echten Browser und bedient es wie ein Mensch.
    Spielregeln prüft tests/check.js, hier geht es um Start, Bedienung, Speicher und Darstellung. */
 import { test, expect } from './fixtures.js';
+import { WEAP } from '../../src/data/weapons.js';
 import de from '../../src/lang/de.js';
 import en from '../../src/lang/en.js';
 import { findTextProblems } from './readability.js';
@@ -219,6 +220,42 @@ for (const [language, texts] of Object.entries({ de, en }))
       await press(page.locator('#reroll'));
       await readable('#level');
     }
+
+    /* Werte jeder Waffe bei Stufe 5 mit Hinweis auf die Beförderung und bei der Beförderung selbst. Je drei auf einmal,
+       alles andere ist voll, deshalb stehen genau sie auf den Karten */
+    const weapons = Object.keys(texts.weapons);
+    for (const level of [4, 5])
+      for (let i = 0; i < weapons.length; i += 3) {
+        const shown = weapons.slice(Math.min(i, weapons.length - 3)).slice(0, 3);
+        const mates = shown.map((k) => WEAP[k].mate),
+          spare = Object.keys(texts.gear)
+            .filter((k) => !mates.includes(k))
+            .slice(0, 4);
+        /* So lange nimmt das Spiel absichtlich keine Wahl an */
+        await page.waitForTimeout(400);
+        await page.evaluate(
+          ([level, shown, full, gear, spare]) => {
+            const { banned, decline, s } = window.test,
+              { p } = s;
+            decline();
+            banned.length = 0;
+            p.w = { [full]: 6, ...Object.fromEntries(shown.map((k) => [k, level])) };
+            p.p =
+              level > 4
+                ? Object.fromEntries(gear.map((k) => [k, 5]))
+                : Object.fromEntries(spare.map((k) => [k, 5]));
+            p.xp = p.need;
+          },
+          [level, shown, weapons.find((k) => !shown.includes(k)), Object.keys(texts.gear), spare],
+        );
+        const names = shown.map((k) => texts.weapons[k][level > 4 ? 'evolved' : 'name']);
+        for (const name of names)
+          await expect(
+            page.locator('#cards strong').getByText(name, { exact: true }),
+          ).toBeVisible();
+        await expect(page.locator('#cards .traits')).toHaveCount(3);
+        await readable('#level');
+      }
 
     /* kleine Boni, wenn alles andere voll ist, mit hohen Summen */
     await page.evaluate(() => {
@@ -454,7 +491,7 @@ test('Auswahl und Pause zeigen die aktuellen Boni und erklären jedes Symbol', a
     await expect(tip).toContainText(de.gear.tiepin.text);
     await expect(tip).toBeInViewport({ ratio: 1 });
     await point(icon('stapler'));
-    await expect(tip).toContainText(de.weapons.stapler.levels[0]);
+    await expect(tip).toContainText(de.weapons.stapler.text);
     await point(page.locator(screen + ' h2'));
     await expect(tip).toBeHidden();
   };
@@ -642,6 +679,18 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   await tilt(1, 0, 0, 0);
   await expect.poll(x).toBeGreaterThan(before + 40);
 
+  /* A rollt beim Spielen. Wer dabei in die Auswahl gerät, nimmt mit hastigem Drücken noch keine Karte */
+  const rolls = () => page.evaluate(() => window.test.s.p.rollWait > 0);
+  await push(A);
+  expect(await rolls()).toBe(true);
+  await levelUp();
+  await expect(page.locator('#level')).toBeVisible();
+  await push(A, A);
+  await expect(page.locator('#level')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await push(A);
+  await expect(page.locator('#level')).toBeHidden();
+
   /* Der noch gehaltene Stick verschiebt die Auswahl nicht, erst nach dem Loslassen */
   await levelUp();
   const cards = page.locator('#cards button');
@@ -679,4 +728,55 @@ test('Controller steuert Menüs, Auswahl, Laufen und Pause', async ({ page, serv
   /* Ohne Verbindung hält das Spiel an */
   await page.evaluate(() => (globalThis.pad.connected = false));
   await expect(page.locator('#pause')).toBeVisible();
+});
+
+test('Ausweichrolle: Leertaste und Knopf auf dem Handy, ohne versehentlich eine Karte zu nehmen', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  const button = page.locator('#roll');
+  const wait = () => page.evaluate(() => window.test.s.p.rollWait);
+  if (hasTouch) {
+    /* Der Knopf liegt frei, auch wenn unten alles voll ist */
+    await page.evaluate(() => {
+      const { s, slots, event } = window.test;
+      s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
+      s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+      slots();
+      event('cake');
+    });
+    await expect(page.locator('#boss')).toBeVisible();
+    const [box, bar] = [await button.boundingBox(), await page.locator('#boss').boundingBox()];
+    expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await button.tap();
+  } else {
+    await expect(button).toBeHidden();
+    await page.keyboard.press('Space');
+  }
+  await expect.poll(wait).toBeGreaterThan(0);
+
+  /* Noch gehalten oder hastig weiter gedrückt, wenn die Auswahl aufgeht */
+  await page.keyboard.down('Space');
+  await page.evaluate(() => {
+    const { p } = window.test.s;
+    p.xp = p.need;
+  });
+  await expect(page.locator('#cards button').first()).toBeFocused();
+  await page.keyboard.up('Space');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#level')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#level')).toBeHidden();
+
+  /* Auch nach der Niederlage startet nicht gleich der nächste Tag */
+  await page.keyboard.press('Space');
+  await page.evaluate(() => window.test.finish(false));
+  await page.keyboard.press('Space');
+  await expect(page.locator('#end')).toBeVisible();
 });

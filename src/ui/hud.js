@@ -1,8 +1,10 @@
 /* Anzeigen während des Spiels. */
 import { $, min, clamp, clock } from '../util.js';
 import { texts } from '../i18n.js';
+import { ROLL } from '../data/days.js';
 import { GOALS } from '../data/goals.js';
 import { game } from '../state.js';
+import { canRoll } from '../game/roll.js';
 import { daySection } from '../game/schedule.js';
 import { icon } from '../graphics/sprites.js';
 
@@ -29,7 +31,18 @@ function progress() {
   set('m', marks.join(''), (v) => ($('marks').innerHTML = v));
 }
 
+/* Knopf für die Ausweichrolle, sichtbar nur auf Geräten mit Touch */
+function rollButton() {
+  set('r', canRoll(), (v) => ($('roll').hidden = !v));
+  set('i', icon('rollchair'), (v) => ($('roll').firstElementChild.src = v));
+  set('u', Math.ceil((game.p.rollWait / ROLL.every) * 100), (v) => {
+    $('roll').style.setProperty('--left', v + '%');
+    $('roll').className = v ? 'loading' : '';
+  });
+}
+
 export function hud() {
+  rollButton();
   set('c', clock(game.T), (v) => ($('clock').textContent = v));
   progress();
   set('h', Math.ceil(game.p.hp) + ' / ' + game.p.mh, (v) => {

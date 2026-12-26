@@ -83,6 +83,10 @@ export function reset(d) {
     walk: 0,
     slow: 0,
     watched: 0,
+    /* Ausweichrolle: Richtung und Restzeit, Sekunden bis zur nächsten */
+    roll: null,
+    rollStart: false,
+    rollWait: 0,
     hits: 0,
     las: 0,
     lasT: 0,
