@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.60] - 2026-12-26
+
+### Behoben
+- Mit vollen Effekten wird das Spielfeld nicht mehr ganz weiß, nachdem bestimmte Gegner besiegt sind, zum Beispiel Kopien des Kopierers.
+
 ## [0.1.59] - 2026-12-26
 
 ### Geändert

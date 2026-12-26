@@ -6,6 +6,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 
 ## [0.1.60] - 2026-12-26
 
+### Fixed
+- With full effects, the playing field no longer turns completely white after some enemies are defeated, for example copies made by the copier. ([#59](https://github.com/enr-beck/cubicle-survivors/pull/59))
+
+## [0.1.60] - 2026-12-26
+
 ### Added
 - Plan for the executive floor, the fourth place to work: surroundings, bosses, enemies and steps (for development). ([#59](https://github.com/enr-beck/cubicle-survivors/pull/59))
 
