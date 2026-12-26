@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.76] - 2026-12-26
+
+### Neu
+- Die Chefetage hat eigene Gegner: Visitenkarte, Aktienflieger, Tresor, Konferenzspinne, Organigramm, Präsentation, Sparschwein und Unterschriftenautomat. Sie verhalten sich wie ihre Kollegen im Großraumbüro.
+
+### Geändert
+- Die tägliche Schicht findet auch in der Chefetage statt, etwa an jedem fünften Tag. Das Großraumbüro kommt an etwa 40 % der Tage dran, Serverraum und Kantine an je 20 %.
+
 ## [0.1.75] - 2026-12-26
 
 ### Neu

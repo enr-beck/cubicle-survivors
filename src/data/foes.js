@@ -69,6 +69,16 @@ export const FOE = {
   menu: like('xls', { shot: 'price' }),
   cutlery: like('thief'),
   waffle: like('copier'),
+  /* executive floor */
+  card: like('note'),
+  share: like('mail'),
+  safe: like('binder'),
+  spider: like('phone'),
+  orgchart: like('cal', { parts: 'orgbox' }),
+  orgbox: like('mini'),
+  slides: like('xls', { shot: 'bulletpoint' }),
+  piggybank: like('thief'),
+  autopen: like('copier'),
   printer: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 4000, v: 50, dm: 22, r: 54, xp: 80, boss: true },
   /* server room only: server cabinet instead of the printer, hacker instead of the meeting */

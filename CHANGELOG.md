@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.76] - 2026-12-26
+
+### Added
+- The executive floor has its own enemies: business card, paper plane, safe, conference spider, org chart, presentation, piggy bank and signature machine. They behave like their colleagues in the open-plan office. ([#75](https://github.com/enr-beck/cubicle-survivors/pull/75))
+
+### Changed
+- The daily shift also takes place on the executive floor, on about every fifth day. The open-plan office comes up on about 40% of the days, the server room and the canteen on 20% each. ([#75](https://github.com/enr-beck/cubicle-survivors/pull/75))
+- Picture of the executive floor in the README (for development). ([#75](https://github.com/enr-beck/cubicle-survivors/pull/75))
+
 ## [0.1.75] - 2026-12-26
 
 ### Added

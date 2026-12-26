@@ -8,6 +8,8 @@ An office nightmare as a survivors game for your browser. Hold out from 9 to 5 a
 |---|---|
 | ![Server room: the department head against the hacker, who is about to swap the controls](docs/images/server-room.webp) | ![Canteen: the gardener with their plants against the dishwasher](docs/images/canteen.webp) |
 
+![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp)
+
 Each of the eleven characters starts with a weapon of their own:
 
 ![All eleven characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student and sales rep](docs/images/characters.webp)
@@ -41,7 +43,7 @@ Controls:
 - Outfits and floor coverings to buy, only for looks
 - Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back
-- Four floors: open-plan office, server room, canteen and executive floor. Each has its own bosses, the first three also have their own enemies
+- Four floors: open-plan office, server room, canteen and executive floor. Each has its own enemies and bosses
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
 - 20 music tracks, five per floor, shuffled anew in every run
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, and a micromanager under whose gaze weapons reload more slowly

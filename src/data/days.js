@@ -59,6 +59,17 @@ export const PLACES = {
     requires: 'canteen',
     /* the chairwoman brings the two others along, see BOARD in foes.js */
     bosses: { printer: 'shredder', meeting: 'golfcart', manager: 'ceo' },
+    foes: {
+      note: { card: 1 },
+      mail: { share: 1 },
+      binder: { safe: 1 },
+      phone: { spider: 1 },
+      cal: { orgchart: 1 },
+      mini: { orgbox: 1 },
+      xls: { slides: 1 },
+      thief: { piggybank: 1 },
+      copier: { autopen: 1 },
+    },
   },
 };
 export const EVENT = {
