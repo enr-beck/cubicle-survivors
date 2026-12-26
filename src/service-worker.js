@@ -2,6 +2,7 @@
    Der Build (vite.config.js) setzt FILES und VERSION davor und legt die Datei neben index.html. */
 /* global FILES, VERSION */
 /* Unter derselben Adresse können weitere Projekte liegen, deshalb nur eigene Speicher anfassen */
+/* An diesem Namen erkennt auch die Seite ihre Version, siehe src/pwa.js */
 const PREFIX = 'cubicle-survivors-files-';
 const CACHE = PREFIX + VERSION;
 const PAGE = 'index.html';

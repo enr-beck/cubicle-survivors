@@ -12,6 +12,8 @@ export default {
     clockIn: 'Einstempeln',
     dailyShift: 'Tägliche Schicht',
     changelog: 'Was ist neu?',
+    newVersion: 'Neue Version verfügbar',
+    reload: 'Neu laden',
     settings: 'Einstellungen',
     on: 'An',
     off: 'Aus',

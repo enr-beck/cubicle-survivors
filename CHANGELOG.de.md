@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.58] - 2026-12-26
+
+### Neu
+- Gibt es eine neue Version, steht das oben am Bildschirm, mit einem Knopf zum Neuladen. Während einer Runde wartet der Hinweis, bis sie vorbei ist.
+
 ## [0.1.57] - 2026-12-26
 
 ### Geändert

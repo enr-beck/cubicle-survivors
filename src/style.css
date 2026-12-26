@@ -374,6 +374,45 @@ button:focus-visible {
   padding: 20px 16px;
   background: rgba(25, 14, 34, 0.62);
 }
+/* Hinweis auf eine neue Version: Die Bildschirme rücken nach unten, damit er nichts verdeckt */
+#update {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 14px;
+  background: var(--ink);
+  color: #fff;
+  font: 700 20px/1.1 var(--head);
+}
+#update:not([hidden]) ~ .over {
+  top: 56px;
+}
+#update button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--note);
+  color: var(--ink);
+  border-radius: 8px;
+  animation: arrive 0.8s;
+}
+#update button:hover {
+  background: #ffe47e;
+}
+#update button:focus-visible {
+  outline-offset: 1px;
+}
+/* Wer gerade auf Pause tippt, wenn die Runde endet, soll nicht aus Versehen neu laden */
+@keyframes arrive {
+  0%,
+  99% {
+    pointer-events: none;
+  }
+}
 #title {
   background: none;
   place-items: center start;
