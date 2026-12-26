@@ -11,7 +11,7 @@ import { flare } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { slots } from './equipment.js';
-import { traitList, weaponChanges } from './traits.js';
+import { statusHints, traitList, weaponChanges } from './traits.js';
 import { show } from './screens.js';
 
 const SANDWICH = 40;
@@ -139,8 +139,10 @@ function paint() {
         n = o.evo ? texts.weapons[o.k].evolved : texts.weapons[o.k].name;
         ic = o.evo ? EI[o.k] || w.i : w.i;
         /* New and promoted with a description, in between the values that change are enough */
-        if (!l) d = texts.weapons[o.k].text;
-        else changes = traitList(weaponChanges(o.k, l));
+        if (!l) {
+          d = texts.weapons[o.k].text;
+          hint = statusHints(o.k).join(' ');
+        } else changes = traitList(weaponChanges(o.k, l));
         if (o.evo) d = texts.weapons[o.k].evolvedText;
         if (l === 4 && !pl(w.mate)) hint = texts.offers.evolvesWith(texts.gear[w.mate].name);
       }

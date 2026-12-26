@@ -191,6 +191,15 @@ export const BOOMERANG = { out: 0.55, pull: 1500, speed: 640, drag: 0.85 };
    When a note of the super weapon bursts, spread new ones fly on to neighbours up to far away, but those don't
    spread again. limit: at most this many at the same time. */
 export const STICKY = { range: 460, speed: 520, fuse: 1.2, spread: 2, far: 170, limit: 90 };
+/* Status effects: by causes the status for last seconds, weapons then deal WEAK_POINT times the damage.
+   Bosses take the extra damage too, but are neither slowed down nor confused.
+   burn: share of the puddle's damage that keeps burning, a hit every so many seconds. */
+export const WEAK_POINT = 1.25;
+export const STATUS = {
+  stuck: { by: 'sticky', weapons: ['stapler', 'punch'], last: 0.1 },
+  scalded: { by: 'spill', weapons: ['plant', 'laser'], last: 2, burn: 0.3, every: 0.5 },
+  confused: { by: 'mail', weapons: ['rubberband', 'chair'], last: 1 },
+};
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles) and crit (chance),
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
 export const PASS = {

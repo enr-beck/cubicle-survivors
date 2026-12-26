@@ -1,0 +1,35 @@
+/* Status effects of the enemies: seconds left in e.stuck, e.scalded and e.confused, see STATUS.
+   The extra damage of matching weapons is added in hit() in combat.js. */
+import { TAU, max, rnd } from '../util.js';
+import { STATUS } from '../data/weapons.js';
+import { game } from '../state.js';
+import { hit } from './combat.js';
+
+/* Guests of the queue pass everything on to its head, the status too */
+const bearer = (e) => e.head || e;
+
+export function afflict(e, k) {
+  const o = bearer(e);
+  /* a new direction only at the beginning, otherwise the enemy would tremble */
+  if (k === 'confused' && !(o.confused > 0)) o.stray = rnd(0, TAU);
+  o[k] = max(o[k] || 0, STATUS[k].last);
+}
+
+/* damage: what the puddle deals per second. Whoever stands in a puddle only starts burning after leaving it. */
+export function scald(e, damage) {
+  afflict(e, 'scalded');
+  const o = bearer(e);
+  o.burn = damage * STATUS.scalded.burn;
+  o.burnT = STATUS.scalded.every;
+}
+
+export function updateStatus(dt) {
+  for (const e of game.foes) {
+    if (e.dead) continue;
+    for (const k in STATUS) if (e[k] > 0) e[k] -= dt;
+    if (e.scalded > 0 && (e.burnT -= dt) <= 0) {
+      e.burnT += STATUS.scalded.every;
+      hit(e, e.burn * STATUS.scalded.every, 'spill');
+    }
+  }
+}
