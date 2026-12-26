@@ -66,53 +66,65 @@ const floorTile = (() => {
 /* Boden je Stockwerk */
 const FLOORS = {};
 FLOORS.office = g.createPattern(floorTile, 'repeat');
-FLOORS.server = g.createPattern(
-  (() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 256;
-    const x = c.getContext('2d');
-    for (let i = 0; i < 4; i++)
-      for (let j = 0; j < 4; j++) {
-        const u = i * 64,
-          v = j * 64;
-        x.fillStyle = (i + j) % 2 ? '#5b6488' : '#566083';
-        x.fillRect(u, v, 64, 64);
-        if ((i * 3 + j * 5) % 7 === 1) {
-          x.fillStyle = 'rgba(20,22,44,.42)';
-          for (let a = 0; a < 6; a++)
-            for (let b = 0; b < 6; b++) {
-              x.beginPath();
-              x.arc(u + 12 + a * 8, v + 12 + b * 8, 2, 0, TAU);
-              x.fill();
-            }
-        }
-        x.strokeStyle = 'rgba(24,26,52,.4)';
-        x.lineWidth = 2;
-        x.strokeRect(u, v, 64, 64);
+/* Kachel aus Fliesen von 64, paint bekommt Ecke, Spalte und Zeile */
+function tiled(paint) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) paint(x, i * 64, j * 64, i, j);
+  return g.createPattern(c, 'repeat');
+}
+/* Doppelboden mit Lochplatten, Schrauben und Kratzern */
+FLOORS.server = tiled((x, u, v, i, j) => {
+  x.fillStyle = (i * 5 + j * 3) % 11 === 2 ? '#525c7e' : (i + j) % 2 ? '#5b6488' : '#566083';
+  x.fillRect(u, v, 64, 64);
+  x.fillStyle = 'rgba(255,255,255,.07)';
+  x.fillRect(u + 1, v + 1, 62, 2);
+  x.fillRect(u + 1, v + 1, 2, 62);
+  if ((i * 3 + j * 5) % 7 === 1)
+    for (let a = 0; a < 6; a++)
+      for (let b = 0; b < 6; b++) {
+        x.fillStyle = 'rgba(20,22,44,.42)';
+        x.beginPath();
+        x.arc(u + 12 + a * 8, v + 12 + b * 8, 2, 0, TAU);
+        x.fill();
+        x.fillStyle = 'rgba(200,210,250,.1)';
+        x.fillRect(u + 11 + a * 8, v + 14 + b * 8, 2, 1);
       }
-    return c;
-  })(),
-  'repeat',
-);
-FLOORS.canteen = g.createPattern(
-  (() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 256;
-    const x = c.getContext('2d');
-    for (let i = 0; i < 4; i++)
-      for (let j = 0; j < 4; j++) {
-        x.fillStyle = (i + j) % 2 ? '#b99673' : '#a9835f';
-        x.fillRect(i * 64, j * 64, 64, 64);
-        x.strokeStyle = 'rgba(70,42,28,.3)';
-        x.lineWidth = 2;
-        x.strokeRect(i * 64, j * 64, 64, 64);
-        x.fillStyle = 'rgba(255,255,255,.1)';
-        x.fillRect(i * 64 + 6, j * 64 + 6, 22, 4);
-      }
-    return c;
-  })(),
-  'repeat',
-);
+  else
+    for (let n = 0; n < 7; n++) {
+      x.fillStyle = n % 2 ? 'rgba(255,255,255,.05)' : 'rgba(16,18,44,.08)';
+      x.fillRect(u + 6 + random() * 40, v + 6 + random() * 50, 3 + random() * 10, 1.5);
+    }
+  x.fillStyle = 'rgba(20,22,44,.35)';
+  for (const a of [6, 58])
+    for (const b of [6, 58]) {
+      x.beginPath();
+      x.arc(u + a, v + b, 1.6, 0, TAU);
+      x.fill();
+    }
+  x.strokeStyle = 'rgba(24,26,52,.4)';
+  x.lineWidth = 2;
+  x.strokeRect(u, v, 64, 64);
+});
+/* Fliesen mit Glanz, Sprenkeln und einzelnen dunkleren Stücken */
+FLOORS.canteen = tiled((x, u, v, i, j) => {
+  x.fillStyle = (i * 3 + j * 5) % 13 === 4 ? '#b18e6b' : (i + j) % 2 ? '#b99673' : '#a9835f';
+  x.fillRect(u, v, 64, 64);
+  for (let n = 0; n < 14; n++) {
+    x.fillStyle = n % 2 ? 'rgba(255,240,214,.1)' : 'rgba(70,42,28,.1)';
+    x.fillRect(u + 4 + random() * 54, v + 4 + random() * 54, 2 + random() * 2, 2);
+  }
+  x.fillStyle = 'rgba(255,255,255,.1)';
+  x.fillRect(u + 6, v + 6, 22, 4);
+  x.fillRect(u + 6, v + 6, 4, 13);
+  x.fillStyle = 'rgba(70,42,28,.12)';
+  x.fillRect(u + 1, v + 58, 62, 5);
+  x.fillRect(u + 58, v + 1, 5, 57);
+  x.strokeStyle = 'rgba(70,42,28,.3)';
+  x.lineWidth = 2;
+  x.strokeRect(u, v, 64, 64);
+});
 /* Bild des mitgelieferten Bodens für die Auswahl im Personalbüro */
 export function placePreview(place) {
   const c = document.createElement('canvas');
@@ -139,7 +151,7 @@ function ground(a, b, t) {
     bought = S.looks.floors[place];
   g.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);
-  if (place === 'office' && !outsideRun()) drawDecor(cam.x, cam.y, a, b, bought);
+  if (!outsideRun()) drawDecor(place, cam.x, cam.y, a, b, bought);
   for (let i = floor((cam.x - a) / 520); i <= (cam.x + a) / 520 + 1; i++)
     for (let j = floor((cam.y - b) / 420); j <= (cam.y + b) / 420 + 1; j++) {
       g.globalAlpha =
