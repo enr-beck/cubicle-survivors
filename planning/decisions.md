@@ -507,7 +507,7 @@ Apart from "Never below 70% health", the "Without upgrades" column dates from be
 Until the next minor version the game makes no allowance for older saves (Enrico, 2026-12-26). Removed: importing `feierabend-*` saves, converting earlier save versions, achievements granted retroactively, weapons kept from earlier unlock tasks, and all start dates in the daily shift.
 
 ## Language
-Without a stored choice, the game starts in German, the browser language does not matter. The daily shift is the same in both languages.
+Until a language is chosen in the game, it starts in the first preferred language of the browser that has a translation, otherwise in English (Enrico, 2026-12-26). Regions do not matter, `de-AT` is German. The daily shift is the same in both languages.
 
 **English in the repository:** Markdown files, commit messages, pull requests and comments in the code are in English (Enrico, 2026-12-26). `CHANGELOG.de.md` stays German, because the game shows it.
 
@@ -526,6 +526,7 @@ Without a stored choice, the game starts in German, the browser language does no
 - **Readable texts:** at least 12 pixels and a contrast of 4.5 to 1 (WCAG AA), 3 to 1 for large type and disabled buttons. The tests do not see text drawn onto the canvas.
 - **No screenshot comparisons:** They fail on every small graphics change.
 - **No full workdays in the browser:** The bot plays those much faster in Node.
+- **No CI for Markdown only:** Pushes that only change Markdown files skip CI (Enrico, 2026-12-26). `CHANGELOG.md` and `CHANGELOG.de.md` are the exception, because they are part of the build and `tests/check.js` compares them. If CI ever becomes a required check for `main`, this has to change: skipped workflows leave such pull requests waiting forever.
 - **CI run time:** Game rules and browser tests run in two jobs at the same time, publishing only happens after both. More than two browser tests at the same time bring nothing on GitHub's machines, measured twice each: 22 to 23 s with two, 20 to 26 s with three and 22 to 26 s with four.
 - Testing is done with Chromium only. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
 

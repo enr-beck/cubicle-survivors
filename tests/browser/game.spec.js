@@ -96,6 +96,20 @@ test('Save and language are kept after reloading', async ({ page, server, press 
   await expect(page.locator('#best')).toContainText('11:');
 });
 
+test.describe('Browser in a language without a translation', () => {
+  test.use({ locale: 'fr-FR' });
+
+  test('Game starts in English and keeps a different choice', async ({ page, server, press }) => {
+    await page.goto(server.url);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#start')).toHaveText(en.ui.clockIn);
+    await press(page.locator('#language [data-language=de]'));
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('#start')).toHaveText(de.ui.clockIn);
+  });
+});
+
 for (const [language, texts] of Object.entries({ de, en }))
   test(`All screens are readable in the language ${language}`, async ({ page, server, press }) => {
     /* It goes through everything, which takes almost 30 seconds on a slow computer */

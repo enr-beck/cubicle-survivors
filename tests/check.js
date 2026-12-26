@@ -86,7 +86,7 @@ const storage = {};
 const test = await load(undefined, storage);
 const { NEAR, field, resize, vis } = await import('../src/canvas.js');
 const { loadCareer } = await import('../src/save.js');
-const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
+const { LANGUAGES, preferredLanguage, setLanguage } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { BASE, game, mulD, rangeFactor } = await import('../src/state.js');
@@ -2078,6 +2078,16 @@ const CHECKS = {
       lines(en, (k) => TITLES[k]),
       'CHANGELOG.de.md does not match CHANGELOG.md: version, date, group or number of entries',
     );
+  },
+  'Languages: the first preferred language with a translation is the default, otherwise English'() {
+    for (const [preferred, expected] of [
+      [['de-AT', 'en'], 'de'],
+      [['en-GB', 'de'], 'en'],
+      [['fr-FR', 'fr', 'DE', 'en'], 'de'],
+      [['fr', 'es-MX'], 'en'],
+      [[], 'en'],
+    ])
+      assert.strictEqual(preferredLanguage(preferred), expected, preferred.join());
   },
   'Languages: the choice is saved and does not change the daily shift'() {
     const shift = day(2027, 3, 3),

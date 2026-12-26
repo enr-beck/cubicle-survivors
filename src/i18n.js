@@ -5,14 +5,23 @@ import en from './lang/en.js';
 export const LANGUAGES = { de, en };
 const KEY = 'cubicle-survivors-language';
 
-function storedLanguage() {
+/* First of the preferred languages with a translation. Regions such as de-AT don't matter */
+export function preferredLanguage(preferred) {
+  for (const tag of preferred) {
+    const k = tag.toLowerCase().split('-')[0];
+    if (Object.hasOwn(LANGUAGES, k)) return k;
+  }
+  return 'en';
+}
+/* Until a language is chosen in the game, the browser decides */
+function initialLanguage() {
   try {
     const k = localStorage.getItem(KEY);
     if (Object.hasOwn(LANGUAGES, k)) return k;
   } catch (e) {}
-  return 'de';
+  return preferredLanguage(navigator.languages);
 }
-export let language = storedLanguage();
+export let language = initialLanguage();
 /* Always read texts from here only when displaying them, never store them in data or saves */
 export let texts = LANGUAGES[language];
 

@@ -1,12 +1,15 @@
 name: CI
 
-# Checks every push. On main, exactly the build that was checked is then published
+# Checks every push, except those that only change Markdown files. On main, exactly the build that was checked is then published
 # at https://enr-beck.github.io/cubicle-survivors/
 on:
   push:
     branches: ['**']
+    # The two changelogs count, because the game shows them. The order matters: the last match wins.
+    paths: ['**', '!**/*.md', 'CHANGELOG.md', 'CHANGELOG.de.md']
   # Only for PRs from forks (see "if"): for our own branches the push already checks the same state.
   pull_request:
+    paths: ['**', '!**/*.md', 'CHANGELOG.md', 'CHANGELOG.de.md']
   workflow_dispatch:
 
 permissions:
