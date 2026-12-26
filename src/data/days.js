@@ -24,7 +24,7 @@ export const PLACES = {
   office: {
     money: 1,
     dm: 1.08,
-    count: 1.1,
+    count: 1.2,
     achievement: 'manager',
     alternates: { printer: 'coffeemaker' },
   },

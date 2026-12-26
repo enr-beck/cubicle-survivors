@@ -12,7 +12,7 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 
 | Place | Target | Won | Before | Damage | Number |
 |---|---|---|---|---|---|
-| Open-plan office | 50% | 82 of 160 (51%) | 96 of 160 | 1.08 | 1.1 |
+| Open-plan office | 50% | 166 of 320 (52%) | 273 of 480 | 1.08 | 1.2 |
 | Server room | 40% | 68 of 160 (43%) | 86 of 160 | 1.08 | 1.2 |
 | Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
 | Mail room | 25% | 80 of 320 (25%) | 93 of 320 | 1.37 | 1.32 |
@@ -20,6 +20,21 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 | Executive floor | 20 to 25% | 48 of 200 (24%) | 84 of 280 | 1.52 | 1.4 |
 | Car park | 18% | 58 of 320 (18%) | 84 of 320 | 1.66 | 1.4 |
 
+- **All floors measured again:** 320 runs each on 2026-12-26, the first column before the fan and the new enemies, the second with both (versions 0.1.99 and 0.1.102):
+
+  | Place | Target | 0.1.99 | 0.1.102 |
+  |---|---|---|---|
+  | Open-plan office | 50% | 168 (53%) | 187 (58%) |
+  | Server room | 40% | 133 (42%) | 112 (35%) |
+  | Canteen | 30% | 111 (35%) | 94 (29%) |
+  | Mail room | 25% | 86 (27%) | not measured |
+  | Archive | 24% | 61 (19%) | not measured |
+  | Executive floor | 20 to 25% | 86 (27%) | not measured |
+  | Car park | 18% | 60 (19%) | not measured |
+
+  Another 160 runs in the open-plan office with both gave 86 wins, together that is 273 of 480 (57%). So only the open-plan office was adjusted: with number 1.2 instead of 1.1 it is 166 of 320 (52%).
+- **No room left in the open-plan office:** damage and number are now the same as in the server room, and no floor may have less of either than the one before (`tests/check.js`). Damage 1.15 with number 1.12 gave 155 of 320 (48%), but would need more damage in the server room too, which may already be slightly too hard. Whoever wants to make the office harder has to change both floors.
+- **First run after that** (`--weapons start`): 50 of 160 (31%), with the values before it was 61 of 160 (38%). The difference can be chance.
 - **Car park, first measurement:** With the values of the executive floor (damage 1.52, number 1.4) the bot won 41 of 160 (26%), the target is 18%. Printer, meeting and the enemies are still those of the office, so nothing is adjusted until its own bosses are in. The bot sees moving cars and all attacks of the company car.
 - **Car park with its own bosses:** With the same values the bot won 29 of 160 (18%), exactly the target, so nothing was adjusted. It walks to the open side of the gate and dodges coins, wheel clamps and the tow truck, but it never stands still, so "No stopping" cannot hurt it.
 - **Car park with its own enemies:** They have the same values as those of the office. With damage 1.52 the bot won 84 of 320 (26%), so the 18% of the measurement before were probably chance, and the floor was no harder than the executive floor. With damage 1.6 it was 75 of 320 (23%), with the current 1.66 it is 58 of 320 (18%). With stress 5, all upgrades and the end of quarter it won 6 of 60.
