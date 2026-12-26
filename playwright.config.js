@@ -7,7 +7,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
-  use: { trace: 'on-first-retry', screenshot: 'only-on-failure' },
+  /* the game starts in the language of the browser, the tests expect German */
+  use: { locale: 'de-DE', trace: 'on-first-retry', screenshot: 'only-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     /* narrower than the real device, because that is where texts stop fitting first */

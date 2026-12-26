@@ -1,8 +1,12 @@
 # Feierabend: Cubicle Survivors
 
+<<<<<<< Updated upstream
 [![CI](https://github.com/enr-beck/cubicle-survivors/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/cubicle-survivors/actions/workflows/ci.yml)
 
 An office nightmare as a survivors game for your browser. Hold out from 9 to 5 against living binders, emails and meetings, then the boss just wants a quick word. It is free and needs no account. The game is available in German and English and starts in German, switch with **DE** and **EN** on the start screen.
+=======
+An office nightmare as a survivors game for your browser. Hold out from 9 to 5 against living binders, emails and meetings, then the boss just wants a quick word. It is free and needs no account. The game is available in German and English and starts in the preferred language of your browser, or in English if there is no translation. Switch with **DE** and **EN** on the start screen.
+>>>>>>> Stashed changes
 
 ![Open-plan office: the accountant with a laser pointer against emails, phones and the printer](docs/images/office.webp)
 
