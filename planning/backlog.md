@@ -3,11 +3,7 @@
 Offene Ideen und was noch zu prüfen ist. Umgesetztes wird hier gelöscht, Entscheidungen und Messwerte stehen in [decisions.md](decisions.md).
 
 ## Neue Stockwerke
-Die Kantine ist fertig, siehe [Phase 001](phase-001-canteen.md). Die Chefetage sollte folgen, wenn die Kantine gut ankommt. Auch sie soll im Personalbüro wählbar sein und durch Siege freigeschaltet werden.
-
-### Chefetage
-- **Umgebung:** Teppich, Marmor und Drehtüren
-- **Boss:** der Vorstand, drei Gegner auf einmal, die sich gegenseitig schützen
+Die Chefetage ist geplant, siehe [Phase 002](phase-002-executive-floor.md). Weitere Ideen gibt es noch nicht.
 
 ## Feinere Grafik
 Figuren, Möbel und Böden sind in allen Stockwerken fertig, siehe [decisions.md](decisions.md). Offen:
@@ -36,7 +32,7 @@ Dazu vier weitere Kollegen, die wie die erkältete Kollegin und die Mikromanager
 - **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
 
 ## Neue Bosse
-Der Boss der Chefetage steht oben bei seinem Stockwerk, die der Kantine in [Phase 001](phase-001-canteen.md).
+Die Bosse der Chefetage stehen in [Phase 002](phase-002-executive-floor.md).
 
 | Boss | Wo und wann | Angriffe |
 |---|---|---|
