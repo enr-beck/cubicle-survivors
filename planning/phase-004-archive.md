@@ -1,6 +1,6 @@
 # Phase 004: Basement archive
 
-**Status:** plan, waiting for Enrico. He commissioned the archive on 2026-12-26 and wants to see a plan first. Names, values and attacks below are suggestions by Claude.
+**Status:** in progress, step 1 is done. Enrico commissioned the archive on 2026-12-26 and confirmed this plan on the same day. Names, values and attacks below are suggestions by Claude.
 
 The archive becomes the fifth floor, between the mail room and the executive floor. Narrow aisles run between the shelves, there is little light, and at 17:00 the forgotten archivist is waiting.
 
@@ -13,7 +13,7 @@ The archive becomes the fifth floor, between the mail room and the executive flo
 
 ## Surroundings
 - **Look:** worn linoleum, grey metal shelves full of files, archive boxes, a card index cabinet, step stools, pipes along the floor.
-- **Aisles:** Three rows of shelves per 460 pixels, the server room has two. That leaves aisles about 110 pixels wide instead of 174. Rows are staggered and every shelf has a gap next to it, so there is always a way out up or down.
+- **Aisles:** Three rows of shelves per 460 pixels, the server room has two. That leaves aisles about 110 pixels wide instead of 174. Rows are staggered and every shelf (220 pixels long) has a gap of 240 pixels next to it, so there is always a way out up or down.
 - **Reading rooms:** Every third row of the map has no shelves, only a few tables. There is room there to dodge and to fight bosses. The start is in one.
 - **Low shelves:** They are drawn so low that nobody disappears behind them.
 - **As everywhere:** Shelves stop the player, the dodge roll and normal enemies. Flying enemies, bosses and shots pass.
@@ -61,11 +61,11 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 
 ## Difficulty
 - **Target:** Six floors have to fit between 50% and 20%. For the smart bot without purchases: mail room 27% (so far 25%), archive 24%, executive floor 21% (so far 20 to 25%). The targets for the other floors stay.
-- **Values:** start with `dm` 1.4, `count` 1.36 and `foeHp` 1.18, between the two neighbours. Adjustments are made through damage and number of enemies, boss health stays in full thousands.
+- **Values:** `dm` 1.37, `count` 1.32 and `foeHp` 1.18, for now as in the mail room. After step 1 the bot won 29 of 160 (18%). Adjustments are made through damage and number of enemies, boss health stays in full thousands.
 - **Measuring:** 160 runs after each step. At the end 640 each in the mail room, archive and executive floor. The standard error is then still just under 2 percentage points, so the order of these three can only be shown roughly. Also stress 5 with all upgrades at the end of quarter.
 - **Bot:** It has to see the shelf walls, black bars, falling shelves and returning cards, and it has to walk into the circle of the deletion deadline. New attacks must be passed on in `test.s` in `src/main.js`.
 - **The bot does not notice the darkness.** For humans the archive is therefore harder than measured. Enrico's impression after step 1 counts more here than the number.
-- **Getting stuck:** The bot and enemies only sidestep furniture, they don't look for a path. If too many get stuck in the narrow aisles, the shelves get shorter before anything else changes.
+- **Getting stuck:** The bot and enemies only sidestep furniture, they don't look for a path. Too many got stuck at first, so the shelves were shortened from 280 to 220 pixels, and enemies walk all the way past them.
 - **Status effects** are being built at the same time and make the game easier. Fetch `main` before the final measurement.
 
 ## Daily shift
@@ -77,7 +77,7 @@ With step 2 the three new bosses join by themselves, so it has eighteen. The tex
 ## Pull requests
 Every state of `main` goes live immediately. So the archive can only be selected once a whole day in it is playable.
 
-1. **Archive playable:** shelves, light, forgotten archivist with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement, new pay and order of the floors. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
+1. **Archive playable (done):** shelves, light, forgotten archivist with portrait, selection in the HR office, title picture, five music tracks, texts in both languages, achievement, new pay and order of the floors. For now, the printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
 2. **Its own bosses:** rolling shelf and data protection officer with portraits, then the second measurement.
 3. **Its own enemies and completion:** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
 

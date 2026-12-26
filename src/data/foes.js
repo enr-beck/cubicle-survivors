@@ -113,6 +113,8 @@ export const FOE = {
   tube: { hp: 1000, v: 46, dm: 15, r: 42, xp: 40, boss: true },
   dog: { hp: 4000, v: 92, dm: 23, r: 42, xp: 80, boss: true },
   sorter: { hp: 19000, v: 46, dm: 24, r: 50, xp: 120, boss: true },
+  /* archive only: the forgotten archivist instead of the boss, see ARCHIVIST */
+  archivist: { hp: 19000, v: 52, dm: 24, r: 44, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
 /* Paper clip thief: carries at most max clips, flees when closer than shy and is
@@ -198,6 +200,27 @@ export const SORTER = {
   lane: { warn: 1, last: 5, length: 430, half: 42, pull: 80, every: 0.8, v: 230, dm: 13 },
   fragile: { count: 4, every: 0.6, warn: 1, r: 46, rest: 1.4, dm: 17, v: 190, shardDm: 12 },
   scan: { warn: 1.1, last: 2.4, sweep: Math.PI / 2, length: 560, half: 9, dm: 17 },
+};
+/* Forgotten archivist. Times in seconds, warn is always the announcement, distances in pixels.
+   cards: rings of n index cards fly outwards for out seconds, stop for hold and return with the speed back.
+   topple: count shelves fall one after the other onto a strip where the player is, half is half its width.
+   Their files lie there for rest seconds and slow everyone down. tilt is how crooked they fall (in radians).
+   hide: this many lanterns come closer from the distance away up to stop, only one is real. After last seconds
+   the others burst into cards. */
+export const ARCHIVIST = {
+  cards: { n: 13, rings: 2, every: 0.7, v: 215, out: 1.5, hold: 0.45, back: 235, dm: 13 },
+  topple: {
+    count: 3,
+    every: 0.8,
+    warn: 1.2,
+    length: 330,
+    half: 36,
+    tilt: 0.3,
+    rest: 4,
+    dm: 18,
+    foeDm: 40,
+  },
+  hide: { lanterns: 3, last: 3, away: 250, stop: 120, v: 62, burst: 9, speed: 175 },
 };
 /* The board: only the member who has the floor takes full damage, the others take the share guard.
    turn: how long a member keeps the floor while one, two or three are left. warn: announcement,

@@ -232,6 +232,24 @@ export const BADGES = {
     box(c, -4, -42, 8, 38, 0, '#f0d5a0', false);
     curl(c, '#dc3a35', 'M-24-33L-7-49L-7-40Q22-42 22-20Q14-29-7-27L-7-18Z');
   },
+  /* closed file with a ribbon and a stamp */
+  archive: (c) => {
+    box(c, -17, -49, 36, 42, 2, '#fbf6e9');
+    box(c, -22, -46, 40, 42, 3, '#c9966a');
+    box(c, -22, -46, 8, 42, 3, '#9a6a44', false);
+    box(c, -9, -40, 21, 12, 2, '#fbf6e9');
+    line(
+      c,
+      [
+        [-22, -18],
+        [18, -18],
+      ],
+      4,
+      '#dc3a35',
+    );
+    dot(c, 2, -18, 7, '#dc3a35', true);
+    dot(c, 0, -20, 2, '#fff');
+  },
   /* crossed-out executive chair */
   executive: (c) => {
     box(c, -3, -18, 6, 10, 1, '#8c8494');

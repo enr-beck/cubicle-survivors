@@ -45,6 +45,10 @@ export const game = {
   lanes: [],
   fragile: [],
   scan: null,
+  /* Falling shelves and false lanterns of the archivist, lamps that are on in the archive */
+  topples: [],
+  lanterns: [],
+  lamps: [],
   /* Defeated guard dogs on their way out, only for show */
   strays: [],
   kills: 0,
@@ -120,6 +124,9 @@ export function clearRoom() {
     'strikes',
     'lanes',
     'fragile',
+    'topples',
+    'lanterns',
+    'lamps',
     'strays',
     'chairs',
     'cases',

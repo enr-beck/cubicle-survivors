@@ -20,7 +20,8 @@ export const ACHIEVEMENTS = {
   update: { g: 250 },
   canteen: { g: 300 },
   mailroom: { g: 350 },
-  executive: { g: 400 },
+  archive: { g: 400 },
+  executive: { g: 450 },
   triple: { g: 250 },
   worktorule: {
     g: 500,

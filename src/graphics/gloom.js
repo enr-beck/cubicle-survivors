@@ -1,0 +1,66 @@
+/* Darkness of the archive. It belongs to the floor, so it looks the same with every effects setting. */
+import { TAU, abs, ceil, hypot, max, min, sin } from '../util.js';
+import { g, cam, calm } from '../canvas.js';
+import { game } from '../state.js';
+import { LAMPS } from '../game/map.js';
+import { ARCHIVIST } from '../data/foes.js';
+import { hiding } from '../game/archive.js';
+
+/* Radius around the player that is fully bright and where the darkness is complete, and how dark it gets there.
+   When the archivist hides, all of it closes in. */
+const SIGHT = { clear: 120, end: 270, dark: 0.76 },
+  HIDDEN = { clear: 90, end: 215, dark: 0.9 };
+const LANTERN = 125;
+const SCALE = 0.17;
+
+const map = document.createElement('canvas'),
+  m = map.getContext('2d');
+
+/* How bright a lamp is, from 0 to 1: flickers when switching on, fades when going out */
+export const lampPower = ({ t, on }) =>
+  min(1, t * 1.5) * (on < 0.35 && !calm ? (sin(on * 70) > 0 ? 1 : 0.35) : 1);
+
+/* Is anything more than an outline visible there? */
+export const inLight = (o) =>
+  o.k === 'archivist' ||
+  hypot(o.x - game.p.x, o.y - game.p.y) < 165 ||
+  game.lamps.some((q) => abs(o.x - q.x) < 170 && abs(o.y - q.y) < 130);
+
+/* Makes a hole in the darkness with a soft edge, inner is the share that is fully bright */
+function hole(x, y, rx, ry, inner, strength) {
+  m.save();
+  m.translate(x, y);
+  m.scale(rx, ry);
+  const r = m.createRadialGradient(0, 0, inner, 0, 0, 1);
+  r.addColorStop(0, `rgba(0,0,0,${strength})`);
+  r.addColorStop(1, 'rgba(0,0,0,0)');
+  m.fillStyle = r;
+  m.beginPath();
+  m.arc(0, 0, 1, 0, TAU);
+  m.fill();
+  m.restore();
+}
+
+/* a and b: half the width and height of the visible section */
+export function drawGloom(a, b) {
+  const left = cam.x - a - 12,
+    top = cam.y - b - 12,
+    w = a * 2 + 24,
+    h = b * 2 + 24,
+    { hide } = hiding() || { hide: 0 },
+    k = min(1, max(0, (ARCHIVIST.hide.last - hide) * 4), hide * 3),
+    now = (q) => SIGHT[q] + (HIDDEN[q] - SIGHT[q]) * k;
+  map.width = ceil(w * SCALE);
+  map.height = ceil(h * SCALE);
+  m.setTransform(SCALE, 0, 0, SCALE, -left * SCALE, -top * SCALE);
+  m.fillStyle = `rgba(10,9,28,${now('dark')})`;
+  m.fillRect(left, top, w, h);
+  m.globalCompositeOperation = 'destination-out';
+  const end = now('end');
+  hole(game.p.x, game.p.y, end, end, now('clear') / end, 1);
+  for (const q of game.lamps) hole(q.x, q.y, 290, 225, 0.35, 0.94 * lampPower(q));
+  for (const q of [...game.lanterns, ...game.foes.filter((e) => e.k === 'archivist')])
+    hole(q.x, q.y - 20, LANTERN, LANTERN, 0.2, 0.85);
+  m.globalCompositeOperation = 'source-over';
+  g.drawImage(map, left, top, w, h);
+}

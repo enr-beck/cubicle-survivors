@@ -22,6 +22,7 @@
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
      In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
+     In the archive it sees falling shelves and the cards of the archivist, but not how dark it is.
      On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects. */
 
   /* Belts and scanner beam of the sorting machine count as lines too. It looks a little ahead of the beam. */
@@ -45,6 +46,9 @@
           ),
         ]
       : []),
+    ...(s.topples || [])
+      .filter((q) => q.t > 0)
+      .map((q) => ray({ x: q.x - Math.cos(q.a) * 165, y: q.y - Math.sin(q.a) * 165 }, q.a, 330)),
     ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap.a, e.leap.left)),
   ];
   /* Where parcels land and the pneumatic tube may come out */

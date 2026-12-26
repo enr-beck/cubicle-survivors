@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.90] - 2026-12-26
+
+### Added
+- Archive as a new floor between the mail room and the executive floor: narrow aisles between shelves and little light. Ceiling lamps switch on where you walk, and also for bosses and special enemies. It opens with a win in the mail room and pays twice as much as the open-plan office. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
+- The forgotten archivist is the final boss of the archive. The index cards come back, shelves fall on you, and between three lanterns in the dark only the real one swings. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
+- Achievement "Case closed" for defeating the archivist, with €400, and five music tracks for the archive. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
+
+### Changed
+- The executive floor now opens with a win in the archive, even if you could already play it. It pays 125% more than the open-plan office instead of 100% more, and its achievement brings €450 instead of €400. ([#89](https://github.com/enr-beck/cubicle-survivors/pull/89))
+
 ## [0.1.89] - 2026-12-26
 
 ### Added

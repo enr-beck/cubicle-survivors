@@ -42,6 +42,7 @@ import { glide, updateCanteen } from './canteen.js';
 import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
 import { carry, updateMailroom } from './mailroom.js';
+import { updateArchive } from './archive.js';
 import { marbleFactor, revolve } from './executive.js';
 import { updateRoll } from './roll.js';
 import { updateBits } from './debris.js';
@@ -252,6 +253,8 @@ export function update(dt) {
   updateBoards(dt);
   if (game.state !== 'play') return;
   updateMailroom(dt);
+  if (game.state !== 'play') return;
+  updateArchive(dt);
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;

@@ -12,6 +12,7 @@ const days = [
   ['server', 'en'],
   ['canteen', 'de'],
   ['mailroom', 'de'],
+  ['archive', 'en'],
   ['executive', 'en'],
 ].map(
   (options) =>
@@ -32,6 +33,7 @@ const SAVE = {
     server: { error: 7 },
     canteen: {},
     mailroom: {},
+    archive: {},
     executive: {},
   },
   upgrades: {
@@ -108,12 +110,28 @@ const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { maxStress, currentStress, drawback } = await import('../src/game/stress.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
-const { props, onMarble, MARBLE, CS, BELT, beltAt } = await import('../src/game/map.js');
+const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
+  await import('../src/game/map.js');
 const { DOOR } = await import('../src/game/executive.js');
+const { underShelf } = await import('../src/game/archive.js');
 const { CHUTE, STRAY, chuteWait } = await import('../src/game/mailroom.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD, GOLF, SHRED, SORTER, TUBE, DOG } =
-  await import('../src/data/foes.js');
+const {
+  FOE,
+  THEFT,
+  COPY,
+  SNEEZE,
+  GAZE,
+  VIRUS,
+  QUEUE,
+  BOARD,
+  GOLF,
+  SHRED,
+  ARCHIVIST,
+  SORTER,
+  TUBE,
+  DOG,
+} = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -841,8 +859,11 @@ const CHECKS = {
     const share = Object.fromEntries(Object.keys(DAYS.PLACES).map((k) => [k, 0])),
       n = 3000;
     for (let i = 0; i < n; i++) share[day(2027, 1, i + 1).place] += 1 / n;
-    for (const place in share)
-      assert(Math.abs(share[place] - (place === 'office' ? 0.4 : 0.15)) < 0.03, place);
+    for (const place in share) {
+      /* the archive joins once it has its own bosses and enemies */
+      const expected = { office: 0.4, archive: 0 }[place] ?? 0.15;
+      assert(Math.abs(share[place] - expected) < 0.03, place);
+    }
   },
   'Characters: every weapon has exactly one character, all except the first have a task'() {
     const list = Object.values(CAREER.CHARACTERS);
@@ -1436,6 +1457,7 @@ const CHECKS = {
       server: {},
       canteen: { sneezer: 2 },
       mailroom: {},
+      archive: {},
       executive: {},
     });
   },
@@ -2583,10 +2605,11 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
-  'Mail room: it lies between the canteen and the executive floor'() {
-    const { canteen, mailroom, executive } = DAYS.PLACES;
+  'Mail room and archive: they lie between the canteen and the executive floor'() {
+    const { canteen, mailroom, archive, executive } = DAYS.PLACES;
     assert.strictEqual(mailroom.requires, canteen.achievement);
-    assert.strictEqual(executive.requires, mailroom.achievement);
+    assert.strictEqual(archive.requires, mailroom.achievement);
+    assert.strictEqual(executive.requires, archive.achievement);
     const places = Object.values(DAYS.PLACES);
     for (const k of ['money', 'dm', 'count'])
       for (let i = 1; i < places.length; i++) assert(places[i][k] >= places[i - 1][k], k);
@@ -2873,6 +2896,163 @@ const CHECKS = {
     assert.strictEqual(sweep(0, 200), 0);
     assert.strictEqual(sweep(scan.length + 60, 0), 0);
     assert.strictEqual(sweep(200, 0, true), 0);
+  },
+  'Archive: reading rooms have no shelves, and the starting place is clear'() {
+    startIdle();
+    game.place = 'archive';
+    let shelves = 0;
+    for (let i = -9; i < 9; i++)
+      for (let j = -9; j < 9; j++) {
+        const n = props(i, j).filter((q) => q.k === 'shelf').length;
+        if (readingRoom(j)) assert.strictEqual(n, 0);
+        shelves += n;
+      }
+    assert(shelves > 400);
+    assert.strictEqual(props(0, 0).length, 0);
+  },
+  'Archive: from every aisle there is a way into the next one, wide enough for everyone who has to walk'() {
+    startIdle();
+    game.place = 'archive';
+    const widest = Math.max(
+        game.p.r,
+        ...Object.values(FOE)
+          .filter((f) => !f.boss && !f.fly)
+          .map((f) => f.r),
+      ),
+      clear = (x, y) => !solid({ x, y, r: widest });
+    for (let row = 0; row < 9; row++) {
+      if (readingRoom(Math.floor(row / SHELF.rows))) continue;
+      const base = Math.floor(row / SHELF.rows) * CS + ((row % SHELF.rows) - 1) * (CS / 3);
+      /* the aisle below this row of shelves is free along its whole length */
+      for (let x = 0; x < CS * 4; x += 10) assert(clear(x, base + CS / 6), `aisle ${row}, ${x}`);
+      /* and nowhere is it far to the next way through the row */
+      let blocked = 0;
+      for (let x = 0; x < CS * 4; x += 10) {
+        const open = [-30, -15, 0, 15, 30].every((v) => clear(x, base + v));
+        blocked = open ? 0 : blocked + 10;
+        assert(blocked <= SHELF.w * 2 + widest * 2 + 10, `row ${row}, ${x}`);
+      }
+    }
+  },
+  'Archive: enemies find their way through the aisles'() {
+    const p = startIdle();
+    game.place = 'archive';
+    Object.assign(p, { x: 230, y: CS * 1.5, inv: 1e9 });
+    const foes = Array.from({ length: 12 }, (_, i) => spawn('binder', i * 60 - 100, CS * 2.2));
+    for (const e of foes) Object.assign(e, { v: 90, hp: 1e9 });
+    run(20);
+    const late = foes.filter((e) => Math.hypot(e.x - p.x, e.y - p.y) > 170);
+    assert(late.length <= 1, `${late.length} are stuck`);
+  },
+  'Archive: lamps notice the player, important enemies and bosses, and go out again'() {
+    const lampsFor = (k) => {
+      const p = startIdle();
+      game.place = 'archive';
+      Object.assign(p, { x: 0, y: LAMPS.y / 2, inv: 1e9 });
+      if (k) Object.assign(spawn(k, LAMPS.x, LAMPS.y), { v: 0, act: 1e9 });
+      run(0.2);
+      return game.lamps.length;
+    };
+    for (const k of ['thief', 'copier', 'consultant', 'chatterbox', 'sneezer', 'printer'])
+      assert.strictEqual(lampsFor(k), 1, k);
+    for (const k of [null, 'note', 'mail', 'binder', 'phone', 'cal', 'xls'])
+      assert.strictEqual(lampsFor(k), 0, k);
+    const p = startIdle();
+    game.place = 'archive';
+    run(0.1);
+    assert.strictEqual(game.lamps.length, 1);
+    p.y = LAMPS.y / 2;
+    run(LAMPS.last - 0.3);
+    assert.strictEqual(game.lamps.length, 1);
+    run(0.5);
+    assert.strictEqual(game.lamps.length, 0);
+    p.y = 0;
+    run(0.1);
+    test.event('dark');
+    run(0.1);
+    assert.strictEqual(game.lamps.length, 0, 'power cut');
+  },
+  'Archivist: attacks take turns, and defeating the archivist ends the day'() {
+    const { p, boss } = fight('archivist', 'archive');
+    const seen = new Set();
+    for (let i = 0; i < 30 * 16; i++) {
+      p.inv = 1;
+      step();
+      if (game.bad.some((b) => b.due)) seen.add('cards');
+      for (const k of ['topples', 'lanterns']) if (game[k].length) seen.add(k);
+    }
+    assert.deepStrictEqual([...seen], ['cards', 'topples', 'lanterns']);
+    hit(boss, 1e9);
+    assert.deepStrictEqual([game.topples, game.lanterns, game.bad, game.won], [[], [], [], true]);
+    run(1.5);
+    assert.strictEqual(test.s.state, 'end');
+    assert(test.S.achievements.includes('archive'));
+  },
+  'Archivist: the cards fly out, come back and then are gone'() {
+    const { cards } = ARCHIVIST,
+      { p, boss } = fight('archivist', 'archive');
+    Object.assign(p, { x: 550, y: 400, inv: 1e9 });
+    Object.assign(boss, { x: 0, y: 0, v: 0, n: 0, act: 0 });
+    const farthest = () => Math.max(...game.bad.map((b) => Math.hypot(b.x, b.y)));
+    run(cards.every + 0.1);
+    assert.strictEqual(game.bad.length, cards.n * cards.rings);
+    boss.act = 1e9;
+    run(cards.out - 0.1);
+    const out = farthest();
+    assert(Math.abs(out - cards.v * cards.out) < 25, `${out}`);
+    run(cards.hold + 0.8);
+    assert(farthest() < out - 50);
+    run(2);
+    assert.strictEqual(game.bad.length, 0);
+  },
+  'Archivist: falling shelves hit only their strip, and even the slowest character gets out in time'() {
+    const { topple } = ARCHIVIST,
+      slowest = Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)),
+      way = BASE.speed * slowest * 0.64 * topple.warn;
+    for (const a of [Math.PI / 2 - topple.tilt, Math.PI / 2, Math.PI / 2 + topple.tilt]) {
+      const { p } = fight('archivist', 'archive');
+      game.foes = [];
+      const from = { x: p.x, y: p.y },
+        out = { x: p.x + way, y: p.y };
+      for (const [spot, hits] of [
+        [from, 1],
+        [out, 0],
+      ]) {
+        Object.assign(p, spot, { hits: 0, inv: 0 });
+        game.topples = [{ ...from, a, t: topple.warn }];
+        run(topple.warn - 0.1);
+        assert.strictEqual(p.hits, 0);
+        run(0.2);
+        assert.strictEqual(p.hits, hits, `${a}`);
+      }
+      Object.assign(p, from);
+      assert(underShelf(game.topples[0], p));
+      run(0.1);
+      assert(p.slow > 0, 'the files slow you down');
+      run(topple.rest);
+      assert.deepStrictEqual(game.topples, []);
+    }
+  },
+  'Archivist: only the real lantern can be hit, the false ones burst into cards'() {
+    const { hide } = ARCHIVIST,
+      { p, boss } = fight('archivist', 'archive');
+    Object.assign(p, { x: 0, y: 0, inv: 1e9 });
+    Object.assign(boss, { x: 600, y: 0, n: 2, act: 0 });
+    run(0.1);
+    assert.strictEqual(game.lanterns.length, hide.lanterns - 1);
+    /* all equally far away, so the distance gives nothing away */
+    const away = [boss, ...game.lanterns].map((o) => Math.hypot(o.x, o.y));
+    assert(Math.max(...away) - Math.min(...away) < 2, `${away}`);
+    assert.deepStrictEqual(game.lamps, []);
+    assert.deepStrictEqual(game.foes, [boss]);
+    const { hp } = boss;
+    hit(boss, 10);
+    assert(boss.hp < hp);
+    run(hide.last - 0.2);
+    assert.strictEqual(game.bad.length, 0);
+    run(0.3);
+    assert.strictEqual(game.bad.length, (hide.lanterns - 1) * hide.burst);
+    assert.deepStrictEqual(game.lanterns, []);
   },
   'Executive floor: furniture never stands on the marble, revolving doors always do'() {
     startIdle();
@@ -3188,6 +3368,7 @@ const CHECKS = {
       ['server', 'cabinet', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
       ['mailroom', 'tube', 'dog', 'sorter'],
+      ['archive', 'printer', 'meeting', 'archivist'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
