@@ -2,6 +2,7 @@
 import { random, ceil } from './util.js';
 import { DAY_TYPES } from './data/days.js';
 import { CHARACTERS } from './data/career.js';
+import { EXTRAS } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
 
 /* Alles, was sich im laufenden Spiel ändert. Die Module teilen sich dieses eine Objekt. */
@@ -69,9 +70,14 @@ export const game = {
 /* Startbildschirm und alles, was sich von dort öffnet. Dahinter liegt das Titelbild. */
 export const outsideRun = () => ['title', 'changelog', 'shop', 'daily'].includes(game.state);
 export const pl = (k) => game.p.p[k] || 0;
+/* Summe eines kleinen Bonus, siehe EXTRAS */
+export const extra = (k) => (game.p.extras[k] || 0) * EXTRAS[k].n;
 export const shop = (k) => (game.dailyRun ? 0 : upgradeLevel(k));
 export const mulD = () =>
-  (1 + 0.12 * pl('tiepin')) * (1 + 0.04 * shop('glasses')) * (game.character.dmg || 1);
+  (1 + 0.12 * pl('tiepin')) *
+  (1 + 0.04 * shop('glasses')) *
+  (1 + extra('praise') / 100) *
+  (game.character.dmg || 1);
 export const mulC = () => (1 - 0.08 * pl('caffeine')) * (game.character.cd || 1);
 export const durationFactor = () => 1 + 0.12 * pl('battery');
 /* Ersatzmagazin: zusätzliche Schüsse pro Salve. Der Blaster bekommt auf jeder Stufe einen,

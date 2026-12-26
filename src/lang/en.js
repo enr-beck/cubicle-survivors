@@ -76,11 +76,30 @@ export default {
     level: (n) => 'Level ' + n,
     evolution: 'Promotion!',
     instant: 'Instant',
+    extra: 'Small bonus',
     sandwich: 'Sandwich',
     sandwichText: 'Restores 40 health.',
     neededFor: (weapon) => 'Needed to promote “' + weapon + '”.',
     evolvesWith: (gear) => 'After that, “' + gear + '” lets you promote it.',
     reroll: (n) => 'Reshuffle (' + n + ' left)',
+  },
+  /* Kleine Boni, wenn es nichts anderes mehr gibt */
+  extras: {
+    praise: {
+      name: 'Gold Star',
+      text: (n) => n + '% more damage.',
+      total: (n) => n + '% in total.',
+    },
+    shortcut: {
+      name: 'Shortcut',
+      text: (n) => 'You walk ' + n + '% faster.',
+      total: (n) => n + '% in total.',
+    },
+    cookie: {
+      name: 'Comfort Cookie',
+      text: (n) => n + ' more health.',
+      total: (n) => n + ' in total.',
+    },
   },
   office: {
     today: (choice) => 'Today: ' + choice,

@@ -19,7 +19,7 @@ import { vis } from '../canvas.js';
 import { DAY } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, pl } from '../state.js';
+import { extra, game, pl } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
@@ -144,7 +144,11 @@ export function update(dt) {
     vy = 0;
   if (l > 0.12) {
     const s = min(1, l),
-      v = game.p.v * (1 + 0.08 * pl('sneakers')) * (game.p.slow > 0 ? 0.64 : 1);
+      v =
+        game.p.v *
+        (1 + 0.08 * pl('sneakers')) *
+        (1 + extra('shortcut') / 100) *
+        (game.p.slow > 0 ? 0.64 : 1);
     game.p.dx = ix / l;
     game.p.dy = iy / l;
     vx = game.p.dx * v * s;

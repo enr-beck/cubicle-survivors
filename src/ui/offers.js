@@ -1,11 +1,11 @@
 /* Auswahl beim Levelaufstieg. */
 import { max, random, seededRandom, $, min } from '../util.js';
 import { icon } from '../graphics/sprites.js';
-import { WEAP, PASS, EI } from '../data/weapons.js';
+import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { sfx } from '../sound.js';
-import { pl, game } from '../state.js';
+import { pl, extra, game } from '../state.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { show } from './screens.js';
@@ -46,13 +46,25 @@ function options() {
       });
   }
   const r = [];
-  while (r.length < 3 && o.length) {
-    let s = z() * o.reduce((a, b) => a + b.w, 0),
-      i = 0;
-    while ((s -= o[i].w) > 0 && i < o.length - 1) i++;
-    r.push(o.splice(i, 1)[0]);
+  const draw = (o, count) => {
+    while (r.length < count && o.length) {
+      let s = z() * o.reduce((a, b) => a + b.w, 0),
+        i = 0;
+      while ((s -= o[i].w) > 0 && i < o.length - 1) i++;
+      r.push(o.splice(i, 1)[0]);
+    }
+  };
+  draw(o, 3);
+  /* Reicht das nicht, kommt das Butterbrot dazu und davor kleine Boni */
+  if (r.length < 3) {
+    draw(
+      Object.keys(EXTRAS)
+        .filter((k) => available(EXTRAS[k]))
+        .map((k) => ({ k, x: 1, w: 1, t: texts.offers.extra })),
+      2,
+    );
+    r.push({ k: 'bread', x: 1, t: texts.offers.instant });
   }
-  if (r.length < 3) r.push({ k: 'bread', x: 1, t: texts.offers.instant });
   return r;
 }
 
@@ -74,7 +86,13 @@ function paint() {
       const w = WEAP[o.k],
         q = PASS[o.k];
       let n, ic, d;
-      if (o.x) {
+      if (EXTRAS[o.k]) {
+        const step = EXTRAS[o.k].n;
+        n = texts.extras[o.k].name;
+        ic = EXTRAS[o.k].i;
+        d = texts.extras[o.k].text(step);
+        if (extra(o.k)) d += ' ' + texts.extras[o.k].total(extra(o.k) + step);
+      } else if (o.x) {
         n = texts.offers.sandwich;
         ic = 'bread';
         d = texts.offers.sandwichText;
@@ -101,7 +119,13 @@ function paint() {
 export function choose(i) {
   const o = deal[i];
   if (game.state !== 'level' || !o || performance.now() < game.lockT) return;
-  if (o.x) game.p.hp = min(game.p.mh, game.p.hp + 40);
+  if (EXTRAS[o.k]) {
+    game.p.extras[o.k] = (game.p.extras[o.k] || 0) + 1;
+    if (o.k === 'cookie') {
+      game.p.mh += EXTRAS.cookie.n;
+      game.p.hp += EXTRAS.cookie.n;
+    }
+  } else if (o.x) game.p.hp = min(game.p.mh, game.p.hp + 40);
   else if (o.ps) {
     game.p.p[o.k] = pl(o.k) + 1;
     if (o.k === 'thickskin') {
