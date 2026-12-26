@@ -46,9 +46,9 @@ export async function findTextProblems(selector) {
     return (light + 0.05) / (dark + 0.05);
   };
 
-  /* Anzeigen im Spiel lassen Berührungen durch, elementFromPoint würde sie übersehen */
+  /* Anzeigen im Spiel und Erklärungen lassen Berührungen durch, elementFromPoint würde sie übersehen */
   const solid = document.createElement('style');
-  solid.textContent = '#hud, #hud * { pointer-events: auto !important; }';
+  solid.textContent = '#hud, #hud *, #tip, #tip * { pointer-events: auto !important; }';
   document.head.append(solid);
 
   const walker = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT);
@@ -84,6 +84,8 @@ export async function findTextProblems(selector) {
 
     /* Die Uhrzeiten der Bosse stehen mittig unter ihrer Marke und dürfen über den Balken ragen */
     if (parent.closest('#marks')) continue;
+    /* Die Stufe sitzt absichtlich auf der Ecke ihres Symbols */
+    if (parent.matches('.slot b')) continue;
     for (let e = parent; e !== screen; e = e.parentElement) {
       const box = e.getBoundingClientRect();
       const outside =

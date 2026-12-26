@@ -1,7 +1,9 @@
 /* Waffen und Ausstattung. Namen und Beschreibungen stehen in src/lang/.
    requires: Erfolg zum Freischalten, formerly: Erfolg, der das vor Version 3 des Spielstands tat.
    since: erst ab diesem Datum in der täglichen Schicht, damit schon gespielte Tage dieselben Angebote behalten.
-   Deshalb kommt Neues auch immer ans Ende der Liste. */
+   Deshalb kommt Neues auch immer ans Ende der Liste.
+   s: Werte je Stufe, zuerst Anzahl und Schaden. Wo das nicht stimmt, sagen count und damage, an welcher Stelle sie stehen.
+   perSecond: Der Schaden gilt pro Sekunde statt pro Treffer. */
 
 export const WEAP = {
   stapler: {
@@ -42,6 +44,8 @@ export const WEAP = {
   },
   spill: {
     i: 'spill',
+    damage: 2,
+    perSecond: true,
     mate: 'fruit',
     s: [
       [1, 48, 18],
@@ -67,6 +71,7 @@ export const WEAP = {
   },
   mail: {
     i: 'cc',
+    count: null,
     mate: 'magnet',
     requires: 'meeting',
     s: [
@@ -136,29 +141,35 @@ export const WEAP = {
   },
 };
 export const EI = { mugs: 'thermo', chair: 'throne', laser: 'beamer', blaster: 'minigun' };
+/* gives: Wirkung je Stufe, in Prozent bei cd, dmg, v, armor (erlittener Schaden), mag, xp, duration und range,
+   sonst als Anzahl oder Leben. blasterShots gilt für den Blaster, shots für Tacker und Gummiband. */
 export const PASS = {
-  caffeine: { i: 'pills' },
-  tiepin: { i: 'pin' },
-  sneakers: { i: 'shoe' },
-  thickskin: { i: 'skin' },
-  fruit: { i: 'fruit' },
-  magnet: { i: 'magnet' },
+  caffeine: { i: 'pills', gives: { cd: -8 } },
+  tiepin: { i: 'pin', gives: { dmg: 12 } },
+  sneakers: { i: 'shoe', gives: { v: 8 } },
+  thickskin: { i: 'skin', gives: { hp: 20, armor: -7 } },
+  fruit: { i: 'fruit', gives: { regen: 0.5 } },
+  magnet: { i: 'magnet', gives: { mag: 30, xp: 6 } },
   battery: {
     i: 'battery',
+    gives: { duration: 12 },
     requires: 'noon',
   },
   clipchain: {
     i: 'clipchain',
+    gives: { pierce: 1 },
     requires: 'promoted',
     formerly: 'paperjam',
   },
   wateringcan: {
     i: 'wateringcan',
+    gives: { range: 8 },
     requires: 'manager',
     formerly: 'greenthumb',
   },
   magazine: {
     i: 'magazine',
+    gives: { blasterShots: 1, shots: 0.5 },
     requires: 'rush',
     since: '2027-01-01',
   },

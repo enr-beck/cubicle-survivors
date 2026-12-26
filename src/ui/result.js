@@ -8,7 +8,7 @@ import { PLACES, DAY_TYPES } from '../data/days.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
 import { stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
-import { shop, game } from '../state.js';
+import { payFactor, game } from '../state.js';
 import { earn } from '../game/messages.js';
 import { settleGoal } from '../game/goals.js';
 import { unlockCharacters } from '../game/unlocks.js';
@@ -29,8 +29,7 @@ const wage = () =>
     (game.T / 6 + game.kills / 40 + game.bonus + (game.won ? 150 : 0)) *
       game.day.money *
       PLACES[game.place].money *
-      (game.character.pay || 1) *
-      (1 + 0.1 * shop('raise')),
+      payFactor(),
   );
 
 const goalMoney = ({ status, stake }) =>

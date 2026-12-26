@@ -19,7 +19,7 @@ import { vis } from '../canvas.js';
 import { DAY } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { extra, game, pl } from '../state.js';
+import { game, speedFactor, regeneration, pickupFactor, xpFactor } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
@@ -144,11 +144,7 @@ export function update(dt) {
     vy = 0;
   if (l > 0.12) {
     const s = min(1, l),
-      v =
-        game.p.v *
-        (1 + 0.08 * pl('sneakers')) *
-        (1 + extra('shortcut') / 100) *
-        (game.p.slow > 0 ? 0.64 : 1);
+      v = game.p.v * speedFactor() * (game.p.slow > 0 ? 0.64 : 1);
     game.p.dx = ix / l;
     game.p.dy = iy / l;
     vx = game.p.dx * v * s;
@@ -164,10 +160,7 @@ export function update(dt) {
   game.p.hurt -= dt;
   game.p.slow -= dt;
   game.p.watched -= dt;
-  game.p.hp = min(
-    game.p.mh,
-    game.p.hp + (0.15 + 0.5 * pl('fruit') + (game.character.regen || 0)) * dt,
-  );
+  game.p.hp = min(game.p.mh, game.p.hp + (0.15 + regeneration()) * dt);
   checkGoal();
   regrid();
   events(dt);
@@ -337,7 +330,7 @@ export function update(dt) {
       if (game.state !== 'play') return;
     }
   }
-  const pr = 62 * (1 + 0.3 * pl('magnet')) * (game.character.mag || 1);
+  const pr = 62 * pickupFactor();
   let lvl = false,
     mail = false;
   for (const q of game.gems) {
@@ -356,7 +349,7 @@ export function update(dt) {
       q.dead = 1;
       if (q.v) {
         sfx('get');
-        game.p.xp += q.v * (1 + 0.06 * pl('magnet')) * (game.character.xp || 1);
+        game.p.xp += q.v * xpFactor();
       } else if (q.k === 'bread') {
         game.p.hp = min(game.p.mh, game.p.hp + 35);
         txt(game.p.x, game.p.y - 44, '+35', '#a8f0a0', 22);

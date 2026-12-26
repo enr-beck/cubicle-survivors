@@ -8,6 +8,7 @@ import { sfx } from '../sound.js';
 import { pl, extra, game } from '../state.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
+import { slots } from './equipment.js';
 import { show } from './screens.js';
 
 export let deal = [];
@@ -128,10 +129,9 @@ export function choose(i) {
   } else if (o.x) game.p.hp = min(game.p.mh, game.p.hp + 40);
   else if (o.ps) {
     game.p.p[o.k] = pl(o.k) + 1;
-    if (o.k === 'thickskin') {
-      game.p.mh += 20;
-      game.p.hp += 20;
-    }
+    const hp = PASS[o.k].gives?.hp || 0;
+    game.p.mh += hp;
+    game.p.hp += hp;
   } else game.p.w[o.k] = (game.p.w[o.k] || 0) + 1;
   if (o.evo) {
     game.shake = 10;
@@ -145,24 +145,6 @@ export function choose(i) {
   show('play');
 }
 
-/* Leiste unten links, Waffen und Ausstattung getrennt. Ohne Ausstattung fehlt deren Gruppe. */
-export function slots() {
-  const slot = (image, name, level, evolved) =>
-    `<div class="slot ${evolved ? 'evo' : ''}"><img src="${icon(image)}" alt="${name}"><b>${evolved ? '★' : level}</b></div>`;
-  const group = (id, title, items) =>
-    items.length
-      ? `<section class="${id}"><h3>${title}</h3><div class="row">${items.join('')}</div></section>`
-      : '';
-  const weapons = Object.entries(game.p.w).map(([k, level]) => {
-    const evolved = level > 5;
-    return slot((evolved && EI[k]) || WEAP[k].i, texts.weapons[k].name, level, evolved);
-  });
-  const gear = Object.entries(game.p.p).map(([k, level]) =>
-    slot(PASS[k].i, texts.gear[k].name, level),
-  );
-  $('slots').innerHTML =
-    group('weapons', texts.hud.weapons, weapons) + group('gear', texts.hud.gear, gear);
-}
 $('cards').onclick = (e) => {
   const b = e.target.closest('button');
   if (b) choose(+b.dataset.i);

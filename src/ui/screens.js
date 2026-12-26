@@ -3,6 +3,7 @@ import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun } from '../state.js';
+import { hideTip, showEquipment } from './equipment.js';
 import { agreement, goalStatus, stakeHint } from '../game/goals.js';
 
 export function show(s) {
@@ -13,6 +14,11 @@ export function show(s) {
   if (s === 'title' || s === 'end') labels();
   if (s === 'level') $('levelGoal').textContent = goalStatus();
   if (s === 'pause') $('pauseGoal').textContent = [goalStatus(), stakeHint()].join(' ').trim();
+  hideTip();
+  const choosing = s === 'level' || s === 'pause';
+  if (choosing) showEquipment(s);
+  /* Die Seitenleiste zeigt dieselben Symbole */
+  $('slots').style.visibility = choosing ? 'hidden' : '';
   $('msg').style.visibility = s === 'play' ? '' : 'hidden';
   game.stick = null;
   if (s === 'play') game.hudT = 0;

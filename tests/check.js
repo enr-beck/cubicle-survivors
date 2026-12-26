@@ -89,6 +89,7 @@ const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { game, mulD, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
+const { currentBonuses, explain } = await import('../src/ui/equipment.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
@@ -627,6 +628,60 @@ const CHECKS = {
     } finally {
       setLanguage('de');
     }
+  },
+  'Seitenleiste: Boni aus Figur, Shop, Ausstattung und kleinen Boni zählen zusammen'() {
+    const list = () => currentBonuses().map((o) => (o.good ? 'gut ' : 'schlecht ') + o.text);
+    Object.assign(test.S, { day: 0, place: 'office', character: 'hero', upgrades: {} });
+    test.reset();
+    assert.deepStrictEqual(list(), []);
+    Object.assign(test.S, { character: 'it', upgrades: { glasses: 1, council: 2, sicknote: 1 } });
+    test.reset();
+    const { p } = test.s;
+    p.p = { tiepin: 1, caffeine: 1, magazine: 3 };
+    p.extras = { praise: 1 };
+    assert.deepStrictEqual(list(), [
+      'schlecht −15 Leben',
+      'gut +19 % Schaden',
+      'gut −21 % Ladezeit',
+      'gut +3 Schuss (Blaster)',
+      'gut +2 Schuss (Tacker, Gummiband)',
+      'gut +2 Mal neu mischen',
+      'gut Krankenschein',
+    ]);
+    test.S.upgrades = {};
+  },
+  'Seitenleiste: Jede Waffe und Ausstattung ist auf jeder Stufe in beiden Sprachen erklärt'() {
+    Object.assign(test.S, { character: 'hero', upgrades: {} });
+    test.reset();
+    const { p } = test.s;
+    try {
+      for (const language in LANGUAGES) {
+        setLanguage(language);
+        for (const k in WEAPONS.WEAP)
+          for (let level = 1; level <= 6; level++) {
+            p.w = { [k]: level };
+            assert.doesNotMatch(explain(k), /undefined|NaN|null/, `${language} ${k} ${level}`);
+          }
+        for (const k in WEAPONS.PASS)
+          for (let level = 1; level <= 5; level++) {
+            p.p = { [k]: level };
+            const text = explain(k);
+            assert.doesNotMatch(text, /undefined|NaN|null/, `${language} ${k} ${level}`);
+            assert.match(text, /<li class="good">/, `${language} ${k} ohne Wirkung`);
+          }
+      }
+    } finally {
+      setLanguage('de');
+    }
+    /* mit den Boni, die gerade gelten: 10 Schaden und 24 % mehr, zwei Klammern und eine dazu */
+    p.w = { stapler: 2 };
+    p.p = { tiepin: 2, magazine: 1 };
+    assert.match(explain('stapler'), /Schaden pro Treffer: 12<.*Anzahl: 3</);
+    assert.match(explain('tiepin'), /\+24 % Schaden/);
+    p.w = { spill: 1, mail: 1 };
+    assert.match(explain('spill'), /Schaden pro Sekunde: 22<.*Anzahl: 1</);
+    assert.match(explain('mail'), /Schaden pro Treffer: 17</);
+    assert.doesNotMatch(explain('mail'), /Anzahl/);
   },
   'Figuren: Neue Figuren werden gespeichert und wieder geladen'() {
     const all = Object.keys(CAREER.CHARACTERS),

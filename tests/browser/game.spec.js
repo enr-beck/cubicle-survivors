@@ -203,6 +203,13 @@ for (const [language, texts] of Object.entries({ de, en }))
     });
     await expect(page.locator('#cards em').first()).toHaveText(texts.offers.extra);
     await readable('#level');
+    /* Erklärung zu jedem Symbol in der Seitenleiste, dort stehen auch die Boni */
+    const icons = page.locator('#level .equipment .slot');
+    await expect(icons).toHaveCount(8);
+    for (const icon of await icons.all()) {
+      await icon.focus();
+      await readable('#tip');
+    }
 
     /* Ende mit allen Waffen im Vergleich, erst am normalen Tag, dann in der täglichen Schicht */
     const win = () =>
@@ -382,4 +389,47 @@ test('Waffen und Ausstattung stehen getrennt und passen nebeneinander', async ({
   expect(gear.x).toBeGreaterThanOrEqual(weapons.x + weapons.width);
   expect(gear.x + gear.width).toBeLessThanOrEqual(page.viewportSize().width);
   expect(bar.y + bar.height).toBeLessThanOrEqual(weapons.y);
+});
+
+test('Auswahl und Pause zeigen die aktuellen Boni und erklären jedes Symbol', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  await page.evaluate(() => {
+    const { p } = window.test.s;
+    p.p = { tiepin: 2, thickskin: 1 };
+  });
+  const tip = page.locator('#tip');
+  /* Überfahren am Desktop, Antippen auf dem Handy */
+  const explained = async (screen) => {
+    const bar = page.locator(screen + ' .equipment'),
+      icon = (k) => bar.locator(`[data-k=${k}]`);
+    await expect(bar).toContainText('+24 % Schaden');
+    await expect(page.locator('#slots')).toBeHidden();
+    const point = (locator) => (hasTouch ? locator.tap() : locator.hover());
+    await point(icon('tiepin'));
+    await expect(tip).toContainText(de.gear.tiepin.text);
+    await expect(tip).toBeInViewport({ ratio: 1 });
+    await point(icon('stapler'));
+    await expect(tip).toContainText(de.weapons.stapler.levels[0]);
+    await point(page.locator(screen + ' h2'));
+    await expect(tip).toBeHidden();
+  };
+
+  await press(page.locator('#pau'));
+  await explained('#pause');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#slots')).toBeVisible();
+
+  await page.evaluate(() => {
+    const { p } = window.test.s;
+    p.xp = p.need;
+  });
+  await explained('#level');
+  /* Ein Symbol wählt keine Karte */
+  await expect(page.locator('#level')).toBeVisible();
 });

@@ -3,9 +3,9 @@ import { random, seededRandom } from '../util.js';
 import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
-import { shop, game } from '../state.js';
+import { shop, game, extraRolls, BASE_SPEED } from '../state.js';
 import { show } from '../ui/screens.js';
-import { slots } from '../ui/offers.js';
+import { slots } from '../ui/equipment.js';
 import { startGoal } from './goals.js';
 
 export function reset(d) {
@@ -53,7 +53,7 @@ export function reset(d) {
   game.character = CHARACTERS[h.character];
   game.day = DAY_TYPES[h.day];
   game.place = h.place;
-  game.rolls = 3 + shop('council') + (game.character.rolls || 0);
+  game.rolls = 3 + extraRolls();
   const mh = game.character.hp + 8 * shop('cushion');
   game.p = {
     k: h.character,
@@ -63,7 +63,7 @@ export function reset(d) {
     r: 13,
     hp: mh,
     mh,
-    v: 158 * game.character.v * (1 + 0.03 * shop('insoles')),
+    v: BASE_SPEED * game.character.v * (1 + 0.03 * shop('insoles')),
     lv: 1,
     xp: 0,
     need: 6,
