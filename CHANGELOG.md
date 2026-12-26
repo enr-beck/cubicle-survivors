@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.47] - 2026-12-26
 
 ### Fixed
-- The canteen shows its tray trolleys again instead of the Wheeled Suitcase. ([#47](https://github.com/enr-beck/cubicle-survivors/pull/47))
+- The canteen shows its tray trolleys again instead of the Wheeled Suitcase. ([#48](https://github.com/enr-beck/cubicle-survivors/pull/48))
 
 ## [0.1.46] - 2026-12-26
 
