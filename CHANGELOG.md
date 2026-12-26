@@ -4,6 +4,18 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.101] - 2026-12-26
+
+### Added
+- Internship report from 11:00, a thick stack of paper that gets smaller and faster with every hit. On floors without much paper it stays away. ([#100](https://github.com/enr-beck/cubicle-survivors/pull/100))
+- Swivel chair racer from 14:00. He takes a run-up, races straight ahead, bounces off furniture and is dizzy afterwards. ([#100](https://github.com/enr-beck/cubicle-survivors/pull/100))
+- Tax auditor from 15:00. His shield of files stops everything except puddles and plants, so hit him from behind. ([#100](https://github.com/enr-beck/cubicle-survivors/pull/100))
+- Works council member from 16:00. The first hit on every enemy near him bounces off. ([#100](https://github.com/enr-beck/cubicle-survivors/pull/100))
+- Three colleagues who each stay on one floor from 13:00: the birthday colleague in the open-plan office hands out cake that heals enemies unless you snatch it, the system administrator in the server room closes off your way with barrier tape, and the queue jumper in the canteen shoves everyone aside. ([#100](https://github.com/enr-beck/cubicle-survivors/pull/100))
+
+### Changed
+- The new enemies replace some of the file binders, thieves, copiers and colleagues instead of coming on top. ([#100](https://github.com/enr-beck/cubicle-survivors/pull/100))
+
 ## [0.1.100] - 2026-12-26
 
 ### Added

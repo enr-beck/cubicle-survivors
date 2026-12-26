@@ -307,6 +307,39 @@ Measured with the office clerk on the normal day. The bot dodges the cloud, but 
 | Server room | smart | 176 of 320 | 166 of 320 |
 | Canteen | smart | 98 of 200 | 101 of 200 |
 
+## New enemies with behaviour of their own
+Seven enemies from the backlog (commissioned by Enrico, 2026-12-26). The values are in `REPORT`, `RACE`, `AUDIT`, `COUNCIL`, `TREAT`, `TAPE` and `JUMP` in `src/data/foes.js`. The details are suggestions by Claude.
+
+| Enemy | From | Where | At once |
+|---|---|---|---|
+| Internship report | 11:00 | open-plan office, mail room, archive, executive floor | no limit |
+| Swivel chair racer | 14:00 | everywhere | 2 |
+| Tax auditor | 15:00 | everywhere | 1 |
+| Works council member | 16:00 | everywhere | 1 |
+| Birthday colleague | 13:00 | open-plan office | 1 |
+| System administrator | 13:00 | server room | 1 |
+| Queue jumper | 13:00 | canteen | 2 |
+
+- **Replacing instead of adding:** They take the places of file binders, thieves, copiers and colleagues in `DAY`. The three colleagues of one floor share a place there, on the other floors the chatty colleague keeps it. In the server room, canteen and car park the counterparts of the file binder stand in for the report, because not every floor should have the same enemies.
+- **Tax auditor:** The shield only stops the player's weapons, except for puddles and plants. Cables, cars and trays hurt him like everyone else. He turns more slowly than you can walk around him up close, and does not turn at all while confused. Weapons that aim choose him last while the shield is facing the player.
+- **Works council member:** saves every enemy only once in its life, bosses never. Whoever is still covered wears a blue sign.
+- **Birthday colleague:** hands out at most four pieces, otherwise you could keep them alive to heal yourself.
+- **System administrator:** The tape is announced for 0.9 seconds and stops enemies too. There is only one at a time, so nobody can be locked in.
+- **Bot:** It sees the lines of the racer and the queue jumper and fetches cake, but it neither walks around the tax auditor on purpose nor sees the tape.
+
+Measured on 2026-12-26 with the smart bot and the office clerk on the normal day. Before are the reference values from [difficulty](#difficulty), which were not measured again at the same time:
+
+| Place | Before | After |
+|---|---|---|
+| Open-plan office | 82 of 160 (51%) | 52 of 100 (52%) |
+| Server room | 68 of 160 (43%) | 66 of 160 (41%) |
+| Canteen | 53 of 160 (33%) | 53 of 160 (33%) |
+| Mail room | 80 of 320 (25%) | 48 of 160 (30%) |
+| Archive | 62 of 320 (19%) | 31 of 160 (19%) |
+| Executive floor | 48 of 200 (24%) | 30 of 160 (19%) |
+| Car park | 58 of 320 (18%) | 62 of 260 (24%) |
+
+No floor changed by more than chance can explain, so damage and number stay as they are.
 ## Unlocking weapons
 - **From the beginning:** stapler, coffee mugs, hole punch and spilled coffee, exactly enough for the four weapon slots. Even fewer would make the first runs all look the same.
 - **Office chair:** deal with 300 enemies in one run. **Mass email:** defeat the meeting or the hacker. Sneakers and Magnet are available from the beginning anyway, because they are useful without the weapon too.

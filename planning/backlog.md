@@ -21,26 +21,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-## New enemies
-Wanted is behaviour that does not exist yet. The times are rough suggestions.
-
-| Enemy | Behaviour | From about |
-|---|---|---|
-| Internship report | thick stack of paper that gets smaller and faster with every hit | 11:00 |
-| Swivel chair racer | takes a run-up and races straight ahead, bounces off furniture | 14:00 |
-| Tax auditor | carries a shield of files and can only be hurt from behind or by puddles and plants | 15:00 |
-
-Plus four more colleagues who, like the colleague with a cold and the micromanager, get in the way through their position:
-
-| Colleague | Where | Behaviour |
-|---|---|---|
-| Works council member | everywhere | The first hit on enemies near them bounces off |
-| Birthday colleague | Open-plan office | hands out pieces of cake that heal enemies. You can snatch them away |
-| System administrator | Server room | closes off an aisle with barrier tape for a few seconds |
-| Queue jumper | Canteen | takes a run-up and barges straight through, pushing other enemies aside |
-
-- **Difficulty:** New enemies should replace existing ones instead of being added on top, otherwise the day gets harder.
-
 ## New weapons
 Every weapon gets a piece of gear, a super weapon, a character of its own and a task to unlock it.
 
