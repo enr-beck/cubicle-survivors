@@ -126,6 +126,22 @@ export const ROLL = {
   every: 6,
   foeHp: { office: 1.08, server: 1.08, canteen: 1.18, executive: 1.18 },
 };
+/* Boss marathon: only bosses, one after the other, first those of 12:00, then 15:00, then 17:00.
+   Each fights on its own floor. Workday and stress don't apply.
+   requires: achievement needed to unlock it, money: pay, start: picks before the first boss,
+   xp: experience per level, always the same, hp: health of the bosses, whole numbers keep their full thousands,
+   rise: how much more damage the player takes with every boss defeated, as a share,
+   pause: seconds between two bosses, lift: the lift changes the floor this many seconds before the next one. */
+export const MARATHON = {
+  requires: 'manager',
+  money: 0.6,
+  start: 15,
+  xp: 25,
+  hp: 2,
+  rise: 0.05,
+  pause: 5,
+  lift: 1.2,
+};
 /* Training period: enemies take less by this share, for each weapon named here that is still locked.
    Without it, the first runs without the office chair and mass email would be much harder. */
 export const TRAINING = { relief: 0.2, weapons: ['chair', 'mail'] };

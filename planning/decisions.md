@@ -175,6 +175,28 @@ With the [extra effects for weak upgrades](#extra-effects-for-weak-upgrades) it 
 
 Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
 
+## Boss marathon
+A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
+
+- **Order:** first the four bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "twelve", `tests/check.js` reports that.
+- **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change.
+- **Only bosses:** no reinforcements and no events. Helpers that a boss calls still come, but bring no experience, otherwise farming them would be worthwhile. They leave with the boss.
+- **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
+- **Difficulty:** Bosses have twice the health and keep their full thousands. With every boss defeated, the player takes 5% more damage.
+- **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
+- **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €500 once.
+- **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
+- **Best marathon:** the number of bosses, with all twelve the time.
+
+Measured on 2026-12-26 with the smart bot, all weapons unlocked:
+
+| Character and upgrades | All twelve | Median length of a win |
+|---|---|---|
+| Office clerk, none | 28 of 160 (18%) | 4:49 |
+| Office clerk, all | 70 of 80 (88%) | 4:37 |
+
+Without upgrades, most runs end at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
+
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
 - **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.

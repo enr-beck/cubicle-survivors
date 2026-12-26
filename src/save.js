@@ -63,6 +63,8 @@ export function loadCareer() {
     /* enemies defeated per floor, see src/game/defeated.js */
     defeated: Object.fromEntries(Object.keys(PLACES).map((k) => [k, {}])),
     shift: null,
+    /* best marathon: bosses beaten and seconds */
+    marathon: null,
   };
   try {
     const o = JSON.parse(stored('career'));
@@ -92,6 +94,9 @@ export function loadCareer() {
       const usable = (kind, k) => Object.hasOwn(LOOKS[kind], k) && S.looks.owned.includes(k);
       if (usable('outfit', outfit)) S.looks.outfit = outfit;
       for (const k in PLACES) if (usable('floor', floors?.[k])) S.looks.floors[k] = floors[k];
+      const { beaten, t } = o.marathon || {};
+      if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
+        S.marathon = { beaten, t };
       S.winners = Object.keys(CHARACTERS).filter((k) => o.winners?.includes(k));
     }
   } catch (e) {}

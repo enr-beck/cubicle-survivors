@@ -97,6 +97,7 @@
         <button class="go" id="start" data-text="clockIn"></button>
         <div class="pair">
           <button class="alt todaily" data-text="dailyShift"></button
+          ><button class="alt" id="toMarathon" data-text="marathon"></button
           ><button class="alt toshop"></button>
         </div>
         <div class="links">
@@ -273,6 +274,17 @@
         </div>
         <button class="go" id="dstart"></button>
         <button class="alt" id="dback" data-text="back"></button>
+      </div>
+    </div>
+
+    <div class="over" id="marathon" hidden>
+      <div class="card">
+        <h2 data-text="marathon"></h2>
+        <p data-text="marathonIntro"></p>
+        <div id="lineup" aria-hidden="true"></div>
+        <dl id="ml"></dl>
+        <button class="go" id="mstart"></button>
+        <button class="alt" id="mback" data-text="back"></button>
       </div>
     </div>
 

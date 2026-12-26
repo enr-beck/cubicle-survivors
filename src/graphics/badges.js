@@ -376,4 +376,32 @@ export const BADGES = {
       dot(c, x, -9, 2.5, '#fff');
     }
   },
+  /* Finish flag with a crown on top of the pole */
+  marathon: (c) => {
+    line(
+      c,
+      [
+        [-17, -2],
+        [-17, -42],
+      ],
+      5,
+    );
+    box(c, -17, -40, 38, 26, 3, '#fff');
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 3; j++)
+        if ((i + j) % 2) box(c, -15.5 + i * 8.8, -38.5 + j * 7.7, 8.8, 7.7, 0, INK, false);
+    poly(
+      c,
+      [
+        [-25, -43],
+        [-27, -54],
+        [-21, -49],
+        [-17, -55],
+        [-13, -49],
+        [-7, -54],
+        [-9, -43],
+      ],
+      '#ffd94a',
+    );
+  },
 };

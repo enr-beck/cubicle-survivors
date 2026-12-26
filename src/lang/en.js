@@ -71,6 +71,9 @@ export default {
     foesDetails: 'Who you meet where',
     foesHint:
       'Anyone you have never defeated is only a shadow. Values are for 09:00 on a normal day without stress, regular enemies get tougher every hour. A speed of 100% is the basic speed of your character.',
+    marathon: 'Boss marathon',
+    marathonIntro:
+      'Twelve bosses, one after the other, and nobody else. The lift takes you from floor to floor. Your purchases count. Workday, stress and performance target do not apply here.',
     dailyIntro:
       "Today's shift is the same for everyone. Purchases don't count, but every weapon is available.",
     decline: 'Decline',
@@ -268,6 +271,21 @@ export default {
     retry: 'Try again',
     copied: 'Copied',
     copyFailed: 'Text is selected, please copy it yourself',
+  },
+  /* Boss marathon */
+  marathon: {
+    floor: (name) => 'Next stop: ' + name + '.',
+    won: 'The whole management, done!',
+    wonText: 'Twelve bosses in one go. Nobody is left to give you work.',
+    lost: (n, max) => 'Burnout at boss ' + n + ' of ' + max,
+    record: 'A new personal best!',
+    bosses: 'Bosses defeated',
+    progress: (n, max) => n + ' of ' + max,
+    time: 'Time',
+    best: 'Your best marathon',
+    noBest: 'none yet',
+    all: (time) => 'all in ' + time,
+    start: 'Start marathon',
   },
   result: {
     won: 'Finally, time to go home!',
@@ -800,5 +818,6 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Defeat the boss with the office clerk, intern, janitor and IT colleague.',
     },
     allstaff: { name: 'Company outing', text: 'Defeat the boss with every character.' },
+    marathon: { name: 'Clean sweep', text: 'Defeat all twelve bosses in the boss marathon.' },
   },
 };
