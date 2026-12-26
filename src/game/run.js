@@ -28,6 +28,7 @@ export function reset(d) {
   game.soup = [];
   game.ladles = [];
   game.surf = [];
+  game.strikes = [];
   game.chairs = [];
   game.cases = [];
   game.boss = game.surge = game.swap = null;
@@ -82,6 +83,7 @@ export function reset(d) {
     inv: 0,
     walk: 0,
     slow: 0,
+    door: null,
     watched: 0,
     /* Ausweichrolle: Richtung und Restzeit, Sekunden bis zur nächsten */
     roll: null,

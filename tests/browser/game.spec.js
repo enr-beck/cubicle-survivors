@@ -155,7 +155,7 @@ for (const [language, texts] of Object.entries({ de, en }))
       /* jede Figur, jedes Stockwerk, jeder Arbeitstag und jede Gruppe von Upgrades in der Statistik */
       S.rounds = Array.from({ length: 500 }, (_, i) => ({
         character: characters[i % characters.length],
-        place: ['office', 'server', 'canteen'][i % 3],
+        place: ['office', 'server', 'canteen', 'executive'][i % 4],
         day: i % 3,
         upgrades: i % 99,
         won: true,

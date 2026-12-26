@@ -15,7 +15,8 @@ Reference values without shop purchases, with all weapons unlocked:
 | Open-plan office | smart | 91 of 160 |
 | Open-plan office | random | 10 of 160, still without the roll |
 | Server room | smart | 89 of 160 |
-| Canteen | smart | 83 of 160 |
+| Canteen | smart | 83 of 160, measured again later 90 of 160 |
+| Executive floor | smart | 73 of 160, still with the bosses for 12:00 and 15:00 and the enemies from the office |
 
 Earlier measurements with the smart bot were between just over 50 and just under 70%, so such fluctuations are normal. With some shop purchases it won 5 of 9 runs each on Monday and at the end of quarter. The server room may be noticeably harder. The bot does not avoid the cables there, so it does worse than a human.
 
@@ -218,6 +219,9 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Winning in the server room:** It brings the achievement "Update postponed" with €250 and unlocks the canteen.
 - **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about a quarter of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
+
+- **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays 75% more and opens with a win in the canteen. It is not part of the daily shift yet, that follows with its own bosses and enemies, see [phase 002](phase-002-executive-floor.md).
+- **Executive board:** The boss of 17:00 consists of three members with 6,000 health each. The one who has the floor attacks and is fully vulnerable, only a quarter of the damage gets through to the others. The day is won once all three are defeated, other bosses in the room do not matter.
 
 ## Foam blaster
 - **Name:** Enrico's idea of a Nerf gun. "Nerf" is a registered trademark, hence the neutral name, "Schaumstoffblaster" in German.

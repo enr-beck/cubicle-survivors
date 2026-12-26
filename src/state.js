@@ -36,6 +36,8 @@ export const game = {
   soup: [],
   ladles: [],
   surf: [],
+  /* Share price and red pencil of the board */
+  strikes: [],
   kills: 0,
   dealt: {},
   hour: -1,

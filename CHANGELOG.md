@@ -4,6 +4,13 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.71] - 2026-12-26
+
+### Added
+- New place to work: the executive floor. It opens once you win in the canteen and pays 75% more. You are faster on polished marble, and revolving doors carry you to the other side. Nothing can hurt you inside, but enemies are flung out. ([#70](https://github.com/enr-beck/cubicle-survivors/pull/70))
+- New final boss: the board. Its three members protect each other, only the one who has the floor takes full damage. You win once all three are defeated. ([#70](https://github.com/enr-beck/cubicle-survivors/pull/70))
+- Five music tracks for the executive floor and the achievement “Voted out” for €350. ([#70](https://github.com/enr-beck/cubicle-survivors/pull/70))
+
 ## [0.1.70] - 2026-12-26
 
 ### Added

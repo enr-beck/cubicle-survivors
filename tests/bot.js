@@ -19,7 +19,22 @@
 
   /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.
      Kabel im Serverraum sieht er nicht, auch nicht die des Serverschranks. In der Kantine
-     weicht er dem Kellenschlag aus, aber weder Pfützen und Tabletts noch der Suppenwelle. */
+     weicht er dem Kellenschlag aus, aber weder Pfützen und Tabletts noch der Suppenwelle.
+     In der Chefetage sieht er Kurs und Rotstift, aber weder Drehtüren noch, wen der Schirm schützt. */
+
+  /* Points along the announced lines of the board, close enough to treat them as circles */
+  const linePoints = (s) =>
+    (s.strikes || []).flatMap(({ points }) =>
+      points.slice(1).flatMap(([x2, y2], i) => {
+        const [x1, y1] = points[i],
+          n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 24);
+        return Array.from({ length: n }, (_, j) => ({
+          x: x1 + ((x2 - x1) * j) / n,
+          y: y1 + ((y2 - y1) * j) / n,
+          r: 20,
+        }));
+      }),
+    );
   function steering(caution) {
     let memory = null,
       dangerSince = null,
@@ -68,6 +83,18 @@
           y += (dy / d) * caution * 12;
         }
       }
+      /* takes the shortest way out of every line of the board */
+      for (const strike of s.strikes || []) {
+        let closest = null,
+          l = 65;
+        for (const q of linePoints({ strikes: [strike] })) {
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < l) [closest, l] = [q, d];
+        }
+        if (!closest) continue;
+        x += ((p.x - closest.x || 0.1) / (l || 0.1)) * caution * 12;
+        y += ((p.y - closest.y) / (l || 0.1)) * caution * 12;
+      }
       let goal = null,
         nearest = 1e9;
       for (const g of s.gems) {
@@ -110,6 +137,7 @@
         zones = [
           ...(s.clouds || []).map((q) => ({ x: q.x, y: q.y, r: 64 })),
           ...(s.ladles || []).map((q) => ({ x: q.x, y: q.y, r: 80 })),
+          ...linePoints(s),
           ...s.foes.filter((e) => e.fuse > 0).map((e) => ({ x: e.x, y: e.y, r: 95 })),
         ],
         danger =

@@ -27,9 +27,11 @@ import { near, hit, hurt, regrid, spawn, txt } from './combat.js';
 import { fire } from './attacks.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
+import { updateBoards } from './board.js';
 import { glide, updateCanteen } from './canteen.js';
 import { updateClouds } from './colleagues.js';
 import { updateSwap } from './server-bosses.js';
+import { marbleFactor, revolve } from './executive.js';
 import { updateRoll } from './roll.js';
 import { flare, SLOW, updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
@@ -137,7 +139,7 @@ function walk(ix, iy, dt) {
     vy = 0;
   if (l > 0.12) {
     const s = min(1, l),
-      v = game.p.v * speedFactor() * (game.p.slow > 0 ? 0.64 : 1);
+      v = game.p.v * speedFactor() * marbleFactor(game.p) * (game.p.slow > 0 ? 0.64 : 1);
     game.p.dx = ix / l;
     game.p.dy = iy / l;
     vx = game.p.dx * v * s;
@@ -204,7 +206,9 @@ export function update(dt) {
   /* Spieler */
   updateSwap(dt);
   const [ix, iy] = input();
-  if (!updateRoll(ix, iy, dt)) walk(ix, iy, dt);
+  /* Rolling gets you past a revolving door or out of it */
+  if (updateRoll(ix, iy, dt)) game.p.door = null;
+  else if (!revolve(game.p, dt)) walk(ix, iy, dt);
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;
@@ -216,6 +220,8 @@ export function update(dt) {
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);
+  if (game.state !== 'play') return;
+  updateBoards(dt);
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;

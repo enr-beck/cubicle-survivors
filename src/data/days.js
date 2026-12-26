@@ -53,6 +53,13 @@ export const PLACES = {
       copier: { waffle: 1 },
     },
   },
+  executive: {
+    money: 1.75,
+    achievement: 'executive',
+    requires: 'canteen',
+    /* the chairwoman brings the two others along, see BOARD in foes.js */
+    bosses: { manager: 'ceo' },
+  },
 };
 export const EVENT = {
   fire: { t: 12 },
@@ -85,7 +92,7 @@ export const ROLL = {
   way: 180,
   last: 0.35,
   every: 6,
-  foeHp: { office: 1.08, server: 1.08, canteen: 1.18 },
+  foeHp: { office: 1.08, server: 1.08, canteen: 1.18, executive: 1.18 },
 };
 /* Einarbeitungszeit: Um diesen Anteil halten Gegner weniger aus, je Waffe, die hier genannt und noch gesperrt ist.
    Ohne sie wären die ersten Runden ohne Bürostuhl und Rundmail deutlich schwerer. */

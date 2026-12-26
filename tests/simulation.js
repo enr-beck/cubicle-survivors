@@ -1,5 +1,5 @@
 /* Misst die Schwierigkeit: Der Bot spielt viele Arbeitstage, verteilt auf mehrere Prozesse.
-   node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen]
+   node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|executive]
                             [--day 0|1|2] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--file src/main.js]

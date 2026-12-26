@@ -182,7 +182,7 @@ const FOE_LIGHTS = {
   update: [0, -70, 140, '#8fb8ff'],
   printer: [0, -60, 80, '#8ff0a8'],
 };
-const LAMP = { office: '#fff0c4', server: '#c4d4ff', canteen: '#ffe2a8' };
+const LAMP = { office: '#fff0c4', server: '#c4d4ff', canteen: '#ffe2a8', executive: '#ffe6bc' };
 /* Farbe, mit der das Bild gegen Abend abgetönt wird: Nachmittag, Sonnenuntergang, Dämmerung */
 const EVENING = {
   office: [
@@ -199,6 +199,11 @@ const EVENING = {
     [255, 255, 255],
     [255, 212, 178],
     [178, 138, 168],
+  ],
+  executive: [
+    [255, 255, 255],
+    [255, 210, 182],
+    [172, 138, 182],
   ],
 };
 const LX = 520,

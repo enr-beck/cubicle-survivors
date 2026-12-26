@@ -71,6 +71,10 @@ export function sfx(k) {
     tone(240, t, 0.16, 0.12, 'triangle', 520);
     tone(520, t + 0.14, 0.2, 0.08, 'triangle', 300);
   }
+  if (k === 'door')
+    for (const i of [0, 1, 2]) tone(300 - i * 40, t + i * 0.16, 0.18, 0.07, 'sine', 200);
+  if (k === 'gavel') for (const i of [0, 1]) tone(340, t + i * 0.15, 0.09, 0.16, 'triangle', 120);
+  if (k === 'pen') tone(1700, t, 0.22, 0.07, 'sawtooth', 500);
   if (k === 'splash') tone(420, t, 0.28, 0.16, 'sine', 90);
   if (k === 'hurt') tone(180, t, 0.22, 0.28, 'sawtooth', 60);
   if (k === 'boom') tone(130, t, 0.35, 0.3, 'sawtooth', 35);

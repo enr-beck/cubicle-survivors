@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.71] - 2026-12-26
+
+### Neu
+- Neuer Arbeitsplatz: die Chefetage. Sie öffnet sich nach einem Sieg in der Kantine und zahlt 75 % mehr Gehalt. Auf poliertem Marmor bist du schneller, und Drehtüren bringen dich auf die andere Seite. Darin kann dir nichts passieren, Gegner fliegen dagegen heraus.
+- Neuer Endboss: der Vorstand. Seine drei Mitglieder schützen sich gegenseitig, nur wer gerade das Wort hat, nimmt vollen Schaden. Du gewinnst, wenn alle drei besiegt sind.
+- Fünf Musikstücke für die Chefetage und der Erfolg „Abgewählt“ für 350 €.
+
 ## [0.1.70] - 2026-12-26
 
 ### Neu

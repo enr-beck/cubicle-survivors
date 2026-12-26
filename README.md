@@ -40,9 +40,9 @@ Controls:
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
 - Outfits and floor coverings to buy, only for looks
 - Performance target: stake money on a target before the workday and get double back
-- Three floors with their own enemies and bosses: open-plan office, server room and canteen
+- Four floors: open-plan office, server room, canteen and executive floor. The first three have their own enemies and bosses, the executive floor so far has its own final boss
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
-- 15 music tracks, five per floor, shuffled anew in every run
+- 20 music tracks, five per floor, shuffled anew in every run
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, and a micromanager under whose gaze weapons reload more slowly
 - Random events, bosses and achievements
 - Exact values when levelling up, for example "+40% damage"

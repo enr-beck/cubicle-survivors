@@ -2919,6 +2919,373 @@ export const ART = {
         dot(c, x, y + f * 5, 1.8, '#ff8a3c');
     },
   ],
+  /* Chairwoman: white trouser suit, necklace, tablet showing the share price */
+  ceo: [
+    124,
+    146,
+    scaled(
+      1.85,
+      person({
+        shirt: '#f4efe4',
+        dim: '#d3cab8',
+        legs: '#cfc6b4',
+        skin: '#e8b48e',
+        wide: 3,
+        tail: (c) => curl(c, '#c9ccd6', 'M-17-52Q-23-38-17-33L17-33Q23-38 17-52Z'),
+        front: (c) => {
+          poly(
+            c,
+            [
+              [-7, -37],
+              [7, -37],
+              [0, -22],
+            ],
+            '#2c2740',
+          );
+          for (const [x, y] of [
+            [-6, -34.5],
+            [-3, -32.5],
+            [0, -31.8],
+            [3, -32.5],
+            [6, -34.5],
+          ])
+            dot(c, x, y, 1.6, '#ffd94a');
+          box(c, 14, -31, 16, 13, 2, '#28324a');
+          trace(c, 'M17-22l3-4 3 2 4-5', '#8ff0a8', 1.8);
+        },
+        detail: (c) => {
+          trace(c, 'M-9-36L-2-20M9-36L2-20', undefined, 1.4);
+          dot(c, 0, -17.5, 1.3, '#ffd94a');
+          trace(c, 'M-13-28l5 0');
+        },
+        hair: (c) => curl(c, '#e3e5ec', 'M-18-44Q-23-73 0-73Q23-73 18-44Q15-55 7-60Q-8-58-18-44Z'),
+        top: (c) => {
+          trace(c, 'M-8-66Q-13-60-14-53M8-67Q13-62 14.5-55', '#a9aebd', 1.5);
+          line(
+            c,
+            [
+              [-2, -41],
+              [6, -41],
+            ],
+            2.4,
+            '#b5322f',
+          );
+          for (const x of [-15.5, 15.5]) dot(c, x, -42, 1.8, '#ffd94a');
+        },
+      }),
+    ),
+  ],
+  /* Finance: dark green suit, balding, huge red pencil */
+  cfo: [
+    124,
+    146,
+    scaled(
+      1.85,
+      person({
+        shirt: '#2f6b4f',
+        dim: '#235140',
+        legs: '#24483a',
+        skin: '#d99a72',
+        wide: 5,
+        bald: true,
+        front: (c) => {
+          poly(
+            c,
+            [
+              [-7, -37],
+              [7, -37],
+              [0, -20],
+            ],
+            '#fff',
+          );
+          poly(
+            c,
+            [
+              [-2, -36],
+              [2, -36],
+              [3, -26],
+              [0, -21],
+              [-3, -26],
+            ],
+            '#ffd94a',
+          );
+          /* Red pencil, pointing down */
+          poly(
+            c,
+            [
+              [21, -52],
+              [28, -52],
+              [28, -17],
+              [24.5, -9],
+              [21, -17],
+            ],
+            '#dc3a35',
+          );
+          box(c, 21, -55, 7, 6, 1.5, '#ffd94a');
+          poly(
+            c,
+            [
+              [22, -17],
+              [27, -17],
+              [24.5, -9],
+            ],
+            '#f3d5ae',
+            false,
+          );
+          dot(c, 23, -25, 4, '#d99a72', true);
+        },
+        detail: (c) => {
+          trace(c, 'M-8-36L-1-20M8-36L1-20', 'rgba(255,255,255,.3)', 1.6);
+          trace(c, 'M-15-24Q-9-20-3-22', '#ffd94a', 1.5);
+          trace(c, 'M23-47L23-29', 'rgba(255,255,255,.55)', 1.4);
+        },
+        hair: (c) => {
+          curl(c, '#5c5664', 'M-17-44Q-20-55-14-56L-12-46Z');
+          curl(c, '#5c5664', 'M17-44Q20-55 14-56L12-46Z');
+        },
+        top: (c) => curl(c, '#5c5664', 'M-5-41.5Q2-45.5 9-41.5Q2-39.5-5-41.5Z'),
+      }),
+    ),
+  ],
+  /* Human resources: purple suit, bun and glasses, a stack of notices under her arm */
+  chro: [
+    124,
+    150,
+    scaled(
+      1.85,
+      person({
+        shirt: '#7a55b0',
+        dim: '#5f4090',
+        legs: '#3a3550',
+        skin: '#8f5f45',
+        wide: 2,
+        tail: (c) => dot(c, 0, -71, 7.5, '#3a2430', true),
+        front: (c) => {
+          poly(
+            c,
+            [
+              [-6, -37],
+              [6, -37],
+              [0, -25],
+            ],
+            '#ffe3df',
+          );
+          poly(
+            c,
+            [
+              [8, -33],
+              [25, -36],
+              [28, -20],
+              [11, -17],
+            ],
+            '#d9c8f0',
+          );
+          poly(
+            c,
+            [
+              [6, -31],
+              [23, -34],
+              [26, -18],
+              [9, -15],
+            ],
+            '#fff',
+          );
+          line(
+            c,
+            [
+              [11, -26],
+              [20, -27.6],
+            ],
+            2,
+            '#dc3a35',
+          );
+          line(
+            c,
+            [
+              [12, -21],
+              [21, -22.6],
+            ],
+            1.8,
+            '#8c8494',
+          );
+        },
+        detail: (c) => {
+          trace(c, 'M-8-36L-1-23', 'rgba(255,255,255,.35)', 1.6);
+          dot(c, -9, -28, 2.2, '#ffd94a');
+        },
+        hair: (c) => curl(c, '#4a2f3c', 'M-17-47Q-22-70 0-70Q22-70 17-47Q14-58 2-61Q-12-58-17-47Z'),
+        top: (c) => {
+          for (const x of [-4, 8]) {
+            c.save();
+            c.lineWidth = 2;
+            c.strokeStyle = '#ffd94a';
+            c.beginPath();
+            c.arc(x, -48, 6, 0, TAU);
+            c.stroke();
+            c.restore();
+          }
+          trace(c, 'M-10-49l-5-1M14-49l3-1', '#ffd94a', 1.8);
+        },
+      }),
+    ),
+  ],
+  coin: [
+    26,
+    26,
+    (c) => {
+      dot(c, 0, -13, 9, '#ffd94a', true);
+      c.save();
+      c.lineWidth = 1.8;
+      c.strokeStyle = '#a8751a';
+      c.beginPath();
+      c.arc(0, -13, 5.5, 0, TAU);
+      c.stroke();
+      c.restore();
+      dot(c, -3.5, -16.5, 1.7, '#fff');
+    },
+  ],
+  /* Notice of dismissal in an envelope */
+  notice: [
+    32,
+    24,
+    (c) => {
+      box(c, -13, -20, 26, 17, 2, '#e6d8fa');
+      line(
+        c,
+        [
+          [-12, -19],
+          [0, -10],
+          [12, -19],
+        ],
+        2.2,
+      );
+      dot(c, 0, -9, 3, '#dc3a35');
+    },
+  ],
+  /* Dark wooden conference table with chairs */
+  longtable: [
+    184,
+    112,
+    (c) => {
+      for (const x of [-56, 0, 56]) {
+        box(c, x - 15, -106, 30, 32, 8, '#4a2f3c');
+        trace(c, `M${x - 7}-101L${x - 7}-82M${x + 7}-101L${x + 7}-82`, 'rgba(255,255,255,.16)');
+      }
+      box(c, -58, -34, 24, 31, 4, '#4d2a1c');
+      box(c, 34, -34, 24, 31, 4, '#4d2a1c');
+      box(c, -86, -44, 172, 14, 5, '#5b3222');
+      box(c, -86, -82, 172, 42, 12, '#7f4a2f');
+      trace(
+        c,
+        'M-76-70Q-40-74-8-70T70-72M-78-60Q-30-56 6-60T78-58M-70-49Q-34-52 4-49T66-50',
+        'rgba(60,26,14,.4)',
+      );
+      trace(c, 'M-80-76L74-76', 'rgba(255,226,180,.55)', 2.2);
+      trace(c, 'M-78-37L78-37', '#e0b04a', 2);
+      /* Papers, water and a microphone in the middle */
+      for (const x of [-60, 34]) {
+        poly(
+          c,
+          [
+            [x, -66],
+            [x + 19, -68],
+            [x + 21, -50],
+            [x + 2, -48],
+          ],
+          '#fff',
+        );
+        trace(c, `M${x + 5}-62l10-1M${x + 5.5}-57l11-1M${x + 6}-53l7-.7`, '#8c8494');
+        box(c, x + 25, -66, 8, 12, 2, '#b8e8f2');
+      }
+      dot(c, -6, -52, 8, '#4b4562', true, 4);
+      line(
+        c,
+        [
+          [-6, -53],
+          [2, -68],
+        ],
+        3,
+      );
+      dot(c, 3, -70, 3.4, '#8c8494', true);
+    },
+  ],
+  armchair: [
+    72,
+    70,
+    (c) => {
+      for (const x of [-20, 20]) box(c, x - 3, -9, 6, 8, 2, '#d9a93f');
+      box(c, -24, -62, 48, 44, 12, '#6b3d2c');
+      for (const [x, y] of [
+        [-11, -50],
+        [0, -46],
+        [11, -50],
+        [-6, -39],
+        [6, -39],
+      ])
+        dot(c, x, y, 1.8, '#3f2018');
+      trace(c, 'M-15-57Q0-61 13-57', 'rgba(255,220,190,.5)', 2.2);
+      box(c, -21, -30, 42, 22, 7, '#855039');
+      for (const s of [-1, 1]) box(c, s * 25 - 7, -38, 14, 31, 7, '#744231');
+    },
+  ],
+  /* Marble column with a golden base */
+  column: [
+    64,
+    164,
+    (c) => {
+      box(c, -25, -20, 50, 18, 4, '#d9a93f');
+      box(c, -17, -142, 34, 124, 3, '#e4ddd3');
+      trace(c, 'M-9-138L-9-22M0-138L0-22M9-138L9-22', 'rgba(90,74,100,.28)', 2.4);
+      trace(c, 'M-13-120Q-4-104-10-88T-2-58M8-74Q14-60 6-44', 'rgba(110,100,130,.35)', 1.4);
+      box(c, -25, -158, 50, 18, 4, '#d9a93f');
+      trace(c, 'M-20-152L14-152M-20-14L14-14', SHINE, 2);
+    },
+  ],
+  /* Palm in a golden pot */
+  goldplant: [
+    124,
+    124,
+    (c) => {
+      line(
+        c,
+        [
+          [0, -32],
+          [2, -78],
+        ],
+        8,
+      );
+      line(
+        c,
+        [
+          [0, -32],
+          [2, -78],
+        ],
+        4,
+        '#a86d45',
+      );
+      for (const a of [-1.75, 1.75, -1.1, 1.1, -0.45, 0.45]) {
+        c.save();
+        c.translate(2, -76);
+        c.rotate(a);
+        curl(c, a < 0 ? '#5cae5a' : '#3f8f4f', 'M0 2Q-13-18-3-42Q12-22 0 2Z');
+        trace(c, 'M0-3Q-3-20-3-36', 'rgba(20,60,36,.45)');
+        c.restore();
+      }
+      dot(c, 0, -35, 17, '#5a3825', true, 4.5);
+      poly(
+        c,
+        [
+          [-20, -35],
+          [20, -35],
+          [14, -2],
+          [-14, -2],
+        ],
+        '#e0b04a',
+      );
+      trace(c, 'M-18-28L18-28M-16-9L15-9', 'rgba(90,50,10,.45)', 2);
+      trace(c, 'M-12-23L-10-12', SHINE, 2.6);
+    },
+  ],
   table: [
     176,
     100,
@@ -4668,5 +5035,6 @@ for (const k of [
   'error packet drive router ad miniad log octopus backup virus cabinet hacker update rack',
   'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',
   'queue guest guest2 guest3 table traycart tray',
+  'ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

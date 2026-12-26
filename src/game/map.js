@@ -1,5 +1,5 @@
-/* Möbel je Stockwerk, dazu Kabel im Serverraum sowie Pfützen und Tablettbahnen in der Kantine. */
-import { hypot, floor, clamp, max } from '../util.js';
+/* Möbel je Stockwerk, dazu Kabel im Serverraum sowie Pfützen und Tablettbahnen in der Kantine, Marmor und Drehtüren in der Chefetage. */
+import { abs, hypot, floor, clamp, max } from '../util.js';
 import { game } from '../state.js';
 
 const chunks = new Map();
@@ -75,7 +75,50 @@ function diningHall(cx, cy, r) {
     }
   return a;
 }
-const LAYOUTS = { office: furniture, server: racks, canteen: diningHall };
+/* Executive floor: marble lanes through the carpet, horizontal in every second row of chunks and
+   vertical in every third column. half is half their width. */
+export const MARBLE = { half: 78, rows: 2, columns: 3 };
+const mod = (n, m) => ((n % m) + m) % m;
+export const marbleRow = (cy) => mod(cy, MARBLE.rows) === 1;
+export const marbleColumn = (cx) => mod(cx, MARBLE.columns) === 1;
+export const onMarble = ({ x, y }) => {
+  const cx = floor(x / CS + 0.5),
+    cy = floor(y / CS + 0.5);
+  return (
+    (marbleRow(cy) && abs(y - cy * CS) < MARBLE.half) ||
+    (marbleColumn(cx) && abs(x - cx * CS) < MARBLE.half)
+  );
+};
+/* Only revolving doors stand on the marble, furniture stands next to it on the carpet */
+function boardroom(cx, cy, r) {
+  const a = [],
+    X = cx * CS,
+    Y = cy * CS,
+    row = marbleRow(cy),
+    column = marbleColumn(cx);
+  a.doors = [];
+  if (row && r() < (column ? 0.8 : 0.3)) a.doors.push({ x: X, y: Y, dir: r() < 0.5 ? 1 : -1 });
+  for (const s of [-1, 1]) {
+    const x = X + s * (column ? 152 : 115),
+      n = r();
+    if (n < 0.5 && !column) a.push({ k: 'longtable', x, y: Y + 192, w: 84, h: 46, wide: true });
+    else if (n < 0.62) a.push({ k: 'armchair', x, y: Y + 170, w: 26, h: 24 });
+    else if (n < 0.8) a.push({ k: 'goldplant', x, y: Y + 176, w: 15, h: 16 });
+  }
+  if (!cx && !cy) return a;
+  /* Columns flank the lanes */
+  if (row && r() < 0.4)
+    for (const s of [-1, 1]) a.push({ k: 'column', x: X + s * 160, y: Y - 96, w: 20, h: 18 });
+  else if (!row && !column && r() < 0.4)
+    a.push({ k: 'armchair', x: X + (r() - 0.5) * 300, y: Y - 60 + r() * 60, w: 26, h: 24 });
+  return a;
+}
+const LAYOUTS = {
+  office: furniture,
+  server: racks,
+  canteen: diningHall,
+  executive: boardroom,
+};
 
 /* Stromstoß des Serverschranks: so lange warnen alle Kabel, so lange stehen sie dann unter Strom */
 export const SURGE = { warn: 1.4, live: 1.4 };

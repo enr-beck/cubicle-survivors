@@ -12,12 +12,12 @@ Seven floors are intended, each with a special feature of its own in the room. M
 | 3 | Canteen | slippery soup | Head cook | done |
 | 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | idea |
 | 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | idea |
-| 6 | Executive floor | revolving doors and marble | Executive board | in progress, see [phase 002](phase-002-executive-floor.md) |
+| 6 | Executive floor | revolving doors and marble | Executive board | playable, own bosses and enemies to follow, see [phase 002](phase-002-executive-floor.md) |
 | 7 | Underground car park | moving cars and barriers | The boss's company car | idea |
 
 - **Underground car park as the finale:** The board is defeated, now it is only a matter of getting to the car and going home.
 - **Closing credits:** Winning in the underground car park is followed by short closing credits with the real end of the workday.
-- **Executive floor first:** It is being built now as the fourth floor. The mail room and archive can be inserted before it later.
+- **Executive floor first:** It is the fourth floor for now. The mail room and archive can be inserted before it later.
 - **Keep in mind when inserting:**
   - Nobody loses anything they have unlocked. Anyone who can already play the executive floor keeps it, even if it afterwards only opens by winning in the archive.
   - Pay and difficulty follow the new order and are adjusted and measured again.

@@ -11,6 +11,7 @@ const days = [
   ['office', 'de'],
   ['server', 'en'],
   ['canteen', 'de'],
+  ['executive', 'en'],
 ].map(
   (options) =>
     new Promise((ok) =>
@@ -92,9 +93,10 @@ const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
-const { props } = await import('../src/game/map.js');
+const { props, onMarble, MARBLE, CS } = await import('../src/game/map.js');
+const { DOOR } = await import('../src/game/executive.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -1441,7 +1443,7 @@ const CHECKS = {
     assert(GAZE.turn < p.v / 230);
   },
   'Neue Kollegen: Sie kommen in jedem Stockwerk vor, höchstens zwei von jeder Sorte'() {
-    for (const place of ['office', 'server', 'canteen']) {
+    for (const place of Object.keys(DAYS.PLACES)) {
       startIdle();
       game.place = place;
       for (const k of ['sneezer', 'micromanager']) {
@@ -1993,6 +1995,193 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
+  'Chefetage: Möbel stehen nie auf dem Marmor, Drehtüren immer'() {
+    startIdle();
+    game.place = 'executive';
+    let doors = 0;
+    for (let i = -12; i < 12; i++)
+      for (let j = -12; j < 12; j++) {
+        const all = props(i, j);
+        for (const { x, y, w, h, k } of all)
+          for (const [u, v] of [
+            [x - w, y],
+            [x + w, y],
+            [x - w, y - h],
+            [x + w, y - h],
+            [x, y - h / 2],
+          ])
+            assert(!onMarble({ x: u, y: v }), `${k} in Feld ${i}, ${j}`);
+        for (const q of all.doors) assert(onMarble(q));
+        doors += all.doors.length;
+      }
+    assert(doors > 50);
+    assert(!onMarble(game.p));
+    assert(DOOR.r < MARBLE.half);
+  },
+  'Chefetage: Auf Marmor sind Spielfigur und Gegner schneller'() {
+    const way = (y) => {
+      const p = startIdle(),
+        right = () => [1, 0];
+      right.manual = true;
+      test.bot(right);
+      game.place = 'executive';
+      Object.assign(p, { x: 620, y });
+      const e = spawn('binder', 1050, y);
+      Object.assign(e, { v: 50 });
+      run(0.5);
+      return [p.x - 620, 1050 - e.x];
+    };
+    /* once on a lane, once between two lanes, without doors or furniture in between */
+    const [fast, slow] = [way(CS - 60), way(CS - 205)];
+    for (const i of [0, 1]) assert(Math.abs(fast[i] / slow[i] - 1.2) < 0.02, `${fast} ${slow}`);
+  },
+  'Chefetage: Die Drehtür setzt auf der anderen Seite ab, schadet Gegnern, aber nicht der Spielfigur'() {
+    const p = startIdle();
+    game.place = 'executive';
+    let door;
+    for (let i = 0; !door; i++) [door] = props(i, 1).doors;
+    Object.assign(p, { x: door.x - DOOR.r + 2, y: door.y });
+    run(DOOR.turn + 0.1);
+    assert(p.x > door.x + DOOR.r && Math.abs(p.y - door.y) < 20, `${p.x - door.x}`);
+    assert.strictEqual(p.hits, 0);
+    /* inside, nothing can hurt the player */
+    Object.assign(p, { x: door.x - 30, y: door.y, doorUntil: 0 });
+    step();
+    hurt(10);
+    assert.strictEqual(p.hits, 0);
+    run(DOOR.turn + 0.1);
+    const x = p.x;
+    run(0.5);
+    assert.strictEqual(p.x, x);
+    /* Enemies are thrown out, flying ones and bosses are left alone */
+    p.x = door.x + 500;
+    p.y = door.y + 150;
+    const [binder, mail, boss] = ['binder', 'mail', 'printer'].map((k) =>
+      spawn(k, door.x - DOOR.r + 2, door.y),
+    );
+    const { hp } = binder;
+    run(0.1);
+    assert(binder.door && !mail.door && !boss.door);
+    run(DOOR.turn);
+    assert(binder.hp <= hp - DOOR.foeDm);
+    /* the dodge roll gets you out */
+    Object.assign(p, { x: door.x - 30, y: door.y, doorUntil: 0, door: null });
+    game.foes = [];
+    step();
+    assert(p.door);
+    test.roll();
+    step();
+    assert(!p.door && p.roll);
+  },
+  'Vorstand: Immer einer hat das Wort, die anderen nehmen nur einen Teil des Schadens'() {
+    const { boss } = fight('ceo', 'executive');
+    step();
+    const { board } = boss;
+    assert.deepStrictEqual(board.members.map((e) => e.k).sort(), [...BOARD.members].sort());
+    const speakers = [];
+    for (let i = 0; i < 30 * 22; i++) {
+      step();
+      assert.strictEqual(board.members.filter((e) => !e.guarded).length, 1);
+      if (speakers.at(-1) !== board.speaker.k) speakers.push(board.speaker.k);
+    }
+    assert.deepStrictEqual(new Set(speakers).size, 3);
+    /* many hits, so critical ones do not matter */
+    const loss = (e) => {
+      const { hp } = e;
+      e.hp = 1e9;
+      for (let i = 0; i < 4000; i++) hit(e, 1);
+      const lost = 1e9 - e.hp;
+      e.hp = hp;
+      return lost;
+    };
+    const ratio = loss(board.members.find((e) => e.guarded)) / loss(board.speaker);
+    assert(Math.abs(ratio - BOARD.guard) < 0.03, `${ratio}`);
+  },
+  'Vorstand: Erst wenn alle drei besiegt sind, ist der Tag gewonnen'() {
+    for (const order of [
+      ['ceo', 'cfo', 'chro'],
+      ['chro', 'ceo', 'cfo'],
+    ])
+      for (const together of [false, true]) {
+        const { boss } = fight('ceo', 'executive');
+        test.S.achievements = [];
+        /* another boss does not change that */
+        const other = spawn('printer', 400, 300);
+        step();
+        const { members } = boss.board;
+        for (const [i, k] of order.entries()) {
+          assert.strictEqual(game.won, false);
+          hit(
+            members.find((e) => e.k === k),
+            1e9,
+          );
+          if (!together) step();
+          if (i === 2) continue;
+          assert(members.includes(game.boss) && !game.boss.dead);
+          assert(!game.gems.some((q) => q.k === 'parcel'));
+        }
+        assert.strictEqual(game.won, true);
+        assert.strictEqual(game.boss, null);
+        assert(!other.dead);
+        assert.strictEqual(game.gems.filter((q) => q.k === 'parcel').length, 1);
+        run(1.5);
+        assert.strictEqual(test.s.state, 'end');
+        assert(test.S.achievements.includes('executive'));
+      }
+  },
+  'Vorstand: Wer allein übrig ist, hat keinen Schutz mehr und behält das Wort'() {
+    const { boss } = fight('ceo', 'executive');
+    step();
+    const [, cfo, last] = boss.board.members;
+    hit(boss, 1e9);
+    hit(cfo, 1e9);
+    for (let i = 0; i < 300; i++) {
+      step();
+      assert(!last.guarded && boss.board.speaker === last);
+    }
+  },
+  'Vorstand: Kurs und Rotstift treffen nach der Ankündigung einmal und nur auf der Linie'() {
+    for (const [y, hits] of [
+      [0, 1],
+      [BOARD.width + 30, 0],
+    ]) {
+      const { p } = fight('ceo', 'executive');
+      game.foes = [];
+      const points = [
+        [-300, 0],
+        [300, 0],
+      ];
+      game.strikes = [{ k: 'pen', points, t: BOARD.warn.strike }];
+      p.y = y;
+      run(BOARD.warn.strike - 0.1);
+      assert.strictEqual(p.hits, 0);
+      run(0.6);
+      assert.strictEqual(p.hits, hits);
+      assert.strictEqual(game.strikes.length, 0);
+    }
+  },
+  'Vorstand: Jedes Mitglied greift auf seine Art an, beim Umstrukturieren tauschen alle die Plätze'() {
+    const { p, boss } = fight('ceo', 'executive');
+    step();
+    const { board } = boss,
+      seen = new Set();
+    let swapped = false;
+    for (let i = 0; i < 30 * 30; i++) {
+      /* never run out of health */
+      p.hp = p.mh;
+      const before = board.swap;
+      step();
+      for (const q of game.strikes) seen.add(q.k);
+      for (const q of game.bad) seen.add(q.k);
+      if (before && !board.swap) {
+        swapped = true;
+        for (const { e, x, y } of before.spots) assert(Math.hypot(e.x - x, e.y - y) < 30);
+        assert.strictEqual(new Set(before.spots.map((q) => q.x + ',' + q.y)).size, 3);
+      }
+    }
+    assert(swapped);
+    assert.deepStrictEqual([...seen].sort(), ['coin', 'course', 'notice', 'pen']);
+  },
   'Schreibtische: Alle drei sind gleich groß, damit das Hindernis zum Bild passt'() {
     for (const k of ['desk2', 'desk3'])
       assert.deepStrictEqual(ART[k].slice(0, 2), ART.desk.slice(0, 2), k);
@@ -2038,6 +2227,7 @@ const CHECKS = {
       ['office', 'printer', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
+      ['executive', 'printer', 'meeting', 'ceo'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
       assert.deepStrictEqual([from, to], [0, 480]);

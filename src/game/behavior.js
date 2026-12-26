@@ -6,9 +6,11 @@ import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid } from './map.js';
+import { boardMove } from './board.js';
 import { cookAttack, slip } from './canteen.js';
 import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
+import { marbleFactor, revolve } from './executive.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
 import { burst } from './debris.js';
@@ -100,6 +102,10 @@ export function brain(e, dt) {
     guestStep(e, dt);
     return;
   }
+  if (!e.f.fly && !e.f.boss && revolve(e, dt)) {
+    e.fl -= dt;
+    return;
+  }
   const dx = game.p.x - e.x,
     dy = game.p.y - e.y,
     d = hypot(dx, dy) || 1;
@@ -178,6 +184,7 @@ export function brain(e, dt) {
   if (e.k === 'cabinet') cabinetAttack(e, a);
   if (e.k === 'dishwasher' && !dishwasherAttack(e, a, dt)) v = 0;
   if (e.k === 'queue') [a, v] = queueMove(e, a, v, d, dt);
+  if (e.board) [a, v] = boardMove(e, a, v, d, dt);
   if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;
   if (e.k === 'update') {
@@ -253,7 +260,10 @@ export function brain(e, dt) {
     e.slow -= dt;
     v *= 0.45;
   }
-  if (!e.f.fly && !e.f.boss) [a, v] = slip(e, a, v, dt);
+  if (!e.f.fly && !e.f.boss) {
+    v *= marbleFactor(e);
+    [a, v] = slip(e, a, v, dt);
+  }
   e.x += (cos(a) * v + e.kx) * dt;
   e.y += (sin(a) * v + e.ky) * dt;
   const q = max(0, 1 - dt * 7);

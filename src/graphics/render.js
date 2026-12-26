@@ -2,6 +2,7 @@
 import {
   random,
   TAU,
+  PI,
   sin,
   floor,
   $,
@@ -34,13 +35,14 @@ import {
   trail,
 } from './effects.js';
 import { someEffects } from './level.js';
-import { COPY, FOE, GAZE, SNEEZE, VIRUS } from '../data/foes.js';
+import { BOARD, COPY, FOE, GAZE, SNEEZE, VIRUS } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
-import { cableState, CS, props } from '../game/map.js';
+import { cableState, CS, MARBLE, marbleColumn, marbleRow, props } from '../game/map.js';
+import { DOOR, doorAngle } from '../game/executive.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
@@ -139,6 +141,91 @@ FLOORS.canteen = tiled((x, u, v, i, j) => {
   x.lineWidth = 2;
   x.strokeRect(u, v, 64, 64);
 });
+/* Dark red carpet with small golden diamonds and a fine pile */
+FLOORS.executive = tiled((x, u, v, i, j) => {
+  x.fillStyle = (i + j) % 2 ? '#74414f' : '#6d3c4a';
+  x.fillRect(u, v, 64, 64);
+  for (let n = 0; n < 60; n++) {
+    x.fillStyle = n % 2 ? 'rgba(255,220,220,.045)' : 'rgba(40,8,26,.08)';
+    x.fillRect(u + random() * 60, v + random() * 58, 2, 3 + random() * 5);
+  }
+  x.strokeStyle = 'rgba(232,190,120,.17)';
+  x.lineWidth = 2;
+  x.beginPath();
+  x.moveTo(u + 32, v + 6);
+  x.lineTo(u + 58, v + 32);
+  x.lineTo(u + 32, v + 58);
+  x.lineTo(u + 6, v + 32);
+  x.closePath();
+  x.stroke();
+  x.fillStyle = 'rgba(232,190,120,.2)';
+  x.beginPath();
+  x.moveTo(u + 32, v + 26);
+  x.lineTo(u + 38, v + 32);
+  x.lineTo(u + 32, v + 38);
+  x.lineTo(u + 26, v + 32);
+  x.fill();
+});
+/* Polished slabs with veins. They also cover a bought floor, because you are faster on them. */
+const marble = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 4; j++) {
+      const u = i * 128,
+        v = j * 128;
+      x.save();
+      x.beginPath();
+      x.rect(u, v, 128, 128);
+      x.clip();
+      x.fillStyle = (i + j) % 2 ? '#b8b1ad' : '#aea7a5';
+      x.fillRect(u, v, 128, 128);
+      for (let n = 0; n < 4; n++) {
+        let a = u + random() * 128,
+          b = v;
+        x.strokeStyle = n % 2 ? 'rgba(92,84,104,.24)' : 'rgba(255,255,255,.3)';
+        x.lineWidth = 1 + random() * 2;
+        x.beginPath();
+        x.moveTo(a, b);
+        while (b < v + 128) x.lineTo((a += (random() - 0.35) * 34), (b += 12 + random() * 16));
+        x.stroke();
+      }
+      /* Shine and joint */
+      x.fillStyle = 'rgba(255,255,255,.1)';
+      x.beginPath();
+      x.moveTo(u + 18, v);
+      x.lineTo(u + 52, v);
+      x.lineTo(u + 8, v + 128);
+      x.lineTo(u - 26, v + 128);
+      x.fill();
+      x.restore();
+      x.strokeStyle = 'rgba(70,60,82,.35)';
+      x.lineWidth = 2;
+      x.strokeRect(u, v, 128, 128);
+    }
+  return g.createPattern(c, 'repeat');
+})();
+/* Visible marble lanes, with a golden trim towards the carpet */
+function drawMarble(a, b) {
+  const w = MARBLE.half,
+    rows = [],
+    columns = [];
+  for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++)
+    if (marbleRow(j)) rows.push(j * CS);
+  for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
+    if (marbleColumn(i)) columns.push(i * CS);
+  /* all trims first, then all slabs, so the crossings stay open */
+  for (const [extra, fill] of [
+    [7, 'rgba(40,14,28,.5)'],
+    [4, '#b58d45'],
+    [0, marble],
+  ]) {
+    g.fillStyle = fill;
+    for (const y of rows) g.fillRect(cam.x - a, y - w - extra, a * 2, (w + extra) * 2);
+    for (const x of columns) g.fillRect(x - w - extra, cam.y - b, (w + extra) * 2, b * 2);
+  }
+}
 /* Bild des mitgelieferten Bodens für die Auswahl im Personalbüro */
 export function placePreview(place) {
   const c = document.createElement('canvas');
@@ -165,6 +252,7 @@ function ground(a, b, t) {
     bought = S.looks.floors[place];
   g.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);
+  if (!outsideRun() && place === 'executive') drawMarble(a, b);
   if (!outsideRun()) drawDecor(place, cam.x, cam.y, a, b, bought);
   for (let i = floor((cam.x - a) / 520); i <= (cam.x + a) / 520 + 1; i++)
     for (let j = floor((cam.y - b) / 420); j <= (cam.y + b) / 420 + 1; j++) {
@@ -196,6 +284,13 @@ const TITLE_FURNITURE = {
   canteen: [
     ['table', -118, -84, 1.1],
     ['traycart', 158, -88, 1.2],
+  ],
+  /* the two other board members stand next to the chairwoman */
+  executive: [
+    ['goldplant', -176, -96, 1.1],
+    ['column', 190, -84, 1.1],
+    ['cfo', -72, -66, 1.05],
+    ['chro', 118, -66, 1.05],
   ],
 };
 /* Figuren auf dem Titelbild, wie sie im Großraumbüro stehen */
@@ -474,6 +569,172 @@ function watchedSign({ x, y }) {
   g.restore();
 }
 
+/* Revolving door: disc on the floor, then the rear wings, then the front ones. Whoever is inside stands between them. */
+function drawDoorFloor(q) {
+  dotE(q.x, q.y, DOOR.r + 5, DOOR.r + 5, INK);
+  dotE(q.x, q.y, DOOR.r + 2, DOOR.r + 2, '#d9a93f');
+  dotE(q.x, q.y, DOOR.r - 5, DOOR.r - 5, '#6f6677');
+  g.strokeStyle = 'rgba(255,255,255,.35)';
+  g.lineWidth = 3;
+  g.lineCap = 'round';
+  /* Arcs in the direction of rotation */
+  for (let i = 0; i < 3; i++) {
+    const a = doorAngle(q) + (i / 3) * TAU,
+      to = a + q.dir * 0.9;
+    g.beginPath();
+    g.arc(q.x, q.y, DOOR.r * 0.72, a, to, q.dir < 0);
+    g.stroke();
+  }
+}
+const GLASS = 74;
+function drawDoorWings(q, front) {
+  for (let i = 0; i < 4; i++) {
+    const a = doorAngle(q) + (i / 4) * TAU,
+      x = q.x + cos(a) * (DOOR.r - 5),
+      y = q.y + sin(a) * (DOOR.r - 5);
+    if (sin(a) > 0 !== front) continue;
+    g.beginPath();
+    g.moveTo(q.x, q.y);
+    g.lineTo(x, y);
+    g.lineTo(x, y - GLASS);
+    g.lineTo(q.x, q.y - GLASS);
+    g.closePath();
+    g.fillStyle = 'rgba(190,232,240,.3)';
+    g.fill();
+    g.lineJoin = 'round';
+    g.strokeStyle = INK;
+    g.lineWidth = 6;
+    g.stroke();
+    g.strokeStyle = '#d9a93f';
+    g.lineWidth = 3;
+    g.stroke();
+  }
+  if (!front) return;
+  for (const [w, c] of [
+    [11, INK],
+    [6, '#d9a93f'],
+  ])
+    line(
+      g,
+      [
+        [q.x, q.y],
+        [q.x, q.y - GLASS - 4],
+      ],
+      w,
+      c,
+    );
+}
+
+/* Share price and red pencil: first a warning that fills from start to end, then the strike */
+function drawStrike({ k, points, t }) {
+  const w = BOARD.width * 2;
+  g.lineCap = g.lineJoin = 'round';
+  if (t > 0) {
+    const part = (1 - t / BOARD.warn.strike) * (points.length - 1),
+      n = floor(part),
+      to = points[n + 1] || points[n],
+      done = [
+        ...points.slice(0, n + 1),
+        [
+          points[n][0] + (to[0] - points[n][0]) * (part - n),
+          points[n][1] + (to[1] - points[n][1]) * (part - n),
+        ],
+      ];
+    g.globalAlpha = 0.75;
+    line(g, points, w + 6, '#fff');
+    g.globalAlpha = 1;
+    line(g, points, w, '#8f2f3a');
+    line(g, done, w, '#ff5a4a');
+    return;
+  }
+  g.globalAlpha = clamp(1 + t / BOARD.live, 0, 1);
+  line(g, points, w + 10, INK);
+  line(g, points, w + 3, k === 'pen' ? '#dc3a35' : '#ffd94a');
+  line(g, points, w * 0.35, '#fff');
+  if (k === 'course') {
+    const [x, y] = points.at(-1),
+      [u, v] = points.at(-2),
+      a = atan2(y - v, x - u);
+    g.save();
+    g.translate(x, y);
+    g.rotate(a);
+    pen(g);
+    poly(
+      g,
+      [
+        [34, 0],
+        [-8, -30],
+        [-8, 30],
+      ],
+      '#ffd94a',
+    );
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+
+/* Links between the board members and a circle below the one who has the floor */
+function drawBoard(board, t) {
+  const left = board.members.filter((e) => !e.dead),
+    { speaker, swap } = board;
+  if (!speaker) return;
+  g.lineCap = 'round';
+  g.setLineDash([12, 10]);
+  g.lineDashOffset = calm ? 0 : t * 30;
+  for (const e of left)
+    if (e.guarded)
+      for (const [w, c] of [
+        [7, 'rgba(31,26,36,.5)'],
+        [3.5, '#ffd94a'],
+      ])
+        line(
+          g,
+          [
+            [speaker.x, speaker.y + speaker.r],
+            [e.x, e.y + e.r],
+          ],
+          w,
+          c,
+        );
+  g.setLineDash([]);
+  g.globalAlpha = 0.45;
+  dotE(speaker.x, speaker.y + speaker.r, 50, 21, '#ff8a3c');
+  g.globalAlpha = 1;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 3.5;
+  g.beginPath();
+  g.ellipse(speaker.x, speaker.y + speaker.r, 50, 21, 0, 0, TAU);
+  g.stroke();
+  if (swap)
+    for (const { e, x, y } of swap.spots)
+      if (!e.dead) drawMark(x, y + e.r, 46, 24, 1 - max(0, swap.t) / BOARD.warn.swap);
+}
+
+/* Golden shield over everyone who is protected right now */
+function drawUmbrella(x, y) {
+  g.save();
+  g.translate(x, y - 58);
+  g.beginPath();
+  g.ellipse(0, 58, 60, 20, 0, 0, PI);
+  g.bezierCurveTo(-66, -20, -62, -108, 0, -112);
+  g.bezierCurveTo(62, -108, 66, -20, 60, 58);
+  g.closePath();
+  g.fillStyle = 'rgba(255,217,74,.22)';
+  g.fill();
+  pen(g);
+  g.stroke();
+  g.strokeStyle = '#ffd94a';
+  g.lineWidth = 2;
+  g.stroke();
+  g.lineWidth = 5;
+  g.strokeStyle = 'rgba(255,255,255,.7)';
+  g.beginPath();
+  g.moveTo(-44, -28);
+  g.quadraticCurveTo(-40, -76, -14, -92);
+  g.stroke();
+  g.restore();
+}
+
 /* Virus-Mail: gestrichelt, wie nah man ihr kommen darf, nach dem Zünden die Reichweite der Explosion */
 function drawVirusMark(e) {
   if (e.fuse !== undefined) {
@@ -546,6 +807,13 @@ export function draw(t) {
       for (const q of soup) drawSoup(q);
     }
   for (const q of game.soup) drawSoup(q);
+  const doors = [];
+  for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
+    for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++)
+      doors.push(...(props(i, j).doors || []));
+  for (const q of doors) drawDoorFloor(q);
+  for (const board of new Set(game.foes.map((e) => e.board))) if (board) drawBoard(board, t);
+  for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
   for (const w of game.surf) drawSurf(w);
@@ -622,6 +890,10 @@ export function draw(t) {
     for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++)
       for (const q of props(i, j)) L.push([q.y, 1, q]);
   for (const e of game.foes) if (inV(e, 120)) L.push([e.y + e.r, 2, e]);
+  for (const q of doors) {
+    L.push([q.y - DOOR.r * 0.5, 7, q]);
+    L.push([q.y + DOOR.r * 0.75, 8, q]);
+  }
   L.push([game.p.y + 14, 3, game.p]);
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
   for (const o of trays) L.push([o.y + 18, 6, o]);
@@ -648,9 +920,15 @@ export function draw(t) {
           }
       } else {
         const k = o.k === 'desk' ? deskAt(o) : o.k;
+        /* the player stays visible behind the tall column */
+        if (k === 'column' && abs(game.p.x - o.x) < 34 && game.p.y < o.y && game.p.y > o.y - 170)
+          g.globalAlpha = 0.55;
         put(k, 0, o.x, o.y);
+        g.globalAlpha = 1;
         furnitureEffects(k, o.x, o.y, t);
       }
+    } else if (k >= 7) {
+      drawDoorWings(o, k === 8);
     } else if (k === 6) {
       drawTray(o, t);
     } else if (k === 5) {
@@ -774,6 +1052,7 @@ export function draw(t) {
       g.globalAlpha = 1;
       poses.push([o, pose]);
       foeLight(o);
+      if (o.guarded) drawUmbrella(o.x + j, y);
       if (o.k === 'update') {
         const u = o.load || 0;
         g.fillStyle = u > 0.8 ? '#dc3a35' : '#5cae5a';
@@ -795,7 +1074,7 @@ export function draw(t) {
       drawRing(o, y);
       const f = frameAt(o.walk || null, !calm && blinks(t));
       if (o.roll) drawRoll(o, y);
-      else if (!(o.inv > 0 && o.hurt <= 0 && floor(t * 18) % 2 && !calm))
+      else if (!(o.inv > 0 && !o.door && o.hurt <= 0 && floor(t * 18) % 2 && !calm))
         put(
           game.p.k,
           f,
