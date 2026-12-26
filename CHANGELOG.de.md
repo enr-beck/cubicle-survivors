@@ -2,13 +2,21 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.96] - 2026-12-26
+## [0.1.97] - 2026-12-26
 
 ### Neu
 - Jeder Boss hat jetzt einen eigenen Erfolg. Elf sind neu, zum Beispiel „Passwort geändert“ für den Hacker und „Braver Hund“ für den Wachhund. Sie bringen je 100 bis 250 €.
 
 ### Geändert
 - „Papierstau behoben“ zählt jetzt nur noch den Drucker und „Meeting vertagt“ nur noch das Meeting. Wer sie schon hat, behält sie.
+
+## [0.1.96] - 2026-12-26
+
+### Neu
+- Die Pause zeigt für jede Waffe eine Karte mit den aktuellen Werten und für jede Ausstattung, was sie insgesamt bringt.
+
+### Geändert
+- Statt nur der Boni stehen in der Pause jetzt alle Werte deiner Figur. Beim Überfahren oder Antippen siehst du, woher ein Wert kommt, zum Beispiel von Figur, Shop oder Ausstattung.
 
 ## [0.1.95] - 2026-12-26
 

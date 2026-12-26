@@ -1,40 +1,18 @@
-/* Weapons and gear: bar in the game, sidebar with all bonuses when picking and pausing,
-   explanation of every icon on hover, tap or with the tab key. */
+/* Weapons and gear: bar in the game, sidebar with bonuses when picking and all values when pausing,
+   explanation of every icon and value on hover, tap or with the tab key. */
 import { $, clamp, min, max } from '../util.js';
 import { icon } from '../graphics/sprites.js';
 import { WEAP, PASS, EI } from '../data/weapons.js';
-import { CHARACTERS, SLOTS } from '../data/career.js';
 import { texts, formatNumber } from '../i18n.js';
-import {
-  game,
-  pl,
-  fromGear,
-  mulD,
-  mulC,
-  critChance,
-  speedFactor,
-  armorFactor,
-  sizeFactor,
-  healing,
-  hitPause,
-  rollFactor,
-  mealFactor,
-  pickupRange,
-  experienceFactor,
-  payFactor,
-  weaponSlots,
-  gearSlots,
-  shop,
-  extraRolls,
-  extraShots,
-  durationFactor,
-  rangeFactor,
-  BASE,
-} from '../state.js';
-import { bonusList, percent, statusHints, traitList } from './traits.js';
+import { game, pl, fromGear, mulD, extraShots } from '../state.js';
+import { bonusList, statusHints, traitList } from './traits.js';
+import { currentBonuses, explainStat, statTable } from './stats.js';
+import { weaponRows } from './weapon-stats.js';
 
 const isEvolved = (k) => game.p.w[k] > 5;
 const weaponName = (k) => (isEvolved(k) ? texts.weapons[k].evolved : texts.weapons[k].name);
+
+const weaponImage = (k) => (isEvolved(k) && EI[k]) || WEAP[k].i;
 
 /* Weapons and gear separately. Without gear its group is missing. In the sidebar the icons are buttons. */
 function groups(tag) {
@@ -45,7 +23,7 @@ function groups(tag) {
       ? `<section class="${id}"><h3>${title}</h3><div class="row">${items.join('')}</div></section>`
       : '';
   const weapons = Object.entries(game.p.w).map(([k, level]) =>
-    slot(k, (isEvolved(k) && EI[k]) || WEAP[k].i, weaponName(k), level, isEvolved(k)),
+    slot(k, weaponImage(k), weaponName(k), level, isEvolved(k)),
   );
   const gear = Object.entries(game.p.p).map(([k, level]) =>
     slot(k, PASS[k].i, texts.gear[k].name, level),
@@ -58,45 +36,61 @@ export function slots() {
   $('slots').innerHTML = groups('div');
 }
 
-/* without rounding errors of the decimals, otherwise it would sometimes say "+0" */
-const rounded = (n) => Math.round(n * 100) / 100;
+/* What a piece of gear gives at its current level */
+const gearBonuses = (k) =>
+  traitList(
+    bonusList(
+      Object.fromEntries(
+        Object.keys(PASS[k].gives).map((field) => [field, fromGear(field, { [k]: pl(k) })]),
+      ),
+    ),
+  );
 
-/* Sum of character, shop, gear and small bonuses, compared with the office clerk on the first day */
-export const currentBonuses = () => [
-  ...bonusList({
-    hp: game.p.mh - CHARACTERS.hero.hp,
-    regen: rounded(healing() - BASE.healing),
-    meal: percent(mealFactor()),
-    armor: percent(armorFactor()),
-    hitPause: rounded(hitPause() - BASE.hitPause),
-    roll: percent(rollFactor()),
-    v: percent((game.p.v / BASE.speed) * speedFactor()),
-    dmg: percent(mulD()),
-    crit: critChance() - BASE.crit,
-    cd: percent(mulC()),
-    range: percent(rangeFactor()),
-    duration: percent(durationFactor()),
-    size: percent(sizeFactor()),
-    pierce: fromGear('pierce'),
-    blasterShots: extraShots('blaster'),
-    shots: extraShots('stapler'),
-    mag: percent(pickupRange() / BASE.pickup),
-    /* with one decimal place, one level of the training course gives less than 1% */
-    xp: Math.round((experienceFactor() - 1) * 1000) / 10,
-    pay: percent(payFactor()),
-    rolls: extraRolls(),
-    vetoes: shop('veto'),
-    weapons: weaponSlots() - SLOTS,
-    gear: gearSlots() - SLOTS,
-  }),
-  ...(game.p.rev ? [{ text: texts.upgrades.sicknote.name, good: true }] : []),
-];
+/* Words that only fit on a narrow card in smaller type */
+const LONG_WORD = /\S{17}/;
 
+/* Weapons and gear with their current values, the explanation has the rest */
+function cards() {
+  const card = (k, image, name, level, body) =>
+      `<button class="item ${isEvolved(k) ? 'evo' : ''}" data-k="${k}"><img src="${icon(image)}" alt=""><strong class="${LONG_WORD.test(name) ? 'long' : ''}">${name}</strong><em>${level}</em>${body}</button>`,
+    group = (id, title, items) =>
+      items.length
+        ? `<section class="${id}"><h3>${title}</h3><div class="items">${items.join('')}</div></section>`
+        : '',
+    level = (n) => texts.offers.level(n);
+  return (
+    group(
+      'weapons',
+      texts.hud.weapons,
+      Object.entries(game.p.w).map(([k, n]) =>
+        card(
+          k,
+          weaponImage(k),
+          weaponName(k),
+          isEvolved(k) ? texts.equipment.promoted : level(n),
+          weaponRows(k),
+        ),
+      ),
+    ) +
+    group(
+      'gear',
+      texts.hud.gear,
+      Object.entries(game.p.p).map(([k, n]) =>
+        card(k, PASS[k].i, texts.gear[k].name, level(n), gearBonuses(k)),
+      ),
+    )
+  );
+}
+
+/* The pause has room for all values, when picking the bonuses are enough */
 export function showEquipment(screen) {
-  const bonuses = currentBonuses();
   $(screen).querySelector('.equipment').innerHTML =
-    groups('button') +
-    `<section><h3>${texts.ui.bonuses}</h3>${bonuses.length ? traitList(bonuses) : `<p>${texts.equipment.none}</p>`}</section>`;
+    screen === 'pause' ? cards() + statTable() : groups('button') + bonusSection();
+}
+
+function bonusSection() {
+  const bonuses = currentBonuses();
+  return `<section><h3>${texts.ui.bonuses}</h3>${bonuses.length ? traitList(bonuses) : `<p>${texts.equipment.none}</p>`}</section>`;
 }
 
 /* Explanation of a weapon or piece of gear you currently have */
@@ -105,14 +99,10 @@ export function explain(k) {
     lines = (...items) => items.map((s) => `<p>${s}</p>`).join('');
   if (PASS[k]) {
     const level = pl(k),
-      gives = Object.keys(PASS[k].gives || {}).map((field) => [
-        field,
-        fromGear(field, { [k]: level }),
-      ]),
       weapon = Object.keys(WEAP).find((w) => WEAP[w].mate === k);
     return (
       `<strong>${t.title(texts.gear[k].name, texts.offers.level(level))}</strong>` +
-      traitList(bonusList(Object.fromEntries(gives))) +
+      gearBonuses(k) +
       lines(
         t.perLevel(texts.gear[k].text),
         ...(game.p.w[weapon] && !isEvolved(weapon)
@@ -142,12 +132,12 @@ export function hideTip() {
   $('tip').hidden = true;
 }
 
-/* the icon currently being explained */
+/* the icon or value currently being explained */
 let explained = null;
 
 function showTip(slot) {
   explained = slot;
-  $('tip').innerHTML = explain(slot.dataset.k);
+  $('tip').innerHTML = slot.dataset.stat ? explainStat(slot.dataset.stat) : explain(slot.dataset.k);
   $('tip').hidden = false;
   placeTip();
 }
@@ -171,7 +161,7 @@ function placeTip() {
 }
 
 for (const screen of ['level', 'pause']) {
-  const slotOf = (e) => e.target.closest('.equipment .slot'),
+  const slotOf = (e) => e.target.closest('.equipment :is(.slot, .item, .stat)'),
     show = (e) => {
       const slot = slotOf(e);
       if (slot) showTip(slot);
