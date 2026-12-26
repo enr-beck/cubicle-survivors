@@ -1,4 +1,4 @@
-/* Installierte App: Start ohne Netz und Wechsel auf eine neue Version. */
+/* Installed app: starting without a network and switching to a new version. */
 import { cp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test, expect } from './fixtures.js';
@@ -7,11 +7,11 @@ import { DIST } from './server.js';
 
 const waitForWorker = (page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
-/* So meldet der Browser, dass die App aus dem Hintergrund zurückkommt */
+/* This is how the browser reports that the app comes back from the background */
 const comeBack = (page) =>
   page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-/* Kopie des Builds, die sich in Titel und Version unterscheidet */
+/* Copy of the build that differs in title and version */
 async function buildNewVersion(folder) {
   await cp(DIST, folder, { recursive: true });
   const replace = async (name, search, replacement) => {
@@ -20,12 +20,12 @@ async function buildNewVersion(folder) {
     expect(source).toMatch(search);
     await writeFile(file, source.replace(search, replacement));
   };
-  await replace('index.html', /<title>.*<\/title>/, '<title>Neue Version</title>');
+  await replace('index.html', /<title>.*<\/title>/, '<title>New version</title>');
   await replace('index.html', /name="version" content="\w+"/, 'name="version" content="new"');
   await replace('service-worker.js', /^const VERSION = .*;/, 'const VERSION = "new";');
 }
 
-test('App startet ohne Netz und übernimmt eine neue Version', async ({
+test('App starts without a network and takes over a new version', async ({
   page,
   server,
   press,
@@ -38,7 +38,7 @@ test('App startet ohne Netz und übernimmt eine neue Version', async ({
   await press(page.locator('#start'));
   await expect(page.locator('#clock')).toHaveText('09:01');
 
-  /* Neue Version erscheint während der Runde: Sie wird geladen, die Runde läuft aber weiter */
+  /* A new version appears during the run: it is loaded, but the run goes on */
   const newVersion = testInfo.outputPath('new-version');
   await buildNewVersion(newVersion);
   server.root = newVersion;
@@ -49,39 +49,39 @@ test('App startet ohne Netz und übernimmt eine neue Version', async ({
     .toEqual(['cubicle-survivors-files-new']);
   await waitForWorker(page);
   await expect(page.locator('#hud')).toBeVisible();
-  await expect(page).not.toHaveTitle('Neue Version');
+  await expect(page).not.toHaveTitle('New version');
 
-  /* Der Hinweis zum Neuladen wartet das Ende der Runde ab, auch in der Pause */
+  /* The notice about reloading waits for the end of the run, also in the pause menu */
   const notice = page.locator('#update');
   await press(page.locator('#pau'));
   await expect(page.locator('#pause')).toBeVisible();
   await expect(notice).toBeHidden();
   await press(page.locator('#quit'));
   await expect(notice).toBeVisible();
-  /* Der Knopf nimmt erst nach einem Moment etwas an */
+  /* The button only reacts after a moment */
   await page.locator('#reload').click({ trial: true });
   expect(await page.evaluate(findTextProblems, '#update')).toEqual([]);
 
-  /* Er bleibt auf den anderen Bildschirmen und verdeckt sie nicht */
+  /* It stays on the other screens and does not cover them */
   await press(page.locator('#end .toshop'));
   await press(page.locator('#back'));
   const [bar, title] = [await notice.boundingBox(), await page.locator('#title').boundingBox()];
   expect(title.y).toBeGreaterThanOrEqual(bar.y + bar.height);
   await comeBack(page);
-  await expect(page).not.toHaveTitle('Neue Version');
+  await expect(page).not.toHaveTitle('New version');
   await press(page.locator('#reload'));
-  await expect(page).toHaveTitle('Neue Version');
+  await expect(page).toHaveTitle('New version');
   await expect(page.locator('#start')).toBeVisible();
   await expect(notice).toBeHidden();
 
-  /* und gilt danach auch ohne Netz */
+  /* and after that it also works without a network */
   server.online = false;
   await page.reload();
-  await expect(page).toHaveTitle('Neue Version');
+  await expect(page).toHaveTitle('New version');
   await expect(page.locator('#start')).toBeVisible();
 });
 
-test('Hinweis auf eine neue Version erscheint von selbst und ist mit dem Controller erreichbar', async ({
+test('Notice about a new version appears by itself and can be reached with the controller', async ({
   page,
   server,
 }, testInfo) => {
@@ -97,14 +97,14 @@ test('Hinweis auf eine neue Version erscheint von selbst und ist mit dem Control
   const notice = page.locator('#update');
   await expect(notice).toBeHidden();
 
-  /* Das Spiel bleibt offen und sieht regelmäßig nach */
+  /* The game stays open and checks regularly */
   const newVersion = testInfo.outputPath('new-version');
   await buildNewVersion(newVersion);
   server.root = newVersion;
   await page.clock.fastForward('05:01');
   await expect(notice).toBeVisible();
 
-  /* Mit dem Controller geht es nach oben zum Hinweis */
+  /* The controller leads up to the notice */
   const tap = async (button) => {
     for (const pressed of [true, false]) {
       await page.evaluate(([i, on]) => (window.pad.buttons[i].pressed = on), [button, pressed]);
@@ -118,23 +118,20 @@ test('Hinweis auf eine neue Version erscheint von selbst und ist mit dem Control
     await tap(UP);
   }
   await expect(page.locator('#reload')).toBeFocused();
-  await tap(A).catch(() => {}); /* die Seite lädt dabei neu */
-  await expect(page).toHaveTitle('Neue Version');
+  await tap(A).catch(() => {}); /* the page reloads here */
+  await expect(page).toHaveTitle('New version');
   await expect(notice).toBeHidden();
 });
 
-test('Wer schon die neue Version lädt, bekommt keinen Hinweis', async ({
-  page,
-  server,
-}, testInfo) => {
+test('Loading the new version directly shows no notice', async ({ page, server }, testInfo) => {
   await page.goto(server.url);
   await waitForWorker(page);
   const newVersion = testInfo.outputPath('new-version');
   await buildNewVersion(newVersion);
   server.root = newVersion;
-  /* Die Seite kommt neu aus dem Netz, der Service Worker zieht erst danach nach */
+  /* The page comes fresh from the network, the service worker only catches up afterwards */
   await page.reload();
-  await expect(page).toHaveTitle('Neue Version');
+  await expect(page).toHaveTitle('New version');
   await expect
     .poll(() => page.evaluate(() => caches.keys()))
     .toEqual(['cubicle-survivors-files-new']);

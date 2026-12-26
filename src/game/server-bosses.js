@@ -1,4 +1,4 @@
-/* Angriffe der Bosse im Serverraum: Serverschrank und Hacker. */
+/* Attacks of the bosses in the server room: server cabinet and hacker. */
 import { TAU, max, sin, cos, rnd } from '../util.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
@@ -7,9 +7,9 @@ import { solid, SURGE } from './map.js';
 import { spawn, shoot } from './combat.js';
 import { burst } from './debris.js';
 
-/* Wie lange der Hacker die vertauschte Steuerung ankündigt und wie lange sie dann gilt, in Sekunden */
+/* How long the hacker announces the swapped controls and how long they then last, in seconds */
 export const SWAP = { warn: 1.6, last: 2.6 };
-/* So lange ist zu sehen, wo der Hacker gleich auftaucht */
+/* How long you can see where the hacker is about to appear */
 const TELEPORT = 1;
 
 const talk = (e, text) => {
@@ -17,12 +17,12 @@ const talk = (e, text) => {
   e.sayT = 1.8;
 };
 
-/* sieben Geschosse gefächert in Richtung a */
+/* seven projectiles fanned out in the direction a */
 const fan = (k, e, a, v, dm) => {
   for (let i = -3; i < 4; i++) shoot(k, e.x, e.y, a + i * 0.19, v, dm);
 };
 
-/* a ist die Richtung zur Spielfigur. */
+/* a is the direction to the player. */
 export function cabinetAttack(e, a) {
   if (e.act > 0) return;
   e.n++;
@@ -31,7 +31,7 @@ export function cabinetAttack(e, a) {
   /* With a second cabinet around, only one switches its cables on at a time */
   if (m === 1 && game.surge) e.act = 0.6;
   else if (m === 1) {
-    /* Eigene Kabel im Stern, eines davon auf die Spielfigur gerichtet. Alle Kabel im Raum gehen mit an. */
+    /* Its own cables in a star, one of them aimed at the player. All cables in the room come on too. */
     const cables = Array.from({ length: 6 }, (_, i) => {
       const c = cos(a + (i / 6) * TAU),
         s = sin(a + (i / 6) * TAU);
@@ -45,7 +45,7 @@ export function cabinetAttack(e, a) {
       };
     });
     game.surge = { by: e, from: game.T, cables };
-    /* der nächste Angriff kommt, während die Kabel noch unter Strom stehen */
+    /* the next attack comes while the cables are still live */
     e.act = SURGE.warn + 0.4;
     talk(e, texts.surge);
     sfx('power');
@@ -55,7 +55,7 @@ export function cabinetAttack(e, a) {
   } else for (let i = 0; i < 16; i++) shoot('popup', e.x, e.y, a + (i / 16) * TAU, 150, 12);
 }
 
-/* Liefert false, solange der Hacker stehen bleibt. */
+/* Returns false while the hacker stands still. */
 export function hackerAttack(e, a, dt) {
   if (e.port) {
     e.port.t -= dt;
@@ -83,7 +83,7 @@ export function hackerAttack(e, a, dt) {
     e.act += TELEPORT;
     sfx('power');
   } else if (m === 2) {
-    /* in den Überstunden kann es zwei Hacker geben, vertauscht wird aber nur einmal */
+    /* there can be two hackers in overtime, but the controls are only swapped once */
     if (!game.swap) {
       game.swap = { by: e, warn: SWAP.warn, t: SWAP.last };
       e.act = SWAP.warn + SWAP.last + 0.4;

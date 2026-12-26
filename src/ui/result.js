@@ -1,4 +1,4 @@
-/* Ende einer Runde: Gehalt, Bestwerte und Ergebnis zum Teilen. */
+/* End of a run: pay, best values and result to share. */
 import { $, clock, max, pick, min, floor } from '../util.js';
 import { texts, euro, formatNumber, formatDate } from '../i18n.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
@@ -25,7 +25,7 @@ export const showBest = () => {
     ? texts.title.best(best.won, clock(best.t), best.k)
     : texts.title.noBest;
 };
-/* Gesamtlohn der Runde, bereits Ausgezahltes wird abgezogen, damit Überstunden nicht doppelt zählen */
+/* Total pay of the run, what has already been paid out is deducted, so that overtime does not count twice */
 const wage = () =>
   Math.round(
     (game.T / 6 + game.kills / 40 + game.bonus + (game.won ? 150 : 0)) *
@@ -130,7 +130,7 @@ function recordDaily(win) {
       (win ? 2000 + max(0, floor((720 - game.T) * 10)) : 0),
     previous = S.shift?.d === q.d ? S.shift : null,
     n = (previous?.n || 0) + 1;
-  /* gespeichert werden nur die Werte, der Text dazu entsteht beim Anzeigen in der gewählten Sprache */
+  /* only the values are stored, the text for them is created when displayed in the selected language */
   S.shift =
     !previous || points > previous.p
       ? { d: q.d, p: points, n, run: { t: game.T, k: game.kills, won: win, n } }

@@ -1,4 +1,4 @@
-/* Kollegen, die über ihre Position stören: erkältete Kollegin und Mikromanagerin. */
+/* Colleagues who get in the way through their position: colleague with a cold and micromanager. */
 import { abs, atan2, cos, hypot, sin, max, min, pick, PI, TAU } from '../util.js';
 import { SNEEZE, GAZE } from '../data/foes.js';
 import { texts } from '../i18n.js';
@@ -6,14 +6,14 @@ import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { near, hit, hurt } from './combat.js';
 
-/* Wo die Wolke entsteht, wenn e in seine Richtung ang niest */
+/* Where the cloud forms when e sneezes in its direction ang */
 export const cloudSpot = (e) => ({
   x: e.x + cos(e.ang) * SNEEZE.ahead,
   y: e.y + sin(e.ang) * SNEEZE.ahead,
 });
 
-/* Die erkältete Kollegin holt Luft, dabei steht ihre Richtung fest. Danach niest sie.
-   a und d sind Richtung und Abstand zur Spielfigur. Rückgabe: ob sie gerade steht. */
+/* The colleague with a cold takes a breath, which fixes her direction. Then she sneezes.
+   a and d are the direction and distance to the player. Returns whether she is standing still. */
 export function sneeze(e, a, d) {
   if (e.act > 0) return e.inhale;
   if (e.inhale) {
@@ -33,7 +33,7 @@ export function sneeze(e, a, d) {
   return e.inhale;
 }
 
-/* Wolken schaden der Spielfigur und allen Gegnern außer Bossen und der, die geniest hat. */
+/* Clouds hurt the player and all enemies except bosses and the one who sneezed. */
 export function updateClouds(dt) {
   for (const q of game.clouds) {
     q.t -= dt;
@@ -49,8 +49,8 @@ export function updateClouds(dt) {
   game.clouds = game.clouds.filter((q) => q.t > 0);
 }
 
-/* Die Mikromanagerin dreht ihren Blick nur langsam zur Spielfigur, man kann also um sie herumlaufen.
-   Bei Feueralarm und Stromausfall schaut sie nicht hin. */
+/* The micromanager only turns her gaze slowly towards the player, so you can walk around her.
+   During a fire alarm and power cut she does not look. */
 export function watch(e, a, d, dt) {
   e.gaze ??= a;
   const turn = ((((a - e.gaze + PI) % TAU) + TAU) % TAU) - PI;

@@ -1,4 +1,4 @@
-/* Spielstand im Browserspeicher. */
+/* Save in browser storage. */
 import { max, floor, clamp } from './util.js';
 import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
@@ -16,7 +16,7 @@ export const save = () => {
 /* Unknown stress levels become valid ones */
 const level = (n) => clamp(floor(+n) || 0, 0, STRESS.length);
 
-/* Übernimmt nur Runden mit bekannten Kennungen */
+/* Only takes over runs with known IDs */
 const loadRounds = (list) =>
   (Array.isArray(list) ? list : [])
     .filter(
@@ -38,7 +38,7 @@ const loadRounds = (list) =>
     }))
     .slice(-ROUND_LIMIT);
 
-/* Liest den Spielstand aus dem Browserspeicher, ungültige Werte werden verworfen. */
+/* Reads the save from browser storage, invalid values are discarded. */
 export function loadCareer() {
   const S = {
     money: 0,
@@ -53,11 +53,11 @@ export function loadCareer() {
     /* chosen stress level and the highest unlocked one per floor, see src/game/stress.js */
     stress: 0,
     maxStress: {},
-    /* gekaufte Outfits und Böden, getragenes Outfit und Boden je Stockwerk */
+    /* outfits and floor coverings bought, outfit worn and floor covering per floor */
     looks: { owned: [], outfit: '', floors: {} },
-    /* Zielvereinbarung für den nächsten Tag: Ziel k und Einsatz stake */
+    /* Performance target for the next day: target k and stake */
     goal: null,
-    /* gespielte Runden für die Statistik, siehe src/game/statistics.js */
+    /* runs played for the statistics, see src/game/statistics.js */
     rounds: [],
     shift: null,
   };

@@ -1,4 +1,4 @@
-/* Anzeigen während des Spiels. */
+/* Displays during the game. */
 import { $, max, min, clamp, clock } from '../util.js';
 import { texts } from '../i18n.js';
 import { GOALS } from '../data/goals.js';
@@ -16,7 +16,7 @@ const set = (k, v, fn) => {
   }
 };
 
-/* Fortschrittsbalken: Füllung bis zur aktuellen Uhrzeit, darauf die Bosse */
+/* Progress bar: filled up to the current time, with the bosses on it */
 function progress() {
   const { from, to, bosses } = daySection(game.T, game.place, game.won),
     percent = (t) => clamp(((t - from) / (to - from)) * 100, 0, 100);
@@ -35,7 +35,7 @@ function progress() {
   set('m', marks.join(''), (v) => ($('marks').innerHTML = v));
 }
 
-/* Knopf für die Ausweichrolle, sichtbar nur auf Geräten mit Touch */
+/* Button for the dodge roll, only visible on devices with touch */
 function rollButton() {
   set('i', icon('rollchair'), (v) => ($('roll').firstElementChild.src = v));
   set('u', Math.ceil((game.p.rollWait / rollPause()) * 100), (v) => {
@@ -65,7 +65,7 @@ export function hud() {
     Math.round((game.p.xp / game.p.need) * 200) / 2,
     (v) => ($('xp').firstChild.style.width = min(100, v) + '%'),
   );
-  /* Strich auf dem Lebensbalken beim Ziel, nicht zu tief zu fallen */
+  /* Line on the health bar for the target of not dropping too low */
   set('g', game.goal?.k === 'health' && game.goal.status === 'open', (v) => {
     $('hp').className = v ? 'goal' : '';
     $('hp').style.setProperty('--limit', GOALS.health.limit * 100 + '%');

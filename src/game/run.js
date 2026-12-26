@@ -1,4 +1,4 @@
-/* Beginn einer neuen Runde. */
+/* Start of a new run. */
 import { random, seededRandom } from '../util.js';
 import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
@@ -63,7 +63,7 @@ export function reset(d) {
   game.place = h.place;
   game.stress = d ? 0 : currentStress();
   game.rolls = 3 + extraRolls();
-  /* Einmal streichen darf jeder, auch in der täglichen Schicht */
+  /* Everyone may dismiss once, also in the daily shift */
   game.vetoes = 1 + shop('veto');
   game.banned = [];
   const mh = game.character.hp + 4 * shop('cushion');
@@ -87,7 +87,7 @@ export function reset(d) {
     slow: 0,
     door: null,
     watched: 0,
-    /* Ausweichrolle: Richtung und Restzeit, Sekunden bis zur nächsten */
+    /* Dodge roll: direction and time left, seconds until the next one */
     roll: null,
     rollStart: false,
     rollWait: 0,
@@ -105,6 +105,6 @@ export function reset(d) {
   startGoal();
   show('play');
   slots();
-  /* Gleitzeit: die erste Auswahl gibt es schon vor dem ersten Gegner */
+  /* Flexitime: the first selection comes before the first enemy */
   if (shop('flextime')) offer(texts.offers.flextime);
 }

@@ -1,11 +1,11 @@
-/* „Was ist neu?“: die Versionen aus CHANGELOG.md, auf Deutsch aus CHANGELOG.de.md. */
+/* "What's new?": the versions from CHANGELOG.md, in German from CHANGELOG.de.md. */
 import { $ } from '../util.js';
 import { language, formatDate } from '../i18n.js';
 import { parseChangelog, entryHtml } from '../changelog.js';
 import { show } from './screens.js';
 
-/* Vite packt den Text beider Dateien in den Build. Node kann kein Markdown importieren,
-   die Tests dort lassen den Bildschirm deshalb aus. */
+/* Vite packs the text of both files into the build. Node cannot import Markdown,
+   so the tests there leave this screen out. */
 const FILES = import.meta.env
   ? import.meta.glob(['../../CHANGELOG.md', '../../CHANGELOG.de.md'], {
       query: '?raw',
@@ -24,7 +24,7 @@ function changelog() {
             `<h4>${title}</h4><ul>${entries.map((q) => `<li>${entryHtml(q)}</li>`).join('')}</ul>`,
         )
         .join('');
-      /* ohne Uhrzeit läse der Browser das Datum als UTC, westlich davon wäre es der Vortag */
+      /* without a time the browser would read the date as UTC, west of that it would be the day before */
       const day = formatDate(new Date(date + 'T00:00'));
       return `<section><h3>${version} <time datetime="${date}">${day}</time></h3>${list}</section>`;
     })

@@ -1,4 +1,4 @@
-/* Browser-Tests: npm run test:browser baut das Spiel und prüft genau diesen Build. */
+/* Browser tests: npm run test:browser builds the game and checks exactly this build. */
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
@@ -10,7 +10,7 @@ export default defineConfig({
   use: { trace: 'on-first-retry', screenshot: 'only-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    /* schmaler als das echte Gerät, weil Texte dort zuerst nicht mehr passen */
+    /* narrower than the real device, because that is where texts stop fitting first */
     { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 740 } } },
   ],
 });

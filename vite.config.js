@@ -3,8 +3,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 
-/* Legt den Service Worker in den Build, mit der Liste aller Dateien und einer Version aus deren Inhalt.
-   Dieselbe Version steht in der Seite, damit sie merkt, wenn sie veraltet ist (src/pwa.js). */
+/* Puts the service worker into the build, with the list of all files and a version made from their content.
+   The same version is in the page, so that it notices when it is outdated (src/pwa.js). */
 const serviceWorker = {
   name: 'service-worker',
   apply: 'build',
@@ -21,7 +21,7 @@ const serviceWorker = {
     const page = path.join(dir, 'index.html');
     const html = readFileSync(page, 'utf8');
     const marked = html.replace('name="version" content=""', `name="version" content="${version}"`);
-    if (marked === html) throw new Error('index.html: Platz für die Version fehlt');
+    if (marked === html) throw new Error('index.html: the place for the version is missing');
     writeFileSync(page, marked);
     writeFileSync(
       path.join(dir, 'service-worker.js'),
@@ -30,5 +30,5 @@ const serviceWorker = {
   },
 };
 
-/* Relative Pfade, damit der Build auch in einem Unterordner läuft (GitHub Pages: /cubicle-survivors/). */
+/* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /cubicle-survivors/). */
 export default defineConfig({ base: './', plugins: [serviceWorker] });

@@ -1,12 +1,12 @@
-/* Schnelle Prüfungen der Spielregeln: node tests/check.js */
+/* Fast checks of the game rules: node tests/check.js */
 import assert from 'node:assert';
 import { execFile } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import load from './environment.js';
 
-/* Ganze Arbeitstage dauern am längsten. Sie laufen deshalb gleichzeitig in eigenen Prozessen,
-   während hier die übrigen Prüfungen laufen. */
+/* Whole workdays take the longest. They therefore run at the same time in processes of their own,
+   while the other checks run here. */
 const days = [
   ['office', 'de'],
   ['server', 'en'],
@@ -23,7 +23,7 @@ const days = [
     ),
 );
 
-/* Ein vollständiger Spielstand */
+/* A complete save */
 const SAVE = {
   money: 321,
   upgrades: {
@@ -117,18 +117,18 @@ const { draw, titleCast } = await import('../src/graphics/render.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.js');
 
-/* Lädt den Spielstand so, als stünden nur diese Einträge im Browserspeicher. */
+/* Loads the save as if only these entries were in browser storage. */
 const loadSave = (entries) => {
   for (const k in storage) delete storage[k];
   Object.assign(storage, entries);
   return loadCareer();
 };
 
-/* Aufbau eines Textbaums: alle Pfade mit Art des Eintrags, bei Funktionen mit Anzahl der Werte */
+/* Structure of a text tree: all paths with the type of entry, for functions with the number of values */
 const outline = (o, path = '') =>
   typeof o === 'object'
     ? Object.keys(o).flatMap((k) => outline(o[k], path + '/' + k))
-    : [path + ' ' + typeof o + (typeof o === 'function' ? o.length : o === '' ? ' leer' : '')];
+    : [path + ' ' + typeof o + (typeof o === 'function' ? o.length : o === '' ? ' empty' : '')];
 
 const day = (j, m, t) => test.dailyShift(new Date(j, m - 1, t));
 const offersFor = (shift) => {
@@ -155,7 +155,7 @@ const maxHealth = (upgrades, shift) => {
 };
 
 const step = () => test.update(1 / 30);
-/* Ein einziger Boss neben der Spielfigur, ohne Waffen, Nachschub und Ereignisse */
+/* A single boss next to the player, without weapons, reinforcements and events */
 const fight = (k, place = 'server') => {
   Object.assign(test.S, { character: 'hero', day: 0, place, upgrades: {} });
   test.bot(null);
@@ -166,7 +166,7 @@ const fight = (k, place = 'server') => {
   p.w = {};
   return { p, boss: (game.boss = spawn(k, 200, 0)) };
 };
-/* Eine Runde mit dieser Figur und ihrer Startwaffe, ohne Nachschub und Ereignisse. options ändert den Spielstand. */
+/* A run with this character and their starting weapon, without reinforcements and events. options changes the save. */
 const startAs = (character, options, shift) => {
   const idle = () => [0, 0];
   idle.manual = true;
@@ -178,7 +178,7 @@ const startAs = (character, options, shift) => {
   game.hour = 0;
   return game.p;
 };
-/* Eine Runde, in der nichts von selbst passiert: auch keine Waffen. */
+/* A run in which nothing happens by itself: no weapons either. */
 const startIdle = () => {
   startAs('hero');
   game.p.w = {};
@@ -188,17 +188,17 @@ const startIdle = () => {
 };
 const run = (seconds) => {
   for (let i = 0; i < seconds * 30; i++) {
-    /* die Zeit bleibt in der ersten Stunde, damit kein Boss erscheint */
+    /* the time stays in the first hour, so that no boss appears */
     game.T = Math.min(game.T, 50);
     test.update(1 / 30);
   }
 };
 
 const CHECKS = {
-  'Spielstand: Ein gespeicherter Stand wird unverändert geladen'() {
+  'Save: a stored save is loaded unchanged'() {
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: JSON.stringify(SAVE) }), SAVE);
   },
-  'Spielstand: Kaputte Stände verhindern den Start nicht, Brauchbares daraus bleibt'() {
+  'Save: broken saves do not prevent the start, usable parts are kept'() {
     const fresh = loadSave({});
     for (const broken of ['', '{', 'null', '7', '[]'])
       assert.deepStrictEqual({ ...loadSave({ [SAVE_KEY]: broken }), upgrades: {} }, fresh, broken);
@@ -206,12 +206,12 @@ const CHECKS = {
       loaded = loadSave({ [SAVE_KEY]: JSON.stringify(mixed) });
     assert.deepStrictEqual([loaded.money, loaded.upgrades.cushion, loaded.shift], [5, 10, null]);
   },
-  'Waffen: Bürostuhl und Rundmail werden erst nach ihrer Aufgabe angeboten'() {
+  'Weapons: office chair and mass email are only offered after their task'() {
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
-    /* Alles, was in 150 Angeboten vorkommt */
+    /* Everything that occurs in 150 offers */
     const offered = (achievements, shift) => {
       const found = new Set();
       for (let i = 0; i < 150; i++) {
@@ -228,7 +228,7 @@ const CHECKS = {
     assert.deepStrictEqual(offered(['meeting']), ['mail', 'sneakers', 'magnet']);
     assert.strictEqual(offered([], day(2027, 3, 3)).length, 4);
   },
-  'Waffen: 300 Gegner in einer Runde und das besiegte Meeting schalten sie frei'() {
+  'Weapons: 300 enemies in one run and defeating the meeting unlock them'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office', achievements: [] });
     test.reset();
     const defeat = (k) => hit(spawn(k, 900, 900), 1e9);
@@ -239,7 +239,7 @@ const CHECKS = {
     defeat('meeting');
     assert.deepStrictEqual(test.S.achievements, ['crowd', 'meeting']);
   },
-  'Bosse: Serverschrank und Hacker zählen für dieselben Erfolge wie Drucker und Meeting'() {
+  'Bosses: server cabinet and hacker count towards the same achievements as printer and meeting'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'server', achievements: [] });
     test.reset();
     const cabinet = spawn('cabinet', 900, 900);
@@ -251,10 +251,10 @@ const CHECKS = {
     hit(spawn('hacker', 900, 900), 1e9);
     assert.deepStrictEqual(test.S.achievements, ['paperjam', 'paperless', 'meeting']);
   },
-  'Serverschrank: Seine Kabel warnen erst und treffen dann, besiegt schaltet er sie ab'() {
+  'Server cabinet: its cables warn first and then hit, once defeated it switches them off'() {
     const { p, boss } = fight('cabinet');
     boss.v = 0;
-    /* Die Spielfigur steht genau auf dem Kabel, das auf sie zielt. */
+    /* The player stands exactly on the cable that is aimed at them. */
     while (!test.s.surge) step();
     const { from } = test.s.surge;
     p.inv = 0;
@@ -265,11 +265,11 @@ const CHECKS = {
     hit(boss, 1e9);
     assert.strictEqual(test.s.surge, null);
   },
-  'Hacker: Er kündigt die vertauschte Steuerung an, sie gilt auch für den Finger und endet von selbst'() {
+  'Hacker: announces the swapped controls, they also apply to the finger and end by themselves'() {
     const { p, boss } = fight('hacker');
     boss.n = 1;
     game.stick = { dx: 1, dy: 0 };
-    /* Läuft die Figur mit dem Finger nach rechts? */
+    /* Does the player walk to the right with the finger? */
     const right = () => {
       const { x } = p;
       step();
@@ -282,7 +282,7 @@ const CHECKS = {
     assert(Math.abs(flipped - start - SWAP.warn) < 0.1);
     while (!right());
     assert(Math.abs(test.s.T - flipped - SWAP.last) < 0.1);
-    /* besiegt gibt er die Steuerung sofort zurück */
+    /* once defeated, the hacker gives the controls back immediately */
     boss.n = 1;
     boss.act = 0;
     while (right());
@@ -290,7 +290,7 @@ const CHECKS = {
     assert(right());
     game.stick = null;
   },
-  'Hacker: Er taucht erst nach der Ankündigung auf, und zwar genau dort'() {
+  'Hacker: only appears after the announcement, and exactly there'() {
     const { p, boss } = fight('hacker');
     while (!boss.port) step();
     const { x, y } = boss.port,
@@ -302,7 +302,7 @@ const CHECKS = {
     assert(Math.hypot(boss.x - x, boss.y - y) < 10);
     assert.strictEqual(test.s.bad.filter((b) => b.k === 'bit').length, 18);
   },
-  'Ausweichrolle: Sie führt unverwundbar aus einer Umzingelung und lädt danach'() {
+  'Dodge roll: it leads out of an encirclement without damage and then recharges'() {
     const { ROLL } = DAYS;
     startAs('hero', { upgrades: {} });
     const { p } = game,
@@ -319,8 +319,8 @@ const CHECKS = {
     while (p.roll) step();
     assert.strictEqual(p.hits, 0);
     const way = p.y - y;
-    assert(Math.abs(p.x - x) < 1 && Math.abs(way - ROLL.way) < 25, `${way} Pixel gerollt`);
-    /* Beim Laden passiert nichts, danach geht es wieder */
+    assert(Math.abs(p.x - x) < 1 && Math.abs(way - ROLL.way) < 25, `rolled ${way} pixels`);
+    /* Nothing happens while recharging, after that it works again */
     game.foes = [];
     test.roll();
     step();
@@ -331,7 +331,7 @@ const CHECKS = {
     step();
     assert(p.roll);
   },
-  'Ausweichrolle: Im Stehen geht es in die letzte Laufrichtung, Möbel halten sie auf'() {
+  'Dodge roll: when standing still it goes in the last walking direction, furniture stops it'() {
     startAs('hero', { upgrades: {} });
     const { p } = game;
     p.dx = -1;
@@ -349,7 +349,7 @@ const CHECKS = {
     while (game.p.roll);
     assert(game.p.x < desk.x);
   },
-  'Ausweichrolle: Zum Ausgleich halten Gegner mehr aus, Bosse nicht, auch in der täglichen Schicht'() {
+  'Dodge roll: to compensate, enemies take more, bosses do not, also in the daily shift'() {
     const { ROLL } = DAYS;
     for (const shift of [undefined, day(2026, 12, 30), day(2027, 1, 5)]) {
       startAs('hero', { upgrades: {}, achievements: ['crowd', 'meeting'] }, shift);
@@ -358,11 +358,11 @@ const CHECKS = {
       test.roll();
       assert(game.p.rollStart);
       assert(Math.abs(foe - hp * ROLL.foeHp[game.place]) < 1e-9);
-      /* Bosse bleiben bei ihren vollen Tausendern */
+      /* Bosses stay at their full thousands */
       assert.strictEqual(spawn('manager', 900, 900).mh / FOE.manager.hp, hp);
     }
   },
-  'Einarbeitungszeit: Gegner halten je gesperrter Waffe weniger aus, außer in der täglichen Schicht'() {
+  'Training period: enemies take less per locked weapon, except in the daily shift'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
     const health = (achievements, shift) => {
       test.S.achievements = achievements;
@@ -376,9 +376,9 @@ const CHECKS = {
     assert(part(2) > 0 && part(2) < full);
     assert.strictEqual(health([], day(2027, 3, 3)), full);
   },
-  'Waffen: Den Schaumstoffblaster gibt es für 500 Gegner in einer Minute'() {
+  'Weapons: the foam blaster is unlocked by 500 enemies in one minute'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
-    /* Erledigt die Gegner gleichmäßig über so viele Sekunden verteilt */
+    /* Deals with the enemies spread evenly over this many seconds */
     const earned = (seconds, before = ['crowd', 'manager']) => {
       test.S.achievements = before;
       test.reset();
@@ -390,14 +390,14 @@ const CHECKS = {
     };
     assert.strictEqual(earned(61), false);
     assert.strictEqual(earned(59), true);
-    /* erst nach dem ersten Sieg */
+    /* only after the first win */
     assert.strictEqual(earned(59, ['crowd']), false);
     for (const { achievements } of [LANGUAGES.de, LANGUAGES.en])
       assert(achievements.rush.text.includes(RUSH_KILLS));
   },
-  'Schaumstoffblaster: Er schießt in Laufrichtung, und die Pfeile prallen auf andere Gegner ab'() {
+  'Foam blaster: it fires in the walking direction, and the darts bounce on to other enemies'() {
     Object.assign(test.S, { character: 'student', day: 0, place: 'office', upgrades: {} });
-    /* Ein Gegner rechts und einer schräg dahinter, neben der Schusslinie. Liefert, wer getroffen wurde. */
+    /* One enemy on the right and one diagonally behind it, next to the line of fire. Returns who was hit. */
     const struck = (direction) => {
       const walk = () => direction;
       walk.manual = true;
@@ -414,7 +414,7 @@ const CHECKS = {
     assert.deepStrictEqual(struck([1, 0]), [true, true]);
     assert.deepStrictEqual(struck([-1, 0]), [false, false]);
   },
-  'Schaumstoff-Minigun: Liegende Pfeile bremsen Gegner'() {
+  'Foam minigun: darts on the floor slow enemies down'() {
     Object.assign(test.S, { character: 'student', day: 0, place: 'office', upgrades: {} });
     const idle = () => [0, 0];
     idle.manual = true;
@@ -428,12 +428,12 @@ const CHECKS = {
     test.update(1 / 30);
     assert(e.slow > 0);
   },
-  'Ersatzmagazin: Der Blaster schießt auf jeder Stufe einmal mehr, Tacker und Gummiband auf jeder zweiten'() {
+  'Spare magazine: the blaster fires one more shot at every level, stapler and rubber band at every second one'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
-    /* Zählt, was die Waffe in einer Salve abfeuert */
+    /* Counts what the weapon fires in one burst */
     const count = (weapon, magazine) => {
       test.reset();
       const p = test.s.p;
@@ -454,7 +454,7 @@ const CHECKS = {
         weapon,
       );
   },
-  'Aktenkoffer: Er kehrt zurück und trifft auf beiden Wegen'() {
+  'Briefcase: it comes back and hits on both ways'() {
     const p = startAs('salesrep'),
       e = spawn('manager', 130, 0);
     e.v = 0;
@@ -463,7 +463,7 @@ const CHECKS = {
       hp = e.hp,
       farthest = 0;
     while (!test.cases.length) step();
-    /* nur diesen einen Wurf beobachten */
+    /* watch only this one throw */
     p.cd.briefcase = 1e6;
     while (test.cases.length) {
       step();
@@ -474,8 +474,8 @@ const CHECKS = {
     assert.strictEqual(hits, 2);
     assert(Math.abs(farthest - WEAPONS.WEAP.briefcase.s[0][3]) < 25, farthest);
   },
-  'Rollkoffer: Er zieht Gegner von der Spielfigur weg, aber nie zu ihr hin, und Bosse gar nicht'() {
-    /* Wie weit ist ein Gegner nach Hinweg und Rückweg von der Spielfigur entfernt? */
+  'Wheeled suitcase: it drags enemies away from the player, but never towards them, and bosses not at all'() {
+    /* How far is an enemy from the player after the way out and the way back? */
     const dragged = (k) => {
       const p = startAs('salesrep');
       p.w.briefcase = 6;
@@ -496,7 +496,7 @@ const CHECKS = {
     assert(home >= out - 5, home);
     assert(dragged('manager')[0] < 110);
   },
-  'Aktenwagen: Er macht Geschosse größer'() {
+  'File cart: it makes projectiles bigger'() {
     const radius = (filecart) => {
       startAs('hero').p = { filecart };
       spawn('manager', 420, 0).v = 0;
@@ -505,7 +505,7 @@ const CHECKS = {
     };
     assert.strictEqual(radius(5), radius(0) * 1.5);
   },
-  'Waffen: Den Aktenkoffer gibt es für einen Sieg über den Chef ohne Krankenschein'() {
+  'Weapons: the briefcase is unlocked by defeating the boss without the sick note'() {
     const earned = (upgrades, used, place = 'office', win = true) => {
       startAs('hero', { place, upgrades });
       if (used) {
@@ -521,9 +521,9 @@ const CHECKS = {
     assert.strictEqual(earned({}, false, 'server'), false);
     assert.strictEqual(earned({}, false, 'office', false), false);
   },
-  'Außendienstler: Er trägt fünf Waffen und drei Ausstattungen, alle anderen vier und vier'() {
+  'Sales rep: carries five weapons and three pieces of gear, everyone else four and four'() {
     const achievements = Object.keys(CAREER.ACHIEVEMENTS);
-    /* Nimmt so lange Neues, bis nichts Neues mehr angeboten wird */
+    /* Keeps taking new things until nothing new is offered any more */
     const carried = (character, shift) => {
       const p = startAs(character, { achievements: [...achievements] }, shift);
       for (let i = 0; i < 250; i++) {
@@ -551,7 +551,7 @@ const CHECKS = {
       ],
     );
   },
-  'Beförderungsrunde: Der Außendienstler muss nur so viele Waffen befördern, wie er kann'() {
+  'Promotion round: the sales rep only has to promote as many weapons as they can'() {
     const settled = (character, promoted) => {
       const p = startAs(character, { money: 1000, goal: { k: 'promotions', stake: 100 } });
       Object.keys(WEAPONS.WEAP)
@@ -567,7 +567,7 @@ const CHECKS = {
     assert(goalText('promotions', CAREER.CHARACTERS.salesrep).includes('3'));
     assert(goalText('promotions', CAREER.CHARACTERS.hero).includes('4'));
   },
-  'Tägliche Schicht: Alle Waffen kommen vor, auch gesperrte'() {
+  'Daily shift: all weapons appear, including locked ones'() {
     const all = [WEAPONS.WEAP, WEAPONS.PASS].flatMap(Object.keys);
     const idle = () => [0, 0];
     idle.manual = true;
@@ -580,10 +580,10 @@ const CHECKS = {
       test.update(1 / 30);
       for (const o of test.deal) found.add(o.k);
     }
-    /* Die eigene Startwaffe wird als höhere Stufe angeboten, zählt also auch */
+    /* Your own starting weapon is offered as a higher level, so it counts too */
     assert.deepStrictEqual([...found].sort(), all.sort());
   },
-  'Kleine Boni: Sie kommen erst, wenn Waffen und Ausstattung voll sind, und stapeln sich'() {
+  'Small bonuses: they only come once weapons and gear are full, and they add up'() {
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
@@ -591,7 +591,7 @@ const CHECKS = {
     test.S.achievements = [];
     const EXTRAS = Object.keys(WEAPONS.EXTRAS),
       weapons = ['stapler', 'mugs', 'punch', 'spill'];
-    /* Alles befördert und voll, nur einem Stück Ausstattung fehlen noch Stufen */
+    /* Everything promoted and full, only one piece of gear still has levels left */
     const full = (missing, shift) => {
       test.reset(shift);
       const { p } = game;
@@ -612,11 +612,11 @@ const CHECKS = {
         test.choose(Math.max(found, 0));
         if (found >= 0) return;
       }
-      assert.fail(k + ' kam nie vor');
+      assert.fail(k + ' never appeared');
     };
 
     test.reset();
-    assert(!levelUp().some((k) => EXTRAS.includes(k)), 'Boni schon am Anfang');
+    assert(!levelUp().some((k) => EXTRAS.includes(k)), 'Bonuses already at the beginning');
 
     full(1);
     const last = levelUp();
@@ -638,12 +638,12 @@ const CHECKS = {
     for (const k of EXTRAS) assert(p.extras[k] >= 8);
     assert(Math.abs(mulD() / damage - 1 - p.extras.praise * 0.02) < 1e-9);
     assert.strictEqual(p.mh, health + p.extras.cookie * 5);
-    /* Sie belegen keinen Platz und gelten nur für diese Runde */
+    /* They take up no slot and only apply to this run */
     assert.strictEqual(Object.keys(p.p).length, 4);
     test.reset();
     assert.deepStrictEqual(game.p.extras, {});
 
-    /* Tempo */
+    /* Speed */
     const distance = (extras) => {
       const right = () => [1, 0];
       right.manual = true;
@@ -657,15 +657,15 @@ const CHECKS = {
     assert(Math.abs(distance({ shortcut: 10 }) / distance({}) - 1.1) < 1e-6);
     test.bot(idle);
 
-    /* In der täglichen Schicht für alle gleich */
+    /* The same for everyone in the daily shift */
     const daily = (shift) => (full(0, shift), levelUp());
     assert.strictEqual(daily(day(2027, 3, 3)).length, 3);
     assert.deepStrictEqual(daily(day(2027, 3, 3)), daily(day(2027, 3, 3)));
   },
-  'Tägliche Schicht: gleiches Datum, gleiche Bedingungen'() {
+  'Daily shift: same date, same conditions'() {
     assert.deepStrictEqual(day(2027, 3, 3), day(2027, 3, 3));
   },
-  'Tägliche Schicht: Montag und Quartalsende werden erkannt'() {
+  'Daily shift: Monday and the end of a quarter are recognised'() {
     assert.strictEqual(day(2027, 1, 4).day, 1);
     assert.strictEqual(day(2027, 1, 5).day, 0);
     for (const [m, t] of [
@@ -676,28 +676,28 @@ const CHECKS = {
     ])
       assert.strictEqual(day(2027, m, t).day, 2);
   },
-  'Tägliche Schicht: gleiche Upgrade-Angebote am selben Tag, andere am nächsten'() {
+  'Daily shift: same upgrade offers on the same day, different ones on the next'() {
     assert.strictEqual(offersFor(day(2027, 3, 3)), offersFor(day(2027, 3, 3)));
     assert.notStrictEqual(offersFor(day(2027, 3, 3)), offersFor(day(2027, 3, 4)));
   },
-  'Tägliche Schicht: Alle Figuren kommen vor'() {
+  'Daily shift: all characters appear'() {
     const figures = new Set(Array.from({ length: 365 }, (_, i) => day(2027, 1, i + 1).character));
     assert.deepStrictEqual([...figures].sort(), Object.keys(CAREER.CHARACTERS).sort());
   },
-  'Tägliche Schicht: Serverraum und Kantine kommen an je etwa jedem vierten Tag vor'() {
+  'Daily shift: server room and canteen each appear on about every fourth day'() {
     const share = { office: 0, server: 0, canteen: 0 };
     for (let i = 0; i < 365; i++) share[day(2027, 1, i + 1).place] += 1 / 365;
     assert(Math.abs(share.office - 0.5) < 0.08);
     assert(Math.abs(share.server - 0.25) < 0.08);
     assert(Math.abs(share.canteen - 0.25) < 0.08);
   },
-  'Figuren: Zu jeder Waffe gehört genau eine Figur, alle außer der ersten haben eine Aufgabe'() {
+  'Characters: every weapon has exactly one character, all except the first have a task'() {
     const list = Object.values(CAREER.CHARACTERS);
     assert.deepStrictEqual(list.map((o) => o.w).sort(), Object.keys(WEAPONS.WEAP).sort());
     for (const o of list.slice(1)) assert(LANGUAGES.de.office.tasks[o.unlock], o.w);
   },
-  'Figuren: Freigeschaltet wird durch Aufgaben mit der Startwaffe'() {
-    /* Spielt mit einer beförderten Waffe und liefert die neuen Figuren nach Beförderung und nach dem Ende */
+  'Characters: they are unlocked by tasks with the starting weapon'() {
+    /* Plays with a promoted weapon and returns the new characters after the promotion and after the end */
     const unlocked = (weapon, win, achievements = [], shift) => {
       Object.assign(test.S, { owned: ['hero'], character: 'hero', day: 0, place: 'office' });
       test.S.achievements = achievements;
@@ -730,7 +730,7 @@ const CHECKS = {
     assert.deepStrictEqual(unlocked('plant', true, ['manager']), ['', 'gardener']);
     assert.deepStrictEqual(unlocked('plant', true, [], day(2027, 3, 3)), ['', '']);
   },
-  'Figuren: Wer mit einer Waffe von Anfang an startet, braucht nur eine Beförderung und steht vorn'() {
+  'Characters: those starting with a weapon available from the beginning only need a promotion and come first'() {
     const list = Object.values(CAREER.CHARACTERS).slice(1),
       tasks = list.map((o) => (WEAPONS.WEAP[o.w].requires ? 'win' : 'promote'));
     assert.deepStrictEqual(
@@ -739,7 +739,7 @@ const CHECKS = {
     );
     assert.deepStrictEqual(tasks, [...tasks].sort());
   },
-  'Figuren: Gesperrte lassen sich im Personalbüro nicht auswählen, auch nicht mit viel Geld'() {
+  'Characters: locked ones cannot be selected in the HR office, not even with a lot of money'() {
     const people = document.getElementById('people'),
       disabled = (k) =>
         / disabled /.test(
@@ -750,20 +750,20 @@ const CHECKS = {
     for (const k in CAREER.CHARACTERS)
       assert.strictEqual(disabled(k), !test.S.owned.includes(k), k);
   },
-  'Figuren: Boni und Mali stehen mit Vorzeichen in beiden Sprachen da'() {
-    const list = (k) => traits(k).map((o) => (o.good ? 'gut ' : 'schlecht ') + o.text);
+  'Characters: bonuses and penalties are shown with signs in both languages'() {
+    const list = (k) => traits(k).map((o) => (o.good ? 'good ' : 'bad ') + o.text);
     assert.deepStrictEqual(list('hero'), []);
-    assert.deepStrictEqual(list('it'), ['schlecht −15 Leben', 'gut −14 % Ladezeit']);
-    assert(list('intern').includes('gut +18 % Geschwindigkeit'));
+    assert.deepStrictEqual(list('it'), ['bad −15 Leben', 'good −14 % Ladezeit']);
+    assert(list('intern').includes('good +18 % Geschwindigkeit'));
     try {
       setLanguage('en');
-      assert(list('barista').includes('gut +0.8 health per second'));
+      assert(list('barista').includes('good +0.8 health per second'));
     } finally {
       setLanguage('de');
     }
   },
-  'Seitenleiste: Boni aus Figur, Shop, Ausstattung und kleinen Boni zählen zusammen'() {
-    const list = () => currentBonuses().map((o) => (o.good ? 'gut ' : 'schlecht ') + o.text);
+  'Sidebar: bonuses from character, shop, gear and small bonuses add up'() {
+    const list = () => currentBonuses().map((o) => (o.good ? 'good ' : 'bad ') + o.text);
     Object.assign(test.S, { day: 0, place: 'office', character: 'hero', upgrades: {} });
     test.reset();
     assert.deepStrictEqual(list(), []);
@@ -773,15 +773,15 @@ const CHECKS = {
     p.p = { tiepin: 1, caffeine: 1, magazine: 3 };
     p.extras = { praise: 1 };
     assert.deepStrictEqual(list(), [
-      'schlecht −15 Leben',
-      'gut +19 % Schaden',
-      'gut −21 % Ladezeit',
-      'gut +3 Schuss (Blaster)',
-      'gut +2 Schuss (Tacker, Gummiband)',
-      'gut +2 Mal neu mischen',
-      'gut Krankenschein',
+      'bad −15 Leben',
+      'good +19 % Schaden',
+      'good −21 % Ladezeit',
+      'good +3 Schuss (Blaster)',
+      'good +2 Schuss (Tacker, Gummiband)',
+      'good +2 Mal neu mischen',
+      'good Krankenschein',
     ]);
-    /* Jedes Upgrade steht darin, außer denen, die nur den Anfang der Runde ändern */
+    /* Every upgrade is included, except those that only change the beginning of the run */
     for (const k in CAREER.UPGRADES) {
       Object.assign(test.S, { character: 'hero', upgrades: { [k]: 1 } });
       test.reset();
@@ -789,9 +789,9 @@ const CHECKS = {
     }
     Object.assign(test.S, { character: 'salesrep', upgrades: {} });
     test.reset();
-    assert.deepStrictEqual(list(), ['gut +1 Waffenplatz', 'schlecht −1 Ausstattungsplatz']);
+    assert.deepStrictEqual(list(), ['good +1 Waffenplatz', 'bad −1 Ausstattungsplatz']);
   },
-  'Seitenleiste: Jede Waffe und Ausstattung ist auf jeder Stufe in beiden Sprachen erklärt'() {
+  'Sidebar: every weapon and piece of gear is explained at every level in both languages'() {
     Object.assign(test.S, { character: 'hero', upgrades: {} });
     test.reset();
     const { p } = test.s;
@@ -808,13 +808,13 @@ const CHECKS = {
             p.p = { [k]: level };
             const text = explain(k);
             assert.doesNotMatch(text, /undefined|NaN|null/, `${language} ${k} ${level}`);
-            assert.match(text, /<li class="good">/, `${language} ${k} ohne Wirkung`);
+            assert.match(text, /<li class="good">/, `${language} ${k} without effect`);
           }
       }
     } finally {
       setLanguage('de');
     }
-    /* mit den Boni, die gerade gelten: 10 Schaden und 24 % mehr, zwei Klammern und eine dazu */
+    /* with the bonuses that currently apply: 10 damage and 24% more, two staples and one extra */
     p.w = { stapler: 2 };
     p.p = { tiepin: 2, magazine: 1 };
     assert.match(explain('stapler'), /Schaden pro Treffer: 12<.*Anzahl: 3</);
@@ -824,19 +824,19 @@ const CHECKS = {
     assert.match(explain('mail'), /Schaden pro Treffer: 17</);
     assert.doesNotMatch(explain('mail'), /Anzahl/);
   },
-  'Levelaufstieg: Jede Stufe nennt genau, was sich an der Waffe ändert'() {
+  'Level up: every level states exactly what changes about the weapon'() {
     const list = (k, level) =>
-      weaponChanges(k, level).map((o) => (o.good ? 'gut ' : 'schlecht ') + o.text);
+      weaponChanges(k, level).map((o) => (o.good ? 'good ' : 'bad ') + o.text);
     try {
       for (const language in LANGUAGES) {
         setLanguage(language);
         for (const k in WEAPONS.WEAP)
           for (let level = 1; level <= 5; level++) {
             const text = list(k, level).join();
-            assert.match(text, /gut /, `${language} ${k} ${level}`);
+            assert.match(text, /good /, `${language} ${k} ${level}`);
             assert.doesNotMatch(text, /undefined|NaN|null/, `${language} ${k} ${level}`);
           }
-        /* Die Texte der Ausstattung nennen dieselben Prozente, die auch gelten */
+        /* The texts of the gear state the same percentages that apply */
         for (const [k, { gives }] of Object.entries(WEAPONS.PASS))
           for (const n of Object.values(gives))
             if (Math.abs(n) > 1)
@@ -845,26 +845,26 @@ const CHECKS = {
     } finally {
       setLanguage('de');
     }
-    /* Schaden 10 auf 14, Pause 0,66 auf 0,6 Sekunden, dazu ein Durchschlag */
+    /* Damage 10 to 14, pause 0.66 to 0.6 seconds, plus one more hit */
     assert.deepStrictEqual(list('stapler', 2), [
-      'gut +40 % Schaden',
-      'gut −9 % Ladezeit',
-      'gut +1 Treffer je Geschoss',
+      'good +40 % Schaden',
+      'good −9 % Ladezeit',
+      'good +1 Treffer je Geschoss',
     ]);
-    assert.deepStrictEqual(list('mugs', 1).slice(0, 2), ['gut +1 Tasse', 'gut +10 % Schaden']);
-    assert.deepStrictEqual(list('blaster', 5)[0], 'schlecht −1 Pfeil');
+    assert.deepStrictEqual(list('mugs', 1).slice(0, 2), ['good +1 Tasse', 'good +10 % Schaden']);
+    assert.deepStrictEqual(list('blaster', 5)[0], 'bad −1 Pfeil');
   },
-  'Figuren: Neue Figuren werden gespeichert und wieder geladen'() {
+  'Characters: new characters are saved and loaded again'() {
     const all = Object.keys(CAREER.CHARACTERS),
       saved = { ...SAVE, owned: all, winners: all, character: 'gardener' };
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: JSON.stringify(saved) }), saved);
   },
-  'Figuren: Eigenheiten wirken in der Runde'() {
+  'Characters: their traits take effect during the run'() {
     Object.assign(test.S, { day: 0, place: 'office', achievements: [], upgrades: {} });
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
-    /* Heilung und Erfahrung in einem Zeitschritt, Schaden eines Treffers, Mischen und Gehalt */
+    /* Healing and experience in one time step, damage of a hit, reshuffles and pay */
     const measure = (character) => {
       test.S.character = character;
       test.reset();
@@ -893,7 +893,7 @@ const CHECKS = {
     assert.strictEqual(measure('apprentice').rolls, hero.rolls + 1);
     assert.strictEqual(measure('accountant').pay, hero.pay * 1.25);
   },
-  'Erfolge: „Teamgeist“ braucht die ersten vier Figuren, „Betriebsausflug“ alle'() {
+  'Achievements: "Team spirit" needs the first four characters, "Company outing" all of them'() {
     const win = (character, winners) => {
       Object.assign(test.S, { character, day: 0, place: 'office', winners, achievements: [] });
       test.reset();
@@ -905,16 +905,16 @@ const CHECKS = {
     assert.deepStrictEqual(win('barista', ['hero', 'intern', 'janitor']), []);
     assert.deepStrictEqual(win(all.at(-1), all.slice(0, -1)), ['team', 'allstaff']);
     assert.deepStrictEqual(win(all.at(-1), all.slice(0, -2)), ['team']);
-    /* wer den Erfolg schon mit weniger Figuren geschafft hat, behält ihn */
+    /* anyone who already earned the achievement with fewer characters keeps it */
     const saved = JSON.stringify({ achievements: ['allstaff'], winners: ['hero'] });
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: saved }).achievements, ['allstaff']);
   },
-  'Shop-Käufe wirken im normalen Tag, aber nicht in der täglichen Schicht'() {
+  'Shop purchases take effect on a normal day, but not in the daily shift'() {
     assert(maxHealth({ cushion: 10 }) === maxHealth({}) + 40);
     assert.strictEqual(maxHealth({ cushion: 5 }, day(2027, 3, 3)), maxHealth({}, day(2027, 3, 3)));
   },
-  'Shop: Thermoskanne, Namensschild, Fortbildung und Kündigungsschutz wirken je Stufe'() {
-    /* Heilung, Erfahrung, Sammelweite und Pause nach einem Treffer */
+  'Shop: thermos flask, name tag, training course and dismissal protection take effect per level'() {
+    /* Healing, experience, pickup range and pause after a hit */
     const measure = (upgrades) => {
       const p = startIdle();
       test.S.upgrades = upgrades;
@@ -936,7 +936,8 @@ const CHECKS = {
       return { heal, xp, reach, pause: p.inv };
     };
     const without = measure({}),
-      near = (a, b, tolerance = 0.01) => assert(Math.abs(a - b) < tolerance, `${a} statt ${b}`);
+      near = (a, b, tolerance = 0.01) =>
+        assert(Math.abs(a - b) < tolerance, `${a} instead of ${b}`);
     for (const n of [1, 10]) {
       near(measure({ thermos: n }).heal, without.heal + 0.05 * n);
       near(measure({ course: n }).xp, without.xp * (1 + 0.006 * n));
@@ -944,7 +945,7 @@ const CHECKS = {
       near(measure({ protection: n }).pause, without.pause + 0.01 * n, 0.001);
     }
   },
-  'Shop: Mit Essensmarken heilen Butterbrot und Kuchen mehr, der Kuchen reicht gleich lang'() {
+  'Shop: with meal vouchers sandwich and cake heal more, the cake lasts just as long'() {
     const eat = (vouchers) => {
       const p = startIdle();
       test.S.upgrades = { vouchers };
@@ -963,7 +964,7 @@ const CHECKS = {
     assert(Math.abs(more[1] - 0.15 - (cake - 0.15) * 1.3) < 0.01);
     assert(Math.abs(more[2] - used) < 0.01);
   },
-  'Shop: Stammplatz und Gleitzeit geben einen Vorsprung, aber nicht in der täglichen Schicht'() {
+  'Shop: reserved desk and flexitime give a head start, but not in the daily shift'() {
     startIdle();
     const start = (upgrades, shift) => {
       test.S.upgrades = upgrades;
@@ -978,7 +979,7 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'play');
     assert.deepStrictEqual(start({ regular: 1, flextime: 1 }, day(2027, 3, 3)), [1, 'play']);
   },
-  'Streichen: Gestrichenes kommt an diesem Tag nicht wieder, die anderen Karten bleiben'() {
+  'Dismissing: dismissed items do not come back that day, the other cards stay'() {
     startIdle();
     test.S.upgrades = { veto: 1 };
     test.reset();
@@ -991,7 +992,7 @@ const CHECKS = {
     assert.strictEqual(new Set([...after, before[1]]).size, 4);
     assert.strictEqual(test.vetoes, 1);
     test.strike(1);
-    /* mehr als gekauft geht nicht */
+    /* more than bought is not possible */
     test.strike(1);
     assert.strictEqual(test.vetoes, 0);
     const banned = [...game.banned];
@@ -1003,11 +1004,11 @@ const CHECKS = {
       assert(!test.deal.some((o) => banned.includes(o.k)));
       test.choose(0);
     }
-    /* am nächsten Tag ist alles wieder da */
+    /* on the next day everything is back */
     test.reset();
     assert.deepStrictEqual([test.vetoes, game.banned], [2, []]);
   },
-  'Streichen: Einmal am Tag darf es jeder, in der täglichen Schicht zählt das Veto nicht'() {
+  'Dismissing: everyone may do it once a day, Veto does not count in the daily shift'() {
     startIdle();
     const shift = day(2027, 3, 3);
     const strikes = (upgrades, d) => {
@@ -1017,7 +1018,7 @@ const CHECKS = {
     };
     assert.deepStrictEqual([strikes({}), strikes({ veto: 2 })], [1, 3]);
     assert.strictEqual(strikes({ veto: 2 }, shift), 1);
-    /* wer dasselbe streicht, bekommt auch danach dieselben Angebote */
+    /* dismissing the same thing also leads to the same offers afterwards */
     const offers = () => {
       test.reset(shift);
       const list = [];
@@ -1032,11 +1033,11 @@ const CHECKS = {
     };
     assert.deepStrictEqual(offers(), offers());
   },
-  'Streichen: Beförderung, kleine Boni und Butterbrot lassen sich nicht streichen'() {
+  'Dismissing: promotions, small bonuses and the sandwich cannot be dismissed'() {
     startIdle();
     test.S.upgrades = { veto: 2 };
     test.reset();
-    /* nur noch die Beförderung ist übrig, der Rest ist voll */
+    /* only the promotion is left, the rest is full */
     const full = Object.keys(WEAPONS.WEAP).slice(0, 4);
     game.p.w = Object.fromEntries(full.map((k, i) => [k, i ? 6 : 5]));
     game.p.p = Object.fromEntries(full.map((k) => [WEAPONS.WEAP[k].mate, 5]));
@@ -1047,7 +1048,7 @@ const CHECKS = {
     for (const i of [0, 1, 2]) test.strike(i);
     assert.deepStrictEqual([test.vetoes, test.deal.map((o) => o.k)], [3, offered]);
   },
-  'Statistik: Jede Runde zählt einmal, Überstunden ändern daran nichts'() {
+  'Statistics: every run counts once, overtime does not change that'() {
     test.S.rounds = [];
     startAs('intern', { place: 'server', day: 1, upgrades: { cushion: 5, glasses: 4 } });
     test.finish(true);
@@ -1088,13 +1089,13 @@ const CHECKS = {
       { k: 1, rounds: 1, wins: 1 },
     ]);
   },
-  'Statistik: Abbrechen gilt als Niederlage, aber nicht kurz nach dem Start'() {
+  'Statistics: quitting counts as a loss, but not shortly after the start'() {
     test.S.rounds = [];
     startAs('hero');
     game.T = MIN_TIME - 1;
     test.finish(false);
     assert.strictEqual(test.S.rounds.length, 0);
-    /* wer so früh verliert, hat aber verloren */
+    /* losing that early, however, is a loss */
     startAs('hero').hp = 0;
     test.finish(false);
     startAs('hero');
@@ -1102,7 +1103,7 @@ const CHECKS = {
     test.finish(false);
     assert.deepStrictEqual(statistics().total, { rounds: 2, wins: 0 });
   },
-  'Statistik: Die tägliche Schicht zählt extra und ohne Upgrades'() {
+  'Statistics: the daily shift counts separately and without upgrades'() {
     test.S.rounds = [];
     startAs('hero', { upgrades: { cushion: 5 } }, test.dailyShift(new Date(2026, 11, 26)));
     test.finish(true);
@@ -1110,7 +1111,7 @@ const CHECKS = {
     assert.deepStrictEqual([total.rounds, daily, places], [0, { rounds: 1, wins: 1 }, []]);
     assert.strictEqual(test.S.rounds[0].upgrades, 0);
   },
-  'Statistik: Unbekannte Einträge fallen beim Laden weg, die ältesten Runden auch'() {
+  'Statistics: unknown entries are dropped when loading, and so are the oldest runs'() {
     const good = {
         character: 'it',
         place: 'office',
@@ -1196,7 +1197,7 @@ const CHECKS = {
       return { heal, damage, wait, note, boss, money: game.paid };
     };
     const base = at(0),
-      close = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max(1, b), `${a} statt ${b}`);
+      close = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max(1, b), `${a} instead of ${b}`);
     const [coffee, pressure, chair, , crunch] = DAYS.STRESS;
     for (let n = 1; n <= 5; n++) {
       const now = at(n);
@@ -1237,9 +1238,9 @@ const CHECKS = {
         }
     Object.assign(test.S, { stress: 0, maxStress: {} });
   },
-  'Zielvereinbarung: Der Einsatz ist beim Start weg und kommt nur nach einem Sieg doppelt zurück'() {
+  'Performance target: the stake is gone at the start and only comes back doubled after a win'() {
     const { S } = test;
-    /* Der Lohn stört die Rechnung, deshalb zählt nur der Unterschied zur gleichen Runde ohne Ziel */
+    /* The pay interferes with the calculation, so only the difference to the same run without a target counts */
     const money = (goal, win) => {
       Object.assign(S, { money: 1000, goal });
       startIdle();
@@ -1254,21 +1255,21 @@ const CHECKS = {
     assert.deepStrictEqual(money(goal, false), [750, lost - 250]);
     assert.deepStrictEqual(money(goal, true), [750, won + 250]);
 
-    /* Überstunden rechnen nicht noch einmal ab und können nichts mehr verderben */
+    /* Overtime does not settle again and can no longer spoil anything */
     test.finish(false);
     assert.strictEqual(S.money, won + 250);
-    /* nur für einen Tag vereinbart */
+    /* only agreed for one day */
     startIdle();
     assert.strictEqual(game.goal, null);
 
     S.maxDay = 0;
-    /* Der Einsatz ist schon gespeichert, wenn die Seite mitten in der Runde neu lädt */
+    /* The stake is already saved if the page reloads in the middle of the run */
     Object.assign(S, { money: 1000, goal });
     startIdle();
     const reloaded = loadCareer();
     assert.deepStrictEqual([reloaded.money, reloaded.goal], [750, null]);
   },
-  'Zielvereinbarung: Jedes Ziel lässt sich schaffen und verfehlen'() {
+  'Performance target: every target can be hit and missed'() {
     const { S } = test;
     const outcome = (k, change) => {
       Object.assign(S, { money: 1000, goal: { k, stake: 100 } });
@@ -1297,7 +1298,7 @@ const CHECKS = {
     }
     assert.strictEqual(Object.keys(GOALS).length, 5);
   },
-  'Zielvereinbarung: Einmal verfehlt bleibt verfehlt, nach dem letzten Boss kann nichts mehr schiefgehen'() {
+  'Performance target: once missed stays missed, after the final boss nothing can go wrong any more'() {
     const { S } = test;
     for (const won of [false, true]) {
       Object.assign(S, { money: 1000, goal: { k: 'health', stake: 100 } });
@@ -1310,7 +1311,7 @@ const CHECKS = {
       assert.strictEqual(game.goal.status, won ? 'done' : 'failed');
     }
   },
-  'Zielvereinbarung: Die tägliche Schicht und zu wenig Geld kosten keinen Einsatz'() {
+  'Performance target: the daily shift and too little money cost no stake'() {
     const { S } = test,
       goal = { k: 'early', stake: 500 };
     Object.assign(S, { money: 600, goal });
@@ -1326,7 +1327,7 @@ const CHECKS = {
       assert.strictEqual(load(bad), null);
     assert(STAKES.every((n) => load({ k: 'early', stake: n })));
   },
-  'Neue Gegner: Dieb und Kopierer erscheinen einzeln und mit Pause, sonst kommt eine Haftnotiz'() {
+  'New enemies: thief and copier appear one at a time and with a pause, otherwise a sticky note comes'() {
     startIdle();
     for (const k of ['thief', 'copier']) {
       const first = spawn(k, 900, 900);
@@ -1338,7 +1339,7 @@ const CHECKS = {
       assert.strictEqual(spawn(k, 900, 900).k, k);
     }
   },
-  'Stockwerke: Jeder Gegner aus dem Büro hat dort einen Vertreter mit gleichen Werten'() {
+  'Floors: every enemy from the office has a counterpart there with the same values'() {
     const people = ['consultant', 'chatterbox', 'sneezer', 'micromanager'];
     for (const [place, ...thieves] of [
       ['server', 'octopus', 'error'],
@@ -1356,7 +1357,7 @@ const CHECKS = {
         assert.strictEqual(seen.has(k), people.includes(k), k);
         for (const id of seen) if (id !== 'virus') assert.strictEqual(FOE[id].like || id, k);
       }
-      /* auch wer für einen zweiten Dieb einspringt */
+      /* including whoever steps in for a second thief */
       game.lastSpawn = {};
       game.foes = [];
       assert.deepStrictEqual(
@@ -1365,7 +1366,7 @@ const CHECKS = {
       );
     }
   },
-  'Kantine: Torte und Speiseplan zerfallen in Eigenes, die Terrine hinterlässt Suppe'() {
+  'Canteen: cake and menu board fall apart into pieces of their own, the tureen leaves soup'() {
     startIdle();
     game.place = 'canteen';
     const kinds = (list) => [...new Set(list.map((o) => o.k))];
@@ -1380,7 +1381,7 @@ const CHECKS = {
     run(5.1);
     assert.strictEqual(game.soup.length, 0);
   },
-  'Serverraum: Vertreter verhalten sich wie das Original'() {
+  'Server room: counterparts behave like the original'() {
     startIdle();
     const kinds = (list) => [...new Set(list.map((o) => o.k))];
     spawn('router', 300, 0);
@@ -1404,7 +1405,7 @@ const CHECKS = {
     run(3.2);
     assert.strictEqual(game.foes.find((o) => o.by === backup)?.k, 'packet');
   },
-  'Virus-Mail: Sie bleibt liegen, zündet in der Nähe und trifft alle ringsum'() {
+  'Virus mail: it stays where it is, is triggered nearby and hits everyone around'() {
     const p = startIdle();
     const lit = () => {
       game.foes = [];
@@ -1415,7 +1416,7 @@ const CHECKS = {
     const far = spawn('virus', 300, 0);
     run(3);
     assert.deepStrictEqual([far.x, far.y, far.fuse], [300, 0, undefined]);
-    /* wer stehen bleibt, wird getroffen, andere Gegner auch */
+    /* whoever stays is hit, other enemies too */
     let e = lit();
     const other = spawn('binder', e.x + 60, 0);
     other.v = 0;
@@ -1426,7 +1427,7 @@ const CHECKS = {
     run(0.4);
     assert.deepStrictEqual([e.dead, p.hits, game.kills], [1, hits + 1, kills + 1]);
     assert(other.dead);
-    /* wer wegläuft oder sie vorher erledigt, nicht */
+    /* whoever runs away or destroys it beforehand is not */
     e = lit();
     ({ hits } = p);
     run(0.3);
@@ -1439,7 +1440,7 @@ const CHECKS = {
     run(1);
     assert.strictEqual(p.hits, hits);
   },
-  'Dieb: Er sammelt Erfahrung ein, flieht damit und gibt sie besiegt doppelt zurück'() {
+  'Thief: collects experience, flees with it and returns it doubled when defeated'() {
     const p = startIdle();
     const e = spawn('thief', 300, 0);
     for (let i = 0; i < 12; i++)
@@ -1447,11 +1448,11 @@ const CHECKS = {
     run(3);
     assert.strictEqual(e.loot.length, THEFT.max);
     assert.strictEqual(game.gems.length, 12 - THEFT.max);
-    /* so nah am Spieler, dass er flieht: langsamer als der Spieler, selbst wenn er angetrieben wird */
+    /* so close to the player that they flee: slower than the player, even when driven on */
     Object.assign(e, { x: 100, y: 0, haste: 1 });
     run(0.5);
-    assert(e.x > 110, 'flieht nicht');
-    assert(e.x - 100 < p.v * 0.5, 'zu schnell');
+    assert(e.x > 110, 'does not flee');
+    assert(e.x - 100 < p.v * 0.5, 'too fast');
     game.gems = [];
     hit(e, 1e9);
     const back = game.gems.filter((q) => q.safe);
@@ -1459,31 +1460,31 @@ const CHECKS = {
       back.map((q) => q.v),
       Array(THEFT.max).fill(3 * THEFT.back),
     );
-    /* der nächste Dieb lässt die Rückgabe liegen */
+    /* the next thief leaves the returned experience alone */
     game.gems = back;
     game.T += FOE.thief.pause;
     const next = spawn('thief', back[0].x + 5, back[0].y);
     run(1);
     assert.strictEqual(next.loot.length, 0);
   },
-  'Dieb: Auch ohne Verfolgung bleibt er mit der Beute in Reichweite'() {
+  'Thief: stays within reach with the loot even without being chased'() {
     startIdle();
     const e = spawn('thief', 200, 0);
     e.loot = [1, 1];
     for (let i = 0; i < 40; i++) {
       run(1);
       assert(!e.dead && e.loot.length === 2);
-      assert(Math.abs(e.x) < 900 && Math.abs(e.y) < 800, `nach ${i} s bei ${e.x}, ${e.y}`);
+      assert(Math.abs(e.x) < 900 && Math.abs(e.y) < 800, `after ${i} s at ${e.x}, ${e.y}`);
     }
   },
-  'Kopierer: Kopien sind begrenzt, bringen nichts ein und verschwinden mit ihm'() {
+  'Copier: copies are limited, give nothing and disappear with it'() {
     startIdle();
     const e = spawn('copier', 400, 0),
       copies = () => game.foes.filter((o) => o.by === e && !o.dead);
     const cal = spawn('cal', 420, 40);
     let most = 0;
     for (let i = 0; i < 60; i++) {
-      /* das Original bleibt beim Kopierer stehen */
+      /* the original stays next to the copier */
       Object.assign(cal, { x: 420, y: 40 });
       Object.assign(e, { x: 400, y: 0 });
       for (const o of copies()) Object.assign(o, { x: 420, y: 60 });
@@ -1492,7 +1493,7 @@ const CHECKS = {
     }
     assert.strictEqual(most, COPY.max);
     assert(copies().every((o) => o.k === 'cal' && o.mh < cal.mh));
-    /* auch die Splitter einer Kopie sind Kopien */
+    /* the fragments of a copy are copies too */
     game.gems = [];
     const { kills } = game;
     for (let i = 0; i < 3; i++) for (const o of copies()) hit(o, 1e9);
@@ -1503,7 +1504,7 @@ const CHECKS = {
     assert.strictEqual(game.kills, kills + 1);
     assert(!cal.dead);
   },
-  'Erkältete Kollegin: Sie kündigt das Niesen an, die Wolke schadet der Spielfigur und anderen Gegnern'() {
+  'Colleague with a cold: she announces the sneeze, the cloud hurts the player and other enemies'() {
     const p = startIdle();
     const e = spawn('sneezer', 100, 0),
       binder = spawn('binder', 0, 60),
@@ -1513,12 +1514,12 @@ const CHECKS = {
     step();
     assert(e.inhale);
     const { x } = e;
-    /* Wer der Ankündigung ausweicht, wird nicht getroffen, denn die Richtung steht fest */
+    /* Whoever heeds the warning is not hit, because the direction is fixed */
     p.x = 0;
     p.y = 400;
     binder.v = 0;
     for (let i = 0; i < 40 && !game.clouds.length; i++) {
-      assert(Math.abs(e.x - x) < 0.01, 'bleibt nicht stehen');
+      assert(Math.abs(e.x - x) < 0.01, 'does not stand still');
       step();
     }
     assert.strictEqual(game.clouds.length, 1);
@@ -1527,7 +1528,7 @@ const CHECKS = {
     assert.strictEqual(p.hits, 0);
     assert(binder.hp < binder.mh);
     assert.deepStrictEqual([e.hp, boss.hp], [e.mh, boss.mh]);
-    /* Wer hineinläuft, schon */
+    /* Whoever walks into it is */
     game.foes = [];
     Object.assign(p, { x: game.clouds[0].x, y: game.clouds[0].y });
     step();
@@ -1535,7 +1536,7 @@ const CHECKS = {
     run(SNEEZE.last);
     assert.strictEqual(game.clouds.length, 0);
   },
-  'Mikromanagerin: In ihrem Blick laden Waffen langsamer, daneben und bei Ereignissen nicht'() {
+  'Micromanager: weapons reload more slowly in her gaze, but not beside it or during events'() {
     const p = startIdle();
     const e = spawn('micromanager', 200, 0),
       loaded = () => {
@@ -1547,13 +1548,13 @@ const CHECKS = {
         p.w = {};
         return (10 - p.cd.punch) * 30;
       },
-      near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a} statt ${b}`);
+      near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a} instead of ${b}`);
     near(loaded(), GAZE.reload);
-    /* zwei bremsen nicht stärker als eine */
+    /* two do not slow you down more than one */
     const second = spawn('micromanager', -200, 0);
     near(loaded(), GAZE.reload);
     second.dead = 1;
-    /* sie dreht sich nur langsam mit: Wer um sie herumläuft, entkommt dem Blick, wer stehen bleibt, nicht */
+    /* she only turns slowly: whoever walks around her escapes the gaze, whoever stands still does not */
     Object.assign(p, { x: 200, y: 200 });
     run(0.2);
     near(loaded(), 1);
@@ -1562,10 +1563,10 @@ const CHECKS = {
     game.ev = { k: 'dark', t: 9, n: 9, beep: 0, hits: 0 };
     run(0.2);
     near(loaded(), 1);
-    /* langsamer als die Spielfigur im üblichen Abstand */
+    /* slower than the player at the usual distance */
     assert(GAZE.turn < p.v / 230);
   },
-  'Neue Kollegen: Sie kommen in jedem Stockwerk vor, höchstens zwei von jeder Sorte'() {
+  'New colleagues: they appear on every floor, at most two of each kind'() {
     for (const place of Object.keys(DAYS.PLACES)) {
       startIdle();
       game.place = place;
@@ -1576,7 +1577,7 @@ const CHECKS = {
       }
     }
   },
-  'Stromausfall: Bei jedem Gegner leuchten Augen innerhalb seiner Zeichnung'() {
+  'Power cut: every enemy has eyes glowing within its drawing'() {
     const canvas = document.createElement('canvas').getContext('2d');
     for (const k in FOE) {
       const [w, h, paint] = ART[k];
@@ -1611,7 +1612,7 @@ const CHECKS = {
     const closed = Array.from({ length: 11100 }, (_, i) => blinks(i / 1000)).filter(Boolean).length;
     assert(closed > 300 && closed < 600, closed);
   },
-  'Erfolge: Jeder zeigt seine Waffe oder ein eigenes Bild'() {
+  'Achievements: each shows its weapon or a picture of its own'() {
     const rewarded = Object.entries(CAREER.ACHIEVEMENTS).filter(([, o]) => !o.w);
     assert.deepStrictEqual(
       Object.keys(BADGES),
@@ -1620,7 +1621,7 @@ const CHECKS = {
     const canvas = document.createElement('canvas').getContext('2d');
     for (const k in BADGES) BADGES[k](canvas);
   },
-  'Outfits und Böden: Einmal bezahlt, danach frei wählbar, Böden je Stockwerk'() {
+  'Outfits and floor coverings: paid once, then freely selectable, floor coverings per floor'() {
     const { S } = test;
     Object.assign(S, { money: 400, place: 'office', looks: { owned: [], outfit: '', floors: {} } });
     assert.strictEqual(pickLook('outfit', 'crown'), null);
@@ -1639,7 +1640,7 @@ const CHECKS = {
     assert.deepStrictEqual(S.looks, looks);
     S.place = 'office';
 
-    /* nicht Gekauftes und Unbekanntes fällt beim Laden weg */
+    /* items not bought and unknown ones are dropped when loading */
     const load = (looks) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, looks }) }).looks;
     assert.deepStrictEqual(load(looks), looks);
     assert.deepStrictEqual(
@@ -1652,7 +1653,7 @@ const CHECKS = {
     );
     S.looks = { owned: [], outfit: '', floors: {} };
   },
-  'Outfits und Böden: Sie ändern die Werte der Figur nicht'() {
+  'Outfits and floor coverings: they do not change the values of the character'() {
     const { S } = test,
       start = () => {
         test.reset();
@@ -1663,24 +1664,24 @@ const CHECKS = {
     assert.strictEqual(start(), plain);
     S.looks = { owned: [], outfit: '', floors: {} };
   },
-  'Böden: Sie sind so hell wie die mitgelieferten, damit Gefahren erkennbar bleiben'() {
+  'Floor coverings: they are as light as the built-in ones, so that dangers stay recognisable'() {
     const brightness = (hex) =>
       [0.2126, 0.7152, 0.0722].reduce((sum, w, i) => {
         const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
         return sum + w * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
       }, 0);
-    /* Serverraum 0,12, Großraumbüro 0,16 */
+    /* Server room 0.12, open-plan office 0.16 */
     for (const [k, { c }] of Object.entries(LOOKS.floor))
       for (const q of c) assert(brightness(q) > 0.1 && brightness(q) < 0.21, k + ' ' + q);
   },
-  'Sprachen: Deutsch und Englisch haben dieselben Texte'() {
+  'Languages: German and English have the same texts'() {
     const { locale: _, ...de } = LANGUAGES.de,
       { locale: __, ...en } = LANGUAGES.en;
     assert.deepStrictEqual(outline(en).sort(), outline(de).sort());
     assert(!outline(de).some((k) => k.endsWith('leer')));
     assert.doesNotMatch(JSON.stringify(en), /[äöüÄÖÜß„]/);
   },
-  'Module: Sie importieren sich nicht im Kreis'() {
+  'Modules: they do not import each other in a circle'() {
     const src = new URL('../src/', import.meta.url),
       done = new Set();
     const visit = (url, path) => {
@@ -1693,7 +1694,7 @@ const CHECKS = {
     };
     visit(new URL('main.js', src).href, []);
   },
-  'Sprachen: Zu allen Spieldaten und Beschriftungen gibt es Texte'() {
+  'Languages: there are texts for all game data and labels'() {
     const { de } = LANGUAGES,
       same = (texts, data) => assert.deepStrictEqual(Object.keys(texts), Object.keys(data));
     same(de.weapons, WEAPONS.WEAP);
@@ -1720,7 +1721,7 @@ const CHECKS = {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     for (const [, k] of html.matchAll(/data-(?:text|label)="(\w+)"/g)) assert(de.ui[k], k);
   },
-  'Changelog: Entwicklung und Verweise fallen weg, Text wird sicher ausgegeben'() {
+  'Changelog: development and links are dropped, text is output safely'() {
     const text = [
       '# Changelog',
       '## [0.1.2] - 2026-12-25',
@@ -1745,11 +1746,11 @@ const CHECKS = {
       '<b>New</b> &lt;b&gt; &amp; code.',
     );
   },
-  'Changelog: CHANGELOG.de.md enthält alles, was Spieler bemerken'() {
+  'Changelog: CHANGELOG.de.md contains everything players notice'() {
     const read = (file) =>
       parseChangelog(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
     const TITLES = { Added: 'Neu', Changed: 'Geändert', Fixed: 'Behoben', Removed: 'Entfernt' };
-    /* je Version eine Zeile, damit die Meldung gleich zeigt, was fehlt */
+    /* one line per version, so that the message shows right away what is missing */
     const lines = (versions, title) =>
       versions.map(
         ({ version, date, groups }) =>
@@ -1761,10 +1762,10 @@ const CHECKS = {
     assert.deepStrictEqual(
       lines(read('CHANGELOG.de.md'), (k) => k),
       lines(en, (k) => TITLES[k]),
-      'CHANGELOG.de.md passt nicht zu CHANGELOG.md: Version, Datum, Gruppe oder Zahl der Einträge',
+      'CHANGELOG.de.md does not match CHANGELOG.md: version, date, group or number of entries',
     );
   },
-  'Sprachen: Die Wahl wird gespeichert und ändert die tägliche Schicht nicht'() {
+  'Languages: the choice is saved and does not change the daily shift'() {
     const shift = day(2027, 3, 3),
       offers = offersFor(shift);
     try {
@@ -1820,7 +1821,7 @@ const CHECKS = {
       view('far');
     }
   },
-  'Einstellungen: Ungültige Werte werden verworfen, gültige bleiben'() {
+  'Settings: invalid values are discarded, valid ones are kept'() {
     const KEY = 'cubicle-survivors-settings',
       read = (value) => {
         storage[KEY] = value;
@@ -1861,7 +1862,7 @@ const CHECKS = {
       delete storage[KEY];
     }
   },
-  'Effekte: Jeder Gegner zerfällt in etwas, aber Menschen und Tiere nie in Stücke'() {
+  'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
       'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook manager';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
@@ -1887,7 +1888,7 @@ const CHECKS = {
       settings.effects = null;
     }
   },
-  'Effekte: Jeder zerfallende Gegner lässt sich zeichnen, auch als Kopie und bei Nacht'() {
+  'Effects: every enemy that breaks apart can be drawn, also as a copy and at night'() {
     settings.effects = 'full';
     try {
       for (const place of Object.keys(DAYS.PLACES))
@@ -1900,7 +1901,7 @@ const CHECKS = {
             game.boss = e.f.boss ? e : null;
             draw(1);
             hit(e, e.hp + 1, 'mail');
-            /* genug Funken, damit jede Farbe vorkommt */
+            /* enough sparks for every colour to occur */
             for (let i = 0; i < 5; i++) shatter(e, 60, ['#fff']);
             draw(1);
           }
@@ -1908,7 +1909,7 @@ const CHECKS = {
       settings.effects = null;
     }
   },
-  'Effekte: Die Zeitlupe beim Auftritt eines Bosses ändert Uhr und Zeitschritt nicht'() {
+  'Effects: the slow motion when a boss appears does not change the clock and time step'() {
     startIdle();
     game.T = 179.99;
     game.hour = 2;
@@ -1916,8 +1917,8 @@ const CHECKS = {
     assert(game.boss && game.slowT > 0);
     const before = game.T;
     step();
-    assert(Math.abs(game.T - before - 1 / 30) < 1e-9, 'update rechnet ganze Schritte');
-    /* nur die Spielschleife im Browser verkürzt sie, und das hört von selbst auf */
+    assert(Math.abs(game.T - before - 1 / 30) < 1e-9, 'update takes full steps');
+    /* only the game loop in the browser shortens them, and that stops by itself */
     let real = 0;
     while (game.slowT > 0 && real < 5) {
       const dt = slowed(1 / 60);
@@ -1927,7 +1928,7 @@ const CHECKS = {
     assert(Math.abs(real - SLOW.last) < 0.03, real);
     assert.strictEqual(slowed(1 / 60), 1 / 60);
   },
-  'Sprachen: Das Ergebnis der täglichen Schicht erscheint in der gewählten Sprache'() {
+  'Languages: the result of the daily shift appears in the selected language'() {
     const shift = { d: '2027-03-03', p: 6543, n: 3, run: { t: 490, k: 1234, won: true, n: 2 } };
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: JSON.stringify({ shift }) }).shift, shift);
     try {
@@ -1943,7 +1944,7 @@ const CHECKS = {
       setLanguage('de');
     }
   },
-  'Stockwerke: Jedes hat eigene Texte, und ein Sieg bringt den Erfolg des Stockwerks'() {
+  'Floors: each has its own texts, and a win brings the achievement of the floor'() {
     for (const [place, o] of Object.entries(DAYS.PLACES)) {
       assert(CAREER.ACHIEVEMENTS[o.achievement], place);
       for (const { places } of Object.values(LANGUAGES)) {
@@ -1959,11 +1960,11 @@ const CHECKS = {
         );
         assert.deepStrictEqual(earned, won ? [o] : []);
       }
-      /* Teamgeist und Betriebsausflug zählen nur im Großraumbüro */
+      /* Team spirit and Company outing only count in the open-plan office */
       assert.deepStrictEqual(test.S.winners, place === 'office' ? ['hero'] : []);
     }
   },
-  'Stockwerke: Gespeicherte bleiben gewählt, gesperrte und unbekannte nicht'() {
+  'Floors: stored ones stay selected, locked and unknown ones do not'() {
     const load = (place, achievements) =>
       loadSave({ [SAVE_KEY]: JSON.stringify({ place, achievements }) }).place;
     for (const [place, { requires }] of Object.entries(DAYS.PLACES)) {
@@ -1972,12 +1973,12 @@ const CHECKS = {
     }
     for (const place of ['roof', 'toString', null]) assert.strictEqual(load(place, []), 'office');
   },
-  'Kantine: In Suppe rutschen Spielfigur und Gegner weiter, statt sofort umzulenken'() {
+  'Canteen: player and enemies keep sliding in soup instead of turning immediately'() {
     fight('cook', 'canteen');
     game.foes = [];
     const { p } = game,
       moved = (soup) => {
-        /* nach rechts laufen, dann nach links lenken */
+        /* walk to the right, then steer to the left */
         let way = 1;
         const walk = () => [way, 0];
         walk.manual = true;
@@ -1993,7 +1994,7 @@ const CHECKS = {
     assert(moved(false) < -20);
     assert(moved(true) > 10);
     test.bot(null);
-    /* Der Gegner läuft nach links in die Pfütze, dann steht die Spielfigur plötzlich rechts von ihm */
+    /* The enemy walks left into the puddle, then the player is suddenly to its right */
     const chase = (soup) => {
       game.foes = [];
       Object.assign(p, { x: 0, y: -60 });
@@ -2008,7 +2009,7 @@ const CHECKS = {
     assert(chase(false) > 10);
     assert(chase(true) < -10);
   },
-  'Kantine: Ein Tablett trifft die Spielfigur einmal pro Fahrt und auch Gegner'() {
+  'Canteen: a tray hits the player once per trip and enemies too'() {
     fight('cook', 'canteen');
     game.foes = [];
     const { p } = game;
@@ -2026,7 +2027,7 @@ const CHECKS = {
     assert.strictEqual(p.hits, before + 1);
     assert(e.hp <= hp - TRAY.foeDm);
   },
-  'Spülmaschine: Vor dem Dampf bleibt sie stehen, er trifft nur in der Nähe und hinterlässt Pfützen'() {
+  'Dishwasher: it stands still before the steam, which only hits nearby and leaves puddles'() {
     for (const [x, hits] of [
       [STEAM.r - 20, 1],
       [STEAM.r + 40, 0],
@@ -2043,12 +2044,12 @@ const CHECKS = {
       assert.strictEqual(game.soup.length, 3);
     }
   },
-  'Warteschlange: Gäste folgen dem Kopf, geben Schaden weiter und gehen von hinten nach vorn'() {
+  'Queue: guests follow the head, pass damage on and leave from back to front'() {
     const { boss } = fight('queue', 'canteen');
     run(1.9);
     const guests = () => game.foes.filter((e) => e.head === boss);
     assert.strictEqual(guests().length, QUEUE.guests);
-    /* aufgereiht: Der letzte ist deutlich weiter weg vom Kopf als der erste */
+    /* lined up: the last one is clearly further away from the head than the first */
     const [first] = guests(),
       last = guests().at(-1),
       away = (e) => Math.hypot(e.x - boss.x, e.y - boss.y);
@@ -2070,7 +2071,7 @@ const CHECKS = {
     assert.strictEqual(game.kills, kills + 1);
     assert(test.S.achievements.includes('meeting'));
   },
-  'Kantinenchefin: Der Kellenschlag trifft nur, wer im Kreis stehen bleibt, und hinterlässt Suppe'() {
+  'Head cook: the ladle strike only hits whoever stays in the circle, and leaves soup'() {
     for (const [x, hits] of [
       [0, 1],
       [LADLE.r + 40, 0],
@@ -2086,7 +2087,7 @@ const CHECKS = {
       assert.deepStrictEqual([game.ladles.length, game.soup.length], [0, 1]);
     }
   },
-  'Kantinenchefin: Die Suppenwelle trifft einmal, aber nicht in ihren Lücken'() {
+  'Head cook: the soup wave hits once, but not in its gaps'() {
     for (const [a, hits] of [
       [0, 0],
       [Math.PI / SURF.gaps, 1],
@@ -2102,11 +2103,11 @@ const CHECKS = {
       assert.strictEqual(game.surf.length, 0);
     }
   },
-  'Kantinenchefin: Sie greift abwechselnd an, und ihre Niederlage beendet den Tag'() {
+  'Head cook: she attacks in turns, and defeating her ends the day'() {
     const { boss } = fight('cook', 'canteen');
     const seen = new Set();
     for (let i = 0; i < 300; i++) {
-      /* auf Abstand halten, sonst treffen die Klöße sofort und sind nie zu sehen */
+      /* keep a distance, otherwise the dumplings hit immediately and are never seen */
       boss.x = 300;
       step();
       for (const k of ['ladles', 'surf', 'bad']) if (game[k].length) seen.add(k);
@@ -2118,7 +2119,7 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
-  'Chefetage: Möbel stehen nie auf dem Marmor, Drehtüren immer'() {
+  'Executive floor: furniture never stands on the marble, revolving doors always do'() {
     startIdle();
     game.place = 'executive';
     let doors = 0;
@@ -2133,7 +2134,7 @@ const CHECKS = {
             [x + w, y - h],
             [x, y - h / 2],
           ])
-            assert(!onMarble({ x: u, y: v }), `${k} in Feld ${i}, ${j}`);
+            assert(!onMarble({ x: u, y: v }), `${k} in chunk ${i}, ${j}`);
         for (const q of all.doors) assert(onMarble(q));
         doors += all.doors.length;
       }
@@ -2141,7 +2142,7 @@ const CHECKS = {
     assert(!onMarble(game.p));
     assert(DOOR.r < MARBLE.half);
   },
-  'Chefetage: Auf Marmor sind Spielfigur und Gegner schneller'() {
+  'Executive floor: player and enemies are faster on marble'() {
     const way = (y) => {
       const p = startIdle(),
         right = () => [1, 0];
@@ -2158,7 +2159,7 @@ const CHECKS = {
     const [fast, slow] = [way(CS - 60), way(CS - 205)];
     for (const i of [0, 1]) assert(Math.abs(fast[i] / slow[i] - 1.2) < 0.02, `${fast} ${slow}`);
   },
-  'Chefetage: Die Drehtür setzt auf der anderen Seite ab, schadet Gegnern, aber nicht der Spielfigur'() {
+  'Executive floor: the revolving door lets you out on the other side, hurts enemies, but not the player'() {
     const p = startIdle();
     game.place = 'executive';
     let door;
@@ -2196,7 +2197,7 @@ const CHECKS = {
     step();
     assert(!p.door && p.roll);
   },
-  'Vorstand: Immer einer hat das Wort, die anderen nehmen nur einen Teil des Schadens'() {
+  'Board: one member always has the floor, the others only take part of the damage'() {
     const { boss } = fight('ceo', 'executive');
     step();
     const { board } = boss;
@@ -2220,7 +2221,7 @@ const CHECKS = {
     const ratio = loss(board.members.find((e) => e.guarded)) / loss(board.speaker);
     assert(Math.abs(ratio - BOARD.guard) < 0.03, `${ratio}`);
   },
-  'Vorstand: Erst wenn alle drei besiegt sind, ist der Tag gewonnen'() {
+  'Board: the day is only won once all three are defeated'() {
     for (const order of [
       ['ceo', 'cfo', 'chro'],
       ['chro', 'ceo', 'cfo'],
@@ -2252,7 +2253,7 @@ const CHECKS = {
         assert(test.S.achievements.includes('executive'));
       }
   },
-  'Vorstand: Wer allein übrig ist, hat keinen Schutz mehr und behält das Wort'() {
+  'Board: the last one left has no protection any more and keeps the floor'() {
     const { boss } = fight('ceo', 'executive');
     step();
     const [, cfo, last] = boss.board.members;
@@ -2263,7 +2264,7 @@ const CHECKS = {
       assert(!last.guarded && boss.board.speaker === last);
     }
   },
-  'Vorstand: Kurs und Rotstift treffen nach der Ankündigung einmal und nur auf der Linie'() {
+  'Board: price line and red pencil hit once after the announcement and only on the line'() {
     for (const [y, hits] of [
       [0, 1],
       [BOARD.width + 30, 0],
@@ -2283,7 +2284,7 @@ const CHECKS = {
       assert.strictEqual(game.strikes.length, 0);
     }
   },
-  'Vorstand: Jedes Mitglied greift auf seine Art an, beim Umstrukturieren tauschen alle die Plätze'() {
+  'Board: every member attacks in their own way, during restructuring everyone swaps places'() {
     const { p, boss } = fight('ceo', 'executive');
     step();
     const { board } = boss,
@@ -2305,11 +2306,11 @@ const CHECKS = {
     assert(swapped);
     assert.deepStrictEqual([...seen].sort(), ['coin', 'course', 'notice', 'pen']);
   },
-  'Schreibtische: Alle drei sind gleich groß, damit das Hindernis zum Bild passt'() {
+  'Desks: all three are the same size, so that the obstacle matches the picture'() {
     for (const k of ['desk2', 'desk3'])
       assert.deepStrictEqual(ART[k].slice(0, 2), ART.desk.slice(0, 2), k);
   },
-  'Zeichnungen: Kein Name ist doppelt, sonst ersetzt die zweite still die erste'() {
+  'Drawings: no name is used twice, otherwise the second silently replaces the first'() {
     for (const file of ['art', 'badges', 'outfits']) {
       const url = new URL(`../src/graphics/${file}.js`, import.meta.url),
         names = [...readFileSync(url, 'utf8').matchAll(/^ {2}(\w+)(?:: |\(.*\) \{$)/gm)].map(
@@ -2331,7 +2332,7 @@ const CHECKS = {
     for (const k in FOE) if (FOE[k].boss) paintBoss(c, k, 400);
     assert(hasPortrait('manager') && !hasPortrait('guest'));
   },
-  'Titelbild: Es zeigt Boss, Gegner und Möbel des gewählten Stockwerks'() {
+  'Title picture: it shows the boss, enemies and furniture of the selected floor'() {
     const stand = (place) => titleCast(place).map((o) => o.k);
     for (const place in DAYS.PLACES) {
       for (const { k, q } of titleCast(place)) assert(ART[k] && q > 0, place + ' ' + k);
@@ -2342,7 +2343,7 @@ const CHECKS = {
     assert(stand('server').includes('drive') && !stand('server').includes('binder'));
     assert(stand('server').includes('rack') && !stand('server').includes('desk'));
   },
-  'Fortschrittsbalken: Er zeigt genau die Bosse, die dann auch erscheinen'() {
+  'Progress bar: it shows exactly the bosses that then appear'() {
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
@@ -2369,18 +2370,18 @@ const CHECKS = {
       }
     }
   },
-  'Fortschrittsbalken: In den Überstunden zählt er bis zum nächsten zufälligen Boss'() {
+  'Progress bar: in overtime it counts down to the next random boss'() {
     const next = (T, won) => {
       const { from, to, bosses } = daySection(T, 'office', won);
       return [from, to, ...bosses.map((b) => b.k + b.t)];
     };
     assert.deepStrictEqual(next(500, true), [480, 600, 'random600']);
     assert.deepStrictEqual(next(600, true), [600, 720, 'random720']);
-    /* solange der Chef noch steht, bleibt der Arbeitstag zu sehen */
+    /* while the boss is still standing, the workday stays visible */
     assert.strictEqual(next(500, false)[1], 480);
     assert.deepStrictEqual(next(610, false), [600, 720, 'random720']);
   },
-  'Musik: Das erste Stück im Großraumbüro klingt wie vor den neuen Stücken'() {
+  'Music: the first track in the open-plan office sounds as it did before the new tracks'() {
     const chords = [
       [48, 64, 67, 71],
       [45, 60, 64, 67],
@@ -2403,11 +2404,11 @@ const CHECKS = {
       assert.deepStrictEqual(
         notesAt(bossa, beat).map(({ f, d, v, type }) => [f, d, v, type]),
         expected,
-        `Sechzehntel ${beat}`,
+        `Sixteenth ${beat}`,
       );
     }
   },
-  'Musik: Jedes Stockwerk hat mehrere Stücke, und alle Takte gehen auf'() {
+  'Music: every floor has several tracks, and all bars add up'() {
     assert.deepStrictEqual(Object.keys(MUSIC).sort(), Object.keys(DAYS.PLACES).sort());
     const ids = Object.values(MUSIC).flatMap((tracks) => tracks.map((t) => t.id));
     assert.strictEqual(new Set(ids).size, ids.length);
@@ -2433,13 +2434,13 @@ const CHECKS = {
       }
     }
   },
-  'Musik: An einem Arbeitstag laufen alle Stücke des Stockwerks in zufälliger Reihenfolge'() {
+  'Music: on one workday all tracks of the floor play in random order'() {
     for (const [place, tracks] of Object.entries(MUSIC)) {
       const starts = new Set();
       for (let round = 0; round < 60; round++) {
         const music = playlist(place);
         const order = [music.track];
-        /* zwei Arbeitstage lang, damit auch neu gemischt wird */
+        /* for two workdays, so that reshuffling happens too */
         let firstDay = 0;
         for (let t = 0; t < 960; t += music.next(false).wait) {
           if (music.track !== order.at(-1)) order.push(music.track);
@@ -2454,7 +2455,7 @@ const CHECKS = {
       for (let i = 0; i < 60; i++) assert.notStrictEqual(shuffle(tracks, last)[0], last);
     }
   },
-  async 'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
+  async 'The bot plays a day to the end on all floors and in both languages without crashing'() {
     for (const { error } of await Promise.all(days)) assert(!error, error);
   },
 };
@@ -2466,7 +2467,7 @@ for (const [name, f] of Object.entries(CHECKS)) {
     console.log('ok      ' + name);
   } catch (e) {
     failures++;
-    console.log('FEHLER  ' + name + '\n        ' + e.message.split('\n').join('\n        '));
+    console.log('FAILED  ' + name + '\n        ' + e.message.split('\n').join('\n        '));
   }
 }
 process.exitCode = failures ? 1 : 0;

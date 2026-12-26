@@ -1,6 +1,6 @@
-/* Tagesablauf, Bosse, Stockwerke, Ereignisse und Arbeitstage. Texte dazu stehen in src/lang/. */
+/* Daily schedule, bosses, floors, events and workdays. Their texts are in src/lang/. */
 
-/* Welche Gegner in welcher Stunde erscheinen */
+/* Which enemies appear in which hour */
 export const DAY = [
   ['note'],
   ['note', 'note', 'mail'],
@@ -13,10 +13,10 @@ export const DAY = [
   ['cal', 'binder', 'copier', 'micromanager', 'sneezer', 'xls', 'consultant', 'chatterbox'],
 ];
 export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
-/* Stockwerke. money: Gehalt, achievement: Erfolg für einen Sieg hier, requires: Erfolg zum Freischalten,
-   bosses: wer hier die Bosse aus dem Großraumbüro vertritt,
-   foes: wer hier für einen Gegner aus dem Großraumbüro erscheint und zu welchem Anteil. Was bis 1 fehlt, bleibt das Original.
-   Möbel stehen in src/game/map.js, der Boden in src/graphics/render.js. */
+/* Floors. money: pay, achievement: achievement for winning here, requires: achievement needed to unlock it,
+   bosses: who stands in here for the bosses of the open-plan office,
+   foes: who appears here instead of an enemy of the open-plan office, and for what share. Whatever is missing up to 1 stays the original.
+   Furniture is in src/game/map.js, the floor in src/graphics/render.js. */
 export const PLACES = {
   office: { money: 1, achievement: 'manager' },
   server: {
@@ -98,15 +98,15 @@ export const STRESS = [
 ];
 /* Extra pay per stress level */
 export const STRESS_PAY = 0.1;
-/* Ausweichrolle: Strecke in Pixeln, Dauer und Ladezeit in Sekunden, die Ladezeit läuft ab dem Losrollen.
-   Mit ihr ist der Tag leichter, zum Ausgleich halten Gegner je Stockwerk foeHp-mal so viel aus,
-   Bosse ausgenommen. */
+/* Dodge roll: distance in pixels, duration and recharge time in seconds, recharging runs from the start of the roll.
+   It makes the day easier, so to compensate enemies take foeHp times as much, depending on the floor,
+   except for bosses. */
 export const ROLL = {
   way: 180,
   last: 0.35,
   every: 6,
   foeHp: { office: 1.08, server: 1.08, canteen: 1.18, executive: 1.18 },
 };
-/* Einarbeitungszeit: Um diesen Anteil halten Gegner weniger aus, je Waffe, die hier genannt und noch gesperrt ist.
-   Ohne sie wären die ersten Runden ohne Bürostuhl und Rundmail deutlich schwerer. */
+/* Training period: enemies take less by this share, for each weapon named here that is still locked.
+   Without it, the first runs without the office chair and mass email would be much harder. */
 export const TRAINING = { relief: 0.2, weapons: ['chair', 'mail'] };

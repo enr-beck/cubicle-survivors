@@ -74,7 +74,7 @@ button:focus-visible {
   outline: 4px solid #fff;
   outline-offset: 3px;
 }
-/* Mit dem Controller führt nur die Umrandung durch die Menüs, sie muss auch auf Papier auffallen */
+/* With the controller only the outline leads through the menus, it has to stand out on paper too */
 .controller,
 .controller * {
   cursor: none !important;
@@ -121,7 +121,7 @@ button:focus-visible {
   padding: 6px 14px 8px;
   font-variant-numeric: tabular-nums;
 }
-/* oben und unten Platz für die Boss-Bilder, die über den Balken ragen */
+/* room above and below for the pictures of the bosses that extend beyond the bar */
 #progress {
   position: relative;
   width: min(480px, calc(100% - 60px));
@@ -201,7 +201,7 @@ button:focus-visible {
   font: 700 16px/1 var(--head);
   white-space: nowrap;
 }
-/* Strich beim Ziel, nicht unter diesen Anteil zu fallen */
+/* Line for the target of not dropping below this share */
 #hp.goal::after {
   content: '';
   position: absolute;
@@ -235,8 +235,8 @@ button:focus-visible {
   height: 22px;
   fill: currentColor;
 }
-/* Waffen eckig und hell, Ausstattung rund und türkis. Je vier Plätze passen auch auf
-   schmalen Handys nebeneinander, dafür werden sie dort kleiner. */
+/* Weapons square and light, gear round and turquoise. Four slots each fit side by side even on
+   narrow phones, they get smaller there in return. */
 #slots {
   --slot: min(42px, (100vw - 90px) / 8);
   position: absolute;
@@ -353,7 +353,7 @@ button:focus-visible {
   height: 100%;
   background: #ff8a3c;
 }
-/* Ausweichrolle mit dem Daumen. Beim Laden läuft der dunkle Teil im Kreis ab. */
+/* Dodge roll with the thumb. While recharging, the dark part runs down in a circle. */
 #roll {
   display: none;
   position: absolute;
@@ -414,7 +414,7 @@ button:focus-visible {
   padding: 20px 16px;
   background: rgba(25, 14, 34, 0.62);
 }
-/* Hinweis auf eine neue Version: Die Bildschirme rücken nach unten, damit er nichts verdeckt */
+/* Notice about a new version: the screens move down, so that it does not cover anything */
 #update {
   position: fixed;
   inset: 0 0 auto;
@@ -446,7 +446,7 @@ button:focus-visible {
 #update button:focus-visible {
   outline-offset: 1px;
 }
-/* Wer gerade auf Pause tippt, wenn die Runde endet, soll nicht aus Versehen neu laden */
+/* Anyone tapping pause just as the run ends should not reload by accident */
 @keyframes arrive {
   0%,
   99% {
@@ -461,13 +461,13 @@ button:focus-visible {
 #title .card {
   position: relative;
 }
-/* neben der kurzen ersten Titelzeile */
+/* next to the short first line of the title */
 #language {
   position: absolute;
   top: 18px;
   right: 18px;
 }
-/* Umschalter mit Knöpfen nebeneinander */
+/* Switch with buttons side by side */
 .segments {
   display: flex;
   align-items: center;
@@ -515,7 +515,7 @@ dl div {
   padding: 7px 0;
   border-bottom: 1px solid #cfc5ae;
 }
-/* ganze Wörter, auch wenn der Wert daneben lang ist */
+/* whole words, even if the value next to them is long */
 dt {
   min-width: min-content;
 }
@@ -654,7 +654,7 @@ dd {
   opacity: 0.45;
   cursor: default;
 }
-/* Waffen, Ausstattung und Boni bei Auswahl und Pause: links am Rand, wo Platz ist, sonst darunter */
+/* Weapons, gear and bonuses when picking and pausing: on the left edge where there is room, otherwise below */
 .equipment {
   --slot: 42px;
   display: flex;
@@ -717,18 +717,18 @@ dd {
   margin: 6px 0 0;
 }
 @media (max-width: 999px) {
-  /* Der Inhalt ist hier höher und liegt über den Anzeigen */
+  /* The content is taller here and lies on top of the displays */
   :is(#level, #pause) {
     background: rgba(25, 14, 34, 0.86);
   }
 }
 @media (min-width: 1000px) {
-  /* Lebensbalken und Level darüber bleiben sichtbar */
+  /* The health bar and level above it stay visible */
   .equipment {
     position: fixed;
     left: 14px;
     top: 92px;
-    /* fünf Waffen nebeneinander */
+    /* five weapons side by side */
     width: 268px;
     max-height: calc(100% - 106px);
     overflow: auto;
@@ -759,7 +759,7 @@ dd {
 #bars {
   margin: 0 0 20px;
 }
-/* was mit „Einstempeln“ beginnt, jedes Feld führt zu seiner Auswahl */
+/* what "Clock in" starts with, each field leads to its selection */
 #title dl {
   margin-bottom: 14px;
 }
@@ -807,7 +807,7 @@ dd {
 .share textarea {
   display: block;
   width: 100%;
-  /* wächst mit dem Text, ältere Browser zeigen stattdessen einen Rollbalken */
+  /* grows with the text, older browsers show a scroll bar instead */
   field-sizing: content;
   min-height: 158px;
   resize: none;
@@ -843,7 +843,7 @@ dd {
 #dchar p {
   margin: 0;
 }
-/* unauffälliger als die Knöpfe zum Spielen */
+/* less prominent than the buttons for playing */
 .links {
   display: flex;
   justify-content: center;
@@ -861,7 +861,7 @@ dd {
   outline-color: var(--ink);
   outline-offset: -5px;
 }
-/* Einstellungen: links was, rechts der Umschalter */
+/* Settings: what on the left, the switch on the right */
 .setting {
   display: flex;
   flex-wrap: wrap;
@@ -939,7 +939,7 @@ dd {
   place-items: start center;
   padding-block: 0;
 }
-/* immer bildschirmhoch, damit beim Wechsel des Bereichs unten nichts springt */
+/* always as tall as the screen, so that nothing jumps at the bottom when switching tabs */
 #shop .card {
   display: flex;
   flex-direction: column;
@@ -980,7 +980,7 @@ dd {
 #shop h3 {
   font: 700 25px/1.1 var(--head);
   margin: 24px 0 10px;
-  /* Platz für die mitlaufenden Bereiche darüber */
+  /* Room for the sticky tabs above */
   scroll-margin-top: 68px;
 }
 .head {
@@ -1127,7 +1127,7 @@ dd {
   margin-top: 4px;
   flex: 1;
 }
-/* Outfits und Böden */
+/* Outfits and floor coverings */
 #shop section > p {
   margin: 0 0 12px;
 }
@@ -1177,7 +1177,7 @@ dd {
   background: #e6dcc4;
   border-radius: 6px;
 }
-/* Statistik */
+/* Statistics */
 #statisticsTotal {
   font-weight: 600;
 }
@@ -1273,7 +1273,7 @@ dd {
   gap: 4px;
   margin-top: 5px;
 }
-/* zehn Stufen werden auf schmalen Handys schmaler */
+/* ten levels get narrower on narrow phones */
 .pips i {
   flex: 0 1 16px;
   height: 7px;
@@ -1361,7 +1361,7 @@ dd {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (max-width: 700px) {
-  /* über Waffen und Bossbalken, die hier die ganze Breite brauchen */
+  /* above the weapons and boss bar, which need the whole width here */
   #roll {
     right: 14px;
     bottom: 164px;
@@ -1452,8 +1452,8 @@ dd {
     font-size: 16px;
   }
 }
-/* Handy im Hochformat: Level und Zahl der Erledigten passen nicht immer in eine Zeile neben die Uhr.
-   Der Platz für die zweite Zeile bleibt frei, damit beim Umbruch nichts springt. */
+/* Phone in portrait: level and number of enemies dealt with do not always fit in one line next to the clock.
+   The space for the second line stays free, so that nothing jumps when it wraps. */
 @media (max-width: 460px) {
   #lvl {
     min-height: 2.2em;
@@ -1465,7 +1465,7 @@ dd {
     top: 172px;
   }
 }
-/* Handy im Querformat: flacher Balken ohne Uhrzeiten, damit die Meldung nicht auf der Figur liegt */
+/* Phone in landscape: flat bar without times, so that the message does not lie on top of the player */
 @media (max-height: 480px) {
   .foot {
     gap: 6px 14px;

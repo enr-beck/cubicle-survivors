@@ -1,4 +1,4 @@
-/* Sprache: gewählte Spieltexte und Schreibweise von Zahlen, Geld und Datum. */
+/* Language: selected game texts and formatting of numbers, money and dates. */
 import de from './lang/de.js';
 import en from './lang/en.js';
 
@@ -13,7 +13,7 @@ function storedLanguage() {
   return 'de';
 }
 export let language = storedLanguage();
-/* Texte immer erst beim Anzeigen hieraus lesen, nie in Daten oder Spielständen ablegen */
+/* Always read texts from here only when displaying them, never store them in data or saves */
 export let texts = LANGUAGES[language];
 
 export function setLanguage(k) {

@@ -1,15 +1,15 @@
-/* Lädt das Spiel in Node. Bildschirm, Ton und Browserspeicher sind Attrappen,
-   die Spiellogik ist die echte aus src/. Ersetzt globale Funktionen wie setTimeout,
-   deshalb nur in einem eigenen Prozess verwenden. */
+/* Loads the game in Node. Screen, sound and browser storage are stand-ins,
+   the game logic is the real one from src/. Replaces global functions such as setTimeout,
+   so only use it in a process of its own. */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const noop = () => {};
-/* Wie im Browser: Eine ungültige Farbe im Verlauf bricht das Zeichnen ab */
+/* As in the browser: an invalid colour in a gradient aborts the drawing */
 const gradient = {
   addColorStop(at, color) {
     if (!/^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|rgba?\([^)]+\)|[a-z]+)$/i.test(color))
-      throw new SyntaxError('Ungültige Farbe ' + color);
+      throw new SyntaxError('Invalid colour ' + color);
   },
 };
 const ctx = new Proxy(

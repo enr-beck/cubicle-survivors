@@ -1,4 +1,4 @@
-/* Auswahl beim Levelaufstieg. */
+/* Selection when levelling up. */
 import { max, random, seededRandom, $, min } from '../util.js';
 import { icon } from '../graphics/sprites.js';
 import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.js';
@@ -17,16 +17,16 @@ import { show } from './screens.js';
 const SANDWICH = 40;
 export let deal = [];
 let heading = '',
-  /* Wählt der Spieler gerade aus, was er streichen will? */
+  /* Is the player choosing what to dismiss right now? */
   striking = false;
 
-/* shown: was schon auf den anderen Karten steht, wenn nur eine ersetzt wird */
+/* shown: what is already on the other cards when only one is replaced */
 function options(shown = []) {
-  /* Die Ersatzkarte nach dem Streichen wird in der täglichen Schicht eigens ausgelost, aber für alle gleich */
+  /* In the daily shift, the replacement card after dismissing is drawn separately, but the same for everyone */
   const redraw = shown.length ? '-' + game.banned.length : '';
-  /* In der täglichen Schicht ist alles verfügbar */
+  /* Everything is available in the daily shift */
   const unlocked = (o) => game.dailyRun || isUnlocked(o),
-    /* Gestrichenes zählt nicht mit, sonst käme danach insgesamt seltener etwas Neues */
+    /* Dismissed items do not count, otherwise something new would come less often overall after that */
     available = (k) => unlocked(WEAP[k] || PASS[k] || EXTRAS[k]) && !game.banned.includes(k),
     z = game.dailyRun
       ? seededRandom(game.dailyRun.d + 'offers' + game.offerCount + '-' + game.rerollCount + redraw)
@@ -68,7 +68,7 @@ function options(shown = []) {
     }
   };
   draw(o.filter(fresh), missing);
-  /* Reicht das nicht, kommt das Butterbrot dazu und davor kleine Boni */
+  /* If that is not enough, the sandwich is added, preceded by small bonuses */
   if (r.length < missing) {
     const bread = { k: 'bread', x: 1, t: texts.offers.instant },
       add = fresh(bread);
@@ -97,7 +97,7 @@ export function offer(h) {
   $('cards').firstChild.focus({ preventScroll: true });
 }
 
-/* Beförderung, kleine Boni und Butterbrot lassen sich nicht streichen */
+/* Promotions, small bonuses and the sandwich cannot be dismissed */
 const strikable = (o) => !o.evo && !o.x;
 
 function paint() {
@@ -132,7 +132,7 @@ function paint() {
         const l = game.p.w[o.k] || 0;
         n = o.evo ? texts.weapons[o.k].evolved : texts.weapons[o.k].name;
         ic = o.evo ? EI[o.k] || w.i : w.i;
-        /* Neu und befördert mit Beschreibung, dazwischen reichen die Werte, die sich ändern */
+        /* New and promoted with a description, in between the values that change are enough */
         if (!l) d = texts.weapons[o.k].text;
         else changes = traitList(weaponChanges(o.k, l));
         if (o.evo) d = texts.weapons[o.k].evolvedText;
@@ -147,7 +147,7 @@ function paint() {
   $('veto').disabled = !game.vetoes || !deal.some(strikable);
 }
 
-/* Streicht das Angebot für den Rest des Tages und ersetzt nur diese Karte */
+/* Dismisses the offer for the rest of the day and only replaces this card */
 export function strike(i) {
   const o = deal[i];
   if (game.state !== 'level' || !o || !strikable(o) || !game.vetoes) return;
@@ -155,7 +155,7 @@ export function strike(i) {
   game.banned.push(o.k);
   striking = false;
   deal.splice(i, 1, ...options(deal.filter((d) => d !== o)));
-  /* Ein Doppelklick soll nicht gleich die neue Karte nehmen */
+  /* A double click should not pick the new card right away */
   game.lockT = performance.now() + 350;
   paint();
   ($('cards').children[i] || $('cards').firstChild).focus({ preventScroll: true });

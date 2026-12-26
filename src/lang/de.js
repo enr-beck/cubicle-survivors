@@ -1,4 +1,4 @@
-/* Alle Spieltexte auf Deutsch. en.js hat denselben Aufbau, tests/check.js vergleicht beide. */
+/* All game texts in German. en.js has the same structure, tests/check.js compares the two. */
 export default {
   locale: 'de-DE',
   money: (n) => n + '\u00a0€',
@@ -6,7 +6,7 @@ export default {
   percent: (n) => n + ' %',
   thousands: (n) => n + ' Tsd.',
 
-  /* Feste Beschriftungen, in index.html über data-text und data-label zugeordnet */
+  /* Fixed labels, assigned in index.html via data-text and data-label */
   ui: {
     back: 'Zurück',
     clockIn: 'Einstempeln',
@@ -94,7 +94,7 @@ export default {
     weapons: 'Waffen',
     gear: 'Ausstattung',
   },
-  /* Seitenleiste bei Auswahl und Pause */
+  /* Sidebar when picking and pausing */
   equipment: {
     none: 'Noch keine. Sie kommen mit Ausstattung, Shop und Spielfigur.',
     title: (name, level) => name + ', ' + level,
@@ -133,7 +133,7 @@ export default {
     cancelVeto: 'Nichts streichen',
     strike: 'Was willst du heute nicht mehr sehen?',
   },
-  /* Kleine Boni, wenn es nichts anderes mehr gibt */
+  /* Small bonuses for when there is nothing else left */
   extras: {
     praise: {
       name: 'Fleißsternchen',
@@ -172,7 +172,7 @@ export default {
     reward: 'Belohnung: ',
     weaponWithGear: (weapon, gear) => weapon + ' mit ' + gear,
   },
-  /* Statistik über gespielte Runden */
+  /* Statistics about the runs played */
   statistics: {
     hint: (limit, clock) =>
       'Gewonnene Runden, nur auf diesem Gerät gespeichert, höchstens die letzten ' +
@@ -194,7 +194,7 @@ export default {
       from === 0 ? 'Keine' : to ? from + ' bis ' + to + ' Stufen' : 'Ab ' + from + ' Stufen',
     attempts: 'Alle Versuche',
   },
-  /* Outfits und Böden */
+  /* Outfits and floor coverings */
   looks: {
     floorTitle: (place) => 'Welcher Boden liegt hier? (' + place + ')',
     active: { outfit: 'Angezogen', floor: 'Verlegt' },
@@ -218,7 +218,7 @@ export default {
       stars: 'Kinoteppich',
     },
   },
-  /* Zielvereinbarung: Einsatz auf ein Ziel vor dem Arbeitstag */
+  /* Performance target: stake on a target before the workday */
   goal: {
     hint: 'Setz Geld auf ein Ziel für den nächsten Tag. Schaffst du es und überstehst den Tag, bekommst du das Doppelte zurück. Sonst ist der Einsatz weg, auch wenn du abbrichst oder die Seite schließt.',
     tooPoor: (money) => 'Dafür brauchst du mindestens ' + money + '.',
@@ -410,7 +410,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     chro: 'Der Vorstand',
     manager: 'Der Chef',
   },
-  /* Hinweise, wenn ein besonderer Gegner zum ersten Mal erscheint */
+  /* Hints when a special enemy appears for the first time */
   foeIntros: {
     xls: 'Excel-Tabelle! Sie zerfällt in fliegende Zellen.',
     consultant: 'Der Berater treibt alle an. Schalte ihn zuerst aus!',
@@ -470,10 +470,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
   },
   surge: 'Kurzschluss!',
   hackerTalk: 'Ich übernehme mal …',
-  /* steht während des Angriffs über der Spielfigur */
+  /* shown above the player during the attack */
   swap: { warn: 'Gleich verkehrt herum!', on: 'Steuerung vertauscht!' },
 
-  /* text: was die Waffe tut, evolvedText: dasselbe befördert. units: wovon es mit der Stufe mehr gibt, Einzahl und Mehrzahl */
+  /* text: what the weapon does, evolvedText: the same when promoted. units: what there is more of per level, singular and plural */
   weapons: {
     stapler: {
       name: 'Tacker',
@@ -603,7 +603,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Startet mit dem Aktenkoffer. Hat für alles ein Muster dabei.',
     },
   },
-  /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
+  /* Bonuses and penalties, the value already comes with its sign */
   traits: {
     hp: (n) => n + ' Leben',
     v: (n) => n + ' % Geschwindigkeit',

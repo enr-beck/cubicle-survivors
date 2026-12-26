@@ -1,11 +1,11 @@
-/* Möbel je Stockwerk, dazu Kabel im Serverraum sowie Pfützen und Tablettbahnen in der Kantine, Marmor und Drehtüren in der Chefetage. */
+/* Furniture per floor, plus cables in the server room, puddles and tray lanes in the canteen, marble and revolving doors on the executive floor. */
 import { abs, hypot, floor, clamp, max } from '../util.js';
 import { game } from '../state.js';
 
 const chunks = new Map();
 export const CS = 460;
 
-/* Serverraum: versetzte Rack-Reihen, dazwischen Kabel, die im Takt unter Strom stehen */
+/* Server room: staggered rows of racks, with cables in between that are live in a steady rhythm */
 function racks(cx, cy, r) {
   const a = [];
   a.cables = [];
@@ -20,7 +20,7 @@ function racks(cx, cy, r) {
   }
   return a;
 }
-/* Großraumbüro: Schreibtische, Wasserspender und Pflanzen, am Startplatz bleibt es frei */
+/* Open-plan office: desks, water coolers and plants, the starting place stays clear */
 function furniture(cx, cy, r) {
   const a = [];
   if (!cx && !cy) return a;
@@ -51,7 +51,7 @@ function furniture(cx, cy, r) {
     });
   return a;
 }
-/* Kantine: Reihen langer Esstische, dazwischen breite Gänge mit Suppenpfützen und Bahnen, auf denen Tabletts rollen */
+/* Canteen: rows of long dining tables, with wide aisles in between for puddles of soup and lanes on which trays roll */
 function diningHall(cx, cy, r) {
   const a = [],
     X = cx * CS,
@@ -61,7 +61,7 @@ function diningHall(cx, cy, r) {
   a.trays = [];
   for (const s of [-1, 1])
     if (r() < 0.55) a.push({ k: 'table', x: X + s * 115, y: Y + 150, w: 84, h: 46, wide: true });
-  /* Eine Bahn reicht über zwei Felder */
+  /* A lane spans two chunks */
   if (cx % 2 === 0 && r() < 0.6)
     a.trays.push({ x1: X - 200, x2: X + 660, y: Y - 170, ph: r() * 28 });
   if (start) return a;
@@ -120,13 +120,13 @@ const LAYOUTS = {
   executive: boardroom,
 };
 
-/* Stromstoß des Serverschranks: so lange warnen alle Kabel, so lange stehen sie dann unter Strom */
+/* Surge of the server cabinet: all cables warn for this long, then they are live for this long */
 export const SURGE = { warn: 1.4, live: 1.4 };
 const surgeState = () => {
   const t = game.surge ? game.T - game.surge.from : Infinity;
   return t < SURGE.warn ? 1 : t < SURGE.warn + SURGE.live ? 2 : 0;
 };
-/* 0: aus, 1: warnt, 2: unter Strom. Die Kabel des Serverschranks (own) laufen nicht im Takt mit. */
+/* 0: off, 1: warning, 2: live. The cables of the server cabinet (own) do not follow the rhythm. */
 export const cableState = (q) => {
   const t = q.own ? 0 : (game.T + q.ph) % 6.5;
   return max(surgeState(), t < 3.6 ? 0 : t < 4.9 ? 1 : 2);

@@ -1,13 +1,13 @@
-/* Misst die Schwierigkeit: Der Bot spielt viele Arbeitstage, verteilt auf mehrere Prozesse.
+/* Measures the difficulty: the bot plays many workdays, spread over several processes.
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|executive]
                             [--day 0|1|2] [--stress 0-5] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--file src/main.js]
-   Mit --weapons start ist noch nichts freigeschaltet, wie in der ersten Runde.
-   --upgrades legt fest, was im Büro-Shop gekauft ist, mit --goal gilt eine Zielvereinbarung.
-   Mit --upgrades random ist jedes Upgrade in etwa jeder zweiten Runde voll ausgebaut. Am Ende steht,
-   wie viel häufiger der Bot mit ihm gewann. So misst jede Runde alle Upgrades zugleich.
-   Alle Figuren und Upgrades stehen in src/data/career.js, alle Ziele in src/data/goals.js. */
+   With --weapons start nothing is unlocked yet, as in the first run.
+   --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
+   With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
+   how much more often the bot won with it. This way every run measures all upgrades at once.
+   All characters and upgrades are in src/data/career.js, all targets in src/data/goals.js. */
 import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -38,7 +38,7 @@ const ALLOWED = {
   goal: ['none', ...Object.keys(GOALS)],
 };
 
-/* Aus „cushion:5,veto:3“ werden die Stufen für den Spielstand */
+/* Turns "cushion:5,veto:3" into the levels for the save */
 function parseUpgrades(s) {
   if (s === 'none') return {};
   if (s === 'random')
@@ -51,7 +51,7 @@ function parseUpgrades(s) {
     s.split(',').map((part) => {
       const [k, level] = part.split(':');
       if (!Object.hasOwn(UPGRADES, k) || !(+level >= 0 && +level <= UPGRADES[k].p.length))
-        throw new Error('Unbekanntes Upgrade oder falsche Stufe: ' + part);
+        throw new Error('Unknown upgrade or wrong level: ' + part);
       return [k, +level];
     }),
   );
@@ -62,13 +62,13 @@ function parseOptions(args) {
   for (let i = 0; i < args.length; i += 2) {
     const k = args[i].replace(/^--/, ''),
       v = args[i + 1];
-    if (!(k in DEFAULTS) || v === undefined)
-      throw new Error('Unbekannte oder leere Option: ' + args[i]);
+    if (!(k in DEFAULTS) || v === undefined) throw new Error('Unknown or empty option: ' + args[i]);
     if (ALLOWED[k] && !ALLOWED[k].includes(v))
-      throw new Error(`--${k} muss einer dieser Werte sein: ${ALLOWED[k].join(', ')}`);
+      throw new Error(`--${k} must be one of these values: ${ALLOWED[k].join(', ')}`);
     o[k] = v;
   }
-  if (!/^[1-9]\d*$/.test(o.rounds)) throw new Error('--rounds muss eine ganze Zahl ab 1 sein');
+  if (!/^[1-9]\d*$/.test(o.rounds))
+    throw new Error('--rounds must be a whole number of at least 1');
   parseUpgrades(o.upgrades);
   return o;
 }
@@ -78,7 +78,7 @@ async function runPart(o) {
   await import('./bot.js');
   const results = [];
   for (let i = 0; i < +o.rounds; i++) {
-    /* Jede Runde startet gleich: dieselben Käufe, alle oder nur die ersten Waffen freigeschaltet. */
+    /* Every run starts the same: the same purchases, all weapons unlocked or only the first ones. */
     Object.assign(test.S, {
       character: o.character,
       day: +o.day,
@@ -125,13 +125,15 @@ async function distribute(o) {
   const times = all.map((e) => e.seconds).sort((a, b) => a - b),
     wins = all.filter((e) => e.won).length;
   console.log(
-    `Bot ${o.bot}, Figur ${o.character}, Ort ${o.place}, Tag ${o.day}, Stress ${o.stress}, Waffen ${o.weapons}, Upgrades ${o.upgrades}`,
+    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}`,
   );
   console.log(
-    `${wins} von ${n} Runden gewonnen (${Math.round((wins / n) * 100)} %), Rundendauer im Median ${times[n >> 1]} s`,
+    `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,
   );
   if (o.upgrades === 'random') {
-    console.log('Unterschied in Prozentpunkten mit und ohne Upgrade, dahinter der Standardfehler:');
+    console.log(
+      'Difference in percentage points with and without the upgrade, followed by the standard error:',
+    );
     for (const k in UPGRADES) {
       const [on, off] = [true, false].map((bought) => {
         const rounds = all.filter((e) => e.upgrades[k] > 0 === bought);
@@ -147,9 +149,7 @@ async function distribute(o) {
   }
   if (o.goal !== 'none') {
     const reached = all.filter((e) => e.goal === 'done').length;
-    console.log(
-      `Ziel ${o.goal} in ${reached} Runden geschafft (${Math.round((reached / n) * 100)} %)`,
-    );
+    console.log(`Target ${o.goal} hit in ${reached} runs (${Math.round((reached / n) * 100)}%)`);
   }
 }
 

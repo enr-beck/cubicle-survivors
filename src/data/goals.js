@@ -1,19 +1,19 @@
-/* Zielvereinbarung: Einsatz vor dem Arbeitstag auf ein Ziel, das man schafft oder nicht.
-   Jedes Ziel verlangt zusätzlich, den Tag zu überstehen. Texte stehen in src/lang/.
-   Die Grenzen sind mit dem Bot gemessen, siehe planning/decisions.md. */
+/* Performance target: a stake before the workday on a target that you hit or miss.
+   Every target also requires surviving the day. Texts are in src/lang/.
+   The limits were measured with the bot, see planning/decisions.md. */
 export const GOALS = {
-  /* höchstens so viele verschiedene Waffen */
+  /* at most this many different weapons */
   weapons: { limit: 2 },
-  /* höchstens so viele verschiedene Ausstattungen */
+  /* at most this many different pieces of gear */
   gear: { limit: 1 },
-  /* nie unter diesen Anteil des Lebens fallen */
+  /* never drop below this share of health */
   health: { limit: 0.7 },
-  /* den letzten Boss vor diesem Zeitpunkt besiegen, 525 ist 17:45 Uhr */
+  /* defeat the final boss before this point in time, 525 is 17:45 */
   early: { limit: 525 },
-  /* so viele Waffen befördern, 4 sind alle, die man tragen kann.
-     Der Außendienstler braucht nur 3, siehe goalLimit in src/game/goals.js */
+  /* promote this many weapons, 4 is all you can carry.
+     The sales rep only needs 3, see goalLimit in src/game/goals.js */
   promotions: { limit: 4 },
 };
 export const STAKES = [100, 250, 500];
-/* So oft kommt der Einsatz zurück, wenn das Ziel geschafft ist */
+/* The stake comes back this many times if the target is hit */
 export const PAYOUT = 2;

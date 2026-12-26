@@ -1,5 +1,5 @@
-/* Zerlegt CHANGELOG.md und CHANGELOG.de.md für die Anzeige im Spiel.
-   Was Spieler nicht bemerken, fällt weg, ebenso die Verweise auf Pull Requests. */
+/* Parses CHANGELOG.md and CHANGELOG.de.md for display in the game.
+   Anything players don't notice is dropped, and so are the links to pull requests. */
 const FOR_DEVELOPMENT = /\(for development\)\.?$/;
 const PULL_REQUESTS = /\s*\(\[#\d+\]\([^)]*\)(?:, \[#\d+\]\([^)]*\))*\)$/;
 
@@ -19,7 +19,7 @@ export function parseChangelog(markdown) {
   return versions.filter((v) => v.groups.length);
 }
 
-/* Fett, Code und Links aus Markdown, alles andere bleibt reiner Text */
+/* Bold, code and links from Markdown, everything else stays plain text */
 export const entryHtml = (entry) =>
   entry
     .replace(/&/g, '&amp;')

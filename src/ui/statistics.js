@@ -1,4 +1,4 @@
-/* Statistik im Personalbüro: Runden und Siege. */
+/* Statistics in the HR office: runs and wins. */
 import { $, clock } from '../util.js';
 import { texts } from '../i18n.js';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';

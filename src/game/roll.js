@@ -1,4 +1,4 @@
-/* Ausweichrolle: Die Spielfigur rollt auf dem Bürostuhl ein kurzes Stück und ist dabei unverwundbar. */
+/* Dodge roll: the player rolls a short distance on the office chair and is invulnerable while doing so. */
 import { ceil, hypot, max } from '../util.js';
 import { ROLL } from '../data/days.js';
 import { sfx } from '../sound.js';
@@ -8,18 +8,18 @@ import { solid } from './map.js';
 /* Recharge time in seconds, longer with stress */
 export const rollPause = () => ROLL.every * stressFactor('roll');
 
-/* Leertaste, A am Controller, Knopf auf dem Handy oder Bot. Los geht es im nächsten Zeitschritt. */
+/* Space bar, A on the controller, button on the phone or bot. It starts in the next time step. */
 export function roll() {
   if (game.state !== 'play') return;
   game.rollPress = performance.now();
   if (!game.p.roll && game.p.rollWait <= 0) game.p.rollStart = true;
 }
 
-/* Leertaste und A nehmen in Menüs die Auswahl. Wer gerade noch gerollt ist, soll dort nicht aus Versehen etwas nehmen. */
+/* Space bar and A confirm the selection in menus. Anyone who has just rolled must not pick something there by accident. */
 export const rolledJustNow = () => performance.now() - game.rollPress < 1000;
 
-/* Rollt in die Laufrichtung, im Stehen dorthin, wohin zuletzt gelaufen wurde. Die Richtung steht dann fest.
-   Suppe und Bremser wirken so lange nicht. Liefert, ob gerade gerollt wird. */
+/* Rolls in the walking direction, when standing still in the last one. The direction is then fixed.
+   Soup and slowing enemies have no effect during that time. Returns whether a roll is in progress. */
 export function updateRoll(ix, iy, dt) {
   const { p } = game;
   p.rollWait = max(0, p.rollWait - dt);
@@ -32,15 +32,15 @@ export function updateRoll(ix, iy, dt) {
     p.rollStart = false;
     p.roll = { x: p.dx, y: p.dy, t: ROLL.last };
     p.rollWait = rollPause();
-    /* etwas länger, damit auch der letzte Zeitschritt noch zählt */
+    /* slightly longer, so that the last time step still counts */
     p.inv = max(p.inv, ROLL.last + 0.05);
     if (p.dx) p.fx = p.dx < 0 ? -1 : 1;
     sfx('roll');
   }
   if (!p.roll) return false;
-  /* schnell los, zum Ende hin langsamer */
+  /* fast at first, slower towards the end */
   const way = (ROLL.way / ROLL.last) * (0.6 + (0.8 * p.roll.t) / ROLL.last) * dt,
-    /* in kleinen Schritten, sonst ginge es durch dünne Möbel hindurch */
+    /* in small steps, otherwise it would go through thin furniture */
     steps = ceil(way / 10);
   for (let i = 0; i < steps; i++) {
     p.x += (p.roll.x * way) / steps;

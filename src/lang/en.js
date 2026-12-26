@@ -1,4 +1,4 @@
-/* Alle Spieltexte auf Englisch, Aufbau wie in de.js. */
+/* All game texts in English, same structure as de.js. */
 export default {
   locale: 'en-GB',
   money: (n) => '€' + n,
@@ -93,7 +93,7 @@ export default {
     weapons: 'Weapons',
     gear: 'Gear',
   },
-  /* Seitenleiste bei Auswahl und Pause */
+  /* Sidebar when picking and pausing */
   equipment: {
     none: 'None yet. They come from gear, the shop and your character.',
     title: (name, level) => name + ', ' + level,
@@ -132,7 +132,7 @@ export default {
     cancelVeto: 'Keep them all',
     strike: 'What do you never want to see again today?',
   },
-  /* Kleine Boni, wenn es nichts anderes mehr gibt */
+  /* Small bonuses for when there is nothing else left */
   extras: {
     praise: {
       name: 'Gold Star',
@@ -171,7 +171,7 @@ export default {
     reward: 'Reward: ',
     weaponWithGear: (weapon, gear) => weapon + ' with ' + gear,
   },
-  /* Statistik über gespielte Runden */
+  /* Statistics about the runs played */
   statistics: {
     hint: (limit, clock) =>
       'Runs won, stored on this device only, up to the last ' +
@@ -188,7 +188,7 @@ export default {
       from === 0 ? 'None' : to ? from + ' to ' + to + ' levels' : from + ' levels or more',
     attempts: 'All attempts',
   },
-  /* Outfits und Böden */
+  /* Outfits and floor coverings */
   looks: {
     floorTitle: (place) => 'What is on the floor? (' + place + ')',
     active: { outfit: 'Wearing it', floor: 'Laid here' },
@@ -212,7 +212,7 @@ export default {
       stars: 'Cinema carpet',
     },
   },
-  /* Zielvereinbarung: Einsatz auf ein Ziel vor dem Arbeitstag */
+  /* Performance target: stake on a target before the workday */
   goal: {
     hint: 'Stake money on a target for your next day. Hit it and survive the day to get double back. Otherwise the stake is gone, even if you quit or close the page.',
     tooPoor: (money) => 'You need at least ' + money + ' for this.',
@@ -459,7 +459,7 @@ ${r.points} points on attempt ${r.attempt}`,
   hackerTalk: "I'll take over …",
   swap: { warn: 'About to flip!', on: 'Controls swapped!' },
 
-  /* text: was die Waffe tut, evolvedText: dasselbe befördert. units: wovon es mit der Stufe mehr gibt, Einzahl und Mehrzahl */
+  /* text: what the weapon does, evolvedText: the same when promoted. units: what there is more of per level, singular and plural */
   weapons: {
     stapler: {
       name: 'Stapler',
@@ -589,7 +589,7 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Starts with the briefcase. Has a sample of everything.',
     },
   },
-  /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
+  /* Bonuses and penalties, the value already comes with its sign */
   traits: {
     hp: (n) => n + ' health',
     v: (n) => n + '% speed',

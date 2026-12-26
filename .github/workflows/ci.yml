@@ -1,18 +1,18 @@
 name: CI
 
-# Prüft jeden Push. Auf main wird danach genau der geprüfte Build veröffentlicht,
-# unter https://enr-beck.github.io/cubicle-survivors/
+# Checks every push. On main, exactly the build that was checked is then published
+# at https://enr-beck.github.io/cubicle-survivors/
 on:
   push:
     branches: ['**']
-  # Nur für PRs aus Forks (siehe "if"): Bei eigenen Branches prüft schon der Push denselben Stand.
+  # Only for PRs from forks (see "if"): for our own branches the push already checks the same state.
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Ein neuer Push bricht den laufenden älteren ab, nur auf main wird jeder begonnene Lauf zu Ende geführt.
+# A new push cancels the older one still running, only on main every run that has started is finished.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -29,12 +29,12 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Formatierung prüfen
+      - name: Check formatting
         run: npm run format:check
-      - name: Spielregeln prüfen
+      - name: Check game rules
         run: npm test
 
-  # Eigener Job, damit er gleichzeitig mit den Spielregeln läuft
+  # A job of its own, so that it runs at the same time as the game rules
   browser:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
@@ -46,12 +46,12 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      # Ohne --with-deps: Die nötigen Systempakete bringt ubuntu-latest mit, apt kostet nur Zeit
-      - name: Browser installieren
+      # Without --with-deps: ubuntu-latest already has the system packages needed, apt only costs time
+      - name: Install browser
         run: npx playwright install --only-shell chromium
-      - name: Bauen und im Browser prüfen
+      - name: Build and check in the browser
         run: npm run test:browser
-      - name: Bilder und Aufzeichnungen fehlgeschlagener Tests sichern
+      - name: Save screenshots and traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -59,7 +59,7 @@ jobs:
           path: test-results
           if-no-files-found: ignore
           retention-days: 7
-      - name: Build für die Veröffentlichung sichern
+      - name: Save build for publishing
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:

@@ -1,4 +1,4 @@
-/* Zielvereinbarung: Einsatz abbuchen, das Ziel während der Runde prüfen und am Ende auszahlen. */
+/* Performance target: deduct the stake, check the target during the run and pay out at the end. */
 import { GOALS, PAYOUT } from '../data/goals.js';
 import { clock, min } from '../util.js';
 import { texts, euro } from '../i18n.js';
@@ -11,7 +11,7 @@ const count = {
   gear: () => Object.keys(game.p.p).length,
   promotions: () => Object.values(game.p.w).filter((level) => level > 5).length,
 };
-/* Ab wann ein Ziel nicht mehr zu schaffen ist */
+/* When a target can no longer be hit */
 const broken = {
   weapons: (limit) => count.weapons() > limit,
   gear: (limit) => count.gear() > limit,
@@ -20,10 +20,10 @@ const broken = {
   promotions: () => false,
 };
 
-/* Das gewählte Ziel für den nächsten Tag, solange das Geld für den Einsatz reicht */
+/* The selected target for the next day, as long as there is enough money for the stake */
 export const agreement = () => (S.goal && S.money >= S.goal.stake ? S.goal : null);
 
-/* Jede Beförderung braucht ihre Ausstattung. Wer weniger davon trägt, muss auch weniger Waffen befördern. */
+/* Every promotion needs its gear. Whoever carries less of it also has to promote fewer weapons. */
 export const goalLimit = (k, character = game.character) =>
   k === 'promotions' ? min(GOALS[k].limit, gearSlots(character)) : GOALS[k].limit;
 
@@ -34,8 +34,8 @@ export function goalText(k, character) {
   );
 }
 
-/* Der Einsatz ist sofort weg und gespeichert, damit Neuladen eine verlorene Runde nicht rettet.
-   Jede Vereinbarung gilt für einen Tag, die tägliche Schicht lässt sie unberührt. */
+/* The stake is gone and saved immediately, so that reloading does not rescue a lost run.
+   Each target applies for one day, the daily shift leaves it untouched. */
 export function startGoal() {
   game.goal = null;
   if (game.dailyRun || !S.goal) return;
@@ -49,7 +49,7 @@ export function startGoal() {
   save();
 }
 
-/* Nach dem Sieg über den letzten Boss zählt nichts mehr, auch nicht in den Überstunden. */
+/* After defeating the final boss nothing counts any more, not even in overtime. */
 export function checkGoal() {
   const { goal } = game;
   if (goal?.status !== 'open' || game.won || !broken[goal.k](goalLimit(goal.k))) return;
@@ -57,7 +57,7 @@ export function checkGoal() {
   say(texts.goal.failed(texts.goals[goal.k].name));
 }
 
-/* Rechnet am ersten Ende der Runde ab und liefert die Vereinbarung, danach nichts mehr. */
+/* Settles at the first end of the run and returns the target, after that nothing. */
 export function settleGoal(win) {
   const { goal } = game;
   if (!goal || goal.settled) return null;
@@ -69,7 +69,7 @@ export function settleGoal(win) {
   return goal;
 }
 
-/* Zwischenstand für Pause und Auswahl beim Levelaufstieg, leer ohne laufende Vereinbarung */
+/* Progress for the pause menu and the selection when levelling up, empty without an active target */
 export function goalStatus() {
   const { goal } = game;
   if (!goal || goal.settled) return '';
