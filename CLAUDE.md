@@ -13,7 +13,7 @@
 - `index.html`: Seitengerüst, `src/style.css`: Gestaltung
 - `src/main.js`: Einstieg mit der Spielschleife
 - `src/state.js`: `game`, der veränderliche Zustand der laufenden Runde, den alle Module teilen
-- `src/save.js`: Spielstand laden, übersetzen und speichern
+- `src/save.js`: Spielstand laden und speichern
 - `src/settings.js`: Einstellungen des Geräts laden und speichern, der Bildschirm dazu ist `src/ui/settings.js`
 - `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.js`: Zeichenfläche, Laufrichtung, Tastatur und Knöpfe, Controller, Ton, Helfer
 - `src/music.js`: übersetzt die Musikstücke aus `src/data/music.js` in Töne und wechselt sie in der Runde
@@ -40,7 +40,7 @@ Die Tests steuern das Spiel über `window.test` (nur mit `#test` in der Adresse)
 - **Zustand gehört in `game`,** wenn mehr als ein Modul ihn ändert. Importierte Variablen lassen sich nicht neu zuweisen.
 - **Kein Spieltext außerhalb von `src/lang/`,** ausgenommen die beiden Changelogs. Neue Texte immer in beiden Sprachen ergänzen, feste Beschriftungen in `index.html` über `data-text` und `data-label`. Texte erst beim Anzeigen aus `texts` lesen und nicht speichern, sonst bleiben sie nach dem Umschalten in der alten Sprache.
 - **Module importieren sich nicht im Kreis.**
-- **Spielstände müssen ladbar bleiben.** Wer Speicherschlüssel, Felder oder gespeicherte Kennungen (Figuren, Upgrades, Erfolge, Stockwerke) ändert, übersetzt alte Stände beim Laden und ergänzt eine Prüfung in `tests/check.js`. Auch die Übernahme der alten `feierabend-*`-Stände bleibt erhalten.
+- **No backward compatibility until the next minor version** (Enrico, 2026-12-26). Save fields, ids, prices and the daily shift may simply change, without converting older saves and without start dates. If something in a current save gets lost, say so in the pull request. Loading must still only discard broken or unknown values, never fail on them.
 - **Die tägliche Schicht ist für alle gleich.** Figur, Stockwerk, Arbeitstag, Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Zufall dafür kommt aus `seededRandom`, nie aus `Math.random`. Gegner dürfen zufällig erscheinen.
 - **Shop-Käufe zählen in der täglichen Schicht nicht**, dafür sind dort alle Waffen verfügbar.
 - **Einsätze der Zielvereinbarung** werden beim Einstempeln abgebucht und nur einmal abgerechnet, am ersten Ende der Runde.

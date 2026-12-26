@@ -10,7 +10,7 @@ Die Kantine wird das dritte Stockwerk. Man rutscht auf Suppenpfützen, weicht ro
 - **Umfang:** neben der Kantinenchefin zwei eigene Bosse um 12 und 15 Uhr und ursprünglich zwei eigene Gegner, inzwischen acht (Enrico, 25.12.2026).
 
 ## Fest eingeplant
-- **Tägliche Schicht:** Die Kantine kommt ab dem 1. Januar 2027 vor. Frühere Tage behalten ihr Stockwerk. Danach ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Dafür wird dieselbe Zufallszahl neu aufgeteilt und keine zusätzliche gezogen, sonst änderten sich andere Werte des Tages. Wie der Serverraum ist die Kantine dort auch spielbar, wenn sie noch gesperrt ist.
+- **Tägliche Schicht:** Das Großraumbüro ist an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Wie der Serverraum ist die Kantine dort auch spielbar, wenn sie noch gesperrt ist.
 - **Büro bleibt gleich:** Tagesablauf und Werte der anderen Stockwerke ändern sich nicht.
 - **Erfolge für das Großraumbüro** wie „Teamgeist“ und „Betriebsausflug“ zählen weiterhin nur dort. Die Rundmail schaltet man weiterhin über das Meeting frei, also nicht in der Kantine.
 
@@ -63,14 +63,14 @@ Jeder Stand auf `main` geht sofort live. Deshalb ist die Kantine erst wählbar, 
 2. **Kantine spielbar:** Umgebung, Kantinenchefin, Auswahl im Personalbüro, Ton und Texte in beiden Sprachen. Um 12 und 15 Uhr kommen vorerst Drucker und Meeting.
 3. **Eigene Bosse:** Spülmaschine und Warteschlange, danach erste Messung.
 4. **Eigene Gegner:** die acht Vertreter aus der Tabelle oben, danach zweite Messung.
-5. **Abschluss:** Ausgleich nach Zielwert, Startdatum für die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
+5. **Abschluss:** Ausgleich nach Zielwert, Aufnahme in die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
 
 **Reihenfolge mit anderen Arbeiten:** Pull Request 1 beginnt, sobald „Serverschrank und Hacker“ gemergt ist, weil dort dieselben Stellen für die Bosse entstehen (erledigt). Ausgeglichen wird erst, wenn auch Figuren, Büroklammer-Dieb, Kopierer und Schaumstoffblaster gemergt sind.
 
 ## Prüfungen
 - **`tests/check.js`:**
-  - Freischalten und Laden alter Spielstände
-  - unveränderte tägliche Schichten vor dem Startdatum
+  - Freischalten
+  - Verteilung in der täglichen Schicht
   - Rutschen, und Tabletts, die Spieler und Gegner treffen
   - Sieg über die Kantinenchefin
   - Bosse im Fortschrittsbalken

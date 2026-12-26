@@ -60,7 +60,7 @@ Jeder normale Gegner bekommt einen Vertreter mit gleichen Werten und gleichem Ve
 - **Gegenprobe:** Wo sich gemeinsamer Code ändert, werden die anderen Stockwerke nachgemessen.
 
 ## Tägliche Schicht
-Die Chefetage kommt ab einem festen Datum dazu, frühestens am 1. Januar 2027 und nie an einem schon gespielten Tag. Das Datum steht erst mit dem letzten Pull Request fest. Danach ist das Großraumbüro an etwa 40 % der Tage dran, die drei anderen an je 20 %. Verteilt wird wieder dieselbe Zufallszahl. Spielbar ist sie dort auch, wenn sie sonst noch gesperrt ist.
+Die Chefetage kommt mit dem letzten Pull Request dazu, ohne Startdatum. Danach ist das Großraumbüro an etwa 40 % der Tage dran, die drei anderen an je 20 %. Spielbar ist sie dort auch, wenn sie sonst noch gesperrt ist.
 
 ## Pull Requests
 Jeder Stand auf `main` geht sofort live. Deshalb ist die Chefetage erst wählbar, wenn man einen ganzen Tag darin spielen kann.
@@ -68,12 +68,12 @@ Jeder Stand auf `main` geht sofort live. Deshalb ist die Chefetage erst wählbar
 1. **Chefetage spielbar:** Umgebung, Vorstand, Auswahl im Personalbüro, Titelbild, fünf Musikstücke, Texte in beiden Sprachen und der Erfolg. Um 12 und 15 Uhr kommen vorerst Drucker und Meeting, dazu die Gegner aus dem Büro. Erste Messung.
 2. **Eigene Bosse:** Aktenvernichter und Golfwagen, danach zweite Messung.
 3. **Eigene Gegner:** die acht Vertreter aus der Tabelle.
-4. **Abschluss:** Ausgleich nach Zielwert, Startdatum für die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
+4. **Abschluss:** Ausgleich nach Zielwert, Aufnahme in die tägliche Schicht. Messwerte wandern nach [decisions.md](decisions.md).
 
 ## Prüfungen
 - **`tests/check.js`:**
   - Freischalten, auch mit einem früheren Sieg in der Kantine
-  - unveränderte tägliche Schichten vor dem Startdatum
+  - Verteilung in der täglichen Schicht
   - Marmor und Drehtüren mit Spielfigur und Gegnern
   - Schutz im Vorstand: Wechsel, ein Viertel Schaden, kein Schutz für das letzte Mitglied
   - Sieg erst nach allen dreien, auch wenn zwei gleichzeitig fallen

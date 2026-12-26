@@ -27,7 +27,6 @@ Frühere Messungen mit dem klugen Bot lagen zwischen gut 50 und knapp 70 %, solc
 - **Nicht mit der Waffe verwechseln:** Der Stuhl der Rolle ist orange, steht aufrecht, und die Figur sitzt darauf. Die Stühle der Waffe sind blau und drehen sich.
 - **Nichts aus Versehen auswählen:** Leertaste und A nehmen in Menüs auch die Auswahl. Wer in der letzten Sekunde vor dem Levelaufstieg oder der Niederlage gerollt ist, kann deshalb kurz (0,9 Sekunden) noch nichts nehmen.
 - **Ausgleich:** Gegner halten 8 % mehr aus, in der Kantine 18 % (`foeHp` in `ROLL` in `src/data/days.js`), Bosse bleiben bei ihren vollen Tausendern. Mehr Schaden der Gegner half dagegen kaum.
-- **Tägliche Schicht:** Rolle und Ausgleich gelten erst ab dem 1. Januar 2027, damit schon gespielte Tage vergleichbar bleiben.
 - **So spielt der Bot:** Er rollt nach 0,2 Sekunden Schrecksekunde dorthin, wo am meisten Platz ist, wenn drei Gegner dicht um ihn herum sind, ein Boss ganz nah ist oder er in einer angekündigten Gefahr steht.
 
 Gemessen am 26.12.2026 mit dem Stand von Version 0.1.47, Sachbearbeiter, normaler Tag im Großraumbüro, alle Waffen, ohne Upgrades, kluger Bot. Die Upgrades sind mit Rolle noch nicht neu gemessen:
@@ -64,7 +63,6 @@ In der Kantine hilft die Rolle dem Bot am meisten, vermutlich gegen die Kellensc
 - **Höheres Maximum:** Gehaltserhöhung 60 statt 30 %, Namensschild 50 statt 20 %, Essensmarken 50 statt 30 %, Thermoskanne 0,5 statt 0,2 Leben pro Sekunde (Enrico, 26.12.2026: 0,2 waren zu schwach).
 - **Preise nach Nutzen** (Enrico, 26.12.2026): rund 180 € je Prozentpunkt, den der Bot mit dem voll ausgebauten Upgrade häufiger gewinnt, zusammen 25.400 €. Jede Stufe kostet mehr als die vorige.
 - **Dauer bis zum Maximum:** Enrico möchte mehr als 15 Siege. Mit 680 € je Sieg am normalen Tag und der Gehaltserhöhung nebenbei sind es dort rund 29. Wer alle Stockwerke und Arbeitstage reihum gewinnt, braucht rund 17. Niederlagen, Erfolge und Zielvereinbarungen sind nicht mitgerechnet.
-- **Alte Spielstände:** Die Wirkung bleibt mindestens gleich, und was heute weniger kostet als damals bezahlt, gibt es als Geld zurück.
 
 Gemessen in 1.200 Runden mit klugem Bot und Sachbearbeiter am Quartalsabschluss im Großraumbüro. In jeder Runde war jedes Upgrade mit halber Wahrscheinlichkeit voll ausgebaut, der Bot gewann 65 %. Der Standardfehler liegt bei 2,7 Prozentpunkten, die Reihenfolge naher Werte ist also Zufall. Die Thermoskanne ist nach ihrer Verstärkung in 600 weiteren Runden gemessen, mit einem Standardfehler von 3,9. Alle Werte stammen aus der Zeit vor der Ausweichrolle. Nachmessen mit `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
 
@@ -129,10 +127,9 @@ Die Abschwächung ändert also wenig: Wer alles gekauft hat, hat es auch am schw
 Sie soll zeigen, ob die Schwierigkeit für echte Spieler passt, der Bot allein sagt das nicht. Sie steht oben bei den Erfolgen, die Einzelheiten sind zugeklappt, damit die Erfolge erreichbar bleiben.
 
 - **Einzelne Runden statt Zähler:** Gespeichert sind Figur, Stockwerk, Arbeitstag, gekaufte Stufen im Shop und Sieg oder Niederlage (`rounds` im Spielstand). So lassen sich später auch Kombinationen auswerten. Es bleiben die letzten 500 Runden.
-- **Upgrades:** Sie beeinflussen die Siegquote stark, deshalb gibt es Gruppen nach gekauften Stufen (`UPGRADE_GROUPS` in `src/data/statistics.js`). Seit den zehn Stufen gibt es 98 statt 34, früher gezählte Runden werden anteilig umgerechnet und bleiben in ihrer Gruppe.
+- **Upgrades:** Sie beeinflussen die Siegquote stark, deshalb gibt es Gruppen nach gekauften Stufen (`UPGRADE_GROUPS` in `src/data/statistics.js`).
 - **Was zählt:** das erste Ende der Runde, Überstunden ändern nichts mehr. Abbrechen gilt als Niederlage, sonst sähe die Quote zu gut aus. Nur vor 10 Uhr zählt es nicht, da hat man sich meist umentschieden. Wer die Seite mitten in der Runde schließt, taucht nicht auf.
 - **Tägliche Schicht:** zählt extra, weil dort keine Upgrades gelten und alle Waffen dabei sind.
-- **Alte Spielstände:** Frühere Runden sind nicht bekannt, gezählt wird ab Version 0.1.46.
 
 ## Bosse im Serverraum
 - **Serverschrank um 12 Uhr, Hacker um 15 Uhr:** Sie ersetzen Drucker und Meeting, auch in den Überstunden. Welcher Boss wen vertritt, steht je Stockwerk in `PLACES` in `src/data/days.js`.
@@ -184,7 +181,6 @@ Gemessen mit dem Sachbearbeiter am normalen Tag. Der Bot weicht der Wolke aus, a
 - **Bürostuhl:** 300 Gegner in einer Runde erledigen. **Rundmail:** das Meeting oder den Hacker besiegen. Turnschuhe und Magnet gibt es trotzdem von Anfang an, weil sie auch ohne die Waffe nützen.
 - **Gummiband:** eine Waffe befördern. **Zimmerpflanze:** den Tag im Großraumbüro überstehen. **Schaumstoffblaster:** 500 Gegner in einer Minute, aber erst nach dem ersten Sieg. Vorher reichten für Gummiband und Zimmerpflanze der Drucker und Level 20, dadurch kam fast alles in einer Runde.
 - **Prämien getauscht:** „Karriereleiter“ und „Endlich Feierabend“ schalten jetzt Waffen frei. Ihre 100 € und 200 € gibt es dafür für „Papierstau behoben“ und „Grüner Daumen“.
-- **Alte Spielstände:** Wer vor der Sperre schon gespielt hat, behält Bürostuhl und Rundmail. Wer Gummiband oder Zimmerpflanze nach den früheren Aufgaben hatte, behält sie auch, ohne die neuen Erfolge geschenkt zu bekommen (`formerly` im Spielstand).
 - **Einarbeitungszeit:** Solange Bürostuhl oder Rundmail gesperrt ist, halten Gegner je gesperrter Waffe 20 % weniger aus, außer in der täglichen Schicht. So bleiben die vier Startwaffen und das spätere Spiel unverändert. Die Stärke steht als `TRAINING` in `src/data/days.js`.
 
 Gemessen an der ersten Runde, also ohne Käufe und ohne Erfolge (`--weapons start`):
@@ -215,13 +211,12 @@ Mit vier Waffen, vier Ausstattungen und allen Beförderungen ist etwa ab Level 4
 
 - **Drei Boni ohne Obergrenze:** Fleißsternchen (2 % Schaden), Kurzer Dienstweg (1 % Tempo) und Nervenkeks (5 Leben). Sie gelten nur für die laufende Runde und zählen zusammen, nicht aufeinander.
 - **Nur zum Auffüllen:** Sie kommen erst, wenn weniger als zwei normale Angebote übrig sind. Das Butterbrot bleibt immer als letzte Karte dabei.
-- **Tägliche Schicht:** erst ab dem 1. Januar 2027, damit schon gespielte Tage dieselben Angebote behalten.
 - **Schwierigkeit:** gleich geblieben. Der kluge Bot gewann im Großraumbüro vorher 59 und nachher 55 von 100 Runden. Er sammelt an einem normalen Tag höchstens sieben Boni und meist gar keinen, mehr werden es erst in den Überstunden.
 
 ## Stockwerke
 - **Alles je Stockwerk an einer Stelle:** Gehalt, Bosse, eigene Gegner und Erfolge stehen in `PLACES` in `src/data/days.js`. Der Code fragt nicht nach einzelnen Stockwerken, außer beim Großraumbüro als Normalfall.
 - **Sieg im Serverraum:** Er bringt den Erfolg „Update verschoben“ mit 250 € und schaltet die Kantine frei.
-- **Kantine:** Esstische, Suppe, Tabletts und Kantinenchefin sind fertig, Spülmaschine und Warteschlange ersetzen Drucker und Meeting und zählen für dieselben Erfolge. Sie zahlt 50 % mehr und kommt ab dem 1. Januar 2027 an etwa einem Viertel der täglichen Schichten vor. Suppe schadet nicht, sondern lässt Spielfigur und Gegner rutschen. Tabletts treffen beide. Jeder normale Gegner hat einen Vertreter mit gleichen Werten, nur die Suppenterrine hinterlässt zusätzlich eine kleine Pfütze.
+- **Kantine:** Esstische, Suppe, Tabletts und Kantinenchefin sind fertig, Spülmaschine und Warteschlange ersetzen Drucker und Meeting und zählen für dieselben Erfolge. Sie zahlt 50 % mehr und kommt an etwa einem Viertel der täglichen Schichten vor. Suppe schadet nicht, sondern lässt Spielfigur und Gegner rutschen. Tabletts treffen beide. Jeder normale Gegner hat einen Vertreter mit gleichen Werten, nur die Suppenterrine hinterlässt zusätzlich eine kleine Pfütze.
 - **Schwierigkeit der Kantine:** Mit den ersten Werten gewann der kluge Bot 55 von 160 Runden, mit weniger Tischen, weniger Schaden und einer schwächeren Kantinenchefin 46 von 105. Mit Spülmaschine und Warteschlange blieb es bei 46 von 108, mit den eigenen Gegnern waren es 104 von 200 (56 und 48 von je 100). Mit 19.500 statt 17.500 Leben für die Kantinenchefin sind es 98 von 200, also etwa 6 Prozentpunkte weniger als im Serverraum (176 von 320). Vor Suppenwelle, Pfützen und Tabletts weicht der Bot nicht aus, dem Kellenschlag schon.
 
 ## Schaumstoffblaster
@@ -295,11 +290,12 @@ Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 100 Runden können täuschen: Die Praktikantin mit +60 % Sammelweite gewann 59 von 100, mit +50 % in 200 Runden war davon nichts zu sehen. Knappe Ergebnisse deshalb mit frischen Runden bestätigen.
 
 ## Tägliche Schicht
-- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster, Ersatzmagazin, Aktenkoffer und Aktenwagen. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`). Aus demselben Grund darf sich die Reihenfolge der Figuren in `src/data/career.js` ab dann nicht mehr ändern.
+- Alle Figuren, Waffen und Ausstattungen kommen vor.
 - Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
-- Ab dem 1. Januar 2027 ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Man kann beide dort auch spielen, solange sie sonst noch gesperrt sind.
+- Das Großraumbüro ist an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Man kann beide dort auch spielen, solange sie sonst noch gesperrt sind.
 - Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
 - Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.
+- New content counts immediately, without a start date. Adding a character, place or weapon therefore also changes the conditions of days already played.
 
 ## Anzeige im Spiel
 Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es zusammen höchstens acht sind.
@@ -386,6 +382,9 @@ Die Spalte „Ohne Upgrades“ stammt bis auf „Nie unter 70 % Leben“ aus der
 - **Kein Verrutschen beim Levelaufstieg:** Wer noch läuft, verschiebt die Auswahl erst, nachdem der Stick einmal losgelassen wurde.
 - **Verbindung weg:** Das Spiel macht Pause.
 - **Nur Controller mit Standardbelegung,** weil bei anderen die Knöpfe an unbekannten Stellen liegen.
+
+## Old saves
+Until the next minor version the game makes no allowance for older saves (Enrico, 2026-12-26). Removed: importing `feierabend-*` saves, converting earlier save versions, achievements granted retroactively, weapons kept from earlier unlock tasks, and all start dates in the daily shift.
 
 ## Sprache
 Ohne gespeicherte Wahl startet das Spiel auf Deutsch, die Browsersprache spielt keine Rolle. Die tägliche Schicht ist in beiden Sprachen gleich.

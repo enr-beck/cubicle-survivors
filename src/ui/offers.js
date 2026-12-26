@@ -24,8 +24,8 @@ let heading = '',
 function options(shown = []) {
   /* Die Ersatzkarte nach dem Streichen wird in der täglichen Schicht eigens ausgelost, aber für alle gleich */
   const redraw = shown.length ? '-' + game.banned.length : '';
-  /* In der täglichen Schicht ist alles verfügbar, was es an dem Tag schon gab */
-  const unlocked = (o) => (game.dailyRun ? !(o.since > game.dailyRun.d) : isUnlocked(o)),
+  /* In der täglichen Schicht ist alles verfügbar */
+  const unlocked = (o) => game.dailyRun || isUnlocked(o),
     /* Gestrichenes zählt nicht mit, sonst käme danach insgesamt seltener etwas Neues */
     available = (k) => unlocked(WEAP[k] || PASS[k] || EXTRAS[k]) && !game.banned.includes(k),
     z = game.dailyRun
