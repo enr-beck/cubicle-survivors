@@ -2,33 +2,6 @@
 
 Open ideas and things still to be checked. Implemented items are deleted here, decisions and measurements are in [decisions.md](decisions.md).
 
-## Stress levels
-In progress, commissioned by Enrico on 2026-12-26. To be merged after the first step of the executive floor. They should challenge saves with all upgrades again, "no stress" stays exactly as hard as today. Names and numbers are suggestions by Claude.
-
-| Level | Name | Drawback, added to all previous ones |
-|---|---|---|
-| 1 | Out of coffee | 50% less healing |
-| 2 | Pressure from above | enemies deal 40% more damage |
-| 3 | Chair is stuck | dodge roll recharges in 9 instead of 6 seconds |
-| 4 | Double-booked | a second boss at 12, 3 and 5 o'clock: two of the noon boss, noon and 3 o'clock boss together, 3 o'clock boss next to the final boss |
-| 5 | Peak season | enemies have 50% more health, bosses keep their full thousands |
-
-- **Name:** not "overtime", that already means playing on after the win.
-- **Unlocking:** per floor. The first win there unlocks level 1, a win at the highest unlocked level the next one, on any workday.
-- **Workdays:** stress combines with normal day, Monday and end of quarter. It is chosen below the workday and shown in the same tile on the title screen ("Monday, stress 2").
-- **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, because buying all upgrades should not become faster.
-- **Statistics:** counts rounds and wins per level. Daily shift: always without stress. Performance targets stay the same.
-- **Target:** with all upgrades, level 5 at the end of the quarter should be about as hard as a normal day without purchases (50 to 60%).
-
-First measurement with a prototype, smart bot, all upgrades, end of quarter, 40 rounds each (standard error up to 8 points):
-
-| Level | Server room | Open-plan office |
-|---|---|---|
-| none | 40 of 40 | not measured |
-| 2 | 37 of 40 | not measured |
-| 4 | 27 of 40 | not measured |
-| 5 | 21 of 40 | 25 of 40 |
-
 ## New floors
 Seven floors are intended, each with a special feature of its own in the room. More would probably only differ in looks. The three new ones are suggestions by Claude that Enrico had added to the backlog on 2026-12-26. Building them has not been commissioned yet.
 
