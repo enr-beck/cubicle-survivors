@@ -72,12 +72,8 @@ const SAVE_KEY = 'cubicle-survivors-career';
 
 const storage = {};
 const test = await load(undefined, storage);
-<<<<<<< HEAD
 const { NEAR, field, resize, vis } = await import('../src/canvas.js');
-const { loadCareer, isUnlocked } = await import('../src/save.js');
-=======
 const { loadCareer } = await import('../src/save.js');
->>>>>>> f11835aa0501883234f2129f959222ae588d09ab
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');

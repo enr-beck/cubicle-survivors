@@ -325,26 +325,16 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 - **Readability:** Figures and projectiles must not wash out, so less glow is added in bright spots. With reduced motion there are no distortions.
 - **Performance:** not measured on real devices yet, the cloud environment has no graphics card.
 
-<<<<<<< HEAD
-## Einstellungen
-- **Zugang:** vom Startbildschirm und aus der Pause. Zurück geht es dorthin, wo man herkam, die Runde bleibt angehalten.
-- **Eigener Speicherschlüssel** `cubicle-survivors-settings`, getrennt vom Spielstand: Lautstärke und Auflösung passen zum Gerät. Gleicht Steam später Spielstände ab, bleiben sie je Gerät.
-- **Auflösung in Prozent** des Fensters (100, 75, 50) statt fester Werte wie 1920 × 1080. So stimmt sie in jedem Fenster und auf dem Handy, und das Bild wird nie verzerrt. Menüs und Anzeigen bleiben scharf. Bei 100 % gilt weiter die Grenze von zwei Bildpunkten je Pixel.
-- **Lautstärke:** Musik und Geräusche getrennt in Zehnerschritten, 100 % ist die bisherige Lautstärke. In den Einstellungen läuft die Musik, damit man den Unterschied hört.
-- **Bildschirmwackeln:** ohne eigene Wahl aus, wenn das Gerät weniger Bewegung wünscht.
-- **Camera, normal or close** (idea confirmed by Enrico on 2026-12-26): normal stays the default. Close enlarges the picture by 30 %, so details are easier to see, but enemies come into view later.
-- **The camera changes no rule:** where enemies appear, where chairs bounce and how far thieves run always follows the normal view (`field()` in `src/canvas.js`), only drawing uses `vis()`. Nothing pops up inside the picture, and the setting is allowed in the daily shift, because close brings no advantage. The bot does not look at the picture, so it cannot measure how much harder close is for people. In exchange, chairs bounce slightly outside the close picture.
-- **Less zoom in small windows:** at least 235 units stay visible in every direction, because copiers, consultants and phones stop up to 230 away. On a phone close therefore only enlarges by about 20 %.
-- **Vollbild wird nicht gespeichert,** weil Browser es nur nach Klick, Tippen oder Taste erlauben. Ein Knopf am Controller zählt dafür nicht unbedingt, dann erscheint ein Hinweis. Wo der Browser kein Vollbild kann, fehlt die Zeile.
-=======
 ## Settings
 - **Access:** from the start screen and from the pause menu. Back leads to where you came from, the run stays paused.
 - **Its own storage key** `cubicle-survivors-settings`, separate from the save: volume and resolution fit the device. If Steam syncs saves later, they stay per device.
 - **Resolution as a percentage** of the window (100, 75, 50) instead of fixed values such as 1920 × 1080. This way it is right in every window and on a phone, and the picture is never distorted. Menus and displays stay sharp. At 100% the limit of two picture elements per pixel still applies.
 - **Volume:** music and sound effects separately in steps of ten, 100% is the previous volume. The music plays in the settings, so that you can hear the difference.
 - **Screen shake:** off without an explicit choice if the device asks for reduced motion.
+- **Camera, normal or close** (idea confirmed by Enrico on 2026-12-26): normal stays the default. Close enlarges the picture by 30 %, so details are easier to see, but enemies come into view later.
+- **The camera changes no rule:** where enemies appear, where chairs bounce and how far thieves run always follows the normal view (`field()` in `src/canvas.js`), only drawing uses `vis()`. Nothing pops up inside the picture, and the setting is allowed in the daily shift, because close brings no advantage. The bot does not look at the picture, so it cannot measure how much harder close is for people. In exchange, chairs bounce slightly outside the close picture.
+- **Less zoom in small windows:** at least 235 units stay visible in every direction, because copiers, consultants and phones stop up to 230 away. On a phone close therefore only enlarges by about 20 %.
 - **Full screen is not stored,** because browsers only allow it after a click, tap or key press. A button on the controller does not necessarily count, in which case a hint appears. Where the browser does not support full screen, the row is missing.
->>>>>>> f11835aa0501883234f2129f959222ae588d09ab
 
 ## Music
 - **Five tracks per floor:** calm and jazzy in the open-plan office, electronic in the server room, dances such as polka, waltz and mambo in the canteen. Enrico likes the first track in the open-plan office, it stays the same note for note, `tests/check.js` checks that.

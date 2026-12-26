@@ -37,20 +37,9 @@ Vite builds the game into `dist/`. `.github/workflows/ci.yml` checks every push 
 
 The tests control the game through `window.test` (only with `#test` in the address). If you rename something there, adjust the tests too.
 
-<<<<<<< HEAD
-## Regeln
-- **Zustand gehört in `game`,** wenn mehr als ein Modul ihn ändert. Importierte Variablen lassen sich nicht neu zuweisen.
-- **Rules never depend on the camera:** code in `src/game/` uses `field()` from `src/canvas.js`, only drawing uses `vis()`.
-- **Kein Spieltext außerhalb von `src/lang/`,** ausgenommen die beiden Changelogs. Neue Texte immer in beiden Sprachen ergänzen, feste Beschriftungen in `index.html` über `data-text` und `data-label`. Texte erst beim Anzeigen aus `texts` lesen und nicht speichern, sonst bleiben sie nach dem Umschalten in der alten Sprache.
-- **Module importieren sich nicht im Kreis.**
-- **Spielstände müssen ladbar bleiben.** Wer Speicherschlüssel, Felder oder gespeicherte Kennungen (Figuren, Upgrades, Erfolge, Stockwerke) ändert, übersetzt alte Stände beim Laden und ergänzt eine Prüfung in `tests/check.js`. Auch die Übernahme der alten `feierabend-*`-Stände bleibt erhalten.
-- **Die tägliche Schicht ist für alle gleich.** Figur, Stockwerk, Arbeitstag, Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Zufall dafür kommt aus `seededRandom`, nie aus `Math.random`. Gegner dürfen zufällig erscheinen.
-- **Shop-Käufe zählen in der täglichen Schicht nicht**, dafür sind dort alle Waffen verfügbar.
-- **Einsätze der Zielvereinbarung** werden beim Einstempeln abgebucht und nur einmal abgerechnet, am ersten Ende der Runde.
-- **Neue Spielregel, neue Prüfung** in `tests/check.js`.
-=======
 ## Rules
 - **State belongs in `game`** if more than one module changes it. Imported variables cannot be reassigned.
+- **Rules never depend on the camera:** code in `src/game/` uses `field()` from `src/canvas.js`, only drawing uses `vis()`.
 - **No game text outside `src/lang/`,** except for the two changelogs. Always add new texts in both languages, and fixed labels in `index.html` via `data-text` and `data-label`. Read texts from `texts` only when displaying them and don't store them, otherwise they stay in the old language after switching.
 - **Modules must not import each other in a circle.**
 - **No backward compatibility until the next minor version** (Enrico, 2026-12-26). Save fields, ids, prices and the daily shift may simply change, without converting older saves and without start dates. If something in a current save gets lost, say so in the pull request. Loading must still only discard broken or unknown values, never fail on them.
@@ -58,7 +47,6 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **Shop purchases don't count in the daily shift**, but all weapons are available there.
 - **Stakes for performance targets** are deducted when clocking in and settled only once, at the first end of the run.
 - **New game rule, new check** in `tests/check.js`.
->>>>>>> f11835aa0501883234f2129f959222ae588d09ab
 
 ## Checking
 - **After every change to the game or the tests:** `node tests/check.js` (a few seconds) and `npm run format`. On every push, CI checks the formatting, the game rules and the build in the browser.
