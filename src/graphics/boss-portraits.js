@@ -808,6 +808,300 @@ const PORTRAITS = {
     },
   },
 
+  shredder: {
+    back: ['#7a3f8c', '#8d519f'],
+    paint: (c) => {
+      /* the contract that is just going in */
+      paper(c, 'M46 62L40 4L150 0L156 62Z', 'M56 16L124 12M56 27L136 23M57 38L110 35');
+      part(c, 'M118 28L130 24L142 30L139 43L127 46L117 40Z', '#dc3a35', () =>
+        stroke(c, 'M123 35l5 4 8-8', 2.6, '#fff'),
+      );
+      part(c, rect(30, 132, 140, 90, 10), '#5b6488', () => {
+        patch(c, 'M146 128H174V206H146Z', SHADE);
+      });
+      part(c, rect(44, 152, 112, 70, 7), '#28324a', () => {
+        for (let i = 0; i < 26; i++) {
+          const x = 46 + ((i * 41) % 108),
+            y = 166 + ((i * 23) % 34);
+          stroke(
+            c,
+            `M${x} ${y + 34}q${i % 2 ? 11 : -9}-12 2-22t${i % 3 ? -5 : 7}-20`,
+            6,
+            ['#fff', '#dfe6ee', '#ffd94a', '#fff', '#ff9dae'][i % 5],
+          );
+        }
+        patch(c, 'M54 150H76L56 206H40Z', 'rgba(255,255,255,.2)');
+      });
+      part(c, rect(12, 52, 176, 90, 20), '#c7d0dc', () => {
+        patch(c, 'M156 48H192V146H156Z', 'rgba(60,70,100,.28)');
+        patch(c, 'M10 126H190V144H10Z', SHADE);
+        stroke(c, 'M22 82V116', 5, 'rgba(255,255,255,.75)');
+        for (const y of [80, 125]) dot(c, 177, y, 2.6, '#7c8797');
+      });
+      /* slot with teeth */
+      part(c, rect(28, 53, 144, 25, 7), '#241a30', () => {
+        for (let i = 0; i < 10; i++) {
+          part(c, `M${32 + i * 14} 79L${39 + i * 14} 62L${46 + i * 14} 79Z`, '#fff', null, 2.4);
+          if (i < 9)
+            part(
+              c,
+              `M${40 + i * 14} 52L${46 + i * 14} 66L${52 + i * 14} 52Z`,
+              '#dfe6ee',
+              null,
+              2.4,
+            );
+        }
+      });
+      eye(c, 70, 104, 21, -1, '#c4485a');
+      eye(c, 126, 104, 21, 1, '#c4485a');
+      part(c, round(168, 96, 7), '#dc3a35', () => dot(c, 166, 94, 2, '#fff'), 2.8);
+      part(c, round(168, 114, 7), '#5cae5a', () => dot(c, 166, 112, 2, '#fff'), 2.8);
+      /* strips flying around */
+      for (const [x, y, q] of [
+        [16, 24, '#fff'],
+        [182, 30, '#ffd94a'],
+        [8, 168, '#ff9dae'],
+        [186, 176, '#fff'],
+      ]) {
+        stroke(c, `M${x} ${y}q9-9 4 5t2 17`, 8);
+        stroke(c, `M${x} ${y}q9-9 4 5t2 17`, 4, q);
+      }
+    },
+  },
+
+  golfcart: {
+    back: ['#3f8a55', '#4f9c65'],
+    paint: (c) => {
+      /* clubs behind them */
+      for (const [x, y] of [
+        [12, 40],
+        [30, 26],
+      ]) {
+        stroke(c, `M40 170L${x} ${y}`, 8);
+        stroke(c, `M40 170L${x} ${y}`, 4, '#c7d0dc');
+        part(c, rect(x - 12, y - 9, 26, 15, 6), '#8c9bb0', null, 3);
+      }
+      for (const x of [28, 182]) {
+        stroke(c, `M${x} 24V180`, 11);
+        stroke(c, `M${x} 24V180`, 5, '#c7d0dc');
+      }
+      for (const [x, y, s, skin, suit, hair, iris] of [
+        [66, 92, 0.8, '#d99a72', '#3a3550', '#8c8494', '#5b7d3a'],
+        [132, 98, 0.92, '#f0b795', '#2f4f7a', '#fff', '#2f6fa8'],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.scale(s, s);
+        part(c, 'M-64 124Q-62 58-20 50H20Q62 58 64 124Z', suit, () =>
+          patch(c, 'M34 48Q54 80 50 124H80V48Z', SHADE),
+        );
+        patch(c, 'M-18 48L0 100L18 48Z', '#fff');
+        part(c, 'M-6 56H6L10 96L0 108L-10 96Z', '#dc3a35', () =>
+          stroke(c, 'M-12 74L12 64M-12 90L12 80', 3.4, '#ffd94a'),
+        );
+        for (const q of [-1, 1]) {
+          part(c, round(q * 45, 4, 8, 13), skin, null, 3.4);
+          part(
+            c,
+            `M${q * 38}-20Q${q * 56}-26 ${q * 53}-6Q${q * 55} 6 ${q * 42} 4Z`,
+            hair,
+            null,
+            3.2,
+          );
+        }
+        part(
+          c,
+          'M-44-6Q-46-52 0-52Q46-52 44-6Q46 30 30 44Q16 56 0 56Q-16 56-30 44Q-46 30-44-6Z',
+          skin,
+          () => {
+            patch(c, 'M46-44Q30-10 36 18Q30 44-4 53Q40 60 60 20V-44Z', SHADE);
+            stroke(c, 'M-26-30Q-20-42-6-44', 5, 'rgba(255,255,255,.7)');
+            stroke(c, 'M-18-32Q0-37 18-32M-15-25Q0-29 15-25', 2, 'rgba(130,50,40,.45)');
+            for (const q of [-28, 28]) dot(c, q, 20, 10, 'rgba(222,58,45,.24)', false, 7);
+          },
+        );
+        eye(c, -17, -2, 13, -1, iris, [2, 0], hair === '#fff' ? '#b9b2a4' : INK);
+        eye(c, 19, -2, 13, 1, iris, [2, 0], hair === '#fff' ? '#b9b2a4' : INK);
+        part(
+          c,
+          'M1 2Q6 12 11 17Q10 25 1 24Q-8 25-9 17Q-4 12 1 2Z',
+          skin,
+          () => patch(c, 'M4 0L14 26H4Z', SHADE),
+          2.6,
+        );
+        part(c, 'M-12 38Q0 32 14 38Q0 46-12 38Z', '#6b1f2e', null, 2.4);
+        part(
+          c,
+          'M1 25Q-10 22-18 29Q-24 34-31 28Q-28 42-14 40Q-4 38 1 33Q6 38 16 40Q30 42 33 28Q26 34 20 29Q12 22 1 25Z',
+          hair,
+          () => stroke(c, 'M-20 34Q-10 34-4 30M22 34Q12 34 6 30', 1.8, 'rgba(60,45,70,.4)'),
+          3,
+        );
+        c.restore();
+      }
+      part(c, 'M4 6H196L204 32H-4Z', '#2f6b4f', () => {
+        stroke(c, 'M10 13H190', 3.4, 'rgba(255,255,255,.45)');
+        patch(c, 'M0 25H204V34H0Z', SHADE);
+      });
+      /* bonnet with a golden badge */
+      part(c, 'M-4 206V172Q100 146 204 172V206Z', '#fff', () => {
+        patch(c, 'M-4 190Q100 168 204 190V206H-4Z', '#2f6b4f');
+        stroke(c, 'M10 176Q100 154 190 176', 3, 'rgba(163,174,189,.7)');
+      });
+      part(
+        c,
+        round(100, 180, 14),
+        '#ffd94a',
+        () => stroke(c, 'M94 181l4 5 9-11', 3.4, '#a8751a'),
+        3.2,
+      );
+      part(c, round(28, 187, 11), '#fff3b0', null, 3);
+      part(c, round(172, 187, 11), '#fff3b0', null, 3);
+      /* a ball on its way */
+      stroke(c, 'M196 98L182 116', 4, 'rgba(255,255,255,.6)');
+      part(c, round(176, 124, 13), '#fff', () => {
+        patch(c, 'M178 110H192V140H170Q184 130 178 110Z', SOFT);
+        for (const [x, y] of [
+          [171, 120],
+          [177, 117],
+          [174, 127],
+          [181, 124],
+          [169, 129],
+        ])
+          dot(c, x, y, 1.6, '#a3aebd');
+      });
+    },
+  },
+
+  /* the chairwoman makes the entrance for the whole board */
+  ceo: {
+    back: ['#8f2f3a', '#a43f49'],
+    paint: (c) => {
+      /* finance on the left, human resources on the right */
+      for (const [x, skin, suit] of [
+        [34, '#d99a72', '#2f6b4f'],
+        [168, '#8f5f45', '#7a55b0'],
+      ]) {
+        c.save();
+        c.translate(x, 78);
+        c.scale(0.66, 0.66);
+        if (x > 100) part(c, round(0, -60, 17), '#3a2430', null, 4);
+        part(c, 'M-66 190Q-64 58-20 50H20Q64 58 66 190Z', suit, () =>
+          patch(c, 'M30 48Q50 90 46 190H80V48Z', SHADE),
+        );
+        patch(c, 'M-16 48L0 88L16 48Z', x > 100 ? '#ffe3df' : '#fff');
+        if (x < 100) part(c, 'M-5 56H5L9 88L0 98L-9 88Z', '#ffd94a', null, 3);
+        part(
+          c,
+          'M-42-6Q-44-50 0-50Q44-50 42-6Q44 28 28 42Q14 54 0 54Q-14 54-28 42Q-44 28-42-6Z',
+          skin,
+          () => patch(c, 'M46-44Q30-10 34 18Q28 42-4 51Q40 58 60 20V-44Z', SHADE),
+        );
+        if (x > 100)
+          part(c, 'M-46 0Q-52-56 0-56Q52-56 46 0Q40-26 6-30Q-34-26-46 0Z', '#4a2f3c', () =>
+            stroke(c, 'M-30-34Q-18-48 4-49', 4, 'rgba(255,255,255,.3)'),
+          );
+        else {
+          for (const q of [-1, 1])
+            part(
+              c,
+              `M${q * 38}-14Q${q * 54}-18 ${q * 50} 0Q${q * 52} 12 ${q * 40} 10Z`,
+              '#5c5664',
+              null,
+              3.4,
+            );
+          stroke(c, 'M-24-30Q-18-40-4-42', 5, 'rgba(255,255,255,.65)');
+        }
+        const brow = x > 100 ? '#2a1820' : INK;
+        eye(c, -16, 0, 12, -1, '#6b4426', [0, 0], brow);
+        eye(c, 18, 0, 12, 1, '#6b4426', [0, 0], brow);
+        if (x > 100)
+          for (const q of [-16, 18]) {
+            c.save();
+            c.lineWidth = 3.4;
+            c.strokeStyle = '#ffd94a';
+            c.beginPath();
+            c.arc(q, 1, 15.5, 0, TAU);
+            c.stroke();
+            c.restore();
+          }
+        else part(c, 'M-20 27Q0 16 22 27Q0 33-20 27Z', '#5c5664', null, 3);
+        stroke(c, 'M-11 38Q2 32 14 38', 4);
+        c.restore();
+      }
+      /* red pencil */
+      part(c, 'M6 118L20 112L36 168L30 186L22 172Z', '#dc3a35', () => {
+        patch(c, 'M4 119L21 111L24 121L8 128Z', '#ffd94a');
+        patch(c, 'M20 170L38 164L30 190Z', '#f3d5ae');
+      });
+      part(c, 'M52 60Q40 128 52 142H148Q160 128 148 60Z', '#c9ccd6', () =>
+        stroke(c, 'M56 90V138M144 90V138', 2.4, 'rgba(80,80,110,.45)'),
+      );
+      part(c, 'M8 208Q12 160 58 152L84 142H116L142 152Q188 160 192 208Z', '#f4efe4', () => {
+        patch(c, 'M156 150Q172 176 168 208H200V150Z', SOFT);
+        stroke(c, 'M36 172V206M164 172V206', 2.4, SHADE);
+      });
+      patch(c, 'M76 142L100 204L124 142Z', '#2c2740');
+      part(c, 'M84 132V150Q100 168 116 150V132Z', '#e8b48e', () =>
+        patch(c, 'M80 132Q100 152 120 132V144Q100 158 80 146Z', SHADE),
+      );
+      for (const s of [-1, 1])
+        part(
+          c,
+          `M${100 + s * 26} 144L${100 + s * 44} 154L${100 + s * 32} 168L${100 + s * 4} 206Q${100 + s * 14} 170 ${100 + s * 26} 144Z`,
+          '#fffaf0',
+          null,
+          3,
+        );
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 6) * 2.2 + 0.47;
+        part(c, round(100 - cos(a) * 24, 146 + sin(a) * 17, 4.4), '#ffd94a', null, 2);
+      }
+      part(
+        c,
+        'M56 86Q54 40 100 40Q146 40 144 86Q144 118 126 132Q112 143 100 143Q88 143 74 132Q56 118 56 86Z',
+        '#e8b48e',
+        () => {
+          patch(c, 'M148 50Q130 80 137 104Q132 130 98 141Q136 148 160 116V50Z', SHADE);
+          for (const x of [70, 130]) dot(c, x, 111, 9, 'rgba(226,84,76,.24)', false, 6);
+          stroke(c, 'M62 101l-5 3M138 101l5 3', 2, 'rgba(130,50,40,.45)');
+        },
+      );
+      eye(c, 81, 94, 15, -1, '#4a86a8', [0, 0], '#8f93a5');
+      eye(c, 119, 94, 15, 1, '#4a86a8', [0, 0], '#8f93a5');
+      stroke(c, 'M68 88l-7-4M132 88l7-4', 3);
+      stroke(c, 'M101 98Q107 110 102 113Q98 114 95 112', 2.8);
+      part(
+        c,
+        'M82 125Q92 119 100 121Q108 119 118 125Q108 133 100 132Q92 133 82 125Z',
+        '#b5322f',
+        () => {
+          stroke(c, 'M82 125Q100 122 118 125', 2.4);
+        },
+        2.8,
+      );
+      part(
+        c,
+        'M50 92Q36 22 100 20Q164 22 150 92Q148 66 118 50Q84 74 58 68Q54 78 50 92Z',
+        '#e3e5ec',
+        () => {
+          stroke(
+            c,
+            'M118 50Q92 40 84 26M124 48Q134 40 134 30M62 62Q58 48 66 36M144 74Q146 54 138 42',
+            2.4,
+            'rgba(80,80,110,.45)',
+          );
+          stroke(c, 'M70 40Q82 28 98 27', 5, 'rgba(255,255,255,.85)');
+        },
+      );
+      for (const x of [54, 146]) part(c, round(x, 116, 4.6, 6), '#ffd94a', null, 2.4);
+      /* tablet with the share price */
+      part(c, 'M126 164L186 156L194 200L134 208Z', '#28324a', () => {
+        stroke(c, 'M136 198L148 182L158 190L172 172L184 178', 5, '#8ff0a8');
+      });
+    },
+  },
+
   cook: {
     back: ['#5d8f4a', '#6fa25b'],
     paint: (c) => {

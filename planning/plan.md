@@ -5,4 +5,4 @@ Overview of work that needs several pull requests. Individual ideas are in the [
 | Phase | Topic | Status |
 |---|---|---|
 | [001](phase-001-canteen.md) | Canteen as the third floor | Done, results in [decisions.md](decisions.md) |
-| [002](phase-002-executive-floor.md) | Executive floor as the fourth floor | In progress, playable since step 1 |
+| [002](phase-002-executive-floor.md) | Executive floor as the fourth floor | In progress, playable since step 1, own bosses since step 2 |

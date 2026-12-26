@@ -133,6 +133,17 @@ function flyCases(dt) {
   }
 }
 
+/* Golf balls bounce off the edge of the screen */
+function rebound(b) {
+  const [A, B] = field(),
+    x = b.x - game.p.x,
+    y = b.y - game.p.y;
+  if (abs(x) > A - 10 && x * b.vx > 0) b.vx *= -1;
+  else if (abs(y) > B - 10 && y * b.vy > 0) b.vy *= -1;
+  else return;
+  b.bounce--;
+}
+
 function walk(ix, iy, dt) {
   const l = hypot(ix, iy);
   let vx = 0,
@@ -380,6 +391,7 @@ export function update(dt) {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
     b.rot += dt * 4;
+    if (b.bounce) rebound(b);
     if (hypot(b.x - game.p.x, b.y - game.p.y) < game.p.r + 7) {
       b.t = 0;
       hurt(b.dm);
@@ -395,6 +407,13 @@ export function update(dt) {
     const dx = game.p.x - q.x,
       dy = game.p.y - q.y,
       d = hypot(dx, dy) || 1;
+    /* thrown out by the paper shredder */
+    if (q.fly > 0) {
+      q.fly -= dt;
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+      continue;
+    }
     if (d < pr) q.go = max(q.go, 120);
     if (q.go) {
       q.go += dt * 900;
