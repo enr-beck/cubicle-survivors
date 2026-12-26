@@ -8,6 +8,7 @@ import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
 import { S, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
 import { show, choiceText } from './screens.js';
+import { startCredits } from './credits.js';
 import { traits } from './traits.js';
 import { GOALS, STAKES } from '../data/goals.js';
 import { agreement, goalText } from '../game/goals.js';
@@ -98,6 +99,8 @@ export function office() {
     .join('');
   showStatistics();
   showFoes();
+  /* The credits can be watched again after the first win in the car park */
+  $('toCredits').hidden = !S.achievements.includes(PLACES.carpark.achievement);
   $('achievementsTitle').textContent = t.achievements(
     S.achievements.length,
     Object.keys(ACHIEVEMENTS).length,
@@ -135,6 +138,14 @@ TABS.forEach((k, i) => {
   };
 });
 openTab(TABS[0]);
+
+$('toCredits').onclick = () => {
+  audio();
+  startCredits(() => {
+    show('shop');
+    $('toCredits').focus({ preventScroll: true });
+  });
+};
 
 const redo = (id) => {
   save();

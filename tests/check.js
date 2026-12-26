@@ -91,7 +91,7 @@ const storage = {};
 const test = await load(undefined, storage);
 const { NEAR, field, resize, vis } = await import('../src/canvas.js');
 const { loadCareer } = await import('../src/save.js');
-const { LANGUAGES, preferredLanguage, setLanguage } = await import('../src/i18n.js');
+const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { BASE, critChance, game, mulD, rangeFactor } = await import('../src/state.js');
@@ -156,7 +156,9 @@ const {
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
-const { MUSIC } = await import('../src/data/music.js');
+const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.js');
+const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.js');
+const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.js');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
 const { statistics } = await import('../src/game/statistics.js');
 const { foesOf } = await import('../src/game/defeated.js');
@@ -4151,8 +4153,52 @@ const CHECKS = {
     hit(boss, 1e9);
     assert.strictEqual(game.won, true);
     run(1.5);
-    assert.strictEqual(test.s.state, 'end');
+    assert.strictEqual(test.s.state, 'credits');
     assert(test.S.achievements.includes('carpark'));
+  },
+  'Closing credits: only after a win in the car park, and everything is settled before'() {
+    const { S } = test;
+    for (const [place, win, daily, expected] of [
+      ['office', true, false, 'end'],
+      ['carpark', false, false, 'end'],
+      ['carpark', true, false, 'credits'],
+      ['carpark', true, true, 'credits'],
+    ]) {
+      test.reset();
+      if (test.s.state === 'level') test.decline();
+      game.place = place;
+      if (daily) game.dailyRun = test.dailyShift(new Date(2026, 11, 26));
+      test.at(500);
+      test.finish(win);
+      assert.strictEqual(test.s.state, expected, `${place} ${win}`);
+      if (expected === 'end') continue;
+      const before = JSON.stringify(S);
+      assert(S.achievements.includes('carpark'));
+      assert.strictEqual(storage[SAVE_KEY], before, 'saved before the credits');
+      test.skipCredits();
+      assert.strictEqual(test.s.state, 'credits', 'a held key does not skip');
+      if (!daily) runCredits(CREDITS.lock);
+      else for (let t = 0; t < CREDITS.end - 0.1; t += 0.05) runCredits(0.05);
+      assert.strictEqual(test.s.state, 'credits');
+      if (daily) runCredits(0.2);
+      else test.skipCredits();
+      assert.strictEqual(test.s.state, 'end');
+      assert.strictEqual(JSON.stringify(S), before, 'nothing is paid twice');
+    }
+    test.reset(null, true);
+    game.place = 'carpark';
+    test.finish(true);
+    assert.strictEqual(test.s.state, 'end', 'not in the marathon');
+  },
+  'Closing credits: every boss appears once, the barrier opens in time and the music fits'() {
+    const bosses = MARATHON_BOSSES.map(({ k }) => k).sort();
+    assert.deepStrictEqual([...CREDITED].sort(), bosses);
+    assert.deepStrictEqual(Object.keys(texts.credits.fates).sort(), bosses);
+    /* 62 is the front of the car, 88 the length of the arm */
+    for (let t = 0; t < 10; t += 0.02)
+      if (carAt(t) + 62 > GATE_AT - 88 && carAt(t) < GATE_AT) assert.strictEqual(gateAt(t), 1);
+    const length = trackLength(CREDITS_TRACK) * CREDITS_TRACK.step;
+    assert(length >= CREDITS.end && length < CREDITS.end + 1, `${length}`);
   },
   'Company car: it keeps to the line shown and leaves slippery marks'() {
     const { throttle } = COMPANY_CAR,
@@ -4304,8 +4350,8 @@ const CHECKS = {
     assert.deepStrictEqual(Object.keys(MUSIC).sort(), Object.keys(DAYS.PLACES).sort());
     const ids = Object.values(MUSIC).flatMap((tracks) => tracks.map((t) => t.id));
     assert.strictEqual(new Set(ids).size, ids.length);
-    for (const tracks of Object.values(MUSIC)) {
-      assert(tracks.length >= 5);
+    for (const tracks of Object.values(MUSIC)) assert(tracks.length >= 5);
+    for (const tracks of [...Object.values(MUSIC), [CREDITS_TRACK]]) {
       for (const track of tracks) {
         const bar = track.bar || 16;
         for (const { notes } of track.lines || []) {

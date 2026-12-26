@@ -53,8 +53,9 @@ Controls:
 - Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back
 - Seven floors: open-plan office, server room, canteen, mail room, archive, executive floor and car park. Each has its own enemies and bosses
+- Closing credits after a win in the car park, with the drive home and what became of all the bosses
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
-- 35 music tracks, five per floor, shuffled anew in every run
+- 36 music tracks: five per floor, shuffled anew in every run, and one for the credits
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, and a micromanager under whose gaze weapons reload more slowly
 - Random events, bosses and achievements
 - Exact values when levelling up, for example "+40% damage"

@@ -345,6 +345,10 @@
         lastEvent = current;
       }
     }
+    if (test.s.state === 'credits') {
+      test.credits.t = 1;
+      test.skipCredits();
+    }
     if (test.s.state !== 'end') test.finish(false);
     const s = test.s;
     return {

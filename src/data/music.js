@@ -14,6 +14,70 @@
 
 const REST = '-:16';
 
+/* For the closing credits. Twenty-two bars, then the last line has been read, see CREDITS in src/ui/credits.js */
+export const CREDITS_TRACK = {
+  id: 'way-home',
+  volume: 0.88,
+  step: 0.14,
+  chords: [
+    'G2 B3 D4 G4',
+    'F#2 A3 D4 F#4',
+    'G2 B3 D4 G4',
+    'E2 B3 E4 G4',
+    'C3 G3 C4 E4',
+    'D3 A3 D4 F#4',
+    'G2 B3 D4 G4',
+    'E2 B3 E4 G4',
+    'C3 G3 C4 E4',
+    'D3 A3 D4 F#4',
+    'C3 G3 C4 E4',
+    'D3 A3 D4 F#4',
+    'B2 A3 D4 F#4',
+    'E2 B3 E4 G4',
+    'C3 G3 C4 E4',
+    'A2 G3 C4 E4',
+    'D3 G3 C4 D4',
+    'D3 A3 C4 F#4',
+    'G2 B3 D4 G4',
+    'E2 B3 E4 G4',
+    'C3 G3 C4 E4',
+    'G2 B3 D4 G4',
+  ],
+  bass: { at: { 0: 0, 6: 7, 8: 0, 14: 7 }, v: 0.15, d: 0.4, type: 'sine' },
+  arp: { at: [0, 2, 3, 5, 6, 8, 10, 11, 13, 14], v: 0.03, d: 0.4 },
+  lines: [
+    {
+      v: 0.06,
+      soft: 0.02,
+      notes: [
+        REST,
+        '-:8 D5:4 E5:4',
+        'G5:6 F#5:2 G5:4 A5:4',
+        'B5:8 G5:4 E5:4',
+        'E5:6 G5:2 C6:4 B5:4',
+        'A5:12 D5:4',
+        'G5:6 F#5:2 G5:4 A5:4',
+        'B5:8 D6:4 B5:4',
+        'C6:4 B5:4 A5:4 G5:4',
+        'A5:12 G5:2 A5:2',
+        'C6:6 B5:2 C6:4 E6:4',
+        'D6:8 A5:4 F#5:4',
+        'D6:6 C#6:2 D6:4 F#6:4',
+        'E6:8 B5:4 G5:4',
+        'C6:6 B5:2 C6:4 E6:4',
+        'E6:4 D6:4 C6:4 A5:4',
+        'G5:8 A5:8',
+        'F#5:12 D5:4',
+        'G5:6 F#5:2 G5:4 A5:4',
+        'B5:8 G5:4 E5:4',
+        'E5:4 G5:4 A5:4 F#5:4',
+        'G5:16',
+      ],
+    },
+  ],
+  drums: { v: 0.4, kick: [0, 8], snare: [4, 12], hat: [2, 6, 10, 14] },
+};
+
 export const MUSIC = {
   office: [
     {

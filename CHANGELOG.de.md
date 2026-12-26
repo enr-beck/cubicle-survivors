@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.100] - 2026-12-26
+
+### Neu
+- Abspann nach jedem Sieg in der Tiefgarage: Du steigst in dein altes Auto und fährst in den Sonnenuntergang, während der Text erzählt, was aus allen zweiundzwanzig Bossen wurde. Mit einer Taste oder einem Tippen überspringst du ihn.
+- Nach dem ersten Sieg in der Tiefgarage kannst du den Abspann im Personalbüro unter den Erfolgen noch einmal ansehen.
+- Ein eigenes Musikstück für den Abspann.
+
 ## [0.1.99] - 2026-12-26
 
 ### Neu

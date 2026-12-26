@@ -12,6 +12,8 @@ export const game = {
   settingsFrom: 'title',
   /* There is a newer version than the one that is open, see src/pwa.js */
   outdated: false,
+  /* closing credits: seconds t, character and what comes afterwards, see src/ui/credits.js */
+  credits: null,
   T: 0,
   p: null,
   foes: [],

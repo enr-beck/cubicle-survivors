@@ -4,6 +4,13 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.100] - 2026-12-26
+
+### Added
+- Closing credits after every win in the car park: you get into your old car and drive into the sunset, while the text tells what became of all twenty-two bosses. Any key or tap skips them. ([#99](https://github.com/enr-beck/cubicle-survivors/pull/99))
+- Once you have won in the car park, you can watch the credits again in the HR office, under achievements. ([#99](https://github.com/enr-beck/cubicle-survivors/pull/99))
+- A music track of their own for the credits. ([#99](https://github.com/enr-beck/cubicle-survivors/pull/99))
+
 ## [0.1.99] - 2026-12-26
 
 ### Added
