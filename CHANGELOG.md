@@ -7,10 +7,10 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.106] - 2026-12-26
 
 ### Changed
-- Browser tests on GitHub finish faster: desktop and phone size run at the same time, and the check of all screens draws the game smaller (for development). ([#105](https://github.com/enr-beck/cubicle-survivors/pull/105))
+- Browser tests on GitHub finish faster: desktop and phone size run at the same time, and the check of all screens draws the game smaller (for development). ([#106](https://github.com/enr-beck/cubicle-survivors/pull/106))
 
 ### Fixed
-- The test of the boss portrait no longer fails at random in phone size (for development). ([#105](https://github.com/enr-beck/cubicle-survivors/pull/105))
+- The test of the boss portrait no longer fails at random in phone size (for development). ([#106](https://github.com/enr-beck/cubicle-survivors/pull/106))
 
 ## [0.1.105] - 2026-12-26
 
