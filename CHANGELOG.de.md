@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.75] - 2026-12-26
+## [0.1.76] - 2026-12-26
 
 ### Neu
 - Die Chefetage hat eigene Gegner: Visitenkarte, Aktienflieger, Tresor, Konferenzspinne, Organigramm, Präsentation, Sparschwein und Unterschriftenautomat. Sie verhalten sich wie ihre Kollegen im Großraumbüro.
@@ -10,9 +10,15 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Die tägliche Schicht findet auch in der Chefetage statt, etwa an jedem fünften Tag. Das Großraumbüro kommt an etwa 40 % der Tage dran, Serverraum und Kantine an je 20 %.
 
+## [0.1.75] - 2026-12-26
+
+### Neu
+- Übersicht der Gegner im Personalbüro unter Erfolge: wer dir in welchem Stockwerk begegnet, mit Leben, Schaden, Tempo und wie oft du ihn dort schon besiegt hast. Wen du noch nie besiegt hast, siehst du nur als Schatten.
+
 ## [0.1.74] - 2026-12-26
 
 ### Neu
+
 - Neuer Boss in der Chefetage um 12:00 Uhr: der Aktenvernichter. Er saugt dich, Gegner und Erfahrung ein. Gegner zerfallen darin, danach wirft er die ganze Erfahrung wieder aus.
 - Neuer Boss in der Chefetage um 15:00 Uhr: der Aufsichtsrat im Golfwagen. Er überfährt jeden, der im Weg steht, und seine Golfbälle prallen einmal vom Bildrand ab.
 - Große Porträts für den Auftritt von Aktenvernichter, Aufsichtsrat und Vorstand.
@@ -20,6 +26,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ## [0.1.73] - 2026-12-26
 
 ### Neu
+
 - Fünf Stressstufen in jedem Stockwerk, wählbar unter dem Arbeitstag. Jede bringt einen Nachteil mit und behält die vorigen: halbe Heilung, 40 % mehr Schaden durch Gegner, eine langsamere Ausweichrolle, zwei Bosse auf einmal und zähere Gegner. Jede Stufe zahlt 10 % mehr Gehalt.
 - Der erste Sieg in einem Stockwerk öffnet dort Stress 1, ein Sieg auf der höchsten offenen Stufe die nächste. Schon gewonnene Stockwerke zählen. Die tägliche Schicht bleibt ohne Stress.
 - Die Statistik zeigt Runden und Siege je Stressstufe.

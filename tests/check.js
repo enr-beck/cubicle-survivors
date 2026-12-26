@@ -26,6 +26,7 @@ const days = [
 /* A complete save */
 const SAVE = {
   money: 321,
+  defeated: { office: { note: 120, printer: 2 }, server: { error: 7 }, canteen: {}, executive: {} },
   upgrades: {
     cushion: 4,
     insoles: 3,
@@ -107,6 +108,8 @@ const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { MUSIC } = await import('../src/data/music.js');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
 const { statistics } = await import('../src/game/statistics.js');
+const { foesOf } = await import('../src/game/defeated.js');
+const { foeName, foeText } = await import('../src/ui/foes.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
 const { goalText } = await import('../src/game/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
@@ -1143,6 +1146,72 @@ const CHECKS = {
     assert.strictEqual(test.S.rounds.length, ROUND_LIMIT);
     assert.strictEqual(test.S.rounds.at(-1).character, 'hero');
     test.S.rounds = [];
+  },
+  'Enemy overview: it lists exactly who appears on a floor, each with name, text and picture'() {
+    for (const place in DAYS.PLACES) {
+      const listed = foesOf(place).map((o) => o.k),
+        seen = new Set();
+      startAs('hero', { place });
+      for (let hour = 0; hour < DAYS.DAY.length; hour++) {
+        const boss = bossAt(hour, place);
+        if (boss === 'ceo') BOARD.members.forEach((k) => seen.add(k));
+        else if (boss) seen.add(boss);
+        for (const k of DAYS.DAY[hour])
+          for (let i = 0; i < 60; i++) {
+            game.foes = [];
+            game.lastSpawn = {};
+            const e = spawn(k, 500, 500);
+            seen.add(e.k);
+            if (e.f.parts) seen.add(spawn(e.f.parts, 500, 500).k);
+          }
+      }
+      assert.deepStrictEqual([...listed].sort(), [...seen].sort(), place);
+      for (const k of listed) assert(foeName(k) && foeText(k) && ART[k], k);
+    }
+    const hours = Object.fromEntries(foesOf('server').map((o) => [o.k, o.hour]));
+    assert.deepStrictEqual([hours.error, hours.miniad, hours.update], [0, 5, 8]);
+  },
+  'Enemy overview: defeats count per floor and are saved, copies do not count'() {
+    test.S.defeated = loadSave({}).defeated;
+    startAs('hero', { place: 'canteen' });
+    const defeat = (k, by) => hit(spawn(k, 500, 500, by), 1e9, 'stapler'),
+      entry = (place, k) => foesOf(place).find((o) => o.k === k);
+    defeat('sneezer');
+    defeat('sneezer');
+    defeat('pea', spawn('waffle', 900, 900));
+    assert.deepStrictEqual(entry('canteen', 'sneezer'), {
+      k: 'sneezer',
+      hour: 5,
+      count: 2,
+      known: true,
+    });
+    /* known everywhere, but not defeated there yet */
+    assert.deepStrictEqual(
+      [entry('office', 'sneezer').known, entry('office', 'sneezer').count],
+      [true, 0],
+    );
+    assert.strictEqual(entry('canteen', 'pea').known, false);
+    test.finish(false);
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: storage[SAVE_KEY] }).defeated, {
+      office: {},
+      server: {},
+      canteen: { sneezer: 2 },
+      executive: {},
+    });
+  },
+  'Enemy overview: unknown and broken entries are dropped when loading'() {
+    const load = (defeated) =>
+        loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, defeated }) }).defeated,
+      empty = load(undefined);
+    assert.deepStrictEqual(
+      load({
+        office: { note: 3, x: 5, mail: 'a', binder: -2, phone: null },
+        x: { note: 1 },
+        server: 7,
+      }),
+      { ...empty, office: { note: 3 } },
+    );
+    for (const broken of [null, 5, 'abc', []]) assert.deepStrictEqual(load(broken), empty);
   },
   'Stress: A win unlocks the next level on this floor only, up to the last one'() {
     const { S } = test,
