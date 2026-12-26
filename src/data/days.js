@@ -20,10 +20,10 @@ export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
    foes: who appears here instead of an enemy of the open-plan office, and for what share. Whatever is missing up to 1 stays the original.
    Furniture is in src/game/map.js, the floor in src/graphics/render.js. */
 export const PLACES = {
-  office: { money: 1, dm: 1.05, count: 1.1, achievement: 'manager' },
+  office: { money: 1, dm: 1.08, count: 1.1, achievement: 'manager' },
   server: {
     money: 1.25,
-    dm: 1.1,
+    dm: 1.08,
     count: 1.2,
     achievement: 'update',
     requires: 'manager',
@@ -42,8 +42,8 @@ export const PLACES = {
   },
   canteen: {
     money: 1.5,
-    dm: 1.2,
-    count: 1.3,
+    dm: 1.15,
+    count: 1.25,
     achievement: 'canteen',
     requires: 'update',
     bosses: { printer: 'dishwasher', meeting: 'queue', manager: 'cook' },
@@ -61,8 +61,8 @@ export const PLACES = {
   },
   executive: {
     money: 1.75,
-    dm: 1.2,
-    count: 1.3,
+    dm: 1.22,
+    count: 1.32,
     achievement: 'executive',
     requires: 'canteen',
     /* the chairwoman brings the two others along, see BOARD in foes.js */

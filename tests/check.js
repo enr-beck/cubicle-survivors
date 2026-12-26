@@ -366,6 +366,38 @@ const CHECKS = {
       assert.strictEqual(spawn('manager', 900, 900).mh / FOE.manager.hp, hp);
     }
   },
+  'Floors: each has its own enemy damage and number, more enemies do not bring more experience'() {
+    const collected = (place) => {
+      const p = startAs('hero', { place });
+      Object.assign(p, { w: {}, xp: 0, need: 1e9 });
+      game.gems.push({ x: p.x, y: p.y, v: 6, k: 'clip2', go: 0, t: 0 });
+      step();
+      return p.xp;
+    };
+    /* Does another enemy come at half past nine when n are already there? */
+    const another = (place, n) => {
+      startAs('hero', { place }).w = {};
+      Object.assign(game, { T: 30, foes: [] });
+      while (game.foes.length < n) spawn('note', 2000, 2000);
+      game.spawnT = 0;
+      step();
+      return game.foes.length > n;
+    };
+    for (const [place, { dm, count }] of Object.entries(DAYS.PLACES)) {
+      const p = startAs('hero', { place });
+      p.hp = p.mh = 1000;
+      hurt(10);
+      assert(Math.abs(1000 - p.hp - 10 * dm) < 1e-9, place);
+      assert(Math.abs(collected(place) - 6 / count) < 1e-9, place);
+      const limit = Math.ceil((15 + 30 * 0.3) * 1.35 * count);
+      assert.deepStrictEqual([another(place, limit - 1), another(place, limit + 1)], [true, false]);
+    }
+    const levels = Object.values(DAYS.PLACES).map((o) => o.dm * o.count);
+    assert.deepStrictEqual(
+      [...levels].sort((a, b) => a - b),
+      levels,
+    );
+  },
   'Training period: enemies take less per locked weapon, except in the daily shift'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
     const health = (achievements, shift) => {

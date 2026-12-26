@@ -1,6 +1,6 @@
 # Phase 002: Executive floor
 
-**Status:** done. The difficulty is adjusted separately, together with the other floors. Enrico decided on 2026-12-26 that the executive floor is coming and approved this plan on the same day.
+**Status:** done. Enrico decided on 2026-12-26 that the executive floor is coming and approved this plan on the same day.
 
 The executive floor becomes the fourth floor. You walk over carpet and marble, get whirled around by revolving doors and meet the executive board at 17:00: three opponents who protect each other.
 
@@ -54,7 +54,7 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 | Copier | Signature machine | `autopen` |
 
 ## Difficulty
-- **New target:** On 2026-12-26 Enrico agreed to new targets for the bot without purchases: open-plan office 50%, server room 40%, canteen 30%, executive floor 20 to 25%, mostly through damage and number of enemies. All four floors are adjusted together afterwards. The values below still refer to the first target.
+- **New target:** On 2026-12-26 Enrico agreed to new targets for the bot without purchases: open-plan office 50%, server room 40%, canteen 30%, executive floor 20 to 25%, mostly through damage and number of enemies. All four floors have been adjusted together, see [decisions.md](decisions.md#difficulty). The values below still refer to the first target.
 - **First target:** The smart bot most recently won 83 of 160 runs in the canteen (52%). On the executive floor it should win 5 to 10 percentage points less often without purchases, so 42 to 47%. Measured again before step 1, it won 90 of 160 in the canteen (56%).
 - **After step 1:** 73 of 160 runs won (46%). The first version was too hard with 24 of 80. In the revolving doors, which it does not see, the bot was surrounded by enemies, so nothing can hurt the player there any more. Of 91 runs that reached 17:00, it won 73, so the board is noticeably harder than the head cook.
 - **After step 2:** 86 of 160 runs won (54%), 109 runs reached 17:00 instead of 91. The new bosses clear away enemies, while the meeting called in more.
