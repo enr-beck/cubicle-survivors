@@ -1,7 +1,7 @@
 /* Effekte für die Stimmung: Teilchen, Leuchten, Licht im Raum, Spuren und Dampf. Sie zeigen nie etwas an,
    das man zum Spielen braucht, und lassen sich in den Einstellungen verringern oder abschalten. */
 import { TAU, sin, cos, min, max, exp, abs, floor, hypot, clamp, ceil } from '../util.js';
-import { g, calm, cam, shaking } from '../canvas.js';
+import { g, calm, cam, shaking, W, Z } from '../canvas.js';
 import { game } from '../state.js';
 import { putPiece } from './sprites.js';
 import { allEffects, someEffects } from './level.js';
@@ -347,8 +347,33 @@ export function drawLight(a, b, t) {
     }
   for (const o of game.flares) if (o.k !== 'boss') FLARES[o.k](o, t);
   g.restore();
+  shown = lights;
   lights = [];
   return true;
+}
+
+/* Lichtquellen des letzten Bildes als kleine Karte, für das Überstrahlen auf der Grafikkarte (post.js) */
+let shown = [];
+export function drawGlowMap(c, w, h) {
+  c.width = w;
+  c.height = h;
+  const x = c.getContext('2d');
+  x.fillStyle = '#000';
+  x.fillRect(0, 0, w, h);
+  if (game.ev?.k === 'dark') return;
+  const s = (w / W) * Z;
+  x.setTransform(s, 0, 0, s, w / 2 - cam.x * s, h / 2 - cam.y * s);
+  x.globalCompositeOperation = 'lighter';
+  const add = (u, v, r, color, a) => {
+    x.globalAlpha = a;
+    x.drawImage(spot(color), u - r, v - r, r * 2, r * 2);
+  };
+  for (const [u, v, r, color, a] of shown) add(u, v, r, color, min(1, a * 1.6));
+  for (const q of game.bits) if (q.k === 'spark') add(q.x, q.y, 18, q.c, min(1, q.t * 4));
+  for (const o of game.flares)
+    if (o.k === 'bang') add(o.x, o.y, 190, '#ffd98a', 0.8 * (1 - o.t / o.n));
+    else if (o.k === 'promotion')
+      add(game.p.x, game.p.y - 14, 130, '#ffd94a', 0.5 * (1 - o.t / o.n));
 }
 
 /* Tief stehende Sonne durch die Lamellen der Fenster */

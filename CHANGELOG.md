@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.55] - 2026-12-26
+
+### Added
+- New trial setting “Graphics card”: more glow, and shockwaves, the fire alarm and the hacker distort the picture. Off by default. ([#54](https://github.com/enr-beck/cubicle-survivors/pull/54))
+
 ## [0.1.54] - 2026-12-26
 
 ### Added
