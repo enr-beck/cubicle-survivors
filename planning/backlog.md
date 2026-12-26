@@ -13,7 +13,7 @@ Die Kantine ist fertig, siehe [Phase 001](phase-001-canteen.md). Die Chefetage s
 Figuren, Möbel und Böden sind in allen Stockwerken fertig, siehe [decisions.md](decisions.md). Offen:
 - **Bewegungen:** mehr Zwischenbilder beim Laufen, Blinzeln, wippende Haare und Taschen
 - **Mündungsblitze** beim Tacker und Schaumstoffblaster
-- **WebGL als Versuch (beauftragt):** Das fertige Bild läuft zusätzlich durch die Grafikkarte, für echtes Überstrahlen, Hitzeflimmern und Bildstörungen beim Hacker. Die Zeichnungen bleiben Canvas 2D.
+- **WebGL-Versuch bewerten:** Der Schalter „Grafikkarte (Versuch)“ in den Einstellungen ist aus. Nach dem Vergleich entscheidet Enrico, ob die Nachbearbeitung zu „Effekte: voll“ gehört, ein Schalter bleibt oder wieder entfällt. Offen ist die Leistung auf echten Handys.
 
 ## Neue Gegner
 Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschläge.

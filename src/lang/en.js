@@ -25,6 +25,8 @@ export default {
     effectsLow: 'Low',
     effectsFull: 'Full',
     effectsHint: 'Low: no lighting, glow or slow motion. Helps if the game stutters.',
+    webgl: 'Graphics card (trial)',
+    webglHint: 'More glow, distortion from shockwaves, the fire alarm and the hacker.',
     shake: 'Screen shake',
     copyResult: 'Copy result',
     shareLabel: 'Result to share',

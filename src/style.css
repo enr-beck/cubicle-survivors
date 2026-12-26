@@ -35,6 +35,16 @@ body {
   -webkit-user-select: none;
   user-select: none;
 }
+canvas#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+canvas#gl[hidden] {
+  display: none;
+}
 canvas#cv {
   position: fixed;
   inset: 0;
