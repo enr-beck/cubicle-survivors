@@ -27,7 +27,7 @@ You build variants of your own starting weapon, for example a slow but powerful 
 Planned in [phase 006](phase-006-workshop.md), waiting for Enrico's confirmation.
 
 ## Shared leaderboard for the daily shift
-So far, players compare themselves using the copied result text. A leaderboard would have to store the results centrally, so the game would need a server for the first time.
+In progress, see [phase 007](phase-007-leaderboard.md).
 
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).

@@ -10,3 +10,4 @@ Overview of work that needs several pull requests. Individual ideas are in the [
 | [004](phase-004-archive.md) | Basement archive as the fifth floor, before the executive floor | Done |
 | [005](phase-005-car-park.md) | Underground car park as the seventh and last floor, with closing credits | Done |
 | [006](phase-006-workshop.md) | Workshop with variants of the starting weapons | Plan, waiting for confirmation |
+| [007](phase-007-leaderboard.md) | Shared leaderboard for the daily shift, on the server of Quadrant Reign | In progress |

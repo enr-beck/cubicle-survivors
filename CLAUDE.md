@@ -75,6 +75,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 
 ## Way of working
 - Fetch the current `main` before starting, people also push there directly.
+- **Branches always have a descriptive name** (Enrico, 2026-12-27), for example `leaderboard-service`, no generated ones.
 - Make changes as a pull request with one topic. Set at least one fitting, existing label. If none fits, ask instead of creating one.
 - **Changes to Markdown files only** go directly to `main`, without a pull request and without a changelog entry (Enrico, 2026-12-26).
 - **Version and changelog:** Every pull request gets its own entry at the top of `CHANGELOG.md` with the next patch version (`0.1.26` → `0.1.27`) and the date, as in forge-table and quadrant-reign. Anything players don't notice ends with "(for development)". A new minor version only if Enrico asks for it. The number appears only in the changelogs, not in `package.json`.
