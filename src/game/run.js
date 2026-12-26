@@ -3,39 +3,22 @@ import { random, seededRandom } from '../util.js';
 import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
-import { shop, fromShop, game, extraRolls, BASE } from '../state.js';
+import { shop, fromShop, game, clearRoom, extraRolls, BASE } from '../state.js';
 import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
 import { offer } from '../ui/offers.js';
 import { slots } from '../ui/equipment.js';
 import { currentStress } from './stress.js';
 import { startGoal } from './goals.js';
+import { startMarathon } from './marathon.js';
 
-export function reset(d) {
+/* d: conditions of the daily shift, marathon: only bosses instead of a workday */
+export function reset(d, marathon = false) {
   game.dailyRun = d || null;
   game.eventRandom = d ? seededRandom(d.d + 'events') : random;
   game.offerCount = game.rerollCount = 0;
   game.T = 0;
-  game.foes = [];
-  game.shots = [];
-  game.bad = [];
-  game.pools = [];
-  game.gems = [];
-  game.bits = [];
-  game.flares = [];
-  game.texts = [];
-  game.waves = [];
-  game.clouds = [];
-  game.soup = [];
-  game.ladles = [];
-  game.surf = [];
-  game.strikes = [];
-  game.lanes = [];
-  game.fragile = [];
-  game.scan = null;
-  game.chairs = [];
-  game.cases = [];
-  game.boss = game.surge = game.swap = null;
+  clearRoom();
   game.kills = 0;
   game.dealt = {};
   game.hour = -1;
@@ -45,16 +28,12 @@ export function reset(d) {
   game.slowT = 0;
   game.won = false;
   game.winT = 0;
-  game.bands = [];
-  game.plants = [];
-  game.litter = [];
   game.killTimes = [];
   game.newAchievements = [];
   game.newCharacters = [];
   game.seen = {};
   game.lastSpawn = {};
   game.msgQ = [];
-  game.ev = game.cake = null;
   game.evT = 70;
   game.bag = [];
   game.bonus = 0;
@@ -63,9 +42,10 @@ export function reset(d) {
   game.recorded = false;
   const h = d || S;
   game.character = CHARACTERS[h.character];
-  game.day = DAY_TYPES[h.day];
+  game.day = DAY_TYPES[marathon ? 0 : h.day];
   game.place = h.place;
-  game.stress = d ? 0 : currentStress();
+  game.stress = d || marathon ? 0 : currentStress();
+  game.marathon = null;
   game.rolls = 3 + extraRolls();
   /* Everyone may dismiss once, also in the daily shift */
   game.vetoes = 1 + shop('veto');
@@ -106,6 +86,7 @@ export function reset(d) {
     salvo: 0,
     hurt: 0,
   };
+  if (marathon) startMarathon();
   startGoal();
   show('play');
   slots();

@@ -22,6 +22,7 @@ import { finish } from './ui/result.js';
 import { daily } from './ui/daily.js';
 import { office } from './ui/office.js';
 import { hud } from './ui/hud.js';
+import './ui/marathon.js';
 import './ui/changelog.js';
 import { startServiceWorker } from './pwa.js';
 import { pollGamepad } from './gamepad.js';
@@ -106,6 +107,8 @@ if (location.hash === '#test')
         scan: game.scan,
         kills: game.kills,
         won: game.won,
+        place: game.place,
+        marathon: game.marathon,
         goal: game.goal && { ...game.goal, limit: goalLimit(game.goal.k) },
         dealt: game.dealt,
         gems: game.gems,

@@ -169,6 +169,23 @@ button:focus-visible {
   font: 700 15px/1.1 var(--head);
   text-shadow: 0 2px 0 var(--ink);
 }
+/* Marathon: more bosses and nothing below them, on narrow phones they get just as much space as there is */
+#progress.lineup {
+  width: min(480px, calc(100% - 24px));
+}
+.lineup #marks div {
+  width: min(36px, 7.6%);
+  margin-left: max(-18px, -3.8%);
+}
+.lineup #marks span {
+  height: auto;
+  aspect-ratio: 1;
+  border-width: 2px;
+}
+.lineup #marks img {
+  width: 82%;
+  height: auto;
+}
 #marks .fighting span {
   background: #ff8a3c;
 }
@@ -519,6 +536,10 @@ dl div {
 dt {
   min-width: min-content;
 }
+/* In the result, long labels wrap before the amount next to them gets too narrow for its text */
+#es dt {
+  flex-shrink: 9999;
+}
 dd {
   margin: 0;
   text-align: right;
@@ -816,7 +837,11 @@ dd {
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 0 12px;
+}
+.pair .toshop:nth-child(3) {
+  grid-column: 1 / -1;
+  margin-top: 8px;
 }
 .pair .alt {
   font-size: 18px;
@@ -842,6 +867,25 @@ dd {
 }
 .share .alt {
   margin: 10px 0 16px;
+}
+/* All bosses of the marathon, those already defeated in one go stand out */
+#lineup {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#lineup img {
+  width: 100%;
+  max-height: 60px;
+  object-fit: contain;
+  padding: 4px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+#lineup .done {
+  background: #8ccf8a;
 }
 #dchar {
   display: flex;
@@ -1584,6 +1628,10 @@ dd {
   #marks img {
     width: 18px;
     height: 18px;
+  }
+  .lineup #marks div {
+    width: min(26px, 7.6%);
+    margin-left: max(-13px, -3.8%);
   }
   #marks b {
     display: none;

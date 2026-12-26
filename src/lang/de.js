@@ -72,6 +72,9 @@ export default {
     foesDetails: 'Wer dir wo begegnet',
     foesHint:
       'Wen du noch nie besiegt hast, erkennst du nur am Schatten. Die Werte gelten um 09:00 Uhr an einem normalen Tag ohne Stress, normale Gegner werden mit jeder Stunde zäher. Tempo 100 % ist das Grundtempo deiner Figur.',
+    marathon: 'Boss-Marathon',
+    marathonIntro:
+      'Zwölf Bosse, einer nach dem anderen, und sonst niemand. Der Aufzug bringt dich von Stockwerk zu Stockwerk. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
     dailyIntro:
       'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit.',
     decline: 'Ablehnen',
@@ -281,6 +284,21 @@ export default {
     retry: 'Noch ein Versuch',
     copied: 'Kopiert',
     copyFailed: 'Text ist markiert, bitte selbst kopieren',
+  },
+  /* Boss marathon */
+  marathon: {
+    floor: (name) => 'Nächster Halt: ' + name + '.',
+    won: 'Die ganze Führungsriege, erledigt!',
+    wonText: 'Zwölf Bosse am Stück. Jetzt ist niemand mehr da, der dir Arbeit gibt.',
+    lost: (n, max) => 'Burnout bei Boss ' + n + ' von ' + max,
+    record: 'Neue persönliche Bestleistung!',
+    bosses: 'Besiegte Bosse',
+    progress: (n, max) => n + ' von ' + max,
+    time: 'Zeit',
+    best: 'Dein bester Marathon',
+    noBest: 'noch keiner',
+    all: (time) => 'alle in ' + time,
+    start: 'Marathon starten',
   },
   result: {
     won: 'Endlich Feierabend!',
@@ -843,5 +861,9 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Besiege den Chef mit Sachbearbeiter, Praktikantin, Hausmeister und IT-Kollegin.',
     },
     allstaff: { name: 'Betriebsausflug', text: 'Besiege den Chef mit allen Figuren.' },
+    marathon: {
+      name: 'Kahlschlag in der Führung',
+      text: 'Besiege im Boss-Marathon alle zwölf Bosse.',
+    },
   },
 };

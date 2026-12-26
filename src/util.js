@@ -19,6 +19,8 @@ export function seededRandom(t) {
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
 }
+/* Minutes and seconds, for the marathon */
+export const duration = (t) => floor(t / 60) + ':' + String(floor(t % 60)).padStart(2, '0');
 export const clock = (t) => {
   const m = 540 + floor(t),
     h = floor(m / 60) % 24;

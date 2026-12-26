@@ -126,6 +126,10 @@ for (const [language, texts] of Object.entries({ de, en }))
     await press(page.locator('#titleSettings'));
     await readable('#settings', texts.ui.shake);
     await press(page.locator('#settingsBack'));
+    await press(page.locator('#toMarathon'));
+    await readable('#marathon', texts.achievements.manager.name);
+    await expect(page.locator('#mstart')).toBeDisabled();
+    await press(page.locator('#mback'));
 
     /* every tab of the HR office, then the first one again */
     const officeReadable = async (heading) => {
@@ -324,6 +328,34 @@ for (const [language, texts] of Object.entries({ de, en }))
     await expect(page.locator('#end textarea')).toBeVisible();
     await press(page.locator('#end .todaily'));
     await readable('#daily', texts.daily.retry);
+    await press(page.locator('#dback'));
+
+    /* Marathon: with all bosses on the bar, the result and the best one afterwards */
+    await press(page.locator('#toMarathon'));
+    await readable('#marathon', texts.marathon.noBest);
+    await press(page.locator('#mstart'));
+    await expect(page.locator('#level')).toBeVisible();
+    await page.evaluate(() => {
+      const { S, decline, s } = window.test;
+      S.upgrades.flextime = 0;
+      decline();
+      s.p.xp = 0;
+      if (window.test.s.state === 'level') decline();
+    });
+    await expect(page.locator('#marks img')).toHaveCount(12);
+    await readable('#hud');
+    await page.evaluate(() => {
+      const { s, finish } = window.test;
+      s.marathon.beaten = 12;
+      finish(true);
+    });
+    await readable('#end', texts.marathon.won);
+    await expect(page.locator('#more')).toBeHidden();
+    await press(page.locator('#end .toshop'));
+    await press(page.locator('#back'));
+    await press(page.locator('#toMarathon'));
+    await readable('#marathon', texts.marathon.all('0:0').slice(0, 5));
+    await expect(page.locator('#lineup .done')).toHaveCount(12);
   });
 
 test('The changelog screen shows the versions in the selected language', async ({
@@ -674,7 +706,7 @@ test('Controller operates menus, selection, walking and pause', async ({ page, s
   /* The first press only shows the selection, then it leads to the HR office */
   await push(A);
   await expect(page.locator('#start')).toBeFocused();
-  await push(DOWN, RIGHT);
+  await push(DOWN, DOWN);
   await expect(page.locator('#title .toshop')).toBeFocused();
   await push(A);
   await expect(page.locator('#tab-team')).toBeFocused();
@@ -700,7 +732,7 @@ test('Controller operates menus, selection, walking and pause', async ({ page, s
   /* B goes back to the same button */
   await push(B);
   await expect(page.locator('#title .toshop')).toBeFocused();
-  await push(UP, A);
+  await push(UP, UP, A);
   await expect(page.locator('#hud')).toBeVisible();
 
   /* Walking */

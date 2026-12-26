@@ -1,10 +1,10 @@
 /* Displays during the game. */
-import { $, max, min, clamp, clock } from '../util.js';
+import { $, max, min, clamp, clock, duration } from '../util.js';
 import { texts } from '../i18n.js';
 import { GOALS } from '../data/goals.js';
 import { game } from '../state.js';
 import { rollPause } from '../game/roll.js';
-import { daySection } from '../game/schedule.js';
+import { MARATHON_BOSSES, daySection } from '../game/schedule.js';
 import { icon } from '../graphics/sprites.js';
 import { showEntrance } from './entrance.js';
 
@@ -15,6 +15,22 @@ const set = (k, v, fn) => {
     fn(v);
   }
 };
+
+/* In the marathon it counts bosses instead of hours */
+function lineup() {
+  const { beaten } = game.marathon,
+    n = MARATHON_BOSSES.length;
+  set(
+    'p',
+    ((beaten / n) * 100).toFixed(1),
+    (v) => ($('track').firstElementChild.style.width = v + '%'),
+  );
+  const marks = MARATHON_BOSSES.map(({ k }, i) => {
+    const status = i < beaten ? 'done' : i === beaten && game.boss ? 'fighting' : '';
+    return `<div class="${status}" style="left:${((i + 0.5) / n) * 100}%"><span><img src="${icon(k)}" alt="" /></span></div>`;
+  });
+  set('m', marks.join(''), (v) => ($('marks').innerHTML = v));
+}
 
 /* Progress bar: filled up to the current time, with the bosses on it */
 function progress() {
@@ -54,8 +70,10 @@ const bossHealth = (e) => {
 export function hud() {
   showEntrance();
   rollButton();
-  set('c', clock(game.T), (v) => ($('clock').textContent = v));
-  progress();
+  set('c', game.marathon ? duration(game.T) : clock(game.T), (v) => ($('clock').textContent = v));
+  set('n', !!game.marathon, (v) => ($('progress').className = v ? 'lineup' : ''));
+  if (game.marathon) lineup();
+  else progress();
   set('h', Math.ceil(game.p.hp) + ' / ' + game.p.mh, (v) => {
     $('hp').lastChild.textContent = v;
     $('hp').firstChild.style.width = (game.p.hp / game.p.mh) * 100 + '%';

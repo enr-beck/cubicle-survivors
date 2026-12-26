@@ -628,7 +628,7 @@ export const MUSIC = {
   mailroom: [
     {
       id: 'conveyor',
-      volume: 1,
+      volume: 1.11,
       step: 0.12,
       chords: [
         'C3 E4 G4 A4',
@@ -670,7 +670,7 @@ export const MUSIC = {
     },
     {
       id: 'stamp-rag',
-      volume: 1,
+      volume: 1.2,
       step: 0.125,
       swing: 0.4,
       chords: [
@@ -712,7 +712,7 @@ export const MUSIC = {
     },
     {
       id: 'lost-letter',
-      volume: 1,
+      volume: 0.91,
       step: 0.16,
       bar: 12,
       chords: [
@@ -756,7 +756,7 @@ export const MUSIC = {
     },
     {
       id: 'express-delivery',
-      volume: 1,
+      volume: 1.15,
       step: 0.1,
       chords: [
         'A2 C4 E4 A4',
@@ -799,7 +799,7 @@ export const MUSIC = {
     },
     {
       id: 'return-to-sender',
-      volume: 1,
+      volume: 0.92,
       step: 0.17,
       swing: 0.7,
       chords: [

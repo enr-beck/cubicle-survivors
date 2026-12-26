@@ -37,3 +37,12 @@ export function daySection(T, place, won) {
   }
   return { from, to, bosses };
 }
+
+/* All bosses of the marathon with their floor, the easy ones first. New floors join by themselves
+   as soon as all their bosses are their own, otherwise those of the office would come twice. */
+const MARATHON_PLACES = Object.keys(PLACES).filter(
+  (place) => place === 'office' || Object.values(BOSSES).every((k) => bossIn(k, place) !== k),
+);
+export const MARATHON_BOSSES = Object.values(BOSSES).flatMap((role) =>
+  MARATHON_PLACES.map((place) => ({ k: bossIn(role, place), place })),
+);

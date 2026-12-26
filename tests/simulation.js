@@ -2,7 +2,9 @@
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|mailroom|executive]
                             [--day 0|1|2] [--stress 0-5] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
+                            [--mode day|marathon]
                             [--file src/main.js]
+   --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
@@ -26,6 +28,7 @@ const DEFAULTS = {
   weapons: 'all',
   upgrades: 'none',
   goal: 'none',
+  mode: 'day',
   file: path.join(import.meta.dirname, '..', 'src', 'main.js'),
 };
 const ALLOWED = {
@@ -36,6 +39,7 @@ const ALLOWED = {
   character: Object.keys(CHARACTERS),
   weapons: ['all', 'start'],
   goal: ['none', ...Object.keys(GOALS)],
+  mode: ['day', 'marathon'],
 };
 
 /* Turns "cushion:5,veto:3" into the levels for the save */
@@ -91,8 +95,9 @@ async function runPart(o) {
       achievements:
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
-    const { won, seconds, goal } = playDay(o.bot === 'smart');
-    results.push({ won, seconds, goal, upgrades: { ...test.S.upgrades } });
+    const { won, seconds, goal, beaten } =
+      o.mode === 'marathon' ? playDay(o.bot === 'smart', 1800, true) : playDay(o.bot === 'smart');
+    results.push({ won, seconds, goal, beaten, upgrades: { ...test.S.upgrades } });
   }
   process.stdout.write(JSON.stringify(results));
 }
@@ -130,6 +135,19 @@ async function distribute(o) {
   console.log(
     `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,
   );
+  if (o.mode === 'marathon') {
+    const beaten = all.map((e) => e.beaten),
+      most = Math.max(...beaten);
+    console.log(
+      'Runs per number of bosses defeated: ' +
+        Array.from(
+          { length: most + 1 },
+          (_, i) => `${i}: ${beaten.filter((b) => b === i).length}`,
+        ).join(', '),
+    );
+    const wonTimes = all.filter((e) => e.won).map((e) => e.seconds);
+    if (wins) console.log(`Median length of a win ${wonTimes.sort((a, b) => a - b)[wins >> 1]} s`);
+  }
   if (o.upgrades === 'random') {
     console.log(
       'Difference in percentage points with and without the upgrade, followed by the standard error:',

@@ -15,8 +15,10 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 | Open-plan office | 50% | 82 of 160 (51%) | 96 of 160 | 1.08 | 1.1 |
 | Server room | 40% | 68 of 160 (43%) | 86 of 160 | 1.08 | 1.2 |
 | Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
-| Executive floor | 20 to 25% | 68 of 320 (21%) | 100 of 160 | 1.22 | 1.32 |
+| Mail room, step 1 | 25% | 39 of 160 (24%) | new | 1.2 | 1.28 |
+| Executive floor | 20 to 25% | 73 of 320 (23%) | 59 of 160 | 1.45 | 1.4 |
 
+- **Executive floor measured again:** Until version 0.1.81 the bot could not see the board's price line and red pencil, although this file said so, because `test.s` in `src/main.js` did not pass them on. The 21% of the first measurement came from that. With them it won 59 of 160 (37%) with damage 1.22 and number 1.32, more often than in the canteen. With damage 1.32 and 1.35 and number 1.36 it was 39 and 53 of 160.
 - **Where the values are:** `dm` and `count` per floor in `PLACES` in `src/data/days.js`. They also apply in the daily shift. `dm` covers all damage to the player, including bosses, cables and trays.
 - **More enemies, same experience:** 30% more enemies alone changed nothing in the server room (57 of 100), presumably because they also bring more experience. So experience is divided by `count` when it is collected. With that it was 43 of 100. This also applies to the experience of bosses.
 - **Not only damage:** With 30% more damage alone, the bot won 32 of 100 runs in the server room, but many ended before 13:00.
@@ -175,6 +177,28 @@ With the [extra effects for weak upgrades](#extra-effects-for-weak-upgrades) it 
 
 Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
 
+## Boss marathon
+A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
+
+- **Order:** first the four bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "twelve", `tests/check.js` reports that.
+- **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change.
+- **Only bosses:** no reinforcements and no events. Helpers that a boss calls still come, but bring no experience, otherwise farming them would be worthwhile. They leave with the boss.
+- **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
+- **Difficulty:** Bosses have twice the health and keep their full thousands. With every boss defeated, the player takes 5% more damage.
+- **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
+- **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €500 once.
+- **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
+- **Best marathon:** the number of bosses, with all twelve the time.
+
+Measured on 2026-12-26 with the smart bot, all weapons unlocked:
+
+| Character and upgrades | All twelve | Median length of a win |
+|---|---|---|
+| Office clerk, none | 28 of 160 (18%) | 4:49 |
+| Office clerk, all | 70 of 80 (88%) | 4:37 |
+
+Without upgrades, most runs end at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.js --mode marathon --rounds 160`.
+
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
 - **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
@@ -285,7 +309,10 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about 20% of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
 
-- **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays 75% more and opens with a win in the canteen. It appears in about 20% of the daily shifts, like the server room and the canteen, the open-plan office in about 40%. Every normal enemy has a counterpart with the same values. Details are in [phase 002](phase-002-executive-floor.md).
+- **Mail room:** Conveyor belts carry the player and enemies at 70 pixels per second, slower than the slowest character while slowed down. Flying enemies, bosses, a rolling player and XP stay where they are. Parcels fall out of chutes onto marked spots. It pays 75% more, opens with a win in the canteen and does not appear in the daily shift yet. Until step 2 of [phase 003](phase-003-mail-room.md), the printer, the meeting and the enemies from the office stand in.
+- **Parcel sorting machine:** Rolls out belts that pull the player in, drops fragile parcels that burst, and sweeps a beam across a quarter of the room. On its belts the normal ones have no effect, both together could be faster than the player.
+- **Where new floors go:** wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
+- **Executive floor:** Marble makes the player and enemies 20% faster, revolving doors carry both along. It pays twice as much as the open-plan office and opens with a win in the mail room. It appears in about 20% of the daily shifts, like the server room and the canteen, the open-plan office in about 40%. Every normal enemy has a counterpart with the same values. Details are in [phase 002](phase-002-executive-floor.md).
 - **Executive board:** The boss of 17:00 consists of three members with 6,000 health each. The one who has the floor attacks and is fully vulnerable, only a quarter of the damage gets through to the others. The day is won once all three are defeated, other bosses in the room do not matter.
 - **Paper shredder:** Replaces the printer. Its suction pulls the player at 125 pixels per second at most, so walking away always works. Enemies that get into it are defeated normally and drop their XP. It gives back all XP it swallowed, also when it is defeated. XP that is already flying to the player is left alone.
 - **Golf cart:** Replaces the meeting. It steers slowly and drives on when it is close, which gives the wide curves. Dashed lines show where the golf balls will fly, they bounce once off the edge of the standard view like the office chair.
@@ -384,6 +411,7 @@ Enrico wanted more "cool" effects that can be turned off in the settings (2026-1
 - **Only for the eye:** No effect changes rules, values or the randomness of the daily shift. The slow motion when a boss appears only shortens the time steps in the game loop (`src/main.js`). The clock, result and bot are not affected.
 - **No flashing:** Nothing flickers quickly or brightly over large areas. The lamps swing out slowly when a boss appears, but only with screen shake.
 - **Breaking apart:** Things break into pieces of their own drawing, people and animals never do. They lose paper, drops or crumbs. New enemies need an entry in `src/data/debris.js`.
+- **Muzzle flashes:** Stapler and foam blaster only, including their super weapons, from "Low" on. Small, without an outline and gone after 0.1 seconds, so that nobody takes them for a projectile. The next shot replaces the flash, so a burst glows instead of flickering.
 - **Avoiding confusion:** The shockwave is pale and wide, so that nobody takes it for an attack.
 - **Evening light:** A small, blurred light map tints the finished picture, lamps, screens and lasers brighten it. With "Full" it replaces the simple dusk.
 - **Performance:** Without a graphics card, a frame with 220 enemies takes 26.9 (off), 26.8 (low) and 31.3 milliseconds (full) in the office in the morning, and 27.8, 27.7 and 37.7 in the evening. In the server room it is 36.4 and 41.7 at full.
@@ -409,7 +437,7 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 - **Full screen is not stored,** because browsers only allow it after a click, tap or key press. A button on the controller does not necessarily count, in which case a hint appears. Where the browser does not support full screen, the row is missing.
 
 ## Music
-- **Five tracks per floor:** calm and jazzy in the open-plan office, electronic in the server room, dances such as polka, waltz and mambo in the canteen. Enrico likes the first track in the open-plan office, it stays the same note for note, `tests/check.js` checks that.
+- **Five tracks per floor:** calm and jazzy in the open-plan office, electronic in the server room, dances such as polka, waltz and mambo in the canteen, busy and a bit clattery in the mail room. Enrico likes the first track in the open-plan office, it stays the same note for note, `tests/check.js` checks that.
 - **Switching:** The tracks are reshuffled in every run (Enrico's wish). Each runs for around a minute and a half until the end of its melody, all five get their turn on one workday. The order is random in the daily shift too, because music changes nothing about the game.
 - **Notes instead of audio files:** The tracks are written as notes in `src/data/music.js` and are generated while playing. This keeps the download small, and every track can run faster during a boss.
 - **Volume:** measured and matched, the tracks are at most about 1 LU apart. It has not been tuned by ear yet.

@@ -10,21 +10,17 @@ Seven floors are intended, each with a special feature of its own in the room. M
 | 1 | Open-plan office | easy start | Boss | done |
 | 2 | Server room | live cables | Forced update | done |
 | 3 | Canteen | slippery soup | Head cook | done |
-| 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | planned, see [phase 003](phase-003-mail-room.md) |
+| 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | playable, own bosses for 12:00 and 15:00 and enemies to follow, see [phase 003](phase-003-mail-room.md) |
 | 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | idea |
 | 6 | Executive floor | revolving doors and marble | Executive board | done |
 | 7 | Underground car park | moving cars and barriers | The boss's company car | idea |
 
 - **Underground car park as the finale:** The board is defeated, now it is only a matter of getting to the car and going home.
 - **Closing credits:** Winning in the underground car park is followed by short closing credits with the real end of the workday.
-- **Executive floor first:** It is the fourth floor for now. The mail room is inserted before it next, the archive can follow later.
+- **Executive floor first:** It was built as the fourth floor. The mail room now lies before it, the archive can follow later.
 - **Keep in mind when inserting:**
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
-
-## Finer graphics
-Figures, furniture and floors are finished on all floors, see [decisions.md](decisions.md). Open:
-- **Muzzle flashes** for the stapler and foam blaster
 
 ## New enemies
 Wanted is behaviour that does not exist yet. The times are rough suggestions.
@@ -69,11 +65,8 @@ Every weapon gets a piece of gear, a super weapon, a character of its own and a 
 - **Order:** one weapon after the other, each measured with the bot.
 - **Keep in mind:** The more weapons there are, the less often the matching gear turns up. Dismissing helps against that, but may not be enough with even more weapons.
 
-## Boss marathon
-A mode of its own in which only bosses come, one after the other. There are already twelve. Like the two that follow, the idea comes from the comparison with [Soulstone Survivors](https://gog.com/game/soulstone_survivors), Enrico accepted them for the backlog on 2026-12-26.
-
 ## Status effects
-Enemies can be scalded, stuck or confused. Matching weapons then deal extra damage, which makes combinations worthwhile. Getting stuck overlaps with the sticky notes under [New weapons](#new-weapons), so plan both together.
+Enemies can be scalded, stuck or confused. Matching weapons then deal extra damage, which makes combinations worthwhile. Like the workshop below, the idea comes from the comparison with [Soulstone Survivors](https://gog.com/game/soulstone_survivors), Enrico accepted them for the backlog on 2026-12-26. Getting stuck overlaps with the sticky notes under [New weapons](#new-weapons), so plan both together.
 
 ## Workshop for starting weapons
 You build variants of your own starting weapon, for example a slow but powerful stapler.
@@ -101,9 +94,9 @@ This would need rethinking in two cases:
 - **Name:** There has been no [trademark check](decisions.md#name) yet. It should be done before selling the game.
 
 ## Still to be checked
-- **Sounds:** The volume of the music and the effects have not been tuned by ear yet, especially the siren during the fire alarm.
+- **Sounds:** The volume of the sound effects has not been confirmed by ear yet. The music and the siren during the fire alarm are fine (Enrico, 2026-12-26).
 - **Full screen:** Only tested in the automated browser. Check in a real one whether Escape pauses there and what happens when turning it on with the controller.
 - **Phone:** Only the phone view in a desktop browser has been tested, no real device.
 - **Monday and end of quarter:** There are only a few measured runs for these so far (see [difficulty](decisions.md#difficulty)).
-- **Controller:** Only tested with a simulated controller, no real device and no Steam Deck. While doing so, also listen for whether the sound already starts after the first button press on the controller.
+- **Controller:** Playing with a real controller works (Enrico, 2026-12-26). Not tested on a Steam Deck. Also still open is whether the sound already starts after the first button press on the controller.
 - **Speed:** With 300 enemies, computation and draw calls together take a good 2 ms per frame, with 600 about 4 ms (measured on 2026-12-26 in a browser without a graphics card). For 60 frames per second there are 16 ms available. Reinforcements never exceed about 410 enemies, and only in overtime at the end of quarter on the executive floor. How long a real graphics card needs for the output is still open.
