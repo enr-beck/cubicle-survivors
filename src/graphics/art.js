@@ -2931,7 +2931,7 @@ export const ART = {
         legs: '#cfc6b4',
         skin: '#e8b48e',
         wide: 3,
-        back: (c) => curl(c, '#c9ccd6', 'M-17-52Q-23-38-17-33L17-33Q23-38 17-52Z'),
+        tail: (c) => curl(c, '#c9ccd6', 'M-17-52Q-23-38-17-33L17-33Q23-38 17-52Z'),
         front: (c) => {
           poly(
             c,
@@ -3059,7 +3059,7 @@ export const ART = {
         legs: '#3a3550',
         skin: '#8f5f45',
         wide: 2,
-        back: (c) => dot(c, 0, -71, 7.5, '#3a2430', true),
+        tail: (c) => dot(c, 0, -71, 7.5, '#3a2430', true),
         front: (c) => {
           poly(
             c,
