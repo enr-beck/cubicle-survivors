@@ -123,7 +123,7 @@ const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { MUSIC } = await import('../src/data/music.js');
-const { notesAt, playlist, readBar, trackLength } = await import('../src/music.js');
+const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
 const { statistics } = await import('../src/game/statistics.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
 const { goalText } = await import('../src/game/goals.js');
@@ -1899,7 +1899,7 @@ const CHECKS = {
     const ids = Object.values(MUSIC).flatMap((tracks) => tracks.map((t) => t.id));
     assert.strictEqual(new Set(ids).size, ids.length);
     for (const tracks of Object.values(MUSIC)) {
-      assert(tracks.length >= 3);
+      assert(tracks.length >= 5);
       for (const track of tracks) {
         const bar = track.bar || 16;
         for (const { notes } of track.lines || []) {
@@ -1920,17 +1920,26 @@ const CHECKS = {
       }
     }
   },
-  'Musik: An einem Arbeitstag laufen alle Stücke des Stockwerks'() {
-    for (const [place, tracks] of Object.entries(MUSIC))
-      tracks.forEach((first, i) => {
-        const music = playlist(place, i);
-        assert.strictEqual(music.track, first);
-        const order = [first];
-        for (let t = 0; t < 480; t += music.next(false).wait)
+  'Musik: An einem Arbeitstag laufen alle Stücke des Stockwerks in zufälliger Reihenfolge'() {
+    for (const [place, tracks] of Object.entries(MUSIC)) {
+      const starts = new Set();
+      for (let round = 0; round < 60; round++) {
+        const music = playlist(place);
+        const order = [music.track];
+        /* zwei Arbeitstage lang, damit auch neu gemischt wird */
+        let firstDay = 0;
+        for (let t = 0; t < 960; t += music.next(false).wait) {
           if (music.track !== order.at(-1)) order.push(music.track);
-        assert.strictEqual(new Set(order).size, tracks.length, place);
-        assert(order.length <= 4, `${place}: ${order.length} Stücke`);
-      });
+          if (t < 480) firstDay = order.length;
+        }
+        starts.add(order[0]);
+        assert.strictEqual(new Set(order.slice(0, tracks.length)).size, tracks.length, place);
+        assert(firstDay >= tracks.length && firstDay <= tracks.length + 1, `${place}: ${firstDay}`);
+      }
+      assert(starts.size > 1, place);
+      const last = tracks[0];
+      for (let i = 0; i < 60; i++) assert.notStrictEqual(shuffle(tracks, last)[0], last);
+    }
   },
   async 'Der Bot spielt in allen Stockwerken und beiden Sprachen einen Tag ohne Absturz zu Ende'() {
     for (const { error } of await Promise.all(days)) assert(!error, error);

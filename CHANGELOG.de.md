@@ -5,7 +5,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ## [0.1.51] - 2026-12-26
 
 ### Neu
-- Acht neue Musikstücke: Jedes Stockwerk hat jetzt drei eigene. Jede Runde beginnt mit einem zufälligen, danach wechseln sie sich im Lauf des Tages ab.
+- 14 neue Musikstücke: Jedes Stockwerk hat jetzt fünf eigene, in jeder Runde neu gemischt.
 
 ### Geändert
 - Die bisherige Musik läuft nur noch im Großraumbüro.

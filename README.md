@@ -29,7 +29,7 @@ Steuerung:
 - Outfits und Böden zum Kaufen, nur fürs Aussehen
 - Zielvereinbarung: vor dem Arbeitstag Geld auf ein Ziel setzen und doppelt zurückbekommen
 - Drei Stockwerke mit eigenen Gegnern und Bossen: Großraumbüro, Serverraum und Kantine
-- Neun Musikstücke, drei je Stockwerk, die sich während der Runde abwechseln
+- 15 Musikstücke, fünf je Stockwerk, in jeder Runde neu gemischt
 - Gegner mit eigenem Verhalten, zum Beispiel ein Dieb, der Erfahrung klaut, ein Kopierer, der andere Gegner vervielfältigt, und eine Mikromanagerin, unter deren Blick Waffen langsamer laden
 - Zufallsereignisse, Bosse und Erfolge
 - Seitenleiste mit allen aktuellen Boni bei Auswahl und Pause, mit Erklärung zu jeder Waffe und Ausstattung

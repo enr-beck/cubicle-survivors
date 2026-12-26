@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.51] - 2026-12-26
 
 ### Added
-- Eight new pieces of background music: every workplace now has three of its own. Each run starts with a random one, and they take turns during the day. ([#50](https://github.com/enr-beck/cubicle-survivors/pull/50))
+- Fourteen new pieces of background music: every workplace now has five of its own, shuffled anew in every run. ([#50](https://github.com/enr-beck/cubicle-survivors/pull/50))
 
 ### Changed
 - The music you already know now plays only in the open-plan office. ([#50](https://github.com/enr-beck/cubicle-survivors/pull/50))

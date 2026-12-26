@@ -3,8 +3,8 @@ import { MUSIC } from './data/music.js';
 import { floor, max, random } from './util.js';
 
 /* So viele Sekunden läuft ein Stück mindestens, danach kommt am Ende seiner Melodie das nächste.
-   Das ergibt rund zweieinhalb Minuten je Stück, alle drei passen also einmal in einen Arbeitstag */
-export const TRACK_TIME = 135;
+   Das ergibt rund anderthalb Minuten je Stück, alle fünf passen also einmal in einen Arbeitstag */
+export const TRACK_TIME = 80;
 /* Beim Boss läuft die Musik um ein Fünftel schneller */
 const BOSS = 5 / 6;
 /* Sechzehntel Pause zwischen zwei Stücken */
@@ -78,19 +78,29 @@ export function notesAt(track, beat) {
   return notes;
 }
 
-/* Musik einer Runde: beginnt mit einem zufälligen Stück des Stockwerks, danach reihum die anderen.
+/* Alle Stücke in zufälliger Reihenfolge. Das zuletzt gespielte kommt nicht noch einmal an den Anfang. */
+export function shuffle(tracks, last) {
+  const order = [...tracks];
+  for (let i = order.length - 1; i > 0; i--) {
+    const k = floor(random() * (i + 1));
+    [order[i], order[k]] = [order[k], order[i]];
+  }
+  if (order[0] === last) order.push(order.shift());
+  return order;
+}
+
+/* Musik einer Runde: alle Stücke des Stockwerks gemischt, danach neu gemischt von vorn.
    next() liefert die Töne des nächsten Sechzehntels, wie viel später sie kommen (swing) und wie lange es dauert. */
-export function playlist(place, first = floor(random() * MUSIC[place].length)) {
-  const tracks = MUSIC[place];
-  let i = first,
+export function playlist(place, first) {
+  let queue = first ? [first] : shuffle(MUSIC[place]),
     beat = 0,
     time = 0;
   return {
     get track() {
-      return tracks[i];
+      return queue[0];
     },
     next(boss) {
-      const track = tracks[i];
+      const [track] = queue;
       const notes = notesAt(track, beat);
       const pace = track.step * (boss ? BOSS : 1);
       const late = beat % 4 === 2 ? (track.swing || 0) * pace : 0;
@@ -98,7 +108,8 @@ export function playlist(place, first = floor(random() * MUSIC[place].length)) {
       time += pace;
       beat++;
       if (time >= TRACK_TIME && beat % trackLength(track) === 0) {
-        i = (i + 1) % tracks.length;
+        queue.shift();
+        if (!queue.length) queue = shuffle(MUSIC[place], track);
         beat = time = 0;
         wait += GAP * pace;
       }
