@@ -536,6 +536,10 @@ dl div {
 dt {
   min-width: min-content;
 }
+/* In the result, long labels wrap before the amount next to them gets too narrow for its text */
+#es dt {
+  flex-shrink: 9999;
+}
 dd {
   margin: 0;
   text-align: right;
