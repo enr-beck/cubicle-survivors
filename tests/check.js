@@ -22,34 +22,8 @@ const days = [
     ),
 );
 
-/* Ein Spielstand, wie ihn das Spiel vor der Umstellung auf englische Bezeichner gespeichert hat. */
-const OLD_SAVE = {
-  geld: 321,
-  ware: { kissen: 2, sohlen: 1, brille: 3, rat: 1, lohn: 2, schein: 1 },
-  da: ['hero', 'prakti', 'haus', 'it'],
-  wer: 'haus',
-  tag: 1,
-  frei: 2,
-  erf: [
-    'mittag',
-    'stau',
-    'daumen',
-    'befoerdert',
-    'rauch',
-    'kuchen',
-    'papierlos',
-    'chef',
-    'drei',
-    'dienst',
-    'quartal',
-    'alle',
-  ],
-  siege: ['hero', 'prakti'],
-  ort: 'server',
-  schicht: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
-};
-const NEW_SAVE = {
-  version: 4,
+/* Ein vollständiger Spielstand */
+const SAVE = {
   money: 321,
   upgrades: {
     cushion: 4,
@@ -58,7 +32,6 @@ const NEW_SAVE = {
     council: 1,
     raise: 4,
     sicknote: 1,
-    /* kamen später dazu, alte Stände haben davon nichts */
     veto: 0,
     thermos: 0,
     nametag: 0,
@@ -88,21 +61,23 @@ const NEW_SAVE = {
     'quarter',
     'team',
   ],
-  formerly: ['paperjam', 'greenthumb'],
   winners: ['hero', 'intern'],
   place: 'server',
   looks: { owned: [], outfit: '', floors: {} },
   goal: null,
   rounds: [],
-  shift: { d: '2026-12-25', text: 'Ergebnis', p: 1234, n: 2 },
+  shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
 };
-const OLD_KEY = 'feierabend-karriere',
-  NEW_KEY = 'cubicle-survivors-career';
+const SAVE_KEY = 'cubicle-survivors-career';
 
 const storage = {};
 const test = await load(undefined, storage);
+<<<<<<< HEAD
 const { NEAR, field, resize, vis } = await import('../src/canvas.js');
 const { loadCareer, isUnlocked } = await import('../src/save.js');
+=======
+const { loadCareer } = await import('../src/save.js');
+>>>>>>> f11835aa0501883234f2129f959222ae588d09ab
 const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
@@ -120,7 +95,6 @@ const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.j
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
-const { canRoll } = await import('../src/game/roll.js');
 const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props } = await import('../src/game/map.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
@@ -217,95 +191,16 @@ const run = (seconds) => {
 };
 
 const CHECKS = {
-  'Spielstand: alte Stände mit deutschen Namen werden vollständig übernommen'() {
-    const loaded = loadSave({ [OLD_KEY]: JSON.stringify(OLD_SAVE) }),
-      sorted = (o) => ({ ...o, achievements: [...o.achievements].sort() });
-    assert.deepStrictEqual(sorted(loaded), sorted(NEW_SAVE));
-    assert.strictEqual(storage[OLD_KEY], JSON.stringify(OLD_SAVE));
+  'Spielstand: Ein gespeicherter Stand wird unverändert geladen'() {
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: JSON.stringify(SAVE) }), SAVE);
   },
-  'Spielstand: neue Stände werden unverändert geladen und haben Vorrang'() {
-    const saved = JSON.stringify(NEW_SAVE);
-    assert.deepStrictEqual(loadSave({ [NEW_KEY]: saved }), NEW_SAVE);
-    const old = JSON.stringify({ ...OLD_SAVE, geld: 1 });
-    assert.deepStrictEqual(loadSave({ [OLD_KEY]: old, [NEW_KEY]: saved }), NEW_SAVE);
-  },
-  'Spielstand: Früher gekaufte Upgrades wirken mindestens so stark wie bisher, zu viel Bezahltes kommt zurück'() {
-    /* bisherige Preise, Wirkung einer alten und einer neuen Stufe */
-    const OLD = {
-      cushion: [[60, 110, 180, 270, 380], 8, 4],
-      insoles: [[80, 160, 280], 3, 1],
-      glasses: [[80, 140, 220, 320, 440], 4, 2],
-      council: [[70, 150, 260], 1, 1],
-      raise: [[120, 240, 400], 10, 6],
-      sicknote: [[500], 1, 1],
-      veto: [[250, 500], 1, 1],
-      thermos: [[200, 400], 10, 5],
-      nametag: [[200, 400], 10, 5],
-      regular: [[800], 1, 1],
-      flextime: [[800], 1, 1],
-      course: [[300, 600], 30, 6],
-      protection: [[300, 600], 5, 1],
-      vouchers: [[200, 400], 15, 5],
-    };
-    const sum = (list) => list.reduce((a, b) => a + b, 0);
-    for (const [k, [prices, before, now]] of Object.entries(OLD))
-      for (let level = 0; level <= prices.length; level++) {
-        const saved = JSON.stringify({ version: 3, money: 7, upgrades: { [k]: level } }),
-          { upgrades, money, version } = loadSave({ [NEW_KEY]: saved }),
-          worth = sum(CAREER.UPGRADES[k].p.slice(0, upgrades[k])),
-          paid = sum(prices.slice(0, level)),
-          name = `${k} ${level}`;
-        assert.strictEqual(version, 4);
-        assert(upgrades[k] <= CAREER.UPGRADES[k].p.length, name);
-        assert(upgrades[k] * now >= level * before, name);
-        assert((upgrades[k] - 1) * now < level * before, name);
-        assert.strictEqual(money, 7 + Math.max(0, paid - worth), name);
-        /* nur einmal umrechnen */
-        const again = loadSave({ [NEW_KEY]: JSON.stringify({ version, money, upgrades }) });
-        assert.deepStrictEqual([again.upgrades, again.money], [upgrades, money]);
-      }
-    /* Runden der Statistik bleiben in ihrer Gruppe */
-    const round = { character: 'it', place: 'office', day: 0, won: true, daily: false },
-      rounds = [0, 1, 10, 11, 20, 21, 34].map((n) => ({ ...round, upgrades: n }));
-    test.S.rounds = loadSave({ [NEW_KEY]: JSON.stringify({ version: 3, rounds }) }).rounds;
-    assert.deepStrictEqual(
-      statistics().upgrades.map((o) => o.rounds),
-      [1, 2, 2, 2],
-    );
-    assert.strictEqual(test.S.rounds.at(-1).upgrades, 98);
-  },
-  'Spielstand: Wer schon gespielt hat, behält Bürostuhl und Rundmail, neue Spieler nicht'() {
-    const weapons = (entries) =>
-      loadSave(entries).achievements.filter((k) => ['crowd', 'meeting'].includes(k));
-    const best = JSON.stringify({ t: 100, k: 50, won: false });
-    assert.deepStrictEqual(weapons({}), []);
-    assert.deepStrictEqual(weapons({ 'cubicle-survivors-best': best }), ['crowd', 'meeting']);
-    assert.deepStrictEqual(weapons({ [NEW_KEY]: '{"money":5}' }), ['crowd', 'meeting']);
-    /* der übernommene Stand bleibt auch beim nächsten Laden so */
-    assert.deepStrictEqual(weapons({ ...storage }), ['crowd', 'meeting']);
-    /* neue Stände bekommen nichts geschenkt, auch nicht mit Bestwert */
-    const fresh = JSON.stringify({ version: 2, money: 5, achievements: ['crowd'] });
-    assert.deepStrictEqual(weapons({ [NEW_KEY]: fresh, 'cubicle-survivors-best': best }), [
-      'crowd',
-    ]);
-  },
-  'Spielstand: Wer Gummiband und Zimmerpflanze schon hatte, behält sie, sonst gelten die neuen Aufgaben'() {
-    const { rubberband, plant } = WEAPONS.WEAP,
-      { clipchain, wateringcan } = WEAPONS.PASS;
-    const unlocked = (version, achievements, formerly) => {
-      const saved = JSON.stringify({ version, achievements, formerly });
-      Object.assign(test.S, loadSave({ [NEW_KEY]: saved }));
-      const both = [rubberband, plant].map(isUnlocked);
-      assert.deepStrictEqual([clipchain, wateringcan].map(isUnlocked), both);
-      return both;
-    };
-    assert.deepStrictEqual(unlocked(2, ['paperjam', 'greenthumb']), [true, true]);
-    assert.strictEqual(isUnlocked(DAYS.PLACES.server), false);
-    /* bleibt auch nach dem Speichern so */
-    assert.deepStrictEqual(unlocked(3, ['paperjam', 'greenthumb'], ['paperjam']), [true, false]);
-    assert.deepStrictEqual(unlocked(3, ['paperjam', 'greenthumb'], []), [false, false]);
-    assert.deepStrictEqual(unlocked(2, ['promoted', 'manager']), [true, true]);
-    test.S.formerly = [];
+  'Spielstand: Kaputte Stände verhindern den Start nicht, Brauchbares daraus bleibt'() {
+    const fresh = loadSave({});
+    for (const broken of ['', '{', 'null', '7', '[]'])
+      assert.deepStrictEqual({ ...loadSave({ [SAVE_KEY]: broken }), upgrades: {} }, fresh, broken);
+    const mixed = { money: 5, owned: 7, upgrades: { cushion: 99 }, shift: { d: '2026-12-25' } },
+      loaded = loadSave({ [SAVE_KEY]: JSON.stringify(mixed) });
+    assert.deepStrictEqual([loaded.money, loaded.upgrades.cushion, loaded.shift], [5, 10, null]);
   },
   'Waffen: Bürostuhl und Rundmail werden erst nach ihrer Aufgabe angeboten'() {
     const idle = () => [0, 0];
@@ -450,33 +345,18 @@ const CHECKS = {
     while (game.p.roll);
     assert(game.p.x < desk.x);
   },
-  'Ausweichrolle: In der täglichen Schicht gilt sie samt stärkeren Gegnern erst ab 2027'() {
+  'Ausweichrolle: Zum Ausgleich halten Gegner mehr aus, Bosse nicht, auch in der täglichen Schicht'() {
     const { ROLL } = DAYS;
-    const rules = (shift) => {
+    for (const shift of [undefined, day(2026, 12, 30), day(2027, 1, 5)]) {
       startAs('hero', { upgrades: {}, achievements: ['crowd', 'meeting'] }, shift);
-      const foe = spawn('note', 900, 900),
-        { p } = game;
+      const { hp } = game.day,
+        foe = spawn('note', 900, 900).mh / FOE.note.hp;
       test.roll();
-      return [
-        canRoll(),
-        p.rollStart,
-        foe.mh / FOE.note.hp,
-        spawn('manager', 900, 900).mh / FOE.manager.hp,
-      ];
-    };
-    const old = day(2026, 12, 30),
-      later = day(2027, 1, 5);
-    const { hp } = DAYS.DAY_TYPES[later.day];
-    assert.deepStrictEqual(rules(old), [
-      false,
-      false,
-      DAYS.DAY_TYPES[old.day].hp,
-      DAYS.DAY_TYPES[old.day].hp,
-    ]);
-    /* Bosse bleiben bei ihren vollen Tausendern */
-    const [can, start, foe, boss] = rules(later);
-    assert.deepStrictEqual([can, start, boss], [true, true, hp]);
-    assert(Math.abs(foe - hp * ROLL.foeHp[later.place]) < 1e-9);
+      assert(game.p.rollStart);
+      assert(Math.abs(foe - hp * ROLL.foeHp[game.place]) < 1e-9);
+      /* Bosse bleiben bei ihren vollen Tausendern */
+      assert.strictEqual(spawn('manager', 900, 900).mh / FOE.manager.hp, hp);
+    }
   },
   'Einarbeitungszeit: Gegner halten je gesperrter Waffe weniger aus, außer in der täglichen Schicht'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
@@ -683,24 +563,21 @@ const CHECKS = {
     assert(goalText('promotions', CAREER.CHARACTERS.salesrep).includes('3'));
     assert(goalText('promotions', CAREER.CHARACTERS.hero).includes('4'));
   },
-  'Tägliche Schicht: Neue Waffen kommen erst ab ihrem Startdatum vor'() {
-    const added = ['blaster', 'magazine', 'briefcase', 'filecart'];
+  'Tägliche Schicht: Alle Waffen kommen vor, auch gesperrte'() {
+    const all = [WEAPONS.WEAP, WEAPONS.PASS].flatMap(Object.keys);
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
     Object.assign(test.S, { achievements: [], upgrades: {} });
-    const offered = (from) => {
-      const found = new Set();
-      for (let i = 0; i < 300; i++) {
-        test.reset(day(from.getFullYear(), from.getMonth() + 1, from.getDate() - i));
-        test.s.p.xp = test.s.p.need;
-        test.update(1 / 30);
-        for (const o of test.deal) found.add(o.k);
-      }
-      return added.filter((k) => found.has(k));
-    };
-    assert.deepStrictEqual(offered(new Date(2026, 11, 31)), []);
-    assert.deepStrictEqual(offered(new Date(2027, 11, 31)), added);
+    const found = new Set();
+    for (let i = 0; i < 365; i++) {
+      test.reset(day(2027, 1, 1 + i));
+      test.s.p.xp = test.s.p.need;
+      test.update(1 / 30);
+      for (const o of test.deal) found.add(o.k);
+    }
+    /* Die eigene Startwaffe wird als höhere Stufe angeboten, zählt also auch */
+    assert.deepStrictEqual([...found].sort(), all.sort());
   },
   'Kleine Boni: Sie kommen erst, wenn Waffen und Ausstattung voll sind, und stapeln sich'() {
     const idle = () => [0, 0];
@@ -776,10 +653,9 @@ const CHECKS = {
     assert(Math.abs(distance({ shortcut: 10 }) / distance({}) - 1.1) < 1e-6);
     test.bot(idle);
 
-    /* Schon gespielte tägliche Schichten behalten ihre Angebote, spätere sind für alle gleich */
+    /* In der täglichen Schicht für alle gleich */
     const daily = (shift) => (full(0, shift), levelUp());
-    assert.deepStrictEqual(daily(day(2026, 12, 31)), ['bread']);
-    assert.strictEqual(daily(day(2027, 1, 1)).length, 3);
+    assert.strictEqual(daily(day(2027, 3, 3)).length, 3);
     assert.deepStrictEqual(daily(day(2027, 3, 3)), daily(day(2027, 3, 3)));
   },
   'Tägliche Schicht: gleiches Datum, gleiche Bedingungen'() {
@@ -800,30 +676,16 @@ const CHECKS = {
     assert.strictEqual(offersFor(day(2027, 3, 3)), offersFor(day(2027, 3, 3)));
     assert.notStrictEqual(offersFor(day(2027, 3, 3)), offersFor(day(2027, 3, 4)));
   },
-  'Tägliche Schicht: Ab 2027 kommen alle Figuren vor, frühere Schichten bleiben gleich'() {
-    const figures = (j) =>
-      new Set(Array.from({ length: 365 }, (_, i) => day(j, 1, i + 1).character));
-    assert.deepStrictEqual([...figures(2026)].sort(), [...CAREER.FIRST_TEAM].sort());
-    assert.deepStrictEqual([...figures(2027)].sort(), Object.keys(CAREER.CHARACTERS).sort());
-    assert.strictEqual(day(2026, 12, 25).character, 'hero');
+  'Tägliche Schicht: Alle Figuren kommen vor'() {
+    const figures = new Set(Array.from({ length: 365 }, (_, i) => day(2027, 1, i + 1).character));
+    assert.deepStrictEqual([...figures].sort(), Object.keys(CAREER.CHARACTERS).sort());
   },
-  'Tägliche Schicht: Ab 2027 kommt die Kantine an etwa jedem vierten Tag vor, frühere bleiben gleich'() {
-    const share = (j) => {
-      const n = {};
-      for (let i = 0; i < 365; i++) {
-        const { place } = day(j, 1, i + 1);
-        n[place] = (n[place] || 0) + 1 / 365;
-      }
-      return n;
-    };
-    /* so verteilten sich die Tage, bevor es die Kantine gab */
-    const december = Array.from({ length: 31 }, (_, i) => day(2026, 12, i + 1).place[0]).join('');
-    assert.strictEqual(december, 'oososssoosooooooososososoosooss');
-    assert.strictEqual(share(2026).canteen, undefined);
-    const { office, server, canteen } = share(2027);
-    assert(Math.abs(office - 0.5) < 0.08);
-    assert(Math.abs(server - 0.25) < 0.08);
-    assert(Math.abs(canteen - 0.25) < 0.08);
+  'Tägliche Schicht: Serverraum und Kantine kommen an je etwa jedem vierten Tag vor'() {
+    const share = { office: 0, server: 0, canteen: 0 };
+    for (let i = 0; i < 365; i++) share[day(2027, 1, i + 1).place] += 1 / 365;
+    assert(Math.abs(share.office - 0.5) < 0.08);
+    assert(Math.abs(share.server - 0.25) < 0.08);
+    assert(Math.abs(share.canteen - 0.25) < 0.08);
   },
   'Figuren: Zu jeder Waffe gehört genau eine Figur, alle außer der ersten haben eine Aufgabe'() {
     const list = Object.values(CAREER.CHARACTERS);
@@ -990,8 +852,8 @@ const CHECKS = {
   },
   'Figuren: Neue Figuren werden gespeichert und wieder geladen'() {
     const all = Object.keys(CAREER.CHARACTERS),
-      saved = { ...NEW_SAVE, owned: all, winners: all, character: 'gardener' };
-    assert.deepStrictEqual(loadSave({ [NEW_KEY]: JSON.stringify(saved) }), saved);
+      saved = { ...SAVE, owned: all, winners: all, character: 'gardener' };
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: JSON.stringify(saved) }), saved);
   },
   'Figuren: Eigenheiten wirken in der Runde'() {
     Object.assign(test.S, { day: 0, place: 'office', achievements: [], upgrades: {} });
@@ -1040,8 +902,8 @@ const CHECKS = {
     assert.deepStrictEqual(win(all.at(-1), all.slice(0, -1)), ['team', 'allstaff']);
     assert.deepStrictEqual(win(all.at(-1), all.slice(0, -2)), ['team']);
     /* wer den Erfolg schon mit weniger Figuren geschafft hat, behält ihn */
-    const saved = JSON.stringify({ version: 2, achievements: ['allstaff'], winners: ['hero'] });
-    assert.deepStrictEqual(loadSave({ [NEW_KEY]: saved }).achievements, ['allstaff']);
+    const saved = JSON.stringify({ achievements: ['allstaff'], winners: ['hero'] });
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: saved }).achievements, ['allstaff']);
   },
   'Shop-Käufe wirken im normalen Tag, aber nicht in der täglichen Schicht'() {
     assert(maxHealth({ cushion: 10 }) === maxHealth({}) + 40);
@@ -1189,7 +1051,7 @@ const CHECKS = {
     const p = startAs('hero');
     p.hp = 0;
     test.finish(false);
-    assert.deepStrictEqual(loadSave({ [NEW_KEY]: storage[NEW_KEY] }).rounds, [
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: storage[SAVE_KEY] }).rounds, [
       { character: 'intern', place: 'server', day: 1, upgrades: 9, won: true, daily: false },
       { character: 'hero', place: 'office', day: 0, upgrades: 0, won: false, daily: false },
     ]);
@@ -1230,7 +1092,7 @@ const CHECKS = {
   },
   'Statistik: Unbekannte Einträge fallen beim Laden weg, die ältesten Runden auch'() {
     const good = { character: 'it', place: 'office', day: 2, upgrades: 3, won: true, daily: false },
-      load = (rounds) => loadSave({ [NEW_KEY]: JSON.stringify({ ...NEW_SAVE, rounds }) });
+      load = (rounds) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, rounds }) });
     const loaded = load([
       null,
       { ...good, character: 'x' },
@@ -1242,7 +1104,7 @@ const CHECKS = {
     assert.deepStrictEqual(loaded.rounds, [good]);
     for (const broken of [undefined, null, 5, 'abc', {}]) {
       const { rounds, money } = load(broken);
-      assert.deepStrictEqual([rounds, money], [[], NEW_SAVE.money]);
+      assert.deepStrictEqual([rounds, money], [[], SAVE.money]);
     }
     test.S.rounds = Array(ROUND_LIMIT).fill(good);
     startAs('hero').hp = 0;
@@ -1334,7 +1196,7 @@ const CHECKS = {
     startIdle();
     assert.deepStrictEqual([S.money, game.goal], [499, null]);
 
-    const load = (goal) => loadSave({ [NEW_KEY]: JSON.stringify({ ...NEW_SAVE, goal }) }).goal;
+    const load = (goal) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, goal }) }).goal;
     assert.deepStrictEqual(load(goal), goal);
     for (const bad of [{ k: 'toString', stake: 100 }, { k: 'early', stake: -100 }, 'early'])
       assert.strictEqual(load(bad), null);
@@ -1629,7 +1491,7 @@ const CHECKS = {
     S.place = 'office';
 
     /* nicht Gekauftes und Unbekanntes fällt beim Laden weg */
-    const load = (looks) => loadSave({ [NEW_KEY]: JSON.stringify({ ...NEW_SAVE, looks }) }).looks;
+    const load = (looks) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, looks }) }).looks;
     assert.deepStrictEqual(load(looks), looks);
     assert.deepStrictEqual(
       load({
@@ -1918,7 +1780,7 @@ const CHECKS = {
   },
   'Sprachen: Das Ergebnis der täglichen Schicht erscheint in der gewählten Sprache'() {
     const shift = { d: '2027-03-03', p: 6543, n: 3, run: { t: 490, k: 1234, won: true, n: 2 } };
-    assert.deepStrictEqual(loadSave({ [NEW_KEY]: JSON.stringify({ shift }) }).shift, shift);
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: JSON.stringify({ shift }) }).shift, shift);
     try {
       assert.match(
         shareText(shift),
@@ -1928,7 +1790,6 @@ const CHECKS = {
       setLanguage('en');
       assert.match(shareText(shift), /^Feierabend: Cubicle Survivors\nDaily shift, 3 Mar 2027\n/);
       assert.match(shareText(shift), /Clocked out at 17:10, 1,234 dealt with\n6,543 points/);
-      assert.strictEqual(shareText(NEW_SAVE.shift), 'Ergebnis');
     } finally {
       setLanguage('de');
     }
@@ -1955,7 +1816,7 @@ const CHECKS = {
   },
   'Stockwerke: Gespeicherte bleiben gewählt, gesperrte und unbekannte nicht'() {
     const load = (place, achievements) =>
-      loadSave({ [NEW_KEY]: JSON.stringify({ version: 2, place, achievements }) }).place;
+      loadSave({ [SAVE_KEY]: JSON.stringify({ place, achievements }) }).place;
     for (const [place, { requires }] of Object.entries(DAYS.PLACES)) {
       assert.strictEqual(load(place, requires ? [requires] : []), place);
       if (requires) assert.strictEqual(load(place, []), 'office');
