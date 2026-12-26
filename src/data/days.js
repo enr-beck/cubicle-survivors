@@ -78,10 +78,10 @@ export const DAY_TYPES = [
     money: 2,
   },
 ];
-/* Stressstufen: Jede bringt einen Nachteil mit und behält alle vorigen, zahlt aber mehr Gehalt.
-   Ein Sieg schaltet im selben Stockwerk die nächste frei. In der täglichen Schicht gibt es keinen Stress.
-   heal: Anteil der Heilung, dm: Schaden der Gegner, roll: Ladezeit der Ausweichrolle,
-   hp: Leben der Gegner ohne Bosse, extra: wer zu welcher Stunde zusätzlich zum Boss kommt. */
+/* Stress levels: each adds a drawback and keeps all previous ones, but pays more.
+   A win unlocks the next level on the same floor. The daily shift has no stress.
+   heal: share of healing left, dm: enemy damage, roll: recharge time of the dodge roll,
+   hp: enemy health except bosses, extra: who joins the boss at which hour. */
 export const STRESS = [
   { k: 'coffee', heal: 0.5 },
   { k: 'pressure', dm: 1.4 },
@@ -89,17 +89,16 @@ export const STRESS = [
   { k: 'double', extra: { 3: 'printer', 6: 'meeting', 8: 'meeting' } },
   { k: 'crunch', hp: 1.5 },
 ];
-/* Zusätzliches Gehalt je Stressstufe */
+/* Extra pay per stress level */
 export const STRESS_PAY = 0.1;
 /* Ausweichrolle: Strecke in Pixeln, Dauer und Ladezeit in Sekunden, die Ladezeit läuft ab dem Losrollen.
    Mit ihr ist der Tag leichter, zum Ausgleich halten Gegner je Stockwerk foeHp-mal so viel aus,
-   Bosse ausgenommen. In der täglichen Schicht gilt beides erst ab since. */
+   Bosse ausgenommen. */
 export const ROLL = {
   way: 180,
   last: 0.35,
   every: 6,
   foeHp: { office: 1.08, server: 1.08, canteen: 1.18 },
-  since: '2027-01-01',
 };
 /* Einarbeitungszeit: Um diesen Anteil halten Gegner weniger aus, je Waffe, die hier genannt und noch gesperrt ist.
    Ohne sie wären die ersten Runden ohne Bürostuhl und Rundmail deutlich schwerer. */

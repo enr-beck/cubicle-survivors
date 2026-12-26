@@ -66,7 +66,7 @@ export const game = {
   character: CHARACTERS.hero,
   day: DAY_TYPES[0],
   place: 'office',
-  /* Stressstufe, 0 ist kein Stress, siehe STRESS */
+  /* Stress level, 0 is no stress, see STRESS */
   stress: 0,
   dailyRun: null,
   /* laufende Zielvereinbarung, siehe src/game/goals.js */
@@ -104,7 +104,7 @@ export const fromGear = (field, gear = game.p.p) =>
 const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
 const gearFactor = (field) => 1 + fromGear(field) / 100;
 
-/* Faktor aus allen Nachteilen bis zur gewählten Stressstufe */
+/* Combined factor of all drawbacks up to the current stress level */
 export const stressFactor = (field) =>
   STRESS.slice(0, game.stress).reduce((n, o) => n * (o[field] ?? 1), 1);
 

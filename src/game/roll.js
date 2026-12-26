@@ -5,15 +5,12 @@ import { sfx } from '../sound.js';
 import { game, stressFactor } from '../state.js';
 import { solid } from './map.js';
 
-/* In der täglichen Schicht gibt es sie erst ab einem Datum, damit schon gespielte Tage vergleichbar bleiben */
-export const canRoll = () => !(ROLL.since > game.dailyRun?.d);
-
-/* Ladezeit in Sekunden, mit Stress dauert sie länger */
+/* Recharge time in seconds, longer with stress */
 export const rollPause = () => ROLL.every * stressFactor('roll');
 
 /* Leertaste, A am Controller, Knopf auf dem Handy oder Bot. Los geht es im nächsten Zeitschritt. */
 export function roll() {
-  if (game.state !== 'play' || !canRoll()) return;
+  if (game.state !== 'play') return;
   game.rollPress = performance.now();
   if (!game.p.roll && game.p.rollWait <= 0) game.p.rollStart = true;
 }

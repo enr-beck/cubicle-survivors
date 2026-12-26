@@ -44,7 +44,6 @@ import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
 import { bossIn, foeIn } from '../game/schedule.js';
-import { canRoll } from '../game/roll.js';
 import { SWAP } from '../game/server-bosses.js';
 
 /* Teppichfliesen im Büro, abwechselnd gedreht verlegt, mit feinem Flor */
@@ -967,7 +966,7 @@ export function draw(t) {
 /* Ring unter der Spielfigur. Lädt die Ausweichrolle, füllt er sich wieder und blitzt zum Schluss kurz auf. */
 const FLASH = 0.25;
 function drawRing(p, y) {
-  const left = canRoll() ? p.rollWait : 0,
+  const left = p.rollWait,
     arc = (from, part, color, width) => {
       g.strokeStyle = color;
       g.lineWidth = width;

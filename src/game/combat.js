@@ -10,7 +10,6 @@ import { game, mulD, armorFactor, hitPause, stressFactor } from '../state.js';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
-import { canRoll } from './roll.js';
 import { flare, shatter } from './debris.js';
 import { finish } from '../ui/result.js';
 
@@ -108,7 +107,7 @@ export function spawn(k, x, y, by = null) {
       ? f.hp * (1 + late * 0.4)
       : f.hp *
         stressFactor('hp') *
-        (canRoll() ? ROLL.foeHp[game.place] : 1) *
+        ROLL.foeHp[game.place] *
         (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e = {
     k,

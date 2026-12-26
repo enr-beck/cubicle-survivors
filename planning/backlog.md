@@ -1,88 +1,140 @@
 # Backlog
 
-Offene Ideen und was noch zu prüfen ist. Umgesetztes wird hier gelöscht, Entscheidungen und Messwerte stehen in [decisions.md](decisions.md).
+Open ideas and things still to be checked. Implemented items are deleted here, decisions and measurements are in [decisions.md](decisions.md).
 
-## Neue Stockwerke
-Die Chefetage ist geplant, siehe [Phase 002](phase-002-executive-floor.md). Weitere Ideen gibt es noch nicht.
+## Stress levels
+In progress, commissioned by Enrico on 2026-12-26. To be merged after the first step of the executive floor. They should challenge saves with all upgrades again, "no stress" stays exactly as hard as today. Names and numbers are suggestions by Claude.
 
-## Feinere Grafik
-Figuren, Möbel und Böden sind in allen Stockwerken fertig, siehe [decisions.md](decisions.md). Offen:
-- **Bewegungen:** mehr Zwischenbilder beim Laufen, Blinzeln, wippende Haare und Taschen
-- **Mündungsblitze** beim Tacker und Schaumstoffblaster
-- **WebGL-Versuch bewerten:** Der Schalter „Grafikkarte (Versuch)“ in den Einstellungen ist aus. Nach dem Vergleich entscheidet Enrico, ob die Nachbearbeitung zu „Effekte: voll“ gehört, ein Schalter bleibt oder wieder entfällt. Offen ist die Leistung auf echten Handys.
-
-## Neue Gegner
-Gesucht ist Verhalten, das es noch nicht gibt. Die Uhrzeiten sind grobe Vorschläge.
-
-| Gegner | Verhalten | Ab etwa |
+| Level | Name | Drawback, added to all previous ones |
 |---|---|---|
-| Praktikumsbericht | dicker Papierstapel, wird mit jedem Treffer kleiner und schneller | 11 Uhr |
-| Drehstuhl-Raser | nimmt Anlauf und rast geradeaus, prallt an Möbeln ab | 14 Uhr |
-| Betriebsprüfer | trägt einen Aktenschild und ist nur von hinten oder durch Pfützen und Pflanzen verwundbar | 15 Uhr |
+| 1 | Out of coffee | 50% less healing |
+| 2 | Pressure from above | enemies deal 40% more damage |
+| 3 | Chair is stuck | dodge roll recharges in 9 instead of 6 seconds |
+| 4 | Double-booked | a second boss at 12, 3 and 5 o'clock: two of the noon boss, noon and 3 o'clock boss together, 3 o'clock boss next to the final boss |
+| 5 | Peak season | enemies have 50% more health, bosses keep their full thousands |
 
-Dazu vier weitere Kollegen, die wie die erkältete Kollegin und die Mikromanagerin über ihre Position stören:
+- **Name:** not "overtime", that already means playing on after the win.
+- **Unlocking:** per floor. The first win there unlocks level 1, a win at the highest unlocked level the next one, on any workday.
+- **Workdays:** stress combines with normal day, Monday and end of quarter. It is chosen below the workday and shown in the same tile on the title screen ("Monday, stress 2").
+- **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, because buying all upgrades should not become faster.
+- **Statistics:** counts rounds and wins per level. Daily shift: always without stress. Performance targets stay the same.
+- **Target:** with all upgrades, level 5 at the end of the quarter should be about as hard as a normal day without purchases (50 to 60%).
 
-| Kollege | Wo | Verhalten |
+First measurement with a prototype, smart bot, all upgrades, end of quarter, 40 rounds each (standard error up to 8 points):
+
+| Level | Server room | Open-plan office |
 |---|---|---|
-| Betriebsrätin | überall | Bei Gegnern in ihrer Nähe prallt der erste Treffer ab |
-| Geburtstagskind | Großraumbüro | verteilt Kuchenstücke, die Gegner heilen. Man kann sie ihnen wegschnappen |
-| Systemadministrator | Serverraum | sperrt mit Absperrband für einige Sekunden einen Gang |
-| Vordrängler | Kantine | rempelt sich mit Anlauf geradeaus durch und schiebt dabei andere Gegner zur Seite |
+| none | 40 of 40 | not measured |
+| 2 | 37 of 40 | not measured |
+| 4 | 27 of 40 | not measured |
+| 5 | 21 of 40 | 25 of 40 |
 
-- **Schwierigkeit:** Neue Gegner sollten vorhandene ersetzen statt dazuzukommen, sonst wird der Tag schwerer.
+## New floors
+Seven floors are intended, each with a special feature of its own in the room. More would probably only differ in looks. The three new ones are suggestions by Claude that Enrico had added to the backlog on 2026-12-26. Building them has not been commissioned yet.
 
-## Neue Bosse
-Die Bosse der Chefetage stehen in [Phase 002](phase-002-executive-floor.md).
-
-| Boss | Wo und wann | Angriffe |
-|---|---|---|
-| Kaffeemaschine | Großraumbüro, 12 Uhr im Wechsel mit dem Drucker | heiße Pfützen, Dampfstrahl im Kreis |
-
-## Neue Waffen
-Jede Waffe bekommt eine Ausstattung, eine Superwaffe, eine eigene Figur und eine Aufgabe zum Freischalten.
-
-| Waffe | Wirkung | Ausstattung | Superwaffe | Figur |
+| Position | Floor | Special feature | Final boss | Status |
 |---|---|---|---|---|
-| Haftnotizen | kleben an Gegnern, bremsen sie und platzen dann | Textmarker: mehr kritische Treffer | Zettelwirtschaft: springt auf Nachbarn über | Projektmanagerin |
-| Ventilator | bläst Gegner in einem Kegel weg | Verlängerungskabel: stärkerer Rückstoß | Klimaanlage: friert Gegner kurz ein | Haustechnikerin |
+| 1 | Open-plan office | easy start | Boss | done |
+| 2 | Server room | live cables | Forced update | done |
+| 3 | Canteen | slippery soup | Head cook | done |
+| 4 | Mail room | conveyor belts carry the player and enemies along | Parcel sorting machine | idea |
+| 5 | Basement archive | narrow aisles between shelves, little light | the forgotten archivist | idea |
+| 6 | Executive floor | revolving doors and marble | Executive board | in progress, see [phase 002](phase-002-executive-floor.md) |
+| 7 | Underground car park | moving cars and barriers | The boss's company car | idea |
 
-| Waffe | Mögliche Aufgabe zum Freischalten |
+- **Underground car park as the finale:** The board is defeated, now it is only a matter of getting to the car and going home.
+- **Closing credits:** Winning in the underground car park is followed by short closing credits with the real end of the workday.
+- **Executive floor first:** It is being built now as the fourth floor. The mail room and archive can be inserted before it later.
+- **Keep in mind when inserting:**
+  - Nobody loses anything they have unlocked. Anyone who can already play the executive floor keeps it, even if it afterwards only opens by winning in the archive.
+  - Pay and difficulty follow the new order and are adjusted and measured again.
+
+## Finer graphics
+Figures, furniture and floors are finished on all floors, see [decisions.md](decisions.md). Open:
+- **Movement:** more in-between frames when walking, blinking, bobbing hair and bags
+- **Muzzle flashes** for the stapler and foam blaster
+
+## New enemies
+Wanted is behaviour that does not exist yet. The times are rough suggestions.
+
+| Enemy | Behaviour | From about |
+|---|---|---|
+| Internship report | thick stack of paper that gets smaller and faster with every hit | 11:00 |
+| Swivel chair racer | takes a run-up and races straight ahead, bounces off furniture | 14:00 |
+| Tax auditor | carries a shield of files and can only be hurt from behind or by puddles and plants | 15:00 |
+
+Plus four more colleagues who, like the colleague with a cold and the micromanager, get in the way through their position:
+
+| Colleague | Where | Behaviour |
+|---|---|---|
+| Works council member | everywhere | The first hit on enemies near them bounces off |
+| Birthday colleague | Open-plan office | hands out pieces of cake that heal enemies. You can snatch them away |
+| System administrator | Server room | closes off an aisle with barrier tape for a few seconds |
+| Queue jumper | Canteen | takes a run-up and barges straight through, pushing other enemies aside |
+
+- **Difficulty:** New enemies should replace existing ones instead of being added on top, otherwise the day gets harder.
+
+## New bosses
+The bosses of the executive floor are in [phase 002](phase-002-executive-floor.md).
+
+| Boss | Where and when | Attacks |
+|---|---|---|
+| Coffee machine | Open-plan office, 12:00, alternating with the printer | hot puddles, jet of steam in a circle |
+
+## New weapons
+Every weapon gets a piece of gear, a super weapon, a character of its own and a task to unlock it.
+
+| Weapon | Effect | Gear | Super weapon | Character |
+|---|---|---|---|---|
+| Sticky notes | stick to enemies, slow them down and then burst | Highlighter: more critical hits | Paper chaos: spreads to neighbours | Project manager |
+| Fan | blows enemies away in a cone | Extension cord: stronger knockback | Air conditioning: briefly freezes enemies | Building services engineer |
+
+| Weapon | Possible task to unlock it |
 |---|---|
-| Haftnotizen | drei Ausstattungen auf Stufe 5 bringen |
-| Ventilator | im Serverraum gewinnen |
+| Sticky notes | bring three pieces of gear to level 5 |
+| Fan | win in the server room |
 
-- **Reihenfolge:** eine Waffe nach der anderen, jeweils mit dem Bot nachgemessen.
-- **Zu beachten:** Je mehr Waffen es gibt, desto seltener taucht die passende Ausstattung auf. Das Streichen hilft dagegen, reicht bei noch mehr Waffen aber vielleicht nicht.
+- **Order:** one weapon after the other, each measured with the bot.
+- **Keep in mind:** The more weapons there are, the less often the matching gear turns up. Dismissing helps against that, but may not be enough with even more weapons.
 
-## Gemeinsame Bestenliste für die tägliche Schicht
-Bisher vergleicht man sich über den kopierten Ergebnistext. Eine Bestenliste müsste die Ergebnisse zentral speichern, das Spiel bräuchte also zum ersten Mal einen Server.
+## Boss marathon
+A mode of its own in which only bosses come, one after the other. There are already nine, the executive floor brings more. Like the two that follow, the idea comes from the comparison with [Soulstone Survivors](https://gog.com/game/soulstone_survivors), Enrico accepted them for the backlog on 2026-12-26.
 
-## Veröffentlichung auf Steam
-Enrico möchte das Spiel vielleicht später auf Steam veröffentlichen. Controller-Steuerung und Einstellungen mit Vollbild und Auflösung sind schon eingebaut, die Schritte unten sind noch nicht beauftragt. Die Angaben stammen vom 25.12.2026.
+## Status effects
+Enemies can be scalded, stuck or confused. Matching weapons then deal extra damage, which makes combinations worthwhile. Getting stuck overlaps with the sticky notes under [New weapons](#new-weapons), so plan both together.
 
-**Empfehlung zur Technik:** beim Webspiel bleiben und es mit Electron als Programm verpacken. [Vampire Survivors](https://en.wikipedia.org/wiki/Vampire_Survivors) begann ebenfalls als Webspiel, mit dem Framework Phaser, und [wechselte erst 2023 zu Unity](https://pcgamer.com/vampire-survivors-set-for-hefty-fps-boost-as-its-new-engine-finally-gets-a-release-date-its-like-a-completely-different-game), vor allem wegen der Geschwindigkeit. Ein Neubau beträfe fast den ganzen Code, und Browserversion, installierbare App und Bot-Tests gingen erst einmal verloren.
+## Workshop for starting weapons
+You build variants of your own starting weapon, for example a slow but powerful stapler.
 
-Neu zu überlegen wäre das in zwei Fällen:
-- **Konsolen:** Dort ist ein Webspiel vermutlich schwierig, Godot oder Unity würden besser passen. Das ist eine Einschätzung und nicht nachgeprüft.
-- **Ruckeln bei vielen Gegnern:** Dann zuerst nur die Grafikausgabe von Canvas 2D auf WebGL umstellen.
+## Shared leaderboard for the daily shift
+So far, players compare themselves using the copied result text. A leaderboard would have to store the results centrally, so the game would need a server for the first time.
 
-**Was im Spiel noch fehlt,** in der vorgeschlagenen Reihenfolge:
-1. **Verpackung als Programm** mit Electron. Dazu in den [Einstellungen](decisions.md#einstellungen) Vollbild merken und beim Start anwenden, Fenstergröße wählen und einen Knopf zum Beenden ergänzen.
-2. **Spielstände als Datei** statt im Browserspeicher. Steam kann solche Dateien [ohne eigenen Code abgleichen](https://partner.steamgames.com/doc/features/cloud) (Auto-Cloud).
-3. **Steam-Erfolge**, zum Beispiel über [steamworks.js](https://www.npmjs.com/package/steamworks.js), das Erfolge und das Steam-Overlay in Electron unterstützt
+## Release on Steam
+Enrico may want to release the game on Steam later. Controller support and settings with full screen and resolution are already built in, the steps below have not been commissioned yet. The information dates from 2026-12-25.
 
-**Was Steam verlangt:**
-- **Gebühr:** [100 US-Dollar pro Spiel](https://partner.steamgames.com/doc/gettingstarted/appfee). Ab 1.000 US-Dollar Umsatz zahlt Steam sie zurück.
-- **Angaben zu KI:** [Mit KI erstellte Inhalte](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) müssen angegeben werden, das trifft auf dieses Spiel zu. Laut [GamingOnLinux](https://gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players) geht es seit Januar 2026 um Inhalte, die Spieler sehen oder hören, wie Grafik, Ton und Texte, und nicht um Werkzeuge bei der Entwicklung. Vor der Veröffentlichung noch einmal nachsehen.
-- **Name:** Eine [Markenprüfung](decisions.md#name) gab es noch nicht. Sie sollte vor einem Verkauf nachgeholt werden.
+**Technical recommendation:** stay with the web game and package it as a program with Electron. [Vampire Survivors](https://en.wikipedia.org/wiki/Vampire_Survivors) also started as a web game, with the Phaser framework, and [only switched to Unity in 2023](https://pcgamer.com/vampire-survivors-set-for-hefty-fps-boost-as-its-new-engine-finally-gets-a-release-date-its-like-a-completely-different-game), mainly for speed. A rebuild would affect almost all of the code, and the browser version, installable app and bot tests would be lost for the time being.
 
-## Upgrade für die Ausweichrolle
-Ein dauerhaftes Upgrade im Büro-Shop könnte die Ladezeit der [Ausweichrolle](decisions.md#ausweichrolle) verkürzen. Vorher messen, denn wer alles gekauft hat, hat es schon jetzt leicht.
+This would need rethinking in two cases:
+- **Consoles:** A web game is probably difficult there, Godot or Unity would fit better. This is an assessment and has not been verified.
+- **Stuttering with many enemies:** In that case, first move only the graphics output from Canvas 2D to WebGL.
 
-## Noch zu prüfen
-- **Sounds:** Die Lautstärke der Musik und die Effekte wurden noch nicht nach Gehör abgestimmt, besonders die Sirene beim Feueralarm.
-- **Vollbild:** Nur im automatischen Browser getestet. In einem echten nachsehen, ob Escape dort Pause macht und was beim Einschalten mit dem Controller passiert.
-- **Handy:** Getestet ist nur die Handyansicht im Desktop-Browser, kein echtes Gerät.
-- **Montag und Quartalsabschluss:** Dazu gibt es erst wenige Messrunden (siehe [Schwierigkeit](decisions.md#schwierigkeit)).
-- **Controller:** Getestet ist nur mit einem simulierten Controller, kein echtes Gerät und kein Steam Deck. Dabei auch hören, ob der Ton schon nach dem ersten Knopfdruck am Controller angeht.
-- **Geschwindigkeit:** Rechnen und Zeichenbefehle brauchen mit 300 Gegnern zusammen gut 2 ms je Bild, mit 600 etwa 4 ms (gemessen am 26.12.2026 im Browser ohne Grafikkarte). Für 60 Bilder pro Sekunde sind 16 ms Zeit. Mehr als etwa 310 Gegner schickt der Nachschub nicht. Wie lange eine echte Grafikkarte für die Ausgabe braucht, ist noch offen.
+**What the game still lacks,** in the suggested order:
+1. **Packaging as a program** with Electron. For this, the [settings](decisions.md#settings) need to remember full screen and apply it at startup, offer a choice of window size and get a button to quit.
+2. **Saves as a file** instead of in browser storage. Steam can sync such files [without any code of our own](https://partner.steamgames.com/doc/features/cloud) (Auto-Cloud).
+3. **Steam achievements**, for example via [steamworks.js](https://www.npmjs.com/package/steamworks.js), which supports achievements and the Steam overlay in Electron
+
+**What Steam requires:**
+- **Fee:** [100 US dollars per game](https://partner.steamgames.com/doc/gettingstarted/appfee). Steam pays it back from 1,000 US dollars of revenue.
+- **AI disclosure:** [Content created with AI](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) must be disclosed, which applies to this game. According to [GamingOnLinux](https://gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players), since January 2026 this is about content that players see or hear, such as graphics, sound and texts, and not about tools used in development. Check again before the release.
+- **Name:** There has been no [trademark check](decisions.md#name) yet. It should be done before selling the game.
+
+## Upgrade for the dodge roll
+A permanent upgrade in the office shop could shorten the recharge time of the [dodge roll](decisions.md#dodge-roll). Measure first, because anyone who has bought everything already has it easy.
+
+## Still to be checked
+- **Sounds:** The volume of the music and the effects have not been tuned by ear yet, especially the siren during the fire alarm.
+- **Full screen:** Only tested in the automated browser. Check in a real one whether Escape pauses there and what happens when turning it on with the controller.
+- **Phone:** Only the phone view in a desktop browser has been tested, no real device.
+- **Monday and end of quarter:** There are only a few measured runs for these so far (see [difficulty](decisions.md#difficulty)).
+- **Controller:** Only tested with a simulated controller, no real device and no Steam Deck. While doing so, also listen for whether the sound already starts after the first button press on the controller.
+- **Speed:** With 300 enemies, computation and draw calls together take a good 2 ms per frame, with 600 about 4 ms (measured on 2026-12-26 in a browser without a graphics card). For 60 frames per second there are 16 ms available. Reinforcements never exceed about 310 enemies. How long a real graphics card needs for the output is still open.

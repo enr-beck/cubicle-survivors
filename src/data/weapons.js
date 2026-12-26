@@ -1,7 +1,5 @@
 /* Waffen und Ausstattung. Namen und Beschreibungen stehen in src/lang/.
-   requires: Erfolg zum Freischalten, formerly: Erfolg, der das vor Version 3 des Spielstands tat.
-   since: erst ab diesem Datum in der täglichen Schicht, damit schon gespielte Tage dieselben Angebote behalten.
-   Deshalb kommt Neues auch immer ans Ende der Liste.
+   requires: Erfolg zum Freischalten.
    s: Werte je Stufe, die sechste ist die Beförderung. fields: was an welcher Stelle steht. Daraus entstehen beim
    Levelaufstieg die Angaben, was sich ändert, deshalb gehört hier alles hinein, was von der Stufe abhängt.
    cd: Pause in Sekunden, reach: Radius oder Reichweite, size: Radius des Geschosses, spin: Drehung pro Sekunde,
@@ -108,7 +106,6 @@ export const WEAP = {
     i: 'rubberband',
     mate: 'clipchain',
     requires: 'promoted',
-    formerly: 'paperjam',
     fields: ['count', 'dmg', 'jumps', 'cd'],
     s: [
       [1, 17, 3, 1.1],
@@ -123,7 +120,6 @@ export const WEAP = {
     i: 'snap',
     mate: 'wateringcan',
     requires: 'manager',
-    formerly: 'greenthumb',
     fields: ['count', 'dmg', 'reach', 'duration', 'targets'],
     s: [
       [1, 17, 100, 6, 3],
@@ -139,7 +135,6 @@ export const WEAP = {
     i: 'blaster',
     mate: 'magazine',
     requires: 'rush',
-    since: '2027-01-01',
     fields: ['count', 'dmg', 'cd', 'bounces'],
     s: [
       [3, 11, 1.15, 1],
@@ -155,7 +150,6 @@ export const WEAP = {
     i: 'salescase',
     mate: 'filecart',
     requires: 'fit',
-    since: '2027-01-01',
     fields: ['count', 'dmg', 'cd', 'reach', 'size'],
     s: [
       [1, 24, 1.05, 220, 17],
@@ -195,32 +189,28 @@ export const PASS = {
     i: 'clipchain',
     gives: { pierce: 1 },
     requires: 'promoted',
-    formerly: 'paperjam',
   },
   wateringcan: {
     i: 'wateringcan',
     gives: { range: 8 },
     requires: 'manager',
-    formerly: 'greenthumb',
   },
   magazine: {
     i: 'magazine',
     gives: { blasterShots: 1, shots: 0.5 },
     requires: 'rush',
-    since: '2027-01-01',
   },
   filecart: {
     i: 'filecart',
     gives: { size: 10 },
     requires: 'fit',
-    since: '2027-01-01',
   },
 };
 
 /* Kleine Boni ohne Obergrenze, wenn Waffen und Ausstattung nichts mehr hergeben.
    n: Wirkung je Stück, in Prozent oder als Leben */
 export const EXTRAS = {
-  praise: { i: 'star', n: 2, since: '2027-01-01' },
-  shortcut: { i: 'shortcut', n: 1, since: '2027-01-01' },
-  cookie: { i: 'cookie', n: 5, since: '2027-01-01' },
+  praise: { i: 'star', n: 2 },
+  shortcut: { i: 'shortcut', n: 1 },
+  cookie: { i: 'cookie', n: 5 },
 };
