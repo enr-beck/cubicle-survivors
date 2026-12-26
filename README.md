@@ -21,8 +21,8 @@ Steuerung:
 
 ## Inhalt
 
-- Zehn Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
-- Sechs der zehn Waffen werden durch Erfolge freigeschaltet
+- Elf Spielfiguren, eine für jede Waffe, freigeschaltet durch Aufgaben mit dieser Waffe
+- Sieben der elf Waffen werden durch Erfolge freigeschaltet
 - Kleine Boni ohne Obergrenze, sobald Waffen und Ausstattung voll ausgebaut sind
 - Ein Büro-Shop mit dauerhaften Verbesserungen
 - Outfits und Böden zum Kaufen, nur fürs Aussehen

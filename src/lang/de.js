@@ -474,6 +474,18 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
         'Dauerfeuer in alle Richtungen. Liegende Pfeile bremsen Gegner.',
       ],
     },
+    briefcase: {
+      name: 'Aktenkoffer',
+      evolved: 'Rollkoffer',
+      levels: [
+        'Fliegt zum nächsten Gegner und kommt zurück. Trifft auf beiden Wegen.',
+        'Mehr Schaden, fliegt weiter.',
+        'Ein zweiter Koffer, der nach hinten fliegt.',
+        'Mehr Schaden, fliegt weiter.',
+        'Drei Koffer in alle Richtungen.',
+        'Vier große Koffer, die Gegner von dir wegziehen.',
+      ],
+    },
   },
   gear: {
     caffeine: { name: 'Koffeintabletten', text: 'Waffen laden 8 % schneller.' },
@@ -498,6 +510,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Ersatzmagazin',
       text: 'Ein Schuss mehr für den Blaster, auf Stufe 1, 3 und 5 auch für Tacker und Gummiband.',
     },
+    filecart: {
+      name: 'Aktenwagen',
+      text: 'Koffer, Stühle, Klammern, Pfeile und Konfetti werden 10 % größer.',
+    },
   },
 
   characters: {
@@ -517,6 +533,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Werkstudent',
       text: 'Startet mit dem Schaumstoffblaster. Muss gleich zur Vorlesung.',
     },
+    salesrep: {
+      name: 'Außendienstler',
+      text: 'Startet mit dem Aktenkoffer. Hat für alles ein Muster dabei.',
+    },
   },
   /* Boni und Mali, der Wert kommt fertig mit Vorzeichen */
   traits: {
@@ -530,6 +550,8 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     pay: (n) => n + ' % Gehalt',
     regen: (n) => n + ' Leben pro Sekunde',
     rolls: (n) => n + ' Mal neu mischen',
+    weapons: (n) => n + ' Waffenplatz',
+    gear: (n) => n + ' Ausstattungsplatz',
   },
   upgrades: {
     cushion: { name: 'Sitzkissen', text: '8 mehr Leben' },
@@ -551,6 +573,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     rush: {
       name: 'Stoßzeit',
       text: 'Erledige nach dem ersten Sieg über den Chef 500 Gegner in einer Minute.',
+    },
+    fit: {
+      name: 'Kerngesund',
+      text: 'Besiege den Chef, ohne den Krankenschein zu brauchen.',
     },
     paperjam: {
       name: 'Papierstau behoben',

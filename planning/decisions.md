@@ -133,8 +133,26 @@ Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
 | Eingebaut | 58 von 100 | 19 von 200 |
 | Eingebaut, dazu Dieb und Kopierer | 53 von 100 | 8 von 100 |
 
+## Aktenkoffer
+- **Bumerang:** Er fliegt zum nächsten Gegner, kehrt um und trifft jeden auf beiden Wegen einmal.
+- **Rollkoffer:** zieht Gegner nur auf dem Hinweg mit, also von der Spielfigur weg. Auf dem Rückweg würde er sie ihr vor die Füße bringen. Bosse zieht er nicht.
+- **Farbe:** türkis, damit man ihn nicht mit den braunen Aktenkoffern verwechselt, die der Chef wirft.
+- **Freischalten:** den Chef im Großraumbüro besiegen, ohne den Krankenschein zu brauchen. Ihn zu besitzen stört nicht. Wer ihn noch nicht gekauft hat, bekommt den Koffer deshalb schon mit dem ersten Sieg.
+- **Aktenwagen:** Koffer, Stühle, Klammern, Pfeile und Konfetti werden je Stufe 10 % größer.
+- **Stärke:** Mit den ersten Werten (16 Schaden alle 1,5 Sekunden) gewann der Außendienstler nur 25 von 120 Runden, deshalb startet der Koffer jetzt mit 24 Schaden alle 1,05 Sekunden. Noch einmal 15 % mehr Schaden am Anfang brachte kaum etwas (67 von 160).
+
+Gemessen im Großraumbüro mit allen Waffen, Sachbearbeiter:
+
+| Stand | Bot klug | Bot zufällig |
+|---|---|---|
+| Vorher | 110 von 200 | 15 von 160 |
+| Mit Aktenkoffer | 60 von 100 | 18 von 160 |
+| dazu Erkältete und Mikromanagerin | 43 von 70 | nicht gemessen |
+
 ## Spielfiguren
-- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Buchhalterin und Barista kommen dazu, sobald ihre Waffe befördert ist, denn die gibt es von Anfang an. Bei den sechs weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte oder nach alten Aufgaben freigeschaltete Figuren bleiben erhalten.
+- **Außendienstler:** trägt fünf Waffen, aber nur drei Ausstattungen (`weapons` und `gear` in `src/data/career.js`, sonst gilt `SLOTS`). Jede Beförderung braucht ihre Ausstattung, er kann also höchstens drei Waffen befördern. Die Beförderungsrunde verlangt von ihm deshalb nur drei. Mit allen Upgrades schaffte der kluge Bot das in 38 von 60 Runden.
+- **Fünf Waffen sind nicht zu stark:** Mit vier und vier Plätzen gewann der Außendienstler 38 von 60 normalen Runden, mit fünf und drei nur 76 von 190. Mit Erkälteter und Mikromanagerin waren es danach 35 von 70. Dem klugen Bot fehlt die vierte Ausstattung also mehr, als ihm die fünfte Waffe hilft.
+- **Freischalten:** nicht über Geld, sondern über die eigene Startwaffe. Praktikantin, Buchhalterin und Barista kommen dazu, sobald ihre Waffe befördert ist, denn die gibt es von Anfang an. Bei den sieben weiteren muss man mit der beförderten Waffe auch den Tag überstehen, egal in welchem Stockwerk. Muss die Waffe selbst erst freigeschaltet werden, gilt das zuerst, auch wenn sie in der täglichen Schicht schon angeboten wird. Früher gekaufte oder nach alten Aufgaben freigeschaltete Figuren bleiben erhalten.
 - **Boni und Mali:** Die angezeigten Werte werden aus `src/data/career.js` berechnet, verglichen mit dem Sachbearbeiter.
 - **Erfolge:** „Teamgeist“ verlangt weiterhin nur die ersten vier Figuren, „Betriebsausflug“ alle. Kommt eine Figur dazu, behält ihn, wer ihn schon hat, alle anderen brauchen auch die neue.
 
@@ -150,6 +168,7 @@ Der kluge Bot gewann im Großraumbüro am normalen Tag ohne Shop-Käufe:
 | Praktikantin | 100 von 200 |
 | Barista | 38 von 80 |
 | Azubi | 33 von 80 |
+| Außendienstler | 76 von 190 |
 | Abteilungsleiter | 31 von 80 |
 | Buchhalterin | 30 von 80 |
 
@@ -169,14 +188,14 @@ Der Bot mischt nie neu, den Vorteil des Azubis nutzt er also nicht.
 100 Runden können täuschen: Die Praktikantin mit +60 % Sammelweite gewann 59 von 100, mit +50 % in 200 Runden war davon nichts zu sehen. Knappe Ergebnisse deshalb mit frischen Runden bestätigen.
 
 ## Tägliche Schicht
-- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster und Ersatzmagazin. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`). Aus demselben Grund darf sich die Reihenfolge der Figuren in `src/data/career.js` ab dann nicht mehr ändern.
+- Ab dem 1. Januar 2027 kommen alle Figuren vor, dazu Schaumstoffblaster, Ersatzmagazin, Aktenkoffer und Aktenwagen. Frühere Tage behalten ihre Figur und ihre Angebote, damit schon gespielte Ergebnisse stimmen. Neue Waffen und Ausstattung bekommen dafür ein Startdatum (`since` in `src/data/weapons.js`). Aus demselben Grund darf sich die Reihenfolge der Figuren in `src/data/career.js` ab dann nicht mehr ändern.
 - Figur, Stockwerk, Arbeitstag, Reihenfolge der Ereignisse und Upgrade-Angebote hängen nur vom Datum ab. Gegner erscheinen weiterhin zufällig.
 - Ab dem 1. Januar 2027 ist das Großraumbüro an etwa der Hälfte der Tage dran, Serverraum und Kantine an je einem Viertel. Man kann beide dort auch spielen, solange sie sonst noch gesperrt sind.
 - Shop-Käufe zählen nicht, dafür sind alle Waffen verfügbar.
 - Montags ist „Montag“, am letzten Tag eines Quartals „Quartalsabschluss“.
 
 ## Anzeige im Spiel
-Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es höchstens vier von jeder Sorte gibt.
+Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis. Beide passen auch auf 360 Pixel Breite nebeneinander, solange es zusammen höchstens acht sind.
 
 ## Outfits und Böden
 - **Nur fürs Aussehen:** kein Einfluss auf Werte oder Schwierigkeit. Deshalb gelten sie auch in der täglichen Schicht.

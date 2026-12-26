@@ -14,6 +14,7 @@
     rubberband: 'clipchain',
     plant: 'wateringcan',
     blaster: 'magazine',
+    briefcase: 'filecart',
   };
 
   /* Weicht Gegnern und Geschossen aus und läuft sonst zum nächsten Erfahrungspunkt.

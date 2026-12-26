@@ -1,7 +1,7 @@
 /* Zustand der laufenden Runde und daraus berechnete Werte. */
 import { random, ceil } from './util.js';
 import { DAY_TYPES } from './data/days.js';
-import { CHARACTERS } from './data/career.js';
+import { CHARACTERS, SLOTS } from './data/career.js';
 import { EXTRAS } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
 
@@ -19,6 +19,7 @@ export const game = {
   texts: [],
   waves: [],
   chairs: [],
+  cases: [],
   boss: null,
   /* Stromstoß des Serverschranks und vertauschte Steuerung des Hackers */
   surge: null,
@@ -83,4 +84,8 @@ export const durationFactor = () => 1 + 0.12 * pl('battery');
 /* Ersatzmagazin: zusätzliche Schüsse pro Salve. Der Blaster bekommt auf jeder Stufe einen,
    Tacker und Gummiband nur auf Stufe 1, 3 und 5, sonst wird der Tag zu leicht. */
 export const extraShots = (k) => (k === 'blaster' ? pl('magazine') : ceil(pl('magazine') / 2));
+/* Aktenwagen: größere Geschosse */
+export const sizeFactor = () => 1 + 0.1 * pl('filecart');
+export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
+export const gearSlots = (character = game.character) => character.gear || SLOTS;
 export const rangeFactor = () => (1 + 0.08 * pl('wateringcan')) * (game.character.range || 1);

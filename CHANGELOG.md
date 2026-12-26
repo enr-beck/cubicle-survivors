@@ -4,6 +4,17 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.43] - 2026-12-26
+
+### Added
+- New weapon **Briefcase**: flies to the nearest enemy and comes back, hitting both ways. With the new File Cart, which makes projectiles bigger, it can be promoted to the Wheeled Suitcase, which drags enemies away from you. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+- New character Sales rep, who carries five weapons but only three pieces of gear. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+- The new achievement “Clean bill of health” (defeat the boss without needing the sick note) unlocks the briefcase and the file cart. The daily shift has both from 1 January 2027. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+
+### Changed
+- You now also need the sales rep for the achievement “Company outing”. If you already have it, you keep it. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+- The “Promotion round” target asks the sales rep for three weapons instead of four, which is all they can promote. ([#40](https://github.com/enr-beck/cubicle-survivors/pull/40))
+
 ## [0.1.42] - 2026-12-26
 
 ### Added

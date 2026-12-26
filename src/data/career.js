@@ -8,6 +8,7 @@ export const ACHIEVEMENTS = {
   meeting: { w: 'mail' },
   manager: { w: 'plant' },
   rush: { w: 'blaster', after: 'manager' },
+  fit: { w: 'briefcase' },
   paperjam: { g: 100 },
   greenthumb: { g: 200 },
   smokebreak: { g: 120 },
@@ -26,8 +27,10 @@ export const ACHIEVEMENTS = {
   allstaff: { g: 1000 },
 };
 /* hp: Leben, v: Tempo, mag: Sammelweite, cd: Ladezeit, dmg: Schaden,
-   xp: Erfahrung, range: Reichweite, pay: Gehalt, regen: Heilung pro Sekunde, rolls: zusätzliches Mischen.
+   xp: Erfahrung, range: Reichweite, pay: Gehalt, regen: Heilung pro Sekunde, rolls: zusätzliches Mischen,
+   weapons und gear: Plätze für Waffen und Ausstattung, wenn es nicht SLOTS sind.
    unlock: Aufgabe mit der Startwaffe, 'promote' befördert sie, 'win' besiegt damit befördert den Boss um 17 Uhr */
+export const SLOTS = 4;
 export const CHARACTERS = {
   hero: {
     c: '#ffd94a',
@@ -109,6 +112,15 @@ export const CHARACTERS = {
     v: 1,
     cd: 0.75,
     dmg: 0.85,
+    unlock: 'win',
+  },
+  salesrep: {
+    c: '#b8c6da',
+    w: 'briefcase',
+    hp: 100,
+    v: 1,
+    weapons: 5,
+    gear: 3,
     unlock: 'win',
   },
 };

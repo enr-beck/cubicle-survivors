@@ -93,7 +93,7 @@ const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
-const { spawn, hit, RUSH_KILLS } = await import('../src/game/combat.js');
+const { spawn, hit, hurt, RUSH_KILLS } = await import('../src/game/combat.js');
 const { bossAt, daySection } = await import('../src/game/schedule.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
@@ -104,6 +104,7 @@ const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE } = await import('../src/da
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
+const { goalText } = await import('../src/game/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES } = await import('../src/graphics/badges.js');
 const { ART } = await import('../src/graphics/art.js');
@@ -159,19 +160,24 @@ const fight = (k, place = 'server') => {
   p.w = {};
   return { p, boss: (game.boss = spawn(k, 200, 0)) };
 };
-/* Eine Runde, in der nichts von selbst passiert: keine Waffen, kein Nachschub, keine Ereignisse. */
-const startIdle = () => {
+/* Eine Runde mit dieser Figur und ihrer Startwaffe, ohne Nachschub und Ereignisse. options ändert den Spielstand. */
+const startAs = (character, options, shift) => {
   const idle = () => [0, 0];
   idle.manual = true;
   test.bot(idle);
-  Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
-  test.S.achievements = [];
-  test.reset();
+  Object.assign(test.S, { character, day: 0, place: 'office', upgrades: {}, achievements: [] });
+  Object.assign(test.S, options);
+  test.reset(shift);
   game.spawnT = game.rushT = game.evT = 1e9;
+  game.hour = 0;
+  return game.p;
+};
+/* Eine Runde, in der nichts von selbst passiert: auch keine Waffen. */
+const startIdle = () => {
+  startAs('hero');
   game.p.w = {};
   game.p.hp = game.p.mh = 1e9;
   game.p.need = 1e9;
-  game.hour = 0;
   return game.p;
 };
 const run = (seconds) => {
@@ -416,7 +422,121 @@ const CHECKS = {
         weapon,
       );
   },
+  'Aktenkoffer: Er kehrt zurück und trifft auf beiden Wegen'() {
+    const p = startAs('salesrep'),
+      e = spawn('manager', 130, 0);
+    e.v = 0;
+    p.inv = 1e6;
+    let hits = 0,
+      hp = e.hp,
+      farthest = 0;
+    while (!test.cases.length) step();
+    /* nur diesen einen Wurf beobachten */
+    p.cd.briefcase = 1e6;
+    while (test.cases.length) {
+      step();
+      if (e.hp < hp) hits++;
+      hp = e.hp;
+      if (test.cases.length) farthest = Math.max(farthest, test.cases[0].x);
+    }
+    assert.strictEqual(hits, 2);
+    assert(Math.abs(farthest - WEAPONS.WEAP.briefcase.s[0][3]) < 25, farthest);
+  },
+  'Rollkoffer: Er zieht Gegner von der Spielfigur weg, aber nie zu ihr hin, und Bosse gar nicht'() {
+    /* Wie weit ist ein Gegner nach Hinweg und Rückweg von der Spielfigur entfernt? */
+    const dragged = (k) => {
+      const p = startAs('salesrep');
+      p.w.briefcase = 6;
+      p.inv = 1e6;
+      const e = spawn(k, 90, 0);
+      e.v = 0;
+      e.hp = e.mh = 1e6;
+      while (!test.cases.length) step();
+      p.cd.briefcase = 1e6;
+      while (!test.cases[0].back) step();
+      e.kx = e.ky = 0;
+      const out = e.x;
+      while (test.cases.length) step();
+      return [out, e.x];
+    };
+    const [out, home] = dragged('binder');
+    assert(out > 200, out);
+    assert(home >= out - 5, home);
+    assert(dragged('manager')[0] < 110);
+  },
+  'Aktenwagen: Er macht Geschosse größer'() {
+    const radius = (filecart) => {
+      startAs('hero').p = { filecart };
+      spawn('manager', 420, 0).v = 0;
+      while (!test.shots.length) step();
+      return test.shots[0].r;
+    };
+    assert.strictEqual(radius(5), radius(0) * 1.5);
+  },
+  'Waffen: Den Aktenkoffer gibt es für einen Sieg über den Chef ohne Krankenschein'() {
+    const earned = (upgrades, used, place = 'office', win = true) => {
+      startAs('hero', { place, upgrades });
+      if (used) {
+        hurt(1e6);
+        assert.strictEqual(test.s.state, 'play');
+      }
+      test.finish(win);
+      return test.S.achievements.includes('fit');
+    };
+    assert.strictEqual(earned({}, false), true);
+    assert.strictEqual(earned({ sicknote: 1 }, false), true);
+    assert.strictEqual(earned({ sicknote: 1 }, true), false);
+    assert.strictEqual(earned({}, false, 'server'), false);
+    assert.strictEqual(earned({}, false, 'office', false), false);
+  },
+  'Außendienstler: Er trägt fünf Waffen und drei Ausstattungen, alle anderen vier und vier'() {
+    const achievements = Object.keys(CAREER.ACHIEVEMENTS);
+    /* Nimmt so lange Neues, bis nichts Neues mehr angeboten wird */
+    const carried = (character, shift) => {
+      const p = startAs(character, { achievements: [...achievements] }, shift);
+      for (let i = 0; i < 250; i++) {
+        p.xp = p.need;
+        p.inv = 1e6;
+        step();
+        test.choose(
+          Math.max(
+            0,
+            test.deal.findIndex((o) => !o.x && !p.w[o.k] && !p.p[o.k]),
+          ),
+        );
+      }
+      return [p.w, p.p].map((o) => Object.keys(o).length);
+    };
+    assert.deepStrictEqual(carried('hero'), [4, 4]);
+    assert.deepStrictEqual(carried('salesrep'), [5, 3]);
+    const shift = { ...day(2027, 3, 3), character: 'salesrep' };
+    assert.deepStrictEqual(carried('hero', shift), [5, 3]);
+    assert.deepStrictEqual(
+      traits('salesrep').map((o) => [o.text, o.good]),
+      [
+        ['+1 Waffenplatz', true],
+        ['−1 Ausstattungsplatz', false],
+      ],
+    );
+  },
+  'Beförderungsrunde: Der Außendienstler muss nur so viele Waffen befördern, wie er kann'() {
+    const settled = (character, promoted) => {
+      const p = startAs(character, { money: 1000, goal: { k: 'promotions', stake: 100 } });
+      Object.keys(WEAPONS.WEAP)
+        .slice(0, promoted)
+        .forEach((k) => (p.w[k] = 6));
+      test.finish(true);
+      return game.goal.status;
+    };
+    assert.strictEqual(settled('hero', 3), 'failed');
+    assert.strictEqual(settled('hero', 4), 'done');
+    assert.strictEqual(settled('salesrep', 2), 'failed');
+    assert.strictEqual(settled('salesrep', 3), 'done');
+    assert(goalText('promotions', CAREER.CHARACTERS.salesrep).includes('3'));
+    assert(goalText('promotions', CAREER.CHARACTERS.hero).includes('4'));
+  },
   'Tägliche Schicht: Neue Waffen kommen erst ab ihrem Startdatum vor'() {
+    const added = ['blaster', 'magazine', 'briefcase', 'filecart'];
     const idle = () => [0, 0];
     idle.manual = true;
     test.bot(idle);
@@ -429,10 +549,10 @@ const CHECKS = {
         test.update(1 / 30);
         for (const o of test.deal) found.add(o.k);
       }
-      return ['blaster', 'magazine'].filter((k) => found.has(k));
+      return added.filter((k) => found.has(k));
     };
     assert.deepStrictEqual(offered(new Date(2026, 11, 31)), []);
-    assert.deepStrictEqual(offered(new Date(2027, 11, 31)), ['blaster', 'magazine']);
+    assert.deepStrictEqual(offered(new Date(2027, 11, 31)), added);
   },
   'Kleine Boni: Sie kommen erst, wenn Waffen und Ausstattung voll sind, und stapeln sich'() {
     const idle = () => [0, 0];
@@ -677,8 +797,8 @@ const CHECKS = {
     const all = Object.keys(CAREER.CHARACTERS);
     assert.deepStrictEqual(win('it', ['hero', 'intern', 'janitor']), ['team']);
     assert.deepStrictEqual(win('barista', ['hero', 'intern', 'janitor']), []);
-    assert.deepStrictEqual(win('student', all.slice(0, -1)), ['team', 'allstaff']);
-    assert.deepStrictEqual(win('student', all.slice(0, -2)), ['team']);
+    assert.deepStrictEqual(win(all.at(-1), all.slice(0, -1)), ['team', 'allstaff']);
+    assert.deepStrictEqual(win(all.at(-1), all.slice(0, -2)), ['team']);
     /* wer den Erfolg schon mit weniger Figuren geschafft hat, behält ihn */
     const saved = JSON.stringify({ version: 2, achievements: ['allstaff'], winners: ['hero'] });
     assert.deepStrictEqual(loadSave({ [NEW_KEY]: saved }).achievements, ['allstaff']);
