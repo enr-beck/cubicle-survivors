@@ -79,6 +79,7 @@ export function sfx(k) {
     for (const i of [0, 1, 2]) tone(300 - i * 40, t + i * 0.16, 0.18, 0.07, 'sine', 200);
   if (k === 'gavel') for (const i of [0, 1]) tone(340, t + i * 0.15, 0.09, 0.16, 'triangle', 120);
   if (k === 'pen') tone(1700, t, 0.22, 0.07, 'sawtooth', 500);
+  if (k === 'gust') tone(520, t, 0.26, 0.025, 'triangle', 210);
   if (k === 'thud') tone(150, t, 0.16, 0.2, 'triangle', 55);
   if (k === 'belt') tone(95, t, 1.4, 0.07, 'sawtooth', 130);
   if (k === 'scan') tone(760, t, 2.2, 0.035, 'square', 900);

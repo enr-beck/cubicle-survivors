@@ -20,6 +20,7 @@ import { dogMove, tubeAttack } from './mailroom-bosses.js';
 import { golfMove, shredderAttack } from './executive-bosses.js';
 import { coffeeAttack } from './office-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
+import { FADE, frozen } from './fan.js';
 import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
 import { burst } from './debris.js';
 
@@ -114,6 +115,7 @@ export function brain(e, dt) {
     e.fl -= dt;
     return;
   }
+  if (frozen(e, dt)) return;
   const dx = game.p.x - e.x,
     dy = game.p.y - e.y,
     d = hypot(dx, dy) || 1;
@@ -301,7 +303,7 @@ export function brain(e, dt) {
   e.x += (cos(a) * v + e.kx) * dt;
   e.y += (sin(a) * v + e.ky) * dt;
   if (!e.f.fly && !e.f.boss) carry(e, dt);
-  const q = max(0, 1 - dt * 7);
+  const q = max(0, 1 - dt * FADE);
   e.kx *= q;
   e.ky *= q;
   e.fl -= dt;

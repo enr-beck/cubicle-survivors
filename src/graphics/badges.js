@@ -244,29 +244,6 @@ export const BADGES = {
     box(c, -18, -24, 36, 12, 2, '#fff');
     for (const x of [-11, -3.7, 3.7, 11]) dot(c, x, -18, 2.5, INK);
   },
-  /* Screen with an update arrow */
-  update: (c) => {
-    box(c, -5, -14, 10, 9, 0, '#8b8494');
-    box(c, -14, -7, 28, 5, 2, '#8b8494');
-    box(c, -27, -53, 54, 40, 5, '#3d8ac4');
-    c.save();
-    c.lineWidth = 4.5;
-    c.strokeStyle = '#fff';
-    c.beginPath();
-    c.arc(0, -33, 11, -0.2, PI * 1.55);
-    c.stroke();
-    c.restore();
-    poly(
-      c,
-      [
-        [-1, -51],
-        [9, -43.5],
-        [-1, -37],
-      ],
-      '#fff',
-      false,
-    );
-  },
   /* Glass without a single spot */
   dishwasher: (c) => {
     curl(c, '#bfe6fb', 'M-16-52L12-52L7-5L-11-5Z');
