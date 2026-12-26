@@ -514,6 +514,27 @@ export const BADGES = {
       '#dc3a35',
     );
   },
+  /* small car driving into the sunset */
+  carpark: (c) => {
+    dot(c, 0, -30, 19, '#ffb04a', true);
+    box(c, -26, -14, 52, 11, 2, '#6e7784');
+    curl(
+      c,
+      '#dc3a35',
+      'M-21-12V-20Q-21-25-15-26L-9-36Q-7-39-3-39H6Q10-39 12-36L17-26Q22-25 22-20V-12Z',
+    );
+    poly(
+      c,
+      [
+        [-8, -26],
+        [-4, -34],
+        [7, -34],
+        [12, -26],
+      ],
+      '#bfe3f2',
+    );
+    for (const x of [-11, 12]) dot(c, x, -10, 5.5, '#4b4562', true);
+  },
   /* three stars as on promoted weapons */
   triple: (c) => {
     star(c, -14, -17, 14);

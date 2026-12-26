@@ -130,6 +130,8 @@ export const FOE = {
   rollshelf: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
   privacy: { hp: 4000, v: 66, dm: 21, r: 40, xp: 80, boss: true },
   archivist: { hp: 19000, v: 52, dm: 24, r: 44, xp: 120, boss: true },
+  /* car park only: the boss's company car instead of the boss, who gets out in the end, see COMPANY_CAR */
+  companycar: { hp: 20000, v: 125, dm: 24, r: 50, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
 };
 /* Paper clip thief: carries at most max clips, flees when closer than shy and is
@@ -296,6 +298,31 @@ export const ARCHIVIST = {
     foeDm: 40,
   },
   hide: { lanterns: 3, last: 3, away: 250, stop: 120, v: 62, burst: 9, speed: 175 },
+};
+/* The boss's company car. Times in seconds, warn is always the announcement, distances in pixels. turn and pass as in GOLF.
+   keep: share of the health at which the engine gives out and the boss continues on foot, out: his break after that.
+   throttle: runs in a straight line one after the other, the skid marks stay for skid seconds and are slippery.
+   flash: two cones of the headlights flash count times for live seconds. half is half the angle of one, apart its
+   distance from the middle. convoy: cars side by side on this many lanes, gap apart, come from the distance away.
+   One lane next to the player stays free. wreck: half the width and height of what is left of the car. */
+export const COMPANY_CAR = {
+  turn: 1.6,
+  pass: 230,
+  keep: 0.3,
+  out: 1.6,
+  throttle: { runs: 3, warn: 0.75, length: 620, v: 780, skid: 3, foeDm: 60 },
+  flash: {
+    count: 2,
+    warn: 1.1,
+    live: 0.25,
+    length: 430,
+    half: 0.3,
+    apart: 0.44,
+    dm: 17,
+    foeDm: 40,
+  },
+  convoy: { lanes: 5, gap: 112, warn: 1.2, away: 780, v: 620, dm: 17, foeDm: 70 },
+  wreck: { w: 84, h: 24 },
 };
 /* The board: only the member who has the floor takes full damage, the others take the share guard.
    turn: how long a member keeps the floor while one, two or three are left. warn: announcement,
