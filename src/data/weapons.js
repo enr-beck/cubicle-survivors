@@ -234,7 +234,7 @@ export const VARIANT_PRICE = 300;
 export const VARIANTS = {
   stapler: {
     heavyduty: { c: '#5b8bd0', times: { dmg: 2.2, cd: 2 }, plus: { pierce: 2 }, size: 1.5 },
-    plier: { c: '#5fb573', times: { dmg: 0.62, cd: 0.6 }, size: 0.8 },
+    plier: { c: '#5fb573', times: { dmg: 0.58, cd: 0.6 }, size: 0.8 },
   },
   mugs: {
     espresso: {
@@ -245,18 +245,18 @@ export const VARIANTS = {
     },
     jumbo: {
       c: '#7fb8e8',
-      times: { reach: 1.25, spin: 0.75, dmg: 1.25 },
+      times: { reach: 1.25, spin: 0.6, dmg: 1.2 },
       plus: { count: -1 },
-      size: 1.35,
+      size: 1.15,
     },
   },
   punch: {
     singlehole: { c: '#5fb573', times: { count: 0.6, dmg: 1.5 }, spread: 0.3, flight: 1.5 },
-    confetti: { c: '#e58ac0', times: { count: 1.3, cd: 1.3 }, circle: true },
+    confetti: { c: '#e58ac0', times: { count: 1.2, cd: 1.5 }, circle: true },
   },
   spill: {
-    ristretto: { c: '#d0584a', times: { reach: 0.75, dmg: 2.1 } },
-    filter: { c: '#d9b26a', times: { reach: 1.35, dmg: 0.55, duration: 1.2 } },
+    ristretto: { c: '#d0584a', times: { reach: 0.8, dmg: 2.1 } },
+    filter: { c: '#d9b26a', times: { reach: 1.35, dmg: 0.65, duration: 1.2 } },
   },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
