@@ -1726,6 +1726,10 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
+  'Schreibtische: Alle drei sind gleich groß, damit das Hindernis zum Bild passt'() {
+    for (const k of ['desk2', 'desk3'])
+      assert.deepStrictEqual(ART[k].slice(0, 2), ART.desk.slice(0, 2), k);
+  },
   'Titelbild: Es zeigt Boss, Gegner und Möbel des gewählten Stockwerks'() {
     const stand = (place) => titleCast(place).map((o) => o.k);
     for (const place in DAYS.PLACES) {
