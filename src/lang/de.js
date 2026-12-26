@@ -26,6 +26,8 @@ export default {
     effectsLow: 'Wenig',
     effectsFull: 'Voll',
     effectsHint: 'Wenig: ohne Licht, Leuchten und Zeitlupe. Hilft, wenn das Spiel ruckelt.',
+    webgl: 'Grafikkarte (Versuch)',
+    webglHint: 'Mehr Leuchten, Verzerrungen bei Druckwelle, Feueralarm und Hacker.',
     shake: 'Bildschirmwackeln',
     copyResult: 'Ergebnis kopieren',
     shareLabel: 'Ergebnis zum Teilen',

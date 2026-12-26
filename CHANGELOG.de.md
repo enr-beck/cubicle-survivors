@@ -2,13 +2,18 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.55] - 2026-12-26
+## [0.1.56] - 2026-12-26
 
 ### Neu
 - Ausweichrolle: Mit der Leertaste, A am Controller oder dem neuen Knopf auf dem Handy rollst du auf dem Bürostuhl ein kurzes Stück. Dabei kann dir nichts passieren, und der Ring unter dir zeigt, wann du wieder rollen kannst. In der täglichen Schicht gibt es sie ab dem 1. Januar 2027.
 
 ### Geändert
 - Gegner halten zum Ausgleich 8 % mehr aus, in der Kantine 18 %. Bosse bleiben gleich.
+
+## [0.1.55] - 2026-12-26
+
+### Neu
+- Neue Einstellung „Grafikkarte (Versuch)“: mehr Leuchten, und Druckwellen, Feueralarm und Hacker verzerren das Bild. Von selbst ist sie aus.
 
 ## [0.1.54] - 2026-12-26
 

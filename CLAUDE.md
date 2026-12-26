@@ -22,7 +22,7 @@
 - `src/data/`: Waffen, Gegner, Tagesablauf, Stockwerke, Figuren, Shop, Outfits, Böden, Ziele der Zielvereinbarung, Grenzwerte der Statistik, Musikstücke, Erfolge und worin Gegner zerfallen (`debris.js`) als reine Daten
 - `src/game/`: Spiellogik, `update.js` ist ein Zeitschritt
 - `src/game/roll.js`: Ausweichrolle, Werte in `ROLL` in `src/data/days.js`
-- `src/graphics/`: Figuren (`art.js`), Outfits (`outfits.js`), Bilder der Erfolge (`badges.js`), Böden zum Kaufen (`floors.js`), Kleinkram am Boden (`decor.js`), Licht, Leuchten, Spuren und Teilchen (`effects.js`, abschaltbar über `level.js`) und Zeichnen (`render.js`)
+- `src/graphics/`: Figuren (`art.js`), Outfits (`outfits.js`), Bilder der Erfolge (`badges.js`), Böden zum Kaufen (`floors.js`), Kleinkram am Boden (`decor.js`), Licht, Leuchten, Spuren und Teilchen (`effects.js`, abschaltbar über `level.js`), Nachbearbeitung mit WebGL (`post.js`) und Zeichnen (`render.js`)
 - `src/ui/`: Bildschirme und Anzeigen
 - `src/pwa.js`, `src/service-worker.js`: installierbare App, Offline-Betrieb und Aktualisierung. Die Dateiliste setzt `vite.config.js` beim Build ein
 - `public/`: Manifest und App-Symbole, werden unverändert in den Build kopiert

@@ -43,7 +43,7 @@ Offene Ideen stehen im [Backlog](planning/backlog.md), bisherige Entscheidungen 
 
 ## Technik
 
-HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`. Grafik entsteht per Canvas 2D, Sounds per Web Audio. Spielstände liegen im `localStorage` des Browsers. Die Schriften (Barlow, Barlow Condensed und Kalam) kommen über [Fontsource](https://fontsource.org) in den Build, das Spiel lädt also nichts von fremden Servern.
+HTML, CSS und JavaScript ohne Bibliotheken, aufgeteilt in ES-Module unter `src/`. Grafik entsteht per Canvas 2D, auf Wunsch mit Nachbearbeitung per WebGL, Sounds per Web Audio. Spielstände liegen im `localStorage` des Browsers. Die Schriften (Barlow, Barlow Condensed und Kalam) kommen über [Fontsource](https://fontsource.org) in den Build, das Spiel lädt also nichts von fremden Servern.
 
 | Ort | Inhalt |
 |---|---|

@@ -4,13 +4,18 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.56] - 2026-12-26
+
+### Added
+- Dodge roll: press the space bar, A on a controller or the new button on a phone to roll a short way on your office chair. Nothing can hurt you while you roll, and the ring at your feet shows when you can roll again. The daily shift has it from 1 January 2027. ([#56](https://github.com/enr-beck/cubicle-survivors/pull/56))
+
+### Changed
+- Enemies can take 8% more damage, 18% in the canteen, to make up for the dodge roll. Bosses stay the same. ([#56](https://github.com/enr-beck/cubicle-survivors/pull/56))
+
 ## [0.1.55] - 2026-12-26
 
 ### Added
-- Dodge roll: press the space bar, A on a controller or the new button on a phone to roll a short way on your office chair. Nothing can hurt you while you roll, and the ring at your feet shows when you can roll again. The daily shift has it from 1 January 2027. ([#55](https://github.com/enr-beck/cubicle-survivors/pull/55))
-
-### Changed
-- Enemies can take 8% more damage, 18% in the canteen, to make up for the dodge roll. Bosses stay the same. ([#55](https://github.com/enr-beck/cubicle-survivors/pull/55))
+- New trial setting “Graphics card”: more glow, and shockwaves, the fire alarm and the hacker distort the picture. Off by default. ([#54](https://github.com/enr-beck/cubicle-survivors/pull/54))
 
 ## [0.1.54] - 2026-12-26
 
