@@ -33,13 +33,11 @@ Jede Waffe bekommt eine Ausstattung, eine Superwaffe, eine eigene Figur und eine
 | Waffe | Wirkung | Ausstattung | Superwaffe | Figur |
 |---|---|---|---|---|
 | Haftnotizen | kleben an Gegnern, bremsen sie und platzen dann | Textmarker: mehr kritische Treffer | Zettelwirtschaft: springt auf Nachbarn über | Projektmanagerin |
-| Aktenkoffer | fliegt als Bumerang hin und zurück | Aktenwagen: Geschosse werden größer | Rollkoffer: zieht Gegner mit | Außendienstler |
 | Ventilator | bläst Gegner in einem Kegel weg | Verlängerungskabel: stärkerer Rückstoß | Klimaanlage: friert Gegner kurz ein | Haustechnikerin |
 
 | Waffe | Mögliche Aufgabe zum Freischalten |
 |---|---|
 | Haftnotizen | drei Ausstattungen auf Stufe 5 bringen |
-| Aktenkoffer | den Chef im Großraumbüro ohne Krankenschein besiegen |
 | Ventilator | im Serverraum gewinnen |
 
 - **Reihenfolge:** eine Waffe nach der anderen, jeweils mit dem Bot nachgemessen.
