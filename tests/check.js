@@ -1799,6 +1799,20 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'end');
     assert(test.S.achievements.includes('canteen'));
   },
+  'Zeichnungen: Kein Name ist doppelt, sonst ersetzt die zweite still die erste'() {
+    for (const file of ['art', 'badges', 'outfits']) {
+      const url = new URL(`../src/graphics/${file}.js`, import.meta.url),
+        names = [...readFileSync(url, 'utf8').matchAll(/^ {2}(\w+)(?:: |\(.*\) \{$)/gm)].map(
+          (m) => m[1],
+        );
+      assert(names.length > 5, file);
+      assert.deepStrictEqual(
+        names.filter((k, i) => names.indexOf(k) !== i),
+        [],
+        file,
+      );
+    }
+  },
   'Titelbild: Es zeigt Boss, Gegner und Möbel des gewählten Stockwerks'() {
     const stand = (place) => titleCast(place).map((o) => o.k);
     for (const place in DAYS.PLACES) {
