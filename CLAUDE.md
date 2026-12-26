@@ -36,7 +36,7 @@
 - `tests/environment.js`: loads the game in Node, with stand-ins for screen, sound and storage
 - `tests/browser/`: Playwright tests for the build in a real browser, in desktop and phone size (`playwright.config.js`)
 
-Vite builds the game into `dist/`. `.github/workflows/ci.yml` checks every push and, on `main`, publishes exactly the build that was checked. The game itself uses no libraries.
+Vite builds the game into `dist/`. `.github/workflows/ci.yml` checks every push that changes more than Markdown files (the two changelogs count, the game shows them) and, on `main`, publishes exactly the build that was checked. The game itself uses no libraries.
 
 The tests control the game through `window.test` (only with `#test` in the address). If you rename something there, adjust the tests too.
 
@@ -52,7 +52,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **New game rule, new check** in `tests/check.js`.
 
 ## Checking
-- **After every change to the game or the tests:** `node tests/check.js` (a few seconds) and `npm run format`. On every push, CI checks the formatting, the game rules and the build in the browser.
+- **After every change to the game or the tests:** `node tests/check.js` (a few seconds) and `npm run format`. CI then checks the formatting, the game rules and the build in the browser.
 - **After changes to enemies, weapons, upgrades or events:** measure the difficulty before and after, for example with `node tests/simulation.js --rounds 100`, and compare it with the reference values in `planning/decisions.md`. Every floor has a target there that it should keep. 40 runs take about a minute, small differences are chance.
 - **After changes to visuals or controls:** look at it in the browser with `npm run dev`, also in phone size with touch. Then run `npm run test:browser` (about 20 seconds), once preceded by `npx playwright install chromium`.
 - **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.js`.
