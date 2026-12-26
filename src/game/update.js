@@ -34,6 +34,7 @@ import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, enterBoss, txt } from './combat.js';
 import { fire } from './attacks.js';
+import { afflict, scald, updateStatus } from './status.js';
 import { updateNotes } from './sticky.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
@@ -321,6 +322,7 @@ export function update(dt) {
   }
   flyCases(dt);
   updateNotes(dt);
+  updateStatus(dt);
   for (const o of game.bands) {
     o.t -= dt;
     o.px = o.x;
@@ -389,6 +391,7 @@ export function update(dt) {
       near(o.x, o.y, o.r, (e) => {
         if (hypot(e.x - o.x, (e.y + e.r * 0.6 - o.y) * 1.5) < o.r + e.r * 0.4) {
           if (o.slow) e.slow = 0.5;
+          scald(e, o.d);
           hit(e, o.d * 0.35, 'spill');
         }
       });
@@ -402,6 +405,7 @@ export function update(dt) {
       const d = hypot(e.x - w.x, e.y - w.y);
       if (!w.h.has(e) && d < w.r + e.r) {
         w.h.add(e);
+        afflict(e, 'confused');
         hit(e, w.d, 'mail', ((e.x - w.x) / d) * 330, ((e.y - w.y) / d) * 330);
       }
     });

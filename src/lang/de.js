@@ -133,6 +133,19 @@ export default {
     sandwich: 'Butterbrot',
     sandwichText: (n) => 'Heilt ' + n + ' Leben.',
     neededFor: (weapon) => 'Nötig, um „' + weapon + '“ zu befördern.',
+    /* names: the weapons that benefit, or the one that causes the status */
+    causes: {
+      stuck: (names) => 'Festgeklebte Gegner nehmen 25\u00a0% mehr Schaden von: ' + names + '.',
+      scalded: (names) =>
+        'Verbrüht Gegner. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
+      confused: (names) =>
+        'Verwirrt Gegner. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
+    },
+    benefits: {
+      stuck: (names) => '25\u00a0% mehr Schaden an Festgeklebten (' + names + ').',
+      scalded: (names) => '25\u00a0% mehr Schaden an Verbrühten (' + names + ').',
+      confused: (names) => '25\u00a0% mehr Schaden an Verwirrten (' + names + ').',
+    },
     evolvesWith: (gear) => 'Danach mit „' + gear + '“ beförderbar.',
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
     veto: (n) => 'Streichen (' + n + ' übrig)',

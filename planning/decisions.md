@@ -16,7 +16,7 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 | Server room | 40% | 68 of 160 (43%) | 86 of 160 | 1.08 | 1.2 |
 | Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
 | Mail room | 25% | 80 of 320 (25%) | 93 of 320 | 1.37 | 1.32 |
-| Executive floor | 20 to 25% | 73 of 320 (23%) | 59 of 160 | 1.45 | 1.4 |
+| Executive floor | 20 to 25% | 48 of 200 (24%) | 84 of 280 | 1.52 | 1.4 |
 
 - **Executive floor measured again:** Until version 0.1.81 the bot could not see the board's price line and red pencil, although this file said so, because `test.s` in `src/main.js` did not pass them on. The 21% of the first measurement came from that. With them it won 59 of 160 (37%) with damage 1.22 and number 1.32, more often than in the canteen. With damage 1.32 and 1.35 and number 1.36 it was 39 and 53 of 160.
 - **Mail room with its own bosses:** The meeting had called helpers, the guard dog comes alone. With the values of step 1 (damage 1.2, number 1.28) and a slower dog the bot therefore won 62 of 160 (39%). With damage 1.32 and number 1.32 it was 93 of 320 (29%), with the current 1.37 it is 80 of 320. Its own enemies have the same values as those of the office and change nothing.
@@ -368,7 +368,7 @@ Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The c
 - **Highlighter:** 6 percentage points more chance of critical hits per level, on top of the 8% everyone has. It helps every weapon, at level 5 by about 28% more damage on average, about half as much as the Tie Pin.
 - **Colour:** pink, so that nobody takes them for the yellow sticky notes among the enemies.
 - **Unlocking:** three pieces of gear at level 5 in one run, with the achievement "Fully equipped". The smart bot managed it in 12 of 30 runs in the open-plan office, the random one in 3.
-- **Status effects:** Being stuck is the first one. Which weapons should benefit from it is in the [backlog](backlog.md#status-effects).
+- **Status effects:** Being stuck is one of the three [status effects](#status-effects).
 
 Measured with the smart bot and the office clerk, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
 
@@ -381,6 +381,33 @@ Measured with the smart bot and the office clerk, all weapons, without purchases
 | Executive floor | 73 of 320 | 31 of 120 |
 
 The run in the open-plan office still had the first values, with 4 to 9% more damage at levels 1 to 3. With them and with 90 health and 10% critical hits, the project manager won 50 of 80 runs. Built in with 85 health and 8%, it is 69 of 120 (57%), between office clerk and janitor.
+
+## Status effects
+Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.
+
+| Status | Caused by | What it does | 25% more damage from |
+|---|---|---|---|
+| Stuck | Sticky Notes, as long as a note sticks | slows down | Stapler, Hole Punch |
+| Scalded | Spilled Coffee, 2 seconds after leaving the puddle | keeps burning with 30% of the puddle's damage | Potted Plant, Laser Pointer |
+| Confused | Mass Email, 1 second | stumbles in a random direction | Rubber Band, Office Chair |
+
+- **Same bonus for every pair:** easy to remember. Several statuses at once do not add up, no weapon benefits from more than one.
+- **Bosses:** take the extra damage and burn, but are neither slowed down nor confused.
+- **Display:** red drops above scalded enemies, violet stars around confused ones, the note itself on stuck ones. Extra damage has turquoise numbers. The cards of new weapons and the explanations in the sidebar name the matching weapons.
+- **All three in one pull request:** planned were several. This way the floors only had to be measured and balanced once.
+
+Measured with the smart bot and the office clerk, all weapons, without purchases:
+
+| Place | Before | After |
+|---|---|---|
+| Open-plan office | 50 of 100 | 49 of 100 |
+| Server room | 45 of 120 | 45 of 120 |
+| Canteen | 68 of 260 | 58 of 160 |
+| Mail room | 37 of 120 | 26 of 120 |
+| Executive floor | 31 of 120 | 84 of 280 |
+| Executive floor, damage 1.52 instead of 1.45, built in | | 48 of 200 |
+
+The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after, now about as often as the office clerk. The bot does not pick matching weapons on purpose. Players who do will probably gain more, which is not measured. Stress levels, the boss marathon and the performance targets have not been measured again either.
 
 ## Characters
 - **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.js`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.

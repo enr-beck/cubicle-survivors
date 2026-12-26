@@ -1421,6 +1421,7 @@ export function draw(t) {
       g.globalAlpha = 1;
       poses.push([o, pose]);
       foeLight(o);
+      drawStatus(o, y, t);
       if (o.guarded) drawUmbrella(o.x + j, y);
       if (o.k === 'update') {
         const u = o.load || 0;
@@ -1632,6 +1633,52 @@ export function draw(t) {
     g.globalAlpha = 0.75;
     dotE(game.stick.x + game.stick.dx * 40, game.stick.y + game.stick.dy * 40, 24, 24, '#fbf6e9');
     g.globalAlpha = 1;
+  }
+}
+
+/* Drops above scalded enemies, stars around confused ones. Whoever is stuck wears the note itself.
+   Guests of the queue have the status at its head, the drawing only appears there. */
+function drawStatus(e, y, t) {
+  const top = y - ART[e.k][1] - 4;
+  if (e.scalded > 0)
+    for (const s of [-1, 1]) {
+      const w = calm ? 0.4 : (t * 1.4 + s * 0.25 + 1) % 1;
+      drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
+    }
+  if (e.confused > 0)
+    for (let i = 0; i < 3; i++) {
+      const q = (calm ? 0 : t * 5) + (i / 3) * TAU;
+      star(e.x + cos(q) * e.r * 0.8, top + sin(q) * 5);
+    }
+}
+function drop(x, y, alpha) {
+  g.globalAlpha = alpha;
+  for (const [r, c] of [
+    [6.5, INK],
+    [4.2, '#ff5a3c'],
+  ]) {
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(x, y - r * 1.8);
+    g.quadraticCurveTo(x + r * 1.3, y, x, y + r);
+    g.quadraticCurveTo(x - r * 1.3, y, x, y - r * 1.8);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function star(x, y) {
+  for (const [r, c] of [
+    [8, INK],
+    [4.8, '#c9a2ff'],
+  ]) {
+    g.fillStyle = c;
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const q = (i / 8) * TAU,
+        l = i % 2 ? r * 0.5 : r;
+      g.lineTo(x + cos(q) * l, y + sin(q) * l);
+    }
+    g.fill();
   }
 }
 

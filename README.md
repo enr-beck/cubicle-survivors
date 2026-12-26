@@ -42,6 +42,7 @@ Controls:
 
 - Twelve characters, one for each weapon, unlocked by tasks with that weapon
 - Eight of the twelve weapons are unlocked by achievements
+- Status effects: enemies can be stuck, scalded or confused, matching weapons then deal more damage
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
 - Outfits and floor coverings to buy, only for looks

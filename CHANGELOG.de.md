@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.90] - 2026-12-26
+
+### Neu
+- Statuseffekte: Haftnotizen kleben Gegner fest, verschütteter Kaffee verbrüht sie und die Rundmail verwirrt sie. Je zwei passende Waffen machen dann 25 % mehr Schaden, zum Beispiel der Tacker an festgeklebten Gegnern. Welche zusammenpassen, steht auf den Karten neuer Waffen und in der Seitenleiste.
+
+### Geändert
+- Verbrühte Gegner brennen noch zwei Sekunden weiter, nachdem sie die Pfütze verlassen haben, verwirrte torkeln eine Sekunde umher. Auch Bosse brennen, lassen sich aber nicht verwirren.
+- Gegner in der Chefetage machen 5 % mehr Schaden, weil die Kombinationen es leichter machen.
+
 ## [0.1.89] - 2026-12-26
 
 ### Neu

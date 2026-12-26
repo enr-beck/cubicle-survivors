@@ -174,6 +174,10 @@ export function brain(e, dt) {
       }
     }
   }
+  if (e.confused > 0 && !e.f.boss) {
+    a = e.stray + sin(e.t * 9) * 0.7;
+    v = abs(e.v) * 0.6;
+  }
   if (e.role === 'sneezer' && sneeze(e, atan2(dy, dx), d)) v = 0;
   if (e.flee > 0) v = min(v * 1.25, game.p.v * THEFT.speed);
   if (e.k === 'printer' && e.act <= 0) {

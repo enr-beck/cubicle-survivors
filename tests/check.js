@@ -101,6 +101,7 @@ const DAYS = await import('../src/data/days.js');
 const { MARATHON } = DAYS;
 const { spawn, hit, hurt, rim, target, RUSH_KILLS } = await import('../src/game/combat.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
+const { afflict } = await import('../src/game/status.js');
 const { fire } = await import('../src/game/attacks.js');
 const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
 const { DEBRIS } = await import('../src/data/debris.js');
@@ -607,6 +608,78 @@ const CHECKS = {
     };
     assert.strictEqual(reached(5), 1);
     assert.strictEqual(reached(6), 2);
+  },
+  'Status effects: matching weapons deal 25% more damage as long as the status lasts, bosses included'() {
+    startIdle();
+    for (const foe of ['binder', 'manager'])
+      for (const [k, { weapons }] of Object.entries(WEAPONS.STATUS)) {
+        const e = Object.assign(spawn(foe, 300, 0), { hp: 1e6, mh: 1e6 }),
+          /* the smallest of several hits is one without a critical hit */
+          damage = (weapon) =>
+            Math.min(
+              ...Array.from({ length: 12 }, () => {
+                const { hp } = e;
+                hit(e, 100, weapon);
+                return Math.round(hp - e.hp);
+              }),
+            );
+        for (const weapon of Object.keys(WEAPONS.WEAP)) {
+          e[k] = 0;
+          assert.strictEqual(damage(weapon), 100);
+          e[k] = 0.01;
+          assert.strictEqual(damage(weapon), weapons.includes(weapon) ? 125 : 100, weapon);
+        }
+      }
+    /* the texts name the same percentage */
+    for (const { offers } of Object.values(LANGUAGES))
+      for (const kind of ['causes', 'benefits'])
+        for (const k in WEAPONS.STATUS)
+          assert(offers[kind][k]('').includes(Math.round((WEAPONS.WEAK_POINT - 1) * 100)), k);
+  },
+  'Status effects: every weapon states what it causes and what it benefits from'() {
+    startIdle().w = { spill: 1, stapler: 1, blaster: 1 };
+    assert.match(explain('spill'), /Verbrüht.*Zimmerpflanze, Laserpointer/);
+    assert.match(explain('stapler'), /25\s% mehr Schaden an Festgeklebten \(Haftnotizen\)/);
+    assert.doesNotMatch(explain('blaster'), /25\s%/);
+  },
+  'Scalded: enemies keep burning for two seconds after leaving the puddle'() {
+    startIdle();
+    const e = Object.assign(spawn('binder', 300, 0), { v: 0, hp: 1e6, mh: 1e6 });
+    game.pools = [{ x: 300, y: 0, r: 60, d: 100, t: 0.1, n: 0.1, tick: 0, slow: false, a: 0 }];
+    run(0.2);
+    assert(e.scalded > 0);
+    const { hp } = e;
+    run(3);
+    const burnt = hp - e.hp;
+    /* 30 damage per second, critical hits may double it */
+    assert(burnt >= 44 && burnt <= 121, burnt);
+    assert(!(e.scalded > 0));
+    run(1);
+    assert.strictEqual(hp - e.hp, burnt);
+  },
+  'Confused: the mass email makes enemies stumble for a second, but not bosses'() {
+    /* How far does it get towards the player, averaged over many directions? */
+    const approach = (k, confused) => {
+      startIdle();
+      let sum = 0;
+      for (let i = 0; i < 40; i++) {
+        game.foes = [];
+        const e = Object.assign(spawn(k, 400, 0), { hp: 1e6, mh: 1e6, act: 9, v: 60 });
+        if (confused) afflict(e, 'confused');
+        run(0.5);
+        sum += 400 - e.x;
+      }
+      return sum / 40;
+    };
+    assert(approach('binder', true) < approach('binder', false) / 2);
+    assert(Math.abs(approach('manager', true) - approach('manager', false)) < 2);
+    /* and the wave really confuses */
+    startIdle();
+    const e = Object.assign(spawn('binder', 80, 0), { hp: 1e6, mh: 1e6 });
+    game.p.w = { mail: 1 };
+    game.p.inv = 1e6;
+    run(1);
+    assert(e.confused > 0 && e.stray !== undefined);
   },
   'Critical hits: highlighter and project manager make them more frequent'() {
     const chance = (character, highlighter) => {

@@ -80,7 +80,7 @@ export const PLACES = {
   },
   executive: {
     money: 2,
-    dm: 1.45,
+    dm: 1.52,
     count: 1.4,
     achievement: 'executive',
     requires: 'mailroom',

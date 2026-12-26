@@ -132,6 +132,17 @@ export default {
     sandwich: 'Sandwich',
     sandwichText: (n) => 'Restores ' + n + ' health.',
     neededFor: (weapon) => 'Needed to promote “' + weapon + '”.',
+    /* names: the weapons that benefit, or the one that causes the status */
+    causes: {
+      stuck: (names) => 'Stuck enemies take 25% more damage from: ' + names + '.',
+      scalded: (names) => 'Scalds enemies. They then take 25% more damage from: ' + names + '.',
+      confused: (names) => 'Confuses enemies. They then take 25% more damage from: ' + names + '.',
+    },
+    benefits: {
+      stuck: (names) => '25% more damage to stuck enemies (' + names + ').',
+      scalded: (names) => '25% more damage to scalded enemies (' + names + ').',
+      confused: (names) => '25% more damage to confused enemies (' + names + ').',
+    },
     evolvesWith: (gear) => 'After that, “' + gear + '” lets you promote it.',
     reroll: (n) => 'Reshuffle (' + n + ' left)',
     veto: (n) => 'Dismiss (' + n + ' left)',
