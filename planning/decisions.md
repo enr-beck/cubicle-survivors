@@ -90,7 +90,7 @@ Geschätzt statt gemessen:
 | Betriebsrat | Der Bot mischt nie neu. Angenommen ist derselbe Nutzen wie beim Veto. | 1.100 € |
 | Gehaltserhöhung | Hilft nicht beim Gewinnen. Voll ausgebaut bringt sie am normalen Tag rund 400 € mehr je Sieg und hat sich dort nach zehn Siegen bezahlt gemacht. | 3.900 € |
 
-Mit allen Upgrades, gewann der Bot am Quartalsabschluss im Serverraum 56 von 60 Runden, vor der Umstellung 92 von 100. Der Unterschied kann Zufall sein, leicht war es schon vorher. Ohne Käufe ändert sich nichts.
+Mit allen Upgrades gewann der Bot am Quartalsabschluss im Serverraum 56 von 60 Runden, vor der Umstellung 92 von 100. Der Unterschied kann Zufall sein, leicht war es schon vorher. Ohne Käufe ändert sich nichts.
 
 ### Frühere Messungen
 Vor den zehn Stufen, die acht neueren Upgrades kamen mit Version 0.1.44. Der erste Entwurf war stärker:
