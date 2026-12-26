@@ -16,6 +16,7 @@ import {
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
 import { throwNote, untagged } from './sticky.js';
+import { blow } from './fan.js';
 import { muzzleFlash } from './debris.js';
 
 export function fire(dt) {
@@ -294,6 +295,22 @@ export function fire(dt) {
           spread: evo,
         });
       sfx('shot');
+      game.p.cd[k] = s[2] * mulC();
+    }
+    if (k === 'fan') {
+      const R = s[3] * rangeFactor(),
+        e = target(R + 60);
+      if (!e) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      /* The first gust blows at the nearest enemy, the others are spread evenly in a circle */
+      const a = atan2(e.y - game.p.y, e.x - game.p.x);
+      blow(
+        Array.from({ length: s[0] }, (_, i) => a + (i / s[0]) * TAU),
+        { d: s[1], R, push: s[4], evo },
+      );
+      sfx('gust');
       game.p.cd[k] = s[2] * mulC();
     }
     if (k === 'mail') {

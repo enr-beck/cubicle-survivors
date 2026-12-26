@@ -94,7 +94,7 @@ const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
-const { BASE, critChance, game, mulD, rangeFactor } = await import('../src/state.js');
+const { BASE, critChance, game, mulD, pushFactor, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
 const { explain } = await import('../src/ui/equipment.js');
 const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
@@ -848,6 +848,99 @@ const CHECKS = {
     run(1);
     assert(e.confused > 0 && e.stray !== undefined);
   },
+  'Fan: a gust hits everyone in its cone once and shoves them away, nobody beside or behind it'() {
+    const p = startAs('hero');
+    p.w = { fan: 1 };
+    p.inv = 1e6;
+    const at = [
+        [80, 0],
+        [120, 20],
+        [0, 120],
+        [-100, 0],
+        [400, 0],
+      ],
+      foes = at.map((o) => Object.assign(spawn('binder', ...o), { v: 0, hp: 1e6, mh: 1e6 }));
+    while (!test.gusts.length) step();
+    p.cd.fan = 1e6;
+    run(2);
+    assert.deepStrictEqual(
+      foes.map((e) => e.hp < e.mh),
+      [true, true, false, false, false],
+    );
+    /* as far as the card says, neighbours may shift each other a little */
+    const { push } = Object.fromEntries(weaponValues('fan').map((o) => [o.field, o.value]));
+    assert(Math.abs(foes[0].x - 80 - push) < 15, foes[0].x);
+    assert.strictEqual(test.gusts.length, 0);
+    /* several gusts at once share whom they hit */
+    p.w.fan = 5;
+    p.cd.fan = 0;
+    Object.assign(foes[0], { x: 20, y: 0, hp: 1e6, kx: 0, ky: 0 });
+    step();
+    p.cd.fan = 1e6;
+    assert.strictEqual(test.gusts.length, 3);
+    run(1);
+    /* a critical hit deals twice the damage */
+    assert(foes[0].hp >= 1e6 - 2 * WEAPONS.WEAP.fan.s[4][1] - 1e-6);
+  },
+  'Fan: extension cord and building engineer shove further, with every weapon'() {
+    const shoved = (character, cord, weapon) => {
+      startAs(character).p = cord ? { cord } : {};
+      const e = spawn('binder', 100, 0);
+      hit(e, 1, weapon, 100, 0);
+      return e.kx;
+    };
+    const { gives } = WEAPONS.PASS.cord,
+      near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a}, expected ${b}`);
+    near(shoved('hero', 0, 'fan'), 100);
+    near(shoved('hero', 5, 'fan'), 100 + 5 * gives.push);
+    near(shoved('hero', 5, 'mugs'), 100 + 5 * gives.push);
+    near(shoved('technician', 0, 'chair'), 100 * CAREER.CHARACTERS.technician.push);
+    /* what enemies do to each other stays the same */
+    near(shoved('technician', 5, 'virus'), 100);
+  },
+  'Air conditioning: frozen enemies neither move nor hurt, bosses stay warm, and it does not last'() {
+    const p = startAs('technician'),
+      { freeze } = WEAPONS.FAN,
+      blow = () => {
+        p.cd.fan = 0;
+        step();
+        p.cd.fan = 1e6;
+        run(0.3);
+      };
+    p.w = { fan: 6 };
+    const [e, boss] = [
+      ['binder', 60],
+      ['manager', 150],
+    ].map(([k, x]) => Object.assign(spawn(k, x, 0), { hp: 1e6, mh: 1e6, act: 1e6 }));
+    blow();
+    assert(e.frozen > 0);
+    assert(!(boss.frozen > 0));
+    boss.dead = 1;
+    /* right at the player's feet */
+    Object.assign(e, { x: p.x, y: p.y, kx: 0, ky: 0 });
+    run(0.3);
+    assert.deepStrictEqual([e.x, e.y, p.hits], [p.x, p.y, 0]);
+    run(freeze);
+    assert(!(e.frozen > 0));
+    assert(p.hits > 0);
+    /* cannot be frozen again right away */
+    p.inv = 1e6;
+    blow();
+    assert(!(e.frozen > 0));
+    e.warmUntil = game.T;
+    Object.assign(e, { x: p.x + 60, y: p.y, kx: 0, ky: 0 });
+    blow();
+    assert(e.frozen > 0);
+  },
+  'Weapons: the fan and its gear are unlocked by winning in the server room'() {
+    const { achievement } = DAYS.PLACES.server;
+    startAs('hero', { place: 'server' });
+    test.finish(true);
+    assert(test.S.achievements.includes(achievement));
+    assert.strictEqual(CAREER.ACHIEVEMENTS[achievement].w, 'fan');
+    for (const o of [WEAPONS.WEAP.fan, WEAPONS.PASS.cord])
+      assert.strictEqual(o.requires, achievement);
+  },
   'Critical hits: highlighter and project manager make them more frequent'() {
     const chance = (character, highlighter) => {
       startAs(character).p = highlighter ? { highlighter } : {};
@@ -1253,6 +1346,7 @@ const CHECKS = {
       briefcase: ['cases', { dmg: 'd', reach: 'reach', size: 'r' }],
       mail: ['waves', { dmg: 'd', reach: 'R' }],
       sticky: ['notes', { dmg: 'd', reach: 'R' }],
+      fan: ['gusts', { dmg: 'd', reach: 'R', push: 'push' }],
     };
     Object.assign(test.S, { day: 0, place: 'office', character: 'gardener', upgrades: {} });
     try {
@@ -1275,8 +1369,8 @@ const CHECKS = {
             const [list, names] = TRACES[k],
               things = game[list];
             for (const [field, name] of Object.entries(names))
-              /* damage bonuses only count when hitting */
-              close(things[0][name] * (field === 'dmg' ? mulD() : 1), field);
+              /* bonuses for damage and knockback only count when hitting */
+              close(things[0][name] * ({ dmg: mulD, push: pushFactor }[field]?.() ?? 1), field);
             /* The darts of a burst follow one by one */
             if (k !== 'blaster' || level === 6) {
               if ('count' in shown) close(things.length, 'count');

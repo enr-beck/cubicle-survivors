@@ -4,6 +4,17 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.101] - 2026-12-26
+
+### Added
+- New weapon: The fan blows away whoever comes too close. You unlock it with the achievement "Update postponed" by winning in the server room. ([#101](https://github.com/enr-beck/cubicle-survivors/pull/101))
+- New gear: The extension cord makes all weapons knock enemies back further. With it, the fan gets promoted to the air conditioning, whose icy gusts briefly freeze enemies. ([#101](https://github.com/enr-beck/cubicle-survivors/pull/101))
+- New character: The building engineer starts with the fan and has 40% more knockback. ([#101](https://github.com/enr-beck/cubicle-survivors/pull/101))
+- When pausing, the table of all values also shows the knockback. ([#101](https://github.com/enr-beck/cubicle-survivors/pull/101))
+
+### Changed
+- The achievement "Update postponed" now unlocks the fan instead of paying €250. ([#101](https://github.com/enr-beck/cubicle-survivors/pull/101))
+
 ## [0.1.100] - 2026-12-26
 
 ### Added

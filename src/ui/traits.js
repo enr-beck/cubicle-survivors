@@ -68,6 +68,7 @@ export function traits(k) {
     crit: o.crit,
     cd: factor('cd'),
     range: factor('range'),
+    push: factor('push'),
     mag: factor('mag'),
     xp: factor('xp'),
     pay: factor('pay'),

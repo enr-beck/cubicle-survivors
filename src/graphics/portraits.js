@@ -1209,6 +1209,76 @@ export const PORTRAITS = {
       c.restore();
     },
   }),
+
+  /* confident look, safety helmet, hi-vis vest and a screwdriver within reach */
+  technician: bust({
+    skin: '#b5764c',
+    body: '#5c6b8a',
+    jaw: 'narrow',
+    iris: '#6b4226',
+    lid: 0.2,
+    lashes: true,
+    brows: 'M-9.2-55.2Q-5-58-.6-55.6M5.2-56.6Q9-59 13.6-55.4',
+    browColor: '#2a2030',
+    browWidth: 2,
+    behind: (c) =>
+      hair(
+        c,
+        'M-10-58Q-23-56-23-45Q-29-40-25-33Q-30-27-25-20Q-28-13-22-7Q-15-10-17-18Q-13-24-17-31Q-12-37-14-46Z',
+        '#2a2030',
+        'M-25-33Q-20-34-17-31M-25-20Q-20-21-17-18M-23-45Q-18-46-14-43',
+        'M-20-50Q-22-46-20-42M-23-36Q-24-33-22-30M-24-24Q-25-21-23-18',
+      ),
+    clothes: (c) => {
+      patch(c, 'M-7-34L-21-30L-19-4H22L24-30L10-34L1.5-20Z', '#d3e64a');
+      stroke(c, 'M-7-34L1.5-20L10-34M1.5-20V-4M-21-30L-19-4M24-30L22-4', 1.3);
+      patch(c, 'M-19.8-14.6H.8V-9.6H-19.4ZM2.2-14.6H22.8L22.4-9.6H2.2Z', '#f4f6fa');
+      stroke(c, 'M-19.8-14.6H.8M-19.4-9.6H.8M2.2-14.6H22.8M2.2-9.6H22.4', 0.8, SHADE);
+      patch(c, 'M-18-29L-13-31L-11.6-14.6H-16.6ZM21-29L16-31L14.6-14.6H19.6Z', '#f4f6fa');
+      /* screwdriver in the breast pocket */
+      box(c, 9.6, -26, 3, 8, 1.2, '#dc3a35', false);
+      form(c, 'M6.4-20H16V-15H6.4Z', '#b9cc34', null, 1);
+    },
+    front: (c) => {
+      form(
+        c,
+        'M-8-33.4Q1.5-24 11-33.4L12.4-29.4Q1.5-19.6-9.6-29.4Z',
+        '#47546f',
+        () => stroke(c, 'M-8-31Q1.5-21.8 11.4-31', 0.8, GLOW),
+        1.3,
+      );
+    },
+    face: (c) => {
+      stroke(c, 'M-2-39Q4-35.8 9.4-40', 1.5);
+      stroke(c, 'M9-41.2q1.4.4 1.6 1.8', 1);
+      stroke(c, 'M2-36.4h4', 0.8, SHADE);
+      /* smudge of oil on the cheek */
+      stroke(c, 'M-11.4-43.4l4.4-1.4M-10.6-41.6l3.2-1', 1.4, 'rgba(42,22,40,.5)');
+    },
+    hair: (c) =>
+      hair(
+        c,
+        'M-17-46Q-20-64-8-64L11-64Q21-63 18-47Q17-53 13-57Q1-61-10-56.6Q-15-53-17-46Z',
+        '#2a2030',
+        'M-15-52Q-13-58-8-60M16-52Q15-57 11-60',
+        'M-16-54Q-15-58-12-60',
+      ),
+    hat: (c) => {
+      form(c, 'M-18-58Q-19-79 1-79Q21-79 20-58Q1-62-18-58Z', '#f4f6fa', () => {
+        patch(c, 'M10-80Q18-70 15-57H24V-80Z', SHADE);
+        stroke(c, 'M-10-60Q-11-71-7-77M12-60Q13-71 9-77', 1, SHADE);
+        stroke(c, 'M-14.6-65Q-14-73-9-75.6', 2, '#fff');
+      });
+      form(c, 'M-3-80.6H5Q6.4-80.6 6.4-79V-60H-4.4V-79Q-4.4-80.6-3-80.6Z', '#dfe5f0', null, 1.3);
+      form(
+        c,
+        'M-20-60Q1-65 22-60Q27-58.4 26-55.4Q2-60.6-20-55.6Q-22-58-20-60Z',
+        '#ffd94a',
+        () => stroke(c, 'M-18-59.4Q1-63.4 21-59.4', 1, 'rgba(255,255,255,.7)'),
+        1.4,
+      );
+    },
+  }),
 };
 
 /* Finer lines for bought outfits and how far up they reach. back and over replace the simple drawings behind and in front. New outfits work without an entry. */

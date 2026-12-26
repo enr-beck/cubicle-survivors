@@ -346,7 +346,7 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 
 ## Floors
 - **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.
-- **Winning in the server room:** It brings the achievement "Update postponed" with €250 and unlocks the canteen.
+- **Winning in the server room:** It brings the achievement "Update postponed", which unlocks the [fan](#fan) and the canteen.
 - **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting. It pays 50% more and appears in about 10% of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
 
@@ -427,6 +427,27 @@ Measured with the smart bot and the office clerk, all weapons, without purchases
 
 The run in the open-plan office still had the first values, with 4 to 9% more damage at levels 1 to 3. With them and with 90 health and 10% critical hits, the project manager won 50 of 80 runs. Built in with 85 health and 8%, it is 69 of 120 (57%), between office clerk and janitor.
 
+## Fan
+Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The constants are in `FAN` in `src/data/weapons.js`.
+
+- **What it does:** Every gust is a cone that starts at the player and runs outwards. The first one blows at the nearest enemy, further ones are spread evenly in a circle. It hits everyone in it once and shoves them away. Gusts of one volley share whom they hit, otherwise an enemy right in front of the player would get all of them at once.
+- **Bosses:** are hurt, but hardly shoved, as with every weapon.
+- **Extension Cord:** 15% more knockback per level, for every weapon, so that it is not useless without the fan. Knockback is a value of its own in the table when pausing.
+- **Air Conditioning:** freezes for one second. Frozen enemies neither move nor attack and do no damage on contact. After thawing they cannot be frozen again for two seconds, otherwise they would never move. Bosses do not freeze.
+- **Not a status effect:** Only the super weapon freezes, so the card of the fan would promise something it cannot do yet. That is why no weapon deals more damage to frozen enemies.
+- **Unlocking:** winning in the server room, with the existing achievement "Update postponed". It now brings the weapon instead of €250, as with the other weapons. Whoever already has the achievement gets the fan right away.
+- **Building engineer:** 40% more knockback and 5 more health.
+- **More weapons, fewer matches:** With 13 weapons the matching gear turns up less often. Measure that before adding a fourteenth.
+
+Measured with the smart bot, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
+
+| Place | Character | Before | After |
+|---|---|---|---|
+| Open-plan office | Office clerk | 82 of 160 (51%) | 45 of 80 (56%) |
+| Open-plan office | Building engineer | | 39 of 80 (49%) |
+| Server room | Office clerk | 74 of 160 (46%) | 60 of 160 (38%) |
+| Executive floor | Office clerk | 37 of 160 (23%), earlier measurement | 35 of 160 (22%) |
+
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.
 
@@ -457,7 +478,7 @@ The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after,
 ## Characters
 - **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.js`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
 - **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
-- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the eight others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
+- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the nine others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
 - **Bonuses and penalties:** The displayed values are calculated from `src/data/career.js`, compared with the office clerk.
 - **Achievements:** "Team spirit" still only requires the first four characters, "Company outing" all of them. If a character is added, anyone who already has it keeps it, everyone else needs the new one too.
 

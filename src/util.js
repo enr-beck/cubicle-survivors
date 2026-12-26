@@ -2,8 +2,23 @@
 
 export const $ = (i) => document.getElementById(i);
 export const TAU = Math.PI * 2;
-export const { min, max, abs, sin, cos, atan2, hypot, floor, ceil, round, random, PI, sqrt, exp } =
-  Math;
+export const {
+  min,
+  max,
+  abs,
+  sin,
+  cos,
+  asin,
+  atan2,
+  hypot,
+  floor,
+  ceil,
+  round,
+  random,
+  PI,
+  sqrt,
+  exp,
+} = Math;
 export const clamp = (v, a, b) => max(a, min(b, v));
 export const rnd = (a, b) => a + random() * (b - a);
 export const pick = (a) => a[floor(random() * a.length)];

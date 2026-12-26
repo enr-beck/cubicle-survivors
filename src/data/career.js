@@ -21,7 +21,7 @@ export const ACHIEVEMENTS = {
   paperless: { g: 200 },
   cabinet: { g: 125, boss: 'cabinet' },
   hacker: { g: 150, boss: 'hacker' },
-  update: { g: 250 },
+  update: { w: 'fan' },
   dishwasher: { g: 150, boss: 'dishwasher' },
   queue: { g: 175, boss: 'queue' },
   canteen: { g: 300 },
@@ -47,7 +47,7 @@ export const ACHIEVEMENTS = {
   marathon: { g: 500 },
 };
 /* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,
-   xp: experience, crit: chance of critical hits in percentage points, range: reach, pay: pay, regen: healing per second, rolls: additional reshuffles,
+   xp: experience, crit: chance of critical hits in percentage points, range: reach, push: knockback, pay: pay, regen: healing per second, rolls: additional reshuffles,
    weapons and gear: slots for weapons and gear if they differ from SLOTS.
    unlock: task with the starting weapon, 'promote' promotes it, 'win' defeats the 17:00 boss with it promoted */
 export const SLOTS = 4;
@@ -149,6 +149,14 @@ export const CHARACTERS = {
     hp: 85,
     v: 1,
     crit: 8,
+    unlock: 'win',
+  },
+  technician: {
+    c: '#d6e26a',
+    w: 'fan',
+    hp: 105,
+    v: 1,
+    push: 1.4,
     unlock: 'win',
   },
 };
