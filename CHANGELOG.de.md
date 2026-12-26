@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.65] - 2026-12-26
+
+### Geändert
+- In der täglichen Schicht ist jetzt sofort alles dabei: alle Figuren, die Kantine, alle Waffen und Ausstattungen, kleine Boni und die Ausweichrolle. Das meiste davon war bisher erst ab dem 1. Januar 2027 vorgesehen.
+
+### Entfernt
+- Spielstände aus früheren Versionen werden nicht mehr umgerechnet. Geld, Erfolge, Figuren und Einkäufe aus einem aktuellen Stand bleiben. Gummiband und Zimmerpflanze brauchen jetzt immer ihre heutigen Erfolge.
+
 ## [0.1.62] - 2026-12-26
 
 ### Geändert

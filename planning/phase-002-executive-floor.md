@@ -60,7 +60,7 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 - **Cross-check:** Where shared code changes, the other floors are measured again.
 
 ## Daily shift
-The executive floor joins from a fixed date, 1 January 2027 at the earliest and never on a day that has already been played. The date is only settled with the last pull request. After that, the open-plan office comes up on about 40% of the days, the three others on 20% each. Again, the same random number is split. It is playable there even if it is otherwise still locked.
+The executive floor joins with the last pull request, without a start date. After that, the open-plan office comes up on about 40% of the days, the three others on 20% each. It is playable there even if it is otherwise still locked.
 
 ## Pull requests
 Every state of `main` goes live immediately. So the executive floor can only be selected once a whole day in it is playable.
@@ -68,12 +68,12 @@ Every state of `main` goes live immediately. So the executive floor can only be 
 1. **Executive floor playable:** surroundings, executive board, selection in the HR office, title picture, five music tracks, texts in both languages and the achievement. For now, printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
 2. **Its own bosses:** paper shredder and golf cart, then the second measurement.
 3. **Its own enemies:** the eight counterparts from the table.
-4. **Completion:** balancing towards the target, start date for the daily shift. Measurements move to [decisions.md](decisions.md).
+4. **Completion:** balancing towards the target, inclusion in the daily shift. Measurements move to [decisions.md](decisions.md).
 
 ## Checks
 - **`tests/check.js`:**
   - unlocking, also with an earlier win in the canteen
-  - unchanged daily shifts before the start date
+  - distribution in the daily shift
   - marble and revolving doors with the player and enemies
   - protection in the board: handover, a quarter of the damage, no protection for the last member
   - victory only after all three, even if two fall at the same time

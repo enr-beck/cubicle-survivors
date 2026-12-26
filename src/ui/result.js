@@ -140,9 +140,7 @@ function recordDaily(win) {
   );
 }
 
-export function shareText({ d, p, run, text }) {
-  /* Ergebnisse aus älteren Spielständen gibt es nur als fertigen Text */
-  if (!run) return text;
+export function shareText({ d, p, run }) {
   const q = dailyShift(shiftDate(d));
   let marks = '';
   for (let i = 0; i < 8; i++) marks += run.t >= (i + 1) * 60 ? '🟩' : run.t >= i * 60 ? '🟥' : '⬜';

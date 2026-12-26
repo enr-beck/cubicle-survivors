@@ -10,7 +10,7 @@ The canteen becomes the third floor. You slip on puddles of soup, dodge rolling 
 - **Scope:** besides the head cook, two bosses of its own at 12:00 and 15:00, and originally two enemies of its own, by now eight (Enrico, 2026-12-25).
 
 ## Firmly planned
-- **Daily shift:** The canteen appears from 1 January 2027. Earlier days keep their floor. After that, the open-plan office comes up on about half of the days, server room and canteen on a quarter each. For this, the same random number is split differently and no additional one is drawn, otherwise other values of the day would change. Like the server room, the canteen is playable there even if it is still locked.
+- **Daily shift:** The open-plan office comes up on about half of the days, the server room and canteen on a quarter each. Like the server room, the canteen is playable there even if it is still locked.
 - **The office stays the same:** The daily schedule and values of the other floors do not change.
 - **Achievements for the open-plan office** such as "Team spirit" and "Company outing" still only count there. The mass email is still unlocked through the meeting, so not in the canteen.
 
@@ -63,14 +63,14 @@ Every state of `main` goes live immediately. So the canteen can only be selected
 2. **Canteen playable:** surroundings, head cook, selection in the HR office, sound and texts in both languages. For now, printer and meeting come at 12:00 and 15:00.
 3. **Its own bosses:** dishwasher and queue, then the first measurement.
 4. **Its own enemies:** the eight counterparts from the table above, then the second measurement.
-5. **Completion:** balancing towards the target, start date for the daily shift. Measurements move to [decisions.md](decisions.md).
+5. **Completion:** balancing towards the target, inclusion in the daily shift. Measurements move to [decisions.md](decisions.md).
 
 **Order with other work:** Pull request 1 starts as soon as "Server cabinet and hacker" is merged, because the same places for the bosses are created there (done). Balancing only happens once characters, paper clip thief, copier and foam blaster are merged too.
 
 ## Checks
 - **`tests/check.js`:**
-  - unlocking and loading old saves
-  - unchanged daily shifts before the start date
+  - unlocking
+  - distribution in the daily shift
   - sliding, and trays that hit the player and enemies
   - victory over the head cook
   - bosses in the progress bar

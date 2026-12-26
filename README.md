@@ -70,7 +70,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 | `public/` | Manifest and icons of the installable app |
 | `src/pwa.js`, `src/service-worker.js` | Offline use and notice about new versions |
 
-The storage keys start with `cubicle-survivors-`. The game used to be called just "Feierabend" and stored under `feierabend-` with German field names. If there is no new save yet, the game takes over the old one automatically.
+The storage keys start with `cubicle-survivors-`.
 
 Identifiers, file names, comments and documentation are in English. Many older comments are still in German and will be translated.
 

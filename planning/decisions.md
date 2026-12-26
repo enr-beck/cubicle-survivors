@@ -27,7 +27,6 @@ Earlier measurements with the smart bot were between just over 50 and just under
 - **Not to be confused with the weapon:** The chair of the roll is orange, stands upright, and the character sits on it. The chairs of the weapon are blue and spin.
 - **No accidental picks:** Space bar and A also confirm the selection in menus. So anyone who rolled in the last second before levelling up or losing cannot pick anything for a short time (0.9 seconds).
 - **Balancing:** Enemies can take 8% more, in the canteen 18% (`foeHp` in `ROLL` in `src/data/days.js`), bosses stay at their full thousands. More damage from enemies hardly helped.
-- **Daily shift:** The roll and the balancing only apply from 1 January 2027, so that days already played stay comparable.
 - **How the bot plays:** After 0.2 seconds of reaction time it rolls to where there is most space, if three enemies are close around it, a boss is very near or it is standing in an announced danger.
 
 Measured on 2026-12-26 with version 0.1.47, office clerk, normal day in the open-plan office, all weapons, without upgrades, smart bot. The upgrades have not been measured again with the roll yet:
@@ -64,7 +63,6 @@ In the canteen the roll helps the bot the most, presumably against the ladle str
 - **Higher maximum:** Pay rise 60 instead of 30%, Magnetic name tag 50 instead of 20%, Meal vouchers 50 instead of 30%, Thermos flask 0.5 instead of 0.2 health per second (Enrico, 2026-12-26: 0.2 was too weak).
 - **Prices by benefit** (Enrico, 2026-12-26): around €180 per percentage point that the bot wins more often with the upgrade maxed, €25,400 in total. Every level costs more than the previous one.
 - **Time to the maximum:** Enrico wants more than 15 wins. With €680 per win on the normal day and the pay rise along the way, it is around 29 there. Anyone who wins all floors and workdays in turn needs around 17. Losses, achievements and performance targets are not included.
-- **Old saves:** The effect stays at least the same, and whatever costs less today than was paid back then is refunded as money.
 
 Measured in 1,200 runs with the smart bot and the office clerk at the end of quarter in the open-plan office. In each run, every upgrade was maxed with a probability of one half, the bot won 65%. The standard error is 2.7 percentage points, so the order of close values is chance. The Thermos flask was measured in 600 further runs after it was strengthened, with a standard error of 3.9. All values date from before the dodge roll. Measure again with `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
 
@@ -129,10 +127,9 @@ So the weakening changes little: anyone who has bought everything has it easy ev
 They should show whether the difficulty is right for real players, the bot alone does not tell. They are at the top of the achievements, with the details collapsed so that the achievements stay within reach.
 
 - **Individual runs instead of counters:** Stored are character, floor, workday, shop levels bought and win or loss (`rounds` in the save). This way, combinations can also be evaluated later. The last 500 runs are kept.
-- **Upgrades:** They strongly affect the win rate, so there are groups by levels bought (`UPGRADE_GROUPS` in `src/data/statistics.js`). Since the ten levels there are 98 instead of 34, runs counted earlier are converted proportionally and stay in their group.
+- **Upgrades:** They strongly affect the win rate, so there are groups by levels bought (`UPGRADE_GROUPS` in `src/data/statistics.js`).
 - **What counts:** the first end of the run, overtime no longer changes anything. Quitting counts as a loss, otherwise the rate would look too good. Only before 10:00 does it not count, because by then people have usually just changed their mind. Anyone who closes the page in the middle of a run does not show up.
 - **Daily shift:** counted separately, because upgrades don't apply there and all weapons are included.
-- **Old saves:** Earlier runs are not known, counting starts with version 0.1.46.
 
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.
@@ -184,7 +181,6 @@ Measured with the office clerk on the normal day. The bot dodges the cloud, but 
 - **Office chair:** deal with 300 enemies in one run. **Mass email:** defeat the meeting or the hacker. Sneakers and Magnet are available from the beginning anyway, because they are useful without the weapon too.
 - **Rubber band:** promote a weapon. **Potted plant:** survive the day in the open-plan office. **Foam blaster:** 500 enemies in one minute, but only after the first win. Previously the printer and level 20 were enough for the rubber band and potted plant, so almost everything came in one run.
 - **Rewards swapped:** "Career ladder" and "Quitting time" now unlock weapons. Their €100 and €200 are now given for "Paper jam cleared" and "Green thumb" instead.
-- **Old saves:** Anyone who had already played before the lock keeps the office chair and mass email. Anyone who had the rubber band or potted plant through the earlier tasks keeps them too, without being given the new achievements (`formerly` in the save).
 - **Training period:** As long as the office chair or mass email is locked, enemies take 20% less per locked weapon, except in the daily shift. This way the four starting weapons and the later game stay unchanged. The strength is defined as `TRAINING` in `src/data/days.js`.
 
 Measured on the first run, so without purchases and without achievements (`--weapons start`):
@@ -215,13 +211,12 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 
 - **Three bonuses without a limit:** Gold Star (2% damage), Shortcut (1% speed) and Comfort Cookie (5 health). They only apply to the current run and add up instead of multiplying.
 - **Only as filler:** They only come when fewer than two normal offers are left. The sandwich always stays as the last card.
-- **Daily shift:** only from 1 January 2027, so that days already played keep the same offers.
 - **Difficulty:** stayed the same. The smart bot won 59 of 100 runs in the open-plan office before and 55 after. On a normal day it collects at most seven bonuses and usually none at all, there are only more in overtime.
 
 ## Floors
 - **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.
 - **Winning in the server room:** It brings the achievement "Update postponed" with €250 and unlocks the canteen.
-- **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about a quarter of the daily shifts from 1 January 2027. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
+- **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting and count for the same achievements. It pays 50% more and appears in about a quarter of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
 
 ## Foam blaster
@@ -295,11 +290,12 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 100 runs can be deceptive: the intern with +60% pickup range won 59 of 100, with +50% in 200 runs there was no sign of that. So confirm close results with fresh runs.
 
 ## Daily shift
-- From 1 January 2027 all characters appear, plus the foam blaster, Spare Magazine, briefcase and File Cart. Earlier days keep their character and their offers, so that results already played stay correct. New weapons and gear get a start date for this (`since` in `src/data/weapons.js`). For the same reason, the order of the characters in `src/data/career.js` must not change any more from then on.
+- All characters, weapons and gear appear.
 - Character, floor, workday, order of events and upgrade offers depend only on the date. Enemies still appear at random.
-- From 1 January 2027 the open-plan office comes up on about half of the days, the server room and canteen on a quarter each. Both can be played there even while they are otherwise still locked.
+- The open-plan office comes up on about half of the days, the server room and canteen on a quarter each. Both can be played there even while they are otherwise still locked.
 - Shop purchases don't count, but all weapons are available.
 - Mondays are "Monday", the last day of a quarter is "End of quarter".
+- New content counts immediately, without a start date. Adding a character, place or weapon therefore also changes the conditions of days already played.
 
 ## Display in the game
 Weapons and gear are at the bottom left in two labelled groups: weapons square and light, gear round and turquoise. Both fit side by side even on a width of 360 pixels, as long as there are at most eight in total.
@@ -386,6 +382,9 @@ Apart from "Never below 70% health", the "Without upgrades" column dates from be
 - **No slipping when levelling up:** Anyone still walking only moves the selection after the stick has been released once.
 - **Connection lost:** The game pauses.
 - **Only controllers with the standard mapping,** because on others the buttons are in unknown places.
+
+## Old saves
+Until the next minor version the game makes no allowance for older saves (Enrico, 2026-12-26). Removed: importing `feierabend-*` saves, converting earlier save versions, achievements granted retroactively, weapons kept from earlier unlock tasks, and all start dates in the daily shift.
 
 ## Language
 Without a stored choice, the game starts in German, the browser language does not matter. The daily shift is the same in both languages.

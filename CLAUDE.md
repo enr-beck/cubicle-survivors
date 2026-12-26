@@ -14,7 +14,7 @@
 - `index.html`: page skeleton, `src/style.css`: styling
 - `src/main.js`: entry point with the game loop
 - `src/state.js`: `game`, the mutable state of the current run, shared by all modules
-- `src/save.js`: load, translate and store the save
+- `src/save.js`: load and store the save
 - `src/settings.js`: load and store the settings of the device, the screen for them is `src/ui/settings.js`
 - `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.js`: canvas, walking direction, keyboard and buttons, controller, sound, helpers
 - `src/music.js`: turns the tracks from `src/data/music.js` into sound and switches between them during a run
@@ -41,7 +41,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **State belongs in `game`** if more than one module changes it. Imported variables cannot be reassigned.
 - **No game text outside `src/lang/`,** except for the two changelogs. Always add new texts in both languages, and fixed labels in `index.html` via `data-text` and `data-label`. Read texts from `texts` only when displaying them and don't store them, otherwise they stay in the old language after switching.
 - **Modules must not import each other in a circle.**
-- **Saves must stay loadable.** If you change storage keys, fields or stored IDs (characters, upgrades, achievements, floors), translate old saves when loading and add a check to `tests/check.js`. Taking over the old `feierabend-*` saves must also keep working.
+- **No backward compatibility until the next minor version** (Enrico, 2026-12-26). Save fields, ids, prices and the daily shift may simply change, without converting older saves and without start dates. If something in a current save gets lost, say so in the pull request. Loading must still only discard broken or unknown values, never fail on them.
 - **The daily shift is the same for everyone.** Character, floor, workday, events and upgrade offers depend only on the date. Randomness for them comes from `seededRandom`, never from `Math.random`. Enemies may appear at random.
 - **Shop purchases don't count in the daily shift**, but all weapons are available there.
 - **Stakes for performance targets** are deducted when clocking in and settled only once, at the first end of the run.
