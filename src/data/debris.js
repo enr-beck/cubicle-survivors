@@ -68,6 +68,8 @@ export const DEBRIS = {
   ceo: worker('#ffd94a', '#5cae5a'),
   cfo: worker('#ffd94a', '#dc3a35'),
   chro: worker('#d9c8f0'),
+  tube: { cut: true, paper: PAPER, spark: SPARK, shard: ['#a3aebd', '#dc3a35', '#ffd94a'] },
+  dog: { paper: PAPER, crumb: ['#c98a52', '#4b3a35'] },
   sorter: {
     cut: true,
     paper: PAPER,

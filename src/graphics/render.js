@@ -36,7 +36,19 @@ import {
   trail,
 } from './effects.js';
 import { someEffects } from './level.js';
-import { BOARD, COPY, FOE, GAZE, GOLF, SHRED, SNEEZE, SORTER, VIRUS } from '../data/foes.js';
+import {
+  BOARD,
+  COPY,
+  FOE,
+  DOG,
+  GAZE,
+  GOLF,
+  SHRED,
+  SNEEZE,
+  SORTER,
+  TUBE,
+  VIRUS,
+} from '../data/foes.js';
 import { ROLL } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
@@ -52,7 +64,7 @@ import {
   marbleRow,
   props,
 } from '../game/map.js';
-import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle } from '../game/mailroom.js';
+import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.js';
 import { DOOR, doorAngle } from '../game/executive.js';
 import { teeAngles } from '../game/executive-bosses.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
@@ -331,6 +343,86 @@ function drawSorterLanes(q) {
     }
     g.restore();
   }
+}
+/* Openings the pneumatic tube may come out of, brighter and brighter */
+function drawHoles(e, t) {
+  const { r, warn } = TUBE,
+    k = 1 - e.under / warn;
+  for (const q of e.holes) {
+    drawMark(q.x, q.y, r, r * 0.75, k);
+    dotE(q.x, q.y, r * 0.72, r * 0.5, '#5b6488');
+    dotE(q.x, q.y, r * 0.6, r * 0.4, '#17131d');
+    const on = calm ? 0.8 : 0.65 + 0.35 * sin(t * 26);
+    g.globalAlpha = on;
+    g.strokeStyle = '#8fdcff';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.ellipse(q.x, q.y, r * 0.6, r * 0.4, 0, 0, TAU);
+    g.stroke();
+    g.globalAlpha = 1;
+    light(q.x, q.y, 80, '#8fdcff', 0.5 * k);
+  }
+}
+/* Where the guard dog is about to leap, with an arrow at the end */
+function drawLeap({ x, y, r, leap: q }) {
+  if (q.a === null) return;
+  const k = 1 - max(0, q.t) / DOG.leap.warn;
+  g.save();
+  g.translate(x, y);
+  g.rotate(q.a);
+  g.fillStyle = '#dc3a35';
+  g.globalAlpha = 0.28;
+  g.fillRect(0, -r * 0.75, q.left, r * 1.5);
+  g.fillRect(0, -r * 0.75, q.left * k, r * 1.5);
+  g.globalAlpha = 0.9;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 4;
+  g.lineCap = g.lineJoin = 'round';
+  g.strokeRect(0, -r * 0.75, q.left, r * 1.5);
+  g.beginPath();
+  g.moveTo(q.left - 34, -16);
+  g.lineTo(q.left - 14, 0);
+  g.lineTo(q.left - 34, 16);
+  g.stroke();
+  g.restore();
+}
+/* Cone of the bark: outlined during the announcement, then sound waves */
+function drawBark(e, t) {
+  const { range, half, warn, last } = DOG.bark,
+    on = e.bark <= last;
+  g.save();
+  g.translate(e.x, e.y);
+  g.rotate(e.ang);
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.arc(0, 0, range, -half, half);
+  g.closePath();
+  g.globalAlpha = on ? 0.3 : 0.14 + 0.16 * (1 - (e.bark - last) / warn);
+  g.fillStyle = '#ffd94a';
+  g.fill();
+  g.globalAlpha = 0.9;
+  g.strokeStyle = '#fff';
+  g.lineCap = 'round';
+  g.lineWidth = 3;
+  if (!on) g.setLineDash([14, 10]);
+  g.stroke();
+  g.setLineDash([]);
+  if (on)
+    for (let i = 0; i < 4; i++) {
+      const k = calm ? (i + 1) / 5 : (t * 2.6 + i / 4) % 1;
+      g.globalAlpha = 1 - k;
+      g.lineWidth = 8;
+      g.beginPath();
+      g.arc(0, 0, 40 + k * (range - 50), -half * 0.8, half * 0.8);
+      g.stroke();
+    }
+  g.restore();
+}
+/* Everything the bosses at 12:00 and 15:00 announce, also visible during a power cut */
+function drawMailroomMarks(e, t) {
+  if (e.under > 0) drawHoles(e, t);
+  if (e.leap) drawLeap(e);
+  if (e.bark > 0) drawBark(e, t);
 }
 /* Where a fragile parcel is about to land */
 function drawFragileMark(q) {
@@ -1074,6 +1166,7 @@ export function draw(t) {
     if (e.inhale) drawSneezeMark(e);
     if (e.suck > 0) drawSuction(e, t);
     if (e.tee > 0) drawTeeLines(e);
+    drawMailroomMarks(e, t);
   }
   /* Barrier rope through the queue, so that you can spot it in the crowd */
   for (const e of game.foes)
@@ -1149,6 +1242,7 @@ export function draw(t) {
     L.push([q.y + DOOR.r * 0.75, 8, q]);
   }
   for (const q of game.fragile) if (q.t <= 0) L.push([q.y + 16, 9, q]);
+  for (const q of game.strays) L.push([q.y, 10, q]);
   L.push([game.p.y + 14, 3, game.p]);
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
   for (const o of trays) L.push([o.y + 18, 6, o]);
@@ -1182,6 +1276,11 @@ export function draw(t) {
         g.globalAlpha = 1;
         furnitureEffects(k, o.x, o.y, t);
       }
+    } else if (k === 10) {
+      shade(o.x, y, 40);
+      g.globalAlpha = min(1, (STRAY.last - o.t) * 2);
+      put('bonedog', frameAt(o.t * 13), o.x, y - abs(sin(o.t * 13)) * 5, 0, o.dir);
+      g.globalAlpha = 1;
     } else if (k === 9) {
       /* swells before it bursts */
       const q = 1 - o.t / -SORTER.fragile.rest,
@@ -1236,6 +1335,10 @@ export function draw(t) {
       g.fillStyle = '#ff9dae';
       g.fillRect(o.x - 31, y - 107, 62 * clamp(o.hp / 60, 0, 1), 5);
     } else if (k === 2) {
+      /* the pneumatic tube sinks into the floor quickly and pops out again */
+      const out = o.under > 0 ? clamp(1 - (TUBE.warn - o.under) * 6, 0, 1) : 1,
+        rise = min(out, o.up ? 0.35 + (game.T - o.up) * 5 : 1);
+      if (rise <= 0) continue;
       if (o.role === 'consultant') {
         g.globalAlpha = 0.16;
         dotE(o.x, o.y, 150, 150, '#ffd94a');
@@ -1268,7 +1371,8 @@ export function draw(t) {
       let left = o.x > game.p.x !== o.flee > 0;
       /* the golf cart faces where it drives */
       if (o.heading !== undefined) left = cos(o.heading) < 0;
-      const pose = [f, o.x + j, y - up, w * 0.05, left ? -1 : 1, 1 + abs(w) * 0.03];
+      if (o.leap) left = cos(o.leap.a ?? 0) < 0;
+      const pose = [f, o.x + j, y - up, w * 0.05, left ? -1 : 1, (1 + abs(w) * 0.03) * rise];
       if (o.steam > 0 || o.puff > 0) drawSteam(o, t);
       if (o.role === 'copier' && o.aim) {
         g.globalAlpha = 0.25 + 0.5 * (1 - o.act / COPY.warn);
@@ -1311,6 +1415,7 @@ export function draw(t) {
         put(o.k, f, x, v + o.r);
         g.globalAlpha = 0.25 + 0.75 * q;
       }
+      if (o.k === 'dog') o.look = o.tired > 0 ? 'tireddog' : '';
       put(o.look || o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
       g.globalAlpha = 1;
       poses.push([o, pose]);
@@ -1470,7 +1575,10 @@ export function draw(t) {
     for (const q of chutes) if (chuteWait(q) < CHUTE.warn) drawChute(q);
     if (game.scan) drawScan(game.scan);
     for (const q of game.fragile) drawFragileMark(q);
-    for (const e of game.foes) if (e.inhale) drawSneezeMark(e);
+    for (const e of game.foes) {
+      if (e.inhale) drawSneezeMark(e);
+      drawMailroomMarks(e, t);
+    }
     for (const q of game.clouds) drawCloud(q, t);
     for (const o of game.bad) if (inV(o)) putMid(o.k, o.x, o.y, o.k === 'ring' ? 0 : o.rot);
     g.globalAlpha = 1;
