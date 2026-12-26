@@ -5,6 +5,7 @@ import { g, calm, cam, shaking, W, Z } from '../canvas.js';
 import { game } from '../state.js';
 import { putPiece } from './sprites.js';
 import { allEffects, someEffects } from './level.js';
+import { LAMPS } from '../game/map.js';
 
 const canvas = (w, h) => {
   const c = document.createElement('canvas');
@@ -222,6 +223,7 @@ const SHINING = {
     ],
     mug: [-41, -58],
   },
+  readingtable: { lights: [[-42, -84, 80, '#d8ffb0']] },
   cooler: { lights: [[0, -58, 44, '#8fd8ff']] },
 };
 const FOE_LIGHTS = {
@@ -234,6 +236,7 @@ const FOE_LIGHTS = {
   hacker: [0, -36, 90, '#8ff0a8'],
   tube: [0, -112, 60, '#8fdcff'],
   sorter: [2, -146, 70, '#ff6a5c'],
+  archivist: [40, -26, 110, '#ffc46a'],
   update: [0, -70, 140, '#8fb8ff'],
   printer: [0, -60, 80, '#8ff0a8'],
 };
@@ -242,6 +245,7 @@ const LAMP = {
   server: '#c4d4ff',
   canteen: '#ffe2a8',
   mailroom: '#eef0dc',
+  archive: '#ffe9b0',
   executive: '#ffe6bc',
 };
 /* Colour that tints the picture towards the evening: afternoon, sunset, dusk */
@@ -266,14 +270,19 @@ const EVENING = {
     [250, 212, 190],
     [158, 142, 188],
   ],
+  archive: [
+    [255, 255, 255],
+    [240, 226, 220],
+    [196, 180, 208],
+  ],
   executive: [
     [255, 255, 255],
     [255, 210, 182],
     [172, 138, 182],
   ],
 };
-const LX = 520,
-  LY = 420;
+/* No evening sun reaches these floors */
+const WINDOWLESS = ['server', 'archive'];
 
 /* Lights of this frame: x, y, radius, colour, strength */
 let lights = [];
@@ -377,9 +386,11 @@ function paintLight(a, b, t) {
   /* after a boss has appeared, the lamps slowly swing out */
   const swing = boss && shaking() ? sin(boss.t * 6.5) * exp(-boss.t * 1.3) * 46 : 0;
   const lamps = [];
-  if (!dark)
-    for (let i = floor(left / LX); i <= (left + w) / LX + 1; i++)
-      for (let j = floor(top / LY); j <= (top + h) / LY + 1; j++) lamps.push([i * LX, j * LY]);
+  if (game.place === 'archive') lamps.push(...game.lamps.map((q) => [q.x, q.y]));
+  else if (!dark)
+    for (let i = floor(left / LAMPS.x); i <= (left + w) / LAMPS.x + 1; i++)
+      for (let j = floor(top / LAMPS.y); j <= (top + h) / LAMPS.y + 1; j++)
+        lamps.push([i * LAMPS.x, j * LAMPS.y]);
   if (n) {
     const [day, sunset, dusk] = EVENING[game.place],
       c = n < 0.45 ? mix(day, sunset, n / 0.45) : mix(sunset, dusk, (n - 0.45) / 0.55);
@@ -389,7 +400,7 @@ function paintLight(a, b, t) {
     m.fillStyle = `rgb(${c.map(floor)})`;
     m.fillRect(left, top, w, h);
     m.globalCompositeOperation = 'lighter';
-    if (game.place !== 'server') sunbeams(left, top, w, h, sin(n * TAU * 0.5));
+    if (!WINDOWLESS.includes(game.place)) sunbeams(left, top, w, h, sin(n * TAU * 0.5));
     m.globalAlpha = 0.42 * n;
     for (const [x, y] of lamps) m.drawImage(spot(color), x - 290 + swing, y - 220, 580, 440);
     m.globalAlpha = 0.3 * n;
@@ -407,7 +418,7 @@ function paintLight(a, b, t) {
   }
   g.save();
   g.globalCompositeOperation = 'lighter';
-  if (n && n < 1 && game.place !== 'server') {
+  if (n && n < 1 && !WINDOWLESS.includes(game.place)) {
     /* reddish glow, otherwise the carpet just turns green in the evening light */
     g.globalAlpha = 0.1 * sin(n * TAU * 0.5);
     g.fillStyle = '#ff6a3c';

@@ -11,6 +11,7 @@ import { cookAttack, slip } from './canteen.js';
 import { sneeze, watch } from './colleagues.js';
 import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
 import { carry, sorterAttack } from './mailroom.js';
+import { archivistAttack } from './archive.js';
 import { marbleFactor, revolve } from './executive.js';
 import { dogMove, tubeAttack } from './mailroom-bosses.js';
 import { golfMove, shredderAttack } from './executive-bosses.js';
@@ -197,6 +198,7 @@ export function brain(e, dt) {
   if (e.k === 'tube' && !tubeAttack(e, a, dt)) v = 0;
   if (e.k === 'dog') [a, v] = dogMove(e, a, v, dt);
   if (e.k === 'sorter' && !sorterAttack(e, a, dt)) v = 0;
+  if (e.k === 'archivist') v = archivistAttack(e, a, v, d, dt);
   if (e.k === 'cook') cookAttack(e, a, dt);
   if (e.k === 'hacker' && !hackerAttack(e, a, dt)) v = 0;
   if (e.k === 'update') {
@@ -264,8 +266,12 @@ export function brain(e, dt) {
     e.turn -= dt;
     if (e.detour == null) a += e.side * 1.25;
     else if (abs(e.detour - e.x) < 6) {
-      e.turn = 0;
-      e.detour = null;
+      const left = e.past - e.y;
+      if (e.past !== undefined && left * e.way > 0) a = (e.way * PI) / 2;
+      else {
+        e.turn = 0;
+        e.detour = null;
+      }
     } else a = e.detour > e.x ? 0 : PI;
   } else e.detour = null;
   if (e.slow > 0) {
@@ -309,6 +315,11 @@ export function brain(e, dt) {
             u = q.x + q.w + e.r + 7;
           e.detour = abs(e.x - l) + abs(goal.x - l) < abs(e.x - u) + abs(goal.x - u) ? l : u;
           e.turn = 4;
+          /* in narrow aisles they walk all the way past the shelf, otherwise they would turn back too early */
+          if (q.narrow) {
+            e.way = goal.y > m ? 1 : -1;
+            e.past = e.way > 0 ? q.y + e.r : q.y - q.h - e.r;
+          } else e.past = undefined;
         }
       } else if (e.y < q.y && e.y > q.y - q.h) e.turn = 0.45;
     }

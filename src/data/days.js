@@ -78,12 +78,20 @@ export const PLACES = {
       copier: { franker: 1 },
     },
   },
-  executive: {
+  archive: {
     money: 2,
+    dm: 1.37,
+    count: 1.32,
+    achievement: 'archive',
+    requires: 'mailroom',
+    bosses: { manager: 'archivist' },
+  },
+  executive: {
+    money: 2.25,
     dm: 1.52,
     count: 1.4,
     achievement: 'executive',
-    requires: 'mailroom',
+    requires: 'archive',
     /* the chairwoman brings the two others along, see BOARD in foes.js */
     bosses: { printer: 'shredder', meeting: 'golfcart', manager: 'ceo' },
     foes: {
@@ -143,7 +151,14 @@ export const ROLL = {
   way: 180,
   last: 0.35,
   every: 6,
-  foeHp: { office: 1.08, server: 1.08, canteen: 1.18, mailroom: 1.18, executive: 1.18 },
+  foeHp: {
+    office: 1.08,
+    server: 1.08,
+    canteen: 1.18,
+    mailroom: 1.18,
+    archive: 1.18,
+    executive: 1.18,
+  },
 };
 /* Boss marathon: only bosses, one after the other, first those of 12:00, then 15:00, then 17:00.
    Each fights on its own floor. Workday and stress don't apply.

@@ -28,6 +28,27 @@ const servingTray = (c) => {
   box(c, 7, -35, 7, 11, 2, '#ffd94a');
 };
 
+/* Oil lantern, hanging from the point x, y */
+const oilLantern = (c, x, y) => {
+  c.save();
+  c.lineWidth = 2.4;
+  c.beginPath();
+  c.arc(x, y + 5, 6, PI, 0);
+  c.stroke();
+  c.restore();
+  box(c, x - 6, y + 4, 12, 5, 2, '#8a5a30');
+  box(c, x - 7.5, y + 8, 15, 16, 4, '#ffe08a');
+  curl(
+    c,
+    '#ff9a3c',
+    `M${x - 3.5} ${y + 21}Q${x - 5} ${y + 16} ${x} ${y + 10}Q${x + 5} ${y + 16} ${x + 3.5} ${y + 21}Z`,
+  );
+  box(c, x - 9, y + 23, 18, 5, 2, '#8a5a30');
+};
+
+/* Spines of the files on a shelf: x from the left, height, width, colour */
+const SPINES = ['#c9966a', '#8fa8bd', '#b9665a', '#d8c8a0', '#8a9a72', '#9a7f9c'];
+
 /* Sticky note with a curled corner. The gummed edge is on top. */
 const stickyNote = (color, dark) => [
   26,
@@ -3902,6 +3923,180 @@ export const ART = {
   dog: [220, 170, guardDog('angry')],
   tireddog: [220, 170, guardDog('tired')],
   bonedog: [220, 170, guardDog('bone')],
+  /* Forgotten archivist: long beard, cardigan with patches, card index under the arm, lantern in the hand */
+  archivist: [
+    146,
+    146,
+    scaled(
+      1.85,
+      person({
+        shirt: '#7d6a4c',
+        dim: '#64533a',
+        legs: '#4b4250',
+        skin: '#e6c3a4',
+        wide: 2,
+        stiff: true,
+        bald: true,
+        front: (c) => {
+          /* card index with cards sticking out */
+          for (const [x, col] of [
+            [-27, '#fbf6e9'],
+            [-21, '#ffe2a8'],
+            [-15, '#fbf6e9'],
+          ])
+            box(c, x, -34, 9, 9, 1, col);
+          box(c, -29, -28, 27, 14, 2, '#9a6a44');
+          box(c, -20, -24, 9, 5, 1, '#ffd94a', false);
+          box(c, 1, -19, 7, 4, 1, '#64533a', false);
+          oilLantern(c, 21, -23);
+        },
+        hair: (c) => {
+          /* wreath of hair and a beard down to the belt */
+          for (const s of [-1, 1])
+            curl(
+              c,
+              '#dcdce0',
+              `M${s * 12}-58Q${s * 24}-58 ${s * 20}-46Q${s * 20}-38 ${s * 13}-40Z`,
+            );
+          curl(
+            c,
+            '#ecebea',
+            'M-15-47Q-12-41-3-42Q2-46 8-42Q14-42 15-47Q19-32 9-20Q4-12 0-9Q-5-13-9-20Q-19-32-15-47Z',
+          );
+          trace(c, 'M-8-33Q-6-23-1-15M8-33Q6-24 2-17M1-34L0-22', 'rgba(80,80,110,.4)', 1.5);
+          trace(c, 'M-2-37.5Q2-35.5 6-37.5', INK, 1.8);
+        },
+        top: (c) => {
+          /* reading glasses and bushy brows */
+          for (const x of [-4, 8]) {
+            c.save();
+            c.lineWidth = 1.9;
+            c.strokeStyle = '#8a5a30';
+            c.beginPath();
+            c.arc(x, -48, 6.2, 0, TAU);
+            c.stroke();
+            c.restore();
+          }
+          trace(c, 'M-9-57L0-54.5M13-57L4-54.5', '#ecebea', 4);
+        },
+      }),
+    ),
+  ],
+  /* False lantern in the dark */
+  lantern: [28, 34, (c) => oilLantern(c, 0, -31)],
+  /* Index card that has to be returned */
+  overdue: [
+    34,
+    28,
+    (c) => {
+      box(c, -14, -24, 28, 20, 2, '#fbf6e9');
+      box(c, -14, -24, 28, 5.5, 1, '#dc3a35', false);
+      trace(c, 'M-10-14.5H6M-10-10H9', 'rgba(42,22,74,.55)', 1.8);
+    },
+  ],
+  /* Low metal shelf full of files */
+  shelf: [
+    228,
+    78,
+    (c) => {
+      box(c, -110, -70, 220, 67, 3, '#5d6672');
+      box(c, -110, -70, 220, 20, 3, '#939daa');
+      /* boxes and stacks on top */
+      for (const [x, w, h, col] of [
+        [-94, 40, 13, '#c9966a'],
+        [-22, 30, 9, '#fbf6e9'],
+        [42, 46, 14, '#b98458'],
+      ]) {
+        box(c, x, -57 - h, w, h, 2, col);
+        box(c, x + w * 0.35, -54 - h, w * 0.3, 5, 1, '#fff', false);
+      }
+      for (let i = 0; i < 3; i++) {
+        const x = -105 + i * 72;
+        box(c, x, -48, 66, 41, 2, '#2f3442');
+        for (let j = 0, u = x + 3; u < x + 60; j++) {
+          const w = 6 + ((i * 5 + j * 3) % 5),
+            h = 26 + ((i * 3 + j * 7) % 9);
+          if ((i * 3 + j) % 9 !== 6 && u + w < x + 64) {
+            box(c, u, -8 - h, w, h, 1, SPINES[(i * 2 + j * 5) % 6], false);
+            box(c, u + 1.5, -4 - h, w - 3, 6, 0.5, '#fbf6e9', false);
+          }
+          u += w + 1.2;
+        }
+      }
+      trace(c, 'M-105-67.5H105', 'rgba(255,255,255,.45)', 2);
+    },
+  ],
+  /* Card index cabinet with small drawers */
+  cardcabinet: [
+    92,
+    92,
+    (c) => {
+      for (const x of [-32, 32]) box(c, x - 5, -12, 10, 10, 2, '#4d2a1c');
+      box(c, -40, -78, 80, 68, 4, '#9a6a44');
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 4; j++) {
+          const open = i === 2 && j === 1,
+            x = -36 + i * 18.4,
+            y = -73 + j * 15;
+          if (open) box(c, x + 1, y - 5, 14, 9, 1, '#fbf6e9');
+          box(c, x, y + (open ? 2 : 0), 16.6, 12.5, 1.5, open ? '#cf9a68' : '#b98458');
+          box(c, x + 4, y + 3 + (open ? 2 : 0), 8.6, 4, 0.5, '#fbf6e9', false);
+          dot(c, x + 8.3, y + 9.5 + (open ? 2 : 0), 1.3, '#ffd94a');
+        }
+      trace(c, 'M-36-76H34', 'rgba(255,226,180,.6)', 2);
+    },
+  ],
+  /* Table in the reading room with a green lamp and an open file */
+  readingtable: [
+    166,
+    118,
+    (c) => {
+      for (const x of [-60, 60]) box(c, x - 6, -40, 12, 37, 3, '#5b3a28');
+      box(c, -76, -46, 152, 12, 4, '#6b4630');
+      box(c, -76, -74, 152, 32, 6, '#a3764e');
+      line(
+        c,
+        [
+          [-42, -70],
+          [-42, -96],
+        ],
+        5,
+      );
+      box(c, -54, -73, 24, 6, 3, '#ffd94a');
+      curl(c, '#3f8a5c', 'M-64-92Q-62-108-42-108Q-22-108-20-92Z');
+      poly(
+        c,
+        [
+          [2, -84],
+          [30, -80],
+          [30, -58],
+          [2, -62],
+        ],
+        '#fbf6e9',
+      );
+      poly(
+        c,
+        [
+          [58, -84],
+          [30, -80],
+          [30, -58],
+          [58, -62],
+        ],
+        '#fff',
+      );
+      trace(c, 'M7-77l17 2M7-71l17 2M36-75l17-2M36-69l12-1.4', 'rgba(42,22,74,.5)', 1.8);
+    },
+  ],
+  stepstool: [
+    44,
+    46,
+    (c) => {
+      box(c, -17, -20, 34, 17, 3, '#b5503f');
+      box(c, -12, -37, 24, 19, 3, '#cf6a55');
+      box(c, -12, -38, 24, 7, 3, '#4b4562');
+      box(c, -17, -21, 34, 6, 3, '#4b4562');
+    },
+  ],
   /* Parcel sorting machine: rolls on crawler tracks, swallows parcels behind rubber strips, warning light on top */
   sorter: [
     176,
@@ -6405,6 +6600,7 @@ for (const k of [
   'card share safe spider orgchart orgbox slides piggybank autopen',
   'stamp airmail crate doorbell mailbag letter customs pigeon franker',
   'tube dog tireddog bonedog sorter fragile pigeonholes parcels mailcart packingtable',
+  'archivist shelf cardcabinet readingtable stepstool',
   'shredder golfcart ceo cfo chro longtable armchair column goldplant',
 ].flatMap((o) => o.split(' ')))
   ART[k][2] = lit(ART[k][2]);

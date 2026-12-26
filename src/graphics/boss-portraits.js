@@ -1204,6 +1204,119 @@ const PORTRAITS = {
   },
 
   /* the chairwoman makes the entrance for the whole board */
+  archivist: {
+    back: ['#3b3346', '#473d52'],
+    paint: (c) => {
+      /* shelf in the background */
+      for (const y of [-6, 52]) {
+        patch(c, `M0 ${y}H200V${y + 50}H0Z`, '#272231');
+        for (let i = 0; i < 13; i++)
+          patch(
+            c,
+            `M${i * 16 + 1} ${y + 6 + ((i * 5) % 4) * 3}h13V${y + 50}h-13Z`,
+            ['#6b5140', '#4a5868', '#6b3f3c', '#6a6250'][(i * 3 + y) & 3],
+          );
+        patch(c, `M0 ${y + 50}H200v7H0Z`, '#5d6672');
+      }
+      /* cardigan */
+      part(c, 'M-4 210Q0 158 50 146H132Q180 158 186 210Z', '#7d6a4c', () => {
+        patch(c, 'M142 146Q164 176 160 210H200V146Z', SHADE);
+        stroke(c, 'M22 172Q18 188 20 206M158 172Q164 188 162 206', 2.6, SHADE);
+      });
+      /* wreath of hair, then the face */
+      for (const s of [-1, 1])
+        part(
+          c,
+          `M${92 + s * 40} 66Q${92 + s * 70} 60 ${92 + s * 66} 88Q${92 + s * 70} 108 ${92 + s * 44} 114Z`,
+          '#dcdce0',
+          () =>
+            stroke(c, `M${92 + s * 46} 74q${s * 12} 2 ${s * 10} 18`, 2.4, 'rgba(80,80,110,.45)'),
+        );
+      part(
+        c,
+        'M46 88Q42 26 92 24Q142 26 138 88Q140 126 120 142H64Q44 126 46 88Z',
+        '#e6c3a4',
+        () => {
+          patch(c, 'M146 30Q124 70 130 100Q126 130 96 144H160V30Z', SHADE);
+          stroke(c, 'M70 50Q92 44 114 50M74 60Q92 55 110 60', 2.4, 'rgba(130,70,50,.45)');
+          stroke(c, 'M62 46Q72 34 88 32', 6, 'rgba(255,255,255,.55)');
+          for (const x of [60, 124]) dot(c, x, 112, 10, 'rgba(226,84,76,.26)', false, 7);
+          dot(c, 118, 40, 2.6, 'rgba(130,70,50,.5)');
+        },
+      );
+      eye(c, 73, 88, 16, 0, '#6f8a9a', [3, 1]);
+      eye(c, 111, 88, 16, 0, '#6f8a9a', [3, 1]);
+      /* glasses mended with tape */
+      for (const x of [73, 111]) {
+        c.save();
+        c.lineWidth = 5;
+        c.strokeStyle = '#8a5a30';
+        c.beginPath();
+        c.arc(x, 88, 19.5, 0, TAU);
+        c.stroke();
+        c.restore();
+      }
+      part(c, rect(87, 83, 10, 9, 2), '#fbf6e9', null, 2.4);
+      /* bushy brows */
+      part(c, 'M50 72Q56 56 88 68Q90 76 82 76Q64 70 50 72Z', '#ecebea', null, 3);
+      part(c, 'M134 72Q128 56 96 68Q94 76 102 76Q120 70 134 72Z', '#ecebea', null, 3);
+      /* beard */
+      part(
+        c,
+        'M46 102Q56 122 76 120Q92 112 108 120Q128 122 138 102Q152 146 128 176Q110 198 94 212Q74 198 58 176Q32 146 46 102Z',
+        '#ecebea',
+        () => {
+          patch(c, 'M146 100Q136 160 96 206L160 200V100Z', SHADE);
+          stroke(
+            c,
+            'M62 136Q66 164 82 186M78 144Q80 168 92 192M108 144Q106 168 98 190M124 136Q120 160 108 180',
+            2.6,
+            'rgba(80,80,110,.42)',
+          );
+        },
+      );
+      part(
+        c,
+        'M92 94Q98 104 102 110Q102 118 92 118Q82 118 82 110Q87 104 92 94Z',
+        '#dba98a',
+        null,
+        2.8,
+      );
+      part(c, 'M74 128Q92 122 110 128Q102 142 92 142Q82 142 74 128Z', '#6b1f2e', () =>
+        patch(c, 'M78 126H106V131H78Z', '#fbf6e9'),
+      );
+      /* lantern held up to the face */
+      const q = c.createRadialGradient(168, 142, 6, 168, 142, 92);
+      q.addColorStop(0, 'rgba(255,206,110,.6)');
+      q.addColorStop(1, 'rgba(255,206,110,0)');
+      c.fillStyle = q;
+      c.fillRect(70, 40, 140, 170);
+      stroke(c, 'M150 114Q168 80 186 114', 9);
+      stroke(c, 'M150 114Q168 80 186 114', 4.4, '#8a5a30');
+      part(c, rect(146, 110, 44, 12, 4), '#8a5a30', null, 3.4);
+      part(c, rect(143, 121, 50, 52, 12), '#ffe08a', () => {
+        patch(c, 'M178 118H196V176H172Z', 'rgba(200,110,30,.25)');
+        stroke(c, 'M151 130V160', 4, '#fff');
+      });
+      part(c, 'M156 170Q148 150 168 130Q188 150 180 170Z', '#ff9a3c', () =>
+        patch(c, 'M162 172Q158 160 168 148Q178 160 174 172Z', '#fff3b0'),
+      );
+      part(c, rect(138, 172, 60, 13, 4), '#8a5a30', null, 3.4);
+      part(
+        c,
+        'M152 84Q152 76 162 76H178Q186 78 184 86V96Q182 102 174 102H160Q152 100 152 94Z',
+        '#e6c3a4',
+        () => stroke(c, 'M154 85h18M154 93h18', 2.4, SHADE),
+        3.4,
+      );
+      /* overdue card */
+      part(c, 'M4 150L56 140L62 176L10 188Z', '#fbf6e9', () => {
+        patch(c, 'M2 150L57 139L59 150L4 161Z', '#dc3a35');
+        stroke(c, 'M14 170L52 162M16 179L42 173', 3, 'rgba(42,22,74,.5)');
+      });
+    },
+  },
+
   ceo: {
     back: ['#8f2f3a', '#a43f49'],
     paint: (c) => {

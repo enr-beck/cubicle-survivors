@@ -1,5 +1,5 @@
 /* Furniture per floor, plus cables in the server room, puddles and tray lanes in the canteen, belts and chutes in the
-   mail room, marble and revolving doors on the executive floor. */
+   mail room, shelves in the archive, marble and revolving doors on the executive floor. */
 import { abs, hypot, floor, clamp, max } from '../util.js';
 import { game } from '../state.js';
 
@@ -112,6 +112,43 @@ function sortingHall(cx, cy, r) {
     a.push({ k: 'mailcart', x: X + (r() - 0.5) * 280, y: Y + r() * 60, w: 30, h: 22 });
   return a;
 }
+/* Ceiling lamps stand in a grid with these distances. In the archive they are switched on by motion detectors:
+   whoever comes closer than near keeps one on, and it goes out last seconds after that. */
+export const LAMPS = { x: 520, y: 420, near: 185, last: 6 };
+/* Archive: three staggered rows of shelves per chunk with narrow aisles in between. The end of every shelf
+   is open, so there is always a way into the next aisle. Every third row of chunks is a reading room without shelves. */
+export const SHELF = { w: 110, h: 44, rows: 3 };
+export const readingRoom = (cy) => mod(cy, 3) === 0;
+function shelves(cx, cy, r) {
+  const a = [],
+    X = cx * CS,
+    Y = cy * CS,
+    { w, h, rows } = SHELF;
+  if (!readingRoom(cy)) {
+    for (let i = 0; i < rows; i++)
+      if (r() < 0.92)
+        a.push({
+          k: 'shelf',
+          x: X + (mod(cy * rows + i, 2) ? 230 : 0),
+          y: Y + ((i - 1) * CS) / rows + h / 2,
+          w,
+          h,
+          wide: true,
+          narrow: true,
+        });
+    return a;
+  }
+  /* the starting place stays clear */
+  if (!cx && !cy) return a;
+  const n = r();
+  if (n < 0.4)
+    a.push({ k: 'readingtable', x: X + (r() - 0.5) * 200, y: Y + r() * 60, w: 74, h: 42 });
+  else if (n < 0.65)
+    a.push({ k: 'cardcabinet', x: X + (r() - 0.5) * 260, y: Y + r() * 60, w: 40, h: 24 });
+  if (r() < 0.35)
+    a.push({ k: 'stepstool', x: X + 150 + r() * 50, y: Y - 110 + r() * 40, w: 17, h: 14 });
+  return a;
+}
 /* Executive floor: marble lanes through the carpet, horizontal in every second row of chunks and
    vertical in every third column. half is half their width. */
 export const MARBLE = { half: 78, rows: 2, columns: 3 };
@@ -154,6 +191,7 @@ const LAYOUTS = {
   server: racks,
   canteen: diningHall,
   mailroom: sortingHall,
+  archive: shelves,
   executive: boardroom,
 };
 

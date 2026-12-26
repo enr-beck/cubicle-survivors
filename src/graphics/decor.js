@@ -270,6 +270,51 @@ const MAILROOM = {
   ],
   scuffs: scuffs('rgba(24,30,44,.2)'),
 };
+/* Archive. No loose index cards or files, those fly around and lie below fallen shelves. */
+const ARCHIVE = {
+  dust: [
+    110,
+    (c, r) => {
+      for (let i = 0; i < 16; i++) {
+        c.fillStyle = 'rgba(214,204,184,.13)';
+        c.beginPath();
+        c.ellipse((r() + r() - 1) * 40, (r() + r() - 1) * 30, 4 + r() * 9, 3 + r() * 4, 0, 0, TAU);
+        c.fill();
+      }
+    },
+  ],
+  /* Footprints in the dust */
+  steps: [
+    120,
+    (c) => {
+      c.fillStyle = 'rgba(36,28,34,.2)';
+      for (let i = 0; i < 5; i++) {
+        c.beginPath();
+        c.ellipse(-44 + i * 21, i % 2 ? 9 : -7, 8, 4, 0.1, 0, TAU);
+        c.ellipse(-55 + i * 21, i % 2 ? 9 : -7, 3.4, 3, 0, 0, TAU);
+        c.fill();
+      }
+    },
+  ],
+  cobweb: [
+    80,
+    (c) =>
+      stroke(
+        c,
+        'rgba(230,226,214,.26)',
+        1.6,
+        'M-30-30L26 20M-30-30L30-14M-30-30L-10 30M-8-24Q-12-8-23-8M10-19Q2 0-17 8M26-15Q20 14-12 24',
+      ),
+  ],
+  string: [
+    60,
+    (c) => {
+      stroke(c, 'rgba(24,18,24,.24)', 4, 'M-20 6Q-6-14 4 4T20 0');
+      stroke(c, '#a5946f', 2.6, 'M-22 3Q-8-17 2 1T18-3');
+    },
+  ],
+  scuffs: scuffs('rgba(34,24,30,.2)'),
+};
 /* Executive floor. No coins or letters, the board throws those. */
 const EXECUTIVE = {
   /* Paper strips from the shredder */
@@ -330,6 +375,7 @@ const ITEMS = {
     server: SERVER,
     canteen: CANTEEN,
     mailroom: MAILROOM,
+    archive: ARCHIVE,
     executive: EXECUTIVE,
   },
   images = {};
@@ -354,6 +400,7 @@ const MATS = {
   server: ['rack', 172, 74, 344, 98, 'rgba(24,26,60,.2)', 'rgba(255,217,74,.2)'],
   canteen: ['table', 108, 112, 216, 136, 'rgba(96,56,32,.2)', 'rgba(255,240,214,.2)'],
   mailroom: ['packingtable', 96, 94, 192, 112, 'rgba(26,32,48,.2)', 'rgba(255,217,74,.35)'],
+  archive: ['shelf', 122, 62, 244, 78, 'rgba(28,22,34,.22)', 'rgba(255,233,176,.14)'],
   executive: ['longtable', 106, 104, 212, 122, 'rgba(38,14,34,.28)', 'rgba(224,176,74,.4)'],
 };
 

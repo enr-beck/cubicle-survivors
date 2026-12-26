@@ -296,6 +296,10 @@ function die(e) {
       game.fragile = [];
       game.scan = null;
     }
+    if (e.k === 'archivist') {
+      game.topples = [];
+      game.lanterns = [];
+    }
     if (e.k === 'cook') {
       game.ladles = [];
       game.surf = [];

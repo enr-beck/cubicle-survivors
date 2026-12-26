@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.91] - 2026-12-26
+
+### Neu
+- Archiv als neues Stockwerk zwischen Poststelle und Chefetage: enge Gänge zwischen Regalen und wenig Licht. Deckenlampen gehen an, wo du läufst, und auch bei Bossen und besonderen Gegnern. Es öffnet sich mit einem Sieg in der Poststelle und bringt doppelt so viel Gehalt wie das Großraumbüro.
+- Der vergessene Archivar ist der Endboss des Archivs. Seine Karteikarten kommen zurück, Regale stürzen auf dich, und von drei Laternen im Dunkeln schwankt nur die echte.
+- Erfolg „Akte geschlossen“ für den Sieg über ihn, mit 400 €, und fünf Musikstücke für das Archiv.
+
+### Geändert
+- Die Chefetage öffnet sich jetzt mit einem Sieg im Archiv, auch wenn du sie schon spielen konntest. Sie bringt 125 % mehr Gehalt als das Großraumbüro statt 100 % mehr, und ihr Erfolg bringt 450 € statt 400 €.
+
 ## [0.1.90] - 2026-12-26
 
 ### Neu

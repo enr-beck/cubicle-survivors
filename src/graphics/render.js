@@ -41,6 +41,7 @@ import {
   COPY,
   FOE,
   DOG,
+  ARCHIVIST,
   GAZE,
   GOLF,
   SHRED,
@@ -56,6 +57,7 @@ import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
 import {
   BELT,
+  LAMPS,
   beltRow,
   cableState,
   CS,
@@ -67,6 +69,7 @@ import {
 import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.js';
 import { DOOR, doorAngle } from '../game/executive.js';
 import { teeAngles } from '../game/executive-bosses.js';
+import { drawGloom, inLight, lampPower } from './gloom.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
@@ -179,6 +182,18 @@ FLOORS.mailroom = tiled((x, u, v, i, j) => {
   x.fillStyle = 'rgba(24,30,46,.28)';
   if (!(i % 2)) x.fillRect(u, v, 2.5, 64);
   if (!(j % 2)) x.fillRect(u, v, 64, 2.5);
+});
+/* Worn linoleum in large sheets, with scratches and lighter paths */
+FLOORS.archive = tiled((x, u, v, i, j) => {
+  x.fillStyle = (i >> 1) % 2 ? '#716c60' : '#756f62';
+  x.fillRect(u, v, 64, 64);
+  for (let n = 0; n < 26; n++) {
+    x.fillStyle = n % 3 ? 'rgba(30,24,30,.09)' : 'rgba(255,240,210,.07)';
+    x.fillRect(u + random() * 58, v + random() * 61, 3 + random() * 4, 2);
+  }
+  x.fillStyle = 'rgba(34,26,32,.3)';
+  if (!(i % 2)) x.fillRect(u, v, 2, 64);
+  if ((i >> 1) % 2 ? j === 1 : j === 3) x.fillRect(u, v, 64, 2);
 });
 /* Dark red carpet with small golden diamonds and a fine pile */
 FLOORS.executive = tiled((x, u, v, i, j) => {
@@ -515,12 +530,19 @@ function ground(a, b, t) {
   if (!outsideRun() && place === 'executive') drawMarble(a, b);
   if (!outsideRun() && place === 'mailroom') drawBelts(a, b);
   if (!outsideRun()) drawDecor(place, cam.x, cam.y, a, b, bought);
-  for (let i = floor((cam.x - a) / 520); i <= (cam.x + a) / 520 + 1; i++)
-    for (let j = floor((cam.y - b) / 420); j <= (cam.y + b) / 420 + 1; j++) {
-      g.globalAlpha =
-        (i * 7 + j * 13) % 5 === 0 && !calm && sin(t * 23 + i) * sin(t * 7.3) > 0.5 ? 0.35 : 1;
-      g.drawImage(lamp, i * 520 - 270, j * 420 - 190, 540, 380);
+  const spot = (x, y) => g.drawImage(lamp, x - 270, y - 190, 540, 380);
+  if (!outsideRun() && place === 'archive')
+    for (const q of game.lamps) {
+      g.globalAlpha = lampPower(q);
+      spot(q.x, q.y);
     }
+  else
+    for (let i = floor((cam.x - a) / LAMPS.x); i <= (cam.x + a) / LAMPS.x + 1; i++)
+      for (let j = floor((cam.y - b) / LAMPS.y); j <= (cam.y + b) / LAMPS.y + 1; j++) {
+        g.globalAlpha =
+          (i * 7 + j * 13) % 5 === 0 && !calm && sin(t * 23 + i) * sin(t * 7.3) > 0.5 ? 0.35 : 1;
+        spot(i * LAMPS.x, j * LAMPS.y);
+      }
   g.globalAlpha = 1;
 }
 /* Which of the three desks stands here depends only on the place. */
@@ -549,6 +571,10 @@ const TITLE_FURNITURE = {
   mailroom: [
     ['pigeonholes', -112, -92, 0.95],
     ['parcels', 158, -88, 1.2],
+  ],
+  archive: [
+    ['shelf', -108, -96, 0.95],
+    ['cardcabinet', 158, -88, 1.2],
   ],
   /* the two other board members stand next to the chairwoman */
   executive: [
@@ -809,6 +835,62 @@ function drawMark(x, y, rx, ry, k) {
   g.beginPath();
   g.ellipse(x, y, rx, ry, 0, 0, TAU);
   g.stroke();
+}
+
+/* Strip onto which a shelf is about to fall */
+function drawToppleMark(q) {
+  const { length, half, warn } = ARCHIVIST.topple,
+    k = 1 - q.t / warn;
+  g.save();
+  g.translate(q.x, q.y);
+  g.rotate(q.a);
+  g.fillStyle = '#dc3a35';
+  g.globalAlpha = 0.3;
+  g.fillRect(-length / 2, -half, length, half * 2);
+  g.fillRect((-length / 2) * k, -half * k, length * k, half * 2 * k);
+  g.globalAlpha = 1;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 4;
+  g.strokeRect(-length / 2, -half, length, half * 2);
+  g.restore();
+}
+/* Fallen shelf with its files strewn around */
+function drawFallenShelf(q) {
+  const { length, half, rest } = ARCHIVIST.topple;
+  g.save();
+  g.globalAlpha = min(1, (rest + q.t) * 2.5);
+  g.translate(q.x, q.y);
+  g.rotate(q.a);
+  g.fillStyle = 'rgba(12,10,22,.35)';
+  g.fillRect(-length / 2 + 6, -half + 7, length, half * 2);
+  pen(g);
+  g.fillStyle = '#7d8794';
+  g.beginPath();
+  g.roundRect(-length / 2, -half + 8, length, half * 2 - 16, 4);
+  g.fill();
+  g.stroke();
+  for (let i = 0; i < 15; i++) {
+    const w = 14 + ((i * 7) % 9);
+    g.save();
+    g.translate(-length / 2 + 14 + i * 21.5, sin(i * 5.1) * half * 0.55);
+    g.rotate(sin(i * 3.7) * 0.7);
+    g.fillStyle = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c', '#a9b98a'][i % 5];
+    g.lineWidth = 2;
+    g.fillRect(-w / 2, -15, w, 30);
+    g.strokeRect(-w / 2, -15, w, 30);
+    g.restore();
+  }
+  g.restore();
+}
+/* Red area in front of a boss that is about to charge */
+function drawCharge(o) {
+  g.save();
+  g.translate(o.x, o.y);
+  g.rotate(o.ang);
+  g.globalAlpha = 0.4;
+  g.fillStyle = '#dc3a35';
+  g.fillRect(0, -o.r * 0.7, 360, o.r * 1.4);
+  g.restore();
 }
 
 /* Where the colleague with a cold is about to sneeze */
@@ -1116,6 +1198,8 @@ export function draw(t) {
     (H / 2 - (cam.y + sy) * Z) * D,
   );
   ground(a + 12, b + 12, t);
+  /* warnings are then drawn on top of the darkness */
+  const gloomy = game.ev?.k === 'dark' || game.place === 'archive';
   if (game.cake) {
     g.save();
     g.beginPath();
@@ -1158,12 +1242,13 @@ export function draw(t) {
   for (const q of game.lanes) drawSorterLanes(q);
   if (game.scan) drawScan(game.scan);
   for (const q of game.fragile) drawFragileMark(q);
+  for (const q of game.topples) if (q.t <= 0) drawFallenShelf(q);
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
   for (const w of game.surf) drawSurf(w);
   for (const e of game.foes) {
-    if (e.gaze !== undefined && !game.ev) drawGaze(e);
+    if (e.gaze !== undefined && !game.ev && !gloomy) drawGaze(e);
     if (e.inhale) drawSneezeMark(e);
     if (e.suck > 0) drawSuction(e, t);
     if (e.tee > 0) drawTeeLines(e);
@@ -1244,6 +1329,7 @@ export function draw(t) {
   }
   for (const q of game.fragile) if (q.t <= 0) L.push([q.y + 16, 9, q]);
   for (const q of game.strays) L.push([q.y, 10, q]);
+  for (const q of game.lanterns) L.push([q.y + 40, 11, q]);
   L.push([game.p.y + 14, 3, game.p]);
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
   for (const o of trays) L.push([o.y + 18, 6, o]);
@@ -1255,9 +1341,10 @@ export function draw(t) {
       g.beginPath();
       g.roundRect(o.x - o.w + 6, o.y - o.h + 8, o.w * 2 + 4, o.h + 2, 8);
       g.fill();
+      const hides =
+        abs(game.p.x - o.x) < o.w + 10 && game.p.y < o.y - o.h && game.p.y > o.y - o.h - 50;
       if (o.k === 'rack') {
-        if (abs(game.p.x - o.x) < o.w + 10 && game.p.y < o.y - o.h && game.p.y > o.y - o.h - 50)
-          g.globalAlpha = 0.6;
+        if (hides) g.globalAlpha = 0.6;
         put('rack', 0, o.x, o.y);
         g.globalAlpha = 1;
         for (let i = 0; i < 10; i++)
@@ -1273,10 +1360,13 @@ export function draw(t) {
         /* the player stays visible behind the tall column */
         if (k === 'column' && abs(game.p.x - o.x) < 34 && game.p.y < o.y && game.p.y > o.y - 170)
           g.globalAlpha = 0.55;
+        else if (k === 'shelf' && hides) g.globalAlpha = 0.6;
         put(k, 0, o.x, o.y);
         g.globalAlpha = 1;
         furnitureEffects(k, o.x, o.y, t);
       }
+    } else if (k === 11) {
+      drawLantern(o, y, t, false);
     } else if (k === 10) {
       shade(o.x, y, 40);
       g.globalAlpha = min(1, (STRAY.last - o.t) * 2);
@@ -1358,15 +1448,7 @@ export function draw(t) {
         f = frameAt(o.f.v ? o.t * (o.f.boss ? 7 : 11) : null, !calm && blinks(o.t)),
         up = o.f.fly ? 12 + sin(o.t * 5) * 4 : 0;
       shade(o.x, y, o.r * 0.95);
-      if (o.tele > 0) {
-        g.save();
-        g.translate(o.x, o.y);
-        g.rotate(o.ang);
-        g.globalAlpha = 0.4;
-        g.fillStyle = '#dc3a35';
-        g.fillRect(0, -o.r * 0.7, 360, o.r * 1.4);
-        g.restore();
-      }
+      if (o.tele > 0) drawCharge(o);
       const j = o.tele > 0 ? rnd(-3, 3) : 0;
       /* facing the player, only the fleeing thief turns their back */
       let left = o.x > game.p.x !== o.flee > 0;
@@ -1416,6 +1498,11 @@ export function draw(t) {
         put(o.k, f, x, v + o.r);
         g.globalAlpha = 0.25 + 0.75 * q;
       }
+      /* between the false lanterns, only the way it swings gives the archivist away */
+      if (o.hide > 0) {
+        drawLantern(o, y, t, true);
+        continue;
+      }
       if (o.k === 'dog') o.look = o.tired > 0 ? 'tireddog' : '';
       put(o.look || o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
       g.globalAlpha = 1;
@@ -1458,8 +1545,8 @@ export function draw(t) {
         );
     }
   }
-  /* during a power cut only further below, on top of the darkness */
-  if (game.ev?.k !== 'dark') for (const q of game.clouds) drawCloud(q, t);
+  /* in the dark only further below, on top of the darkness */
+  if (!gloomy) for (const q of game.clouds) drawCloud(q, t);
   for (const q of game.ladles)
     if (q.t < 0.3) put('ladle', 0, q.x, q.y + 12 - (q.t / 0.3) * 260, 0.2);
   for (const [q, left, k] of [
@@ -1563,16 +1650,20 @@ export function draw(t) {
       g.stroke();
     }
   }
-  if (game.ev?.k === 'dark') {
-    const q = min(1, (game.ev.n - game.ev.t) * 3, game.ev.t * 2),
-      c = g.createRadialGradient(game.p.x, game.p.y, 110, game.p.x, game.p.y, 250);
-    c.addColorStop(0, 'rgba(12,8,28,0)');
-    c.addColorStop(1, `rgba(12,8,28,${0.94 * q})`);
-    g.fillStyle = c;
-    g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+  if (game.place === 'archive') drawGloom(a, b);
+  if (gloomy) {
+    let q = 1;
+    if (game.ev?.k === 'dark') {
+      q = min(1, (game.ev.n - game.ev.t) * 3, game.ev.t * 2);
+      const c = g.createRadialGradient(game.p.x, game.p.y, 110, game.p.x, game.p.y, 250);
+      c.addColorStop(0, 'rgba(12,8,28,0)');
+      c.addColorStop(1, `rgba(12,8,28,${0.94 * q})`);
+      g.fillStyle = c;
+      g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+    }
     g.globalAlpha = q;
-    for (const [e, pose] of poses)
-      if (hypot(e.x - game.p.x, e.y - game.p.y) > 165) putEyes(e.look || e.k, ...pose);
+    for (const [e, pose] of poses) if (!inLight(e)) putEyes(e.look || e.k, ...pose);
+    for (const q of game.topples) if (q.t > 0) drawToppleMark(q);
     for (const q of visibleCables) drawCable(q, t, true);
     for (const o of trays) if (o.state) drawTray(o, t);
     for (const q of chutes) if (chuteWait(q) < CHUTE.warn) drawChute(q);
@@ -1580,6 +1671,8 @@ export function draw(t) {
     for (const q of game.fragile) drawFragileMark(q);
     for (const e of game.foes) {
       if (e.inhale) drawSneezeMark(e);
+      if (e.tele > 0) drawCharge(e);
+      if (e.gaze !== undefined && !game.ev) drawGaze(e);
       drawMailroomMarks(e, t);
     }
     for (const q of game.clouds) drawCloud(q, t);
@@ -1634,6 +1727,20 @@ export function draw(t) {
     dotE(game.stick.x + game.stick.dx * 40, game.stick.y + game.stick.dy * 40, 24, 24, '#fbf6e9');
     g.globalAlpha = 1;
   }
+}
+
+/* Lantern in the dark with a hooded shape behind it. The real one swings. */
+function drawLantern(o, y, t, real) {
+  shade(o.x, y, 30);
+  g.globalAlpha = 0.35;
+  const side = o.x > game.p.x ? -1 : 1;
+  put('archivist', 0, o.x, y, 0, side);
+  g.globalAlpha = 1;
+  /* in the hand of the drawing below */
+  const angle = real ? sin(t * 7) * 0.6 : 0,
+    x = o.x + side * 39;
+  putMid('lantern', x - sin(angle) * 29, y - 43 + cos(angle) * 29, angle, 1.85);
+  light(x, y - 14, 110, '#ffc46a', 0.6);
 }
 
 /* Drops above scalded enemies, stars around confused ones. Whoever is stuck wears the note itself.
