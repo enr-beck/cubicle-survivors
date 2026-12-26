@@ -99,7 +99,8 @@ const { STEAM } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS } = await import('../src/game/map.js');
 const { DOOR } = await import('../src/game/executive.js');
 const { SWAP } = await import('../src/game/server-bosses.js');
-const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD } = await import('../src/data/foes.js');
+const { FOE, THEFT, COPY, SNEEZE, GAZE, VIRUS, QUEUE, BOARD, GOLF, SHRED } =
+  await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -1864,7 +1865,7 @@ const CHECKS = {
   },
   'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
-      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook manager';
+      'consultant chatterbox thief sneezer micromanager octopus fly pea cutlery meeting hacker queue guest cook golfcart manager';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
     for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
     try {
@@ -2197,6 +2198,87 @@ const CHECKS = {
     step();
     assert(!p.door && p.roll);
   },
+  'Paper shredder: It pulls in the player, enemies and XP, and gives back all of the XP'() {
+    for (const defeated of [false, true]) {
+      const { p, boss } = fight('shredder', 'executive');
+      p.need = 1e9;
+      /* on the vertical lane, away from doors and furniture */
+      Object.assign(boss, { x: 0, y: 230, n: 1, act: 0 });
+      Object.assign(p, { x: 0, y: -20 });
+      const foe = spawn('binder', 200, 230);
+      foe.v = 0;
+      game.gems = Array.from({ length: 12 }, (_, i) => ({
+        x: 90 + i * 8,
+        y: 330,
+        v: i + 1,
+        k: 'clip1',
+        go: 0,
+        t: 0,
+      }));
+      const total = () => p.xp + game.gems.reduce((sum, q) => sum + (q.v || 0), 0);
+      const { y } = p;
+      run(SHRED.warn - 0.1);
+      assert.strictEqual(p.y, y, 'it only announces');
+      const before = total() + foe.f.xp;
+      run(SHRED.last - 0.3);
+      assert(p.y > y + 20, 'the player is pulled in');
+      assert(foe.dead, 'the enemy falls apart');
+      assert(boss.belly.length >= 12);
+      if (defeated) {
+        hit(boss, 1e9);
+        assert.strictEqual(total(), before + boss.f.xp);
+        assert(test.S.achievements.includes('paperjam'));
+      } else {
+        run(0.5);
+        assert.strictEqual(total(), before);
+      }
+    }
+  },
+  'Paper shredder: Anyone can walk away from the suction'() {
+    const { p, boss } = fight('shredder', 'executive');
+    const down = () => [0, 1];
+    down.manual = true;
+    Object.assign(boss, { x: 0, y: -100, suck: SHRED.last });
+    Object.assign(p, { x: 0, y: -20 });
+    test.bot(down);
+    run(1.5);
+    assert(p.y > 60);
+    assert.strictEqual(p.hits, 0);
+  },
+  'Golf cart: It runs over enemies, stops for the stroke, and balls bounce off the edge once'() {
+    const { p, boss } = fight('golfcart', 'executive');
+    p.x = 5000;
+    Object.assign(boss, { x: 5400, y: p.y, heading: Math.PI, act: 9 });
+    const foe = spawn('binder', 5340, p.y);
+    Object.assign(foe, { v: 0, hp: 500 });
+    step();
+    assert(foe.hp <= 500 - GOLF.foeDm);
+    /* only steers slowly */
+    Object.assign(boss, { x: 5300, heading: 0 });
+    step();
+    assert(boss.heading !== 0 && Math.abs(boss.heading) <= GOLF.turn / 30 + 1e-9);
+    game.foes = [boss];
+    Object.assign(boss, { x: 5300, y: p.y, act: 0 });
+    step();
+    const { x } = boss;
+    run(GOLF.warn - 0.1);
+    assert.strictEqual(boss.x, x);
+    assert.strictEqual(game.bad.length, 0);
+    run(0.2);
+    assert.strictEqual(game.bad.length, GOLF.balls);
+    const [A] = field();
+    game.foes = [];
+    game.bad = [
+      { k: 'ball', x: p.x + A - 20, y: p.y + 100, vx: 250, vy: 0, t: 9, bounce: 1, dm: 1 },
+    ];
+    const [ball] = game.bad;
+    run(0.3);
+    assert(ball.vx < 0);
+    run(9);
+    assert(ball.x < p.x - A, 'it does not bounce a second time');
+    hit(boss, 1e9);
+    assert(test.S.achievements.includes('meeting'));
+  },
   'Board: one member always has the floor, the others only take part of the damage'() {
     const { boss } = fight('ceo', 'executive');
     step();
@@ -2351,7 +2433,7 @@ const CHECKS = {
       ['office', 'printer', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
-      ['executive', 'printer', 'meeting', 'ceo'],
+      ['executive', 'shredder', 'golfcart', 'ceo'],
     ]) {
       const { from, to, bosses } = daySection(0, place, false);
       assert.deepStrictEqual([from, to], [0, 480]);

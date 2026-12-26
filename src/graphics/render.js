@@ -35,7 +35,7 @@ import {
   trail,
 } from './effects.js';
 import { someEffects } from './level.js';
-import { BOARD, COPY, FOE, GAZE, SNEEZE, VIRUS } from '../data/foes.js';
+import { BOARD, COPY, FOE, GAZE, GOLF, SHRED, SNEEZE, VIRUS } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
 import { WEAP } from '../data/weapons.js';
 import { texts } from '../i18n.js';
@@ -43,6 +43,7 @@ import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
 import { cableState, CS, MARBLE, marbleColumn, marbleRow, props } from '../game/map.js';
 import { DOOR, doorAngle } from '../game/executive.js';
+import { teeAngles } from '../game/executive-bosses.js';
 import { LADLE, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { STEAM } from '../game/canteen-bosses.js';
@@ -447,6 +448,59 @@ function drawLane(q, t) {
   g.setLineDash([]);
 }
 
+/* Suction of the paper shredder: rings that shrink towards it, thin during the announcement */
+function drawSuction(e, t) {
+  const on = e.suck <= SHRED.last;
+  g.save();
+  g.globalAlpha = on ? 0.16 : 0.1;
+  dotE(e.x, e.y, SHRED.r, SHRED.r, '#28324a');
+  g.strokeStyle = '#fff';
+  g.lineCap = 'round';
+  g.globalAlpha = 0.6;
+  g.lineWidth = 3;
+  g.setLineDash([14, 14]);
+  g.beginPath();
+  g.arc(e.x, e.y, SHRED.r, 0, TAU);
+  g.stroke();
+  g.setLineDash([]);
+  if (on)
+    for (let i = 0; i < 24; i++) {
+      const k = calm ? 0.5 : (t * 1.1 + i * 0.37) % 1,
+        r = SHRED.r * (1 - k * 0.9),
+        a = i * 2.4 + k * 0.7;
+      g.globalAlpha = 0.65 * min(1, k * 4);
+      g.lineWidth = 5 - k * 2;
+      g.beginPath();
+      g.moveTo(e.x + cos(a) * r, e.y + sin(a) * r);
+      g.lineTo(e.x + cos(a + 0.07) * (r - 34), e.y + sin(a + 0.07) * (r - 34));
+      g.stroke();
+    }
+  g.restore();
+}
+
+/* Where the golf balls are about to fly */
+function drawTeeLines(e) {
+  g.save();
+  g.lineCap = 'round';
+  g.setLineDash([4, 18]);
+  const l = 420 * (1 - e.tee / GOLF.warn) + 80;
+  for (const a of teeAngles(e))
+    for (const [w, c] of [
+      [10, 'rgba(31,26,36,.55)'],
+      [6, '#fff'],
+    ])
+      line(
+        g,
+        [
+          [e.x, e.y],
+          [e.x + cos(a) * l, e.y + sin(a) * l],
+        ],
+        w,
+        c,
+      );
+  g.restore();
+}
+
 const drawTray = (o, t) => {
   const shaky = o.state === 1 && !calm ? sin(t * 50) * 2.5 : 0;
   shade(o.x, o.y + 16, 28);
@@ -821,6 +875,8 @@ export function draw(t) {
   for (const e of game.foes) {
     if (e.gaze !== undefined && !game.ev) drawGaze(e);
     if (e.inhale) drawSneezeMark(e);
+    if (e.suck > 0) drawSuction(e, t);
+    if (e.tee > 0) drawTeeLines(e);
   }
   /* Barrier rope through the queue, so that you can spot it in the crowd */
   for (const e of game.foes)
@@ -1005,7 +1061,9 @@ export function draw(t) {
       }
       const j = o.tele > 0 ? rnd(-3, 3) : 0;
       /* facing the player, only the fleeing thief turns their back */
-      const left = o.x > game.p.x !== o.flee > 0;
+      let left = o.x > game.p.x !== o.flee > 0;
+      /* the golf cart faces where it drives */
+      if (o.heading !== undefined) left = cos(o.heading) < 0;
       const pose = [f, o.x + j, y - up, w * 0.05, left ? -1 : 1, 1 + abs(w) * 0.03];
       if (o.steam > 0 || o.puff > 0) drawSteam(o, t);
       if (o.role === 'copier' && o.aim) {

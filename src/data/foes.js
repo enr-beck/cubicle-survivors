@@ -81,7 +81,10 @@ export const FOE = {
   queue: { hp: 4000, v: 140, dm: 18, r: 30, xp: 80, boss: true },
   guest: { hp: 1, v: 0, dm: 13, r: 17, xp: 0, boss: true, part: true },
   cook: { hp: 20000, v: 56, dm: 24, r: 46, xp: 120, boss: true },
-  /* executive floor only: the board instead of the boss, see BOARD */
+  /* executive floor only: the paper shredder instead of the printer, the supervisory board in its golf cart
+     instead of the meeting and the board instead of the boss, see SHRED, GOLF and BOARD */
+  shredder: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
+  golfcart: { hp: 4000, v: 235, dm: 22, r: 48, xp: 80, boss: true },
   ceo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   cfo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   chro: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
@@ -123,6 +126,23 @@ export const QUEUE = {
   orbit: 150,
   share: 0.35,
   looks: ['guest', 'guest2', 'guest3'],
+};
+/* Paper shredder: radius of the suction, its announcement and duration in seconds and how fast it pulls the
+   player, enemies and XP right next to it. The player must be able to walk away from it. */
+export const SHRED = { r: 430, warn: 1, last: 2.6, player: 125, foes: 260, gems: 520 };
+/* Golf cart: steering in radians per second, pass is the distance below which it drives on instead of turning.
+   warn and every are the announcement and the break between two strokes in seconds, balls fly in a fan with
+   the angle spread in between. foeDm is the damage to enemies it runs over. */
+export const GOLF = {
+  turn: 1.5,
+  pass: 240,
+  warn: 1,
+  every: 2.8,
+  balls: 7,
+  spread: 0.27,
+  speed: 250,
+  dm: 15,
+  foeDm: 40,
 };
 /* The board: only the member who has the floor takes full damage, the others take the share guard.
    turn: how long a member keeps the floor while one, two or three are left. warn: announcement,

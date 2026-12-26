@@ -1,6 +1,6 @@
 # Phase 002: Executive floor
 
-**Status:** step 1 is done, the floor is playable. Enrico decided on 2026-12-26 that the executive floor is coming and approved this plan on the same day.
+**Status:** steps 1 and 2 are done, the floor is playable and has its own bosses. Enrico decided on 2026-12-26 that the executive floor is coming and approved this plan on the same day.
 
 The executive floor becomes the fourth floor. You walk over carpet and marble, get whirled around by revolving doors and meet the executive board at 17:00: three opponents who protect each other.
 
@@ -56,6 +56,7 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 ## Difficulty
 - **Target:** The smart bot most recently won 83 of 160 runs in the canteen (52%). On the executive floor it should win 5 to 10 percentage points less often without purchases, so 42 to 47%. Measured again before step 1, it won 90 of 160 in the canteen (56%).
 - **After step 1:** 73 of 160 runs won (46%). The first version was too hard with 24 of 80. In the revolving doors, which it does not see, the bot was surrounded by enemies, so nothing can hurt the player there any more. Of 91 runs that reached 17:00, it won 73, so the board is noticeably harder than the head cook.
+- **After step 2:** 86 of 160 runs won (54%), too easy by 7 to 12 percentage points. 109 runs reached 17:00 instead of 91. The new bosses clear away enemies, while the meeting called in more. Step 4 has to make up for that.
 - **All upgrades, end of quarter:** After step 1 the bot won 51 of 60 runs (85%).
 - **Fully upgraded saves:** With all upgrades, the bot won 56 of 60 runs at the end of quarter in the server room. This is measured here too. The target without purchases takes priority. If it stays too easy with all upgrades, Enrico decides whether there will be something separate for that.
 - **Bot:** It has to see the lanes and the price line on the floor, otherwise the comparison with the canteen is skewed. For now it does not see revolving doors and suction.
@@ -68,7 +69,7 @@ The executive floor joins with the last pull request, without a start date. Afte
 Every state of `main` goes live immediately. So the executive floor can only be selected once a whole day in it is playable.
 
 1. **Executive floor playable (done):** surroundings, executive board, selection in the HR office, title picture, five music tracks, texts in both languages and the achievement. For now, printer and meeting come at 12:00 and 15:00, along with the enemies from the office. First measurement.
-2. **Its own bosses:** paper shredder and golf cart, then the second measurement.
+2. **Its own bosses (done):** paper shredder and golf cart, then the second measurement.
 3. **Its own enemies:** the eight counterparts from the table.
 4. **Completion:** balancing towards the target, inclusion in the daily shift. Measurements move to [decisions.md](decisions.md).
 
