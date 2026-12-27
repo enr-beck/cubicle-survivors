@@ -70,7 +70,7 @@ import {
   VIRUS,
 } from '../data/foes.js';
 import { ELITE, LETTERS, ROLL } from '../data/days.js';
-import { BELL, DUCK, FAN, PAINT } from '../data/weapons.js';
+import { BELL, DUCK, FAN, PAINT, SYRINGE } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
 import { RING_HALF, ringGaps } from '../game/overload.js';
@@ -94,6 +94,8 @@ import {
 } from '../game/map.js';
 import { mopAngle } from '../game/mop.js';
 import { RING } from '../game/bell.js';
+import { SPLASH } from '../game/syringe.js';
+import { inBeam } from '../game/flashlight.js';
 import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.js';
 import { DOOR, doorAngle } from '../game/executive.js';
 import {
@@ -2103,6 +2105,7 @@ export function draw(t) {
       line(g, rope, 7, '#dc3a35');
     }
   for (const q of game.wet) drawWet(q);
+  for (const q of game.beams) drawBeam(q);
   for (const q of game.bells) drawBellArea(q, t);
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
@@ -2547,6 +2550,8 @@ export function draw(t) {
   drawDucks();
   for (const w of game.swings) drawSwing(w);
   for (const q of game.bells) if (q.left) drawBell(q, t);
+  drawTorch();
+  for (const q of game.splashes) drawSplash(q);
   drawNotes();
   drawMuzzles();
   /* below the shots, those have to stay visible */
@@ -2558,7 +2563,8 @@ export function draw(t) {
       dotE(s.x - s.size, s.y - 1.2 * s.size, 1.2 * s.size, 1.2 * s.size, 'rgba(255,255,255,.75)');
     } else {
       if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
-      const tint = s.k === 'dart' ? variantOf('blaster').c : undefined;
+      if (s.booster) light(s.x, s.y, 40, '#8ff0c8', 0.7);
+      const tint = { dart: variantOf('blaster').c, syringe: variantOf('syringe').c }[s.k];
       putMid(s.k, s.x, s.y, s.rot, s.size * (s.pins ? 1.4 : 1), tint);
     }
   for (const s of game.bad)
@@ -2599,10 +2605,14 @@ export function draw(t) {
       c.addColorStop(0, 'rgba(12,8,28,0)');
       c.addColorStop(1, `rgba(12,8,28,${0.94 * q})`);
       g.fillStyle = c;
-      g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+      /* the flashlight keeps its cone clear */
+      g.beginPath();
+      g.rect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+      for (const o of game.beams) sector(o);
+      g.fill('evenodd');
     }
     g.globalAlpha = q;
-    for (const [e, pose] of poses) if (!inLight(e)) putEyes(e.look || e.k, ...pose);
+    for (const [e, pose] of poses) if (!inLight(e) && !lit(e)) putEyes(e.look || e.k, ...pose);
     for (const e of game.foes) if (e.shield !== undefined) drawShieldArc(e);
     for (const e of game.foes) if (e.windup > 0 || (e.tele > 0 && !e.f.boss)) drawCharge(e);
     for (const q of game.treats) drawTreat(q, t);
@@ -2699,6 +2709,7 @@ function drawStatus(e, y, t) {
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
   if (e.frozen > 0) e.pinned ? drawPin(e, y) : drawIce(e, y);
+  if (e.dazzled > 0) drawDazzle(e, top);
   if (e.confused > 0 || e.dizzy > 0)
     for (let i = 0; i < 3; i++) {
       const q = (calm ? 0 : t * 5) + (i / 3) * TAU;
@@ -2996,6 +3007,75 @@ function drawBell(q, t) {
     q.evo ? 0.95 : 0.8,
     variantOf('bell').c,
   );
+}
+
+/* Outline of a cone of the flashlight, added to the current path */
+function sector(q) {
+  const half = (q.width * PI) / 360;
+  g.moveTo(game.p.x, game.p.y);
+  g.arc(game.p.x, game.p.y, q.R, q.a - half, q.a + half);
+  g.closePath();
+}
+const lit = (e) => game.beams.some((q) => inBeam(q, e.x, e.y));
+/* Cone of the flashlight on the floor, brighter near the player. The high beam is white. */
+function drawBeam(q) {
+  const { x, y, highBeam } = game.p,
+    c = g.createRadialGradient(x, y, 10, x, y, q.R),
+    color = highBeam ? '255,255,255' : '255,236,140',
+    strength = highBeam ? 0.75 : 0.5;
+  c.addColorStop(0, `rgba(${color},${strength})`);
+  c.addColorStop(0.7, `rgba(${color},${strength * 0.55})`);
+  c.addColorStop(1, `rgba(${color},${strength * 0.2})`);
+  g.fillStyle = c;
+  g.beginPath();
+  sector(q);
+  g.fill();
+  /* so that you can see on every floor how far it reaches */
+  g.strokeStyle = `rgba(${color},.7)`;
+  g.lineWidth = 2.5;
+  g.beginPath();
+  g.arc(x, y, q.R - 1, q.a - (q.width * PI) / 360, q.a + (q.width * PI) / 360);
+  g.stroke();
+}
+/* The flashlight in the hand, the floodlight above the head */
+function drawTorch() {
+  if (!game.beams.length) return;
+  const { x, y } = game.p,
+    [{ a, R }] = game.beams,
+    { c: tint } = variantOf('flashlight');
+  for (const q of game.beams)
+    light(x + cos(q.a) * R * 0.45, y + sin(q.a) * R * 0.45, R * 0.6, '#ffe98a', 0.35);
+  if (game.beams.length > 1) putMid('floodlight', x, y - 84, 0, 0.7, tint);
+  else putMid('flashlight', x + cos(a) * 26, y - 4 + sin(a) * 20, a + PI / 2, 0.6, tint);
+}
+/* Bright rays in front of the eyes of whoever is dazzled */
+function drawDazzle(e, top) {
+  g.globalAlpha = min(1, e.dazzled * 4);
+  g.lineCap = 'round';
+  for (const s of [-1, 0, 1]) {
+    const x = e.x + s * 9,
+      ray = [
+        [x, top + 2 + abs(s) * 2],
+        [x + s * 5, top - 6 + abs(s) * 3],
+      ];
+    line(g, ray, 5.5);
+    line(g, ray, 2.6, '#ffe98a');
+  }
+  g.globalAlpha = 1;
+}
+/* Vaccine of the jet injector that hits the neighbours */
+function drawSplash(q) {
+  const w = 1 - q.t / SPLASH,
+    r = SYRINGE.splash * (0.45 + 0.55 * w);
+  g.globalAlpha = (1 - w) * 0.45;
+  dotE(q.x, q.y, r, r, '#8ff0c8');
+  g.globalAlpha = 1 - w;
+  g.strokeStyle = '#2fa37c';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.arc(q.x, q.y, r, 0, TAU);
+  g.stroke();
+  g.globalAlpha = 1;
 }
 
 /* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */

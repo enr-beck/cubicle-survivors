@@ -1,5 +1,5 @@
 /* Darkness of the archive. It belongs to the floor, so it looks the same with every effects setting. */
-import { TAU, abs, ceil, hypot, max, min, sin } from '../util.js';
+import { PI, TAU, abs, ceil, hypot, max, min, sin } from '../util.js';
 import { g, cam, calm } from '../canvas.js';
 import { game } from '../state.js';
 import { LAMPS } from '../game/map.js';
@@ -63,6 +63,17 @@ export function drawGloom(a, b) {
   for (const q of game.lamps) hole(q.x, q.y, 290, 225, 0.35, 0.94 * lampPower(q));
   for (const q of [...game.lanterns, ...game.foes.filter((e) => e.k === 'archivist')])
     hole(q.x, q.y - 20, LANTERN, LANTERN, 0.2, 0.85);
+  for (const q of game.beams) {
+    const half = (q.width * PI) / 360,
+      r = m.createRadialGradient(game.p.x, game.p.y, 0, game.p.x, game.p.y, q.R);
+    r.addColorStop(0.6, 'rgba(0,0,0,.9)');
+    r.addColorStop(1, 'rgba(0,0,0,.35)');
+    m.fillStyle = r;
+    m.beginPath();
+    m.moveTo(game.p.x, game.p.y);
+    m.arc(game.p.x, game.p.y, q.R, q.a - half, q.a + half);
+    m.fill();
+  }
   m.globalCompositeOperation = 'source-over';
   g.drawImage(map, left, top, w, h);
 }

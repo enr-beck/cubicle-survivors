@@ -72,6 +72,10 @@ export const SPECIALS = {
   mop: { nth: 4, wet: 4 },
   /* the bells of every third throw strike more times more */
   bell: { nth: 3, more: 1 },
+  /* every sixth throw is a booster with dmg times the damage and heal times the healing */
+  syringe: { nth: 6, dmg: 2, heal: 4 },
+  /* every eighth hit is the high beam with reach times the range and dmg times the damage, visible for show seconds */
+  flashlight: { nth: 8, reach: 1.6, dmg: 2, show: 0.25 },
 };
 /* First and second material of every weapon. The first one comes from the earlier floor, and over all weapons every
    floor's material is needed more than that of the next floor. */
@@ -93,4 +97,6 @@ export const TIER_MATERIALS = {
   pen: ['tape', 'wax'],
   mop: ['clips', 'steel'],
   bell: ['steel', 'goldleaf'],
+  syringe: ['clips', 'steel'],
+  flashlight: ['cable', 'oil'],
 };

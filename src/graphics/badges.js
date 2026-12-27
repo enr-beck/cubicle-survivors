@@ -317,18 +317,6 @@ export const BADGES = {
       3,
     );
   },
-  /* Ticket with a number */
-  queue: (c) => {
-    c.save();
-    c.translate(0, -28);
-    c.rotate(-0.12);
-    box(c, -19, -25, 38, 50, 4, '#fff');
-    box(c, -19, -25, 38, 13, 3, '#dc3a35');
-    dot(c, 0, -18.5, 3, '#fff', true);
-    c.lineWidth = 5;
-    c.stroke(new Path2D('M-9-2L-4-6L-4 14M5-6L13-6L6 14'));
-    c.restore();
-  },
   /* empty plate with cutlery */
   canteen: (c) => {
     dot(c, 0, -28, 17, '#fff', true);
@@ -428,26 +416,6 @@ export const BADGES = {
     );
     dot(c, 18, -12, 8, '#dc3a35', true);
     trace(c, 'M14-12l3 3 5-6', '#fff', 2.6);
-  },
-  dog: (c) => {
-    c.save();
-    c.translate(0, -28);
-    c.rotate(-0.6);
-    curl(
-      c,
-      '#fff3d6',
-      'M-13-6L13-6Q12-15 19-14Q26-12 23-3Q29 1 24 8Q17 14 13 6L-13 6Q-17 14-24 8Q-29 1-23-3Q-26-12-19-14Q-12-15-13-6Z',
-    );
-    line(
-      c,
-      [
-        [-9, -1.5],
-        [8, -1.5],
-      ],
-      2.5,
-      '#fff',
-    );
-    c.restore();
   },
   /* Tidy shelf */
   rollshelf: (c) => {

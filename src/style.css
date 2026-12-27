@@ -925,6 +925,9 @@ dd {
 }
 #cards strong {
   font: 700 24px/1.15 var(--hand);
+  /* Long German names on narrow cards */
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 #cards em {
   font:
