@@ -11,6 +11,7 @@
 ## Rules
 - **Only the daily shift.** Everyone has the same conditions there and purchases don't count. The boss marathon could follow.
 - **Voluntary:** Nothing is sent before a player has chosen a name. There is no account. The browser keeps a random key, the server only stores its hash.
+- **Enemies only count until 17:00** (Enrico, 2026-12-27), see [decisions](decisions.md#points-of-the-daily-shift).
 - **Best attempt of the day** counts, the earlier one in case of a tie.
 - **Same conditions, same board:** A board belongs to a date and its conditions (character, floor, workday). If an update of the game changes the conditions during the day, there are two boards instead of an unfair one.
 - **Offline:** The game works as before. A run that started without the server is not ranked.

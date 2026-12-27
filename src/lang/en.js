@@ -77,7 +77,7 @@ export default {
     marathonIntro:
       'Twenty-two bosses, one after the other, and nobody else. The lift takes you from floor to floor. Your purchases count. Workday, stress and performance target do not apply here.',
     dailyIntro:
-      "Today's shift is the same for everyone. Purchases don't count, but every weapon is available.",
+      "Today's shift is the same for everyone. Purchases don't count, but every weapon is available. From 17:00, only bosses and a quick win bring points.",
     decline: 'Decline',
     pauseTitle: 'Coffee break',
     pauseText: 'The files will wait patiently.',

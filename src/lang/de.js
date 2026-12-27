@@ -78,7 +78,7 @@ export default {
     marathonIntro:
       'Zweiundzwanzig Bosse, einer nach dem anderen, und sonst niemand. Der Aufzug bringt dich von Stockwerk zu Stockwerk. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
     dailyIntro:
-      'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit.',
+      'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit. Ab 17:00 Uhr bringen nur noch Bosse und ein schneller Sieg Punkte.',
     decline: 'Ablehnen',
     pauseTitle: 'Kaffeepause',
     pauseText: 'Die Akten warten geduldig.',

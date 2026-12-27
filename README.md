@@ -85,6 +85,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 | `src/game/` | Game logic |
 | `src/graphics/` | Figures and drawing |
 | `src/ui/` | Screens and displays |
+| `server/` | Service for the leaderboard of the daily shift, not live yet |
 | `public/` | Manifest and icons of the installable app |
 | `src/pwa.js`, `src/service-worker.js` | Offline use and notice about new versions |
 
@@ -96,7 +97,7 @@ With `#test` at the end of the address, the game provides helper functions for t
 
 ## Developing
 
-This requires [Node.js](https://nodejs.org) 22.12 or later. Opening `index.html` with a double click does not work, because browsers only load ES modules from a server.
+This requires [Node.js](https://nodejs.org) 22.13 or later. Opening `index.html` with a double click does not work, because browsers only load ES modules from a server.
 
 - `npm install` sets up [Vite](https://vite.dev), [Prettier](https://prettier.io), [Playwright](https://playwright.dev) and the fonts, needed once.
 - `npm run dev` starts the game locally and shows changes immediately.
@@ -108,9 +109,10 @@ Every push is checked. On `main` the build is then published to GitHub Pages, bu
 ## Testing
 
 - `node tests/check.js` checks important game rules in a few seconds, for example that the daily shift is the same for everyone.
+- `node tests/server.js` checks the [leaderboard service](server/README.md) in about a second.
 - `npm run test:browser` builds the game and operates it in a real browser, in desktop and phone size: starting a run, levelling up, reloading, all screens in all languages (does text stick out, is it covered, too small or too pale?) as well as starting offline and updating the app. The browser for this is downloaded once with `npx playwright install chromium`.
 - `node tests/simulation.js` measures the difficulty: a bot plays 40 workdays, and the output gives the share of runs won. `--rounds 100 --place server --bot random` changes the number of runs, the floor and the play style, further options are listed at the top of the file.
 
-The two commands with `node` also work without `npm install`.
+The commands with `node` also work without `npm install`.
 
 Individual simulation results vary a lot. To compare before and after a change, use at least 100 runs for each. The bot does not avoid the cables in the server room, so it does worse there than a human.

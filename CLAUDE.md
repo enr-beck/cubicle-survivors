@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Feierabend: Cubicle Survivors** is a survivors game set in an office. It runs in the browser with Canvas 2D and Web Audio, without a server. See `README.md` for an overview and the technical side.
+**Feierabend: Cubicle Survivors** is a survivors game set in an office. It runs in the browser with Canvas 2D and Web Audio. Only the leaderboard of the daily shift has a server, in `server/`, the game works without it. See `README.md` for an overview and the technical side.
 
 **Read before making suggestions or adding content:** `planning/backlog.md` with open ideas and `planning/decisions.md` with decisions made and reference values for difficulty.
 
@@ -41,6 +41,8 @@
 - `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build
 - `public/`: manifest and app icons, copied into the build unchanged
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
+- `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard
+- `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `tests/server.js` checks it
 - `tests/check.js`: fast checks of the game rules. For the bot's full workdays it starts `tests/day.js` in a separate process per floor
 - `tests/simulation.js`: measures difficulty, using the bot from `tests/bot.js`
 - `tests/environment.js`: loads the game in Node, with stand-ins for screen, sound and storage
@@ -62,7 +64,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **New game rule, new check** in `tests/check.js`.
 
 ## Checking
-- **After every change to the game or the tests:** `node tests/check.js` (a few seconds) and `npm run format`. CI then checks the formatting, the game rules and the build in the browser.
+- **After every change to the game or the tests:** `node tests/check.js` (a few seconds) and `npm run format`. After changes to `server/`, `node tests/server.js` as well, `npm test` runs both. CI then checks the formatting, the game rules and the build in the browser.
 - **After changes to enemies, weapons, upgrades or events:** measure the difficulty before and after, for example with `node tests/simulation.js --rounds 100`, and compare it with the reference values in `planning/decisions.md`. Every floor has a target there that it should keep. 40 runs take about a minute, small differences are chance.
 - **After changes to visuals or controls:** look at it in the browser with `npm run dev`, also in phone size with touch. Then run `npm run test:browser` (about 20 seconds), once preceded by `npx playwright install chromium`.
 - **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.js`.

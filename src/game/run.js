@@ -21,6 +21,7 @@ export function reset(d, marathon = false) {
   game.T = 0;
   clearRoom();
   game.kills = 0;
+  game.countedKills = 0;
   game.dealt = {};
   game.hour = -1;
   game.spawnT = 0;
