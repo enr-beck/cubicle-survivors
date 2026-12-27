@@ -30,8 +30,9 @@ export function updateRoll(ix, iy, dt) {
       p.dy = iy / l;
     }
     p.rollStart = false;
-    /* gets free of the cable tangle */
+    /* gets free of the cable tangle and off the hook of the tow truck */
     p.tied = 0;
+    p.hooked = null;
     p.roll = { x: p.dx, y: p.dy, t: ROLL.last };
     p.rollWait = rollPause();
     /* slightly longer, so that the last time step still counts */

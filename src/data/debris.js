@@ -109,6 +109,7 @@ export const DEBRIS = {
   queue: worker('#5b8fb0'),
   guest: worker('#5b8fb0'),
   cook: { drop: ['#a9c653', '#ff8a3c'], crumb: CAKE, paper: PAPER },
+  consultancy: { paper: [...PAPER, '#ffd94a'], shard: ['#c9a878', '#2c3a5c', '#5cae5a'] },
   shredder: {
     cut: true,
     paper: [...PAPER, '#ff9dae'],
@@ -131,6 +132,7 @@ export const DEBRIS = {
     spark: SPARK,
     shard: ['#e8a33a', '#3f5f8f', '#d9a066'],
   },
+  wrecker: { cut: true, shard: ['#3fae8a', '#fbf6e9', '#4b4562'], spark: SPARK },
   paystation: { cut: true, paper: PAPER, shard: ['#ffd94a', '#3d6f9e', '#c7d0dc'] },
   attendant: worker('#3d8a6a', '#ffd94a'),
   companycar: worker('#ffd94a', '#5cae5a'),

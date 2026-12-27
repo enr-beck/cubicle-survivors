@@ -453,6 +453,46 @@ export const BADGES = {
     box(c, -27, -6, 54, 12, 1, '#ffe58a');
     c.restore();
   },
+  /* The empty coat, back on its hanger */
+  consultancy: (c) => {
+    for (const [w, color] of [
+      [5.5, INK],
+      [2.4, '#c7d0dc'],
+    ]) {
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.stroke(new Path2D('M-3-50Q-2-55 2-53T0-45L20-37M0-45L-20-37'));
+      c.restore();
+    }
+    curl(
+      c,
+      '#c9a878',
+      'M-9-43L-22-38L-25-14L-17-13L-16-26L-18-3Q0 0 18-3L16-26L17-13L25-14L22-38L9-43Q0-36-9-43Z',
+    );
+    poly(
+      c,
+      [
+        [-9, -43],
+        [-1, -28],
+        [-12, -32],
+      ],
+      '#dcbd8f',
+    );
+    poly(
+      c,
+      [
+        [9, -43],
+        [1, -28],
+        [12, -32],
+      ],
+      '#dcbd8f',
+    );
+    trace(c, 'M1-27V-4', undefined, 2);
+    box(c, -17, -22, 34, 5, 1, '#a8865a');
+    box(c, -3, -24, 8, 8, 2, '#ffd94a');
+    for (const y of [-11, -6]) dot(c, -4, y, 1.6, INK);
+  },
   /* Golf flag with the ball right at the hole */
   golfcart: (c) => {
     dot(c, 0, -10, 27, '#5cae5a', true, 8);
@@ -528,6 +568,28 @@ export const BADGES = {
     c.restore();
     dot(c, 15, -14, 11, '#ffc93c', true);
     box(c, 13, -20, 4, 12, 1, '#fff3b0', false);
+  },
+  /* The hook, with nobody on it and its rope cut */
+  wrecker: (c) => {
+    trace(c, 'M-3-41Q-5-46-1-49L-6-54M1-42Q2-48 5-49L3-55', INK, 3.4);
+    box(c, -8, -43, 16, 11, 3, '#ffd94a');
+    dot(c, 0, -37.5, 2.4, INK);
+    for (const [w, color] of [
+      [13, INK],
+      [7, '#c7d0dc'],
+    ]) {
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(0, -31);
+      c.lineTo(0, -28);
+      c.arc(-1, -17, 11, -PI / 2 + 0.3, PI * 0.95);
+      c.stroke();
+      c.restore();
+    }
+    sparkle(c, 20, -40, 8);
   },
   /* Wheel clamp that has been sawn open */
   attendant: (c) => {

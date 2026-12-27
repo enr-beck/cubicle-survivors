@@ -64,6 +64,9 @@ export const game = {
   arms: [],
   cans: [],
   crates: [],
+  /* Rising bars of the management consultants and cars dropped by the tow truck */
+  charts: [],
+  towed: [],
   /* Share price and red pencil of the board */
   strikes: [],
   /* Belts, fragile parcels and scanner beam of the parcel sorting machine */
@@ -187,6 +190,8 @@ export function clearRoom() {
     'arms',
     'cans',
     'crates',
+    'charts',
+    'towed',
     'strikes',
     'lanes',
     'fragile',

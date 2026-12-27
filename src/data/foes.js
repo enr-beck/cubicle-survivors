@@ -135,9 +135,11 @@ export const FOE = {
   queue: { hp: 4000, v: 140, dm: 18, r: 30, xp: 80, boss: true },
   guest: { hp: 1, v: 0, dm: 13, r: 17, xp: 0, boss: true, part: true },
   cook: { hp: 20000, v: 56, dm: 24, r: 46, xp: 120, boss: true },
-  /* executive floor only: the paper shredder instead of the printer, the supervisory board in its golf cart
-     instead of the meeting and the board instead of the boss, see SHRED, GOLF and BOARD */
+  /* executive floor only: the paper shredder instead of the printer, in turn with the management consultants,
+     the supervisory board in its golf cart instead of the meeting and the board instead of the boss, see SHRED,
+     CONSULTANCY, GOLF and BOARD */
   shredder: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
+  consultancy: { hp: 1000, v: 50, dm: 15, r: 42, xp: 40, boss: true },
   golfcart: { hp: 4000, v: 235, dm: 22, r: 48, xp: 80, boss: true },
   ceo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   cfo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
@@ -153,9 +155,11 @@ export const FOE = {
   rollshelf: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
   privacy: { hp: 4000, v: 66, dm: 21, r: 40, xp: 80, boss: true },
   archivist: { hp: 19000, v: 52, dm: 24, r: 44, xp: 120, boss: true },
-  /* car park only: the pay station instead of the printer, the parking attendant instead of the meeting and the
-     boss's company car instead of the boss, who gets out in the end, see PAYSTATION, ATTENDANT and COMPANY_CAR */
+  /* car park only: the pay station instead of the printer, in turn with the tow truck, the parking attendant
+     instead of the meeting and the boss's company car instead of the boss, who gets out in the end, see
+     PAYSTATION, WRECKER, ATTENDANT and COMPANY_CAR */
   paystation: { hp: 1000, v: 46, dm: 15, r: 44, xp: 40, boss: true },
+  wrecker: { hp: 1000, v: 62, dm: 15, r: 50, xp: 40, boss: true },
   attendant: { hp: 4000, v: 66, dm: 21, r: 40, xp: 80, boss: true },
   companycar: { hp: 20000, v: 125, dm: 24, r: 50, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
@@ -287,6 +291,36 @@ export const FORKLIFT = {
 /* Paper shredder: radius of the suction, its announcement and duration in seconds and how fast it pulls the
    player, enemies and XP right next to it. The player must be able to walk away from it. */
 export const SHRED = { r: 430, warn: 1, last: 2.6, player: 125, foes: 260, gems: 520 };
+/* Management consultants: two of them in one coat. Times in seconds, warn is always the announcement, distances in
+   pixels. At the share split of their health they part, each with half of what is left and half the size.
+   chart: n bars rise one after the other along a line, the first one at the distance first, the others gap apart.
+   Each is grow wider than the one before. flat is how much flatter than a circle they are.
+   fan: percentages. small: values of the two on their own, side is the angle by which each passes the player.
+   link: every so many seconds they stand apart and heal each other for last seconds, heal is the share of the
+   health per second. Whoever crosses the line between them ends it and makes both dizzy for stun seconds.
+   pace: factor for the breaks while both are left, alone: the same for the last one. */
+export const CONSULTANCY = {
+  split: 0.5,
+  chart: {
+    n: 5,
+    first: 85,
+    gap: 80,
+    r: 34,
+    grow: 7,
+    flat: 0.72,
+    every: 0.14,
+    warn: 0.9,
+    last: 0.45,
+    dm: 15,
+    foeDm: 50,
+    rest: 1.5,
+  },
+  fan: { n: 7, spread: 0.2, v: 205, dm: 10, rest: 1.9 },
+  small: { r: 30, v: 66, side: 0.5, bars: 4, fan: 5 },
+  link: { every: 5, warn: 1, last: 3, heal: 0.05, apart: 220, v: 170, stun: 1.8 },
+  pace: 1.25,
+  alone: 0.85,
+};
 /* Golf cart: steering in radians per second, pass is the distance below which it drives on instead of turning.
    warn and every are the announcement and the break between two strokes in seconds, balls fly in a fan with
    the angle spread in between. foeDm is the damage to enemies it runs over. */
@@ -387,6 +421,44 @@ export const PAYSTATION = {
   gate: { half: 125, thick: 7, warn: 1.1, fixed: 0.5, last: 3 },
   coin: { r: 34, warn: 0.9, every: 0.42, last: 0.35, dm: 14, foeDm: 45 },
   fan: { n: 6, spread: 0.24, v: 215, dm: 11, rest: 2 },
+};
+/* Tow truck. Times in seconds, warn is always the announcement, distances in pixels.
+   hook: it flies count times along a line at speed v and returns with the speed back. Furniture further away than
+   clear stops it, then it is stuck for stuck seconds. pull: whoever is caught is dragged along at speed v up to
+   the distance stop, unless they roll. slam: afterwards the hook crashes down within the radius r.
+   cars: count towed cars drop one after the other, in turn on the player and ahead of them. They stand in the way
+   for last seconds and stop the hook, w and h are half their width and their depth.
+   nut: every impact sends this many nuts flying in a circle, fan: n of them at once in between. */
+export const WRECKER = {
+  hook: {
+    count: 2,
+    warn: 0.8,
+    length: 480,
+    v: 780,
+    back: 620,
+    clear: 90,
+    r: 14,
+    stuck: 1,
+    dm: 12,
+    foeDm: 40,
+  },
+  pull: { v: 340, stop: 112, last: 1.8 },
+  slam: { warn: 0.85, r: 150, dm: 18, foeDm: 60, nuts: 10 },
+  cars: {
+    count: 3,
+    every: 0.6,
+    ahead: 95,
+    warn: 1,
+    last: 7,
+    w: 40,
+    h: 30,
+    dm: 16,
+    foeDm: 60,
+    nuts: 5,
+  },
+  nut: { v: 170, dm: 11 },
+  fan: { n: 6, spread: 0.24, v: 215, rest: 1.5 },
+  rest: 1.1,
 };
 /* Parking attendant. clamp: wheel clamps that hold on to whoever steps on them for hold seconds.
    stop: no stopping, whoever does not steer for still seconds takes damage. tow: tow truck that comes from away

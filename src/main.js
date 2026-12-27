@@ -145,6 +145,8 @@ if (location.hash === '#test')
         arms: game.arms,
         cans: game.cans,
         crates: game.crates,
+        charts: game.charts,
+        towed: game.towed,
         strikes: game.strikes,
         lanes: game.lanes,
         fragile: game.fragile,

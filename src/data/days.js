@@ -127,6 +127,7 @@ export const PLACES = {
     requires: 'archive',
     /* the chairwoman brings the two others along, see BOARD in foes.js */
     bosses: { printer: 'shredder', meeting: 'golfcart', manager: 'ceo' },
+    alternates: { printer: 'consultancy' },
     foes: {
       note: { card: 1 },
       mail: { share: 1 },
@@ -148,6 +149,7 @@ export const PLACES = {
     achievement: 'carpark',
     requires: 'executive',
     bosses: { printer: 'paystation', meeting: 'attendant', manager: 'companycar' },
+    alternates: { printer: 'wrecker' },
     foes: {
       note: { ticket: 1 },
       mail: { exhaust: 1 },

@@ -1,11 +1,12 @@
-/* Bosses of the car park at 12:00 and 15:00: the pay station and the parking attendant. The company car is in
-   carpark.js. */
-import { abs, clamp, cos, hypot, max, min, random, rnd, sin, TAU } from '../util.js';
-import { ATTENDANT, PAYSTATION } from '../data/foes.js';
+/* Bosses of the car park at 12:00 and 15:00: the pay station, the tow truck and the parking attendant. The
+   company car is in carpark.js. */
+import { abs, atan2, clamp, cos, hypot, max, min, random, rnd, sin, TAU } from '../util.js';
+import { ATTENDANT, PAYSTATION, WRECKER } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { hit, hurt, near, shoot } from './combat.js';
+import { carsAround, touches } from './carpark.js';
 import { burst } from './debris.js';
 import { solid } from './map.js';
 
@@ -124,6 +125,201 @@ export function paystationAttack(e, a) {
   sfx('cards');
   e.act = fan.rest;
   return true;
+}
+
+/* How far the hook flies: up to the first piece of furniture or towed car. Right next to the truck nothing stops it. */
+function hookReach(e, a) {
+  const { clear, length } = WRECKER.hook;
+  for (let d = clear; d < length; d += 12)
+    if (solid({ x: e.x + cos(a) * d, y: e.y + sin(a) * d, r: 8 })) return { len: d, stuck: true };
+  return { len: length, stuck: false };
+}
+
+/* d: how far out the hook is */
+export const hookTip = ({ x, y, hook: { a, d } }) => ({ x: x + cos(a) * d, y: y + sin(a) * d });
+
+const throwHook = (e, a) => {
+  e.hook = {
+    a,
+    ...hookReach(e, a),
+    t: WRECKER.hook.warn,
+    d: 0,
+    wait: 0,
+    back: false,
+    hits: new Set(),
+  };
+};
+
+/* Drags the player along. Returns whether they have arrived. */
+function drag(e, dt) {
+  const { pull } = WRECKER,
+    { p } = game,
+    q = e.hook,
+    d = hypot(p.x - e.x, p.y - e.y) || 1,
+    way = min(pull.v * dt, max(0, d - pull.stop));
+  p.x += ((e.x - p.x) / d) * way;
+  p.y += ((e.y - p.y) / d) * way;
+  q.a = atan2(p.y - e.y, p.x - e.x);
+  q.d = d - way;
+  q.held += dt;
+  return q.d <= pull.stop + 1;
+}
+
+function updateHook(e, a, dt) {
+  const { hook, pull, slam } = WRECKER,
+    { p } = game,
+    q = e.hook;
+  if (q.t > 0) {
+    if ((q.t -= dt) <= 0) sfx('whip');
+    return;
+  }
+  if (q.wait > 0) {
+    q.wait -= dt;
+    return;
+  }
+  if (p.hooked === e) {
+    const arrived = drag(e, dt);
+    /* caught on something on the way */
+    if (!arrived && q.held < pull.last) return;
+    p.hooked = null;
+    if (!arrived) return;
+    e.hook = null;
+    e.hooks = 0;
+    e.slam = slam.warn;
+    talk(e, texts.wreckerTalk.slam);
+    return;
+  }
+  if (q.back) {
+    if ((q.d -= hook.back * dt) > 0) return;
+    e.hook = null;
+    if (--e.hooks > 0) throwHook(e, a);
+    else e.act = WRECKER.rest;
+    return;
+  }
+  q.d = min(q.len, q.d + hook.v * dt);
+  const tip = hookTip(e);
+  near(tip.x, tip.y, hook.r, (o) => {
+    if (o.f.boss || o.f.fly || q.hits.has(o) || hypot(o.x - tip.x, o.y - tip.y) > o.r + hook.r)
+      return;
+    q.hits.add(o);
+    hit(o, hook.foeDm, 'hook', cos(q.a) * 200, sin(q.a) * 200);
+  });
+  if (!p.roll && !(p.inv > 0) && !p.hooked && hypot(p.x - tip.x, p.y - tip.y) < p.r + hook.r) {
+    p.hooked = e;
+    Object.assign(q, { back: true, held: 0 });
+    sfx('clamp');
+    hurt(hook.dm);
+  } else if (q.d >= q.len) {
+    q.back = true;
+    if (!q.stuck) return;
+    q.wait = hook.stuck;
+    burst(tip.x, tip.y, 8, ['#ffd94a', '#fff3b0', '#c7d0dc']);
+    sfx('clunk');
+  }
+}
+
+function scatterNuts(x, y, n) {
+  const { v, dm } = WRECKER.nut,
+    from = random() * TAU;
+  for (let i = 0; i < n; i++) shoot('nut', x, y, from + (i / n) * TAU, v, dm);
+}
+
+function crash(e) {
+  const { r, dm, foeDm, nuts } = WRECKER.slam,
+    { p } = game;
+  sfx('boom');
+  game.shake = max(game.shake, 9);
+  burst(e.x, e.y, 26, ['#ffd94a', '#fff3b0', '#c7d0dc', '#4b4562']);
+  near(e.x, e.y, r, (o) => {
+    if (!o.f.boss && !o.f.fly && hypot(o.x - e.x, o.y - e.y) < r + o.r * 0.5)
+      hit(o, foeDm, 'hook', (o.x - e.x) * 3, (o.y - e.y) * 3);
+  });
+  scatterNuts(e.x, e.y, nuts);
+  if (!p.roll && hypot(p.x - e.x, p.y - e.y) < r + p.r * 0.5) hurt(dm);
+}
+
+/* a is the direction to the player. Returns false while the truck stands still. */
+export function wreckerAttack(e, a, dt) {
+  const { hook, cars, fan, nut, rest } = WRECKER,
+    { p } = game;
+  if (e.slam > 0) {
+    if ((e.slam -= dt) <= 0) {
+      e.act = rest;
+      crash(e);
+    }
+    return false;
+  }
+  if (e.hook) {
+    updateHook(e, a, dt);
+    return false;
+  }
+  if (e.drops > 0 && (e.next -= dt) <= 0) {
+    e.next = cars.every;
+    const ahead = --e.drops % 2 ? cars.ahead : 0,
+      /* moves out of the furniture */
+      q = { x: p.x + p.dx * ahead, y: p.y + p.dy * ahead, r: 34 };
+    solid(q);
+    game.towed.push({ x: q.x, y: q.y + cars.h / 2, t: cars.warn, look: e.drops % 3 });
+  }
+  if (e.act > 0) return !(e.drops > 0);
+  if (++e.n % 2 === 0) {
+    for (let i = 0; i < fan.n; i++)
+      shoot('nut', e.x, e.y, a + (i - (fan.n - 1) / 2) * fan.spread, fan.v, nut.dm);
+    sfx('cards');
+    e.act = fan.rest;
+    return true;
+  }
+  if (e.n % 4 === 1) {
+    e.hooks = hook.count;
+    throwHook(e, a);
+    talk(e, texts.wreckerTalk.hook);
+    sfx('rattle');
+  } else {
+    e.drops = cars.count;
+    e.next = 0;
+    e.act = cars.every * (cars.count - 1) + cars.warn + rest * 0.6;
+    talk(e, texts.wreckerTalk.cars);
+    sfx('honk');
+  }
+  return false;
+}
+
+/* x and y are at the bottom of a towed car, like for the furniture */
+export const towedMiddle = (q) => q.y - WRECKER.cars.h / 2;
+
+function updateTowed(dt) {
+  const { last, w, h, dm, foeDm, nuts } = WRECKER.cars,
+    { p } = game,
+    scrap = (q) => {
+      q.t = -Infinity;
+      burst(q.x, towedMiddle(q), 14, ['#4b4562', '#c7d0dc', '#ff9a3c', '#bfe3f2']);
+    },
+    traffic = game.towed.length ? carsAround(p).filter((o) => o.v > 60) : [];
+  for (const q of game.towed) {
+    const before = q.t,
+      y = towedMiddle(q);
+    q.t -= dt;
+    if (q.t > 0) continue;
+    if (before > 0) {
+      const under = (o) => hypot(o.x - q.x, o.y - y) < w + o.r * 0.5;
+      sfx('thud');
+      game.shake = max(game.shake, 4);
+      /* crushes the one that already stands there */
+      for (const o of game.towed)
+        if (o !== q && o.t <= 0 && hypot(o.x - q.x, o.y - q.y) < w * 2) scrap(o);
+      near(q.x, y, w, (e) => {
+        if (!e.f.boss && !e.f.fly && under(e)) hit(e, foeDm, 'towed');
+      });
+      scatterNuts(q.x, y, nuts);
+      if (!p.roll && under(p)) hurt(dm);
+      if (game.state !== 'play') return;
+    }
+    /* the traffic does not wait */
+    if (q.t > -Infinity && traffic.some((o) => touches(o, { x: q.x, y, r: w }))) scrap(q);
+    if (q.t > -last) game.blocks.push({ x: q.x, y: q.y, w, h });
+    else if (q.t > -Infinity) scrap(q);
+  }
+  game.towed = game.towed.filter((q) => q.t > -last);
 }
 
 /* Wheel clamps fly to their spot, lie there and hold on to the first one who steps on them */
@@ -247,6 +443,9 @@ export function attendantAttack(e, dt) {
 export function updateCarparkBosses(dt) {
   updateGate(dt);
   updateCoins(dt);
+  if (game.state !== 'play') return;
+  updateTowed(dt);
+  if (game.state !== 'play') return;
   updateClamps(dt);
   if (game.state === 'play') updateNoStopping(dt);
   if (game.state === 'play') updateTows(dt);

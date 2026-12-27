@@ -142,7 +142,7 @@ const { startDeadline, startWall } = await import('../src/game/archive-bosses.js
 const { CHUTE, STRAY, chuteWait } = await import('../src/game/mailroom.js');
 const { TRAFFIC, barrierState, barrierX, carsAround, carsOn, convoyLanes, flashCones, inCone } =
   await import('../src/game/carpark.js');
-const { gateArms, SIDES } = await import('../src/game/carpark-bosses.js');
+const { gateArms, hookTip, SIDES } = await import('../src/game/carpark-bosses.js');
 const { inSoup } = await import('../src/game/canteen.js');
 const { SWAP, underArm } = await import('../src/game/server-bosses.js');
 const {
@@ -166,6 +166,8 @@ const {
   TANGLE,
   VENDING,
   FORKLIFT,
+  CONSULTANCY,
+  WRECKER,
   ARCHIVIST,
   PRIVACY,
   ROLLSHELF,
@@ -361,6 +363,14 @@ const CHECKS = {
       const { money } = test.S,
         [id] = own(k);
       hit(boss, 1e9);
+      /* the consultants part first, and one of them alone does not count */
+      if (k === 'consultancy') {
+        step();
+        assert.deepStrictEqual(test.S.achievements, []);
+        hit(boss.firm.members[0], 1e9);
+        assert.deepStrictEqual(test.S.achievements, []);
+        hit(boss.firm.members[1], 1e9);
+      }
       assert.deepStrictEqual(test.S.achievements, [id]);
       assert.strictEqual(test.S.money - money, CAREER.ACHIEVEMENTS[id].g || 0);
     }
@@ -407,6 +417,8 @@ const CHECKS = {
       ['server', 'cabinet', 'tangle'],
       ['canteen', 'dishwasher', 'vending'],
       ['mailroom', 'tube', 'forklift'],
+      ['executive', 'shredder', 'consultancy'],
+      ['carpark', 'paystation', 'wrecker'],
     ]);
     test.S.alternate = {};
     for (const [place, first, second] of pairs) {
@@ -2700,7 +2712,7 @@ const CHECKS = {
     };
     const met = [],
       n = MARATHON_BOSSES.length;
-    assert.strictEqual(n, 25, 'the texts say twenty-five');
+    assert.strictEqual(n, 27, 'the texts say twenty-seven');
     test.reset(null, true);
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
@@ -2720,6 +2732,10 @@ const CHECKS = {
       }
       until(() => boss.k !== 'ceo' || boss.board);
       for (const e of boss.board?.members || [boss]) hit(e, 1e9);
+      if (boss.k === 'consultancy') {
+        until(() => boss.firm);
+        for (const e of boss.firm.members) hit(e, 1e9);
+      }
       /* the boss gets out of the company car and has to be defeated on foot too */
       if (boss.k === 'companycar') {
         until(() => boss.foot);
@@ -4419,7 +4435,7 @@ const CHECKS = {
   },
   'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
-      'consultant chatterbox thief sneezer micromanager racer auditor council birthday sysadmin queuejumper octopus fly pea cutlery meeting hacker queue guest cook golfcart dog privacy pigeon bat mouse exhaust marten manager';
+      'consultant chatterbox thief sneezer micromanager racer auditor council birthday sysadmin queuejumper octopus fly pea cutlery meeting hacker queue guest cook golfcart dog privacy pigeon bat mouse exhaust marten manager consultancy';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
     for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
     try {
@@ -4429,6 +4445,7 @@ const CHECKS = {
           startIdle();
           const e = spawn(k, 300, 0);
           if (k === 'companycar') e.foot = true;
+          if (k === 'consultancy') e.firm = { members: [e] };
           hit(e, e.hp + 1, 'mail');
           assert(game.bits.length > 0, level + '/' + k);
           assert.strictEqual(
@@ -4454,6 +4471,7 @@ const CHECKS = {
             game.place = place;
             const e = spawn(k, 300, 0, by);
             if (k === 'companycar') e.foot = true;
+            if (k === 'consultancy') e.firm = { members: [e] };
             game.T = 500;
             game.boss = e.f.boss ? e : null;
             draw(1);
@@ -6173,6 +6191,178 @@ const CHECKS = {
     const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
     assert(slowest * ram.warn > 46 * 0.75 + 13);
   },
+  'Consultants: the bars of the chart rise one after the other, each wider, and there is time to step aside'() {
+    const { chart } = CONSULTANCY,
+      { p, boss } = fight('consultancy', 'executive');
+    Object.assign(boss, { x: 0, y: 0, n: 1, act: 0, v: 0 });
+    Object.assign(p, { x: 0, y: chart.first + chart.gap * 2 });
+    step();
+    assert.strictEqual(game.charts.length, chart.n);
+    boss.act = 1e6;
+    for (const [i, q] of game.charts.entries()) {
+      const next = game.charts[i + 1];
+      if (next) assert(next.r > q.r && next.t > q.t);
+    }
+    run(chart.warn + chart.every * 2 - 0.1);
+    assert.strictEqual(p.hits, 0);
+    run(0.2);
+    assert.strictEqual(p.hits, 1);
+    run(chart.every * chart.n + chart.last);
+    assert.strictEqual(game.charts.length, 0);
+    const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)),
+      widest = chart.r + chart.grow * (chart.n - 1) + p.r * 0.5;
+    assert(slowest * (chart.warn + chart.every * (chart.n - 1)) > widest);
+  },
+  'Consultants: they part at half health, share what is left and count as one boss'() {
+    const { p, boss } = fight('consultancy', 'executive'),
+      { mh } = boss;
+    boss.act = 1e6;
+    test.S.achievements = [];
+    const { kills } = game;
+    hit(boss, 1e9);
+    assert.strictEqual(boss.hp, mh / 2, 'nobody gets past the parting');
+    assert(!boss.dead);
+    step();
+    const [one, two] = boss.firm.members,
+      health = () => one.hp + two.hp;
+    assert.deepStrictEqual([one.hp, two.hp, one.mh + two.mh], [mh / 4, mh / 4, mh]);
+    assert.strictEqual(game.foes.filter((e) => e.k === 'consultancy').length, 2);
+    hit(one, 1e9);
+    assert(one.dead && !two.dead);
+    assert.strictEqual(game.boss, two, 'the door sign shows the other one');
+    assert.strictEqual(health(), mh / 4);
+    assert.deepStrictEqual(test.S.achievements, []);
+    assert.strictEqual(game.gems.filter((q) => q.k === 'parcel').length, 0);
+    hit(two, 1e9);
+    assert.strictEqual(game.boss, null);
+    assert.strictEqual(game.kills, kills + 1);
+    /* never hit, although the second one only came later */
+    assert.strictEqual(p.hits, 0);
+    assert.deepStrictEqual(test.S.achievements.sort(), ['consultancy', 'paperless']);
+    assert.strictEqual(game.gems.filter((q) => q.k === 'parcel').length, 1);
+  },
+  'Consultants: they heal each other until someone crosses the line between them'() {
+    const { link, split } = CONSULTANCY;
+    for (const crosses of [false, true]) {
+      const { p, boss } = fight('consultancy', 'executive');
+      hit(boss, 1e9);
+      step();
+      const { firm } = boss,
+        [one, two] = firm.members;
+      Object.assign(p, { x: 0, y: 700, inv: 1e6 });
+      Object.assign(one, { x: -40, y: 0, act: 1e6 });
+      Object.assign(two, { x: 40, y: 0, act: 1e6 });
+      hit(one, one.hp * 0.6);
+      const low = one.hp;
+      firm.t = 0;
+      step();
+      assert(firm.link);
+      run(link.warn - 0.1);
+      assert.strictEqual(one.hp, low, 'it only announces');
+      assert(Math.hypot(one.x - two.x, one.y - two.y) >= link.apart - 10, 'room to get through');
+      if (crosses) {
+        run(0.5);
+        const now = one.hp;
+        assert(now > low);
+        Object.assign(p, { x: (one.x + two.x) / 2, y: (one.y + two.y) / 2 });
+        step();
+        step();
+        assert.strictEqual(firm.link, null);
+        assert(one.dizzy > 0 && two.dizzy > 0);
+        assert(one.hp < now + one.mh * link.heal * 0.1);
+        p.y = 700;
+        const { x, y } = one;
+        run(link.stun - 0.3);
+        assert.deepStrictEqual([one.x, one.y], [x, y], 'dizzy');
+      } else {
+        run(link.last + 0.2);
+        assert.strictEqual(firm.link, null);
+        assert(one.hp > low + one.mh * link.heal * (link.last - 0.3));
+        assert(
+          one.hp <= one.mh * split && two.hp <= two.mh * split,
+          'never more than when they parted',
+        );
+      }
+      /* the last one has nobody left to heal */
+      hit(one, 1e9);
+      firm.t = 0;
+      run(0.5);
+      assert.strictEqual(firm.link, null);
+    }
+  },
+  'Tow truck: the hook drags in whoever it catches, then crashes down, and even the slowest gets away'() {
+    const { hook, pull, slam } = WRECKER,
+      { p, boss } = fight('wrecker', 'carpark');
+    /* along the empty lane */
+    const start = () => {
+      Object.assign(boss, { x: 0, y: 0, n: 0, act: 0, hook: null, slam: 0 });
+      Object.assign(p, { x: 300, y: 0, inv: 0, hooked: null, hits: 0 });
+    };
+    start();
+    run(hook.warn - 0.1);
+    assert.deepStrictEqual([p.x, p.hits], [300, 0]);
+    run(0.1 + 300 / hook.v + 0.1);
+    assert.strictEqual(p.hooked, boss);
+    assert.strictEqual(p.hits, 1);
+    run(300 / pull.v);
+    assert.strictEqual(p.hooked, null);
+    assert(p.x < pull.stop + 15 && p.x > boss.r + p.r, 'next to it, but not in it');
+    assert(boss.slam > 0);
+    p.inv = 0;
+    run(boss.slam + 0.1);
+    assert.strictEqual(p.hits, 2);
+    const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
+    assert(slowest * slam.warn > slam.r + p.r * 0.5 - pull.stop);
+    assert(slowest * hook.warn > hook.r + p.r);
+    /* a dodge roll gets off the hook */
+    start();
+    run(hook.warn + 300 / hook.v + 0.1);
+    assert.strictEqual(p.hooked, boss);
+    p.rollWait = 0;
+    test.roll();
+    step();
+    assert.strictEqual(p.hooked, null);
+    run(0.4);
+    assert(!(boss.slam > 0));
+    /* defeating it frees the player as well */
+    p.hooked = boss;
+    test.S.achievements = [];
+    hit(boss, 1e9);
+    assert.strictEqual(p.hooked, null);
+    assert.strictEqual(game.towed.length, 0);
+    assert(test.S.achievements.includes('wrecker'));
+  },
+  'Tow truck: towed cars land on their mark, stand in the way and stop the hook'() {
+    const { cars, hook } = WRECKER,
+      { p, boss } = fight('wrecker', 'carpark');
+    /* in the free row next to the lane */
+    Object.assign(boss, { x: 0, y: 0, act: 1e6 });
+    Object.assign(p, { x: 0, y: -400 });
+    game.towed = [{ x: 200, y: cars.h / 2, t: 0.1, look: 0 }];
+    run(0.2);
+    assert(solid({ x: 200, y: 0, r: 13 }));
+    Object.assign(p, { x: 320, y: 0, inv: 0, hits: 0 });
+    Object.assign(boss, { n: 0, act: 0 });
+    step();
+    assert(boss.hook.stuck && boss.hook.len < 200);
+    run(hook.warn + 0.6);
+    assert.deepStrictEqual([p.hooked, p.hits], [null, 0]);
+    assert(hookTip(boss).x < 200);
+    Object.assign(boss, { hook: null, hooks: 0, act: 1e6 });
+    run(cars.last);
+    assert.strictEqual(game.towed.length, 0);
+    assert(!solid({ x: 200, y: 0, r: 13 }));
+    /* one after the other, and whoever stands still is hit */
+    Object.assign(boss, { x: 0, y: -900, n: 2, act: 0 });
+    Object.assign(p, { x: 0, y: 0, inv: 0, hits: 0 });
+    const seen = new Set();
+    for (let i = 0; i < 30 * (cars.every * cars.count + cars.warn); i++) {
+      run(1 / 30);
+      for (const q of game.towed) seen.add(q);
+    }
+    assert.strictEqual(seen.size, cars.count);
+    assert(p.hits > 0);
+  },
   'Progress bar: it shows exactly the bosses that then appear'() {
     const idle = () => [0, 0];
     idle.manual = true;
@@ -6188,7 +6378,9 @@ const CHECKS = {
       ['mailroom', 'forklift', 'dog', 'sorter'],
       ['archive', 'rollshelf', 'privacy', 'archivist'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
+      ['executive', 'consultancy', 'golfcart', 'ceo'],
       ['carpark', 'paystation', 'attendant', 'companycar'],
+      ['carpark', 'wrecker', 'attendant', 'companycar'],
     ]) {
       const alternate = Object.values(DAYS.PLACES[place].alternates || {}).includes(kinds[0]);
       const { from, to, bosses } = daySection(0, place, false, alternate);

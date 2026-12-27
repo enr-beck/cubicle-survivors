@@ -44,6 +44,7 @@ import { someEffects } from './level.js';
 import {
   AUDIT,
   BOARD,
+  CONSULTANCY,
   COPY,
   COUNCIL,
   FOE,
@@ -67,6 +68,7 @@ import {
   TUBE,
   VENDING,
   VIRUS,
+  WRECKER,
 } from '../data/foes.js';
 import { ELITE, LETTERS, ROLL } from '../data/days.js';
 import { BELL, DUCK, FAN, PAINT } from '../data/weapons.js';
@@ -104,7 +106,7 @@ import {
   flashCones,
   TRAFFIC,
 } from '../game/carpark.js';
-import { gateArms, SIDES, towX } from '../game/carpark-bosses.js';
+import { gateArms, hookTip, SIDES, towedMiddle, towX } from '../game/carpark-bosses.js';
 import { teeAngles } from '../game/executive-bosses.js';
 import { drawPromotion } from './promotion.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
@@ -301,7 +303,136 @@ function drawMailroomMarks(e, t) {
     const { length, half, warn } = VENDING.fall;
     drawStrip(e.x, e.y, e.ang, length, half, 1 - e.fall / warn);
   }
+  if (e.hook?.t > 0)
+    drawStrip(e.x, e.y, e.hook.a, e.hook.len, WRECKER.hook.r + 6, 1 - e.hook.t / WRECKER.hook.warn);
+  if (e.slam > 0)
+    drawMark(e.x, e.y, WRECKER.slam.r, WRECKER.slam.r, 1 - e.slam / WRECKER.slam.warn);
 }
+/* Where a towed car is about to land */
+function drawTowedMark(q) {
+  const { w, warn } = WRECKER.cars;
+  if (q.t > 0) drawMark(q.x, towedMiddle(q), w + 6, w * 0.8, 1 - q.t / warn);
+}
+/* Rope of the tow truck from the top of its crane to the hook, or straight down while it does not need it */
+function drawHook(e, t) {
+  const side = facing(e),
+    x = e.x - side * 84,
+    y = e.y + e.r - 152,
+    out = e.hook && e.hook.t <= 0,
+    /* it swings over the truck until it comes down */
+    swing = calm ? 0 : sin(t * 3 + e.x * 0.02) * 0.12,
+    tip =
+      e.slam > 0
+        ? { x: e.x, y: e.y - 190 + max(0, 0.2 - e.slam) * 900 }
+        : out
+          ? hookTip(e)
+          : { x: x + sin(swing) * 40, y: y + cos(swing) * 40 },
+    a = atan2(tip.y - y, tip.x - x);
+  g.lineCap = 'round';
+  for (const [w, c, dash] of [
+    [7, INK, []],
+    [3.4, '#c7d0dc', [7, 5]],
+  ]) {
+    g.setLineDash(dash);
+    line(
+      g,
+      [
+        [x, y],
+        [tip.x, tip.y],
+      ],
+      w,
+      c,
+    );
+  }
+  g.setLineDash([]);
+  if (out) shade(tip.x, tip.y + 14, 13);
+  putMid(
+    'towhook',
+    tip.x,
+    tip.y,
+    out ? a - PI / 2 : e.slam > 0 ? 0 : -swing,
+    e.slam > 0 ? 1.7 : 1.05,
+  );
+}
+/* Bar of the consultants' chart: marked on the floor, then it shoots up for a moment */
+const BAR_COLORS = ['#dc3a35', '#ff9a3c', '#ffd94a', '#9fce63', '#5cae5a'];
+function drawChartMark(q) {
+  if (q.t > 0) drawMark(q.x, q.y, q.r, q.r * CONSULTANCY.chart.flat, 1 - q.t / q.n);
+}
+function drawChartBar(q) {
+  const { last, flat } = CONSULTANCY.chart,
+    k = -q.t / last,
+    /* out quickly, back slowly */
+    h = (46 + q.i * 24) * (k < 0.2 ? k * 5 : 1 - ((k - 0.2) / 0.8) ** 3),
+    w = q.r * 0.9,
+    color = BAR_COLORS[q.i % BAR_COLORS.length];
+  g.lineWidth = 4;
+  g.strokeStyle = INK;
+  g.fillStyle = color;
+  g.beginPath();
+  g.ellipse(q.x, q.y, w, w * flat, 0, 0, PI);
+  g.lineTo(q.x - w, q.y - h);
+  g.ellipse(q.x, q.y - h, w, w * flat, 0, PI, TAU);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.3)';
+  g.fillRect(q.x - w * 0.72, q.y - h + w * 0.3, w * 0.22, h);
+  g.fillStyle = color;
+  g.beginPath();
+  g.ellipse(q.x, q.y - h, w, w * flat, 0, 0, TAU);
+  g.fill();
+  g.fillStyle = 'rgba(255,255,255,.35)';
+  g.fill();
+  g.stroke();
+}
+/* Line between the two consultants: thin and dashed first, then their health flows along it */
+function drawLink({ members: [one, two], link }, t) {
+  const on = link.t <= 0,
+    way = [
+      [one.x, one.y],
+      [two.x, two.y],
+    ];
+  g.save();
+  g.lineCap = 'round';
+  if (!on) g.setLineDash([10, 14]);
+  g.globalAlpha = on ? 0.9 : 0.75;
+  line(g, way, on ? 13 : 8);
+  line(g, way, on ? 8 : 4, on ? '#5cae5a' : '#c9f5d2');
+  g.setLineDash([]);
+  if (on) {
+    line(g, way, 2.6, '#c9f5d2');
+    g.globalAlpha = 1;
+    /* little crosses run in both directions */
+    for (let i = 0; i < 6; i++) {
+      const k = calm ? (i + 0.5) / 6 : (t * 0.5 + i / 6) % 1,
+        w = i % 2 ? k : 1 - k,
+        x = one.x + (two.x - one.x) * w,
+        y = one.y + (two.y - one.y) * w;
+      for (const [s, c] of [
+        [9, INK],
+        [4.5, '#fff'],
+      ]) {
+        const plus = (u, v) =>
+          line(
+            g,
+            [
+              [x - u, y - v],
+              [x + u, y + v],
+            ],
+            s,
+            c,
+          );
+        plus(7, 0);
+        plus(0, 7);
+      }
+    }
+  }
+  g.restore();
+}
+const drawLinks = (t) => {
+  for (const firm of new Set(game.foes.map((e) => e.firm))) if (firm?.link) drawLink(firm, t);
+};
 /* Where a crate of the forklift is about to land */
 function drawCrateMark(q) {
   const { w, h, warn } = FORKLIFT.crate;
@@ -441,6 +572,7 @@ function drawCar(q, t, k = CARS[q.look]) {
   light(q.x + q.dir * 82, q.y - 8, 60, '#ffeeb0', 0.6);
 }
 const CARS = ['car', 'car2', 'car3'];
+const TOWED = ['parkedcar', 'parkedcar2', 'parkedcar3'];
 /* Barrier with its light, the arm swings up from the post at the back */
 function drawBarrier(x, cy, t) {
   const { state, t: since } = barrierState(cy),
@@ -1863,6 +1995,8 @@ function drawLift() {
 /* -1 if an enemy looks to the left */
 function facing(o) {
   if (o.leap) return cos(o.leap.a ?? 0) < 0 ? -1 : 1;
+  /* the tow truck turns its crane towards the player */
+  if (o.hook) return cos(o.hook.a) < 0 ? 1 : -1;
   /* the golf cart faces where it drives */
   if (o.heading !== undefined) return cos(o.heading) < 0 ? -1 : 1;
   /* facing the player, only the fleeing thief turns their back */
@@ -1973,6 +2107,8 @@ export function draw(t) {
   for (const q of game.brews) drawBrew(q, t);
   for (const q of game.arms) if (q.t > 0) drawArm(q, t);
   for (const q of game.crates) drawCrateMark(q);
+  for (const q of game.charts) drawChartMark(q);
+  for (const q of game.towed) drawTowedMark(q);
   if (!gloomy) for (const q of game.treats) drawTreat(q, t);
   if (!gloomy && game.find) drawFind(game.find, t);
   for (const q of game.tapes) if (q.warn > 0) drawTape(q);
@@ -2067,6 +2203,8 @@ export function draw(t) {
   for (const q of game.fragile) if (q.t <= 0) L.push([q.y + 16, 9, q]);
   for (const q of game.strays) L.push([q.y, 10, q]);
   for (const q of game.crates) if (q.t <= 0) L.push([q.y, 17, q]);
+  for (const q of game.towed) if (q.t <= 0) L.push([q.y, 18, q]);
+  for (const q of game.charts) if (q.t <= 0) L.push([q.y + q.r * 0.5, 19, q]);
   for (const q of game.tapes) if (q.warn <= 0) L.push([q.y - q.h / 2, 16, q]);
   for (const q of game.lanterns) L.push([q.y + 40, 11, q]);
   for (const q of cars) L.push([q.y + 21, 12, q]);
@@ -2128,6 +2266,12 @@ export function draw(t) {
         g.globalAlpha = 1;
         furnitureEffects(k, o.x, o.y, t);
       }
+    } else if (k === 19) {
+      drawChartBar(o);
+    } else if (k === 18) {
+      const left = WRECKER.cars.last + o.t;
+      shade(o.x, y - 4, 46);
+      put(TOWED[o.look], 0, o.x, y + 5, left < 1 && !calm ? sin(t * 40) * 0.03 : 0);
     } else if (k === 17) {
       /* wobbles before it breaks apart */
       const left = FORKLIFT.crate.last + o.t;
@@ -2353,6 +2497,10 @@ export function draw(t) {
   for (const q of game.arms) if (q.t <= 0) drawArm(q, t);
   for (const q of game.crates)
     if (q.t > 0 && q.t < 0.35) put('palletbox', 0, q.x, q.y + 3 - (q.t / 0.35) * 300, q.t);
+  for (const q of game.towed)
+    if (q.t > 0 && q.t < 0.35) put(TOWED[q.look], 0, q.x, q.y + 5 - (q.t / 0.35) * 340, q.t * 0.6);
+  drawLinks(t);
+  for (const e of game.foes) if (e.k === 'wrecker') drawHook(e, t);
   for (const q of game.cans) {
     shade(q.x, q.y + 11, 14);
     drawCan(q, t);
@@ -2526,6 +2674,10 @@ export function draw(t) {
     if (game.scan) drawScan(game.scan);
     for (const q of game.fragile) drawFragileMark(q);
     for (const q of game.crates) drawCrateMark(q);
+    for (const q of game.charts) drawChartMark(q);
+    for (const q of game.towed) drawTowedMark(q);
+    drawLinks(t);
+    for (const e of game.foes) if (e.hook?.t <= 0) drawHook(e, t);
     for (const q of game.arms) drawArm(q, t);
     for (const q of game.cans) drawCan(q, t);
     for (const e of game.foes) {

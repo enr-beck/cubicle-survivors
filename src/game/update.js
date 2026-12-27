@@ -65,6 +65,7 @@ import { updateCoffee } from './office-bosses.js';
 import { updateArms } from './server-bosses.js';
 import { updateCans } from './canteen-bosses.js';
 import { updateCrates } from './mailroom-bosses.js';
+import { updateConsultants } from './executive-bosses.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
 import { input } from '../input.js';
@@ -222,7 +223,7 @@ function walk(ix, iy, dt) {
   const l = hypot(ix, iy);
   let vx = 0,
     vy = 0;
-  if (l > 0.12 && !(game.p.tied > 0)) {
+  if (l > 0.12 && !(game.p.tied > 0) && !game.p.hooked) {
     const s = min(1, l),
       v = game.p.v * speedFactor() * marbleFactor(game.p) * (game.p.slow > 0 ? 0.64 : 1);
     game.p.dx = ix / l;
@@ -339,6 +340,8 @@ export function update(dt) {
   updateCans(dt);
   if (game.state !== 'play') return;
   updateCrates(dt);
+  if (game.state !== 'play') return;
+  updateConsultants(dt);
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;
