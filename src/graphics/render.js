@@ -66,7 +66,7 @@ import {
   VIRUS,
 } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
-import { DUCK, FAN, PAINT } from '../data/weapons.js';
+import { BELL, DUCK, FAN, PAINT } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
 import { isDazzling, mugReach } from '../game/specials.js';
@@ -87,6 +87,8 @@ import {
   marbleRow,
   props,
 } from '../game/map.js';
+import { mopAngle } from '../game/mop.js';
+import { RING } from '../game/bell.js';
 import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.js';
 import { DOOR, doorAngle } from '../game/executive.js';
 import {
@@ -1840,6 +1842,8 @@ export function draw(t) {
       line(g, rope, 13);
       line(g, rope, 7, '#dc3a35');
     }
+  for (const q of game.wet) drawWet(q);
+  for (const q of game.bells) drawBellArea(q, t);
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
@@ -2255,6 +2259,8 @@ export function draw(t) {
   }
   for (const w of game.gusts) drawGust(w);
   drawDucks();
+  for (const w of game.swings) drawSwing(w);
+  for (const q of game.bells) if (q.left) drawBell(q, t);
   drawNotes();
   drawMuzzles();
   /* below the shots, those have to stay visible */
@@ -2616,6 +2622,88 @@ function drawPaint() {
   }
   g.fill();
   g.globalAlpha = 1;
+}
+/* Swing of the mop: a wiped trail that fades behind it, see src/game/mop.js */
+function drawSwing(w) {
+  const now = mopAngle(w),
+    { c } = variantOf('mop'),
+    length = min(1.7, w.t * 12);
+  g.lineCap = 'butt';
+  for (const [i, color] of ['#8fd4ee', '#dff3ff', '#fff'].entries()) {
+    const tail = now - w.dir * length * (1 - i * 0.25);
+    g.globalAlpha = 0.3;
+    g.strokeStyle = color;
+    g.lineWidth = w.R * (0.42 - i * 0.11);
+    g.beginPath();
+    g.arc(w.x, w.y, w.R * 0.78, tail, now, w.dir < 0);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  if (w.evo) putMid('polisher', w.x + cos(now) * w.R * 0.75, w.y + sin(now) * w.R * 0.75, 0, 1, c);
+  /* the strands point outwards */
+  else {
+    const far = w.R - 34;
+    putMid('mop', w.x + cos(now) * far, w.y + sin(now) * far, now - PI / 2, max(1, w.R / 100), c);
+  }
+}
+/* Wet floor behind the floor polisher */
+function drawWet(q) {
+  const a = min(1, q.t * 1.5, (q.n - q.t) * 6);
+  g.globalAlpha = a * 0.3;
+  dotE(q.x, q.y, q.r, q.r * 0.68, '#6fc4e8');
+  g.globalAlpha = a * 0.55;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 3;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.ellipse(q.x, q.y, q.r * 0.72, q.r * 0.46, 0, 3.5, 4.4);
+  g.stroke();
+  g.globalAlpha = 1;
+}
+/* How far the burst of a desk bell reaches, sound waves run outwards as far as enemies hear it */
+function drawBellArea(q, t) {
+  const calm = !someEffects();
+  if (q.fly <= 0 && q.left) {
+    g.globalAlpha = 0.1;
+    dotE(q.x, q.y, q.R, q.R, '#ffd94a');
+    g.strokeStyle = '#ffd94a';
+    g.lineWidth = 3;
+    for (const i of calm ? [0] : [0, 0.5]) {
+      const w = calm ? 0.45 : (t * 0.9 + i) % 1;
+      g.globalAlpha = (1 - w) * 0.5;
+      g.beginPath();
+      g.arc(q.x, q.y, 14 + w * (q.R * BELL.lure - 14), 0, TAU);
+      g.stroke();
+    }
+  }
+  if (q.pop) {
+    const w = 1 - q.pop / RING,
+      r = q.R * (0.4 + 0.6 * w);
+    g.globalAlpha = (1 - w) * 0.7;
+    dotE(q.x, q.y, r, r, '#fff3b0');
+    g.strokeStyle = '#ff8a3c';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.arc(q.x, q.y, r, 0, TAU);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+/* The bell flies in an arc and shakes while ringing. It is drawn above the enemies that crowd around it. */
+function drawBell(q, t) {
+  const landed = q.fly <= 0,
+    way = landed ? 1 : 1 - q.fly / BELL.fly,
+    x = q.from.x + (q.x - q.from.x) * way,
+    y = q.from.y + (q.y - q.from.y) * way;
+  shade(x, y + 12, 15);
+  putMid(
+    q.evo ? 'gong' : 'bell',
+    x,
+    y - sin(way * PI) * 45,
+    landed && someEffects() ? sin(t * 42) * 0.12 : 0,
+    q.evo ? 0.95 : 0.8,
+    variantOf('bell').c,
+  );
 }
 
 /* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */

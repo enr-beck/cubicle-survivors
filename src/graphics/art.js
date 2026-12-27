@@ -17,6 +17,7 @@ import {
   clip,
   lit,
   trace,
+  DIM,
   SHINE,
 } from './primitives.js';
 import { stride } from './motion.js';
@@ -6896,6 +6897,99 @@ export const ART = {
       },
     }),
   ],
+  /* Checked headscarf over grey curls, teal smock with an apron pocket, yellow rubber gloves */
+  cleaner: [
+    64,
+    76,
+    person({
+      shirt: '#2fa39a',
+      dim: '#227a74',
+      legs: '#4b4562',
+      skin: '#e0a37c',
+      front: (c) => {
+        box(c, -9, -32, 20, 18, 4, '#f4f6fa');
+        box(c, -5, -24, 12, 8, 2, '#dfe5f0', false);
+        box(c, -1, -28, 5, 9, 1.5, '#6fd0ff');
+        /* gloves */
+        dot(c, -17.5, -18, 4.6, '#ffd94a', true);
+        dot(c, 18.5, -20, 4.6, '#ffd94a', true);
+      },
+      detail: (c) => {
+        trace(c, 'M-7-32L-9-37M9-32L11-37', '#f4f6fa', 2.6);
+        trace(c, 'M-5-20.5h12', 'rgba(42,22,74,.35)', 1.3);
+        trace(c, 'M0-26.5h3', 'rgba(255,255,255,.8)', 1.4);
+      },
+      hair: (c) => {
+        curl(c, '#b9b4c0', 'M-16-45Q-21-52-17-60L-8-62Q-12-55-13-48Z');
+        curl(c, '#b9b4c0', 'M16-46Q21-52 17-60L10-61Q14-54 14-48Z');
+        curl(c, '#b9b4c0', 'M-12-59Q-9-54-4-57Q0-53 4-57Q9-53 14-59L10-64H-8Z');
+      },
+      hat: (c) => {
+        curl(c, '#dc3a35', 'M-17-56Q-19-73 1-74Q20-73 18-56Q1-64-17-56Z');
+        curl(c, '#dc3a35', 'M-15-60Q-25-64-24-56Q-22-52-16-56Q-24-50-19-47Q-14-48-14-56Z');
+        for (const [x, y] of [
+          [-9, -66],
+          [-1, -70],
+          [8, -67],
+          [13, -62],
+          [2, -64.5],
+        ])
+          dot(c, x, y, 1.7, '#fff');
+      },
+    }),
+  ],
+  /* Dark red bob, coral jacket with a neck scarf and a name tag, headset */
+  receptionist: [
+    64,
+    76,
+    person({
+      shirt: '#e0705c',
+      dim: '#b95343',
+      legs: '#3a3550',
+      skin: '#f7d3b8',
+      tail: (c) =>
+        curl(c, '#7a2f2a', 'M-17-58Q-24-46-20-36Q-14-32-9-36L11-36Q17-32 21-37Q23-47 17-58Z'),
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-7, -37],
+            [8, -37],
+            [0.5, -26],
+          ],
+          '#fff',
+        );
+        curl(c, '#3d8ac4', 'M-7-37Q1-31 9-37L8-32Q1-28-6-32Z');
+        curl(c, '#3d8ac4', 'M4-32L11-24L5-23Z');
+        box(c, -11, -28, 8, 5, 1, '#ffd94a');
+      },
+      detail: (c) => {
+        trace(c, 'M0-24L0-15', 'rgba(42,22,74,.5)', 1.6);
+        trace(c, 'M-9.5-25.5h5', 'rgba(42,22,74,.6)', 1.2);
+        trace(c, 'M-2-33l1.5 1.2M4-33l-1 1.4', '#fff', 1.6);
+      },
+      hair: (c) =>
+        curl(
+          c,
+          '#7a2f2a',
+          'M-17-44Q-23-71 1-71Q23-71 18-44Q15-49 15-56Q8-55 2-60Q-5-55-13-56Q-13-49-17-44Z',
+        ),
+      /* Headset, the microphone reaches to the mouth */
+      top: (c) => {
+        line(
+          c,
+          [
+            [16, -46],
+            [13, -40],
+            [8, -39],
+          ],
+          3,
+        );
+        dot(c, 8, -39, 2, INK);
+        box(c, 13, -53, 6, 10, 3, '#4b4562');
+      },
+    }),
+  ],
   stapler: [
     60,
     44,
@@ -8429,6 +8523,129 @@ export const ART = {
       trace(c, 'M-15-26h16M-15-21h11', 'rgba(42,22,74,.5)', 2.4);
       dot(c, 12, -15, 12, '#5cae5a', true);
       trace(c, 'M6.5-15l4 4.5l7-9', '#fff', 4);
+    },
+  ],
+  mop: [
+    46,
+    66,
+    (c) => {
+      box(c, -2.5, -64, 5, 44, 2.5, '#d9a04a');
+      box(c, -3, -64, 6, 7, 2.5, '#3d8ac4');
+      box(c, -10, -26, 20, 7, 3, '#3d8ac4');
+      curl(
+        c,
+        '#f4f6fa',
+        'M-10-20Q-19-12-18-4Q-15 0-12-4Q-9 1-6-3Q-3 1 0-3Q3 1 6-3Q9 1 12-4Q15 0 18-4Q19-12 10-20Z',
+      );
+      trace(c, 'M-7-18Q-12-11-12-5M-3-18L-6-5M1-18L0-5M5-18L6-5M8-18Q12-11 12-5', DIM, 1.6);
+    },
+  ],
+  /* Disc machine with a handle and a rotating brush */
+  polisher: [
+    62,
+    68,
+    (c) => {
+      line(
+        c,
+        [
+          [-20, -60],
+          [-4, -24],
+        ],
+        8,
+      );
+      line(
+        c,
+        [
+          [-20, -60],
+          [-4, -24],
+        ],
+        4,
+        '#c9c4cf',
+      );
+      line(
+        c,
+        [
+          [-27, -58],
+          [-14, -63],
+        ],
+        8,
+      );
+      box(c, -15, -34, 28, 18, 7, '#ffd94a');
+      box(c, 0, -30, 9, 6, 2, '#dc3a35', false);
+      box(c, -24, -18, 48, 10, 4, '#3d8ac4');
+      curl(c, '#f4f6fa', 'M-22-8L22-8L25-2Q18 1 12-2Q6 1 0-2Q-6 1-12-2Q-18 1-25-2Z');
+      trace(c, 'M-19-14.5h20', 'rgba(255,255,255,.6)', 2);
+    },
+  ],
+  bell: [
+    56,
+    46,
+    (c) => {
+      box(c, -24, -10, 48, 8, 4, '#4b4562');
+      curl(c, '#ffd94a', 'M-20-10Q-20-33 0-33Q20-33 20-10Z');
+      trace(c, 'M-14-14Q-14-26-5-28', 'rgba(255,255,255,.85)', 3.4);
+      trace(c, 'M12-26Q16-21 16-13', 'rgba(42,22,74,.3)', 3);
+      box(c, -2.5, -38, 5, 6, 1, '#8c8494');
+      dot(c, 0, -39, 4.5, '#dc3a35', true);
+    },
+  ],
+  gong: [
+    64,
+    66,
+    (c) => {
+      for (const x of [-27, 21]) box(c, x, -60, 6, 58, 2, '#8a5a34');
+      box(c, -30, -64, 60, 7, 3, '#a86f42');
+      box(c, -31, -6, 14, 5, 2, '#8a5a34');
+      box(c, 17, -6, 14, 5, 2, '#8a5a34');
+      trace(c, 'M-10-57L-9-46M10-57L9-46', INK, 2);
+      dot(c, 0, -32, 19, '#e0a030', true);
+      dot(c, 0, -32, 13, '#ffd94a');
+      dot(c, 0, -32, 5.5, '#e0a030', true);
+      trace(c, 'M-11-39Q-7-45 0-45', 'rgba(255,255,255,.85)', 3);
+    },
+  ],
+  wetsign: [
+    50,
+    62,
+    (c) => {
+      poly(
+        c,
+        [
+          [8, -56],
+          [25, -4],
+          [16, -4],
+          [2, -52],
+        ],
+        '#d9a92a',
+      );
+      curl(c, '#ffd94a', 'M-10-58Q0-62 8-58L18-4L-22-4Z');
+      dot(c, 0, -46, 4, INK);
+      trace(c, 'M-1-41L-6-31L3-25L9-17M-6-31L-13-24L-15-17M-2-38L7-35M-2-38L-10-39', INK, 3.6);
+      trace(c, 'M-15-10h27', '#3d8ac4', 3);
+    },
+  ],
+  /* Card on a lanyard */
+  badge: [
+    48,
+    64,
+    (c) => {
+      for (const [w, color] of [
+        [7, INK],
+        [3, '#dc3a35'],
+      ]) {
+        c.save();
+        c.lineWidth = w;
+        c.strokeStyle = color;
+        c.stroke(new Path2D('M-14-60L0-42L14-60'));
+        c.restore();
+      }
+      box(c, -4, -45, 8, 8, 2, '#8c8494');
+      box(c, -19, -38, 38, 34, 4, '#fff');
+      box(c, -19, -38, 38, 9, 3, '#3d8ac4');
+      box(c, -14, -25, 12, 15, 2, '#dff3ff');
+      dot(c, -8, -19.5, 3.4, '#e0a37c');
+      box(c, -12.5, -15, 9, 5, 2, '#e0705c', false);
+      trace(c, 'M3-23h11M3-18h11M3-13h7', 'rgba(42,22,74,.55)', 2);
     },
   ],
   pinknote: stickyNote('#ff7ab8', '#c94a88'),

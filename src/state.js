@@ -38,6 +38,11 @@ export const game = {
   /* Trail of the graphics pen and filled loops, see src/game/paint.js */
   ink: [],
   fills: [],
+  /* Swings of the mop and wet floor behind the floor polisher, see src/game/mop.js */
+  swings: [],
+  wet: [],
+  /* Desk bells, see src/game/bell.js */
+  bells: [],
   /* Sticky notes in flight and on enemies, see src/game/sticky.js */
   notes: [],
   boss: null,
@@ -196,6 +201,9 @@ export function clearRoom() {
     'ducks',
     'ink',
     'fills',
+    'swings',
+    'wet',
+    'bells',
     'bands',
     'plants',
     'litter',
@@ -285,10 +293,14 @@ export const mealFactor = () => 1 + fromShop('vouchers') / 100;
 export const experienceFactor = () =>
   gearFactor('xp') * (1 + fromShop('course') / 100) * (game.character.xp || 1);
 /* You are invulnerable for this many seconds after a hit */
-export const hitPause = () => BASE.hitPause + fromShop('protection');
+export const hitPause = () => BASE.hitPause + fromShop('protection') + fromGear('hitPause');
 /* Soft insoles and energy drink: the dodge roll recharges sooner */
 export const rollFactor = () =>
   (1 - (shop('insoles') * UPGRADES.insoles.roll) / 100) * gearFactor('roll');
+/* Wet floor sign: speed of enemies near the player */
+export const foeSpeedFactor = () => gearFactor('foeSlow');
+/* Dismissals on top of the one everyone has */
+export const extraVetoes = () => shop('veto') + (game.character.vetoes || 0);
 /* Cards to pick from when reaching this level */
 export const cardsAt = (level) =>
   shop('course') === UPGRADES.course.p.length && level % EXTRA_CARD === 0 ? 4 : 3;
