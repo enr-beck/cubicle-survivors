@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.112] - 2026-12-27
 
 ### Changed
-- When levelling up, every piece of gear shows which weapon it promotes, and every weapon shows from the start which gear it needs. The hint is highlighted if you already carry the counterpart, otherwise it is paler. Anything you have not unlocked yet appears as “???”. ([#111](https://github.com/enr-beck/cubicle-survivors/pull/111))
+- When levelling up, every piece of gear shows which weapon it promotes, and every weapon shows from the start which gear it needs. The hint is highlighted if you already carry the counterpart, otherwise it is paler. Anything you have not unlocked yet appears as “???”. ([#113](https://github.com/enr-beck/cubicle-survivors/pull/113))
 
 ## [0.1.111] - 2026-12-27
 
