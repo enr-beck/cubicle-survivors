@@ -2,16 +2,21 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.126] - 2026-12-27
+## [0.1.127] - 2026-12-27
 
 ### Neu
 - Entwickler: eine neue Figur mit der Gummiente, einer Begleiterin, die selbst zu den Gegnern watschelt und sie anquietscht. Befördert wird daraus der Entenschwarm mit acht Enten. Die Waffe schaltest du frei, indem du den Hacker besiegst.
 - Grafikerin: eine neue Figur mit dem Grafikstift, der beim Laufen eine klebrige Farbspur zieht. Mit der Beförderung zum Füllwerkzeug füllt sich ein geschlossener Kreis und trifft alle darin. Die Waffe schaltest du frei, indem du in der Kantine gewinnst.
 - Zwei Ausstattungen: Mit dem Energydrink lädt die Ausweichrolle schneller, mit der Druckfreigabe machen alle Waffen mehr Schaden an Bossen.
-- Werkstatt: Entenküken und Riesenente für die Gummiente, Fineliner und Breitpinsel für den Grafikstift.
+- Werkstatt: Entenküken und Riesenente für die Gummiente, Fineliner und Breitpinsel für den Grafikstift. Auf Stufe 3 reicht jedes fünfte Quietschen fast doppelt so weit, und jeder zehnte Treffer der Farbspur macht dreifachen Schaden.
 
 ### Geändert
 - „Passwort geändert“ und „Aufgegessen“ schalten jetzt die beiden neuen Waffen frei, statt 150 € und 300 € zu bringen.
+
+## [0.1.126] - 2026-12-27
+
+### Geändert
+- Waffen, Ausstattung und Geschosse sind feiner gezeichnet, von den Nähten am Bürostuhl bis zu den Rillen am Schaumstoffblaster, und wirken so plastisch wie die Figuren. Fliegende Geschosse haben einen kleinen Schatten auf dem Boden.
 
 ## [0.1.125] - 2026-12-27
 
