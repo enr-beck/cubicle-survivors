@@ -259,7 +259,7 @@ A mode of its own in which only bosses come, one after the other (Enrico, 2026-1
 - **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
 - **Difficulty:** Bosses have twice the health and keep their full thousands. With every boss defeated, the player takes 5% more damage.
 - **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
-- **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €500 once.
+- **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €250 once and the red carpet.
 - **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
 - **Best marathon:** the number of bosses, with all twenty-nine the time.
 
@@ -356,7 +356,7 @@ Every boss has an achievement of its own (Enrico, 2026-12-26). Names and rewards
 - **Bosses at 12:00 and 15:00** have an entry with `boss` in `ACHIEVEMENTS` (`src/data/career.js`) and earn it wherever they are defeated, also in the boss marathon and the daily shift.
 - **Only their own:** "Paper jam cleared" now needs the printer and "Meeting adjourned" the meeting. Before, the bosses of the other floors counted too. The mass email therefore only unlocks with the meeting, which everyone meets on the first floor.
 - **"Paperless"** still counts for every boss at 12:00.
-- **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200, the appraisal €125, the management consultants €225 and the tow truck €250.
+- **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200, the appraisal €125, the management consultants €225 and the tow truck €250. Since 2026-12-27, five of them bring about half as much and an outfit instead, see [looks from achievements](#looks-from-achievements).
 
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.
@@ -650,7 +650,7 @@ Commissioned by Enrico on 2026-12-27 together with the developer and the graphic
 - **Graphics Pen:** the way you walk decides about the damage. The whole trail hurts at the same moment and everyone in it once, so overlapping paint is not stronger. It also slows down, because without that the bot died early (13 of 80 wins).
 - **Fill Tool:** a loop closes when the trail comes back to an older part of itself. It hits everyone inside with four times the damage. Walking back and forth fills nothing. The bot does not walk loops on purpose, so in human hands the pen is probably stronger than measured.
 - **Energy Drink and Print Approval:** new effects, so that both are useful without their weapon: the dodge roll recharges 7% faster and all weapons deal 9% more damage to bosses, per level.
-- **Unlocking:** the duck with "Password changed" instead of €150, the pen by winning on the executive floor since 2026-12-27, see [unlocking weapons](#unlocking-weapons). Before that it came with "Clean plate", which brings €300 again.
+- **Unlocking:** the duck with "Password changed" instead of €150, the pen by winning on the executive floor since 2026-12-27, see [unlocking weapons](#unlocking-weapons). Before that it came with "Clean plate", which now brings €150 again.
 - **More weapons, fewer matches?** With 15 instead of 13 weapons, promotions stay as frequent: 1.67 instead of 1.73 per run (160 and 120 runs), at least one in 58% instead of 56% of the runs.
 
 Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, all weapons, without purchases:
@@ -888,10 +888,32 @@ Commissioned by Enrico on 2026-12-26. Only for the eye: rules, bot and daily shi
 
 ## Outfits and floor coverings
 - **Only for looks:** no influence on values or difficulty. That is why they also apply in the daily shift.
-- **Prices:** eight outfits for €3,700 in total, five floor coverings for €2,600. A win on the normal day brings around €680, the crown for €1,500 is the goal for later.
+- **Prices:** the eight outfits for sale cost €3,700 in total, the five floor coverings €2,600. A win on the normal day brings around €680, the crown for €1,500 is the goal for later.
 - **Outfits** fit every character, one at a time. Hats replace the character's own headgear.
 - **Floor coverings** are bought once and laid per floor.
-- **Dangers stay visible:** Floor coverings are about as light as the built-in ones, patterns are pale and without shapes that resemble puddles or cables.
+- **Dangers stay visible:** Floor coverings are about as light as the built-in ones, patterns are pale and without shapes that resemble puddles or cables. The red carpet is closer to wine red, because many warnings on the floor are bright red.
+
+### Looks from achievements
+Some achievements that only brought money now also unlock something for the looks (Enrico, 2026-12-27). Which one brings what was suggested by Claude, drawings and names too.
+
+| Achievement | Brings | Money before | Money now |
+|---|---|---|---|
+| Lights back on | Moth wings | €200 | €100 |
+| Forklift licence | Hard hat | €175 | €100 |
+| Untangled | Cable scarf | €125 | €75 |
+| Hole in one | Golf cap | €250 | €125 |
+| Free parking | Parking attendant's cap | €275 | €150 |
+| In the black | Confetti floor | €500 | €250 |
+| Clean plate | Canteen tiles | €300 | €150 |
+| Drive home safely | Asphalt | €500 | €250 |
+| Clean sweep | Red carpet | €500 | €250 |
+| Company outing | Office cat | €1,000 | €500 |
+| Green thumb | Potted plant on legs | €200 | €100 |
+
+- **Only earned:** they are not for sale. The HR office shows them from the beginning, with the achievement they come with.
+- **Money cut, not gone:** about half, €1,975 less in total. Small achievements from the first runs stay as they are, because the money is needed for the shop at the beginning.
+- **Also for earlier achievements:** nothing about owning them is saved, whoever has the achievement has the item (`by` in `src/data/looks.js`).
+- **Companions:** walk exactly where the player walked and sit down when the player stands still. Enemies, weapons and rules ignore them. One at a time, also in the daily shift.
 
 ## Performance target
 Before the workday you stake €100, €250 or €500 on a target. If you hit it and survive the day, you get double back. This way money stays useful once everything is bought.

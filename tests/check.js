@@ -194,7 +194,7 @@ const {
 } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook, ownsLook, lookFrom } = await import('../src/game/looks.js');
-const { companionWaits, updateCompanion } = await import('../src/game/companion.js');
+const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.js');
 const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
   await import('../src/data/materials.js');
 const { isDazzling, mugReach, special } = await import('../src/game/specials.js');
@@ -3969,7 +3969,7 @@ const CHECKS = {
     S.looks.companion = 'cat';
     const { p } = game;
     step();
-    assert(Math.hypot(p.x - game.companion.x, p.y - game.companion.y) <= p.r + 0.01);
+    assert(Math.hypot(p.x - game.companion.x, p.y - game.companion.y) <= FOLLOW.beside + 0.01);
     /* around a corner: it stays on the way of the player instead of cutting across */
     const [x0, y0] = [p.x, p.y];
     const move = (dx, dy, n) => {
@@ -3985,13 +3985,13 @@ const CHECKS = {
     move(4, 0, 50);
     assert(!companionWaits(game.companion));
     move(0, 4, 30);
-    assert(Math.abs(p.y - game.companion.y - 46) < 0.01);
+    assert(Math.abs(p.y - game.companion.y - FOLLOW.gap) < 0.01);
     for (let i = 0; i < 20; i++) updateCompanion(1 / 30);
     assert(companionWaits(game.companion));
     /* after the lift of the marathon it is there right away */
     p.x += 3000;
     updateCompanion(1 / 30);
-    assert(Math.hypot(p.x - game.companion.x, p.y - game.companion.y) <= p.r + 0.01);
+    assert(Math.hypot(p.x - game.companion.x, p.y - game.companion.y) <= FOLLOW.beside + 0.01);
     S.looks.companion = '';
     updateCompanion(1 / 30);
     assert.strictEqual(game.companion, null);

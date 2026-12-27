@@ -19,7 +19,7 @@
 - `src/music.js`: turns the tracks from `src/data/music.js` into sound and switches between them during a run
 - `src/changelog.js`: parses `CHANGELOG.md` and `CHANGELOG.de.md` for "What's new?" in the game and knows which versions are unread, the screen for it is `src/ui/changelog.js`
 - `src/lang/`: all game texts, `de.js`, `en.js`, `es.js` and `fr.js` with the same structure, `src/i18n.js`: language choice, numbers, money and dates
-- `src/data/`: weapons, enemies, daily schedule, floors, characters, shop, outfits, floor coverings, performance targets, limits for the statistics, music tracks, achievements and what enemies break into (`debris.js`), as plain data
+- `src/data/`: weapons, enemies, daily schedule, floors, characters, shop, outfits, floor coverings, companions, performance targets, limits for the statistics, music tracks, achievements and what enemies break into (`debris.js`), as plain data
 - `src/game/`: game logic, `update.js` is one time step
 - `src/game/mailroom.js`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.js`: pneumatic tube, forklift (`FORKLIFT`) and guard dog
 - `src/game/archive.js`: lamps with motion detectors and the forgotten archivist, `src/game/archive-bosses.js`: rolling shelf, giant moth (`MOTH`) and data protection officer, `src/graphics/gloom.js`: darkness of the archive
@@ -32,6 +32,7 @@
 - `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.js`
 - `src/game/duck.js`: rubber ducks that hunt on their own, values in `DUCK` in `src/data/weapons.js`
 - `src/game/paint.js`: trail of the graphics pen and the loops of the fill tool, values in `PAINT` in `src/data/weapons.js`
+- `src/game/companion.js`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.js`
 - `src/game/mop.js`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.js`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.js`
 - `src/game/syringe.js`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.js`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.js`
 - `src/game/variants.js`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.js`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
