@@ -247,6 +247,25 @@ With all six upgrades of that time, the bot already won the normal day 95 out of
 
 So the weakening changes little: anyone who has bought everything has it easy even on the hardest day. Further upgrades should therefore not add any more strength.
 
+## Workdays from achievements
+Two workdays come with an achievement instead of a win on the day before (Enrico, 2026-12-27). Names, pay and values are suggestions by Claude and stand in `DAY_TYPES` in `src/data/days.js`.
+
+| Workday | Comes with | Rule | Pay | Won | Pay per win |
+|---|---|---|---|---|---|
+| Normal day | | | 100% | 29 of 60 | €711 |
+| Monday | win on the normal day | | 140% | 18 of 60 | |
+| End of quarter | win on Monday | | 200% | 9 of 60 | |
+| Casual Friday | Work to rule | two weapons | 125% | 48 of 100 | €913 |
+| Open day | Nepotism | twice as many enemies | 140% | 24 of 100 | about €1,310 |
+
+Measured on 2026-12-27 with the smart bot and the office clerk in the open-plan office, without purchases. The pay on the normal day comes from 30 further runs, the one on the open day is converted from 160% pay. The other floors have not been measured.
+
+- **Money of the achievements:** half as much as before, €250 for "Work to rule" and €125 for "Nepotism". Whoever already has one of them has its workday right away.
+- **Casual Friday:** The bot wins as often as on a normal day, probably because two weapons grow faster. So it pays only a little more. Characters with more slots get two as well.
+- **Open day:** Reinforcements and waves are doubled. With only the usual experience divided among twice as many, the bot won 3 of 40, with 30% more experience 16 of 40, with 60% more 26 of 40. It is 20% more now (`xp`). Every enemy still counts for the pay, so a win brings about 85% more than on a normal day, although the card says 40%.
+- **Performance targets on Casual Friday:** "Travel light" allows only one weapon there, otherwise the stake would double by itself. "Promotion round" needs two promotions. With all upgrades the bot hit them in 16 and 34 of 40 runs.
+- **Daily shift:** never draws the two days, so nothing changes for the leaderboard.
+
 ## Stress levels
 They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.js`.
 

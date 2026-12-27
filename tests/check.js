@@ -246,7 +246,8 @@ const { progress } = await import('../src/game/milestones.js');
 const { foesOf } = await import('../src/game/defeated.js');
 const { foeName, foeText } = await import('../src/ui/foes.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
-const { goalText } = await import('../src/game/goals.js');
+const { goalLimit, goalText } = await import('../src/game/goals.js');
+const { earned: earnedText } = await import('../src/game/messages.js');
 const { PAINT_MEMENTO } = await import('../src/graphics/mementos.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.js');
@@ -891,6 +892,81 @@ const CHECKS = {
       [...levels].sort((a, b) => a - b),
       levels,
     );
+  },
+  'Workdays: two come with an achievement instead of a win, also after loading'() {
+    const { S } = test,
+      own = DAYS.DAY_TYPES.map((o, i) => [i, o.requires]).filter(([, k]) => k);
+    assert.deepStrictEqual(own, [
+      [3, 'worktorule'],
+      [4, 'triple'],
+    ]);
+    const load = (value) => loadSave({ [SAVE_KEY]: JSON.stringify({ maxDay: 9, ...value }) });
+    for (const [i, k] of own) {
+      assert.strictEqual(load({ day: i }).day, 0);
+      const { day, maxDay } = load({ day: i, achievements: [k] });
+      assert.deepStrictEqual([day, maxDay], [i, 2]);
+    }
+    for (const broken of [-1, 1.5, 5, 'x', null]) assert.strictEqual(load({ day: broken }).day, 0);
+    /* a win on the last regular day unlocks nothing more, one on the new days no regular one */
+    for (const i of [2, 3, 4]) {
+      startAs('hero', { day: i, maxDay: i === 2 ? 2 : 0 });
+      test.finish(true);
+      assert.strictEqual(S.maxDay, i === 2 ? 2 : 0);
+    }
+    /* the result says so, also after a loss */
+    startAs('hero');
+    earn('triple');
+    test.finish(false);
+    const { name } = texts.days[4];
+    assert(document.getElementById('ep').textContent.includes(name));
+    assert(earnedText('triple').includes(name));
+  },
+  'Workdays: on Casual Friday nobody gets a third weapon, and the targets fit'() {
+    const offered = (day, character) => {
+      const p = startAs(character, { day, achievements: Object.keys(CAREER.ACHIEVEMENTS) });
+      p.w = { stapler: 1, mugs: 1 };
+      let fresh = 0;
+      for (let i = 0; i < 40; i++) {
+        p.xp = p.need;
+        step();
+        fresh += test.deal.filter((o) => WEAPONS.WEAP[o.k] && !p.w[o.k]).length;
+        test.decline();
+      }
+      return fresh > 0;
+    };
+    for (const character of ['hero', 'salesrep']) {
+      assert.strictEqual(offered(3, character), false);
+      assert.strictEqual(offered(0, character), true);
+    }
+    const limit = (k, day) => goalLimit(k, CAREER.CHARACTERS.hero, DAYS.DAY_TYPES[day]);
+    assert.deepStrictEqual([limit('weapons', 0), limit('weapons', 3)], [2, 1]);
+    assert.deepStrictEqual([limit('promotions', 0), limit('promotions', 3)], [4, 2]);
+  },
+  'Workdays: on the open day twice as many enemies come, with only a little more experience'() {
+    const { crowd, xp } = DAYS.DAY_TYPES[4];
+    assert.strictEqual(crowd, 2);
+    const measure = (day) => {
+      const p = startAs('hero', { day });
+      Object.assign(p, { w: {}, xp: 0, need: 1e9, hp: 1e9, mh: 1e9 });
+      game.gems.push({ x: p.x, y: p.y, v: 6, k: 'clip2', go: 0, t: 0 });
+      step();
+      const collected = p.xp;
+      /* a wave */
+      game.foes = [];
+      game.rushT = 0;
+      step();
+      const wave = game.foes.length;
+      /* reinforcements within three seconds */
+      game.foes = [];
+      Object.assign(game, { spawnT: 0, rushT: 1e9 });
+      for (let i = 0; i < 90; i++) step();
+      return [collected, wave, game.foes.length];
+    };
+    const normal = measure(0),
+      open = measure(4);
+    assert(Math.abs(open[0] - (normal[0] * xp) / crowd) < 1e-9);
+    assert.strictEqual(open[1], normal[1] * crowd);
+    assert(Math.abs(open[2] - normal[2] * crowd) <= 2, `${normal[2]} and ${open[2]}`);
   },
   'Training period: enemies take less per locked weapon, except in the daily shift'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
@@ -3737,7 +3813,7 @@ const CHECKS = {
   'Leaderboard: the service accepts the conditions of every shift and every suggested name'() {
     for (const character in CAREER.CHARACTERS)
       for (const place in DAYS.PLACES)
-        for (const day in Object.keys(DAYS.DAY_TYPES))
+        for (let day = 0; day < DAYS.REGULAR_DAYS; day++)
           checkConditions(conditions({ character, place, day }));
     for (const { ranking } of Object.values(LANGUAGES))
       assert.strictEqual(checkName(ranking.suggestion(999)), ranking.suggestion(999));

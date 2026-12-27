@@ -1,6 +1,6 @@
 /* Characters, office shop and achievements. Names and descriptions are in src/lang/. */
 
-/* w: unlocks this weapon, g: reward, about half as much if the achievement also brings something from src/data/looks.js (needs a picture in src/graphics/badges.js), after: only counts once this achievement is done,
+/* w: unlocks this weapon, g: reward, about half as much if the achievement also brings something from src/data/looks.js or a workday, see requires in DAY_TYPES (needs a picture in src/graphics/badges.js), after: only counts once this achievement is done,
    stress: earned by winning at this stress level or a higher one,
    boss: earned by defeating this boss. The final bosses count through achievement in PLACES instead. */
 export const ACHIEVEMENTS = {
@@ -45,9 +45,9 @@ export const ACHIEVEMENTS = {
   wrecker: { g: 125, boss: 'wrecker' },
   attendant: { g: 150, boss: 'attendant' },
   carpark: { g: 250 },
-  triple: { g: 250 },
+  triple: { g: 125 },
   worktorule: {
-    g: 500,
+    g: 250,
   },
   quarter: { g: 250 },
   team: { g: 300 },

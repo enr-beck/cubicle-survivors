@@ -321,7 +321,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
         place: ['office', 'server', 'canteen', 'mailroom', 'archive', 'executive', 'carpark'][
           i % 7
         ],
-        day: i % 3,
+        day: i % 5,
         stress: i % 6,
         upgrades: i % 99,
         won: true,

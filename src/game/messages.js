@@ -2,7 +2,7 @@
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { ACHIEVEMENTS } from '../data/career.js';
-import { save, S } from '../save.js';
+import { dayFrom, save, S } from '../save.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { lookFrom } from './looks.js';
@@ -31,14 +31,17 @@ function next() {
 export function earned(k) {
   const m = texts.messages,
     { w, g } = ACHIEVEMENTS[k],
-    [kind, id] = lookFrom(k) || [];
+    [kind, id] = lookFrom(k) || [],
+    day = texts.days[dayFrom(k)];
   return m.achievement(
     texts.achievements[k].name,
     w
       ? m.unlocked(texts.weapons[w].name)
       : kind
         ? (m[kind] || m.look)(texts.looks[kind][id], euro(g))
-        : m.bonus(euro(g)),
+        : day
+          ? m.look(day.name, euro(g))
+          : m.bonus(euro(g)),
   );
 }
 

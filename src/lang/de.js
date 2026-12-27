@@ -228,6 +228,7 @@ export default {
       win: (weapon) => 'Befördere „' + weapon + '“ und überstehe den Tag.',
     },
     surviveDay: (day) => 'Erst „' + day + '“ überstehen.',
+    dayReward: (day, money) => 'Arbeitstag „' + day + '“ und ' + money,
     normalPay: 'Normales Gehalt',
     morePay: (n) => n + ' % mehr Gehalt',
     perLevel: ' pro Stufe',
@@ -527,7 +528,10 @@ export default {
     result: (done, money) => (done ? 'geschafft, ' : 'verfehlt, ') + money,
   },
   goals: {
-    weapons: { name: 'Leichtes Gepäck', text: (n) => 'Höchstens ' + n + ' verschiedene Waffen.' },
+    weapons: {
+      name: 'Leichtes Gepäck',
+      text: (n) => (n === 1 ? 'Höchstens eine Waffe.' : 'Höchstens ' + n + ' verschiedene Waffen.'),
+    },
     gear: {
       name: 'Sparkurs',
       text: (n) =>
@@ -839,6 +843,8 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     { name: 'Normaler Tag', text: 'Der übliche Wahnsinn.' },
     { name: 'Montag', text: 'Gegner halten mehr aus und schlagen härter zu.' },
     { name: 'Quartalsabschluss', text: 'Mehr, zähere und schnellere Gegner.' },
+    { name: 'Casual Friday', text: 'Nur zwei Waffen, dafür mehr Gehalt.' },
+    { name: 'Tag der offenen Tür', text: 'Doppelt so viele Gegner.' },
   ],
   stress: {
     none: 'Kein Stress',
