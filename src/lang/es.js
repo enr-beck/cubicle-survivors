@@ -1457,7 +1457,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     },
     geared: {
       name: 'Con todo el equipo',
-      text: 'Sube 3 piezas de equipamiento al nivel 5 en una partida.',
+      text: 'Tras tu primera victoria contra el Jefazo, sube 3 piezas de equipamiento al nivel 5 en una partida.',
     },
     paperjam: {
       name: 'Atasco resuelto',

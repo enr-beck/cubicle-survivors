@@ -155,7 +155,7 @@ export const WEAP = {
   briefcase: {
     i: 'salescase',
     mate: 'filecart',
-    requires: 'fit',
+    requires: 'archive',
     fields: ['count', 'dmg', 'cd', 'reach', 'size'],
     s: [
       [1, 24, 1.05, 220, 17],
@@ -216,7 +216,7 @@ export const WEAP = {
   pen: {
     i: 'pen',
     mate: 'approval',
-    requires: 'canteen',
+    requires: 'executive',
     fields: ['dmg', 'cd', 'reach', 'duration'],
     s: [
       [17, 0.4, 28, 3],
@@ -455,7 +455,7 @@ export const PASS = {
   filecart: {
     i: 'filecart',
     gives: { size: 10 },
-    requires: 'fit',
+    requires: 'archive',
   },
   highlighter: {
     i: 'highlighter',
@@ -475,7 +475,7 @@ export const PASS = {
   approval: {
     i: 'approval',
     gives: { bossDmg: 9 },
-    requires: 'canteen',
+    requires: 'executive',
   },
   wetsign: {
     i: 'wetsign',

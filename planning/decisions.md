@@ -99,7 +99,20 @@ How often three cards contain it, from 4,000 offers each with 17 weapons, everyt
 | two weapons, one piece of gear | 64% | 100% | 15% | 28% |
 | three weapons, two pieces of gear | 86% | 100% | 17% | 34% |
 
-Measurements are still running.
+Measured on 2026-12-27 with the smart bot and the office clerk on the normal day, all 17 weapons, without purchases, 100 runs each (standard error about 5 percentage points):
+
+| Place | Target | Before | After |
+|---|---|---|---|
+| Open-plan office | 50% | 48% (from [mop and desk bell](#mop-and-desk-bell)) | 60% |
+| Server room | 40% | 33% | 45% |
+| Canteen | 30% | 34% | 46% |
+| Mail room | 25% | 29% | 41% |
+| Archive | 24% | 15% | 26% |
+| Executive floor | 20 to 25% | 15% (260 runs, from [mop and desk bell](#mop-and-desk-bell)) | 34% |
+| Car park | 18% | 6% | 28% |
+
+- **Easier everywhere:** by 11 to 22 percentage points. The executive floor no longer suffers from the 17 weapons, and all floors except for the archive are now above their target, the server room only within chance.
+- **Not adjusted yet:** Enrico agreed to adjust all floors in a separate step once the cards and later unlocks are merged. The measurements are from before stress 6 to 8 and the alternating bosses cable tangle, vending machine and forklift, so measure again before adjusting.
 ## Dismissing
 - **For everyone:** Once per run, everyone may dismiss one weapon or piece of gear from the offers, also in the daily shift. The "Veto" upgrade adds further uses, which like all purchases does not count there.
 - **What happens:** The dismissed item does not come back that day, only its card is replaced. The remaining new weapons or gear move up, otherwise something new would come less often overall. What you already carry stays, but is no longer improved. Promotions, small bonuses and the sandwich cannot be dismissed.
@@ -403,6 +416,7 @@ The runs date from before the fan was merged. No floor changed by more than chan
 - **From the beginning:** stapler, coffee mugs, hole punch and spilled coffee, exactly enough for the four weapon slots. Even fewer would make the first runs all look the same.
 - **Office chair:** deal with 300 enemies in one run. **Mass email:** defeat the meeting or the hacker. Sneakers and Magnet are available from the beginning anyway, because they are useful without the weapon too.
 - **Rubber band:** promote a weapon. **Potted plant:** survive the day in the open-plan office. **Foam blaster:** 500 enemies in one minute, but only after the first win. Previously the printer and level 20 were enough for the rubber band and potted plant, so almost everything came in one run.
+- **Spread over the floors** (Enrico, 2026-12-27): the briefcase comes with the win in the archive, the graphics pen with the win on the executive floor, and "Fully equipped" for the sticky notes only counts after the first win. Gear and characters move along. In return "Clean bill of health" brings €200 and "Clean plate" €300, the wins in the archive and on the executive floor no longer bring money. The car park still brings only money, because no floor follows.
 - **Rewards swapped:** "Career ladder" and "Quitting time" now unlock weapons. Their €100 and €200 are now given for "Paper jam cleared" and "Green thumb" instead.
 - **Training period:** As long as the office chair or mass email is locked, enemies take 20% less per locked weapon, except in the daily shift. This way the four starting weapons and the later game stay unchanged. The strength is defined as `TRAINING` in `src/data/days.js`.
 
@@ -428,6 +442,21 @@ New weapons per run on average, without purchases, measured with a prototype:
 | random (25 saves) | after | 2.4 | 0.6 | 0.6 |
 
 Anyone who wins the very first run still usually gets five weapons at once (18 of 40). After six runs, the random bot was missing the potted plant in 13 of 25 saves and the foam blaster in 19, before that in one each.
+
+**Spread over the floors:** Measured on 2026-12-27 with a bot that plays whole saves, always on the highest open floor, with a random unlocked character, and buys the cheapest upgrade. Before, "Clean bill of health" came with the first win in all 13 saves, and the last three floors brought no weapon.
+
+| Smart bot, 8 runs per save | New weapons in run 1 | Most in one run |
+|---|---|---|
+| before (5 saves) | 4.8 | 7 |
+| after (12 saves) | 3.5 | 5 |
+
+The upper floors did not become harder without these weapons. Smart bot, office clerk, no purchases, with the weapons someone has on arriving there:
+
+| Place | Before | After |
+|---|---|---|
+| Mail room | 17 of 80 | 22 of 80 |
+| Archive | 15 of 80 | 14 of 80 |
+| Executive floor | 13 of 80 | 16 of 80 |
 
 ## Small bonuses
 With four weapons, four pieces of gear and all promotions, everything is full from about level 44. After that, every level up only offered the sandwich.
@@ -536,7 +565,7 @@ Measured in the open-plan office with all weapons, office clerk:
 - **Boomerang:** It flies to the nearest enemy, turns around and hits everyone once on each way.
 - **Wheeled Suitcase:** drags enemies along only on the way out, so away from the character. On the way back it would bring them right to the character's feet. It does not drag bosses.
 - **Colour:** turquoise, so that it is not confused with the brown briefcases the boss throws.
-- **Unlocking:** defeat the boss in the open-plan office without needing the sick note. Owning it does no harm. Anyone who has not bought it yet therefore gets the briefcase with the very first win.
+- **Unlocking:** winning in the archive, see [unlocking weapons](#unlocking-weapons). Until 2026-12-27 it was the achievement "Clean bill of health", which now brings €200.
 - **File Cart:** Cases, chairs, staples, darts and confetti get 10% bigger per level.
 - **Strength:** With the first values (16 damage every 1.5 seconds) the sales rep won only 25 of 120 runs, so the briefcase now starts with 24 damage every 1.05 seconds. Another 15% more damage at the start hardly helped (67 of 160).
 
@@ -556,7 +585,7 @@ Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The c
 - **Paper Chaos:** every burst sends two notes on to neighbours. Those do not spread again, and there are never more than 90 notes.
 - **Highlighter:** 6 percentage points more chance of critical hits per level, on top of the 8% everyone has. It helps every weapon, at level 5 by about 28% more damage on average, about half as much as the Tie Pin.
 - **Colour:** pink, so that nobody takes them for the yellow sticky notes among the enemies.
-- **Unlocking:** three pieces of gear at level 5 in one run, with the achievement "Fully equipped". The smart bot managed it in 12 of 30 runs in the open-plan office, the random one in 3.
+- **Unlocking:** three pieces of gear at level 5 in one run, with the achievement "Fully equipped", since 2026-12-27 only after the first win, see [unlocking weapons](#unlocking-weapons). The smart bot managed it in 12 of 30 runs in the open-plan office, the random one in 3.
 - **Status effects:** Being stuck is one of the three [status effects](#status-effects).
 
 Measured with the smart bot and the office clerk, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
@@ -598,7 +627,7 @@ Commissioned by Enrico on 2026-12-27 together with the developer and the graphic
 - **Graphics Pen:** the way you walk decides about the damage. The whole trail hurts at the same moment and everyone in it once, so overlapping paint is not stronger. It also slows down, because without that the bot died early (13 of 80 wins).
 - **Fill Tool:** a loop closes when the trail comes back to an older part of itself. It hits everyone inside with four times the damage. Walking back and forth fills nothing. The bot does not walk loops on purpose, so in human hands the pen is probably stronger than measured.
 - **Energy Drink and Print Approval:** new effects, so that both are useful without their weapon: the dodge roll recharges 7% faster and all weapons deal 9% more damage to bosses, per level.
-- **Unlocking:** with the existing achievements "Password changed" and "Clean plate". They now bring the weapons instead of €150 and €300, as with the fan.
+- **Unlocking:** the duck with "Password changed" instead of €150, the pen by winning on the executive floor since 2026-12-27, see [unlocking weapons](#unlocking-weapons). Before that it came with "Clean plate", which brings €300 again.
 - **More weapons, fewer matches?** With 15 instead of 13 weapons, promotions stay as frequent: 1.67 instead of 1.73 per run (160 and 120 runs), at least one in 58% instead of 56% of the runs.
 
 Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, all weapons, without purchases:
