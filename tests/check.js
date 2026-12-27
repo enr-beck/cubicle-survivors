@@ -577,7 +577,8 @@ const CHECKS = {
       while (game.foes.length < n) spawn('note', 2000, 2000);
       game.spawnT = 0;
       step();
-      return game.foes.length > n;
+      /* in the server room it can appear on a live cable and be gone at once */
+      return game.foes.length + game.kills > n;
     };
     for (const [place, { dm, count }] of Object.entries(DAYS.PLACES)) {
       const p = startAs('hero', { place });
