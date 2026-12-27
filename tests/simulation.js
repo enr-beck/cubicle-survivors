@@ -1,6 +1,6 @@
 /* Measures the difficulty: the bot plays many workdays, spread over several processes.
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|mailroom|archive|executive|carpark]
-                            [--day 0|1|2] [--stress 0-8] [--character hero|intern|...] [--weapons all|start]
+                            [--day 0-4] [--stress 0-8] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
                             [--leave pen,bell,mop]
@@ -24,7 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import load from './environment.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.js';
-import { PLACES, STRESS } from '../src/data/days.js';
+import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.js';
 import { TIERS } from '../src/data/materials.js';
 import { PACKING, VARIANTS, WEAP } from '../src/data/weapons.js';
 import { GOALS, STAKES } from '../src/data/goals.js';
@@ -53,7 +53,7 @@ const SECOND = Object.values(PLACES).flatMap((o) => Object.values(o.alternates |
 const ALLOWED = {
   bot: ['smart', 'random'],
   place: Object.keys(PLACES),
-  day: ['0', '1', '2'],
+  day: Object.keys(DAY_TYPES),
   stress: ['0', ...STRESS.map((_, i) => String(i + 1))],
   character: Object.keys(CHARACTERS),
   weapons: ['all', 'start'],
