@@ -29,6 +29,8 @@
 - `src/game/colleagues.js`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.js`
 - `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.js`
 - `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.js`
+- `src/game/duck.js`: rubber ducks that hunt on their own, values in `DUCK` in `src/data/weapons.js`
+- `src/game/paint.js`: trail of the graphics pen and the loops of the fill tool, values in `PAINT` in `src/data/weapons.js`
 - `src/game/variants.js`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.js`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
 - `src/game/materials.js`: find spots and what bosses leave behind, values in `src/data/materials.js`, the list in the HR office is `src/ui/materials.js`
 - `src/game/tiers.js`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.js`, the screen for it is `src/ui/tiers.js`. Pauses that are the same at every level are read through `weaponPause`

@@ -1009,7 +1009,7 @@ ${r.points} points on attempt ${r.attempt}`,
     pen: {
       name: 'Graphics Pen',
       evolved: 'Fill Tool',
-      text: 'Leaves a trail of paint as you walk that hurts enemies.',
+      text: 'Leaves a sticky trail of paint as you walk that slows and hurts enemies.',
       evolvedText: 'Walk in a circle: a closed trail fills up and hits everyone inside.',
     },
   },

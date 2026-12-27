@@ -15,12 +15,12 @@ The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials 
 |---|---|---|
 | Open-plan office | Paper clips (Büroklammern) | 180 |
 | Server room | Copper cable (Kupferkabel) | 170 |
-| Canteen | Stainless steel (Edelstahl) | 160 |
-| Mail room | Parcel tape (Paketband) | 150 |
-| Archive | Sealing wax (Siegelwachs) | 115 |
+| Canteen | Stainless steel (Edelstahl) | 205 |
+| Mail room | Parcel tape (Paketband) | 195 |
+| Archive | Sealing wax (Siegelwachs) | 150 |
 | Executive floor | Gold leaf (Blattgold) | 160 |
-| Car park | Motor oil (Motoröl) | 105 |
-| All floors, final bosses from stress 3 | Golden stamps (Goldene Stempel) | 39 |
+| Car park | Motor oil (Motoröl) | 140 |
+| All floors, final bosses from stress 3 | Golden stamps (Goldene Stempel) | 45 |
 
 A won day brings 10 of the floor's material:
 
@@ -42,7 +42,7 @@ A won day brings 10 of the floor's material:
 | II | 30% more damage in total, pauses 10% shorter (coffee mugs: circle 10% faster) | 15 each of both |
 | III | additionally the effect of its own below | 20 each of both, 3 golden stamps |
 
-One weapon needs 80 material, so about 8 wins. All 13 need about 100 and are meant as a long-term goal. The factors apply to all levels including the promotion and are multiplied with those of the variant.
+One weapon needs 80 material, so about 8 wins. All 15 need about 120 and are meant as a long-term goal. The factors apply to all levels including the promotion and are multiplied with those of the variant.
 
 | Weapon | First material | Second material | Effect of tier III |
 |---|---|---|---|

@@ -1074,7 +1074,7 @@ ${r.points} points, tentative ${r.attempt}`,
     pen: {
       name: 'Stylet graphique',
       evolved: 'Pot de peinture',
-      text: 'Laisse en marchant une traînée de peinture qui blesse les ennemis.',
+      text: 'Laisse en marchant une traînée de peinture collante qui freine et blesse les ennemis.',
       evolvedText:
         'Marche en cercle : si la traînée se referme, la zone se remplit et touche tous ceux qui s’y trouvent.',
     },

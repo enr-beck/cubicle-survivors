@@ -203,12 +203,12 @@ export const WEAP = {
     requires: 'hacker',
     fields: ['count', 'dmg', 'cd', 'reach'],
     s: [
-      [1, 20, 1, 52],
-      [1, 28, 0.95, 58],
-      [2, 28, 0.9, 60],
-      [2, 37, 0.85, 66],
-      [3, 42, 0.8, 72],
-      [8, 48, 0.7, 80],
+      [1, 24, 0.8, 58],
+      [1, 33, 0.75, 64],
+      [2, 33, 0.72, 66],
+      [2, 44, 0.7, 72],
+      [3, 50, 0.66, 78],
+      [8, 56, 0.6, 86],
     ],
   },
   /* cd: seconds between two hits of the whole trail, reach: half its width, duration: until the paint is dry.
@@ -219,12 +219,12 @@ export const WEAP = {
     requires: 'canteen',
     fields: ['dmg', 'cd', 'reach', 'duration'],
     s: [
-      [9, 0.45, 20, 2.2],
-      [12, 0.45, 22, 2.5],
-      [15, 0.42, 24, 2.9],
-      [20, 0.4, 27, 3.3],
-      [26, 0.38, 30, 3.8],
-      [36, 0.32, 38, 5.5],
+      [17, 0.4, 28, 3],
+      [24, 0.4, 31, 3.4],
+      [32, 0.38, 34, 3.8],
+      [43, 0.36, 38, 4.2],
+      [55, 0.34, 42, 4.6],
+      [68, 0.3, 48, 6],
     ],
   },
 };
@@ -263,8 +263,17 @@ export const DUCK = {
 };
 /* Trail of the graphics pen: a dab every step pixels, a jump starts a new trail. Fill tool: a loop of at least so many
    dabs is closed when both ends are closer than snap and it encloses at least area square pixels. Everyone inside takes
-   fill times the damage, show: seconds for which the filled area is visible. */
-export const PAINT = { step: 12, jump: 130, least: 14, snap: 30, area: 9000, fill: 4, show: 0.7 };
+   fill times the damage, show: seconds for which the filled area is visible. slow: seconds for which a hit slows down. */
+export const PAINT = {
+  step: 12,
+  jump: 130,
+  least: 14,
+  snap: 30,
+  area: 9000,
+  fill: 4,
+  show: 0.7,
+  slow: 0.45,
+};
 /* Status effects: by causes the status for last seconds, weapons then deal WEAK_POINT times the damage.
    Bosses take the extra damage too, but are neither slowed down nor confused.
    burn: share of the puddle's damage that keeps burning, a hit every so many seconds. */

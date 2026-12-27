@@ -1057,7 +1057,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     pen: {
       name: 'Lápiz gráfico',
       evolved: 'Bote de pintura',
-      text: 'Al caminar deja un rastro de pintura que daña a los enemigos.',
+      text: 'Al caminar deja un rastro de pintura pegajosa que frena y daña a los enemigos.',
       evolvedText:
         'Camina en círculo: si el rastro se cierra, la zona se rellena y golpea a todos los de dentro.',
     },

@@ -1,6 +1,6 @@
 /* Graphics pen: whoever walks leaves a trail of paint that hurts enemies. With the fill tool, a closed loop fills up
    and hits everyone inside. */
-import { abs, floor, hypot, min } from '../util.js';
+import { abs, floor, hypot, max, min } from '../util.js';
 import { PAINT } from '../data/weapons.js';
 import { durationFactor, game, mulC, rangeFactor } from '../state.js';
 import { sfx } from '../sound.js';
@@ -79,7 +79,11 @@ export function paintTrail(dt, [d, cd, reach, duration], evo) {
     near(o.x, o.y, o.r, (e) => {
       if (!(e.under > 0) && hypot(e.x - o.x, e.y - o.y) < o.r + e.r * 0.6) soaked.add(e);
     });
-  for (const e of soaked) hit(e, d, 'pen');
+  for (const e of soaked) {
+    /* wet paint is sticky, bosses are too heavy for that */
+    if (!e.f.boss) e.slow = max(e.slow, PAINT.slow);
+    hit(e, d, 'pen');
+  }
 }
 
 /* It dries at the end by getting thinner */

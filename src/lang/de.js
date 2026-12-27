@@ -1037,7 +1037,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     pen: {
       name: 'Grafikstift',
       evolved: 'Füllwerkzeug',
-      text: 'Zieht beim Laufen eine Farbspur, die Gegnern schadet.',
+      text: 'Zieht beim Laufen eine klebrige Farbspur, die Gegner bremst und ihnen schadet.',
       evolvedText:
         'Lauf im Kreis: Schließt sich die Spur, füllt sich die Fläche und trifft alle darin.',
     },
