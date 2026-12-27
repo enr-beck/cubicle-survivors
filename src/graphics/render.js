@@ -97,6 +97,7 @@ import {
 } from '../game/carpark.js';
 import { gateArms, SIDES, towX } from '../game/carpark-bosses.js';
 import { teeAngles } from '../game/executive-bosses.js';
+import { drawPromotion } from './promotion.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
 import { LADLE, SKID, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
@@ -2273,6 +2274,8 @@ export function draw(t) {
   for (const w of game.gusts) drawGust(w);
   drawNotes();
   drawMuzzles();
+  /* below the shots, those have to stay visible */
+  drawPromotion();
   for (const s of game.shots)
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);

@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.122] - 2026-12-27
+
+### Neu
+- Wird eine Waffe befördert, bekommt sie einen eigenen Auftritt: Sie dreht sich neben der Figur, kommt als Superwaffe auf einem goldenen Siegel zurück und wird abgestempelt, mit kurzer Zeitlupe und Fanfare. „Effekte: Wenig“ lässt die Zeitlupe weg, „Aus“ den ganzen Auftritt.
+
 ## [0.1.121] - 2026-12-27
 
 ### Neu
