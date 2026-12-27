@@ -143,7 +143,7 @@ Enrico commissioned it on 2026-12-27. The number of weapons, where it counts and
 - **Ten levels where it fits** (Enrico, 2026-12-26): nine of the first 14 upgrades, and six of the [seven for weapon values and material](#seven-upgrades-for-weapon-values-and-material). For Works council, Veto, Sick note, Reserved desk and Flexitime the effect cannot be divided further, and more of it would make the game much easier.
 - **Smaller steps, same maximum:** Seat cushion 40 health, Reading glasses 20% damage, Training course 6% experience, Dismissal protection 0.1 seconds. Soft insoles now give 10 instead of 9% speed.
 - **Higher maximum:** Pay rise 60 instead of 30%, Magnetic name tag 50 instead of 20%, Meal vouchers 50 instead of 30%, Thermos flask 0.5 instead of 0.2 health per second (Enrico, 2026-12-26: 0.2 was too weak).
-- **Prices by benefit** (Enrico, 2026-12-26): around €180 per percentage point that the bot wins more often with the upgrade maxed, €25,400 in total for the first 14, €29,200 with the seven newer ones. Every level costs more than the previous one.
+- **Prices by benefit** (Enrico, 2026-12-26): around €180 per percentage point that the bot wins more often with the upgrade maxed, €25,400 in total for the first 14, €29,200 with the seven newer ones, €29,500 with [Added emphasis](#critical-damage). Every level costs more than the previous one.
 - **Time to the maximum:** Enrico wants more than 15 wins. With €680 per win on the normal day and the pay rise along the way, it is around 29 there. Anyone who wins all floors and workdays in turn needs around 17. Losses, achievements and performance targets are not included.
 
 Measured in 1,200 runs with the smart bot and the office clerk at the end of quarter in the open-plan office. In each run, every upgrade was maxed with a probability of one half, the bot won 65%. The standard error is 2.7 percentage points, so the order of close values is chance. The Thermos flask was measured in 600 further runs after it was strengthened, with a standard error of 3.9. All values date from before the dodge roll. Measure again with `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
@@ -220,6 +220,29 @@ Clerk, end of quarter, stress 8, tier III, open-plan office, 100 runs each, all 
 
 So fully developed saves have it noticeably easier at stress 8, but still lose more than a third of the runs. If that is too easy for Enrico, stress 8 is the place to adjust.
 
+### Critical damage
+Enrico asked for it as a value of its own and accepted Claude's suggestion (2026-12-27). A critical hit deals 200% damage (`BASE.critDmg`), all bonuses are added to that in percentage points. Together with the chance it makes a play style of its own: first the chance, then the damage.
+
+- **Highlighter:** 25 points at level 5 only (`top` in `PASS`), so that no further card joins the full selection.
+- **Added emphasis:** a shop upgrade with 2 points per level, 20 at level 10. The price of €300 is an estimate: 2 to 6% more damage on average, depending on the highlighter, compared with 20% for the Reading glasses at €3,000.
+- **Project manager:** 25 points, but only 4 instead of 8 percentage points more chance. Without the highlighter that is about the same damage as before, with it at level 5 about 12% more.
+- **Daily shift:** character and highlighter count, the shop upgrade does not, as always.
+
+Average damage of all hits compared to before, calculated from chance and damage:
+
+| | Without the highlighter | Highlighter at level 5 |
+|---|---|---|
+| Clerk, nothing bought | same | +7% |
+| Clerk, all upgrades | +2% | +13% |
+| Project manager, nothing bought | -1% | +12% |
+
+The smart bot does not win more often because of it, open-plan office, normal day (2026-12-27):
+
+| | Before | After |
+|---|---|---|
+| Project manager, nothing bought | 98 of 200 | 98 of 200 |
+| Clerk, stress 8, all upgrades | 76 of 100 | 75 of 100 |
+
 ### Earlier measurements
 From before the ten levels, the eight newer upgrades came with version 0.1.44. The first draft was stronger:
 
@@ -274,7 +297,7 @@ They challenge saves with all upgrades again, without weakening the upgrades (En
 - **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
 - **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
 - **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.
-- **On the title screen:** no fifth card, stress stands behind the workday ("Monday, Stress 2") and only if there is any.
+- **On the title screen:** a bar of its own with minus and plus instead of a fifth card (Enrico, 2026-12-27). It shows level, newest drawback, pay and one box per level, locked ones are faint. The middle leads to all levels in the HR office. The bar appears once any level is unlocked. On phones the introduction then disappears, so that "Clock in" stays in view.
 - **Sidebar:** shows bonuses without stress, just as the workday does not count there. The drawbacks are on the pause screen.
 - **Daily shift:** always without stress. A first win there opens level 1, like it opens floors, but no further level. Performance targets stay the same.
 
@@ -707,10 +730,10 @@ Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The c
 - **What they do:** Each note flies to another enemy, preferably one without a note, slows it down and bursts after 1.2 seconds. The burst also hits everyone nearby. If the enemy is defeated beforehand, the note bursts right away, so no shot is wasted.
 - **Bosses:** are hurt but not slowed down, otherwise they would be slow all the time. Several notes can stick to one.
 - **Paper Chaos:** every burst sends two notes on to neighbours. Those do not spread again, and there are never more than 90 notes.
-- **Highlighter:** 6 percentage points more chance of critical hits per level, on top of the 8% everyone has. It helps every weapon, at level 5 by about 28% more damage on average, about half as much as the Tie Pin.
+- **Highlighter:** 6 percentage points more chance of critical hits per level, on top of the 8% everyone has, and at level 5 also [critical damage](#critical-damage). It helps every weapon, at level 5 by about 28% more damage on average, about half as much as the Tie Pin. With the critical damage it is about 37%.
 - **Colour:** pink, so that nobody takes them for the yellow sticky notes among the enemies.
 - **Unlocking:** three pieces of gear at level 5 in one run, with the achievement "Fully equipped", since 2026-12-27 only after the first win, see [unlocking weapons](#unlocking-weapons). The smart bot managed it in 12 of 30 runs in the open-plan office, the random one in 3.
-- **Status effects:** Being stuck is one of the three [status effects](#status-effects).
+- **Status effects:** Being stuck is one of the eight [status effects](#status-effects).
 
 Measured with the smart bot and the office clerk, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
 
@@ -783,7 +806,7 @@ Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The c
 - **Wet Floor Sign:** enemies within 170 pixels are 5% slower per level, bosses are not. **Visitor Badge:** 0.05 seconds longer invulnerable after a hit per level, on top of "Dismissal protection". Both help with every weapon.
 - **Unlocking:** defeating the dishwasher in the canteen brings the mop instead of €150, winning in the mail room the desk bell instead of €350. Whoever already has the achievement gets the weapon right away.
 - **Cleaner:** 25 more health and 5% more speed, because the mop only works up close. **Receptionist:** 40% more pickup range and one more dismissal, but 10 less health. The dismissal counts in the daily shift too, as it belongs to the character, but like the free one it brings no pay when it is left over.
-- **Not a status effect:** neither the wet floor nor the ringing, so no weapon deals more damage because of them.
+- **Status effects:** the mop and the wet floor make enemies wet, the bursting bell stuns them, see [status effects](#status-effects). Being lured is not a status.
 
 Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, without purchases, with 13 to 15 weapons in the game:
 
@@ -802,13 +825,13 @@ Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The c
 
 - **Syringe:** every one flies to another enemy, the nearest first, and goes through one or two more. It heals 0.2 to 0.3 health on its first hit, so more enemies in its way don't heal more. Stress reduces it like all healing. The player sees a green number once 2 health have added up.
 - **Jet Injector:** four syringes in quick succession, and the vaccine hits everyone within 62 pixels of an enemy hit for half the damage.
-- **Flashlight:** always on, shines the way you walk and turns along quickly. Whoever is in the cone takes damage several times a second and is dazzled: they walk at 55% speed, and their next attack does not get any closer. Bosses take the damage but are not dazzled.
+- **Flashlight:** always on, shines the way you walk and turns along quickly. Whoever is in the cone takes damage several times a second and is dazzled: they walk at 55% speed, and their next attack does not get any closer. Bosses take the damage but keep their speed and their attacks.
 - **Floodlight:** a second cone behind you, wider and further.
 - **In the dark:** during the power cut and in the archive the cone lights up the floor. That only changes what you see, like the lamps there.
 - **First Aid Kit:** every new level heals 3 more health per level of the gear, on top of the 4 everyone gets. **Security Camera:** 20% more damage per level to enemies with full health, bosses included, so only on the first hit.
 - **Unlocking:** defeating the queue in the canteen brings the syringe instead of €175, defeating the guard dog in the mail room the flashlight instead of €200. The first win therefore brings no more weapons than before. Whoever already has the achievement gets the weapon right away.
 - **Company doctor:** heals 0.3 health per second and gets 10% more experience, but has 10 less health. **Security guard:** 20 more health and 5 percentage points more critical hits, but 5% slower.
-- **Not a status effect:** being dazzled does not make other weapons deal more damage.
+- **Status effects:** the flashlight dazzles, the syringe makes drowsy, see [status effects](#status-effects).
 
 Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, without purchases, all 19 weapons and the new [cards when levelling up](#cards-when-levelling-up):
 
@@ -830,11 +853,18 @@ Suggested by Claude together with the sticky notes, commissioned by Enrico on 20
 | Stuck | Sticky Notes, as long as a note sticks | slows down | Stapler, Hole Punch |
 | Scalded | Spilled Coffee, 2 seconds after leaving the puddle | keeps burning with 30% of the puddle's damage | Potted Plant, Laser Pointer |
 | Confused | Mass Email, 1 second | stumbles in a random direction | Rubber Band, Office Chair |
+| Dazzled | Flashlight, 0.6 seconds | 55% speed, attacks don't get closer | Coffee Mugs |
+| Wet | Mop and wet floor of the Floor Polisher, 2.5 seconds | slides twice as far when pushed | Fan |
+| Stunned | Desk Bell when it bursts, 0.5 seconds | stands still and hurts nobody | Briefcase |
+| Marked | Graphics Pen, 2 seconds | 15 percentage points more critical hits | Foam Blaster |
+| Drowsy | Syringe and its vaccine, 3 seconds | deals 30% less damage to the player | Rubber Duck |
 
 - **Same bonus for every pair:** easy to remember. Several statuses at once do not add up, no weapon benefits from more than one.
-- **Bosses:** take the extra damage and burn, but are neither slowed down nor confused.
-- **Display:** red drops above scalded enemies, violet stars around confused ones, the note itself on stuck ones. Extra damage has turquoise numbers. The cards of new weapons and the explanations in the sidebar name the matching weapons.
-- **All three in one pull request:** planned were several. This way the floors only had to be measured and balanced once.
+- **Bosses:** take the extra damage, burn and get more critical hits when marked. Apart from that the statuses do nothing to them.
+- **The last five:** commissioned by Enrico on 2026-12-27, numbers chosen by Claude. With them every weapon belongs to exactly one status, `tests/check.js` makes sure of it. So a new weapon needs a place in `STATUS`.
+- **Limits of the new ones:** the mop does not shove wet enemies further itself, otherwise its card would be wrong from the second swing on. Whoever was stunned is immune for one second, otherwise the gong would hold everyone in place.
+- **Display:** red drops above scalded enemies, violet stars around confused ones, the note itself on stuck ones, bright rays above dazzled ones, blue drops on wet ones, sound waves next to stunned ones, a violet outline around marked ones and a Z above drowsy ones. Extra damage has turquoise numbers. The cards of new weapons and the explanations in the sidebar name the matching weapons.
+- **The first three in one pull request:** planned were several. This way the floors only had to be measured and balanced once.
 
 Measured with the smart bot and the office clerk, all weapons, without purchases:
 
@@ -846,6 +876,8 @@ Measured with the smart bot and the office clerk, all weapons, without purchases
 | Mail room | 37 of 120 | 26 of 120 |
 | Executive floor | 31 of 120 | 84 of 280 |
 | Executive floor, damage 1.52 instead of 1.45, built in | | 48 of 200 |
+
+With the last five, the office clerk won 84 of 160 (53%) in the open-plan office, before 74 of 160 (46%). The other floors have not been measured yet, that follows once after the critical damage value.
 
 The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after, now about as often as the office clerk. The bot does not pick matching weapons on purpose. Players who do will probably gain more, which is not measured. Stress levels, the boss marathon and the performance targets have not been measured again either.
 

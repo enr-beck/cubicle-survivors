@@ -93,6 +93,8 @@ export default {
     floorHint:
       'Einmal kaufen, in jedem Stockwerk verlegen. Ändert nur das Aussehen. Manche bekommst du nur durch Erfolge.',
     stress: 'Stress',
+    lessStress: 'Weniger Stress',
+    moreStress: 'Mehr Stress',
     stressHint:
       'Jede Stufe behält die Nachteile der vorigen. Ein Sieg öffnet die nächste, in jedem Stockwerk einzeln.',
     goalTitle: 'Zielvereinbarung',
@@ -189,11 +191,31 @@ export default {
         'Verbrüht Gegner. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
       confused: (names) =>
         'Verwirrt Gegner. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
+      dazzled: (names) => 'Geblendete Gegner nehmen 25\u00a0% mehr Schaden von: ' + names + '.',
+      wet: (names) =>
+        'Macht Gegner nass. Sie rutschen dann bei Stößen weiter und nehmen 25\u00a0% mehr Schaden von: ' +
+        names +
+        '.',
+      stunned: (names) =>
+        'Betäubt Gegner kurz. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
+      marked: (names) =>
+        'Markiert Gegner. Kritische Treffer sind dann wahrscheinlicher, und sie nehmen 25\u00a0% mehr Schaden von: ' +
+        names +
+        '.',
+      drowsy: (names) =>
+        'Macht Gegner schläfrig. Sie schaden dir dann weniger und nehmen 25\u00a0% mehr Schaden von: ' +
+        names +
+        '.',
     },
     benefits: {
       stuck: (names) => '25\u00a0% mehr Schaden an Festgeklebten (' + names + ').',
       scalded: (names) => '25\u00a0% mehr Schaden an Verbrühten (' + names + ').',
       confused: (names) => '25\u00a0% mehr Schaden an Verwirrten (' + names + ').',
+      dazzled: (names) => '25\u00a0% mehr Schaden an Geblendeten (' + names + ').',
+      wet: (names) => '25\u00a0% mehr Schaden an Nassen (' + names + ').',
+      stunned: (names) => '25\u00a0% mehr Schaden an Betäubten (' + names + ').',
+      marked: (names) => '25\u00a0% mehr Schaden an Markierten (' + names + ').',
+      drowsy: (names) => '25\u00a0% mehr Schaden an Schläfrigen (' + names + ').',
     },
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
     veto: (n) => 'Streichen (' + n + ' übrig)',
@@ -260,7 +282,7 @@ export default {
       spill: 'Wer in einer Pfütze besiegt wird, hinterlässt kurz eine kleine.',
       chair: 'Jeder Abpraller bringt 20 % mehr Schaden.',
       mail: 'Auf jede fünfte Welle folgt eine zweite mit halbem Schaden.',
-      laser: 'Alle 5 Sekunden blendet der Strahl: Wen er trifft, der irrt kurz umher.',
+      laser: 'Alle 5 Sekunden verwirrt der Strahl: Wen er trifft, der irrt kurz umher.',
       rubberband: 'Der letzte Sprung macht dreifachen Schaden.',
       plant: 'Jeder zehnte gefressene Gegner heilt 1 Leben.',
       blaster: 'Jede vierte Salve hat doppelt so viele Pfeile.',

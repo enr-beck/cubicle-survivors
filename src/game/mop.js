@@ -1,10 +1,11 @@
-/* Mop: swings in a half circle around the player and shoves enemies away. The floor polisher goes all the way round
+/* Mop: swings in a half circle around the player, shoves enemies away and makes them wet. The floor polisher goes all the way round
    and leaves a wet floor on which enemies are slower. */
 import { PI, abs, asin, atan2, cos, hypot, max, sin } from '../util.js';
 import { MOP } from '../data/weapons.js';
 import { game } from '../state.js';
 import { near, hit } from './combat.js';
 import { FADE } from './fan.js';
+import { afflict } from './status.js';
 
 /* Where the mop is right now, dir: 1 or -1 */
 export const mopAngle = (w) => w.a + w.dir * w.half * (2 * (w.t / MOP.sweep) - 1);
@@ -40,6 +41,7 @@ export function updateSwings(dt) {
         wide = l > e.r ? asin(e.r / l) : PI;
       if (abs(off) > half + wide || off - wide > swept - half) return;
       w.h.add(e);
+      afflict(e, 'wet');
       hit(e, w.d, 'mop', (x / l) * w.push * FADE, (y / l) * w.push * FADE);
     });
   }
@@ -47,8 +49,9 @@ export function updateSwings(dt) {
   for (const q of game.wet) {
     q.t -= dt;
     near(q.x, q.y, q.r, (e) => {
-      if (e.f.boss || e.f.fly) return;
-      if (hypot(e.x - q.x, (e.y + e.r * 0.6 - q.y) * 1.5) < q.r) e.slow = max(e.slow, 0.1);
+      if (e.f.fly || hypot(e.x - q.x, (e.y + e.r * 0.6 - q.y) * 1.5) >= q.r) return;
+      afflict(e, 'wet');
+      if (!e.f.boss) e.slow = max(e.slow, 0.1);
     });
   }
   game.wet = game.wet.filter((q) => q.t > 0);

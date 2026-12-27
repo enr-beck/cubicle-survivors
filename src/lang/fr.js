@@ -93,6 +93,8 @@ export default {
     floorHint:
       'À acheter une fois, à poser à n’importe quel étage. Ne change que l’apparence. Certains sols s’obtiennent uniquement avec des succès.',
     stress: 'Stress',
+    lessStress: 'Moins de stress',
+    moreStress: 'Plus de stress',
     stressHint:
       'Chaque niveau garde les inconvénients des précédents. Une victoire ouvre le suivant, séparément à chaque étage.',
     goalTitle: 'Objectif de performance',
@@ -191,11 +193,34 @@ export default {
         'Ébouillante les ennemis. Ils subissent alors 25 % de dégâts en plus de : ' + names + '.',
       confused: (names) =>
         'Embrouille les ennemis. Ils subissent alors 25 % de dégâts en plus de : ' + names + '.',
+      dazzled: (names) =>
+        'Les ennemis éblouis subissent 25 % de dégâts en plus de : ' + names + '.',
+      wet: (names) =>
+        'Mouille les ennemis. Ils glissent alors plus loin quand on les pousse et subissent 25 % de dégâts en plus de : ' +
+        names +
+        '.',
+      stunned: (names) =>
+        'Étourdit brièvement les ennemis. Ils subissent alors 25 % de dégâts en plus de : ' +
+        names +
+        '.',
+      marked: (names) =>
+        'Marque les ennemis. Les coups critiques sont alors plus probables et ils subissent 25 % de dégâts en plus de : ' +
+        names +
+        '.',
+      drowsy: (names) =>
+        'Endort à moitié les ennemis. Ils te blessent alors moins et subissent 25 % de dégâts en plus de : ' +
+        names +
+        '.',
     },
     benefits: {
       stuck: (names) => '25 % de dégâts en plus aux ennemis collés (' + names + ').',
       scalded: (names) => '25 % de dégâts en plus aux ennemis ébouillantés (' + names + ').',
       confused: (names) => '25 % de dégâts en plus aux ennemis embrouillés (' + names + ').',
+      dazzled: (names) => '25 % de dégâts en plus aux ennemis éblouis (' + names + ').',
+      wet: (names) => '25 % de dégâts en plus aux ennemis mouillés (' + names + ').',
+      stunned: (names) => '25 % de dégâts en plus aux ennemis étourdis (' + names + ').',
+      marked: (names) => '25 % de dégâts en plus aux ennemis marqués (' + names + ').',
+      drowsy: (names) => '25 % de dégâts en plus aux ennemis somnolents (' + names + ').',
     },
     reroll: (n) => 'Mélanger (reste ' + n + ')',
     veto: (n) => 'Écarter (reste ' + n + ')',
@@ -262,7 +287,7 @@ export default {
       spill: 'Un ennemi vaincu dans une flaque en laisse brièvement une petite.',
       chair: 'Chaque rebond ajoute 20 % de dégâts.',
       mail: 'Une vague sur cinq est suivie d’une seconde avec la moitié des dégâts.',
-      laser: 'Toutes les 5 secondes, le rayon éblouit : un ennemi touché erre un instant.',
+      laser: 'Toutes les 5 secondes, le rayon embrouille : un ennemi touché erre un instant.',
       rubberband: 'Le dernier saut inflige le triple de dégâts.',
       plant: 'Un ennemi dévoré sur dix rend 1 point de vie.',
       blaster: 'Une rafale sur quatre a deux fois plus de fléchettes.',

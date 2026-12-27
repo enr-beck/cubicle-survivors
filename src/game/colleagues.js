@@ -4,7 +4,7 @@ import { SNEEZE, GAZE, RACE, AUDIT, COUNCIL, TREAT, TAPE, JUMP } from '../data/f
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game, healed, mealFactor } from '../state.js';
-import { near, hit, hurt, txt } from './combat.js';
+import { near, hit, hurt, txt, vigor } from './combat.js';
 import { burst } from './debris.js';
 import { furnitureAt, solid } from './map.js';
 
@@ -47,7 +47,7 @@ export function sneeze(e, a, d) {
 export function updateClouds(dt) {
   for (const q of game.clouds) {
     q.t -= dt;
-    if (hypot(game.p.x - q.x, game.p.y - q.y) < SNEEZE.r) hurt(SNEEZE.dm);
+    if (hypot(game.p.x - q.x, game.p.y - q.y) < SNEEZE.r) hurt(SNEEZE.dm * vigor(q.by));
     if (game.state !== 'play') return;
     near(q.x, q.y, SNEEZE.r, (e) => {
       if (e === q.by || e.f.boss || (e.coughUntil || 0) > game.T) return;

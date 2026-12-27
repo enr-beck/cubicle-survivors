@@ -756,6 +756,68 @@ test('Start screen shows what clocking in starts with and leads to each selectio
   expect(goal).toMatchObject({ k: 'early', stake: 100 });
 });
 
+test('Stress is changed on the start screen with minus and plus', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const bar = page.locator('#stressBar'),
+    less = page.locator('#stressLess'),
+    more = page.locator('#stressMore'),
+    title = async (change) => {
+      await page.evaluate((o) => Object.assign(window.test.S, o), change);
+      await press(page.locator('#title .toshop'));
+      await press(page.locator('#back'));
+    };
+  /* nothing to choose before the first win */
+  await expect(bar).toBeHidden();
+  await title({ maxStress: { office: 2 } });
+  await expect(bar).toContainText(de.stress.none);
+  await expect(less).toBeDisabled();
+  await press(more);
+  await expect(bar).toContainText(de.stress.level(1));
+  await press(more);
+  await expect(bar).toContainText(de.stress.levels.pressure.name);
+  await expect(more).toBeDisabled();
+  /* the keyboard goes on with the other button */
+  await expect(less).toBeFocused();
+  await expect(page.locator('#stressPips .on')).toHaveCount(2);
+  await press(less);
+  await expect(bar).toContainText(de.stress.level(1));
+  /* the middle leads to the explanations, and the choice survives reloading */
+  await press(page.locator('#stressInfo'));
+  await expect(page.locator('#stress-1')).toBeFocused();
+  await page.reload();
+  await expect(bar).toContainText(de.stress.level(1));
+  await press(page.locator('#start'));
+  await press(page.locator('#pau'));
+  await expect(page.locator('#pauseGoal')).toContainText(de.stress.level(1));
+  await page.reload();
+  /* another floor without a win: says what is missing */
+  await title({ place: 'server' });
+  await expect(bar).toContainText(de.stress.locked(1));
+  await expect(more).toBeDisabled();
+
+  /* every level on the narrowest screen, and the highest in the other shapes with "Clock in" still in view */
+  await title({ place: 'office', maxStress: { office: 8 }, stress: 0 });
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (let n = 0; n <= 8; n++) {
+    await expect(page.locator('#stressLevel')).toHaveText(de.stress.level(n));
+    expect(await page.evaluate(findTextProblems, '#stressBar')).toEqual([]);
+    if (n < 8) await press(more);
+  }
+  for (const size of [
+    { width: 1000, height: 560 },
+    { width: 844, height: 390 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect.poll(() => page.evaluate(findTextProblems, '#stressBar')).toEqual([]);
+    await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('Performance target: the stake is deducted, stays gone after reloading and is paid out', async ({
   page,
   server,
@@ -1095,6 +1157,46 @@ test('Post-processing on the graphics card belongs to full effects and shows a p
   await page.locator('#pauseSettings').click();
   await page.locator('#effects [data-value=low]').click();
   await expect(page.locator('#gl')).toBeHidden();
+});
+
+test('Stress can be changed with the controller', async ({ page, server }) => {
+  await page.addInitScript(() => {
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false }));
+    globalThis.padButtons = buttons;
+    navigator.getGamepads = () => [
+      { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons },
+    ];
+  });
+  const [A, UP, LEFT, RIGHT] = [0, 12, 14, 15];
+  const push = (...order) =>
+    page.evaluate(async (list) => {
+      const frames = async () => {
+        for (let n = 0; n < 2; n++) await new Promise(requestAnimationFrame);
+      };
+      for (const i of list) {
+        globalThis.padButtons[i].pressed = true;
+        await frames();
+        globalThis.padButtons[i].pressed = false;
+        await frames();
+      }
+    }, order);
+  await page.goto(server.url + '#test');
+  await page.evaluate(() => (window.test.S.maxStress = { office: 2 }));
+  await page.locator('#title .toshop').click();
+  await page.locator('#back').click();
+  await page.locator('#start').focus();
+  await push(A);
+  await expect(page.locator('#start')).toBeFocused();
+  /* on the desk the bar is above the performance target, on the clipboard above the button */
+  await push(...(page.viewportSize().width >= 1000 ? [LEFT, UP] : [UP]));
+  await expect(page.locator('#stressBar :focus')).toHaveCount(1);
+  await push(RIGHT, RIGHT);
+  await expect(page.locator('#stressMore')).toBeFocused();
+  await push(A, A);
+  await expect(page.locator('#stressLevel')).toHaveText(de.stress.level(2));
+  await expect(page.locator('#stressLess')).toBeFocused();
+  await push(A);
+  await expect(page.locator('#stressLevel')).toHaveText(de.stress.level(1));
 });
 
 test('Controller operates menus, selection, walking and pause', async ({

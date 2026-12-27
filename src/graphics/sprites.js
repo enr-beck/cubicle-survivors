@@ -110,8 +110,8 @@ export function putShadow(k, x, y, sx = 1, sy = 1, outfit = '') {
   g.restore();
 }
 
-/* Shape in one colour: white for the moment of a hit, gold for the rim of elite enemies. A coarse one is enough. */
-const LOOK_COLORS = { white: '#fff', gold: '#ffc629' };
+/* Shape in one colour: white for the moment of a hit, gold for the rim of elite enemies, the paint of the graphics pen for marked ones. A coarse one is enough. */
+const LOOK_COLORS = { white: '#fff', gold: '#ffc629', marked: '#9b6cf0' };
 function silhouette(s, look = 'white') {
   if (s[look]) return s[look];
   const [b, d] = canvas(s.w, s.h);

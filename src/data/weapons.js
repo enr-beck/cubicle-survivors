@@ -349,17 +349,25 @@ export const BELL = { throw: 150, fly: 0.3, last: 1.5, lure: 2.2, rings: 3, agai
    within splash pixels of whoever is hit with this share of the damage. shown: health that has to add up for a number. */
 export const SYRINGE = { range: 480, speed: 520, r: 9, splash: 62, share: 0.5, shown: 2 };
 /* Flashlight: turn: how fast it follows the way you walk, in radians per second, push: knockback of a hit.
-   Everyone it hits is dazzled for dazzle seconds: they walk at slow times their speed and don't get any closer to
-   their next attack, except for bosses. */
-export const LIGHT = { turn: 9, push: 25, dazzle: 0.6, slow: 0.55 };
+   Everyone it hits is dazzled, see STATUS. */
+export const LIGHT = { turn: 9, push: 25 };
 /* Status effects: by causes the status for last seconds, weapons then deal WEAK_POINT times the damage.
-   Bosses take the extra damage too, but are neither slowed down nor confused.
-   burn: share of the puddle's damage that keeps burning, a hit every so many seconds. */
+   Bosses take the extra damage too, but apart from burning and critical hits the status does nothing to them.
+   burn: share of the puddle's damage that keeps burning, a hit every so many seconds.
+   slow: factor for the speed, attacks don't get any closer either. slide: factor for every knockback except that of
+   the weapon that causes the status, so that its card stays true. immune: seconds after the status in which it cannot
+   start again, otherwise nobody would ever move. crit: percentage points more chance of a critical hit.
+   dm: factor for the damage the enemy does to the player. */
 export const WEAK_POINT = 1.25;
 export const STATUS = {
   stuck: { by: 'sticky', weapons: ['stapler', 'punch'], last: 0.1 },
   scalded: { by: 'spill', weapons: ['plant', 'laser'], last: 2, burn: 0.3, every: 0.5 },
   confused: { by: 'mail', weapons: ['rubberband', 'chair'], last: 1 },
+  dazzled: { by: 'flashlight', weapons: ['mugs'], last: 0.6, slow: 0.55 },
+  wet: { by: 'mop', weapons: ['fan'], last: 2.5, slide: 2 },
+  stunned: { by: 'bell', weapons: ['briefcase'], last: 0.5, immune: 1 },
+  marked: { by: 'pen', weapons: ['blaster'], last: 2, crit: 15 },
+  drowsy: { by: 'syringe', weapons: ['duck'], last: 3, dm: 0.7 },
 };
 /* Packing list: at most max weapons stay at home, and at least keep unlocked ones come along, see src/game/packing.js */
 export const PACKING = { max: 3, keep: 6 };

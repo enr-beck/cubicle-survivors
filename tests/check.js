@@ -1196,10 +1196,114 @@ const CHECKS = {
           assert(offers[kind][k]('').includes(Math.round((WEAPONS.WEAK_POINT - 1) * 100)), k);
   },
   'Status effects: every weapon states what it causes and what it benefits from'() {
-    startIdle().w = { spill: 1, stapler: 1, blaster: 1 };
+    startIdle().w = { spill: 1, stapler: 1, mop: 1 };
     assert.match(explain('spill'), /Verbrüht.*Zimmerpflanze, Laserpointer/);
     assert.match(explain('stapler'), /25\s% mehr Schaden an Festgeklebten \(Haftnotizen\)/);
-    assert.doesNotMatch(explain('blaster'), /25\s%/);
+    assert.match(explain('mop'), /nass.*Ventilator/);
+    /* every weapon belongs to exactly one status */
+    const all = Object.values(WEAPONS.STATUS).flatMap(({ by, weapons }) => [by, ...weapons]);
+    assert.deepStrictEqual(all.sort(), Object.keys(WEAPONS.WEAP).sort());
+  },
+  'Status effects: the five weapons cause them, on bosses too'() {
+    for (const [k, { by }] of Object.entries(WEAPONS.STATUS)) {
+      if (!['dazzled', 'wet', 'stunned', 'marked', 'drowsy'].includes(k)) continue;
+      for (const foe of ['binder', 'manager']) {
+        const p = startIdle();
+        p.inv = 1e6;
+        p.w = { [by]: 1 };
+        const e = Object.assign(spawn(foe, 60, 0), { v: 0, act: 1e6, hp: 1e6, mh: 1e6 });
+        for (let i = 0; i < 300 && !(e[k] > 0); i++) {
+          /* the pen needs someone who walks through the enemy */
+          if (by === 'pen') p.x = Math.min(60, p.x + 2);
+          step();
+        }
+        assert(e[k] > 0, `${by} ${foe}`);
+        assert(e.hp < e.mh);
+        p.w = {};
+        Object.assign(game, { bells: [], shots: [], swings: [], beams: [] });
+        run(WEAPONS.STATUS[k].last + 0.1);
+        assert(!(e[k] > 0), k);
+      }
+    }
+  },
+  'Wet: every push shoves twice as far, except that of the mop and for bosses'() {
+    startIdle();
+    const pushed = (foe, src, wet) => {
+      const e = Object.assign(spawn(foe, 300, 0), { hp: 1e6, mh: 1e6, wet });
+      hit(e, 1, src, 100, 0);
+      return e.kx;
+    };
+    for (const [foe, src, factor] of [
+      ['binder', 'fan', WEAPONS.STATUS.wet.slide],
+      ['binder', 'virus', WEAPONS.STATUS.wet.slide],
+      ['binder', 'mop', 1],
+      ['manager', 'fan', 1],
+    ])
+      assert(Math.abs(pushed(foe, src, 1) - pushed(foe, src, 0) * factor) < 1e-6, foe + src);
+  },
+  'Stunned: enemies stand still and hurt nobody, then they are immune for a while, bosses keep going'() {
+    const p = startIdle();
+    const { last, immune } = WEAPONS.STATUS.stunned,
+      e = Object.assign(spawn('binder', 200, 0), { v: 60, hp: 1e6, mh: 1e6 }),
+      boss = Object.assign(spawn('manager', -200, 0), { v: 60, act: 1e6, hp: 1e6, mh: 1e6 });
+    afflict(e, 'stunned');
+    afflict(boss, 'stunned');
+    run(last - 0.1);
+    assert.strictEqual(e.x, 200);
+    assert(boss.x > -195);
+    run(0.2);
+    afflict(e, 'stunned');
+    assert(!(e.stunned > 0));
+    run(immune);
+    afflict(e, 'stunned');
+    assert(e.stunned > 0);
+    game.foes = [e];
+    Object.assign(e, { x: p.x, y: p.y });
+    const { hp } = p;
+    step();
+    assert.strictEqual(p.hp, hp);
+    e.stunned = 0;
+    step();
+    assert(p.hp < hp);
+  },
+  'Marked: critical hits are more likely, against bosses too'() {
+    startIdle();
+    const share = (foe, marked) => {
+      const e = Object.assign(spawn(foe, 300, 0), { hp: 1e9, mh: 1e9, marked });
+      let crits = 0;
+      for (let i = 0; i < 6000; i++) {
+        const { hp } = e;
+        hit(e, 100, 'stapler');
+        if (hp - e.hp > 150) crits++;
+      }
+      return (crits / 6000) * 100;
+    };
+    /* the standard error of the difference is below 0.7 */
+    for (const foe of ['binder', 'manager']) {
+      const more = share(foe, 1) - share(foe, 0);
+      assert(Math.abs(more - WEAPONS.STATUS.marked.crit) < 5, String(more));
+    }
+  },
+  'Drowsy: enemies hurt the player less by contact and with their shots, bosses do not'() {
+    const lost = (foe, drowsy) => {
+      const p = startIdle();
+      game.foes = [];
+      spawn(foe, p.x, p.y).drowsy = drowsy;
+      const { hp } = p;
+      step();
+      return hp - p.hp;
+    };
+    const { dm } = WEAPONS.STATUS.drowsy;
+    assert(Math.abs(lost('binder', 1) - lost('binder', 0) * dm) < 0.01);
+    assert(lost('manager', 0) > 0);
+    assert(Math.abs(lost('manager', 1) - lost('manager', 0)) < 0.01);
+    const shot = (drowsy) => {
+      startIdle();
+      Object.assign(spawn('phone', 300, 0), { act: 0, drowsy });
+      step();
+      return game.bad[0].dm;
+    };
+    assert(Math.abs(shot(1) - shot(0) * dm) < 1e-6);
   },
   'Scalded: enemies keep burning for two seconds after leaving the puddle'() {
     startIdle();
@@ -1559,8 +1663,9 @@ const CHECKS = {
     };
     const [way, wait] = step1('binder', 0),
       [slowWay, noWait] = step1('binder', 1);
-    assert(Math.abs(slowWay - way * WEAPONS.LIGHT.slow) < 1e-6);
+    assert(Math.abs(slowWay - way * WEAPONS.STATUS.dazzled.slow) < 1e-6);
     assert(wait > 0 && noWait === 0);
+    assert.deepStrictEqual(step1('manager', 1), step1('manager', 0));
     p.w = { flashlight: 1 };
     p.cd.flashlight = 0;
     game.foes = [];
@@ -1569,9 +1674,9 @@ const CHECKS = {
       boss = spawn('manager', 100, 0);
     step();
     assert(e.dazzled > 0);
-    assert(boss.hp < boss.mh && !(boss.dazzled > 0));
+    assert(boss.hp < boss.mh);
     p.cd.flashlight = 1e6;
-    run(WEAPONS.LIGHT.dazzle + 0.1);
+    run(WEAPONS.STATUS.dazzled.last + 0.1);
     assert(!(e.dazzled > 0));
   },
   'Gear: the first aid kit heals more per level, the camera only helps against unhurt enemies'() {

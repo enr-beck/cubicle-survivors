@@ -92,6 +92,8 @@ export default {
     floorHint:
       'Se compra una vez y vale para cualquier planta. Solo cambia el aspecto. Algunos solo se consiguen con logros.',
     stress: 'Estrés',
+    lessStress: 'Menos estrés',
+    moreStress: 'Más estrés',
     stressHint:
       'Cada nivel conserva las desventajas de los anteriores. Una victoria abre el siguiente, por separado en cada planta.',
     goalTitle: 'Objetivo de rendimiento',
@@ -188,11 +190,34 @@ export default {
         'Escalda a los enemigos. Entonces reciben un 25 % más de daño de: ' + names + '.',
       confused: (names) =>
         'Confunde a los enemigos. Entonces reciben un 25 % más de daño de: ' + names + '.',
+      dazzled: (names) =>
+        'Los enemigos deslumbrados reciben un 25 % más de daño de: ' + names + '.',
+      wet: (names) =>
+        'Moja a los enemigos. Entonces resbalan más lejos al empujarlos y reciben un 25 % más de daño de: ' +
+        names +
+        '.',
+      stunned: (names) =>
+        'Aturde un instante a los enemigos. Entonces reciben un 25 % más de daño de: ' +
+        names +
+        '.',
+      marked: (names) =>
+        'Marca a los enemigos. Entonces los golpes críticos son más probables y reciben un 25 % más de daño de: ' +
+        names +
+        '.',
+      drowsy: (names) =>
+        'Adormece a los enemigos. Entonces te hacen menos daño y reciben un 25 % más de daño de: ' +
+        names +
+        '.',
     },
     benefits: {
       stuck: (names) => '25 % más de daño a enemigos pegados (' + names + ').',
       scalded: (names) => '25 % más de daño a enemigos escaldados (' + names + ').',
       confused: (names) => '25 % más de daño a enemigos confundidos (' + names + ').',
+      dazzled: (names) => '25 % más de daño a enemigos deslumbrados (' + names + ').',
+      wet: (names) => '25 % más de daño a enemigos mojados (' + names + ').',
+      stunned: (names) => '25 % más de daño a enemigos aturdidos (' + names + ').',
+      marked: (names) => '25 % más de daño a enemigos marcados (' + names + ').',
+      drowsy: (names) => '25 % más de daño a enemigos adormilados (' + names + ').',
     },
     reroll: (n) => 'Barajar de nuevo (quedan ' + n + ')',
     veto: (n) => 'Descartar (quedan ' + n + ')',
@@ -259,7 +284,7 @@ export default {
       spill: 'Quien cae en un charco deja otro pequeño por un momento.',
       chair: 'Cada rebote suma un 20 % de daño.',
       mail: 'A cada quinta onda le sigue otra con la mitad de daño.',
-      laser: 'Cada 5 segundos el rayo deslumbra: quien lo recibe vaga un momento sin rumbo.',
+      laser: 'Cada 5 segundos el rayo confunde: quien lo recibe vaga un momento sin rumbo.',
       rubberband: 'El último salto hace el triple de daño.',
       plant: 'Cada décimo enemigo devorado cura 1 de vida.',
       blaster: 'Cada cuarta ráfaga tiene el doble de dardos.',

@@ -1,10 +1,11 @@
-/* Syringe: every one flies to another enemy and heals the player a little when it hits. The vaccine of the jet injector
+/* Syringe: every one flies to another enemy heals the player a little when it hits and makes drowsy. The vaccine of the jet injector
    splashes onto the neighbours. */
 import { PI, atan2, cos, hypot, max, min, sin } from '../util.js';
 import { SYRINGE } from '../data/weapons.js';
 import { game, healed, sizeFactor } from '../state.js';
 import { near, hit, shielded, txt } from './combat.js';
 import { burst } from './debris.js';
+import { afflict } from './status.js';
 
 /* A splash stays visible this long, only for the eye */
 export const SPLASH = 0.22;
@@ -58,6 +59,7 @@ export function throwSyringes(n, { d, pierce, heal, splash, size = 1, booster })
 
 /* A syringe has just hit the enemy e */
 export function inject(s, e) {
+  afflict(e, 'drowsy');
   const { p } = game;
   if (s.heal) {
     const before = p.hp;
@@ -75,8 +77,9 @@ export function inject(s, e) {
   game.splashes.push({ x, y, t: SPLASH });
   burst(x, y, 3, ['#8ff0c8', '#fff']);
   near(x, y, SYRINGE.splash, (o) => {
-    if (o !== e && hypot(o.x - x, o.y - y) < SYRINGE.splash + o.r)
-      hit(o, s.d * SYRINGE.share, 'syringe', (o.x - x) * 0.5, (o.y - y) * 0.5);
+    if (o === e || hypot(o.x - x, o.y - y) >= SYRINGE.splash + o.r) return;
+    afflict(o, 'drowsy');
+    hit(o, s.d * SYRINGE.share, 'syringe', (o.x - x) * 0.5, (o.y - y) * 0.5);
   });
 }
 
