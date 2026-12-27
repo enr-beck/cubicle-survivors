@@ -101,7 +101,7 @@ const { CLOSING, dailyPoints } = await import('../src/game/points.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
 const { BASE, critChance, game, mulD, pushFactor, rangeFactor } = await import('../src/state.js');
 const { traits } = await import('../src/ui/traits.js');
-const { explain } = await import('../src/ui/equipment.js');
+const { explain, promotionHint } = await import('../src/ui/equipment.js');
 const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
 const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
   await import('../src/ui/stats.js');
@@ -1439,6 +1439,41 @@ const CHECKS = {
     assert.match(explain('spill'), /Schaden pro Sekunde: 22<.*Anzahl: 1</);
     assert.match(explain('mail'), /Schaden pro Treffer: 17</);
     assert.doesNotMatch(explain('mail'), /Anzahl/);
+  },
+  'Promotion: gear names its weapon and weapons their gear, highlighted if carried, secret if locked'() {
+    const { S } = test,
+      { achievements } = S;
+    startIdle();
+    const { p } = test.s;
+    try {
+      S.achievements = [];
+      p.w = { mugs: 1 };
+      p.p = {};
+      /* pale without the counterpart, highlighted with it */
+      assert.match(promotionHint('caffeine'), /class="promotion ".*„Tacker“/);
+      assert.match(promotionHint('stapler'), /class="promotion ".*„Koffeintabletten“/);
+      p.w = { stapler: 1 };
+      p.p = { caffeine: 1 };
+      assert.match(promotionHint('caffeine'), /carried.*„Tacker“/);
+      assert.match(promotionHint('stapler'), /carried.*„Koffeintabletten“/);
+      /* also at higher levels, until the weapon is promoted */
+      p.w.stapler = p.p.caffeine = 5;
+      assert.match(promotionHint('caffeine'), /„Tacker“/);
+      assert.match(explain('caffeine'), /„Tacker“/);
+      p.w.stapler = 6;
+      assert.strictEqual(promotionHint('caffeine'), '');
+      assert.strictEqual(promotionHint('stapler'), '');
+      /* locked weapons and gear stay secret unless you carry them */
+      assert.match(promotionHint('sneakers'), /„\?\?\?“/);
+      assert.match(promotionHint('laser'), /„\?\?\?“/);
+      p.w.chair = 1;
+      assert.match(promotionHint('sneakers'), /carried.*„Bürostuhl“/);
+      delete p.w.chair;
+      S.achievements = ['crowd'];
+      assert.match(promotionHint('sneakers'), /class="promotion ".*„Bürostuhl“/);
+    } finally {
+      S.achievements = achievements;
+    }
   },
   'Workshop: a variant is paid once, needs a win with the character and can be swapped for free'() {
     const { S } = test;

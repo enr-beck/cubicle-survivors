@@ -155,7 +155,6 @@ export default {
       scalded: (names) => '25% more damage to scalded enemies (' + names + ').',
       confused: (names) => '25% more damage to confused enemies (' + names + ').',
     },
-    evolvesWith: (gear) => 'After that, “' + gear + '” lets you promote it.',
     reroll: (n) => 'Reshuffle (' + n + ' left)',
     veto: (n) => 'Dismiss (' + n + ' left)',
     cancelVeto: 'Keep them all',

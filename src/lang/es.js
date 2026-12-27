@@ -157,7 +157,6 @@ export default {
       scalded: (names) => '25 % más de daño a enemigos escaldados (' + names + ').',
       confused: (names) => '25 % más de daño a enemigos confundidos (' + names + ').',
     },
-    evolvesWith: (gear) => 'Después puede ascender con «' + gear + '».',
     reroll: (n) => 'Barajar de nuevo (quedan ' + n + ')',
     veto: (n) => 'Descartar (quedan ' + n + ')',
     cancelVeto: 'No descartar nada',

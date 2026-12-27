@@ -158,7 +158,6 @@ export default {
       scalded: (names) => '25\u00a0% mehr Schaden an Verbrühten (' + names + ').',
       confused: (names) => '25\u00a0% mehr Schaden an Verwirrten (' + names + ').',
     },
-    evolvesWith: (gear) => 'Danach mit „' + gear + '“ beförderbar.',
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
     veto: (n) => 'Streichen (' + n + ' übrig)',
     cancelVeto: 'Nichts streichen',
