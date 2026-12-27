@@ -60,6 +60,10 @@ export const game = {
   surf: [],
   /* Portions of the coffee machine, announced or as hot puddles */
   brews: [],
+  /* Arms of the cable tangle, cans of the vending machine and crates of the forklift */
+  arms: [],
+  cans: [],
+  crates: [],
   /* Share price and red pencil of the board */
   strikes: [],
   /* Belts, fragile parcels and scanner beam of the parcel sorting machine */
@@ -180,6 +184,9 @@ export function clearRoom() {
     'ladles',
     'surf',
     'brews',
+    'arms',
+    'cans',
+    'crates',
     'strikes',
     'lanes',
     'fragile',

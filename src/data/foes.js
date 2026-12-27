@@ -122,13 +122,16 @@ export const FOE = {
   /* open-plan office only, in turn with the printer, see COFFEE */
   coffeemaker: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 4000, v: 50, dm: 22, r: 54, xp: 80, boss: true },
-  /* server room only: server cabinet instead of the printer, hacker instead of the meeting */
+  /* server room only: server cabinet instead of the printer, in turn with the cable tangle, see TANGLE,
+     hacker instead of the meeting */
   cabinet: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
+  tangle: { hp: 1000, v: 46, dm: 15, r: 44, xp: 40, boss: true },
   hacker: { hp: 4000, v: 56, dm: 20, r: 40, xp: 80, boss: true },
   update: { hp: 18000, v: 54, dm: 24, r: 50, xp: 120, boss: true },
-  /* canteen only: dishwasher instead of the printer, queue instead of the meeting, head cook instead of the boss.
+  /* canteen only: dishwasher instead of the printer, in turn with the vending machine, see VENDING, queue instead of the meeting, head cook instead of the boss.
      guest is a guest in the queue, damage to them goes to its head (part: part of a boss). */
   dishwasher: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
+  vending: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   queue: { hp: 4000, v: 140, dm: 18, r: 30, xp: 80, boss: true },
   guest: { hp: 1, v: 0, dm: 13, r: 17, xp: 0, boss: true, part: true },
   cook: { hp: 20000, v: 56, dm: 24, r: 46, xp: 120, boss: true },
@@ -139,9 +142,10 @@ export const FOE = {
   ceo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   cfo: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
   chro: { hp: 6000, v: 54, dm: 22, r: 36, xp: 40, boss: true },
-  /* mail room only: the pneumatic tube instead of the printer, the guard dog instead of the meeting and the
-     parcel sorting machine instead of the boss, see TUBE, DOG and SORTER */
+  /* mail room only: the pneumatic tube instead of the printer, in turn with the forklift, the guard dog instead of the meeting and the
+     parcel sorting machine instead of the boss, see TUBE, FORKLIFT, DOG and SORTER */
   tube: { hp: 1000, v: 46, dm: 15, r: 42, xp: 40, boss: true },
+  forklift: { hp: 1000, v: 70, dm: 15, r: 46, xp: 40, boss: true },
   dog: { hp: 4000, v: 92, dm: 23, r: 42, xp: 80, boss: true },
   sorter: { hp: 19000, v: 46, dm: 24, r: 50, xp: 120, boss: true },
   /* archive only: the rolling shelf instead of the printer, the data protection officer instead of the meeting
@@ -242,6 +246,43 @@ export const COFFEE = {
     push: 260,
     rest: 0.3,
   },
+};
+/* Cable tangle. Times in seconds, warn is always the announcement, distances in pixels. An arm lashes out along a
+   line of the given length, half is half its width, and holds on to the player for hold seconds. Only a dodge roll
+   gets free sooner.
+   whip: count arms one after the other, in turn at the player and ahead of them.
+   star: arms in all directions, count times, the next star points into the gaps of the one before. */
+export const TANGLE = {
+  arm: { warn: 0.9, last: 0.35, length: 350, half: 16, dm: 16, foeDm: 30, hold: 0.9 },
+  whip: { count: 4, every: 0.5, ahead: 75, rest: 0.6 },
+  star: { count: 2, arms: 8, every: 0.85, rest: 0.7 },
+};
+/* Vending machine. can: n cans at once, spread is the angle in between. They roll across the floor, bounce
+   off furniture and the edge of the screen up to bounces times and hit every enemy once with foeDm.
+   fall: it topples over onto a strip in front of it, half is half its width, lies there for last seconds and
+   loses more cans. */
+export const VENDING = {
+  can: { n: 5, spread: 0.3, v: 200, r: 12, bounces: 3, last: 5, dm: 11, foeDm: 25, rest: 2.3 },
+  fall: {
+    warn: 1,
+    last: 1.2,
+    length: 190,
+    half: 48,
+    dm: 17,
+    foeDm: 70,
+    cans: 6,
+    wide: 0.42,
+    rest: 1.1,
+  },
+};
+/* Forklift. crate: n crates land in an arc around the player, on the side away from the forklift, r pixels
+   away. They stand in the way for last seconds, w and h are half their width and their depth. ram: it then
+   charges count times along a line and smashes every crate on its way into splinters. */
+export const FORKLIFT = {
+  crate: { n: 5, r: 120, arc: 3.6, warn: 1, last: 8, w: 22, h: 30, dm: 14, foeDm: 45 },
+  ram: { count: 2, warn: 0.75, length: 500, v: 640, foeDm: 60 },
+  splinter: { n: 4, v: 170, dm: 11 },
+  rest: 1.8,
 };
 /* Paper shredder: radius of the suction, its announcement and duration in seconds and how fast it pulls the
    player, enemies and XP right next to it. The player must be able to walk away from it. */

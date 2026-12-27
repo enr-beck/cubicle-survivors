@@ -2,10 +2,22 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.133] - 2026-12-27 04:32 UTC - Verlorene Erfahrung behoben
+## [0.1.134] - 2026-12-27 04:39 UTC - Verlorene Erfahrung behoben
 
 ### Behoben
 - Wenn sehr viele Büroklammern auf dem Boden lagen, ging manchmal Erfahrung verloren.
+
+## [0.1.133] - 2026-12-27 04:31 UTC - Drei neue Bosse zur Mittagszeit
+
+### Neu
+- Serverraum: Um 12:00 wechselt sich der Kabelsalat jetzt mit dem Serverschrank ab. Seine Arme peitschen über den Boden und fesseln dich, eine Ausweichrolle befreit dich.
+- Kantine: Der Getränkeautomat wechselt sich jetzt mit der Spülmaschine ab. Er lässt Dosen durch den Raum springen und kippt auf dich um.
+- Poststelle: Der Gabelstapler wechselt sich jetzt mit der Rohrpost ab. Er stellt dir den Weg mit Kisten zu und rammt dann hindurch.
+- Drei Erfolge: „Entwirrt“, „Pfand zurück“ und „Staplerschein“ bringen 125 €, 150 € und 175 €.
+
+### Geändert
+- Boss-Marathon: Mit den drei neuen warten jetzt fünfundzwanzig Bosse.
+- Bosse, die sich abwechseln, tun das jetzt je Stockwerk getrennt. Wer an der Reihe ist, beginnt dabei einmal von vorn.
 
 ## [0.1.132] - 2026-12-27 04:26 UTC - „Was ist neu?“ übersichtlicher
 

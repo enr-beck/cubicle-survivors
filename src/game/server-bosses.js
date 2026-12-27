@@ -1,10 +1,11 @@
-/* Attacks of the bosses in the server room: server cabinet and hacker. */
-import { TAU, max, sin, cos, rnd } from '../util.js';
+/* Attacks of the bosses in the server room: server cabinet, cable tangle and hacker. */
+import { PI, TAU, abs, atan2, max, sin, cos, rnd } from '../util.js';
+import { TANGLE } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { solid, SURGE } from './map.js';
-import { spawn, shoot } from './combat.js';
+import { hit, hurt, near, spawn, shoot } from './combat.js';
 import { burst } from './debris.js';
 
 /* How long the hacker announces the swapped controls and how long they then last, in seconds */
@@ -53,6 +54,79 @@ export function cabinetAttack(e, a) {
     for (let i = 0; i < 6; i++) spawn('error', e.x + rnd(-70, 70), e.y + rnd(-40, 40));
     fan('popup', e, a, 215, 12);
   } else for (let i = 0; i < 16; i++) shoot('popup', e.x, e.y, a + (i / 16) * TAU, 150, 12);
+}
+
+/* Is o on the line of the arm q? r is how much of o counts */
+export function underArm(q, o, r) {
+  const { length, half } = TANGLE.arm,
+    x = o.x - q.x,
+    y = o.y - q.y,
+    along = x * cos(q.a) + y * sin(q.a);
+  return along > 0 && along < length + r && abs(y * cos(q.a) - x * sin(q.a)) < half + r;
+}
+
+/* Arms lie still on the floor during the announcement, then they lash out once */
+export function updateArms(dt) {
+  const { last, length, dm, foeDm, hold } = TANGLE.arm,
+    { p } = game;
+  p.tied = max(0, p.tied - dt);
+  for (const q of game.arms) {
+    const before = q.t;
+    q.t -= dt;
+    if (q.t > 0) continue;
+    if (before > 0) {
+      sfx('whip');
+      near(q.x, q.y, length, (e) => {
+        if (e.f.boss || e.f.fly || !underArm(q, e, e.r * 0.5)) return;
+        e.slow = max(e.slow, hold);
+        hit(e, foeDm, 'tangle');
+      });
+    }
+    /* whoever is already tied up is not hit by the next arm as well */
+    if (q.hit || p.tied > 0 || p.inv > 0 || !underArm(q, p, p.r * 0.5)) continue;
+    q.hit = true;
+    p.tied = hold;
+    sfx('clamp');
+    hurt(dm);
+    if (game.state !== 'play') return;
+  }
+  game.arms = game.arms.filter((q) => q.t > -last);
+}
+
+const reachOut = (e, a) => game.arms.push({ x: e.x, y: e.y, a, t: TANGLE.arm.warn, ph: rnd(0, 6) });
+
+/* a is the direction to the player. Returns false while the tangle stands still to lash out. */
+export function tangleAttack(e, a, dt) {
+  const { arm, whip, star } = TANGLE,
+    { p } = game;
+  if (e.whips > 0 && (e.next -= dt) <= 0) {
+    /* in turn at the player and ahead of them, so that walking straight on does not always help */
+    const ahead = e.whips-- % 2 ? whip.ahead : 0;
+    e.next = whip.every;
+    reachOut(e, atan2(p.y + p.dy * ahead - e.y, p.x + p.dx * ahead - e.x));
+  }
+  if (e.stars > 0 && (e.next -= dt) <= 0) {
+    e.next = star.every;
+    for (let i = 0; i < star.arms; i++) reachOut(e, e.ang + (i / star.arms) * TAU);
+    e.ang += PI / star.arms;
+    e.stars--;
+  }
+  if (e.act > 0) return e.act < e.rest;
+  e.next = 0;
+  if (++e.n % 2) {
+    e.whips = whip.count;
+    e.rest = whip.rest;
+    e.act = whip.every * (whip.count - 1) + arm.warn + arm.last + whip.rest;
+    talk(e, texts.tangleTalk.whip);
+  } else {
+    e.stars = star.count;
+    e.ang = a;
+    e.rest = star.rest;
+    e.act = star.every * (star.count - 1) + arm.warn + arm.last + star.rest;
+    talk(e, texts.tangleTalk.star);
+  }
+  sfx('rattle');
+  return false;
 }
 
 /* Returns false while the hacker stands still. */
