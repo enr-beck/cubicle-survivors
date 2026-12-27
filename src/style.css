@@ -2058,6 +2058,9 @@ dd {
 #versions h3 {
   margin: 0;
   font: 700 21px/1.15 var(--head);
+  /* Long German words next to the pictures on narrow phones, browsers without hyphenation just break them */
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 #versions summary p {
   display: flex;
