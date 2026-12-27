@@ -87,7 +87,7 @@ const SAVE = {
   ],
   winners: ['hero', 'intern'],
   place: 'server',
-  looks: { owned: [], outfit: '', floors: {}, companion: '' },
+  looks: { owned: [], outfit: '', floors: {}, companion: '', title: '' },
   variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
   materials: { clips: 12, goldstamp: 1 },
   tiers: { stapler: 2 },
@@ -213,8 +213,9 @@ const {
   TUBE,
   DOG,
 } = await import('../src/data/foes.js');
-const { LOOKS } = await import('../src/data/looks.js');
-const { pickLook, currentLook, ownsLook, lookFrom } = await import('../src/game/looks.js');
+const { LOOKS, MEMENTOS } = await import('../src/data/looks.js');
+const { pickLook, currentLook, ownsLook, lookFrom, ownsMemento } =
+  await import('../src/game/looks.js');
 const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.js');
 const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
   await import('../src/data/materials.js');
@@ -234,6 +235,7 @@ const { foesOf } = await import('../src/game/defeated.js');
 const { foeName, foeText } = await import('../src/ui/foes.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
 const { goalText } = await import('../src/game/goals.js');
+const { PAINT_MEMENTO } = await import('../src/graphics/mementos.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.js');
 const { GOAL_ICONS } = await import('../src/ui/tiles.js');
@@ -4148,7 +4150,7 @@ const CHECKS = {
     Object.assign(S, {
       money: 400,
       place: 'office',
-      looks: { owned: [], outfit: '', floors: {}, companion: '' },
+      looks: { owned: [], outfit: '', floors: {}, companion: '', title: '' },
     });
     assert.strictEqual(pickLook('outfit', 'crown'), null);
     assert.strictEqual(currentLook('outfit'), '');
@@ -4161,7 +4163,7 @@ const CHECKS = {
     assert.strictEqual(currentLook('floor'), '');
     assert.strictEqual(pickLook('floor', 'chess'), 'chosen');
     assert.strictEqual(S.money, 0);
-    const looks = { owned: ['headband', 'chess'], outfit: 'headband', companion: '' };
+    const looks = { owned: ['headband', 'chess'], outfit: 'headband', companion: '', title: '' };
     looks.floors = { office: 'chess', server: 'chess' };
     assert.deepStrictEqual(S.looks, looks);
     S.place = 'office';
@@ -4175,17 +4177,23 @@ const CHECKS = {
         outfit: 'crown',
         floors: { office: 'lawn', server: 'cape', gone: 'chess' },
       }),
-      { owned: ['cape'], outfit: '', floors: {}, companion: '' },
+      { owned: ['cape'], outfit: '', floors: {}, companion: '', title: '' },
     );
-    S.looks = { owned: [], outfit: '', floors: {}, companion: '' };
+    S.looks = { owned: [], outfit: '', floors: {}, companion: '', title: '' };
   },
   'Looks from achievements: not for sale, also for an earlier achievement, gone without it'() {
     const { S } = test,
       before = S.achievements,
       load = (achievements, looks) =>
         loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, achievements, looks }) }).looks,
-      chosen = { owned: [], outfit: 'mothwings', floors: { office: 'tiles' }, companion: 'cat' };
-    const none = { owned: [], outfit: '', floors: {}, companion: '' };
+      chosen = {
+        owned: [],
+        outfit: 'mothwings',
+        floors: { office: 'tiles' },
+        companion: 'cat',
+        title: 'fireproof',
+      };
+    const none = { owned: [], outfit: '', floors: {}, companion: '', title: '' };
     const items = Object.entries(LOOKS).flatMap(([kind, o]) =>
       Object.entries(o).map(([id, data]) => ({ kind, id, ...data })),
     );
@@ -4211,11 +4219,33 @@ const CHECKS = {
     }
     assert.strictEqual(S.money, 1e6);
     assert.deepStrictEqual(S.looks.owned, []);
-    assert.deepStrictEqual(load(['moth', 'canteen', 'allstaff'], chosen), chosen);
+    assert.deepStrictEqual(load(['moth', 'canteen', 'allstaff', 'smokebreak'], chosen), chosen);
     assert.deepStrictEqual(load([], chosen), none);
     /* nobody owns them through the list of purchases */
     assert.deepStrictEqual(load([], { ...chosen, owned: ['mothwings', 'tiles', 'cat'] }), none);
     Object.assign(S, { achievements: before, looks: none, money: 0 });
+  },
+  'Mementos: one per boss, only with its achievement, and none beside another look'() {
+    const { S } = test,
+      before = S.achievements,
+      canvas = document.createElement('canvas').getContext('2d'),
+      looks = Object.values(LOOKS).flatMap(Object.values);
+    assert.strictEqual(new Set(Object.values(MEMENTOS)).size, Object.keys(MEMENTOS).length);
+    for (const [id, by] of Object.entries(MEMENTOS)) {
+      const { g, boss } = CAREER.ACHIEVEMENTS[by];
+      assert(g > 0 && boss, id);
+      assert(!looks.some((o) => o.by === by), id);
+      assert.deepStrictEqual(lookFrom(by), ['memento', id]);
+      S.achievements = [];
+      assert(!ownsMemento(id), id);
+      S.achievements = [by];
+      assert(ownsMemento(id), id);
+      PAINT_MEMENTO[id](canvas);
+    }
+    S.achievements = before;
+    /* every boss leaves something: a weapon, a look or a memento */
+    for (const [k, { boss, w }] of Object.entries(CAREER.ACHIEVEMENTS))
+      if (boss) assert(w || lookFrom(k), k);
   },
   'Companions: they walk where the player walked, sit down later and change nothing in the run'() {
     const { S } = test,
@@ -4270,7 +4300,7 @@ const CHECKS = {
       companion: 'cat',
     };
     assert.strictEqual(start(), plain);
-    S.looks = { owned: [], outfit: '', floors: {}, companion: '' };
+    S.looks = { owned: [], outfit: '', floors: {}, companion: '', title: '' };
   },
   'Floor coverings: they are as light as the built-in ones, so that dangers stay recognisable'() {
     const brightness = (hex) =>
@@ -5018,7 +5048,10 @@ const CHECKS = {
     same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
     same(de.looks.floor, { none: 0, ...LOOKS.floor });
     same(de.looks.companion, { none: 0, ...LOOKS.companion });
-    same(de.looks.reward, LOOKS);
+    same(de.looks.title, { none: 0, ...LOOKS.title });
+    same(de.looks.memento, MEMENTOS);
+    same(PAINT_MEMENTO, MEMENTOS);
+    same(de.looks.reward, { ...LOOKS, memento: 0 });
     same(de.looks.active, LOOKS);
     same(OUTFITS, LOOKS.outfit);
     same(de.events, DAYS.EVENT);
@@ -6504,7 +6537,7 @@ const CHECKS = {
       assert.deepStrictEqual(ART[k].slice(0, 2), ART.desk.slice(0, 2), k);
   },
   'Drawings: no name is used twice, otherwise the second silently replaces the first'() {
-    for (const file of ['art', 'badges', 'outfits']) {
+    for (const file of ['art', 'badges', 'outfits', 'mementos']) {
       const url = new URL(`../src/graphics/${file}.js`, import.meta.url),
         names = [...readFileSync(url, 'utf8').matchAll(/^ {2}(\w+)(?:: |\(.*\) \{$)/gm)].map(
           (m) => m[1],

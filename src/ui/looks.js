@@ -1,7 +1,7 @@
-/* Selection of outfits, floor coverings and companions in the HR office. */
+/* Selection of outfits, floor coverings, companions and titles in the HR office. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
-import { icon } from '../graphics/sprites.js';
+import { badge, icon } from '../graphics/sprites.js';
 import { floorPreview } from '../graphics/floors.js';
 import { placePreview } from '../graphics/render.js';
 import { LOOKS } from '../data/looks.js';
@@ -12,6 +12,7 @@ import { audio, sfx } from '../sound.js';
 const PICTURE = {
   outfit: (id) => icon(S.character, id),
   companion: (id) => icon(id ? LOOKS.companion[id].still : S.character),
+  title: (id) => (id ? badge(LOOKS.title[id].by) : icon(S.character)),
   floor: (id) => (id ? floorPreview(id) : placePreview(S.place)),
 };
 

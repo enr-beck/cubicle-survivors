@@ -396,23 +396,23 @@ Every boss has an achievement of its own (Enrico, 2026-12-26). Names and rewards
 - **Bosses at 12:00 and 15:00** have an entry with `boss` in `ACHIEVEMENTS` (`src/data/career.js`) and earn it wherever they are defeated, also in the boss marathon and the daily shift.
 - **Only their own:** "Paper jam cleared" now needs the printer and "Meeting adjourned" the meeting. Before, the bosses of the other floors counted too. The mass email therefore only unlocks with the meeting, which everyone meets on the first floor.
 - **"Paperless"** still counts for every boss at 12:00.
-- **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200, the appraisal €125, the management consultants €225 and the tow truck €250. Since 2026-12-27, five of them bring about half as much and an outfit instead, see [looks from achievements](#looks-from-achievements).
+- **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200, the appraisal €125, the management consultants €225 and the tow truck €250. Since 2026-12-27, five of them bring about half as much and an outfit instead, see [looks from achievements](#looks-from-achievements), and the other twelve a [memento](#mementos-and-titles).
 
 ## Achievements for skill and long-term goals
-Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-27). Conditions, names, rewards and drawings are suggestions by Claude. Together they bring €3,950.
+Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-27). Conditions, names, rewards and drawings are suggestions by Claude. Together they brought €3,950 at first, since the [titles](#mementos-and-titles) €3,175.
 
 | Achievement | Condition | Brings |
 |---|---|---|
 | Standing your ground | Final boss without a dodge roll from its arrival on | €150 |
-| By the skin of your teeth | At most 10 health when the final boss falls | €200 |
-| Under your own steam | Win without a promoted weapon | €250 |
-| Minimalist | Win without gear | €500 |
-| Works well under pressure | Win with stress 5 or higher | €400 |
+| By the skin of your teeth | At most 10 health when the final boss falls | €100, title |
+| Under your own steam | Win without a promoted weapon | €125, title |
+| Minimalist | Win without gear | €250, title |
+| Works well under pressure | Win with stress 5 or higher | €200, title |
 | Burnout? Never heard of it | Win with stress 8 | €500, flaming hair |
 | Impressive résumé | Promote every weapon once | €500, mortarboard |
 | Met everyone | Defeat everyone in the enemy overview | €500, office ghost |
 | Tinkerer | Win with both variants of the same starting weapon | €300 |
-| Regular | Daily shift on 7 different days | €200 |
+| Regular | Daily shift on 7 different days | €100, title |
 | Target reached | Hit a performance target with the highest stake | €250 |
 | Time in lieu | 5 hours of overtime, which are five minutes of play | €200 |
 
@@ -979,6 +979,40 @@ Some achievements that only brought money now also unlock something for the look
 - **Money cut, not gone:** about half, €1,975 less in total. Small achievements from the first runs stay as they are, because the money is needed for the shop at the beginning.
 - **Also for earlier achievements:** nothing about owning them is saved, whoever has the achievement has the item (`by` in `src/data/looks.js`).
 - **Companions:** walk exactly where the player walked and sit down when the player stands still. Enemies, weapons and rules ignore them. One at a time, also in the daily shift.
+
+### Mementos and titles
+Twenty more achievements that only brought money now bring something of their own (Enrico, 2026-12-27). Which item belongs to which achievement, the names, drawings and amounts are suggestions by Claude.
+
+| Achievement | Memento | Money before | Money now |
+|---|---|---|---|
+| Paper jam cleared | Crumpled page | €100 | €100 |
+| Descaled | Coffee pot | €100 | €100 |
+| Exceeds expectations | Framed top marks | €125 | €125 |
+| Pulled the plug | Power plug | €125 | €75 |
+| Deposit returned | Drinks can | €150 | €75 |
+| Pipe cleared | Pneumatic tube capsule | €175 | €100 |
+| Shelved | Rolling shelf handwheel | €200 | €100 |
+| Consent withdrawn | Padlock | €225 | €125 |
+| Taped back together | Jar of shreds | €225 | €125 |
+| Contract terminated | Little flip chart | €225 | €125 |
+| Exact change | Stack of coins | €250 | €125 |
+| Off the hook | Tow hook | €250 | €125 |
+
+| Achievement | Title | Money before | Money now |
+|---|---|---|---|
+| Clean bill of health | In perfect health | €200 | €100 |
+| Smoke-free break | Fireproof | €120 | €120 |
+| Team spirit | Team player | €600 | €300 |
+| By the skin of your teeth | Running on fumes | €200 | €100 |
+| Under your own steam | Self-made | €250 | €125 |
+| Minimalist | Minimalist | €500 | €250 |
+| Works well under pressure | Works well under pressure | €400 | €200 |
+| Regular | Regular | €200 | €100 |
+
+- **Shelf:** on large screens it stands on the desk above "Clock in", on phones it is at the bottom of the clipboard, so that nothing else moves down. It only appears with the first memento. Every memento has its own place, so the gaps show what is still missing. A tap leads to the achievements.
+- **Titles** are chosen in the HR office under Team, one at a time. They stand below the name on the staff badge, on the start screen and in the closing credits. The small badge on phones has no room for a name or a title.
+- **Money:** €2,025 less in total. The bosses of the open-plan office and "Smoke-free break" keep theirs, because the money is needed at the beginning.
+- **Every boss leaves something:** a weapon, a look or a memento. `tests/check.js` demands that of new bosses too. A new memento needs an entry in `MEMENTOS` in `src/data/looks.js` and a drawing in `src/graphics/mementos.js`.
 
 ## Performance target
 Before the workday you stake €100, €250 or €500 on a target. If you hit it and survive the day, you get double back. This way money stays useful once everything is bought.

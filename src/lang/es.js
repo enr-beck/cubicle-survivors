@@ -80,6 +80,9 @@ export default {
     companionTitle: '¿Quién te acompaña?',
     companionHint:
       'Te sigue a todas partes y no hace nada más. Los acompañantes solo se consiguen con logros.',
+    titleTitle: '¿Qué título llevas?',
+    titleHint:
+      'Aparece en tu tarjeta de empleado debajo del nombre y no cambia nada más. Los títulos solo se consiguen con logros.',
     floorHint:
       'Se compra una vez y vale para cualquier planta. Solo cambia el aspecto. Algunos solo se consiguen con logros.',
     stress: 'Estrés',
@@ -151,6 +154,8 @@ export default {
     achievement: (name, reward) => 'Logro «' + name + '»: ' + reward,
     unlocked: (weapon) => '¡Nueva arma disponible: ' + weapon + '!',
     look: (name, money) => '¡Nuevo: ' + name + ', y una prima de ' + money + '!',
+    title: (name, money) => 'título «' + name + '», ¡y una prima de ' + money + '!',
+    memento: (name, money) => 'recuerdo «' + name + '», ¡y una prima de ' + money + '!',
     bonus: (money) => '¡Prima de ' + money + '!',
     evolved: (name, evolved) => '¡Ascenso! ' + name + ' → ' + evolved,
     sicknote: 'Baja médica entregada. ¡Seguimos!',
@@ -408,13 +413,20 @@ export default {
   /* Outfits, floor coverings and companions */
   looks: {
     floorTitle: (place) => '¿Qué suelo ponemos? (' + place + ')',
-    active: { outfit: 'Puesto', floor: 'Colocado', companion: 'Te acompaña' },
+    active: {
+      outfit: 'Puesto',
+      floor: 'Colocado',
+      companion: 'Te acompaña',
+      title: 'En tu tarjeta',
+    },
     earn: (name) => 'Logro «' + name + '»',
     /* in the list of achievements */
     reward: {
       outfit: (name, money) => 'atuendo «' + name + '» y ' + money,
       floor: (name, money) => 'suelo «' + name + '» y ' + money,
       companion: (name, money) => 'acompañante «' + name + '» y ' + money,
+      title: (name, money) => 'título «' + name + '» y ' + money,
+      memento: (name, money) => 'recuerdo «' + name + '» y ' + money,
     },
     outfit: {
       none: 'Ropa de trabajo',
@@ -451,6 +463,33 @@ export default {
       cat: 'Gato de oficina',
       pottedplant: 'Maceta con patas',
       ghost: 'Fantasma de oficina',
+    },
+    title: {
+      none: 'Sin título',
+      healthy: 'Salud de hierro',
+      fireproof: 'A prueba de fuego',
+      teamplayer: 'Espíritu de equipo',
+      onfumes: 'En las últimas',
+      selfmade: 'Por méritos propios',
+      frugal: 'Minimalista',
+      unshaken: 'A prueba de estrés',
+      fixture: 'De la casa',
+    },
+    /* on the shelf of the start screen */
+    mementos: (n, all) => 'Recuerdos: ' + n + ' de ' + all,
+    memento: {
+      paperball: 'Página arrugada',
+      coffeepot: 'Jarra de café',
+      topmarks: 'Matrícula de honor enmarcada',
+      plug: 'Enchufe',
+      can: 'Lata de refresco',
+      capsule: 'Cápsula del tubo neumático',
+      handwheel: 'Volante de la estantería',
+      padlock: 'Candado',
+      shreds: 'Tarro de tiras de papel',
+      flipchart: 'Pequeño rotafolio',
+      coinstack: 'Pila de monedas',
+      towhook: 'Gancho de grúa',
     },
   },
   /* Performance target: stake on a target before the workday */

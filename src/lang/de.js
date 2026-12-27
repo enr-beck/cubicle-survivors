@@ -81,6 +81,9 @@ export default {
     companionTitle: 'Wer läuft mit?',
     companionHint:
       'Läuft dir hinterher und tut sonst nichts. Begleiter bekommst du nur durch Erfolge.',
+    titleTitle: 'Welchen Titel trägst du?',
+    titleHint:
+      'Steht auf dem Dienstausweis unter deinem Namen und ändert sonst nichts. Titel bekommst du nur durch Erfolge.',
     floorHint:
       'Einmal kaufen, in jedem Stockwerk verlegen. Ändert nur das Aussehen. Manche bekommst du nur durch Erfolge.',
     stress: 'Stress',
@@ -152,6 +155,8 @@ export default {
     achievement: (name, reward) => 'Erfolg „' + name + '“: ' + reward,
     unlocked: (weapon) => weapon + ' freigeschaltet!',
     look: (name, money) => name + ' freigeschaltet, dazu ' + money + ' Prämie!',
+    title: (name, money) => 'Titel „' + name + '“, dazu ' + money + ' Prämie!',
+    memento: (name, money) => 'Andenken „' + name + '“, dazu ' + money + ' Prämie!',
     bonus: (money) => money + ' Prämie!',
     evolved: (name, evolved) => name + ' wurde befördert: ' + evolved + '!',
     sicknote: 'Krankenschein eingereicht. Es geht weiter!',
@@ -405,13 +410,20 @@ export default {
   /* Outfits, floor coverings and companions */
   looks: {
     floorTitle: (place) => 'Welcher Boden liegt hier? (' + place + ')',
-    active: { outfit: 'Angezogen', floor: 'Verlegt', companion: 'Läuft mit' },
+    active: {
+      outfit: 'Angezogen',
+      floor: 'Verlegt',
+      companion: 'Läuft mit',
+      title: 'Steht auf dem Ausweis',
+    },
     earn: (name) => 'Erfolg „' + name + '“',
     /* in the list of achievements */
     reward: {
       outfit: (name, money) => 'Outfit „' + name + '“ und ' + money,
       floor: (name, money) => 'Boden „' + name + '“ und ' + money,
       companion: (name, money) => 'Begleiter „' + name + '“ und ' + money,
+      title: (name, money) => 'Titel „' + name + '“ und ' + money,
+      memento: (name, money) => 'Andenken „' + name + '“ und ' + money,
     },
     outfit: {
       none: 'Dienstkleidung',
@@ -448,6 +460,33 @@ export default {
       cat: 'Bürokatze',
       pottedplant: 'Topfpflanze auf Beinen',
       ghost: 'Bürogeist',
+    },
+    title: {
+      none: 'Kein Titel',
+      healthy: 'Kerngesund',
+      fireproof: 'Feuerfest',
+      teamplayer: 'Teamfähig',
+      onfumes: 'Auf dem Zahnfleisch',
+      selfmade: 'Aus eigener Kraft',
+      frugal: 'Wunschlos glücklich',
+      unshaken: 'Belastbar',
+      fixture: 'Stammgast',
+    },
+    /* on the shelf of the start screen */
+    mementos: (n, all) => 'Andenken: ' + n + ' von ' + all,
+    memento: {
+      paperball: 'Zerknüllte Seite',
+      coffeepot: 'Kaffeekanne',
+      topmarks: 'Gerahmte Bestnote',
+      plug: 'Netzstecker',
+      can: 'Getränkedose',
+      capsule: 'Rohrpostbüchse',
+      handwheel: 'Kurbel vom Rollregal',
+      padlock: 'Vorhängeschloss',
+      shreds: 'Glas voller Schnipsel',
+      flipchart: 'Kleines Flipchart',
+      coinstack: 'Münzstapel',
+      towhook: 'Abschlepphaken',
     },
   },
   /* Performance target: stake on a target before the workday */

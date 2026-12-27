@@ -242,4 +242,12 @@ $('today').onclick = (e) => {
   heading.scrollIntoView();
   list.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
 };
+/* The shelf leads to the achievements, they say where the mementos come from */
+$('mementos').onclick = () => {
+  office();
+  show('shop');
+  openTab('achievements');
+  $('achievementsTitle').scrollIntoView();
+  $('tab-achievements').focus({ preventScroll: true });
+};
 $('back').onclick = () => show('title');

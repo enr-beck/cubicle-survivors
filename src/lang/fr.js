@@ -81,6 +81,9 @@ export default {
     companionTitle: 'Qui t’accompagne ?',
     companionHint:
       'Te suit partout et ne fait rien d’autre. Les compagnons s’obtiennent uniquement avec des succès.',
+    titleTitle: 'Quel titre portes-tu ?',
+    titleHint:
+      'Il figure sur ton badge sous ton nom et ne change rien d’autre. Les titres s’obtiennent uniquement avec des succès.',
     floorHint:
       'À acheter une fois, à poser à n’importe quel étage. Ne change que l’apparence. Certains sols s’obtiennent uniquement avec des succès.',
     stress: 'Stress',
@@ -154,6 +157,8 @@ export default {
     achievement: (name, reward) => 'Succès « ' + name + ' » : ' + reward,
     unlocked: (weapon) => 'Nouvelle arme disponible : ' + weapon + ' !',
     look: (name, money) => 'Nouveau : ' + name + ', et une prime de ' + money + ' !',
+    title: (name, money) => 'titre « ' + name + ' », et une prime de ' + money + ' !',
+    memento: (name, money) => 'souvenir « ' + name + ' », et une prime de ' + money + ' !',
     bonus: (money) => 'Prime de ' + money + ' !',
     evolved: (name, evolved) => 'Promotion ! ' + name + ' → ' + evolved,
     sicknote: 'Arrêt maladie déposé. On continue !',
@@ -419,13 +424,15 @@ export default {
   /* Outfits, floor coverings and companions */
   looks: {
     floorTitle: (place) => 'Quel sol poser ici ? (' + place + ')',
-    active: { outfit: 'Porté', floor: 'Posé', companion: 'T’accompagne' },
+    active: { outfit: 'Porté', floor: 'Posé', companion: 'T’accompagne', title: 'Sur ton badge' },
     earn: (name) => 'Succès « ' + name + ' »',
     /* in the list of achievements */
     reward: {
       outfit: (name, money) => 'tenue « ' + name + ' » et ' + money,
       floor: (name, money) => 'sol « ' + name + ' » et ' + money,
       companion: (name, money) => 'compagnon « ' + name + ' » et ' + money,
+      title: (name, money) => 'titre « ' + name + ' » et ' + money,
+      memento: (name, money) => 'souvenir « ' + name + ' » et ' + money,
     },
     outfit: {
       none: 'Tenue de travail',
@@ -462,6 +469,33 @@ export default {
       cat: 'Chat de bureau',
       pottedplant: 'Plante en pot à pattes',
       ghost: 'Fantôme de bureau',
+    },
+    title: {
+      none: 'Aucun titre',
+      healthy: 'Santé de fer',
+      fireproof: 'À l’épreuve du feu',
+      teamplayer: 'Esprit d’équipe',
+      onfumes: 'Au bout du rouleau',
+      selfmade: 'À la force du poignet',
+      frugal: 'Minimaliste',
+      unshaken: 'Résistance au stress',
+      fixture: 'Fidèle au poste',
+    },
+    /* on the shelf of the start screen */
+    mementos: (n, all) => 'Souvenirs : ' + n + ' sur ' + all,
+    memento: {
+      paperball: 'Page froissée',
+      coffeepot: 'Cafetière',
+      topmarks: 'Mention très bien encadrée',
+      plug: 'Prise électrique',
+      can: 'Canette',
+      capsule: 'Capsule du pneumatique',
+      handwheel: 'Volant du rayonnage',
+      padlock: 'Cadenas',
+      shreds: 'Bocal de lamelles',
+      flipchart: 'Petit paperboard',
+      coinstack: 'Pile de pièces',
+      towhook: 'Crochet de dépannage',
     },
   },
   /* Performance target: stake on a target before the workday */

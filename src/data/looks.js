@@ -1,4 +1,4 @@
-/* Outfits, floor coverings and companions from the HR office. They only change the looks.
+/* Outfits, floor coverings, companions and titles from the HR office. They only change the looks.
    p: price, by: comes with this achievement instead and cannot be bought.
    Names are in src/lang/, drawing happens in src/graphics/outfits.js, src/graphics/floors.js and src/graphics/art.js. */
 
@@ -39,4 +39,33 @@ export const LOOKS = {
     pottedplant: { by: 'greenthumb', k: 'walkingplant', still: 'walkingplant' },
     ghost: { by: 'everyone', k: 'officeghost', still: 'officeghost' },
   },
+  /* on the staff badge below the name */
+  title: {
+    healthy: { by: 'fit' },
+    fireproof: { by: 'smokebreak' },
+    teamplayer: { by: 'team' },
+    onfumes: { by: 'closecall' },
+    selfmade: { by: 'ownsteam' },
+    frugal: { by: 'minimalist' },
+    unshaken: { by: 'resilient' },
+    fixture: { by: 'dailyregular' },
+  },
+};
+
+/* Mementos of bosses for the shelf on the start screen, with the achievement they come with. There is nothing
+   to choose, whoever has the achievement sees them. The order here is the order on the shelf, floor by floor.
+   Drawings are in src/graphics/mementos.js. */
+export const MEMENTOS = {
+  paperball: 'paperjam',
+  coffeepot: 'coffeemaker',
+  topmarks: 'appraisal',
+  plug: 'cabinet',
+  can: 'vending',
+  capsule: 'tube',
+  handwheel: 'rollshelf',
+  padlock: 'privacy',
+  shreds: 'shredder',
+  flipchart: 'consultancy',
+  coinstack: 'paystation',
+  towhook: 'wrecker',
 };
