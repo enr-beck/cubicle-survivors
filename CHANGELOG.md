@@ -7,10 +7,10 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.116] - 2026-12-27
 
 ### Changed
-- Privacy notice: the backups of the leaderboard are also kept as encrypted copies on a computer of the operator, for 14 days. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
+- Privacy notice: the backups of the leaderboard are also kept as encrypted copies on a computer of the operator, for 14 days. ([#115](https://github.com/enr-beck/cubicle-survivors/pull/115))
 
 ### Added
-- Scripts for encrypted copies of the leaderboard's backups outside the server (for development). ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
+- Scripts for encrypted copies of the leaderboard's backups outside the server (for development). ([#115](https://github.com/enr-beck/cubicle-survivors/pull/115))
 
 ## [0.1.115] - 2026-12-27
 
