@@ -113,7 +113,8 @@ export function loadCareer() {
         }
       for (const k in MATERIALS) {
         const n = floor(+o.materials?.[k]);
-        if (n > 0 && n < Infinity) S.materials[k] = n;
+        /* 0 stays, it means that the material was collected before */
+        if (n >= 0 && n < Infinity) S.materials[k] = n;
       }
       for (const weapon in TIER_MATERIALS) {
         const n = clamp(floor(+o.tiers?.[weapon]) || 0, 0, TIERS.length);

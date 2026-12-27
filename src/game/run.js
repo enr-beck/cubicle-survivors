@@ -56,6 +56,7 @@ export function reset(d, marathon = false) {
   game.place = h.place;
   /* Like all purchases, variants and tiers don't count in the daily shift */
   game.variant = d ? '' : chosenVariant(game.character.w);
+  game.special = {};
   game.tier = d ? 0 : boughtTier(game.character.w);
   /* The daily shift is the same for everyone, otherwise the two bosses take turns */
   game.alternate = d ? seededRandom(d.d + 'boss')() < 0.5 : S.alternate;
