@@ -17,6 +17,8 @@
     briefcase: 'filecart',
     sticky: 'highlighter',
     fan: 'cord',
+    duck: 'energydrink',
+    pen: 'approval',
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.

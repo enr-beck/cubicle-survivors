@@ -1279,6 +1279,147 @@ export const PORTRAITS = {
       );
     },
   }),
+
+  /* stubble and circles under the eyes from the night shift, large headphones, laptop light on the hoodie */
+  developer: bust({
+    skin: '#e8b48c',
+    body: '#3d4a6b',
+    iris: '#4a7fb0',
+    lid: 0.36,
+    brows: 'M-9.4-55.4Q-5-57.4-.4-55.8M5-56Q9-57.6 13.8-54.8',
+    browColor: '#4d2f1b',
+    browWidth: 2.4,
+    behind: (c) =>
+      form(c, 'M-15-38Q-25-36-26-26L29-26Q28-36 18-38Z', '#2f3a55', () =>
+        stroke(c, 'M-20-32Q1-22 24-32', 1, SHADE),
+      ),
+    clothes: (c) => {
+      stroke(c, 'M-17-7Q1.5-3 20-7', 1, SHADE);
+      stroke(c, 'M-2.6-19l-6 4.6l6 4.6M6-19l6 4.6l-6 4.6M3.4-20l-3.6 11', 1.9, '#ffd94a');
+      stroke(c, 'M-16-24l4 5M19-24l-4 5', 0.9, SHADE);
+    },
+    front: (c) => {
+      form(
+        c,
+        'M-8-33.6Q1.5-22 11-33.6Q19-32 20-28Q12-19 1.5-18.4Q-10-19-17-28Q-16-32-8-33.6Z',
+        '#4a587d',
+        () => {
+          stroke(c, 'M-14-28Q-8-21.6 1.5-21Q12-21.6 17-28', 0.9, GLOW);
+          patch(c, 'M10-34Q17-28 12-18H24V-36Z', SHADE);
+        },
+        1.3,
+      );
+      band(c, 'M-4.6-22.4Q-5.6-17-4.8-12.6', 1.2, '#fff', 1.4);
+      band(c, 'M7.4-22.4Q8.8-18 7.8-14', 1.2, '#fff', 1.4);
+    },
+    face: (c) => {
+      for (let i = 0; i < 40; i++)
+        dot(c, -9 + ((i * 7.3) % 22), -40.4 + ((i * 2.7) % 5.2), 0.36, 'rgba(77,47,27,.6)');
+      stroke(c, 'M-2-38.4Q3-36.4 8.6-39.6', 1.4);
+      stroke(c, 'M8.4-40.6q1.2.4 1.4 1.6', 0.9);
+      for (const x of [-4, 8.5])
+        stroke(c, `M${x - 3.8}-42.4Q${x}-40.4 ${x + 3.8}-42.4`, 0.9, 'rgba(110,50,90,.6)');
+    },
+    hair: (c) =>
+      hair(
+        c,
+        'M-17-47Q-21-60-16-65L-20-71L-11-69L-9-77L-2-71L4-78L7-71L16-74L15-66Q21-59 18.6-47Q17-54 13.6-57L9-54L5-59L-1-54.6L-5-59L-10-55L-13-57.6Q-16-53-17-47Z',
+        '#6b4226',
+        'M-10-68Q-13-63-13-58M-3-70Q-6-65-5-60M6-70Q4-65 5-60M13-67Q15-62 14-57',
+        'M-14-65Q-11-67-9-71M-1-70L3-74M9-70L13-71.4',
+      ),
+    top: (c) => {
+      band(c, 'M-18.6-52Q-19-74.6 1-74.6Q21-74.6 20.6-52', 4, '#ffd94a', 2.6);
+      stroke(c, 'M-17.4-60Q-14-73 1-73.4', 1, 'rgba(255,255,255,.8)');
+      for (const [x, s] of [
+        [-19.4, -1],
+        [21, 1],
+      ]) {
+        box(c, x - (s < 0 ? 4 : 3), -56, 7, 15, 3, '#4b4562');
+        box(c, x + (s < 0 ? -6 : 1.6), -54.6, 4.4, 12, 2, '#ffd94a');
+      }
+    },
+  }),
+
+  /* knowing smile, beret, dungarees with paint on them and a pen behind the ear */
+  designer: bust({
+    skin: '#8d5a3b',
+    body: '#f6f8ff',
+    jaw: 'narrow',
+    iris: '#4a2d1d',
+    lid: 0.18,
+    lashes: true,
+    brows: 'M-9.2-55.6Q-5-58.6-.6-56.2M5.2-57.6Q9-60.4 13.6-57',
+    browColor: '#1f2a3f',
+    browWidth: 2,
+    behind: (c) =>
+      hair(
+        c,
+        'M-16-60Q-25-46-22.6-35Q-16-30.6-9-34L12-34Q19-30.6 25.6-35Q28-46 19-60Z',
+        '#1f2a3f',
+        'M-18-52Q-21-43-18-34M21-52Q24-43 21-34',
+        'M-20-47Q-21.6-42-20.4-37',
+      ),
+    clothes: (c) => {
+      for (const y of [-29, -24.4, -19.8, -15.2, -10.6])
+        stroke(c, `M-32 ${y}Q1.5 ${y + 3.4} 35 ${y}`, 1.7, '#3b3a55');
+      form(
+        c,
+        'M-11-21H14L16-3H-13Z',
+        '#ff7a5c',
+        () => {
+          stroke(c, 'M-10-18.6H13', 0.8, 'rgba(255,255,255,.6)');
+          patch(c, 'M10-22H18V-3H11Z', SHADE);
+        },
+        1.3,
+      );
+      box(c, -4, -14.6, 11, 9, 1.4, '#ff9378');
+      for (const [x, y, r, q] of [
+        [-8, -13, 1.9, '#6fd0ff'],
+        [-6, -10.4, 0.9, '#6fd0ff'],
+        [10.6, -16, 1.5, '#ffd94a'],
+        [9, -8, 1.8, '#9b6cf0'],
+        [11.4, -6.4, 0.8, '#9b6cf0'],
+      ])
+        dot(c, x, y, r, q);
+      band(c, 'M-9-20.6L-13-31', 3.4, '#ff7a5c');
+      band(c, 'M12-20.6L16-31', 3.4, '#ff7a5c');
+      for (const x of [-9, 12]) dot(c, x, -19.6, 1.5, '#ffd94a', true);
+    },
+    face: (c) => {
+      stroke(c, 'M-2-38.6Q4-34.6 9.6-39.8', 1.5);
+      stroke(c, 'M9.2-41q1.4.4 1.6 1.8', 1);
+      stroke(c, 'M2-35.8h4', 0.8, SHADE);
+      /* dab of paint on the cheek */
+      stroke(c, 'M-11.6-43.6l4-1.2M-11-41.4l3.4-1', 1.6, '#6fd0ff');
+    },
+    hair: (c) =>
+      hair(
+        c,
+        'M-17-44Q-22-68 1-68Q23-68 19.4-44Q19-53 14.6-57.4Q4-60-5-57.6Q-13-56-14-51Q-15.6-48-17-44Z',
+        '#1f2a3f',
+        'M-6-64Q-13-60-15-51M2-65Q-2-61-3-58M9-65Q9-61 10-58.6',
+        'M-13-60Q-10-64-5-65',
+      ),
+    hat: (c) => {
+      stroke(c, 'M5-79l2-5', 4);
+      stroke(c, 'M5-79l2-5', 1.8, '#7a4fd0');
+      form(c, 'M-21-61Q-27-79-2-80Q26-81 22-61Q1-68-21-61Z', '#9b6cf0', () => {
+        patch(c, 'M12-82Q20-74 15-62H28V-82Z', SHADE);
+        stroke(c, 'M-17-67Q-17-75-7-77', 2, GLOW);
+        stroke(c, 'M-20-62.6Q1-69.6 21-62.6', 0.9, 'rgba(30,8,60,.45)');
+      });
+    },
+    top: (c) => {
+      c.save();
+      c.translate(18.6, -53);
+      c.rotate(0.45);
+      box(c, -2, -13, 4, 17, 1.4, '#fff');
+      box(c, -2, -13, 4, 4, 1.4, '#ffd94a');
+      form(c, 'M-2 4H2L0 9Z', '#4b4562', null, 1.1);
+      c.restore();
+    },
+  }),
 };
 
 /* Finer lines for bought outfits and how far up they reach. back and over replace the simple drawings behind and in front. New outfits work without an entry. */
