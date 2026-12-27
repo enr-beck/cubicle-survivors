@@ -7,13 +7,13 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.127] - 2026-12-27
 
 ### Added
-- Cleaner: a new character with the Mop, a melee weapon that wipes enemies away in a half circle. Promoted, it becomes the Floor Polisher, which goes all the way round and leaves a wet floor that slows enemies down. You unlock the weapon by defeating the dishwasher. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- Receptionist: a new character with the Desk Bell, which lures enemies and then bursts. Promoted, it becomes the Reception Gong and strikes three times. She may dismiss one more offer per day. You unlock the weapon by winning in the mail room. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- Two new pieces of gear: the Wet Floor Sign slows down enemies near you, the Visitor Badge protects you for longer after a hit. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- Workshop variants for both weapons: Broom and Feather Duster, Cowbell and Bicycle Bell. With tier 3 every fourth swing of the mop goes all the way round, and the bells of every third throw burst once more. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
+- Cleaner: a new character with the Mop, a melee weapon that wipes enemies away in a half circle. Promoted, it becomes the Floor Polisher, which goes all the way round and leaves a wet floor that slows enemies down. You unlock the weapon by defeating the dishwasher. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Receptionist: a new character with the Desk Bell, which lures enemies and then bursts. Promoted, it becomes the Reception Gong and strikes three times. She may dismiss one more offer per day. You unlock the weapon by winning in the mail room. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Two new pieces of gear: the Wet Floor Sign slows down enemies near you, the Visitor Badge protects you for longer after a hit. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Workshop variants for both weapons: Broom and Feather Duster, Cowbell and Bicycle Bell. With tier 3 every fourth swing of the mop goes all the way round, and the bells of every third throw burst once more. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
 
 ### Changed
-- “Squeaky clean” and “Return to sender” now bring the new weapons instead of €150 and €350. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
+- “Squeaky clean” and “Return to sender” now bring the new weapons instead of €150 and €350. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
 
 ## [0.1.126] - 2026-12-27
 
