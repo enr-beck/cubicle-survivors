@@ -4,6 +4,19 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.129] - 2026-12-27
+
+### Added
+- Red double arrows at the edge of the picture announce swivel chair racers, queue jumpers and swarms of emails before you can see them. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+- Camera setting with three sizes: Far, Medium and Close. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+
+### Changed
+- On phones you see further to the narrow sides, about as far as on a desktop. The figures are a little smaller for it. The previous size is Medium in the camera setting. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+- The arrow to a boss shows its picture and is no longer covered by the displays. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+
+### Fixed
+- The arrow no longer gives away which lantern is the archivist or where the pneumatic tube comes up. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+
 ## [0.1.128] - 2026-12-27
 
 ### Added
