@@ -2,6 +2,7 @@
 import { max, round } from '../util.js';
 import { CHARACTERS } from '../data/career.js';
 import { VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.js';
+import { TIERS } from '../data/materials.js';
 import { S } from '../save.js';
 import { game } from '../state.js';
 
@@ -48,8 +49,19 @@ const table = (weapon, id) =>
     });
   }));
 
+/* Tier of a weapon in this run, 0 without one. Only the starting weapon can have one, see src/game/tiers.js. */
+export const tierOf = (weapon) => (weapon === game.character.w && game.tier) || 0;
+
 /* Values of a weapon at a level from 1 to 6, in the order of its fields. This is the only way to read them during a run. */
-export function weaponLevel(weapon, level) {
-  const id = variantId(weapon);
-  return (id ? table(weapon, id) : WEAP[weapon].s)[level - 1];
+export function weaponLevel(weapon, level, tier = tierOf(weapon)) {
+  const id = variantId(weapon),
+    values = (id ? table(weapon, id) : WEAP[weapon].s)[level - 1],
+    factors = TIERS[tier - 1];
+  return factors ? values.map((n, i) => n * (factors[WEAP[weapon].fields[i]] ?? 1)) : values;
+}
+
+/* Seconds between two uses for weapons whose pause is the same at every level. duration: how long the plant stays. */
+export function weaponPause(weapon, duration, tier = tierOf(weapon)) {
+  const { pause, pauseShare } = WEAP[weapon];
+  return (pauseShare ? duration * pauseShare : pause) * (TIERS[tier - 1]?.cd ?? 1);
 }

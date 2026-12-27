@@ -207,9 +207,19 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' con ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  tiers: {
+    title: (weapon) => 'Rango del arma: ' + weapon,
+    hint: 'El material refuerza el arma inicial de este personaje, con cualquier variante. No cuenta en el turno diario.',
+    now: (n) => (n ? 'Ahora: rango ' + n : 'Ahora: sin rango'),
+    none: 'Aún sin reforzar.',
+    next: (n) => 'Después: rango ' + n,
+    have: (have, need) => have + ' de ' + need,
+    buy: 'Mejorar',
+    full: (n) => 'Rango máximo (' + n + ')',
+  },
   storage: {
     title: 'Material',
-    hint: 'Los jefes dejan un poco y tres veces al día aparece más por el suelo: quédate un momento en el círculo. Lo conservas aunque pierdas. Pronto podrás reforzar con él tus armas iniciales. No cuenta en el turno diario ni en el maratón de jefes.',
+    hint: 'Los jefes dejan un poco y tres veces al día aparece más por el suelo: quédate un momento en el círculo. Lo conservas aunque pierdas. Con él refuerzas tus armas iniciales. No cuenta en el turno diario ni en el maratón de jefes.',
     stamp: (stress) => 'Jefes finales desde ' + stress,
   },
   materials: {
