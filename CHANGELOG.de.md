@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.143] - 2026-12-27 05:42 UTC - Figuren nach Freischaltung sortiert
+
+### Geändert
+- Personalbüro: Die Figuren stehen jetzt in der Reihenfolge, in der du ihre Waffen etwa bekommst, Stockwerk für Stockwerk, auch in der Statistik. Freigeschaltet werden sie wie bisher.
+
 ## [0.1.142] - 2026-12-27 05:37 UTC - Berater und Abschleppwagen
 
 ### Neu
