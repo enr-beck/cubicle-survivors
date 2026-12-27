@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.116] - 2026-12-27
+## [0.1.117] - 2026-12-27
 
 ### Changed
 - Privacy notice: the backups of the leaderboard are also kept as encrypted copies on a computer of the operator, for 14 days. ([#115](https://github.com/enr-beck/cubicle-survivors/pull/115))
@@ -12,10 +12,19 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Added
 - Scripts for encrypted copies of the leaderboard's backups outside the server (for development). ([#115](https://github.com/enr-beck/cubicle-survivors/pull/115))
 
-## [0.1.115] - 2026-12-27
+## [0.1.116] - 2026-12-27
 
 ### Added
 - Monitoring for the leaderboard: a scheduled workflow checks the service and its daily backup from outside, GitHub sends an email when something is wrong (for development). ([#114](https://github.com/enr-beck/cubicle-survivors/pull/114))
+
+## [0.1.115] - 2026-12-27
+
+### Added
+- The controls have a screen of their own with pictures of the keys, reachable from the start screen. ([#116](https://github.com/enr-beck/cubicle-survivors/pull/116))
+
+### Changed
+- The start screen is now a desk: character, workplace, workday and performance target lie on it as picture cards, with the open title picture above. Phones get a clipboard, and a layout of their own in landscape. ([#116](https://github.com/enr-beck/cubicle-survivors/pull/116))
+- During a run a staff badge shows your portrait, health and level, experience grows along a ruler, and bosses and events have a door sign with a picture. ([#116](https://github.com/enr-beck/cubicle-survivors/pull/116))
 
 ## [0.1.114] - 2026-12-27
 

@@ -3,8 +3,9 @@ import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun } from '../state.js';
+import { dayChoice, showTiles } from './tiles.js';
 import { hideTip, showEquipment } from './equipment.js';
-import { currentStress, stressStatus } from '../game/stress.js';
+import { stressStatus } from '../game/stress.js';
 import { agreement, goalStatus, stakeHint } from '../game/goals.js';
 
 /* Notice about a new version. Reloading aborts the run, so it only appears afterwards. */
@@ -17,6 +18,7 @@ export function show(s) {
   for (const k of [
     'title',
     'changelog',
+    'controls',
     'settings',
     'shop',
     'daily',
@@ -53,30 +55,13 @@ export const choiceText = () =>
   dayChoice() +
   goalChoice();
 
-/* Stress belongs to the workday, it only shows when there is any */
-const dayChoice = () =>
-  texts.days[S.day].name + (currentStress() ? ', ' + texts.stress.level(currentStress()) : '');
-
 function goalChoice() {
   const goal = agreement();
   return goal ? ', ' + texts.goal.choice(texts.goals[goal.k].name, euro(goal.stake)) : '';
 }
 
 export function labels() {
-  for (const b of document.querySelectorAll('.toshop'))
+  for (const b of document.querySelectorAll('.toshop:not(.tile)'))
     b.textContent = texts.title.office(euro(S.money));
-  const goal = agreement(),
-    choice = {
-      people: [texts.daily.character, texts.characters[S.character].name],
-      places: [texts.daily.place, texts.places[S.place].name],
-      days: [texts.daily.day, dayChoice()],
-      goals: [
-        texts.ui.goalTitle,
-        goal ? texts.goals[goal.k].name + ', ' + euro(goal.stake) : texts.goal.none,
-      ],
-    };
-  for (const b of $('today').children) {
-    const [label, value] = choice[b.dataset.list];
-    b.innerHTML = `<span>${label}</span> <strong>${value}</strong>`;
-  }
+  showTiles();
 }

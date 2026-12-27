@@ -177,7 +177,7 @@ They challenge saves with all upgrades again, without weakening the upgrades (En
 - **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
 - **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
 - **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.
-- **On the title screen:** no fifth tile, stress stands behind the workday ("Monday, Stress 2") and only if there is any.
+- **On the title screen:** no fifth card, stress stands behind the workday ("Monday, Stress 2") and only if there is any.
 - **Sidebar:** shows bonuses without stress, just as the workday does not count there. The drawbacks are on the pause screen.
 - **Daily shift:** always without stress. A first win there opens level 1, like it opens floors, but no further level. Performance targets stay the same.
 
@@ -240,8 +240,9 @@ Without upgrades, most runs of the first measurement ended at the ninth boss, th
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
 - **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
 - **Wide screens:** from 1240 pixels the card grows up to 1600 pixels and shows more columns, from 1600 pixels all characters fit in two rows. The number of columns avoids a single character or floor alone in the last row, check it when adding some.
-- **Selection on the start screen:** four fields above "Clock in" for character, workplace, workday and performance target, also for the open-plan office and "No target". Each leads directly to its selection in the HR office.
-- **Title picture:** shows the selected workplace. The boss and enemies come from `PLACES`, new counterparts appear there by themselves. Only the furniture is defined per floor in `TITLE_FURNITURE` in `src/graphics/render.js`.
+- **Selection on the start screen:** four picture cards next to "Clock in" for character, workplace, workday and performance target, also for the open-plan office and "No target". Each leads directly to its selection in the HR office.
+- **Title picture:** shows the selected workplace. The boss and enemies come from `PLACES`, new counterparts appear there by themselves. Only the furniture is defined per floor in `TITLE_FURNITURE` in `src/graphics/title.js`. The workplace card shows the same scene in small.
+- **Start screen as a desk:** Enrico chose it from two drafts (2026-12-27). From 1000 × 560 pixels the cards lie on a desk below the open title picture. Everything smaller gets a clipboard, phones in landscape a flat card with all four cards in one row. The controls have a screen of their own, their button is highlighted until the first run.
 
 ## Statistics
 They should show whether the difficulty is right for real players, the bot alone does not tell. They are at the top of the achievements, with the details collapsed so that the achievements stay within reach.
@@ -602,6 +603,9 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 - New content counts immediately, without a start date. Adding a character, place or weapon therefore also changes the conditions of days already played.
 
 ## Display in the game
+- **Office things instead of bars:** Enrico chose this together with the desk (2026-12-27). Health, level and kills are on a staff badge with the portrait, experience is a ruler along the top edge, bosses and events have a door sign with a picture. A new event needs a picture in `SIGNS` or `BADGES` in `src/graphics/badges.js`, a new performance target one in `GOAL_ICONS` in `src/ui/tiles.js`, `tests/check.js` checks both.
+- **Small screens:** the badge drops name and kills so that it fits next to the clock. In landscape from 640 pixels the door sign is beside the weapons, because above them it would come too close to the player. Checked from 568 × 320 to 932 × 430 pixels.
+
 Weapons and gear are at the bottom left in two labelled groups: weapons square and light, gear round and turquoise. Both fit side by side even on a width of 360 pixels, as long as there are at most eight in total.
 
 - **Values when pausing:** Enrico wanted to see the actual values of the character, weapons and gear instead of only the differences (2026-12-26). The table comes from `STATS` in `src/ui/stats.js`, a new value there also appears among the bonuses when picking. Explanations list character, shop, gear and small bonuses separately. The cards of the weapons are in `src/ui/weapon-stats.js`, `tests/check.js` compares them with the real attacks. Green and red compare with the values without bonuses. Drawbacks from stress, workday and events are not included.

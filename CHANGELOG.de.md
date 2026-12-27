@@ -2,10 +2,19 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.116] - 2026-12-27
+## [0.1.117] - 2026-12-27
 
 ### Geändert
 - Datenschutz: Die Sicherungen der Rangliste liegen zusätzlich als verschlüsselte Kopien auf einem Rechner des Betreibers, 14 Tage lang.
+
+## [0.1.115] - 2026-12-27
+
+### Neu
+- Die Steuerung hat einen eigenen Bildschirm mit Bildern der Tasten, erreichbar vom Startbildschirm.
+
+### Geändert
+- Der Startbildschirm ist jetzt ein Schreibtisch: Figur, Arbeitsplatz, Arbeitstag und Zielvereinbarung liegen als Bildkarten darauf, darüber ist das Titelbild frei zu sehen. Auf dem Handy ist es ein Klemmbrett, im Querformat mit eigener Aufteilung.
+- Während der Runde zeigt ein Dienstausweis dein Porträt, dein Leben und dein Level, die Erfahrung wächst an einem Lineal, und Bosse und Ereignisse haben ein Türschild mit Bild.
 
 ## [0.1.113] - 2026-12-27
 
