@@ -281,7 +281,7 @@ export default {
           ' armes peuvent rester à la maison. Elles ne te seront pas proposées de la journée.') +
       ' Ne compte pas dans le service du jour.',
     locked: (n) => 'S’ouvre dès que tu as débloqué ' + n + ' armes.',
-    atHome: (names) => 'Reste à la maison : ' + names,
+    atHome: (names) => 'Reste à la maison : ' + names,
     none: 'Tout vient avec toi.',
     count: (n, max) => n + ' sur ' + max + ' à la maison',
     packed: 'Dans le sac',
