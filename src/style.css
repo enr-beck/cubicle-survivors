@@ -1040,6 +1040,7 @@ dd {
   padding: 4px 0;
 }
 #tip dd {
+  flex-shrink: 0;
   white-space: nowrap;
 }
 #tip .good dd {
@@ -1649,6 +1650,43 @@ dd {
 #variants em {
   margin-top: 9px;
   font-style: normal;
+}
+/* Materials */
+#materials {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px 12px;
+}
+#materials > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+#materials img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+#materials .none img {
+  opacity: 0.45;
+}
+#materials b {
+  min-width: 26px;
+  font: 700 26px/1 var(--head);
+  text-align: right;
+}
+#materials strong {
+  display: block;
+  font: 700 18px/1.1 var(--head);
+}
+#materials span {
+  font:
+    500 14px/1.3 Barlow,
+    sans-serif;
 }
 /* Statistics */
 #statisticsTotal {

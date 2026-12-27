@@ -62,6 +62,7 @@ import {
 } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
 import { FAN } from '../data/weapons.js';
+import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
@@ -1583,6 +1584,33 @@ function drawTreat(q, t) {
   put('cakeplate', 0, q.x, q.y + 14 - (calm ? 0 : abs(sin(t * 4)) * 3));
 }
 
+/* Find spot with its material. The ring fills up while you stay inside, the inner circle shrinks until it disappears. */
+function drawFind(q, t) {
+  const color = MATERIALS[q.k],
+    held = clamp(q.held / FIND.hold, 0, 1);
+  g.globalAlpha = q.inside ? 0.3 : 0.18;
+  dotE(q.x, q.y, FIND.r, FIND.r, color);
+  g.globalAlpha = 0.16;
+  const left = FIND.r * clamp(q.t / FIND.last, 0, 1);
+  dotE(q.x, q.y, left, left, color);
+  g.globalAlpha = 1;
+  for (const [w, c, share] of [
+    [9, INK, 1],
+    [4, color, 1],
+    [9, '#8ff0a8', held],
+  ]) {
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.setLineDash(share === 1 && c !== INK && !held ? [16, 10] : []);
+    g.beginPath();
+    g.arc(q.x, q.y, FIND.r, -PI / 2, -PI / 2 + TAU * share);
+    g.stroke();
+  }
+  g.setLineDash([]);
+  shade(q.x, q.y + 12, 20);
+  putMid(q.k, q.x, q.y - 6 - (calm ? 0 : abs(sin(t * 3)) * 5), 0);
+}
+
 /* Barrier tape in stripes between two posts, before that only its line */
 function drawTape(q) {
   const [x1, y1, x2, y2] = q.upright
@@ -2022,6 +2050,7 @@ export function draw(t) {
   for (const q of game.ladles) drawLadleMark(q);
   for (const q of game.brews) drawBrew(q, t);
   if (!gloomy) for (const q of game.treats) drawTreat(q, t);
+  if (!gloomy && game.find) drawFind(game.find, t);
   for (const q of game.tapes) if (q.warn > 0) drawTape(q);
   for (const e of game.foes) if (e.role === 'virus') drawVirusMark(e);
   for (const w of game.surf) drawSurf(w);
@@ -2484,6 +2513,7 @@ export function draw(t) {
     for (const e of game.foes) if (e.shield !== undefined) drawShieldArc(e);
     for (const e of game.foes) if (e.windup > 0 || (e.tele > 0 && !e.f.boss)) drawCharge(e);
     for (const q of game.treats) drawTreat(q, t);
+    if (game.find) drawFind(game.find, t);
     for (const q of game.tapes) drawTape(q);
     for (const q of game.topples) if (q.t > 0) drawToppleMark(q);
     if (game.deadline) drawDeadline(game.deadline, a, b);
@@ -2559,6 +2589,7 @@ export function draw(t) {
   const thief = game.foes.find((e) => e.loot.length);
   if (thief && !inV(thief, -10)) arrow(thief, '#ffd94a');
   if (game.cake && !inV(game.cake, -10)) arrow(game.cake, '#ff9dae');
+  if (game.find && !inV(game.find, -10)) arrow(game.find, MATERIALS[game.find.k]);
   drawLift();
   if (game.stick) {
     g.setTransform(D, 0, 0, D, 0, 0);

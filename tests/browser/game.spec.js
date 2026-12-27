@@ -255,6 +255,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await readable('#workshop', texts.workshop.active);
     await press(page.locator('#variant-none'));
     await expect(page.locator('#variant-none')).toHaveAttribute('aria-pressed', 'true');
+    await readable('#materials', texts.materials.goldstamp);
     await press(page.locator('#tab-achievements'));
     await press(page.locator('#statisticsDetails summary'));
     await readable('#statistics', texts.statistics.attempts);

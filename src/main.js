@@ -120,6 +120,7 @@ if (location.hash === '#test')
         swap: game.swap,
         clouds: game.clouds,
         treats: game.treats,
+        find: game.find,
         tapes: game.tapes,
         soup: game.soup,
         ladles: game.ladles,

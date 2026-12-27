@@ -15,6 +15,7 @@ import { agreement, goalText } from '../game/goals.js';
 import { maxStress, currentStress, drawback } from '../game/stress.js';
 import { showLooks, connectLooks } from './looks.js';
 import { showWorkshop, connectWorkshop } from './workshop.js';
+import { showMaterials } from './materials.js';
 import { showStatistics } from './statistics.js';
 import { showFoes } from './foes.js';
 
@@ -86,6 +87,7 @@ export function office() {
   showGoals();
   showLooks();
   showWorkshop();
+  showMaterials();
   $('upgrades').innerHTML = Object.entries(UPGRADES)
     .map(([k, o]) => {
       const l = upgradeLevel(k),

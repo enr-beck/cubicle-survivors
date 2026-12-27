@@ -320,6 +320,8 @@ function die(e) {
     if (game.boss === e) game.boss = next || otherBoss();
     for (let i = 0; i < 10; i++) gem(e.x + rnd(-60, 60), e.y + rnd(-60, 60), e.f.xp / 10);
     if (next) return;
+    /* what it leaves behind is collected in src/game/materials.js */
+    if (!game.won) game.fallen.push({ role, x: e.x, y: e.y });
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
     game.bad = [];
     if (e.board) game.strikes = [];

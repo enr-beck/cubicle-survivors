@@ -80,6 +80,7 @@ const SAVE = {
   place: 'server',
   looks: { owned: [], outfit: '', floors: {} },
   variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
+  materials: { clips: 12, goldstamp: 1 },
   goal: null,
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
@@ -168,6 +169,8 @@ const {
 } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
+const { MATERIALS, FIND, FINDS } = await import('../src/data/materials.js');
+const { findPlace } = await import('../src/game/materials.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.js');
 const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.js');
@@ -2902,6 +2905,138 @@ const CHECKS = {
     for (const [k, { c }] of Object.entries(LOOKS.floor))
       for (const q of c) assert(brightness(q) > 0.1 && brightness(q) < 0.21, k + ' ' + q);
   },
+  'Materials: every floor has its own, and all have a drawing'() {
+    const used = Object.values(DAYS.PLACES).map((o) => o.material);
+    assert.deepStrictEqual([...used, 'goldstamp'], Object.keys(MATERIALS));
+    for (const k in MATERIALS) assert(ART[k], k);
+  },
+  'Materials: a find spot needs some seconds inside, brings its share once and is kept after a loss'() {
+    startIdle();
+    const { S } = test;
+    S.materials = {};
+    game.T = FINDS[1].t - 0.01;
+    game.findCount = 1;
+    step();
+    const { find } = game;
+    assert.strictEqual(find.k, 'clips');
+    /* leaving keeps the progress */
+    Object.assign(game.p, { x: find.x, y: find.y });
+    for (let i = 0; i < 45; i++) step();
+    game.p.x += FIND.far;
+    for (let i = 0; i < 90; i++) step();
+    assert(game.find && find.held > 1.4 && find.held < 1.6, String(find.held));
+    game.p.x = find.x;
+    for (let i = 0; i < 45; i++) step();
+    assert.strictEqual(game.find, null);
+    assert.deepStrictEqual(S.materials, { clips: 2 });
+    test.finish(false);
+    assert.deepStrictEqual(S.materials, { clips: 2 });
+    assert.deepStrictEqual(loadCareer().materials, { clips: 2 }, 'saved');
+    S.materials = {};
+  },
+  'Materials: a find spot disappears after a while and never lasts until the final boss'() {
+    for (const { t } of FINDS) {
+      assert(t + 5 < FIND.end);
+      startIdle();
+      game.findCount = FINDS.findIndex((o) => o.t === t);
+      game.T = t;
+      step();
+      assert(game.find);
+      Object.assign(game.p, { x: game.find.x + 5000, y: game.find.y });
+      const from = game.T;
+      while (game.find) step();
+      assert(game.T - from <= FIND.last + 0.1 && game.T <= FIND.end + 0.1, String(game.T));
+    }
+  },
+  'Materials: bosses leave some behind once, final bosses golden stamps only from stress 3 on'() {
+    const { S } = test;
+    for (const [place, material] of [
+      ['office', 'clips'],
+      ['executive', 'goldleaf'],
+    ])
+      for (const stress of [0, 2, 3, 5]) {
+        startAs('hero', { place, stress, maxStress: { [place]: stress } });
+        S.materials = {};
+        const bosses = DAYS.PLACES[place].bosses || { printer: 'printer', meeting: 'meeting' };
+        game.p.w = {};
+        for (const k of [bosses.printer, bosses.printer, bosses.meeting])
+          hit(spawn(k, 300, 0), 1e6, 'mail');
+        const boss = spawn(place === 'office' ? 'manager' : 'ceo', 300, 0);
+        for (const e of boss.board?.members || [boss]) hit(e, 1e7, 'mail');
+        for (const e of game.foes) if (e.f.boss && !e.dead) hit(e, 1e7, 'mail');
+        assert(game.won, place);
+        step();
+        assert.deepStrictEqual(
+          S.materials,
+          stress < 3 ? { [material]: 4 } : { [material]: 4, goldstamp: 1 },
+          place + stress,
+        );
+      }
+    Object.assign(S, { materials: {}, stress: 0, maxStress: {}, place: 'office' });
+  },
+  'Materials: none in the daily shift, in the marathon and in overtime'() {
+    const { S } = test;
+    S.materials = {};
+    const empty = (name) => {
+      game.p.w = {};
+      game.p.hp = game.p.mh = 1e9;
+      game.T = FINDS[0].t;
+      step();
+      assert.strictEqual(game.find, null, name);
+      hit(spawn('printer', 300, 0), 1e6, 'mail');
+      step();
+      assert.deepStrictEqual(S.materials, {}, name);
+    };
+    startAs('hero', {}, day(2026, 12, 25));
+    empty('daily shift');
+    startAs('hero', {});
+    test.reset(null, true);
+    empty('marathon');
+    startAs('hero', {});
+    game.won = true;
+    game.findCount = FINDS.length;
+    empty('overtime');
+  },
+  'Materials: a find spot can be reached on every floor and lies clear of dangers'() {
+    startIdle();
+    for (const place in DAYS.PLACES) {
+      game.place = place;
+      for (let i = 0; i < 12; i++) {
+        const start = { x: (i - 6) * 610, y: i * 370, r: 13 };
+        solid(start);
+        Object.assign(game.p, { x: start.x, y: start.y });
+        const q = findPlace();
+        assert(q, place);
+        const d = Math.hypot(q.x - start.x, q.y - start.y);
+        assert(d >= FIND.near && d <= FIND.far);
+        if (place === 'carpark') assert(!onLane(q.y, FIND.r));
+        /* spreads out in steps of 20 pixels from the player until it gets into the circle */
+        const seen = new Set(['0,0']);
+        let edge = [[0, 0]],
+          reached = false;
+        while (edge.length && !reached) {
+          const next = [];
+          for (const [a, b] of edge)
+            for (const [m, n] of [
+              [a + 1, b],
+              [a - 1, b],
+              [a, b + 1],
+              [a, b - 1],
+            ]) {
+              const o = { x: start.x + m * 20, y: start.y + n * 20, r: 13 };
+              if (Math.abs(m) > 60 || Math.abs(n) > 60 || seen.has(m + ',' + n)) continue;
+              seen.add(m + ',' + n);
+              if (solid(o)) continue;
+              if (Math.hypot(o.x - q.x, o.y - q.y) < 30) reached = true;
+              next.push([m, n]);
+            }
+          edge = next;
+        }
+        assert(reached, `${place}: ${start.x}, ${start.y}`);
+      }
+    }
+    game.place = 'office';
+  },
   'Languages: all have the same texts'() {
     const de = outline(LANGUAGES.de);
     assert(!de.some((k) => k.endsWith('empty')));
@@ -2950,6 +3085,7 @@ const CHECKS = {
     same(de.achievements, CAREER.ACHIEVEMENTS);
     same(de.places, DAYS.PLACES);
     same(de.goals, GOALS);
+    same(de.materials, MATERIALS);
     same(de.variants, Object.assign({}, ...Object.values(WEAPONS.VARIANTS)));
     same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
     same(de.looks.floor, { none: 0, ...LOOKS.floor });

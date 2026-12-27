@@ -122,6 +122,7 @@ export default {
     perLevel: (text) => 'Per level: ' + text,
   },
   messages: {
+    find: (name) => name + ' lying around! Stand in the circle to collect it.',
     achievement: (name, reward) => 'Achievement “' + name + '”: ' + reward,
     unlocked: (weapon) => weapon + ' unlocked!',
     bonus: (money) => money + ' bonus!',
@@ -201,6 +202,21 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' with ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  storage: {
+    title: 'Material',
+    hint: 'Bosses leave some behind, and three times a day some lies around: stand in the circle for a moment. You keep it even if you lose. Soon you can strengthen your starting weapons with it. Not in the daily shift and the boss marathon.',
+    stamp: (stress) => 'Final bosses from ' + stress,
+  },
+  materials: {
+    clips: 'Paper clips',
+    cable: 'Copper cable',
+    steel: 'Stainless steel',
+    tape: 'Parcel tape',
+    wax: 'Sealing wax',
+    goldleaf: 'Gold leaf',
+    oil: 'Motor oil',
+    goldstamp: 'Golden stamps',
+  },
   workshop: {
     title: (weapon) => 'Workshop: ' + weapon,
     hint: 'Every variant plays differently but is about as strong. It only applies to your own starting weapon, not in the daily shift.',
@@ -436,6 +452,7 @@ export default {
     ],
     pay: 'Pay',
     unused: 'Of that, for unused offers',
+    material: 'Material',
     day: 'Workday',
     time: 'Time',
     clock: (clock) => clock,

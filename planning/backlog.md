@@ -27,7 +27,7 @@ You build variants of your own starting weapon, for example a slow but powerful 
 The first four weapons are built, the other nine follow in [phase 006](phase-006-workshop.md).
 
 ## Materials and tiers for starting weapons
-Every floor has a material that strengthens the starting weapons, with three more stress levels for them (Enrico, 2026-12-27). The plan is in [phase 008](phase-008-materials.md), building it has not been commissioned yet.
+Every floor has a material that strengthens the starting weapons, with three more stress levels for them (Enrico, 2026-12-27). In progress, see [phase 008](phase-008-materials.md).
 
 ## Shared leaderboard for the daily shift
 In progress, see [phase 007](phase-007-leaderboard.md).
