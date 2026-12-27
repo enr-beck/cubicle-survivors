@@ -598,7 +598,9 @@ Measured on 2026-12-27 with the smart bot in the open-plan office on the normal 
 | Desk Bell | 71 of 160 (44%) | Cowbell 23 of 60 (38%) | Bicycle Bell 25 of 60 (42%) |
 
 - **Adjusted while measuring:** the first mop (reach 100, damage 20, pause 1.1 at level 1) won 22 of 60 (37%) and often lost before noon, one with reach 115, damage 22 and pause 0.95 won 65 of 100. The values built in lie in between.
-- **17 weapons:** FLOORS
+- **17 weapons, open-plan office:** the office clerk won 48 of 100, the target is 50%.
+- **17 weapons, executive floor:** now below its target of 20 to 25%. It won 41 of 160 (26%) with the 13 weapons before, 29 of 160 (18%) with the rubber duck and the graphics pen, and 40 of 260 (15%) with all 17. Each step alone can be chance, from 13 to 17 it hardly is. Damage 1.45 instead of 1.52 did not help (25 of 160, 16%), so nothing was adjusted. The cause is not known. The other floors have not been measured with 17 weapons.
+- **Tier III of both weapons** has not been measured.
 
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.
