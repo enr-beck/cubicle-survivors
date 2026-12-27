@@ -2,11 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.123] - 2026-12-27
+## [0.1.124] - 2026-12-27
 
 ### Neu
 - Stufe 3 für jede Startwaffe, mit einem eigenen Effekt: Klammern nageln Gegner fest, der Laser blendet, besiegte Gegner hinterlassen kleine Kaffeepfützen und zehn weitere. Sie kostet Material und drei goldene Stempel, die Endbosse ab Stress 3 zurücklassen.
 - Sechs Erfolge für Material und Waffenstufen.
+
+## [0.1.123] - 2026-12-27
+
+### Geändert
+- Feinere Grafik auf allen Stockwerken: Figuren und Möbel wirken runder und werfen weiche Schatten in ihrer eigenen Form, die Böden haben mehr Struktur, vom Teppichflor über glasierte Fliesen bis zum geäderten Marmor, und Suppe, Wasser und Kaffee haben Tiefe und Glanz. Auf großen, scharfen Bildschirmen sind die Böden doppelt so fein gezeichnet. „Effekte: Aus“ lässt die geworfenen Schatten weg.
 
 ## [0.1.122] - 2026-12-27
 
