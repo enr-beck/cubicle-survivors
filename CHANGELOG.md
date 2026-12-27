@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.121] - 2026-12-27
 
 ### Added
-- A weapon that gets promoted makes an entrance: it turns over next to the character, comes back as the super weapon on a golden seal and gets stamped, with a short slow motion and a fanfare. "Effects: low" leaves out the slow motion, "off" the whole entrance. (LINK)
+- A weapon that gets promoted makes an entrance: it turns over next to the character, comes back as the super weapon on a golden seal and gets stamped, with a short slow motion and a fanfare. "Effects: low" leaves out the slow motion, "off" the whole entrance. ([#122](https://github.com/enr-beck/cubicle-survivors/pull/122))
 
 ## [0.1.120] - 2026-12-27
 
