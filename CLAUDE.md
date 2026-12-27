@@ -38,7 +38,7 @@
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`
 - `src/game/marathon.js`: boss marathon, values in `MARATHON` in `src/data/days.js`
-- `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), pictures for achievements and events (`badges.js`), floor coverings to buy (`floors.js`), grounds of the workplaces (`ground.js`), title picture (`title.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
+- `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), pictures for achievements and events (`badges.js`), floor coverings to buy (`floors.js`), grounds of the workplaces (`ground.js`), title picture (`title.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), daylight that follows the clock (`daylight.js`), entrance of a super weapon (`promotion.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
 - `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
 - `src/ui/`: screens and displays, `tiles.js` the picture cards of the start screen, `controls-help.js` the screen for the controls
 - `src/leaderboard.js`: connection to the leaderboard, `src/ui/ranking.js`: its screen, `src/ui/legal.js`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`

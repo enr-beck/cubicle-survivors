@@ -115,6 +115,8 @@ export default {
     kills: (kills) => kills + ' traités',
     weapons: 'Armes',
     gear: 'Équipement',
+    /* Stamp on a super weapon, short */
+    promoted: 'Promue',
   },
   /* Sidebar when picking and pausing */
   equipment: {

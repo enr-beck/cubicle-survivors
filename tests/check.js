@@ -123,7 +123,9 @@ const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPau
   await import('../src/game/variants.js');
 const { afflict } = await import('../src/game/status.js');
 const { fire } = await import('../src/game/attacks.js');
-const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
+const { PROMOTION, SLOW, promote, shatter, slowed, updateBits } =
+  await import('../src/game/debris.js');
+const { daylight, WINDOWLESS } = await import('../src/graphics/daylight.js');
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
@@ -3642,6 +3644,29 @@ const CHECKS = {
     assert(Math.abs(real - SLOW.last) < 0.03, real);
     assert.strictEqual(slowed(1 / 60), 1 / 60);
   },
+  'Effects: the promotion of every weapon can be drawn, one at a time, and then goes away'() {
+    try {
+      for (const level of EFFECT_LEVELS) {
+        settings.effects = level;
+        for (const k in WEAPONS.WEAP) {
+          startIdle();
+          promote('mugs');
+          promote(k);
+          assert.deepStrictEqual(
+            game.flares.map((o) => o.weapon),
+            [k],
+          );
+          for (let t = 0; t < PROMOTION.last + 0.1; t += 0.1) {
+            draw(1);
+            updateBits(0.1);
+          }
+          assert.strictEqual(game.flares.length, 0, level + '/' + k);
+        }
+      }
+    } finally {
+      settings.effects = null;
+    }
+  },
   'Languages: the result of the daily shift appears in the selected language'() {
     const shift = { d: '2027-03-03', p: 6543, n: 3, run: { t: 490, k: 1234, won: true, n: 2 } };
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: JSON.stringify({ shift }) }).shift, shift);
@@ -5275,6 +5300,28 @@ const CHECKS = {
       assert(starts.size > 1, place);
       const last = tracks[0];
       for (let i = 0; i < 60; i++) assert.notStrictEqual(shuffle(tracks, last)[0], last);
+    }
+  },
+  'Daylight: it moves smoothly with the clock on every floor, the sun only shines through windows'() {
+    for (const place of Object.keys(DAYS.PLACES)) {
+      let before = daylight(place, 0);
+      for (let t = 0; t <= 1200; t++) {
+        const now = daylight(place, t),
+          { tint, dim, evening, sun } = now;
+        assert(tint.length === 3 && tint.every((v) => v >= 130 && v <= 255), `${place} ${t}`);
+        assert(dim >= 0 && dim <= 1 && evening >= 0 && evening <= 1, `${place} ${t}`);
+        assert(
+          tint.every((v, i) => Math.abs(v - before.tint[i]) <= 3),
+          `${place}: jump at ${t}`,
+        );
+        assert.strictEqual(!!sun, !WINDOWLESS.includes(place) && t < 540, `${place} ${t}`);
+        if (sun && before.sun) {
+          assert(sun.strength >= 0 && sun.strength <= 1 && sun.length > 0, `${place} ${t}`);
+          assert(Math.abs(sun.slant - before.sun.slant) < 0.02, `${place}: sun jumps at ${t}`);
+          assert(sun.slant <= before.sun.slant, `${place}: the sun moves back at ${t}`);
+        }
+        before = now;
+      }
     }
   },
   async 'The bot plays a day to the end on all floors and in all languages without crashing'() {
