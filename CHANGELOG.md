@@ -4,13 +4,20 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.134] - 2026-12-27 04:39 UTC - Lost experience and nightly checks
+## [0.1.135] - 2026-12-27 04:55 UTC - Lost experience and nightly checks
 
 ### Added
 - A nightly run on GitHub: the bot plays every character on every floor at every stress level, the difficulty of all floors is compared with the targets, the browser tests also run in Firefox and WebKit, and the published game is opened (for development). ([#131](https://github.com/enr-beck/cubicle-survivors/pull/131))
 
 ### Fixed
 - With very many paper clips on the floor, some experience was lost. ([#131](https://github.com/enr-beck/cubicle-survivors/pull/131))
+
+## [0.1.134] - 2026-12-27 04:51 UTC - New weapons on the upper floors
+
+### Changed
+- The briefcase now comes with the win in the archive, the graphics pen with the win on the executive floor. Whoever hasn't won there yet has to unlock them again. ([#135](https://github.com/enr-beck/cubicle-survivors/pull/135))
+- Sticky notes: “Fully equipped” only counts after your first win against the boss. ([#135](https://github.com/enr-beck/cubicle-survivors/pull/135))
+- “Clean bill of health” now brings €200 and the win in the canteen €300. The wins in the archive and on the executive floor bring the weapon instead of money. ([#135](https://github.com/enr-beck/cubicle-survivors/pull/135))
 
 ## [0.1.133] - 2026-12-27 04:31 UTC - Three new bosses at noon
 <!-- pictures: boss tangle, boss forklift -->

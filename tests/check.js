@@ -1358,10 +1358,11 @@ const CHECKS = {
     /* only weapons, not what enemies do to each other */
     assert(Math.abs(lost('manager', 'virus') - 100) < 1e-6);
   },
-  'Weapons: hacker and head cook unlock the rubber duck and the graphics pen with their gear'() {
+  'Weapons: hacker, archivist and board unlock rubber duck, briefcase and graphics pen with their gear'() {
     assert.strictEqual(CAREER.ACHIEVEMENTS.hacker.w, 'duck');
-    assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.canteen.achievement].w, 'pen');
-    for (const k of ['duck', 'pen'])
+    assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.archive.achievement].w, 'briefcase');
+    assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.executive.achievement].w, 'pen');
+    for (const k of ['duck', 'briefcase', 'pen'])
       for (const o of [WEAPONS.WEAP[k], WEAPONS.PASS[WEAPONS.WEAP[k].mate]])
         assert.strictEqual(CAREER.ACHIEVEMENTS[o.requires].w, k);
   },
@@ -1383,10 +1384,10 @@ const CHECKS = {
     for (let i = 0; i < n; i++) hit(e, 1, 'stapler');
     assert(Math.abs((1e9 - e.hp) / n - (1 + critChance() / 100)) < 0.03);
   },
-  'Weapons: the sticky notes are unlocked by three pieces of gear at level 5'() {
+  'Weapons: the sticky notes are unlocked by three pieces of gear at level 5, after the first win'() {
     /* Takes the last level of a piece of gear while these are already at level 5 */
-    const earned = (maxed, from = 4) => {
-      const p = startAs('hero');
+    const earned = (maxed, from = 4, achievements = ['manager']) => {
+      const p = startAs('hero', { achievements: [...achievements] });
       p.p = { ...Object.fromEntries(maxed.map((k) => [k, 5])), caffeine: from };
       p.xp = p.need;
       step();
@@ -1409,6 +1410,7 @@ const CHECKS = {
     assert.strictEqual(earned(['tiepin', 'fruit']), true);
     assert.strictEqual(earned(['tiepin']), false);
     assert.strictEqual(earned(['tiepin', 'fruit'], 3), false);
+    assert.strictEqual(earned(['tiepin', 'fruit'], 4, []), false);
     for (const { achievements } of Object.values(LANGUAGES))
       assert(achievements.geared.text.includes(MAXED_GEAR));
   },
@@ -1421,7 +1423,7 @@ const CHECKS = {
     };
     assert.strictEqual(radius(5), radius(0) * 1.5);
   },
-  'Weapons: the briefcase is unlocked by defeating the boss without the sick note'() {
+  'Achievements: "Clean bill of health" needs a win against the boss without the sick note'() {
     const earned = (upgrades, used, place = 'office', win = true) => {
       startAs('hero', { place, upgrades });
       if (used) {
