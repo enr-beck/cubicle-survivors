@@ -25,6 +25,7 @@ import { titleCast } from './title.js';
 import { simpleTint } from './daylight.js';
 import { drawDecor } from './decor.js';
 import { drawPuddle } from './puddles.js';
+import { drawArrows } from './arrows.js';
 import { put, putEyes, putMid, putShadow, clearSprites } from './sprites.js';
 import { blinks, frameAt, poseAt, posed } from './motion.js';
 import {
@@ -2370,32 +2371,7 @@ export function draw(t) {
   g.globalAlpha = 1;
   if (game.swap) swapSign(t);
   else if (game.p.watched > 0) watchedSign(game.p);
-  const arrow = (o, c) => {
-    const q = atan2(o.y - game.p.y, o.x - game.p.x),
-      k = min((a - 40) / abs(cos(q) || 0.001), (b - 90) / abs(sin(q) || 0.001));
-    g.save();
-    g.translate(game.p.x + cos(q) * k, game.p.y + sin(q) * k);
-    g.rotate(q);
-    pen(g);
-    poly(
-      g,
-      [
-        [18, 0],
-        [-10, -14],
-        [-4, 0],
-        [-10, 14],
-      ],
-      c,
-    );
-    g.restore();
-  };
-  /* Of the board only the member that has the floor counts */
-  for (const e of game.foes)
-    if (e.f.boss && !e.f.part && (!e.board || e === game.boss) && !inV(e, -10)) arrow(e, '#ff8a3c');
-  const thief = game.foes.find((e) => e.loot.length);
-  if (thief && !inV(thief, -10)) arrow(thief, '#ffd94a');
-  if (game.cake && !inV(game.cake, -10)) arrow(game.cake, '#ff9dae');
-  if (game.find && !inV(game.find, -10)) arrow(game.find, MATERIALS[game.find.k]);
+  drawArrows(t);
   drawLift();
   if (game.stick) {
     g.setTransform(D, 0, 0, D, 0, 0);

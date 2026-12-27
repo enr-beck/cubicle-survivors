@@ -25,9 +25,11 @@ export default {
     fullscreen: 'Full screen',
     resolution: 'Resolution',
     camera: 'Camera',
-    cameraFar: 'Normal',
+    cameraFar: 'Far',
+    cameraMedium: 'Medium',
     cameraNear: 'Close',
-    cameraHint: 'Close: you see more detail, but spot enemies later.',
+    cameraHint:
+      'Far: you see the most of the office. Close: everything is bigger, but you spot enemies later.',
     effects: 'Effects',
     effectsLow: 'Low',
     effectsFull: 'Full',

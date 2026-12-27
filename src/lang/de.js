@@ -26,9 +26,11 @@ export default {
     fullscreen: 'Vollbild',
     resolution: 'Auflösung',
     camera: 'Kamera',
-    cameraFar: 'Normal',
+    cameraFar: 'Weit',
+    cameraMedium: 'Mittel',
     cameraNear: 'Nah',
-    cameraHint: 'Nah: Du siehst mehr Details, Gegner aber erst später.',
+    cameraHint:
+      'Weit: Du siehst am meisten vom Büro. Nah: Alles ist größer, Gegner siehst du aber erst später.',
     effects: 'Effekte',
     effectsLow: 'Wenig',
     effectsFull: 'Voll',
