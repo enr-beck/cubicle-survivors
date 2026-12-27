@@ -1,6 +1,6 @@
 # Phase 008: Materials and tiers for starting weapons
 
-**Status:** commissioned by Enrico on 2026-12-27. Steps 1 to 3 are built, the stress levels follow. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, the stress levels are not measured yet.
+**Status:** commissioned by Enrico on 2026-12-27. All four steps are built. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, measurements are in [decisions.md](decisions.md).
 
 The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials make it **stronger**. Both work together: a tier applies to the original and to both variants.
 
@@ -70,9 +70,9 @@ They follow the existing five levels: the drawbacks add up, a win at the highest
 
 | Level | Name (German) | Drawback |
 |---|---|---|
-| 6 | Overachievers (Streber) | Every 90 seconds an elite enemy with a golden rim: a normal one of that hour with 5 times the health and 50% more damage. It drops 1 material. |
-| 7 | One of those days (So ein Tag) | Twice as many events. |
-| 8 | Final warning (Letzte Abmahnung) | Below half its health, every boss has an extra attack: a ring of dismissal letters with gaps, announced a second before. |
+| 6 | Overachievers (Streber) | Every minute an elite enemy with a golden rim: a normal one of that hour with 8 times the health and twice the damage that makes everyone around it hurry. It drops 1 material. |
+| 7 | One of those days (So ein Tag) | Twice as many waves of enemies and 30% more damage. The plan had twice as many events, but those help the player. |
+| 8 | Final warning (Letzte Abmahnung) | Below 75% health, every boss has an extra attack: a ring of dismissal letters with gaps, announced a second before. Enemies deal another 20% more damage. |
 
 The ring is one shared attack for all bosses, so none of them needs its own.
 
@@ -94,4 +94,4 @@ The ring is one shared attack for all bosses, so none of them needs its own.
 1. **Materials (done):** find spots, bosses, display, saving, bot.
 2. **Tiers I and II (done)** for all weapons, with the selection in the HR office.
 3. **Tier III (done),** the effects, measured one by one.
-4. **Stress 6 to 8,** measured with everything before.
+4. **Stress 6 to 8 (done),** measured with everything before.

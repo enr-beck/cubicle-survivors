@@ -18,12 +18,15 @@ export function raiseStress() {
     S.maxStress[game.place] = min(STRESS.length, game.stress + 1);
 }
 
-/* The number each drawback shows, calculated from STRESS */
+/* The numbers each drawback shows, calculated from STRESS */
 const VALUES = {
   heal: (n) => Math.round((1 - n) * 100),
   dm: (n) => Math.round((n - 1) * 100),
   hp: (n) => Math.round((n - 1) * 100),
   roll: (n) => Math.round((n - 1) * 100),
+  elite: (n) => n,
+  rush: (n) => 1 / n,
+  ring: (n) => n * 100,
   extra: (hours) =>
     Object.keys(hours)
       .map((m) => clock(m * 60))
@@ -31,8 +34,8 @@ const VALUES = {
 };
 export function drawback(level) {
   const { k, ...values } = STRESS[level - 1],
-    [[field, n]] = Object.entries(values);
-  return texts.stress.levels[k].text(VALUES[field](n));
+    numbers = Object.entries(values).map(([field, n]) => VALUES[field](n));
+  return texts.stress.levels[k].text(...numbers);
 }
 
 /* All drawbacks of the current run for the pause screen, empty without stress */
