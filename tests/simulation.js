@@ -3,11 +3,8 @@
                             [--day 0|1|2] [--stress 0-8] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
-<<<<<<< HEAD
-                            [--leave pen,bell,mop] [--boss turns|first|second]
-=======
+                            [--leave pen,bell,mop]
                             [--boss turns|first|second|appraisal|...]
->>>>>>> origin/main
                             [--file src/main.js] [--processes 2] [--output text|json]
    --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.js.
    With --boss appraisal only this one comes instead of its counterpart.
@@ -131,15 +128,11 @@ async function runPart(o) {
       achievements:
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
-<<<<<<< HEAD
-    if (o.boss !== 'turns') test.S.alternate = { [o.place]: o.boss === 'second' };
-    test.S.leftAtHome = parseLeave(o.leave);
-=======
     if (o.boss !== 'turns')
       test.S.alternate = Object.fromEntries(
         SECOND.map((k) => [k, o.boss === 'second' || o.boss === k]),
       );
->>>>>>> origin/main
+    test.S.leftAtHome = parseLeave(o.leave);
     test.S.materials = {};
     test.S.tiers = { [CHARACTERS[o.character].w]: +o.tier };
     const { won, seconds, goal, beaten } =
