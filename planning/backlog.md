@@ -45,7 +45,7 @@ There are 17 characters, each with a starting weapon of their own. Two more idea
 - **Company doctor:** The syringe harms enemies and heals you a little.
 - **Security guard:** The flashlight dazzles enemies in a cone in front of you.
 
-**Keep in mind:** Every new weapon makes the selection larger, so measure the executive floor too. There the bot won only 15% instead of 26% with 17 weapons, until the [cards when levelling up](decisions.md#cards-when-levelling-up) changed.
+**Keep in mind:** Every new weapon makes the selection larger, so measure the executive floor too. There the bot won only 15% instead of 26% with 17 instead of 13 weapons, until the [cards when levelling up](decisions.md#cards-when-levelling-up) changed.
 
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
