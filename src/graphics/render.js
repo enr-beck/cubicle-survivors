@@ -64,7 +64,7 @@ import {
   TUBE,
   VIRUS,
 } from '../data/foes.js';
-import { RING, ROLL } from '../data/days.js';
+import { ELITE, RING, ROLL } from '../data/days.js';
 import { FAN } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
@@ -2088,6 +2088,7 @@ export function draw(t) {
         rise = min(out, o.up ? 0.35 + (game.T - o.up) * 5 : 1);
       if (rise <= 0) continue;
       if (o.role === 'consultant') drawReach(o, 150, '#ffd94a');
+      if (o.elite) drawReach(o, ELITE.reach, '#ffd94a');
       if (o.role === 'council') drawReach(o, COUNCIL.r, '#6fd0ff');
       /* whoever is lying down does not bob */
       const w = o.f.v ? sin(o.t * (o.f.boss ? 7 : 11)) : 0,

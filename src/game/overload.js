@@ -1,10 +1,10 @@
 /* What the highest stress levels bring besides factors: elite enemies and rings of dismissal letters around bosses.
    Values in ELITE and RING in src/data/days.js. */
-import { PI, TAU, pick, rnd } from '../util.js';
+import { PI, TAU, hypot, pick, rnd } from '../util.js';
 import { DAY, ELITE, RING } from '../data/days.js';
 import { game, stressValue } from '../state.js';
 import { sfx } from '../sound.js';
-import { shoot, spawn } from './combat.js';
+import { near, shoot, spawn } from './combat.js';
 
 /* An ordinary enemy of this hour, only bigger and tougher. What it leaves behind is in src/game/materials.js. */
 export function spawnElite() {
@@ -60,5 +60,11 @@ export function updateOverload(dt) {
     game.eliteT = every;
     spawnElite();
   }
+  /* overachievers drive everyone around them */
+  for (const e of game.foes)
+    if (e.elite && !e.dead)
+      near(e.x, e.y, ELITE.reach, (o) => {
+        if (o !== e && !o.f.boss && hypot(o.x - e.x, o.y - e.y) < ELITE.reach) o.haste = 0.2;
+      });
   if (share) for (const e of game.foes) updateRing(e, share, dt);
 }

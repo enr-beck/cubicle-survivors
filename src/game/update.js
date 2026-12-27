@@ -30,6 +30,7 @@ import {
   experienceFactor,
   mealFactor,
   healed,
+  stressFactor,
 } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
@@ -269,7 +270,7 @@ function schedule(dt) {
   }
   game.rushT -= dt;
   if (game.rushT <= 0) {
-    game.rushT = max(22, 40 - m * 2);
+    game.rushT = max(22, 40 - m * 2) * stressFactor('rush');
     const [a, b] = field(),
       n = 12 + m * 4;
     if (random() < 0.5 || m < 1)

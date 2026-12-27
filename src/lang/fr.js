@@ -726,18 +726,24 @@ ${r.points} points, tentative ${r.attempt}`,
         text: (n) =>
           'Toutes les ' +
           n +
-          ' secondes arrive un ennemi coriace au contour doré. Il laisse du matériel.',
+          ' secondes arrive un ennemi coriace au contour doré. Il pousse les autres et laisse du matériel.',
       },
       hectic: {
         name: 'Quelle journée',
-        text: (n) => (n === 2 ? 'Deux' : n) + ' fois plus d’événements.',
+        text: (n, dm) =>
+          (n === 2 ? 'Deux' : n) +
+          ' fois plus de vagues d’ennemis, et ils infligent ' +
+          dm +
+          ' % de dégâts en plus.',
       },
       warning: {
         name: 'Dernier avertissement',
-        text: (n) =>
+        text: (n, dm) =>
           'Sous ' +
           n +
-          ' % de vie, les boss envoient des licenciements dans toutes les directions.',
+          ' % de vie, les boss envoient des licenciements dans toutes les directions. Les ennemis infligent ' +
+          dm +
+          ' % de dégâts en plus.',
       },
     },
   },

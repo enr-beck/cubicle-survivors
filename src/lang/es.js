@@ -711,16 +711,26 @@ ${r.points} puntos en el intento ${r.attempt}`,
       overachiever: {
         name: 'Empollones',
         text: (n) =>
-          'Cada ' + n + ' segundos llega un enemigo duro con borde dorado. Deja material.',
+          'Cada ' +
+          n +
+          ' segundos llega un enemigo duro con borde dorado. Azuza a los demás y deja material.',
       },
       hectic: {
         name: 'Vaya día',
-        text: (n) => (n === 2 ? 'El doble de' : n + ' veces más') + ' eventos.',
+        text: (n, dm) =>
+          (n === 2 ? 'El doble de' : n + ' veces más') +
+          ' oleadas de enemigos, que además hacen un ' +
+          dm +
+          ' % más de daño.',
       },
       warning: {
         name: 'Último aviso',
-        text: (n) =>
-          'Por debajo del ' + n + ' % de vida, los jefes envían despidos en todas direcciones.',
+        text: (n, dm) =>
+          'Por debajo del ' +
+          n +
+          ' % de vida, los jefes envían despidos en todas direcciones. Los enemigos hacen un ' +
+          dm +
+          ' % más de daño.',
       },
     },
   },

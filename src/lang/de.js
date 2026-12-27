@@ -705,15 +705,24 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
         text: (n) =>
           'Alle ' +
           n +
-          ' Sekunden kommt ein zäher Gegner mit goldenem Rand. Er hinterlässt Material.',
+          ' Sekunden kommt ein zäher Gegner mit goldenem Rand. Er treibt andere an und hinterlässt Material.',
       },
       hectic: {
         name: 'So ein Tag',
-        text: (n) => (n === 2 ? 'Doppelt' : n + '-mal') + ' so viele Ereignisse.',
+        text: (n, dm) =>
+          (n === 2 ? 'Doppelt' : n + '-mal') +
+          ' so viele Gegnerwellen, und Gegner machen ' +
+          dm +
+          ' % mehr Schaden.',
       },
       warning: {
         name: 'Letzte Abmahnung',
-        text: (n) => 'Unter ' + n + ' % Leben verschicken Bosse Kündigungen in alle Richtungen.',
+        text: (n, dm) =>
+          'Unter ' +
+          n +
+          ' % Leben verschicken Bosse Kündigungen in alle Richtungen. Gegner machen ' +
+          dm +
+          ' % mehr Schaden.',
       },
     },
   },

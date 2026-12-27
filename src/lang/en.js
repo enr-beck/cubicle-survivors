@@ -686,15 +686,24 @@ ${r.points} points on attempt ${r.attempt}`,
         text: (n) =>
           'Every ' +
           n +
-          ' seconds a tough enemy with a golden rim shows up. It leaves material behind.',
+          ' seconds a tough enemy with a golden rim shows up. It drives others on and leaves material behind.',
       },
       hectic: {
         name: 'One of those days',
-        text: (n) => (n === 2 ? 'Twice' : n + ' times') + ' as many events.',
+        text: (n, dm) =>
+          (n === 2 ? 'Twice' : n + ' times') +
+          ' as many waves of enemies, and enemies deal ' +
+          dm +
+          '% more damage.',
       },
       warning: {
         name: 'Final warning',
-        text: (n) => 'Below ' + n + '% health, bosses send out dismissals in every direction.',
+        text: (n, dm) =>
+          'Below ' +
+          n +
+          '% health, bosses send out dismissals in every direction. Enemies deal ' +
+          dm +
+          '% more damage.',
       },
     },
   },

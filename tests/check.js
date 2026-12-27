@@ -2196,7 +2196,7 @@ const CHECKS = {
         }
     Object.assign(test.S, { stress: 0, maxStress: {} });
   },
-  'Stress 6: every 90 seconds an elite enemy comes and leaves one material behind'() {
+  'Stress 6: every minute an elite enemy comes and leaves one material behind'() {
     const { S } = test,
       { hp, size, dm, never } = DAYS.ELITE,
       { elite: every } = DAYS.STRESS[5];
@@ -2229,12 +2229,16 @@ const CHECKS = {
       hit(e, 1e9);
       step();
       assert.strictEqual(S.materials.clips, 1);
-      /* health: five times as much as an ordinary one at the same time */
+      /* health: several times as much as an ordinary one at the same time */
       game.T = 30;
       const plain = spawn('note').hp,
         strong = spawnElite();
       assert.strictEqual(strong.k, 'note');
       assert(Math.abs(strong.hp / plain - hp) < 1e-9);
+      /* drives others on */
+      const slow = spawn('binder', strong.x + 100, strong.y);
+      step();
+      assert(slow.haste > 0);
       /* nothing in overtime */
       game.won = true;
       hit(strong, 1e9);
@@ -2243,14 +2247,14 @@ const CHECKS = {
     }
     Object.assign(S, { stress: 0, maxStress: {}, materials: {} });
   },
-  'Stress 7: events come twice as often'() {
+  'Stress 7: waves of enemies come twice as often'() {
     const pause = (stress) => {
       startAs('hero', { stress, maxStress: { office: 8 } });
-      game.eventRandom = () => 0.5;
-      test.event('dark');
-      return game.evT;
+      game.rushT = 0;
+      step();
+      return game.rushT;
     };
-    assert.strictEqual(pause(7), pause(6) / 2);
+    assert(Math.abs(pause(7) / pause(6) - 0.5) < 1e-9);
     Object.assign(test.S, { stress: 0, maxStress: {} });
   },
   'Stress 8: bosses below half their health send out rings of letters with gaps to slip through'() {
@@ -2279,7 +2283,7 @@ const CHECKS = {
       return [seen, warned >= warn * 30 - 2];
     };
     assert.deepStrictEqual(letters('office', 'manager', 7, 0.4), [0, false]);
-    assert.deepStrictEqual(letters('office', 'manager', 8, 0.6), [0, false]);
+    assert.deepStrictEqual(letters('office', 'manager', 8, 0.8), [0, false]);
     /* one shared attack for every boss */
     for (const { k, place } of MARATHON_BOSSES) {
       const [seen, warned] = letters(place, k, 8, 0.4);
