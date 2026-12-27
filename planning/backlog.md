@@ -21,9 +21,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-## Stricter performance targets
-With all upgrades the bot now hits the [performance targets](decisions.md#performance-target) in 70 to 90% of the runs instead of 50 to 70%. Stricter limits have to be measured, "at most one weapon" was too hard with the first six upgrades. Not commissioned.
-
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
 

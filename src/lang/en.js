@@ -531,11 +531,14 @@ export default {
   goals: {
     weapons: {
       name: 'Travel light',
-      text: (n) => 'At most ' + n + (n === 1 ? ' weapon.' : ' different weapons.'),
+      text: (n, gear) =>
+        'At most ' +
+        n +
+        (n === 1 ? ' weapon.' : ' weapons, choose gear at most ' + gear + ' times.'),
     },
     gear: {
       name: 'Budget cuts',
-      text: (n) => 'At most ' + n + (n === 1 ? ' piece of gear.' : ' different pieces of gear.'),
+      text: (n) => 'Choose gear at most ' + (n === 1 ? 'once.' : n + ' times.'),
     },
     health: { name: 'Stay healthy', text: (n) => 'Never drop below ' + n + ' health.' },
     early: { name: 'Out on time', text: (clock) => 'Defeat the final boss before ' + clock + '.' },

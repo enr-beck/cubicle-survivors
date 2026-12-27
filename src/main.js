@@ -10,7 +10,7 @@ import { game, outsideRun } from './state.js';
 import { dailyShift } from './game/shift.js';
 import { spawn } from './game/combat.js';
 import { event } from './game/events.js';
-import { goalLimit } from './game/goals.js';
+import { gearNextTo, goalLimit } from './game/goals.js';
 import { update } from './game/update.js';
 import { roll } from './game/roll.js';
 import { slowed } from './game/debris.js';
@@ -173,7 +173,11 @@ if (location.hash === '#test')
         won: game.won,
         place: game.place,
         marathon: game.marathon,
-        goal: game.goal && { ...game.goal, limit: goalLimit(game.goal.k) },
+        goal: game.goal && {
+          ...game.goal,
+          limit: goalLimit(game.goal.k),
+          gear: gearNextTo(goalLimit('weapons')),
+        },
         dealt: game.dealt,
         gems: game.gems,
         bad: game.bad,

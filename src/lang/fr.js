@@ -569,12 +569,14 @@ export default {
   goals: {
     weapons: {
       name: 'Voyager léger',
-      text: (n) => (n === 1 ? 'Au maximum une arme.' : 'Au maximum ' + n + ' armes différentes.'),
+      text: (n, gear) =>
+        n === 1
+          ? 'Au maximum une arme.'
+          : 'Au maximum ' + n + ' armes, choisir un équipement ' + gear + ' fois au maximum.',
     },
     gear: {
       name: 'Coupes budgétaires',
-      text: (n) =>
-        n === 1 ? 'Au maximum un équipement.' : 'Au maximum ' + n + ' équipements différents.',
+      text: (n) => 'Choisir un équipement ' + n + ' fois au maximum.',
     },
     health: {
       name: 'Rester en forme',
