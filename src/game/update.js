@@ -30,6 +30,7 @@ import {
   experienceFactor,
   mealFactor,
   healed,
+  stressFactor,
 } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
@@ -59,6 +60,7 @@ import { updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
 import { updateMarathon } from './marathon.js';
 import { bossAt, bossIn } from './schedule.js';
+import { updateOverload } from './overload.js';
 import { updateCoffee } from './office-bosses.js';
 import { updateArms } from './server-bosses.js';
 import { updateCans } from './canteen-bosses.js';
@@ -273,7 +275,7 @@ function schedule(dt) {
   }
   game.rushT -= dt;
   if (game.rushT <= 0) {
-    game.rushT = max(22, 40 - m * 2);
+    game.rushT = max(22, 40 - m * 2) * stressFactor('rush');
     const [a, b] = field(),
       n = 12 + m * 4;
     if (random() < 0.5 || m < 1)
@@ -313,6 +315,7 @@ export function update(dt) {
   regrid();
   if (!game.marathon) events(dt);
   updateFinds(dt);
+  updateOverload(dt);
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);

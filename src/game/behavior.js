@@ -1,6 +1,7 @@
 /* Behaviour of the enemies. */
 import { TAU, min, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
+import { ELITE } from '../data/days.js';
 import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
@@ -178,7 +179,7 @@ export function brain(e, dt) {
   if (e.role === 'virus') virus(e, d, dt);
   if (e.role === 'report') {
     const lost = 1 - e.hp / e.mh;
-    e.size = 1 - (1 - REPORT.size) * lost;
+    e.size = (1 - (1 - REPORT.size) * lost) * (e.elite ? ELITE.size : 1);
     e.r = e.f.r * e.size;
     v *= 1 + REPORT.haste * lost;
   }
@@ -396,7 +397,7 @@ export function brain(e, dt) {
   }
   /* the virus mail only does damage through its explosion */
   if (e.role !== 'virus' && !(e.under > 0) && d < e.r + game.p.r - 2)
-    hurt(e.f.dm * (1 + game.T / 600));
+    hurt(e.f.dm * (e.elite ? ELITE.dm : 1) * (1 + game.T / 600));
   if (e.k === 'queue') queueFollow(e);
   const [A, B] = field();
   if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();

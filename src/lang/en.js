@@ -243,7 +243,7 @@ export default {
   storage: {
     title: 'Material',
     hint: 'Bosses leave some behind, and three times a day some lies around: stand in the circle for a moment. You keep it even if you lose. It strengthens your starting weapons. Not in the daily shift and the boss marathon.',
-    stamp: (stress) => 'Final bosses from ' + stress,
+    stamp: (one, two) => 'Final bosses from ' + one + ', two from ' + two,
   },
   materials: {
     clips: 'Paper clips',
@@ -700,6 +700,30 @@ ${r.points} points on attempt ${r.attempt}`,
       crunch: {
         name: 'Peak season',
         text: (n) => 'Enemies can take ' + n + '% more, bosses don’t.',
+      },
+      overachiever: {
+        name: 'Overachievers',
+        text: (n) =>
+          'Every ' +
+          n +
+          ' seconds a tough enemy with a golden rim shows up. It drives others on and leaves material behind.',
+      },
+      hectic: {
+        name: 'One of those days',
+        text: (n, dm) =>
+          (n === 2 ? 'Twice' : n + ' times') +
+          ' as many waves of enemies, and enemies deal ' +
+          dm +
+          '% more damage.',
+      },
+      warning: {
+        name: 'Final warning',
+        text: (n, dm) =>
+          'Below ' +
+          n +
+          '% health, bosses send out dismissals in every direction. Enemies deal ' +
+          dm +
+          '% more damage.',
       },
     },
   },

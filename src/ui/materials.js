@@ -9,7 +9,9 @@ import { S } from '../save.js';
 /* Where a material comes from */
 function origin(k) {
   const place = Object.keys(PLACES).find((p) => PLACES[p].material === k);
-  return place ? texts.places[place].name : texts.storage.stamp(texts.stress.level(STAMP_STRESS));
+  return place
+    ? texts.places[place].name
+    : texts.storage.stamp(...STAMP_STRESS.map(texts.stress.level));
 }
 
 export function showMaterials() {

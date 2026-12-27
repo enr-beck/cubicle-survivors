@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.130] - 2026-12-27
+## [0.1.132] - 2026-12-27
 
 ### Added
 - Server room: the cable tangle now takes turns with the server cabinet at 12:00. Its arms lash out across the floor and tie you up, a dodge roll sets you free. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
@@ -16,6 +16,16 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Changed
 - Boss marathon: with the three new ones, twenty-five bosses are waiting now. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
 - Bosses that take turns do so separately on each floor. Whose turn it is starts over once. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
+
+## [0.1.131] - 2026-12-27
+
+### Changed
+- Tiers of the starting weapons: the first floor's material is now needed most and the last floor's least. Rubber band, potted plant, rubber duck, sticky notes and mop need other materials for it. ([#132](https://github.com/enr-beck/cubicle-survivors/pull/132))
+
+## [0.1.130] - 2026-12-27
+
+### Added
+- Stress levels 6 to 8: elite enemies with a golden rim that drive others on and leave material behind, twice as many waves of enemies, and bosses that send out rings of dismissal letters. From stress 6 on, final bosses leave two golden stamps. ([#128](https://github.com/enr-beck/cubicle-survivors/pull/128))
 
 ## [0.1.129] - 2026-12-27
 

@@ -52,7 +52,7 @@ Controls:
 - Workshop with two variants of every starting weapon that play differently but are about as strong
 - Materials to collect: every floor has its own, from bosses and find spots. They pay for three tiers of every starting weapon, the highest with an effect of its own
 - Outfits and floor coverings to buy, only for looks
-- Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
+- Eight stress levels per floor, each with one more drawback and more pay, for example half the healing, two bosses at once or elite enemies
 - Performance target: stake money on a target before the workday and get double back
 - Seven floors: open-plan office, server room, canteen, mail room, archive, executive floor and car park. Each has its own enemies and bosses, on the first four floors two of them take turns at 12:00
 - Closing credits after a win in the car park, with the drive home and what became of all the bosses

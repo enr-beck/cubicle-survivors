@@ -371,6 +371,7 @@ function die(e) {
       game.p.inv = 3;
     }
   } else if (!e.by) {
+    if (e.elite && !game.won) game.fallen.push({ role: 'elite', x: e.x, y: e.y });
     /* In the marathon only bosses bring experience, otherwise you could farm their helpers */
     if (!game.marathon) gem(e.x, e.y, e.f.xp);
     const r = random();

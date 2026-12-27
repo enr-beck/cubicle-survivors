@@ -3,7 +3,16 @@ import { random, seededRandom } from '../util.js';
 import { DAY_TYPES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
-import { shop, fromShop, game, clearRoom, extraRolls, extraVetoes, BASE } from '../state.js';
+import {
+  shop,
+  fromShop,
+  game,
+  clearRoom,
+  extraRolls,
+  extraVetoes,
+  stressValue,
+  BASE,
+} from '../state.js';
 import { startRun } from '../leaderboard.js';
 import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
@@ -61,6 +70,8 @@ export function reset(d, marathon = false) {
   /* The daily shift is the same for everyone, otherwise the two bosses take turns */
   game.alternate = d ? seededRandom(d.d + 'boss')() < 0.5 : !!S.alternate[game.place];
   game.stress = d || marathon ? 0 : currentStress();
+  /* seconds until the next elite enemy */
+  game.eliteT = stressValue('elite') || 0;
   game.marathon = null;
   game.rolls = 3 + extraRolls();
   /* Everyone may dismiss once, also in the daily shift */

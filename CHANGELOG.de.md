@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.130] - 2026-12-27
+## [0.1.132] - 2026-12-27
 
 ### Neu
 - Serverraum: Um 12:00 wechselt sich der Kabelsalat jetzt mit dem Serverschrank ab. Seine Arme peitschen über den Boden und fesseln dich, eine Ausweichrolle befreit dich.
@@ -13,6 +13,16 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Boss-Marathon: Mit den drei neuen warten jetzt fünfundzwanzig Bosse.
 - Bosse, die sich abwechseln, tun das jetzt je Stockwerk getrennt. Wer an der Reihe ist, beginnt dabei einmal von vorn.
+
+## [0.1.131] - 2026-12-27
+
+### Geändert
+- Stufen der Startwaffen: Vom Material des ersten Stockwerks brauchst du jetzt am meisten, von dem des letzten am wenigsten. Gummiband, Zimmerpflanze, Gummiente, Haftnotizen und Wischmopp brauchen dafür andere Materialien.
+
+## [0.1.130] - 2026-12-27
+
+### Neu
+- Stress 6 bis 8: Streber mit goldenem Rand, die andere antreiben und Material hinterlassen, doppelt so viele Gegnerwellen und Bosse, die Kündigungen in alle Richtungen verschicken. Ab Stress 6 hinterlassen Endbosse zwei goldene Stempel.
 
 ## [0.1.129] - 2026-12-27
 

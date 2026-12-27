@@ -23,8 +23,10 @@ export const FINDS = [
 export const FIND = { r: 75, hold: 2.5, last: 45, end: 480, near: 400, far: 700 };
 /* What the first boss of 12:00, 15:00 and 17:00 brings, by the boss of the office they stand in for */
 export const BOSS_FINDS = { printer: 1, meeting: 1, manager: 2 };
-/* Golden stamps from the final boss: one from this stress level on */
-export const STAMP_STRESS = 3;
+/* What an elite enemy brings, see ELITE in src/data/days.js */
+export const ELITE_FINDS = 1;
+/* Golden stamps from the final boss: one from the first of these stress levels on, two from the second one on */
+export const STAMP_STRESS = [3, 6];
 /* Tiers of the starting weapons, bought one after the other. price: pieces of the first and the second
    material and golden stamps. The highest tier also brings the effect in SPECIALS.
    The factors apply to all levels and replace those of the tier before. dmg: damage, cd: pause between two uses,
@@ -71,7 +73,8 @@ export const SPECIALS = {
   /* the bells of every third throw strike more times more */
   bell: { nth: 3, more: 1 },
 };
-/* First and second material of every weapon */
+/* First and second material of every weapon. The first one comes from the earlier floor, and over all weapons every
+   floor's material is needed more than that of the next floor. */
 export const TIER_MATERIALS = {
   stapler: ['clips', 'cable'],
   mugs: ['clips', 'steel'],
@@ -80,14 +83,14 @@ export const TIER_MATERIALS = {
   chair: ['cable', 'tape'],
   mail: ['cable', 'wax'],
   laser: ['cable', 'goldleaf'],
-  rubberband: ['steel', 'tape'],
-  plant: ['steel', 'wax'],
+  rubberband: ['clips', 'cable'],
+  plant: ['steel', 'tape'],
   blaster: ['goldleaf', 'oil'],
   briefcase: ['wax', 'goldleaf'],
-  sticky: ['goldleaf', 'oil'],
+  sticky: ['wax', 'oil'],
   fan: ['tape', 'oil'],
-  duck: ['steel', 'oil'],
+  duck: ['cable', 'steel'],
   pen: ['tape', 'wax'],
-  mop: ['clips', 'wax'],
+  mop: ['clips', 'steel'],
   bell: ['steel', 'goldleaf'],
 };

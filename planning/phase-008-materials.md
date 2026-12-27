@@ -1,6 +1,6 @@
 # Phase 008: Materials and tiers for starting weapons
 
-**Status:** commissioned by Enrico on 2026-12-27. Steps 1 to 3 are built, the stress levels follow. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, the stress levels are not measured yet.
+**Status:** commissioned by Enrico on 2026-12-27. All four steps are built. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, measurements are in [decisions.md](decisions.md).
 
 The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials make it **stronger**. Both work together: a tier applies to the original and to both variants.
 
@@ -13,14 +13,14 @@ The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials 
 ## Materials
 | Floor | Material (German) | Needed in total |
 |---|---|---|
-| Open-plan office | Paper clips (Büroklammern) | 180 |
-| Server room | Copper cable (Kupferkabel) | 170 |
-| Canteen | Stainless steel (Edelstahl) | 205 |
+| Open-plan office | Paper clips (Büroklammern) | 270 |
+| Server room | Copper cable (Kupferkabel) | 250 |
+| Canteen | Stainless steel (Edelstahl) | 230 |
 | Mail room | Parcel tape (Paketband) | 195 |
-| Archive | Sealing wax (Siegelwachs) | 150 |
-| Executive floor | Gold leaf (Blattgold) | 160 |
-| Car park | Motor oil (Motoröl) | 140 |
-| All floors, final bosses from stress 3 | Golden stamps (Goldene Stempel) | 45 |
+| Archive | Sealing wax (Siegelwachs) | 160 |
+| Executive floor | Gold leaf (Blattgold) | 150 |
+| Car park | Motor oil (Motoröl) | 105 |
+| All floors, final bosses from stress 3 | Golden stamps (Goldene Stempel) | 51 |
 
 A won day brings 10 of the floor's material:
 
@@ -42,7 +42,7 @@ A won day brings 10 of the floor's material:
 | II | 30% more damage in total, pauses 10% shorter (coffee mugs: circle 10% faster) | 15 each of both |
 | III | additionally the effect of its own below | 20 each of both, 3 golden stamps |
 
-One weapon needs 80 material, so about 8 wins. All 15 need about 120 and are meant as a long-term goal. The factors apply to all levels including the promotion and are multiplied with those of the variant.
+One weapon needs 80 material, so about 8 wins. All 17 need about 136 and are meant as a long-term goal. The factors apply to all levels including the promotion and are multiplied with those of the variant.
 
 | Weapon | First material | Second material | Effect of tier III |
 |---|---|---|---|
@@ -53,15 +53,18 @@ One weapon needs 80 material, so about 8 wins. All 15 need about 120 and are mea
 | Office Chair | Copper cable | Parcel tape | Every bounce adds 20% damage until the chair is gone. |
 | Mass Email | Copper cable | Sealing wax | "Reply all": every fifth wave is followed by a second one with half the damage. |
 | Laser Pointer | Copper cable | Gold leaf | Dazzles: every 5 seconds, enemies hit by the beam are confused for 1 second. |
-| Rubber Band | Stainless steel | Parcel tape | The last jump deals triple damage. |
-| Potted Plant | Stainless steel | Sealing wax | Every tenth enemy it eats heals 1 health. |
+| Rubber Band | Paper clips | Copper cable | The last jump deals triple damage. |
+| Potted Plant | Stainless steel | Parcel tape | Every tenth enemy it eats heals 1 health. |
 | Foam Blaster | Gold leaf | Motor oil | Every fourth burst has twice the darts, promoted every fourth shot. |
 | Briefcase | Sealing wax | Gold leaf | Every enemy hit on the way out adds 5% damage on the way back, 60% at most. |
-| Sticky Notes | Gold leaf | Motor oil | A burst that defeats someone sends one new note to a neighbour. Those don't spread again. |
+| Sticky Notes | Sealing wax | Motor oil | A burst that defeats someone sends one new note to a neighbour. Those don't spread again. |
 | Fan | Parcel tape | Motor oil | Every fourth gust freezes for half a second. The air conditioning freezes for 1.5 seconds. |
-| Rubber Duck | Stainless steel | Motor oil | Every fifth squeak has 1.8 times the radius. |
+| Rubber Duck | Copper cable | Stainless steel | Every fifth squeak has 1.8 times the radius. |
 | Graphics Pen | Parcel tape | Sealing wax | Every tenth hit of the trail deals triple damage and the trail flashes white. |
+| Mop | Paper clips | Stainless steel | Every fourth swing goes all the way round. The floor polisher always does, its wet floor lasts 4 seconds. |
+| Desk Bell | Stainless steel | Gold leaf | The bells of every third throw strike once more. |
 
+- **Needed by floor:** The first floor's material is needed most, the last floor's least (Enrico, 2026-12-27). The first material of a weapon comes from the earlier floor.
 - **First material early:** The four weapons everyone has from the beginning start with paper clips, so tier I is possible from the first floor.
 - **Bosses** are neither pinned, confused nor frozen, as with the existing status effects.
 
@@ -70,9 +73,9 @@ They follow the existing five levels: the drawbacks add up, a win at the highest
 
 | Level | Name (German) | Drawback |
 |---|---|---|
-| 6 | Overachievers (Streber) | Every 90 seconds an elite enemy with a golden rim: a normal one of that hour with 5 times the health and 50% more damage. It drops 1 material. |
-| 7 | One of those days (So ein Tag) | Twice as many events. |
-| 8 | Final warning (Letzte Abmahnung) | Below half its health, every boss has an extra attack: a ring of dismissal letters with gaps, announced a second before. |
+| 6 | Overachievers (Streber) | Every minute an elite enemy with a golden rim: a normal one of that hour with 8 times the health and twice the damage that makes everyone around it hurry. It drops 1 material. |
+| 7 | One of those days (So ein Tag) | Twice as many waves of enemies and 30% more damage. The plan had twice as many events, but those help the player. |
+| 8 | Final warning (Letzte Abmahnung) | Below 75% health, every boss has an extra attack: a ring of dismissal letters with gaps, announced a second before. Enemies deal another 20% more damage. |
 
 The ring is one shared attack for all bosses, so none of them needs its own.
 
@@ -94,4 +97,4 @@ The ring is one shared attack for all bosses, so none of them needs its own.
 1. **Materials (done):** find spots, bosses, display, saving, bot.
 2. **Tiers I and II (done)** for all weapons, with the selection in the HR office.
 3. **Tier III (done),** the effects, measured one by one.
-4. **Stress 6 to 8,** measured with everything before.
+4. **Stress 6 to 8 (done),** measured with everything before.
