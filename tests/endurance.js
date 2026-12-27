@@ -93,7 +93,7 @@ function draw(name, languages) {
       day: Math.floor(Math.random() * DAY_TYPES.length),
       stress: +stress,
       maxStress: marathon ? {} : { [place]: +stress },
-      alternate: Math.random() < 0.5,
+      alternate: { [place]: Math.random() < 0.5 },
       upgrades: Object.fromEntries(
         Object.entries(UPGRADES).map(([k, { p }]) => [
           k,

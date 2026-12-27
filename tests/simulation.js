@@ -3,13 +3,9 @@
                             [--day 0|1|2] [--stress 0-8] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
-<<<<<<< HEAD
-                            [--file src/main.js] [--processes 2] [--output text|json]
-=======
                             [--boss turns|first|second]
-                            [--file src/main.js]
+                            [--file src/main.js] [--processes 2] [--output text|json]
    --boss first or second always brings the same one of two bosses that take turns, see alternates in src/data/days.js.
->>>>>>> origin/main
    --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
