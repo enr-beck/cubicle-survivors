@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.1] - 2026-12-27 06:01 UTC - Trophäen und eine Bürokatze
+## [0.1.145] - 2026-12-27 06:01 UTC - Trophäen und eine Bürokatze
 
 ### Neu
 - Trophäen von Bossen als Outfits: Mottenflügel, Bauhelm, Kabelschal, Golfkappe und Parkwächtermütze. Du kannst sie nicht kaufen, es gibt sie nur mit dem Erfolg des jeweiligen Bosses.
