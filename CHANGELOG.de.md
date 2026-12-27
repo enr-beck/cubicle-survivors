@@ -2,10 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.117] - 2026-12-27
+## [0.1.118] - 2026-12-27
 
 ### Geändert
 - Datenschutz: Die Sicherungen der Rangliste liegen zusätzlich als verschlüsselte Kopien auf einem Rechner des Betreibers, 14 Tage lang.
+
+## [0.1.116] - 2026-12-27
+
+### Neu
+- Waffenstufen: Mit deinem Material verstärkst du im Personalbüro unter „Team“ die Startwaffe einer Figur. Stufe 1 bringt 15 % mehr Schaden, Stufe 2 bringt 30 % mehr Schaden und kürzere Pausen, bei den Tassen schnelleres Kreisen. Das gilt mit jeder Variante aus der Werkstatt und im Boss-Marathon, aber nicht in der täglichen Schicht.
 
 ## [0.1.115] - 2026-12-27
 

@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.117] - 2026-12-27
+## [0.1.118] - 2026-12-27
 
 ### Changed
 - Privacy notice: the backups of the leaderboard are also kept as encrypted copies on a computer of the operator, for 14 days. ([#115](https://github.com/enr-beck/cubicle-survivors/pull/115))
@@ -12,10 +12,15 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Added
 - Scripts for encrypted copies of the leaderboard's backups outside the server (for development). ([#115](https://github.com/enr-beck/cubicle-survivors/pull/115))
 
-## [0.1.116] - 2026-12-27
+## [0.1.117] - 2026-12-27
 
 ### Added
 - Monitoring for the leaderboard: a scheduled workflow checks the service and its daily backup from outside, GitHub sends an email when something is wrong (for development). ([#114](https://github.com/enr-beck/cubicle-survivors/pull/114))
+
+## [0.1.116] - 2026-12-27
+
+### Added
+- Weapon tiers: use your materials to strengthen a character's starting weapon in the HR office under “Team”. Tier 1 brings 15% more damage, tier 2 30% more damage and shorter pauses, for mugs a faster spin. It works with every variant from the workshop and in the boss marathon, but not in the daily shift. ([#117](https://github.com/enr-beck/cubicle-survivors/pull/117))
 
 ## [0.1.115] - 2026-12-27
 
