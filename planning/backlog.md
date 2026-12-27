@@ -25,17 +25,14 @@ Seven floors are intended, each with a special feature of its own in the room. M
 Before the shift, you deselect a few weapons that should not be offered. This is Claude's idea, left over from the better [cards when levelling up](decisions.md#cards-when-levelling-up). Enrico commissioned it on 2026-12-27.
 
 ## More alternating bosses
-In four floors two bosses take turns at 12:00, see [alternating bosses](decisions.md#alternating-bosses). Enrico wanted these four further ideas by Claude in the backlog (2026-12-27). None of them has been commissioned, names and attacks are suggestions. The final bosses stay as they are.
+On five floors two bosses take turns at 12:00, in the office also at 15:00, see [alternating bosses](decisions.md#alternating-bosses). Enrico commissioned the two below on 2026-12-27, names and attacks are suggestions by Claude. The final bosses stay as they are.
 
 | Floor | Boss | Takes turns with | Attack |
 |---|---|---|---|
-| Open-plan office | The appraisal | Meeting, 15:00 | Asks questions, and you have to run to the right field in time |
-| Archive | The giant moth | Rolling shelf, 12:00 | Eats the light until you only see its eyes |
 | Executive floor | The management consultants | Paper shredder, 12:00 | Splits into two smaller consultants at half health, who heal each other |
 | Car park | The tow truck | Pay station, 12:00 | Throws out a hook and pulls you in |
 
 **Keep in mind:**
-- `alternate` in the save holds one turn per floor. The open-plan office would have two pairs, so it would need one turn per boss.
 - The parking attendant already calls a tow truck, the boss would need a look of its own or replace that attack.
 - Each one needs an achievement, a portrait and texts in four languages, and the boss marathon grows with it.
 

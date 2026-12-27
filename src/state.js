@@ -60,6 +60,8 @@ export const game = {
   surf: [],
   /* Portions of the coffee machine, announced or as hot puddles */
   brews: [],
+  /* Question of the appraisal with its two fields, see src/game/office-bosses.js */
+  question: null,
   /* Arms of the cable tangle, cans of the vending machine and crates of the forklift */
   arms: [],
   cans: [],
@@ -141,8 +143,8 @@ export const game = {
   tier: 0,
   /* counters for the effect of the highest tier, see src/game/specials.js */
   special: {},
-  /* Is it the turn of the second one of two bosses that alternate? See alternates in PLACES. */
-  alternate: false,
+  /* Which of the second ones of two bosses that alternate are due in this run? See alternates in PLACES. */
+  alternate: {},
   /* Stress level, 0 is no stress, see STRESS */
   stress: 0,
   dailyRun: null,
@@ -222,6 +224,7 @@ export function clearRoom() {
     'swap',
     'scan',
     'deadline',
+    'question',
     'wreck',
     'convoy',
     'gate',

@@ -27,7 +27,7 @@ export const PLACES = {
     dm: 1.08,
     count: 1.2,
     achievement: 'manager',
-    alternates: { printer: 'coffeemaker' },
+    alternates: { printer: 'coffeemaker', meeting: 'appraisal' },
   },
   server: {
     money: 1.25,
@@ -105,6 +105,7 @@ export const PLACES = {
     achievement: 'archive',
     requires: 'mailroom',
     bosses: { printer: 'rollshelf', meeting: 'privacy', manager: 'archivist' },
+    alternates: { printer: 'moth' },
     foes: {
       note: { indexcard: 1 },
       mail: { bat: 1 },

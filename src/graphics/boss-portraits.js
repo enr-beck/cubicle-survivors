@@ -469,6 +469,68 @@ const PORTRAITS = {
     },
   },
 
+  appraisal: {
+    back: ['#3f8a86', '#4f9b96'],
+    paint: (c) => {
+      const star = (x, y, r, fill) =>
+        part(
+          c,
+          Array.from({ length: 10 }, (_, i) => {
+            const a = (i / 10) * TAU - TAU / 4,
+              q = i % 2 ? r * 0.46 : r;
+            return `${i ? 'L' : 'M'}${x + cos(a) * q} ${y + sin(a) * q}`;
+          }).join('') + 'Z',
+          fill,
+          null,
+          3,
+        );
+      part(c, rect(18, 14, 164, 210, 14), '#a9743f', () => {
+        patch(c, 'M160 10H190V220H160Z', 'rgba(70,34,10,.3)');
+        for (const y of [60, 118, 170])
+          stroke(c, `M20 ${y}q6 14 2 30M174 ${y - 20}q6 14 2 30`, 2.2, 'rgba(70,30,10,.4)');
+        stroke(c, 'M26 30V190', 4, 'rgba(255,255,255,.35)');
+      });
+      part(c, rect(34, 32, 132, 190, 3), '#fff', () => {
+        patch(c, 'M150 30H170V220H150Z', 'rgba(90,80,130,.12)');
+        stroke(c, 'M44 52H78M122 52H156', 3, 'rgba(90,80,110,.4)');
+      });
+      /* clip */
+      part(c, round(100, 12, 17, 16), '#c7d0dc');
+      dot(c, 100, 10, 7, '#3f8a86', true);
+      part(c, rect(58, 18, 84, 24, 8), '#c7d0dc', () => {
+        patch(c, 'M58 33H142V44H58Z', SHADE);
+        stroke(c, 'M68 25H116', 3.4, 'rgba(255,255,255,.8)');
+      });
+      eye(c, 70, 84, 24, -1, '#3f8a86');
+      eye(c, 130, 84, 24, 1, '#3f8a86');
+      /* smile learned in a seminar */
+      part(c, 'M52 118Q100 130 148 118Q140 158 100 160Q60 158 52 118Z', '#2a1220', () => {
+        patch(c, 'M50 114Q100 128 150 114V130Q100 144 50 130Z', '#fff');
+        stroke(
+          c,
+          'M68 120V138M84 123V141M100 124V142M116 123V141M132 120V138',
+          2.2,
+          'rgba(60,40,80,.5)',
+        );
+        dot(c, 100, 162, 24, '#c4485a', false, 11);
+      });
+      for (let i = 0; i < 5; i++) star(56 + i * 22, 177, 11, i < 2 ? '#ffd94a' : '#ddd8e6');
+      stroke(c, 'M46 196H112', 3, 'rgba(90,80,110,.4)');
+      stroke(c, 'M118 197q9-12 14-2t18-6', 3.6, '#dc3a35');
+      /* red pen */
+      c.save();
+      c.translate(178, 150);
+      c.rotate(0.3);
+      part(c, rect(-9, -52, 18, 70, 5), '#dc3a35', () => {
+        patch(c, 'M2-54H12V20H2Z', SHADE);
+        stroke(c, 'M-5-46V10', 2.6, 'rgba(255,255,255,.6)');
+      });
+      part(c, rect(-9, -64, 18, 15, 4), '#28213a', null, 3);
+      part(c, 'M-9 18H9L0 40Z', '#fbf6e9', () => patch(c, 'M-4 30H4L0 42Z', '#dc3a35'), 3);
+      c.restore();
+    },
+  },
+
   cabinet: {
     back: ['#2f7f8c', '#3d93a0'],
     paint: (c) => {
@@ -1538,6 +1600,87 @@ const PORTRAITS = {
     },
   },
 
+  moth: {
+    back: ['#4a3f63', '#574b73'],
+    paint: (c) => {
+      for (const s of [-1, 1]) {
+        const x = (q) => 100 + s * q;
+        part(
+          c,
+          `M${x(18)} 130Q${x(50)} 40 ${x(112)} 34V190Q${x(60)} 206 ${x(18)} 160Z`,
+          '#dcc391',
+          () => {
+            stroke(
+              c,
+              `M${x(24)} 130Q${x(56)} 66 ${x(112)} 58M${x(24)} 150Q${x(64)} 150 ${x(112)} 164`,
+              4,
+              'rgba(110,66,26,.4)',
+            );
+            dot(c, x(78), 112, 26, '#8a5a30', true);
+            dot(c, x(78), 112, 17, '#ffb52e');
+            dot(c, x(78), 112, 9, INK);
+            dot(c, x(72), 104, 4, '#fff');
+            for (const [u, v] of [
+              [50, 172],
+              [92, 74],
+              [60, 82],
+            ])
+              dot(c, x(u), v, 4, 'rgba(110,66,26,.4)');
+          },
+        );
+        /* antennae like feathers */
+        const d = `M${x(16)} 58Q${x(26)} 14 ${x(62)} 10`;
+        for (let i = 0; i < 6; i++) {
+          const u = 19 + i * 7,
+            v = 40 - i * 5.4;
+          stroke(c, `M${x(u)} ${v}l${s * 12} 9M${x(u)} ${v}l${-s * 3}-13`, 3.4);
+        }
+        band(c, d, 5, '#8a5a30', 5);
+      }
+      part(c, 'M70 150Q100 138 130 150V212H70Z', '#a87c48', () => {
+        for (const y of [176, 194]) stroke(c, `M66 ${y}Q100 ${y + 12} 134 ${y}`, 8, '#6b4a26');
+      });
+      /* fluffy collar */
+      part(
+        c,
+        'M46 134Q34 150 50 156Q48 174 66 168Q74 186 88 172Q100 190 112 172Q126 186 134 168Q152 174 150 156Q166 150 154 134Q100 112 46 134Z',
+        '#f3e6c4',
+        () =>
+          stroke(
+            c,
+            'M66 150l4 10M86 154l3 12M112 154l-2 12M134 150l-4 10',
+            2.6,
+            'rgba(140,100,50,.5)',
+          ),
+      );
+      part(c, round(100, 96, 54, 46), '#c9a56c', () => {
+        patch(c, 'M46 112Q100 160 154 112V150H46Z', SHADE);
+        stroke(c, 'M86 56l3 9M100 53V63M114 56l-3 9', 3, 'rgba(110,66,26,.5)');
+      });
+      /* round eyes that have seen a light */
+      eye(c, 74, 90, 26, 0, '#ffb52e', [3, -2]);
+      eye(c, 126, 90, 26, 0, '#ffb52e', [-3, -2]);
+      /* half a file in its mouth */
+      stroke(c, 'M82 124Q100 134 118 124', 5);
+      paper(
+        c,
+        'M84 127Q100 134 116 127L126 160L114 154L106 166L96 155L84 163Z',
+        'M92 140H116M90 148H118',
+      );
+      /* crumbs */
+      for (const [x, y, w] of [
+        [70, 180, 0.4],
+        [136, 184, -0.5],
+        [58, 194, 0.9],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(w);
+        part(c, 'M-5-4L5-5L4 4L-4 5Z', '#fff', null, 2.4);
+        c.restore();
+      }
+    },
+  },
   rollshelf: {
     back: ['#4d5a6e', '#5b697e'],
     paint: (c) => {

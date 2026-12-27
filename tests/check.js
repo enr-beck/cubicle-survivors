@@ -88,7 +88,7 @@ const SAVE = {
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
   marathon: { beaten: 7, t: 187.5 },
-  alternate: { office: true },
+  alternate: { coffeemaker: true },
 };
 const SAVE_KEY = 'cubicle-survivors-career';
 
@@ -141,7 +141,7 @@ const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { maxStress, currentStress, drawback } = await import('../src/game/stress.js');
-const { inCoffee, jetAngle } = await import('../src/game/office-bosses.js');
+const { ask, inCoffee, inField, jetAngle } = await import('../src/game/office-bosses.js');
 const { STEAM, underMachine } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
   await import('../src/game/map.js');
@@ -173,6 +173,8 @@ const {
   GOLF,
   SHRED,
   COFFEE,
+  APPRAISAL,
+  MOTH,
   TANGLE,
   VENDING,
   FORKLIFT,
@@ -266,6 +268,12 @@ const fight = (k, place = 'server') => {
   p.w = {};
   return { p, boss: (game.boss = spawn(k, 200, 0)) };
 };
+/* As if it were the turn of the second one of every two bosses that alternate */
+const SECOND = Object.fromEntries(
+  Object.values(DAYS.PLACES).flatMap(({ alternates = {} }) =>
+    Object.values(alternates).map((k) => [k, true]),
+  ),
+);
 /* A run with this character and their starting weapon, without reinforcements and events. options changes the save. */
 const startAs = (character, options, shift) => {
   const idle = () => [0, 0];
@@ -402,56 +410,164 @@ const CHECKS = {
     hit(boss, 1e9);
     assert.strictEqual(test.s.surge, null);
   },
-  'Alternating bosses: they take turns per floor, and only once the 12:00 boss has shown up'() {
-    const noon = (options, shift) => {
+  'Alternating bosses: every pair takes turns on its own, and only once one of the two has shown up'() {
+    const boss = (role, options, shift) => {
       startAs('hero', options, shift);
-      game.T = 180;
+      const minute = +Object.keys(DAYS.BOSSES).find((m) => DAYS.BOSSES[m] === role);
+      game.T = minute * 60;
       step();
       return game.boss.k;
     };
-    const pairs = Object.entries(DAYS.PLACES).flatMap(([place, { bosses, alternates }]) =>
-      alternates ? [[place, bosses?.printer || 'printer', alternates.printer]] : [],
+    const pairs = Object.entries(DAYS.PLACES).flatMap(([place, { bosses, alternates = {} }]) =>
+      Object.entries(alternates).map(([role, second]) => [
+        place,
+        role,
+        bosses?.[role] || role,
+        second,
+      ]),
     );
     assert.deepStrictEqual(pairs, [
-      ['office', 'printer', 'coffeemaker'],
-      ['server', 'cabinet', 'tangle'],
-      ['canteen', 'dishwasher', 'vending'],
-      ['mailroom', 'tube', 'forklift'],
+      ['office', 'printer', 'printer', 'coffeemaker'],
+      ['office', 'meeting', 'meeting', 'appraisal'],
+      ['server', 'printer', 'cabinet', 'tangle'],
+      ['canteen', 'printer', 'dishwasher', 'vending'],
+      ['mailroom', 'printer', 'tube', 'forklift'],
+      ['archive', 'printer', 'rollshelf', 'moth'],
     ]);
     test.S.alternate = {};
-    for (const [place, first, second] of pairs) {
-      assert.strictEqual(noon({ place }), first);
-      /* a run that ends before noon does not count */
+    for (const [place, role, first, second] of pairs) {
+      assert.strictEqual(boss(role, { place }), first);
+      /* a run that ends before a boss comes does not count */
       startAs('hero', { place });
       game.T = 170;
       step();
-      assert.strictEqual(noon({ place }), second);
-      assert.strictEqual(noon({ place }), first);
+      assert.strictEqual(boss(role, { place }), second);
+      assert.strictEqual(boss(role, { place }), first);
     }
-    /* now it is the turn of the second one everywhere, no floor disturbs another */
-    assert.deepStrictEqual(
-      test.S.alternate,
-      Object.fromEntries(pairs.map(([place]) => [place, true])),
-    );
+    /* now it is the turn of the second one everywhere, no pair disturbs another */
+    const all = Object.fromEntries(pairs.map(([, , , second]) => [second, true]));
+    assert.deepStrictEqual(test.S.alternate, all);
     const load = (alternate) => loadSave({ [SAVE_KEY]: JSON.stringify({ alternate }) }).alternate;
-    for (const broken of ['x', true, null, 5, { office: 'x', archive: true, x: true }])
+    for (const broken of ['x', true, null, 5, { coffeemaker: 'x', printer: true, x: true }])
       assert.deepStrictEqual(load(broken), {});
-    assert.deepStrictEqual(load({ office: false, server: true }), { server: true });
+    assert.deepStrictEqual(load({ coffeemaker: false, tangle: true }), { tangle: true });
+    assert.deepStrictEqual(load(all), all);
     /* the date alone decides in the daily shift, and it does not change whose turn it is */
     const met = new Set();
     for (let t = 1; t <= 31; t++) {
       const shift = { ...day(2027, 1, t), place: 'office' },
-        [first, second] = [true, false].map((alternate) => {
-          test.S.alternate = { office: alternate };
-          const k = noon({}, shift);
-          assert.deepStrictEqual(test.S.alternate, { office: alternate });
-          return k;
+        [first, second] = [true, false].map((due) => {
+          const turns = { coffeemaker: due, appraisal: due };
+          test.S.alternate = { ...turns };
+          const both = ['printer', 'meeting'].map((role) => boss(role, {}, shift)).join(' ');
+          assert.deepStrictEqual(test.S.alternate, turns);
+          return both;
         });
       assert.strictEqual(first, second);
       met.add(first);
     }
-    assert.deepStrictEqual([...met].sort(), ['coffeemaker', 'printer']);
+    assert.deepStrictEqual([...met].sort(), [
+      'coffeemaker appraisal',
+      'coffeemaker meeting',
+      'printer appraisal',
+      'printer meeting',
+    ]);
     test.S.alternate = {};
+  },
+  'Appraisal: only whoever stands in the field with the right answer in time gets away, and it is left speechless'() {
+    const { question, speechless } = APPRAISAL;
+    for (const place of ['right', 'wrong', 'none']) {
+      const { p, boss } = fight('appraisal', 'office');
+      Object.assign(boss, { x: 0, y: -400, act: 0 });
+      step();
+      const q = game.question,
+        right = q.fields[q.right],
+        wrong = q.fields[1 - q.right],
+        foes = [right, wrong].map((o) => Object.assign(spawn('binder', o.x, o.y), { v: 0 })),
+        health = foes.map((e) => e.hp);
+      if (place !== 'none') Object.assign(p, place === 'right' ? right : wrong);
+      p.inv = question.warn - 0.2;
+      run(question.warn - 0.1);
+      assert.deepStrictEqual([boss.x, boss.y], [0, -400], 'stands still while it waits');
+      Object.assign(p, { inv: 0, hits: 0 });
+      /* next to the player, so that they don't hurt */
+      for (const [i, o] of [right, wrong].entries())
+        Object.assign(foes[i], { x: o.x + 55, y: o.y });
+      p.hp = 1e6;
+      run(0.15);
+      assert.strictEqual(boss.tired > 0, place === 'right');
+      assert.strictEqual(p.hp <= 1e6 - question.dm, place !== 'right', place);
+      /* the right answer also gets rid of whoever is close */
+      assert.strictEqual(foes[0].hp < health[0], place === 'right');
+      assert(foes[1].hp < health[1]);
+      run(question.last);
+      assert.strictEqual(game.question, null);
+      if (place !== 'right') continue;
+      const loss = () => {
+        const before = boss.hp;
+        for (let i = 0; i < 300; i++) hit(boss, 1);
+        return before - boss.hp;
+      };
+      const more = loss();
+      run(speechless);
+      assert(!(boss.tired > 0));
+      assert(Math.abs(more / loss() - DOG.tired.dm) < 0.15);
+    }
+  },
+  'Appraisal: both fields can be reached everywhere, even by the slowest character while slowed down'() {
+    const { w, h, warn } = APPRAISAL.question,
+      slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v)) * 0.64;
+    const { p, boss } = fight('appraisal', 'office');
+    let asked = 0;
+    for (let i = 0; i < 400; i++) {
+      Object.assign(p, { x: ((i * 137) % 2300) - 1150, y: ((i * 211) % 1900) - 950 });
+      solid(p);
+      Object.assign(boss, { x: p.x + 90, y: p.y - 30 });
+      const before = boss.asked;
+      game.question = null;
+      if (!ask(boss)) continue;
+      asked++;
+      assert.notStrictEqual(boss.asked, before);
+      const [q, o] = game.question.fields;
+      assert(Math.abs(q.x - o.x) >= w * 2 || Math.abs(q.y - o.y) >= h * 2, 'they overlap');
+      for (const f of [q, o]) {
+        assert(!inField(f, p), 'nobody is there already');
+        assert(!solid({ x: f.x, y: f.y, r: p.r }));
+        /* and a good second to read */
+        assert(Math.hypot(f.x - p.x, f.y - p.y) - h < slowest * (warn - 1));
+      }
+    }
+    assert(asked > 380, String(asked));
+  },
+  'Appraisal: questions, a fan and rings of marks take turns, and nothing is left once it is defeated'() {
+    const { fan, ring } = APPRAISAL,
+      { p, boss } = fight('appraisal', 'office');
+    Object.assign(boss, { x: 300, y: 0, n: 1 });
+    for (const { n, count, every } of [fan, ring]) {
+      boss.act = 0;
+      game.bad = [];
+      p.inv = 9;
+      const seen = new Set();
+      for (let i = 0; i < 30 * (every * (count - 1) + 0.2); i++) {
+        step();
+        for (const b of game.bad) seen.add(b);
+      }
+      assert.strictEqual(seen.size, n * count);
+    }
+    boss.act = 0;
+    step();
+    assert(game.question);
+    /* with stress a second one can be there, it throws marks in the meantime */
+    const second = Object.assign(spawn('appraisal', -300, 0), { act: 0 }),
+      { question } = game;
+    step();
+    assert.strictEqual(game.question, question);
+    assert(second.volleys > 0);
+    test.S.achievements = [];
+    hit(boss, 1e9);
+    assert.strictEqual(game.question, null);
+    assert(test.S.achievements.includes('appraisal'));
+    assert(!test.S.achievements.includes('meeting'));
   },
   'Coffee machine: counts as a boss of 12:00 and takes its puddles along'() {
     const { boss } = fight('coffeemaker', 'office');
@@ -2481,7 +2597,7 @@ const CHECKS = {
         seen = new Set();
       startAs('hero', { place });
       for (let hour = 0; hour < DAYS.DAY.length; hour++) {
-        for (const boss of [false, true].map((alternate) => bossAt(hour, place, alternate)))
+        for (const boss of [{}, SECOND].map((turns) => bossAt(hour, place, turns)))
           if (boss === 'ceo') BOARD.members.forEach((k) => seen.add(k));
           else if (boss) seen.add(boss);
         for (const k of DAYS.DAY[hour])
@@ -2767,7 +2883,7 @@ const CHECKS = {
     };
     const met = [],
       n = MARATHON_BOSSES.length;
-    assert.strictEqual(n, 25, 'the texts say twenty-five');
+    assert.strictEqual(n, 27, 'the texts say twenty-seven');
     test.reset(null, true);
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
@@ -4486,7 +4602,7 @@ const CHECKS = {
   },
   'Effects: every enemy breaks into something, but people and animals never into pieces'() {
     const alive =
-      'consultant chatterbox thief sneezer micromanager racer auditor council birthday sysadmin queuejumper octopus fly pea cutlery meeting hacker queue guest cook golfcart dog privacy pigeon bat mouse exhaust marten manager';
+      'consultant chatterbox thief sneezer micromanager racer auditor council birthday sysadmin queuejumper octopus fly pea cutlery meeting moth hacker queue guest cook golfcart dog privacy pigeon bat mouse exhaust marten manager';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
     for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
     try {
@@ -5235,6 +5351,48 @@ const CHECKS = {
     hit(boss, 1e9);
     assert.deepStrictEqual([game.walls, game.bad], [[], []]);
     assert(test.S.achievements.includes('rollshelf'));
+  },
+  'Giant moth: it eats the light first, swoops along the lines shown, and then the light comes back'() {
+    const { swoop, fade } = MOTH,
+      { p, boss } = fight('moth', 'archive');
+    const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
+    assert(slowest * 0.64 * swoop.warn > boss.r * 0.75, 'time to get off the line');
+    Object.assign(boss, { x: 0, y: 0, act: 0 });
+    Object.assign(p, { x: 150, y: 0, inv: 1e6 });
+    run(0.2);
+    assert(game.lamps.length === 0 && boss.dusk > 0 && !boss.leap);
+    run(fade);
+    assert.strictEqual(boss.dusk, 1);
+    let swoops = 0;
+    while (boss.swoops > 0) {
+      const { leap, x, y } = boss;
+      step();
+      if (!leap || leap === boss.leap) continue;
+      swoops++;
+      assert(leap.left <= 0 && Math.hypot(boss.x - x, boss.y - y) > 0);
+    }
+    assert.strictEqual(swoops, swoop.count);
+    run(fade + 0.1);
+    assert.strictEqual(boss.dusk, 0);
+    assert(game.lamps.length > 0);
+  },
+  'Giant moth: scales come in fans, defeating it brings the light back at once and has its own achievement'() {
+    const { dust } = MOTH,
+      { p, boss } = fight('moth', 'archive');
+    Object.assign(boss, { x: 260, y: 0, act: 0, n: 1 });
+    Object.assign(p, { x: 0, y: 0, inv: 1e6 });
+    run(0.1);
+    assert.strictEqual(game.bad.length, dust.n);
+    run(dust.every);
+    assert.strictEqual(game.bad.length, dust.n * dust.flaps);
+    boss.act = 0;
+    run(0.2);
+    assert.strictEqual(game.lamps.length, 0);
+    test.S.achievements = [];
+    hit(boss, 1e9);
+    run(0.1);
+    assert(game.lamps.length > 0);
+    assert(test.S.achievements.includes('moth'));
   },
   'Data protection officer: black bars announce themselves, stay for a while and can be left in time'() {
     const { bar } = PRIVACY,
@@ -6247,6 +6405,7 @@ const CHECKS = {
     for (const [place, ...kinds] of [
       ['office', 'printer', 'meeting', 'manager'],
       ['office', 'coffeemaker', 'meeting', 'manager'],
+      ['office', 'printer', 'appraisal', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
       ['server', 'tangle', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
@@ -6254,11 +6413,12 @@ const CHECKS = {
       ['mailroom', 'tube', 'dog', 'sorter'],
       ['mailroom', 'forklift', 'dog', 'sorter'],
       ['archive', 'rollshelf', 'privacy', 'archivist'],
+      ['archive', 'moth', 'privacy', 'archivist'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
       ['carpark', 'paystation', 'attendant', 'companycar'],
     ]) {
-      const alternate = Object.values(DAYS.PLACES[place].alternates || {}).includes(kinds[0]);
-      const { from, to, bosses } = daySection(0, place, false, alternate);
+      const turns = Object.fromEntries(kinds.map((k) => [k, k in SECOND]));
+      const { from, to, bosses } = daySection(0, place, false, turns);
       assert.deepStrictEqual([from, to], [0, 480]);
       assert.deepStrictEqual(
         bosses.map((b) => [b.k, b.t]),
@@ -6266,11 +6426,11 @@ const CHECKS = {
       );
       Object.assign(test.S, { character: 'hero', day: 0, place });
       for (let m = 1; m <= 12; m++) {
-        test.S.alternate = { [place]: alternate };
+        test.S.alternate = { ...turns };
         test.reset();
         test.at(m * 60);
         test.update(1 / 30);
-        const expected = bossAt(m, place, alternate);
+        const expected = bossAt(m, place, turns);
         if (expected === 'random') assert(kinds.includes(test.s.boss?.k), `Minute ${m}`);
         else assert.strictEqual(test.s.boss?.k ?? null, expected);
       }

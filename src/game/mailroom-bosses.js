@@ -89,9 +89,9 @@ function bark(e, dt) {
   solid(p);
 }
 
-/* Runs along an announced line. e.leap: direction a, seconds t until it starts and pixels left.
+/* Runs along an announced line. e.leap: direction a, warn seconds of announcement, t until it starts and pixels left.
    a is the direction to the player, v the speed. Returns direction and speed. */
-function charge(e, a, { v }, dt) {
+export function charge(e, a, { v }, dt) {
   const q = e.leap,
     waiting = q.t > 0;
   /* the next one aims anew */
@@ -104,7 +104,7 @@ function charge(e, a, { v }, dt) {
   q.left -= step;
   return [q.a, step / dt];
 }
-const line = ({ warn, length }, a = null) => ({ a, t: warn, left: length });
+export const line = ({ warn, length }, a = null) => ({ a, warn, t: warn, left: length });
 
 /* a is the direction to the player. Returns direction and speed. */
 export function dogMove(e, a, v, dt) {
