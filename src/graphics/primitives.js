@@ -4,7 +4,7 @@ import { stride, sway, bounce, eyesShut } from './motion.js';
 
 export const INK = '#1f1a24';
 
-/* Light from the top left. Only drawings in lit() get it, all others stay flat. */
+/* Light from the top left. Only drawings in lit() get it, such as everything in art.js. */
 let light = false;
 
 export function lit(paint) {

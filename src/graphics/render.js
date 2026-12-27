@@ -1953,12 +1953,17 @@ export function draw(t) {
   for (const q of game.plants) L.push([q.y + 14, 5, q]);
   L.sort((m, n) => m[0] - n[0]);
   /* All shadows first, so that none falls on a figure next to it */
-  if (someEffects())
+  if (someEffects()) {
+    /* whatever flies only has a small spot below it */
+    for (const c of game.chairs) shade(c.x, c.y + 30 * c.size, 22 * c.size);
+    for (const s of game.shots) shade(s.x, s.y + 17, 8 * s.size);
+    for (const s of game.bad) if (inV(s)) shade(s.x, s.y + 18, 11);
     for (const [y, k, o] of L)
       if (k === 1) putShadow(furnitureAt(o), o.x, o.y - 3);
       else if (k === 3 && !o.roll) putShadow(game.p.k, o.x, y, o.fx, 1, S.looks.outfit);
       else if (k === 2 && !o.f.fly && !(o.under > 0) && !(o.hide > 0))
         putShadow(o.look || o.k, o.x, y - 2, facing(o) * (o.size || 1), o.size || 1);
+  }
   for (const [y, k, o] of L) {
     if (k === 1) {
       if (!someEffects()) {
@@ -2291,6 +2296,7 @@ export function draw(t) {
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
       dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, s.c);
+      dotE(s.x - s.size, s.y - 1.2 * s.size, 1.2 * s.size, 1.2 * s.size, 'rgba(255,255,255,.75)');
     } else {
       if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
       const tint = s.k === 'dart' ? variantOf('blaster').c : undefined;

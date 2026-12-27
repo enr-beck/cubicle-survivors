@@ -680,15 +680,16 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 ## Finer graphics
 First in the open-plan office, after the comparison also in the server room and canteen (2026-12-26).
 
-- **Light from the top left:** `lit()` in `src/graphics/primitives.js` gives every outlined shape a light and a dark edge. Which drawings get it is listed at the end of `art.js`. `trace()` draws fine lines. Weapons, projectiles and icons stay flat.
+- **Light from the top left:** `lit()` in `src/graphics/primitives.js` gives every outlined shape a light and a dark edge. All drawings in `art.js` get it, since 2026-12-27 also weapons, gear and projectiles (Enrico). `trace()` draws fine lines.
 - **Small items on the floor:** `src/graphics/decor.js`, pale and without an outline, so that nobody takes them for enemies, experience or danger. No paper clips, those are experience, no cables in the server room, those are live, and nothing in the canteen that looks like soup or peas. They are not an obstacle and do not change the map. Stains and the areas under the furniture are left out on bought floor coverings.
 - **Desks:** three variants with the same size and in the same places as before, so the difficulty stays the same.
 - **Performance:** Without a graphics card, a frame with 220 enemies took around 23.5 milliseconds before and 25.6 after, in the canteen 26.1 and 27.5.
 
 Enrico asked for more detail once again, if need be only on the desktop (2026-12-27). The details are chosen by Claude:
-- **Rounder shapes:** `shape()` in `primitives.js` also lays a gradient over every lit shape, `overall()` in `sprites.js` one over the whole figure. Both are part of the stored sprite and cost nothing per frame. New figures only need the list at the end of `art.js`.
+- **Rounder shapes:** `shape()` in `primitives.js` also lays a gradient over every lit shape, `overall()` in `sprites.js` one over the whole figure. Both are part of the stored sprite and cost nothing per frame. New drawings in `art.js` get it by themselves.
 - **Cast shadows:** `putShadow()` in `sprites.js` lays the blurred silhouette of figures and furniture on the floor, to the bottom right like the light. They are all drawn before the figures, so none falls on a neighbour. Flying enemies, cars and everything else keep the soft spot under them. With "Effects: off" there are no cast shadows.
-- **Floors:** `ground.js` draws them when they are first needed, twice as fine from 1.25 pixels per unit on (`fineness()`), so practically only on the desktop. The bought floor coverings are unchanged. Cracks and patches stay pale, so that nobody takes them for cables or danger.
+- **Floors:** `ground.js` draws them when they are first needed, twice as fine from 1.25 pixels per unit on (`fineness()`), so practically only on the desktop. The bought ones in `floors.js` work the same way, what both share is in `texture.js` (2026-12-27). Cracks and patches stay pale, so that nobody takes them for cables or danger.
+- **Weapons and projectiles:** Projectiles keep their colours, outlines and size and only get details that can still be seen that small, so that enemy shots stay easy to spot. Projectiles and thrown chairs have a small spot on the floor, drawn below all figures.
 - **Puddles:** `src/graphics/puddles.js`. The edge stays a plain ellipse, because the rules use exactly that. The puddles of the coffee machine keep their warning colours.
 - **Performance:** Without a graphics card, 220 enemies, measured twice before and after: on the desktop (2880 × 1620) 212 and 173 before, 236 and 194 milliseconds after in the office, 252 and 220 before, 233 and 192 after in the canteen. In phone size 51 and 60 before, 47 and 44 after in the office, 55 and 68 before, 65 and 47 after in the canteen. The runs differ too much to tell more than that there is no big difference. Not measured on real devices.
 
