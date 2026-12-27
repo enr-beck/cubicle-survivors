@@ -4,11 +4,11 @@ import { LOOKS } from '../data/looks.js';
 import { game } from '../state.js';
 import { currentLook } from './looks.js';
 
-/* gap: distance behind the player along the way they came, step: distance between the points remembered of that way,
+/* beside: distance to the player at the start, gap: distance behind the player along the way they came, step: distance between the points remembered of that way,
    jump: from here on the player did not walk but was taken somewhere, patience: seconds until it sits down */
-const FOLLOW = { gap: 46, step: 6, jump: 120, patience: 0.4 };
+export const FOLLOW = { beside: 28, gap: 46, step: 6, jump: 120, patience: 0.4 };
 
-/* It walks exactly where the player walked, so it never gets stuck and never stands inside furniture */
+/* It walks exactly where the player walked, so it never gets stuck or runs through furniture */
 export function updateCompanion(dt) {
   const { p } = game,
     kind = LOOKS.companion[currentLook('companion')];
@@ -19,8 +19,7 @@ export function updateCompanion(dt) {
   let q = game.companion;
   const last = q?.path[0];
   if (!last || hypot(p.x - last.x, p.y - last.y) > FOLLOW.jump) {
-    /* right next to the player, that spot is always free */
-    const at = { x: p.x - p.fx * p.r, y: p.y };
+    const at = { x: p.x - p.fx * FOLLOW.beside, y: p.y };
     q = game.companion = { ...at, path: [{ x: p.x, y: p.y }, at], walk: 0, idle: 1, fx: p.fx };
   } else if (hypot(p.x - last.x, p.y - last.y) >= FOLLOW.step) q.path.unshift({ x: p.x, y: p.y });
   /* back along the way until the gap is reached, what lies behind is forgotten */

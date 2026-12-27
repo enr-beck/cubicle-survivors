@@ -31,7 +31,7 @@ export const LOOKS = {
     confetti: { by: 'quarter', c: ['#5a6f8a', '#627893'] },
     tiles: { by: 'canteen', c: ['#8a7758', '#58796c'] },
     asphalt: { by: 'carpark', c: ['#5f626c', '#656872'] },
-    redcarpet: { by: 'marathon', c: ['#97454f', '#746d7a'] },
+    redcarpet: { by: 'marathon', c: ['#8a4a5c', '#746d7a'] },
   },
   /* k: drawing while walking, still: while waiting */
   companion: {
