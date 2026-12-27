@@ -52,7 +52,7 @@ export function weaponChanges(k, level) {
 
 /* What is different about a variant compared to the original, the same at every level */
 export function variantChanges(k, id) {
-  const { times = {}, plus = {}, size, flight } = VARIANTS[k][id],
+  const { times = {}, plus = {}, size, flight, speed } = VARIANTS[k][id],
     { units } = texts.weapons[k],
     { count: share, ...factors } = times,
     { count: more, ...added } = plus;
@@ -66,6 +66,7 @@ export function variantChanges(k, id) {
     ...bonusList({
       ...Object.fromEntries(Object.entries(factors).map(([field, f]) => [field, percent(f)])),
       ...added,
+      ...(speed && { v: percent(speed) }),
       ...(flight && { reach: percent(flight) }),
       ...(size && { size: percent(size) }),
     }),

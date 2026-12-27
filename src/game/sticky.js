@@ -22,12 +22,12 @@ export function untagged(x, y, range) {
 }
 
 /* d: damage, R: radius of the burst, spread: whether new notes fly on from there, last: whether it flew on itself and
-   so sends off no others, from: enemy it just came off */
+   so sends off no others, fuse: factor for the time until it bursts, from: enemy it just came off */
 export function throwNote(
   x,
   y,
   e,
-  { d, R, spread = false, last = false, colorful = spread, from = null },
+  { d, R, spread = false, last = false, colorful = spread, fuse = 1, from = null },
 ) {
   if (game.notes.length >= STICKY.limit) return;
   const a = atan2(e.y - y, e.x - x);
@@ -40,6 +40,7 @@ export function throwNote(
     R,
     spread,
     last,
+    fuse,
     from,
     k: colorful ? pick(Object.keys(COLORS)) : 'pinknote',
     rot: rnd(0, TAU),
@@ -52,7 +53,7 @@ export function throwNote(
 
 function stick(q, e) {
   q.e = e;
-  q.t = STICKY.fuse;
+  q.t = STICKY.fuse * q.fuse;
   q.rot = rnd(-0.35, 0.35);
   /* where on the enemy it sticks */
   q.u = rnd(-0.45, 0.45) * e.r;
@@ -76,7 +77,7 @@ function pop(q) {
   for (const e of untagged(x, y, STICKY.far)
     .filter((o) => o !== stuckTo)
     .slice(0, onward))
-    throwNote(x, y, e, { d, R, last: true, colorful: q.spread, from: stuckTo });
+    throwNote(x, y, e, { d, R, last: true, colorful: q.spread, fuse: q.fuse, from: stuckTo });
 }
 
 export function updateNotes(dt) {

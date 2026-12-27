@@ -1566,11 +1566,13 @@ const CHECKS = {
           Object.assign(S, { character, day: 0, place: 'office', upgrades: {} });
           S.variants = { owned: [id], chosen: { [k]: id } };
           test.reset();
-          assert.notStrictEqual(variantOf(k), variantOf('laser'), id);
+          assert.strictEqual(variantOf(k), variants[id], id);
           for (let level = 1; level <= 6; level++) {
             const values = weaponLevel(k, level);
             fields.forEach((field, i) => {
               const n = values[i];
+              /* a promoted laser never goes out */
+              if (n === undefined) return;
               assert(
                 n >= (['pierce', 'bounces'].includes(field) ? 0 : 1e-3),
                 `${id} ${field} ${n}`,
@@ -1583,8 +1585,18 @@ const CHECKS = {
             const e = spawn('mail', game.p.x + 60, game.p.y);
             e.hp = e.mh = 1e6;
             for (let i = 0; i < 60; i++) fire(0.05);
-            const made = game.shots.length + game.pools.length;
-            assert(k === 'mugs' ? game.p.spin > 0 : made > 0, id);
+            const lists = [
+                'shots',
+                'pools',
+                'chairs',
+                'waves',
+                'bands',
+                'plants',
+                'cases',
+                'notes',
+              ],
+              made = lists.reduce((n, list) => n + game[list].length, game.gusts.length);
+            assert(k === 'mugs' ? game.p.spin > 0 : k === 'laser' ? game.p.las > 0 : made > 0, id);
             draw(1);
             for (const language in LANGUAGES) {
               setLanguage(language);
@@ -3237,6 +3249,24 @@ const CHECKS = {
     assert.strictEqual(special('stapler'), null, 'daily shift');
     S.tiers = {};
   },
+  'Highest tier: runs with every weapon and variant, normal and promoted'() {
+    const { S } = test,
+      { master } = mastery();
+    for (const [w, variants] of Object.entries(WEAPONS.VARIANTS))
+      for (const id of ['', ...Object.keys(variants)])
+        for (const level of [2, 6]) {
+          S.variants = { owned: [id], chosen: id ? { [w]: id } : {} };
+          const p = master(w);
+          assert.strictEqual(game.variant, id);
+          p.w[w] = level;
+          p.cd[w] = 0;
+          for (let i = 0; i < 12; i++) spawn('note', 60 + i * 12, 40 - i * 8).hp = 12;
+          for (let i = 0; i < 20; i++) spawn('binder', -60 - i * 10, 40 - i * 8);
+          run(6);
+          assert(game.dealt[w] > 0, w + id);
+        }
+    Object.assign(S, { tiers: {}, variants: { owned: [], chosen: {} } });
+  },
   'Highest tier: stapler, briefcase, rubber band and chair hit harder at the right moment'() {
     const { foe, damage, master } = mastery(),
       { crit } = BASE;
@@ -3533,6 +3563,7 @@ const CHECKS = {
     same(de.goals, GOALS);
     same(de.materials, MATERIALS);
     same(de.variants, Object.assign({}, ...Object.values(WEAPONS.VARIANTS)));
+    same(WEAPONS.VARIANTS, WEAPONS.WEAP);
     same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
     same(de.looks.floor, { none: 0, ...LOOKS.floor });
     same(OUTFITS, LOOKS.outfit);
