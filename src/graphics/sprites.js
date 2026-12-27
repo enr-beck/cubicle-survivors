@@ -4,6 +4,7 @@ import { g, calm, D, Z } from '../canvas.js';
 import { pen, dot, findEyes } from './primitives.js';
 import { framePose, posed } from './motion.js';
 import { ART } from './art.js';
+import { GOLD } from '../data/looks.js';
 import { OUTFITS } from './outfits.js';
 import { paintBoss } from './boss-portraits.js';
 import { BADGES, BADGE_SIZE, SIGNS } from './badges.js';
@@ -228,17 +229,24 @@ function picture(id, w, h, paint) {
   return (icons[id] = c.toDataURL());
 }
 
-/* With outfit there is room above the head for a hat, even if it is empty */
-export function icon(k, outfit, tint) {
+/* With outfit there is room above the head for a hat, even if it is empty. sparkling: with stars around it */
+export function icon(k, outfit, tint, sparkling = false) {
   const [w, h, fn] = ART[k];
-  return picture(k + '/' + outfit + '/' + tint, w, h + (outfit === undefined ? 0 : 28), (c) => {
-    fn(c, 0, OUTFITS[outfit]);
-    if (tint) recolor(c, tint);
-  });
+  return picture(
+    k + '/' + outfit + '/' + tint + '/' + sparkling,
+    w,
+    h + (outfit === undefined ? 0 : 28),
+    (c) => {
+      fn(c, 0, OUTFITS[outfit]);
+      if (tint) recolor(c, tint);
+      if (sparkling) sparkles(c);
+    },
+  );
 }
 
 /* Gives a finished picture another colour: strong colours change completely, white parts a little, outlines stay */
 function recolor(c, tint) {
+  if (tint === GOLD.tint) return gild(c);
   const { canvas } = c,
     shape = document.createElement('canvas');
   shape.width = canvas.width;
@@ -259,6 +267,80 @@ function recolor(c, tint) {
   c.globalCompositeOperation = 'destination-in';
   c.drawImage(shape, 0, 0);
   c.restore();
+}
+
+/* Coat of gold over a finished picture: brightness stays, so outlines and details do too, plus a shine across it */
+function gild(c) {
+  const { canvas } = c,
+    { width: w, height: h } = canvas,
+    shape = document.createElement('canvas');
+  shape.width = w;
+  shape.height = h;
+  shape.getContext('2d').drawImage(canvas, 0, 0);
+  const metal = c.createLinearGradient(0, 0, w * 0.35, h);
+  metal.addColorStop(0, '#fff3a6');
+  metal.addColorStop(0.45, '#ffcb2e');
+  metal.addColorStop(1, '#e89a12');
+  const shine = c.createLinearGradient(0, 0, w, h);
+  for (const [at, a] of [
+    [0.3, 0],
+    [0.38, 0.65],
+    [0.46, 0.65],
+    [0.48, 0],
+    [0.52, 0],
+    [0.54, 0.45],
+    [0.57, 0.45],
+    [0.6, 0],
+  ])
+    shine.addColorStop(at, `rgba(255,255,255,${a})`);
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  for (const [mode, fill] of [
+    ['saturation', '#808080'],
+    /* strong colours would turn into a dull brown otherwise */
+    ['color-dodge', '#8a8a8a'],
+    ['multiply', metal],
+    ['overlay', shine],
+    ['destination-in', null],
+  ]) {
+    c.globalCompositeOperation = mode;
+    if (fill) {
+      c.fillStyle = fill;
+      c.fillRect(0, 0, w, h);
+    } else c.drawImage(shape, 0, 0);
+  }
+  c.restore();
+}
+
+/* Stars around the picture of an icon, which has 152 pixels */
+function sparkles(c) {
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  for (const [x, y, r] of [
+    [24, 30, 19],
+    [130, 48, 14],
+    [122, 126, 20],
+    [28, 118, 12],
+  ])
+    glint(c, x, y, r);
+  c.restore();
+}
+
+/* Star with four points, for gold */
+export function glint(c, x, y, r) {
+  for (const [q, color] of [
+    [r * 1.35, '#a86a08'],
+    [r, '#fff6c4'],
+  ]) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(x, y - q);
+    c.quadraticCurveTo(x, y, x + q, y);
+    c.quadraticCurveTo(x, y, x, y + q);
+    c.quadraticCurveTo(x, y, x - q, y);
+    c.quadraticCurveTo(x, y, x, y - q);
+    c.fill();
+  }
 }
 
 /* Large picture of a character for the HR office. Only those with the current outfit are kept,

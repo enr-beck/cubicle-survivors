@@ -1,6 +1,8 @@
-/* Buying, earning and selecting outfits, floor coverings, companions and titles, and mementos of bosses. */
-import { LOOKS, MEMENTOS } from '../data/looks.js';
+/* Buying, earning and selecting outfits, floor coverings, companions, chairs, gilding and titles, and mementos of bosses. */
+import { GOLD, LOOKS, MEMENTOS } from '../data/looks.js';
+import { TIERS } from '../data/materials.js';
 import { S } from '../save.js';
+import { tierOf, variantOf } from './variants.js';
 
 const ALL = Object.assign({}, ...Object.values(LOOKS));
 /* What comes with an achievement belongs to everyone who has it, so nothing about it is saved */
@@ -35,3 +37,19 @@ export function pickLook(kind, id) {
   else S.looks[kind] = id;
   return buy ? 'bought' : 'chosen';
 }
+
+/* Drawing of what the player sits on during the dodge roll */
+export const rollingChair = () => LOOKS.chair[S.looks.chair]?.k || 'rollchair';
+
+/* Gold only shows on the starting weapon at the highest tier, so never in the daily shift */
+export const isGolden = (weapon, tier = tierOf(weapon)) =>
+  tier === TIERS.length && !!S.looks.gilding;
+export const hasGoldenShots = (weapon) =>
+  isGolden(weapon) && !!LOOKS.gilding[S.looks.gilding].shots;
+
+/* Colour in which a weapon is drawn: gold, that of its variant or undefined for the original */
+export const weaponTint = (weapon) => (isGolden(weapon) ? GOLD.tint : variantOf(weapon).c);
+/* The same for what it shoots */
+export const shotTint = (weapon) => (hasGoldenShots(weapon) ? GOLD.tint : variantOf(weapon).c);
+/* Colour for lines and areas of a weapon */
+export const shotColor = (weapon, color) => (hasGoldenShots(weapon) ? GOLD.color : color);

@@ -15,6 +15,7 @@ const LOOKS = {
   soup2: ['rgba(251,246,233,.75)', '#4f6420', ['#7f9d33', '#95b641', '#b2cd5c'], vegetables],
   water: ['rgba(251,246,233,.75)', '#2f6f8f', ['#62aecb', '#8dcde3', '#c3ebf5'], bubbles],
   coffee: [null, '#3a1e10', ['#4a2815', '#643820', '#7d4a2b'], crema],
+  gold: [null, '#7a4a08', ['#d08a14', '#efb024', '#ffd552'], crema],
 };
 
 const ellipse = (c, x, y, rx, ry, a = 0, from = 0, to = TAU) => {

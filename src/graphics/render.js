@@ -26,7 +26,7 @@ import { simpleTint } from './daylight.js';
 import { drawDecor } from './decor.js';
 import { drawPuddle } from './puddles.js';
 import { drawArrows } from './arrows.js';
-import { put, putEyes, putMid, putShadow, clearSprites } from './sprites.js';
+import { glint, put, putEyes, putMid, putShadow, clearSprites } from './sprites.js';
 import { blinks, frameAt, poseAt, posed } from './motion.js';
 import {
   beam,
@@ -72,9 +72,17 @@ import {
   WRECKER,
 } from '../data/foes.js';
 import { ELITE, LETTERS, ROLL } from '../data/days.js';
-import { BELL, DUCK, FAN, PAINT, SYRINGE } from '../data/weapons.js';
+import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, WEAP } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
+import {
+  hasGoldenShots,
+  isGolden,
+  rollingChair,
+  shotColor,
+  shotTint,
+  weaponTint,
+} from '../game/looks.js';
 import { RING_HALF, ringGaps } from '../game/overload.js';
 import { isDazzling, mugReach } from '../game/specials.js';
 import { texts } from '../i18n.js';
@@ -114,7 +122,7 @@ import { teeAngles } from '../game/executive-bosses.js';
 import { drawPromotion } from './promotion.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
 import { LADLE, SKID, SURF, trayAt } from '../game/canteen.js';
-import { LOOKS } from '../data/looks.js';
+import { GOLD, LOOKS } from '../data/looks.js';
 import { companionWaits } from '../game/companion.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { jetAngle } from '../game/office-bosses.js';
@@ -2248,7 +2256,7 @@ export function draw(t) {
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
-    drawPuddle('coffee', o.x, o.y, o.r * q, o.r * 0.68 * q);
+    drawPuddle(hasGoldenShots('spill') ? 'gold' : 'coffee', o.x, o.y, o.r * q, o.r * 0.68 * q);
     if (someEffects()) steam(o.x, o.y, t, o.r / 45, min(1, o.t));
     else
       for (let i = 0; i < 3; i++) {
@@ -2261,23 +2269,23 @@ export function draw(t) {
   drawPaint();
   for (const o of game.litter) {
     g.globalAlpha = min(1, o.t * 2.5) * 0.85;
-    putMid('dart', o.x, o.y, o.rot, 0.9);
+    putMid('dart', o.x, o.y, o.rot, 0.9, shotTint('blaster'));
   }
   g.globalAlpha = 1;
   for (const w of game.waves) {
     if (w.wait > 0) continue;
     g.globalAlpha = 1 - (w.r / w.R) * 0.75;
-    g.strokeStyle = '#dff3ff';
+    g.strokeStyle = shotColor('mail', '#dff3ff');
     g.lineWidth = 9;
     g.beginPath();
     g.arc(w.x, w.y, w.r, 0, TAU);
     g.stroke();
-    g.strokeStyle = '#3d8ac4';
+    g.strokeStyle = hasGoldenShots('mail') ? '#fff6c4' : '#3d8ac4';
     g.lineWidth = 3;
     g.stroke();
     for (let i = 0; i < 8; i++) {
       const q = (i / 8) * TAU + w.R;
-      putMid('cc', w.x + cos(q) * w.r, w.y + sin(q) * w.r, 0, 0.42);
+      putMid('cc', w.x + cos(q) * w.r, w.y + sin(q) * w.r, 0, 0.42, shotTint('mail'));
     }
     g.globalAlpha = 1;
   }
@@ -2447,7 +2455,7 @@ export function draw(t) {
               [x, u],
             ],
             4,
-            '#5cae5a',
+            shotColor('plant', '#5cae5a'),
           );
           dotE(x, u, 9, 9, INK);
           dotE(x, u, 6.5, 6.5, '#dc3a35');
@@ -2460,8 +2468,9 @@ export function draw(t) {
         sin(t * 3 + o.born) * 0.06,
         q * (o.bite > 0 ? 1.15 : 1),
         q,
-        variantOf('plant').c,
+        weaponTint('plant'),
       );
+      twinkle('plant', o.x, y - 40 * q, t + o.born);
     } else if (k === 4) {
       shade(o.x, y, 46);
       put('cake', 0, o.x, y);
@@ -2584,7 +2593,7 @@ export function draw(t) {
       const f = frameAt(o.walk || null, !calm && blinks(t));
       if (o.tied > 0) drawTied(o, y, false);
       if (o.roll) drawRoll(o, y);
-      else if (!(o.inv > 0 && !o.door && o.hurt <= 0 && floor(t * 18) % 2 && !calm))
+      else if (!(o.inv > 0 && !o.door && o.hurt <= 0 && floor(t * 18) % 2 && !calm)) {
         put(
           game.p.k,
           f,
@@ -2596,6 +2605,8 @@ export function draw(t) {
           o.hurt > 0.1 ? 'white' : '',
           S.looks.outfit,
         );
+        drawHeld(o, y);
+      }
       if (o.tied > 0) drawTied(o, y, true);
       if (o.clamped > 0) putMid('clamp', o.x, y + 1, 0, 0.8);
     }
@@ -2627,7 +2638,8 @@ export function draw(t) {
     const l = game.p.w.mugs - 1,
       s = weaponLevel('mugs', l + 1),
       reach = mugReach(s[2]),
-      { size: big = 1, c: tint } = variantOf('mugs');
+      { size: big = 1 } = variantOf('mugs'),
+      tint = weaponTint('mugs');
     for (let i = 0; i < s[0]; i++) {
       const q = game.p.spin + (i / s[0]) * TAU,
         x = game.p.x + cos(q) * reach,
@@ -2642,6 +2654,7 @@ export function draw(t) {
         tint,
       );
       if (l === 5) light(x, y, 38, '#ffd94a', 0.4);
+      twinkle('mugs', x, y, t + i * 0.4);
       steam(x, y - 12, t + i, 0.55, 0.9);
     }
   }
@@ -2649,7 +2662,8 @@ export function draw(t) {
     const l = game.p.w.laser - 1,
       q = weaponLevel('laser', l + 1),
       R = q[2] * rangeFactor(),
-      { c: tint } = variantOf('laser'),
+      golden = hasGoldenShots('laser'),
+      tint = shotColor('laser', variantOf('laser').c),
       /* violet like the stars above whoever is confused */
       dazzling = isDazzling();
     for (let i = 0; i < q[0]; i++) {
@@ -2658,12 +2672,26 @@ export function draw(t) {
           [game.p.x + cos(c) * 14, game.p.y - 6 + sin(c) * 14],
           [game.p.x + cos(c) * R, game.p.y + sin(c) * R],
         ];
-      beam(...m, l > 4 ? 13 : 9, dazzling ? '#b07aff' : l > 4 ? '#3d9aff' : tint || '#ff3a30');
+      beam(
+        ...m,
+        l > 4 ? 13 : 9,
+        dazzling ? '#b07aff' : l > 4 && !golden ? '#3d9aff' : tint || '#ff3a30',
+      );
       g.lineCap = 'round';
       g.globalAlpha = 0.4;
-      line(g, m, l > 4 ? 17 : 12, dazzling ? '#c9a2ff' : l > 4 ? '#6fd0ff' : tint || '#ff4a40');
+      line(
+        g,
+        m,
+        l > 4 ? 17 : 12,
+        dazzling ? '#c9a2ff' : l > 4 && !golden ? '#6fd0ff' : tint || '#ff4a40',
+      );
       g.globalAlpha = 1;
-      line(g, m, l > 4 ? 6 : 4, dazzling ? '#8a4fe0' : l > 4 ? '#3d8ac4' : tint || '#dc3a35');
+      line(
+        g,
+        m,
+        l > 4 ? 6 : 4,
+        dazzling ? '#8a4fe0' : l > 4 && !golden ? '#3d8ac4' : tint || '#dc3a35',
+      );
       line(g, m, 1.8, '#fff');
       dotE(m[1][0], m[1][1], 6, 6, '#fff');
     }
@@ -2677,24 +2705,30 @@ export function draw(t) {
         [o.x, o.y],
       ],
       3,
-      '#ff9dae',
+      shotColor('rubberband', '#ff9dae'),
     );
     g.globalAlpha = 1;
-    putMid('rubberband', o.x, o.y, o.rot, 0.55, variantOf('rubberband').c);
+    putMid('rubberband', o.x, o.y, o.rot, 0.55, shotTint('rubberband'));
   }
   for (const c of game.chairs) {
     const k = c.evo ? 'throne' : 'chair',
-      tint = variantOf('chair').c;
-    trail(c, c.evo ? '#ffd94a' : '#dff3ff', (o) => putMid(k, o.x, o.y, o.rot, c.size, tint));
+      tint = weaponTint('chair');
+    trail(c, c.evo ? '#ffd94a' : shotColor('chair', '#dff3ff'), (o) =>
+      putMid(k, o.x, o.y, o.rot, c.size, tint),
+    );
     putMid(k, c.x, c.y, c.rot, c.size, tint);
+    twinkle('chair', c.x, c.y, t);
     if (c.evo) light(c.x, c.y, 80, '#ffd94a', 0.4);
   }
   for (const c of game.cases) {
     shade(c.x, c.y + c.r + 8, c.r * 0.8);
     const k = c.evo ? 'trolley' : 'salescase',
-      tint = variantOf('briefcase').c;
-    trail(c, c.evo ? '#ffd94a' : '#ffe2b8', (o) => putMid(k, o.x, o.y, o.rot, c.size * 0.9, tint));
+      tint = weaponTint('briefcase');
+    trail(c, c.evo ? '#ffd94a' : shotColor('briefcase', '#ffe2b8'), (o) =>
+      putMid(k, o.x, o.y, o.rot, c.size * 0.9, tint),
+    );
     putMid(k, c.x, c.y, c.rot, c.size * 0.9, tint);
+    twinkle('briefcase', c.x, c.y, t);
     if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
   for (const e of game.foes) if (e.ring) drawRingMark(e);
@@ -2711,12 +2745,13 @@ export function draw(t) {
   for (const s of game.shots)
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
-      dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, s.c);
+      dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, shotColor('punch', s.c));
       dotE(s.x - s.size, s.y - 1.2 * s.size, 1.2 * s.size, 1.2 * s.size, 'rgba(255,255,255,.75)');
     } else {
       if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
       if (s.booster) light(s.x, s.y, 40, '#8ff0c8', 0.7);
-      const tint = { dart: variantOf('blaster').c, syringe: variantOf('syringe').c }[s.k];
+      /* the staples of a variant keep their own colour */
+      const tint = s.k === 'staple' && !hasGoldenShots(s.src) ? undefined : shotTint(s.src);
       putMid(s.k, s.x, s.y, s.rot, s.size * (s.pins ? 1.4 : 1), tint);
     }
   for (const s of game.bad)
@@ -2958,10 +2993,11 @@ function star(x, y) {
 /* Gust of the fan: curved lines run outwards in the cone, see src/game/fan.js */
 function drawGust(w) {
   const q = w.r / w.R,
-    cold = w.freeze > 0;
+    cold = w.freeze > 0,
+    golden = hasGoldenShots('fan');
   g.lineCap = 'round';
   g.globalAlpha = (1 - q * q) * 0.22;
-  g.fillStyle = cold ? '#6fd0ff' : '#dff3ff';
+  g.fillStyle = golden ? GOLD.color : cold ? '#6fd0ff' : '#dff3ff';
   g.beginPath();
   g.moveTo(w.x, w.y);
   g.arc(w.x, w.y, w.r, w.a - FAN.half, w.a + FAN.half);
@@ -2977,12 +3013,12 @@ function drawGust(w) {
     /* three pieces instead of a whole arc, so that nobody takes it for the mass email */
     for (const s of [-1, 0, 1]) {
       const a = w.a + s * FAN.half * 0.68;
-      g.strokeStyle = cold ? '#3d8ac4' : '#8fb4c9';
+      g.strokeStyle = golden ? '#c98210' : cold ? '#3d8ac4' : '#8fb4c9';
       g.lineWidth = width + 2.5;
       g.beginPath();
       g.arc(w.x, w.y, r - abs(s) * 8, a - FAN.half * 0.24, a + FAN.half * 0.24);
       g.stroke();
-      g.strokeStyle = cold ? '#c9f1ff' : '#fff';
+      g.strokeStyle = golden ? '#ffe98a' : cold ? '#c9f1ff' : '#fff';
       g.lineWidth = width - 1;
       g.stroke();
     }
@@ -2990,8 +3026,8 @@ function drawGust(w) {
   g.globalAlpha = 1;
   /* The device is only drawn once per volley: the fan in the hand, the air conditioning above the head */
   if (!w.first) return;
-  if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
-  else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, variantOf('fan').c);
+  if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, weaponTint('fan'));
+  else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, weaponTint('fan'));
 }
 
 /* Smaller than the player, so that nobody takes it for an enemy */
@@ -3007,7 +3043,8 @@ function drawCompanion(o, y, t) {
 
 /* Rubber ducks waddle and hop, a ring shows how far the squeak reaches */
 function drawDucks() {
-  const { c: tint, size = 1 } = variantOf('duck'),
+  const { size = 1 } = variantOf('duck'),
+    tint = weaponTint('duck'),
     k = game.p.w.duck > 5 ? 'coolduck' : 'duck';
   for (const q of game.ducks) {
     if (q.quack > 0) {
@@ -3034,17 +3071,19 @@ function drawDucks() {
       s * (1 - flat),
       tint || '',
     );
+    twinkle('duck', q.x, q.y, q.walk * 0.1);
   }
 }
 
 /* Trail of the graphics pen. All dabs of a colour are one shape, so that the overlaps don't show. */
 const PAINT_COLOR = '#9b6cf0',
-  RAINBOW = ['#ff5f7e', '#ff9a3c', '#ffd94a', '#5fd08a', '#4fb4ff', PAINT_COLOR];
+  RAINBOW = ['#ff5f7e', '#ff9a3c', '#ffd94a', '#5fd08a', '#4fb4ff', PAINT_COLOR],
+  GOLDEN_PAINT = ['#ffc629', '#ffd552'];
 function drawPaint() {
   const { ink, fills } = game;
   for (const f of fills) {
     g.globalAlpha = min(1, f.t / PAINT.show) * 0.6;
-    g.fillStyle = PAINT_COLOR;
+    g.fillStyle = shotColor('pen', PAINT_COLOR);
     g.beginPath();
     for (const o of f.points) g.lineTo(o.x, o.y + 10);
     g.closePath();
@@ -3053,7 +3092,11 @@ function drawPaint() {
     g.strokeStyle = '#fff';
     g.stroke();
   }
-  const colors = game.p.w.pen > 5 ? RAINBOW : [variantOf('pen').c || PAINT_COLOR],
+  const colors = hasGoldenShots('pen')
+      ? GOLDEN_PAINT
+      : game.p.w.pen > 5
+        ? RAINBOW
+        : [variantOf('pen').c || PAINT_COLOR],
     blob = (list, wider) => {
       g.beginPath();
       for (const o of list) {
@@ -3096,10 +3139,13 @@ function drawPaint() {
 /* Swing of the mop: a wiped trail that fades behind it, see src/game/mop.js */
 function drawSwing(w) {
   const now = mopAngle(w),
-    { c } = variantOf('mop'),
+    c = weaponTint('mop'),
     length = min(1.7, w.t * 12);
   g.lineCap = 'butt';
-  for (const [i, color] of ['#8fd4ee', '#dff3ff', '#fff'].entries()) {
+  const wiped = hasGoldenShots('mop')
+    ? [GOLD.color, '#ffe98a', '#fff']
+    : ['#8fd4ee', '#dff3ff', '#fff'];
+  for (const [i, color] of wiped.entries()) {
     const tail = now - w.dir * length * (1 - i * 0.25);
     g.globalAlpha = 0.3;
     g.strokeStyle = color;
@@ -3151,7 +3197,7 @@ function drawBellArea(q, t) {
       r = q.R * (0.4 + 0.6 * w);
     g.globalAlpha = (1 - w) * 0.7;
     dotE(q.x, q.y, r, r, '#fff3b0');
-    g.strokeStyle = '#ff8a3c';
+    g.strokeStyle = shotColor('bell', '#ff8a3c');
     g.lineWidth = 5;
     g.beginPath();
     g.arc(q.x, q.y, r, 0, TAU);
@@ -3172,8 +3218,9 @@ function drawBell(q, t) {
     y - sin(way * PI) * 45,
     landed && someEffects() ? sin(t * 42) * 0.12 : 0,
     q.evo ? 0.95 : 0.8,
-    variantOf('bell').c,
+    weaponTint('bell'),
   );
+  twinkle('bell', x, y - sin(way * PI) * 45, t);
 }
 
 /* Outline of a cone of the flashlight, added to the current path */
@@ -3188,7 +3235,7 @@ const lit = (e) => game.beams.some((q) => inBeam(q, e.x, e.y));
 function drawBeam(q) {
   const { x, y, highBeam } = game.p,
     c = g.createRadialGradient(x, y, 10, x, y, q.R),
-    color = highBeam ? '255,255,255' : '255,236,140',
+    color = hasGoldenShots('flashlight') ? '255,190,40' : highBeam ? '255,255,255' : '255,236,140',
     strength = highBeam ? 0.75 : 0.5;
   c.addColorStop(0, `rgba(${color},${strength})`);
   c.addColorStop(0.7, `rgba(${color},${strength * 0.55})`);
@@ -3209,7 +3256,7 @@ function drawTorch() {
   if (!game.beams.length) return;
   const { x, y } = game.p,
     [{ a, R }] = game.beams,
-    { c: tint } = variantOf('flashlight');
+    tint = weaponTint('flashlight');
   for (const q of game.beams)
     light(x + cos(q.a) * R * 0.45, y + sin(q.a) * R * 0.45, R * 0.6, '#ffe98a', 0.35);
   if (game.beams.length > 1) putMid('floodlight', x, y - 84, 0, 0.7, tint);
@@ -3235,9 +3282,9 @@ function drawSplash(q) {
   const w = 1 - q.t / SPLASH,
     r = SYRINGE.splash * (0.45 + 0.55 * w);
   g.globalAlpha = (1 - w) * 0.45;
-  dotE(q.x, q.y, r, r, '#8ff0c8');
+  dotE(q.x, q.y, r, r, shotColor('syringe', '#8ff0c8'));
   g.globalAlpha = 1 - w;
-  g.strokeStyle = '#2fa37c';
+  g.strokeStyle = hasGoldenShots('syringe') ? '#c98210' : '#2fa37c';
   g.lineWidth = 3;
   g.beginPath();
   g.arc(q.x, q.y, r, 0, TAU);
@@ -3251,7 +3298,7 @@ function drawNotes() {
     if (q.pop) {
       const w = 1 - q.pop / POP;
       g.globalAlpha = (1 - w) * 0.7;
-      g.strokeStyle = '#ffd3ea';
+      g.strokeStyle = shotColor('sticky', '#ffd3ea');
       g.lineWidth = 5 * (1 - w) + 1;
       g.beginPath();
       g.arc(q.x, q.y, q.R * (0.4 + 0.6 * w), 0, TAU);
@@ -3266,7 +3313,7 @@ function drawNotes() {
       q.y,
       q.rot + (hurry ? sin(q.t * 45) * 0.22 : 0),
       hurry ? 1.25 - q.t * 0.6 : 1,
-      q.k === 'pinknote' ? variantOf('sticky').c : undefined,
+      q.k === 'pinknote' || hasGoldenShots('sticky') ? shotTint('sticky') : undefined,
     );
   }
 }
@@ -3287,6 +3334,23 @@ function drawRing(p, y) {
     /* starts at the front, where the figure does not cover it */
     arc(TAU / 4, 1 - left / rollPause(), '#ffd94a', 3.5);
   } else arc(0, 1, left > 0 ? '#fff' : '#ffd94a', left > 0 ? 6 : 3.5);
+}
+
+/* Weapons that can be seen in the room anyway. Of the others there are only shots, so once golden the player holds them. */
+const VISIBLE = ['mugs', 'chair', 'briefcase', 'plant', 'fan', 'duck', 'mop', 'bell', 'flashlight'];
+function drawHeld(p, y) {
+  const { w } = game.character;
+  if (!p.w[w] || VISIBLE.includes(w) || !isGolden(w)) return;
+  const k = (p.w[w] > 5 && EI[w]) || WEAP[w].i,
+    [width, height] = ART[k];
+  putMid(k, p.x + p.fx * 17, y - 17, p.fx * 0.15, 26 / max(width, height), GOLD.tint);
+}
+/* Star that flashes now and then on a golden weapon that is thrown or placed as a whole, when its shots are golden too */
+function twinkle(weapon, x, y, t) {
+  if (!hasGoldenShots(weapon)) return;
+  light(x, y, 46, '#ffd94a', 0.4);
+  const q = calm ? 0.5 : (t * 1.3) % 1;
+  glint(g, x + 9, y - 11, 9 * sin(q * PI));
 }
 
 /* Player on the chair of the dodge roll, with speed lines behind */
@@ -3311,7 +3375,7 @@ function drawRoll(p, y) {
   g.globalAlpha = 1;
   const lean = calm ? 0 : p.fx * 0.1;
   put(p.k, 0, p.x, y - 20, lean, p.fx, 1, '', S.looks.outfit);
-  put('rollchair', 0, p.x, y, lean, p.fx);
+  put(rollingChair(), 0, p.x, y, lean, p.fx);
 }
 
 /* Swapped controls: ring around the player. It fills up as a warning and then runs down. */

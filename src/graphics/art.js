@@ -22,6 +22,12 @@ import {
 } from './primitives.js';
 import { bounce, stride } from './motion.js';
 
+/* Coloured area without an outline, d is an SVG path */
+function plain(c, f, d) {
+  c.fillStyle = f;
+  c.fill(new Path2D(d));
+}
+
 /* Tray with a plate, as carried by the guests in the queue */
 const servingTray = (c) => {
   box(c, -17, -25, 34, 7, 3, '#5b8fb0');
@@ -6608,6 +6614,169 @@ export const ART = {
       box(c, -33, -68, 11, 34, 5, '#f07f2e');
       box(c, -24, -32, 48, 12, 6, '#f07f2e');
       box(c, -20, -25, 40, 4, 2, '#c25a17', false);
+    },
+  ],
+  /* The other seats of the dodge roll, from achievements: orange as well */
+  rollstool: [
+    72,
+    72,
+    (c) => {
+      for (const x of [-20, 0, 20]) {
+        line(
+          c,
+          [
+            [0, -14],
+            [x, -7],
+          ],
+          5,
+        );
+        dot(c, x, -5, 4.5, '#fbf6e9', true);
+      }
+      line(
+        c,
+        [
+          [0, -28],
+          [0, -12],
+        ],
+        7,
+      );
+      trace(c, 'M-13-13Q0-9 13-13', '#d8d2e0', 3);
+      box(c, -22, -35, 44, 15, 7, '#f07f2e');
+      box(c, -18, -25, 36, 4, 2, '#c25a17', false);
+      trace(c, 'M-15-31H8', 'rgba(255,255,255,.55)', 2.2);
+    },
+  ],
+  rollexecutive: [
+    84,
+    92,
+    (c) => {
+      for (const x of [-23, 0, 23]) {
+        line(
+          c,
+          [
+            [0, -17],
+            [x, -8],
+          ],
+          6,
+        );
+        dot(c, x, -5.5, 5, '#ffd94a', true);
+      }
+      line(
+        c,
+        [
+          [0, -26],
+          [0, -14],
+        ],
+        8,
+      );
+      /* high padded back with a headrest */
+      box(c, -40, -78, 17, 50, 8, '#e8701f');
+      box(c, -41, -90, 19, 17, 8, '#f79044');
+      trace(c, 'M-37-60H-27M-37-46H-27', 'rgba(90,30,4,.55)', 1.8);
+      for (const y of [-53, -39]) dot(c, -32, y, 1.8, '#ffd94a');
+      box(c, -30, -34, 58, 15, 7, '#f07f2e');
+      box(c, -25, -24, 48, 4, 2, '#c25a17', false);
+      trace(c, 'M-20-30H14', 'rgba(255,255,255,.45)', 2.2);
+      /* armrest */
+      line(
+        c,
+        [
+          [13, -33],
+          [13, -44],
+        ],
+        5,
+      );
+      box(c, -14, -50, 34, 8, 4, '#c25a17');
+    },
+  ],
+  rollcart: [
+    86,
+    76,
+    (c) => {
+      for (const x of [-20, 20]) dot(c, x, -6, 5.5, '#fbf6e9', true);
+      line(
+        c,
+        [
+          [-26, -14],
+          [26, -14],
+        ],
+        5,
+        '#c25a17',
+      );
+      line(
+        c,
+        [
+          [-24, -28],
+          [-22, -12],
+        ],
+        5,
+        '#c25a17',
+      );
+      /* basket, wider at the top */
+      poly(
+        c,
+        [
+          [-31, -50],
+          [37, -50],
+          [28, -24],
+          [-25, -24],
+        ],
+        '#f07f2e',
+      );
+      trace(c, 'M-28-41H33M-26-33H30', '#fbe3c8', 2.2);
+      trace(c, 'M-18-48L-15-26M-5-48L-4-26M8-48L7-26M21-48L18-26', '#fbe3c8', 2.2);
+      /* handle behind the back */
+      line(
+        c,
+        [
+          [-31, -50],
+          [-38, -63],
+        ],
+        5,
+        '#c25a17',
+      );
+      box(c, -42, -70, 14, 8, 4, '#dc3a35');
+    },
+  ],
+  rollflames: [
+    100,
+    78,
+    (c) => {
+      for (const x of [-20, 0, 20]) {
+        line(
+          c,
+          [
+            [0, -16],
+            [x, -7],
+          ],
+          5,
+        );
+        dot(c, x, -5, 4.5, '#dc3a35', true);
+      }
+      line(
+        c,
+        [
+          [0, -24],
+          [0, -14],
+        ],
+        7,
+      );
+      /* flames shoot out behind the back */
+      curl(
+        c,
+        '#e8402a',
+        'M-22-74Q-34-76-46-70Q-39-66-37-61Q-43-61-49-55Q-41-53-38-47Q-43-46-47-39Q-34-36-22-37Z',
+      );
+      plain(
+        c,
+        '#ffd94a',
+        'M-22-68Q-32-69-38-67Q-32-62-31-57Q-36-57-40-54Q-33-51-31-45Q-35-44-37-41Q-29-41-22-42Z',
+      );
+      box(c, -30, -70, 11, 38, 5, '#f07f2e');
+      box(c, -25, -34, 50, 14, 6, '#f07f2e');
+      /* painted on like on a hot rod */
+      plain(c, '#ffd94a', 'M-23-21V-31Q-14-32-6-29Q-10-27-13-27Q-3-28 9-25Q0-23-6-23L2-21Z');
+      box(c, -20, -22, 40, 3, 1.5, '#c25a17', false);
     },
   ],
   throne: [

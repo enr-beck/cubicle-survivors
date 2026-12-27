@@ -124,7 +124,7 @@ test('Save and language are kept after reloading', async ({
   await expect(page.locator('#best')).toContainText('11:');
 });
 
-test('Outfits and companions from achievements are locked at first and then kept', async ({
+test('Outfits, companions, chairs and gold from achievements are locked at first and then kept', async ({
   page,
   server,
   press,
@@ -135,17 +135,23 @@ test('Outfits and companions from achievements are locked at first and then kept
   await expect(page.locator('#outfit-hardhat')).toContainText(de.achievements.forklift.name);
   await expect(page.locator('#companion-cat')).toBeDisabled();
   await page.evaluate(() => {
-    window.test.S.achievements = ['forklift', 'allstaff'];
+    window.test.S.achievements = ['forklift', 'allstaff', 'ambitious', 'masterpiece'];
     window.test.office();
   });
-  for (const id of ['#outfit-hardhat', '#companion-cat']) {
+  const earned = [
+    '#outfit-hardhat',
+    '#companion-cat',
+    '#chair-shoppingcart',
+    '#gilding-goldweapon',
+  ];
+  await expect(page.locator('#gilding-goldshots')).toBeDisabled();
+  for (const id of earned) {
     await press(page.locator(id));
     await expect(page.locator(id)).toHaveAttribute('aria-pressed', 'true');
   }
   await page.reload();
   await press(page.locator('#title .toshop'));
-  for (const id of ['#outfit-hardhat', '#companion-cat'])
-    await expect(page.locator(id)).toHaveAttribute('aria-pressed', 'true');
+  for (const id of earned) await expect(page.locator(id)).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Mementos fill the shelf on the start screen, a title stands below the name', async ({

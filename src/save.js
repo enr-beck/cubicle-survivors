@@ -56,9 +56,9 @@ export function loadCareer() {
     /* chosen stress level and the highest unlocked one per floor, see src/game/stress.js */
     stress: 0,
     maxStress: {},
-    /* outfits and floor coverings bought, outfit worn, floor covering per floor, companion and title.
+    /* outfits and floor coverings bought, outfit worn, floor covering per floor, companion, chair of the dodge roll, gilding and title.
        What comes with an achievement is not in owned, see src/game/looks.js. */
-    looks: { owned: [], outfit: '', floors: {}, companion: '', title: '' },
+    looks: { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '', title: '' },
     /* variants of the starting weapons bought and the one chosen per weapon, see src/game/variants.js */
     variants: { owned: [], chosen: {} },
     /* weapons that are not offered, see src/game/packing.js */
@@ -105,7 +105,7 @@ export function loadCareer() {
           const n = floor(+o.defeated?.[place]?.[k]);
           if (n > 0 && n < Infinity) S.defeated[place][k] = n;
         }
-      const { owned, outfit, floors, companion, title } = o.looks || {};
+      const { owned, outfit, floors, companion, chair, gilding, title } = o.looks || {};
       S.looks.owned = Object.values(LOOKS)
         .flatMap(Object.entries)
         .filter(([k, { by }]) => !by && owned?.includes?.(k))
@@ -115,6 +115,8 @@ export function loadCareer() {
         (S.looks.owned.includes(k) || S.achievements.includes(LOOKS[kind][k].by));
       if (usable('outfit', outfit)) S.looks.outfit = outfit;
       if (usable('companion', companion)) S.looks.companion = companion;
+      if (usable('chair', chair)) S.looks.chair = chair;
+      if (usable('gilding', gilding)) S.looks.gilding = gilding;
       if (usable('title', title)) S.looks.title = title;
       for (const k in PLACES) if (usable('floor', floors?.[k])) S.looks.floors[k] = floors[k];
       const { owned: bought, chosen } = o.variants || {};

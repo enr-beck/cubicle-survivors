@@ -2417,16 +2417,16 @@ dd {
   margin-top: 4px;
   flex: 1;
 }
-/* Outfits, floor coverings and companions */
+/* Outfits, floor coverings, companions, chairs and gilding */
 #shop section > p {
   margin: 0 0 12px;
 }
-:is(#outfits, #floors, #companions, #titles, #variants) {
+:is(#outfits, #floors, #companions, #chairs, #gildings, #titles, #variants) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 12px;
 }
-:is(#outfits, #floors, #companions, #titles, #variants) button {
+:is(#outfits, #floors, #companions, #chairs, #gildings, #titles, #variants) button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2437,14 +2437,14 @@ dd {
   border: 3px solid var(--ink);
   border-radius: 8px;
 }
-:is(#outfits, #floors, #companions, #titles, #variants) button:hover:enabled {
+:is(#outfits, #floors, #companions, #chairs, #gildings, #titles, #variants) button:hover:enabled {
   background: #fff6d2;
 }
-:is(#outfits, #floors, #companions, #titles, #variants) button:disabled {
+:is(#outfits, #floors, #companions, #chairs, #gildings, #titles, #variants) button:disabled {
   background: #efe7d3;
   cursor: default;
 }
-:is(#outfits, #floors, #companions, #titles, #variants) img {
+:is(#outfits, #floors, #companions, #chairs, #gildings, #titles, #variants) img {
   width: 100%;
   height: 96px;
   object-fit: contain;
@@ -2453,15 +2453,15 @@ dd {
 #floors img {
   object-fit: cover;
 }
-:is(#outfits, #floors, #companions, #titles, #variants) button:disabled img {
+:is(#outfits, #floors, #companions, #chairs, #gildings, #titles, #variants) button:disabled img {
   opacity: 0.6;
 }
-:is(#outfits, #floors, #companions, #titles, #variants) strong {
+:is(#outfits, #floors, #companions, #chairs, #gildings, #titles, #variants) strong {
   flex: 1;
   margin: 9px 6px 8px;
   font: 700 18px/1.1 var(--head);
 }
-:is(#outfits, #floors, #companions, #titles, #variants) em {
+:is(#outfits, #floors, #companions, #chairs, #gildings, #titles, #variants) em {
   padding: 4px 9px;
   font: 700 16px/1.2 var(--head);
   background: #e6dcc4;

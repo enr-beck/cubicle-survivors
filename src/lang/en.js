@@ -80,6 +80,12 @@ export default {
     companionTitle: 'Who is tagging along?',
     companionHint:
       'Follows you around and does nothing else. Companions only come with achievements.',
+    chairTitle: 'What do you roll on?',
+    chairHint:
+      'Your seat for the dodge roll. Only changes the look. Special ones only come with achievements.',
+    gildingTitle: 'Should your weapon shine?',
+    gildingHint:
+      'Only shows on the starting weapon at tier 3, so not in the daily shift. Gold only comes with achievements.',
     titleTitle: 'Which title do you hold?',
     titleHint:
       'It is on your staff badge below your name and changes nothing else. Titles only come with achievements.',
@@ -386,13 +392,15 @@ export default {
     count: (n, number) => (n === 1 ? 'Defeated once' : 'Defeated ' + number + ' times'),
     notHere: 'Not defeated here yet',
   },
-  /* Outfits, floor coverings and companions */
+  /* Outfits, floor coverings, companions, chairs and gilding */
   looks: {
     floorTitle: (place) => 'What is on the floor? (' + place + ')',
     active: {
       outfit: 'Wearing it',
       floor: 'Laid here',
       companion: 'Tagging along',
+      chair: 'Sitting on it',
+      gilding: 'In use',
       title: 'On your badge',
     },
     earn: (name) => 'Achievement “' + name + '”',
@@ -401,6 +409,8 @@ export default {
       outfit: (name, money) => 'outfit “' + name + '” and ' + money,
       floor: (name, money) => 'floor “' + name + '” and ' + money,
       companion: (name, money) => 'companion “' + name + '” and ' + money,
+      chair: (name, money) => 'seat “' + name + '” and ' + money,
+      gilding: (name, money) => '“' + name + '” and ' + money,
       title: (name, money) => 'title “' + name + '” and ' + money,
       memento: (name, money) => 'memento “' + name + '” and ' + money,
     },
@@ -439,6 +449,18 @@ export default {
       cat: 'Office cat',
       pottedplant: 'Potted plant on legs',
       ghost: 'Office ghost',
+    },
+    chair: {
+      none: 'Swivel chair',
+      officestool: 'Office stool',
+      executivechair: 'Executive chair',
+      shoppingcart: 'Shopping cart',
+      flamechair: 'Swivel chair with flames',
+    },
+    gilding: {
+      none: 'No gold',
+      goldweapon: 'Golden weapon',
+      goldshots: 'Golden weapon and shots',
     },
     title: {
       none: 'No title',

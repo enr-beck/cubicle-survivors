@@ -80,6 +80,12 @@ export default {
     companionTitle: '¿Quién te acompaña?',
     companionHint:
       'Te sigue a todas partes y no hace nada más. Los acompañantes solo se consiguen con logros.',
+    chairTitle: '¿Sobre qué ruedas?',
+    chairHint:
+      'Tu asiento para la voltereta. Solo cambia el aspecto. Los especiales solo se consiguen con logros.',
+    gildingTitle: '¿Quieres que brille tu arma?',
+    gildingHint:
+      'Solo se ve en el arma inicial de rango 3, así que no en el turno diario. El oro solo se consigue con logros.',
     titleTitle: '¿Qué título llevas?',
     titleHint:
       'Aparece en tu tarjeta de empleado debajo del nombre y no cambia nada más. Los títulos solo se consiguen con logros.',
@@ -410,13 +416,15 @@ export default {
     count: (n, number) => (n === 1 ? 'Derrotado una vez' : 'Derrotado ' + number + ' veces'),
     notHere: 'Aquí aún sin derrotar',
   },
-  /* Outfits, floor coverings and companions */
+  /* Outfits, floor coverings, companions, chairs and gilding */
   looks: {
     floorTitle: (place) => '¿Qué suelo ponemos? (' + place + ')',
     active: {
       outfit: 'Puesto',
       floor: 'Colocado',
       companion: 'Te acompaña',
+      chair: 'Elegido',
+      gilding: 'En uso',
       title: 'En tu tarjeta',
     },
     earn: (name) => 'Logro «' + name + '»',
@@ -425,6 +433,8 @@ export default {
       outfit: (name, money) => 'atuendo «' + name + '» y ' + money,
       floor: (name, money) => 'suelo «' + name + '» y ' + money,
       companion: (name, money) => 'acompañante «' + name + '» y ' + money,
+      chair: (name, money) => 'asiento «' + name + '» y ' + money,
+      gilding: (name, money) => '«' + name + '» y ' + money,
       title: (name, money) => 'título «' + name + '» y ' + money,
       memento: (name, money) => 'recuerdo «' + name + '» y ' + money,
     },
@@ -463,6 +473,18 @@ export default {
       cat: 'Gato de oficina',
       pottedplant: 'Maceta con patas',
       ghost: 'Fantasma de oficina',
+    },
+    chair: {
+      none: 'Silla giratoria',
+      officestool: 'Taburete de oficina',
+      executivechair: 'Sillón de jefe',
+      shoppingcart: 'Carrito de la compra',
+      flamechair: 'Silla giratoria con llamas',
+    },
+    gilding: {
+      none: 'Sin oro',
+      goldweapon: 'Arma de oro',
+      goldshots: 'Arma y proyectiles de oro',
     },
     title: {
       none: 'Sin título',

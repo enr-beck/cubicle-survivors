@@ -81,6 +81,12 @@ export default {
     companionTitle: 'Qui t’accompagne ?',
     companionHint:
       'Te suit partout et ne fait rien d’autre. Les compagnons s’obtiennent uniquement avec des succès.',
+    chairTitle: 'Sur quoi roules-tu ?',
+    chairHint:
+      'Ton siège pour la roulade. Ne change que l’apparence. Les sièges spéciaux s’obtiennent uniquement avec des succès.',
+    gildingTitle: 'Ton arme doit-elle briller ?',
+    gildingHint:
+      'Ne se voit que sur l’arme de départ au rang 3, donc pas pendant le service du jour. L’or s’obtient uniquement avec des succès.',
     titleTitle: 'Quel titre portes-tu ?',
     titleHint:
       'Il figure sur ton badge sous ton nom et ne change rien d’autre. Les titres s’obtiennent uniquement avec des succès.',
@@ -421,16 +427,25 @@ export default {
     count: (n, number) => 'Vaincu ' + number + ' fois',
     notHere: 'Pas encore vaincu ici',
   },
-  /* Outfits, floor coverings and companions */
+  /* Outfits, floor coverings, companions, chairs and gilding */
   looks: {
     floorTitle: (place) => 'Quel sol poser ici ? (' + place + ')',
-    active: { outfit: 'Porté', floor: 'Posé', companion: 'T’accompagne', title: 'Sur ton badge' },
+    active: {
+      outfit: 'Porté',
+      floor: 'Posé',
+      companion: 'T’accompagne',
+      chair: 'Choisi',
+      gilding: 'Utilisé',
+      title: 'Sur ton badge',
+    },
     earn: (name) => 'Succès « ' + name + ' »',
     /* in the list of achievements */
     reward: {
       outfit: (name, money) => 'tenue « ' + name + ' » et ' + money,
       floor: (name, money) => 'sol « ' + name + ' » et ' + money,
       companion: (name, money) => 'compagnon « ' + name + ' » et ' + money,
+      chair: (name, money) => 'siège « ' + name + ' » et ' + money,
+      gilding: (name, money) => '« ' + name + ' » et ' + money,
       title: (name, money) => 'titre « ' + name + ' » et ' + money,
       memento: (name, money) => 'souvenir « ' + name + ' » et ' + money,
     },
@@ -469,6 +484,18 @@ export default {
       cat: 'Chat de bureau',
       pottedplant: 'Plante en pot à pattes',
       ghost: 'Fantôme de bureau',
+    },
+    chair: {
+      none: 'Chaise de bureau',
+      officestool: 'Tabouret de bureau',
+      executivechair: 'Fauteuil de direction',
+      shoppingcart: 'Caddie',
+      flamechair: 'Chaise de bureau enflammée',
+    },
+    gilding: {
+      none: 'Sans or',
+      goldweapon: 'Arme en or',
+      goldshots: 'Arme et projectiles en or',
     },
     title: {
       none: 'Aucun titre',

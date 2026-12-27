@@ -81,6 +81,12 @@ export default {
     companionTitle: 'Wer läuft mit?',
     companionHint:
       'Läuft dir hinterher und tut sonst nichts. Begleiter bekommst du nur durch Erfolge.',
+    chairTitle: 'Worauf rollst du?',
+    chairHint:
+      'Dein Sitz für die Ausweichrolle. Ändert nur das Aussehen. Besondere bekommst du nur durch Erfolge.',
+    gildingTitle: 'Soll deine Waffe glänzen?',
+    gildingHint:
+      'Zeigt sich nur an der Startwaffe auf Stufe 3, also nicht in der täglichen Schicht. Gold bekommst du nur durch Erfolge.',
     titleTitle: 'Welchen Titel trägst du?',
     titleHint:
       'Steht auf dem Dienstausweis unter deinem Namen und ändert sonst nichts. Titel bekommst du nur durch Erfolge.',
@@ -407,13 +413,15 @@ export default {
     count: (n, number) => number + '-mal besiegt',
     notHere: 'Hier noch nicht besiegt',
   },
-  /* Outfits, floor coverings and companions */
+  /* Outfits, floor coverings, companions, chairs and gilding */
   looks: {
     floorTitle: (place) => 'Welcher Boden liegt hier? (' + place + ')',
     active: {
       outfit: 'Angezogen',
       floor: 'Verlegt',
       companion: 'Läuft mit',
+      chair: 'Fährt mit',
+      gilding: 'Im Einsatz',
       title: 'Steht auf dem Ausweis',
     },
     earn: (name) => 'Erfolg „' + name + '“',
@@ -422,6 +430,8 @@ export default {
       outfit: (name, money) => 'Outfit „' + name + '“ und ' + money,
       floor: (name, money) => 'Boden „' + name + '“ und ' + money,
       companion: (name, money) => 'Begleiter „' + name + '“ und ' + money,
+      chair: (name, money) => 'Sitz „' + name + '“ und ' + money,
+      gilding: (name, money) => '„' + name + '“ und ' + money,
       title: (name, money) => 'Titel „' + name + '“ und ' + money,
       memento: (name, money) => 'Andenken „' + name + '“ und ' + money,
     },
@@ -460,6 +470,18 @@ export default {
       cat: 'Bürokatze',
       pottedplant: 'Topfpflanze auf Beinen',
       ghost: 'Bürogeist',
+    },
+    chair: {
+      none: 'Schreibtischstuhl',
+      officestool: 'Bürohocker',
+      executivechair: 'Chefsessel',
+      shoppingcart: 'Einkaufswagen',
+      flamechair: 'Schreibtischstuhl mit Flammen',
+    },
+    gilding: {
+      none: 'Ohne Gold',
+      goldweapon: 'Goldene Waffe',
+      goldshots: 'Goldene Waffe und Geschosse',
     },
     title: {
       none: 'Kein Titel',

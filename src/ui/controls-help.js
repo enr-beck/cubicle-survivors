@@ -2,6 +2,7 @@
 import { $ } from '../util.js';
 import { texts } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';
+import { rollingChair } from '../game/looks.js';
 import { show } from './screens.js';
 
 const keys = (list) => list.map((k) => `<kbd>${k}</kbd>`).join('');
@@ -9,7 +10,8 @@ const keys = (list) => list.map((k) => `<kbd>${k}</kbd>`).join('');
 $('toControls').onclick = () => {
   $('moveKeys').innerHTML = keys(texts.ui.moveKeys) + '<i></i>' + keys('←↑↓→'.split(''));
   $('dodgeKeys').innerHTML =
-    keys([texts.ui.spaceKey]) + `<kbd class="pad">A</kbd><img src="${icon('rollchair')}" alt="" />`;
+    keys([texts.ui.spaceKey]) +
+    `<kbd class="pad">A</kbd><img src="${icon(rollingChair())}" alt="" />`;
   show('controls');
   $('controls').scrollTop = 0;
 };

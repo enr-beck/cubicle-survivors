@@ -399,11 +399,11 @@ Every boss has an achievement of its own (Enrico, 2026-12-26). Names and rewards
 - **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200, the appraisal €125, the management consultants €225 and the tow truck €250. Since 2026-12-27, five of them bring about half as much and an outfit instead, see [looks from achievements](#looks-from-achievements), and the other twelve a [memento](#mementos-and-titles).
 
 ## Achievements for skill and long-term goals
-Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-27). Conditions, names, rewards and drawings are suggestions by Claude. Together they brought €3,950 at first, since the [titles](#mementos-and-titles) €3,175.
+Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-27). Conditions, names, rewards and drawings are suggestions by Claude. Together they brought €3,950 at first, since they bring seats and [titles](#mementos-and-titles) too €2,725.
 
 | Achievement | Condition | Brings |
 |---|---|---|
-| Standing your ground | Final boss without a dodge roll from its arrival on | €150 |
+| Standing your ground | Final boss without a dodge roll from its arrival on | €75, office stool |
 | By the skin of your teeth | At most 10 health when the final boss falls | €100, title |
 | Under your own steam | Win without a promoted weapon | €125, title |
 | Minimalist | Win without gear | €250, title |
@@ -411,10 +411,10 @@ Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-
 | Burnout? Never heard of it | Win with stress 8 | €500, flaming hair |
 | Impressive résumé | Promote every weapon once | €500, mortarboard |
 | Met everyone | Defeat everyone in the enemy overview | €500, office ghost |
-| Tinkerer | Win with both variants of the same starting weapon | €300 |
+| Tinkerer | Win with both variants of the same starting weapon | €150, swivel chair with flames |
 | Regular | Daily shift on 7 different days | €100, title |
-| Target reached | Hit a performance target with the highest stake | €250 |
-| Time in lieu | 5 hours of overtime, which are five minutes of play | €200 |
+| Target reached | Hit a performance target with the highest stake | €125, shopping cart |
+| Time in lieu | 5 hours of overtime, which are five minutes of play | €100, executive chair |
 
 - **On every floor:** wins count on any floor and workday, unlike the older ones for the open-plan office.
 - **Marathon:** only "Standing your ground" counts there, for every final boss. The others need a won workday or daily shift.
@@ -974,11 +974,20 @@ Some achievements that only brought money now also unlock something for the look
 | Clean sweep | Red carpet | €500 | €250 |
 | Company outing | Office cat | €1,000 | €500 |
 | Green thumb | Potted plant on legs | €200 | €100 |
+| Standing your ground | Office stool | €150 | €75 |
+| Time in lieu | Executive chair | €200 | €100 |
+| Target reached | Shopping cart | €250 | €125 |
+| Tinkerer | Swivel chair with flames | €300 | €150 |
+| Masterpiece | Golden weapon | €500 | €250 |
+| Office armoury | Golden weapon and shots | €1,000 | €500 |
 
 - **Only earned:** they are not for sale. The HR office shows them from the beginning, with the achievement they come with.
-- **Money cut, not gone:** about half, €1,975 less in total. Small achievements from the first runs stay as they are, because the money is needed for the shop at the beginning.
+- **Money cut, not gone:** about half, €3,175 less in total. Small achievements from the first runs stay as they are, because the money is needed for the shop at the beginning.
 - **Also for earlier achievements:** nothing about owning them is saved, whoever has the achievement has the item (`by` in `src/data/looks.js`).
 - **Companions:** walk exactly where the player walked and sit down when the player stands still. Enemies, weapons and rules ignore them. One at a time, also in the daily shift.
+- **Seats for the dodge roll:** all of them are orange and upright like the first one, so that nobody takes them for the blue chairs of the weapon.
+- **Gold:** only on the starting weapon at tier 3, so never in the daily shift. It covers the colour of a workshop variant. It is put on right away when earned and can be taken off in the HR office, everything else has to be chosen there.
+- **Weapon and shots:** "Golden weapon" gilds the picture and whatever is thrown or placed as a whole, such as mugs, chairs and ducks. Of weapons that only shoot, the character holds a small golden one. "Golden weapon and shots" adds staples, beams, puddles, paint and so on, and stars on what was already golden. The wet floor of the floor polisher stays blue, because large golden areas would hide dangers.
 
 ### Mementos and titles
 Twenty more achievements that only brought money now bring something of their own (Enrico, 2026-12-27). Which item belongs to which achievement, the names, drawings and amounts are suggestions by Claude.

@@ -3,6 +3,7 @@
 import { TAU, sin, cos, min, max, exp, abs, floor, hypot, ceil } from '../util.js';
 import { g, calm, cam, shaking, W, Z } from '../canvas.js';
 import { game } from '../state.js';
+import { hasGoldenShots } from '../game/looks.js';
 import { putPiece } from './sprites.js';
 import { allEffects, someEffects } from './level.js';
 import { LAMPS } from '../game/map.js';
@@ -110,6 +111,7 @@ export function drawBits() {
 const MUZZLES = {
   stapler: { from: 25, size: 30, colors: ['#ffb02e', '#ffe98a', '#fff'], glow: '#ffd98a' },
   blaster: { from: 27, size: 33, colors: ['#ff7a2e', '#ffc44a', '#fff6d0'], glow: '#ffa85a' },
+  gold: { from: 26, size: 36, colors: ['#e89a12', '#ffd94a', '#fffbe0'], glow: '#ffd94a' },
 };
 /* Outline of a flash that points to the right: a long tip in front, short ones at the sides */
 const FLASH = [
@@ -129,7 +131,7 @@ const FLASH = [
 
 export function drawMuzzles() {
   for (const { k, angles, t, n } of game.muzzles) {
-    const { from, size, colors, glow } = MUZZLES[k],
+    const { from, size, colors, glow } = MUZZLES[hasGoldenShots(k) ? 'gold' : k],
       q = 1 - t / n,
       /* many at once are smaller and further out, so that the player stays visible */
       many = angles.length > 1,
