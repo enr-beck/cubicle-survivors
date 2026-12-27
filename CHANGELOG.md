@@ -7,13 +7,13 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.123] - 2026-12-27
 
 ### Added
-- Developer: a new character with the Rubber Duck, a companion that waddles to the enemies on its own and squeaks at them. Promoted, it becomes the Duck Squad with eight ducks. You unlock the weapon by defeating the hacker. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- Graphic designer: a new character with the Graphics Pen, which leaves a sticky trail of paint as you walk. With its promotion, the Fill Tool, a closed loop fills up and hits everyone inside. You unlock the weapon by winning in the canteen. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- Two pieces of gear: with the Energy Drink the dodge roll recharges sooner, with the Print Approval all weapons deal more damage to bosses. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- Workshop: Ducklings and Giant Duck for the Rubber Duck, Fineliner and Broad Brush for the Graphics Pen. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
+- Developer: a new character with the Rubber Duck, a companion that waddles to the enemies on its own and squeaks at them. Promoted, it becomes the Duck Squad with eight ducks. You unlock the weapon by defeating the hacker. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+- Graphic designer: a new character with the Graphics Pen, which leaves a sticky trail of paint as you walk. With its promotion, the Fill Tool, a closed loop fills up and hits everyone inside. You unlock the weapon by winning in the canteen. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+- Two pieces of gear: with the Energy Drink the dodge roll recharges sooner, with the Print Approval all weapons deal more damage to bosses. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+- Workshop: Ducklings and Giant Duck for the Rubber Duck, Fineliner and Broad Brush for the Graphics Pen. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
 
 ### Changed
-- "Password changed" and "Clean plate" now unlock the two new weapons instead of bringing €150 and €300. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
+- "Password changed" and "Clean plate" now unlock the two new weapons instead of bringing €150 and €300. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
 
 ## [0.1.122] - 2026-12-27
 
