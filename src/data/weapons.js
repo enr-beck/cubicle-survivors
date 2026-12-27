@@ -257,6 +257,37 @@ export const WEAP = {
       [3, 46, 1.6, 140],
     ],
   },
+  /* heal: health for every syringe that hits. The vaccine of the super weapon splashes, see SYRINGE. */
+  syringe: {
+    i: 'syringe',
+    mate: 'firstaid',
+    requires: 'queue',
+    fields: ['count', 'dmg', 'cd', 'pierce', 'heal'],
+    s: [
+      [1, 24, 0.9, 1, 0.2],
+      [1, 32, 0.86, 1, 0.25],
+      [2, 31, 0.84, 1, 0.25],
+      [2, 41, 0.78, 2, 0.3],
+      [3, 45, 0.72, 2, 0.3],
+      [4, 50, 0.4, 2, 0.3],
+    ],
+  },
+  /* cd: seconds between two hits of the light, width: angle of the cone in degrees. The super weapon has a second
+     cone behind you, see LIGHT. */
+  flashlight: {
+    i: 'flashlight',
+    mate: 'camera',
+    requires: 'dog',
+    fields: ['count', 'dmg', 'cd', 'reach', 'width'],
+    s: [
+      [1, 13, 0.4, 150, 55],
+      [1, 17, 0.4, 165, 60],
+      [1, 23, 0.38, 180, 65],
+      [1, 30, 0.36, 195, 72],
+      [1, 38, 0.34, 215, 80],
+      [2, 46, 0.3, 270, 95],
+    ],
+  },
 };
 export const EI = {
   mugs: 'thermo',
@@ -270,6 +301,8 @@ export const EI = {
   pen: 'filltool',
   mop: 'polisher',
   bell: 'gong',
+  syringe: 'jetinjector',
+  flashlight: 'floodlight',
 };
 /* Flight of the briefcase: out seconds to the turning point, on the way back it gets faster by pull per second, at most speed.
    drag: share of its speed at which the wheeled suitcase drags enemies along. */
@@ -312,6 +345,13 @@ export const MOP = { sweep: 0.2, half: 1.6, wetSize: 0.8, wet: 2.2 };
 /* Desk bells: they land up to throw pixels away after fly seconds, ring for last seconds and burst. Enemies within
    lure times their reach walk to them, bosses don't. The gong bursts rings times, again seconds apart. */
 export const BELL = { throw: 150, fly: 0.3, last: 1.5, lure: 2.2, rings: 3, again: 0.45 };
+/* Syringes: range in which they look for enemies, flying speed and radius. The vaccine of the jet injector hits everyone
+   within splash pixels of whoever is hit with this share of the damage. shown: health that has to add up for a number. */
+export const SYRINGE = { range: 480, speed: 520, r: 9, splash: 62, share: 0.5, shown: 2 };
+/* Flashlight: turn: how fast it follows the way you walk, in radians per second, push: knockback of a hit.
+   Everyone it hits is dazzled for dazzle seconds: they walk at slow times their speed and don't get any closer to
+   their next attack, except for bosses. */
+export const LIGHT = { turn: 9, push: 25, dazzle: 0.6, slow: 0.55 };
 /* Status effects: by causes the status for last seconds, weapons then deal WEAK_POINT times the damage.
    Bosses take the extra damage too, but are neither slowed down nor confused.
    burn: share of the puddle's damage that keeps burning, a hit every so many seconds. */
@@ -418,10 +458,24 @@ export const VARIANTS = {
     cowbell: { c: '#b9825a', times: { reach: 1.3, dmg: 1.3, cd: 1.6 } },
     bikebell: { c: '#6fb0e8', times: { cd: 0.7, dmg: 0.85, reach: 0.8 }, fuse: 0.6 },
   },
+  syringe: {
+    insulinpen: { c: '#5b8bd0', times: { cd: 0.5, dmg: 0.52, heal: 0.6 }, size: 0.8 },
+    horsesyringe: {
+      c: '#d9a04a',
+      times: { dmg: 1.7, cd: 1.8, heal: 2 },
+      plus: { pierce: 2 },
+      size: 1.6,
+    },
+  },
+  flashlight: {
+    headlamp: { c: '#5fb573', times: { width: 1.7, reach: 0.8, dmg: 0.85 } },
+    longtorch: { c: '#d0584a', times: { reach: 1.35, width: 0.6, dmg: 1.35 } },
+  },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
    push (knockback of all weapons), roll (recharging the dodge roll), bossDmg (damage to bosses), crit (chance)
-   and foeSlow (speed of enemies within NEARBY), hitPause in seconds,
+   foeSlow (speed of enemies within NEARBY) and fresh (damage to enemies with full health), hitPause in seconds,
+   levelHeal as health for every level reached,
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
@@ -484,6 +538,16 @@ export const PASS = {
     i: 'badge',
     gives: { hitPause: 0.05 },
     requires: 'mailroom',
+  },
+  firstaid: {
+    i: 'firstaid',
+    gives: { levelHeal: 3 },
+    requires: 'queue',
+  },
+  camera: {
+    i: 'camera',
+    gives: { fresh: 20 },
+    requires: 'dog',
   },
 };
 /* Wet floor sign: enemies this close to the player are slower, bosses are not */

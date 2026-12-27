@@ -39,9 +39,11 @@ const CURRENT = {
   spin: (n) => n,
   push: (n) => n * pushFactor(),
   targets: (n) => n,
+  heal: (n) => n,
+  width: (n) => n,
 };
-/* Seconds and turns per second need decimals, everything else is shown as a whole number */
-const DECIMALS = ['cd', 'duration', 'spin'];
+/* Seconds, turns per second and healing need decimals, everything else is shown as a whole number */
+const DECIMALS = ['cd', 'duration', 'spin', 'heal'];
 const rounded = (field, n) =>
   DECIMALS.includes(field) ? Math.round(n * 100) / 100 : Math.round(n);
 

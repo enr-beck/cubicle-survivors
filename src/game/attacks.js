@@ -2,7 +2,7 @@
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
-import { BELL, STICKY } from '../data/weapons.js';
+import { BELL, STICKY, SYRINGE } from '../data/weapons.js';
 import { sfx } from '../sound.js';
 import {
   fromGear,
@@ -24,6 +24,8 @@ import { huntDucks } from './duck.js';
 import { paintTrail } from './paint.js';
 import { swingMop } from './mop.js';
 import { throwBell } from './bell.js';
+import { throwSyringes } from './syringe.js';
+import { shine } from './flashlight.js';
 import { muzzleFlash } from './debris.js';
 
 export function fire(dt) {
@@ -90,6 +92,10 @@ export function fire(dt) {
     }
     if (k === 'pen') {
       paintTrail(dt, s, evo);
+      continue;
+    }
+    if (k === 'flashlight') {
+      shine(dt, s);
       continue;
     }
     if (game.p.cd[k] > 0) continue;
@@ -390,6 +396,22 @@ export function fire(dt) {
           fuse: variant.fuse,
           more,
         });
+      game.p.cd[k] = s[2] * mulC();
+    }
+    if (k === 'syringe') {
+      if (!target(SYRINGE.range)) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      throwSyringes(s[0], {
+        d: s[1],
+        pierce: s[3],
+        heal: s[4],
+        splash: evo,
+        size: variant.size,
+        booster: nthUse(k) && special(k),
+      });
+      sfx('shot');
       game.p.cd[k] = s[2] * mulC();
     }
     if (k === 'mail') {

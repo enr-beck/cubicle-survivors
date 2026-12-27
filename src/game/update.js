@@ -31,6 +31,7 @@ import {
   mealFactor,
   healed,
   stressFactor,
+  levelHeal,
 } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
@@ -41,6 +42,7 @@ import { updateNotes } from './sticky.js';
 import { hold, updateGusts } from './fan.js';
 import { updateSwings } from './mop.js';
 import { updateBells } from './bell.js';
+import { inject, updateSplashes } from './syringe.js';
 import { nthUse, scraps, special } from './specials.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
@@ -365,6 +367,7 @@ export function update(dt) {
         const q = hypot(s.vx, s.vy) || 1;
         hit(e, s.pins ? pin(s, e) : s.d, s.src, (s.vx / q) * 75, (s.vy / q) * 75);
         if (e.dead && s.src === 'punch') scatter(s, e);
+        if (s.k === 'syringe') inject(s, e);
         if (s.bounce > 0 && ricochet(s)) return false;
         if (s.pc-- <= 0) {
           s.t = 0;
@@ -416,6 +419,7 @@ export function update(dt) {
   updateGusts(dt);
   updateSwings(dt);
   updateBells(dt);
+  updateSplashes(dt);
   updateStatus(dt);
   for (const o of game.bands) {
     o.t -= dt;
@@ -601,7 +605,7 @@ export function update(dt) {
     game.p.need = game.marathon
       ? MARATHON.xp
       : floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
-    game.p.hp = min(game.p.mh, game.p.hp + healed(4));
+    game.p.hp = min(game.p.mh, game.p.hp + healed(levelHeal()));
     offer(texts.offers.levelUp(game.p.lv), cardsAt(game.p.lv));
   }
 }

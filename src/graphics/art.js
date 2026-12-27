@@ -6990,6 +6990,123 @@ export const ART = {
       },
     }),
   ],
+  /* Grey swept-back hair, round glasses, white coat with a stethoscope and a head mirror */
+  doctor: [
+    64,
+    76,
+    person({
+      shirt: '#f4f6fa',
+      dim: '#d5dcea',
+      legs: '#3d8ac4',
+      skin: '#c98f68',
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-7, -37],
+            [8, -37],
+            [0.5, -23],
+          ],
+          '#6fc7c0',
+        );
+        box(c, 4, -25, 8, 8, 1.5, '#fff');
+        for (const [w, color] of [
+          [5, INK],
+          [2.4, '#4b4562'],
+        ]) {
+          c.save();
+          c.lineWidth = w;
+          c.strokeStyle = color;
+          c.stroke(new Path2D('M-8-37Q-9-27-4-25M9-37Q10-29 4-27M-4-25Q0-23-3-18'));
+          c.restore();
+        }
+        dot(c, -3, -17.5, 3.4, '#c9c4cf', true);
+      },
+      detail: (c) => {
+        trace(c, 'M.5-23V-15', 'rgba(42,22,74,.5)', 1.6);
+        trace(c, 'M8-24v5M5.5-21.5h5', '#dc3a35', 2);
+      },
+      hair: (c) => {
+        curl(
+          c,
+          '#aab0bd',
+          'M-16-46Q-21-53-16-61Q-9-69 3-68Q18-68 18-55Q19-49 15-46Q15-54 11-59Q-2-62-11-57Q-14-52-16-46Z',
+        );
+      },
+      top: (c) => {
+        for (const x of [-4.5, 8.5]) {
+          c.save();
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(x, -48, 6, 0, TAU);
+          c.stroke();
+          c.restore();
+        }
+        trace(c, 'M1.5-48.6h1', INK, 2);
+        line(
+          c,
+          [
+            [-16, -59],
+            [18, -59],
+          ],
+          4,
+        );
+        dot(c, 2, -62, 6.5, '#dff3ff', true);
+        dot(c, 2, -62, 1.8, INK);
+      },
+    }),
+  ],
+  /* Dark blue uniform with a tie and a radio, peaked cap with a golden badge, big moustache */
+  guard: [
+    68,
+    78,
+    person({
+      wide: 2,
+      shirt: '#4a5a9a',
+      dim: '#38467c',
+      legs: '#2f3554',
+      skin: '#eebd98',
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-6, -37],
+            [8, -37],
+            [1, -29],
+          ],
+          '#dfe5f0',
+        );
+        poly(
+          c,
+          [
+            [-1, -34],
+            [3.5, -34],
+            [4, -21],
+            [1, -18],
+            [-2, -21],
+          ],
+          '#2a2440',
+        );
+        box(c, -15, -19, 30, 5.5, 2, '#2a2440');
+        box(c, -3, -19.5, 7, 6.5, 1.5, '#ffd94a');
+        /* radio on the shoulder */
+        box(c, -14, -36, 6, 9, 1.5, '#3a3550');
+        trace(c, 'M-12-36V-41', INK, 2.6);
+        curl(c, '#ffd94a', 'M7-32L13-32L13-27Q10-23 7-27Z');
+      },
+      detail: (c) => trace(c, 'M-12.5-33h3M-12.5-31h3', '#8ff0a8', 1.2),
+      hair: (c) => curl(c, '#6b4a34', 'M-16-46Q-18-57-12-58L14-58Q19-57 17-46L13-50V-55H-12V-50Z'),
+      hat: (c) => {
+        curl(c, '#4a5a9a', 'M-17-59Q-23-70-14-74Q1-79 16-74Q25-70 19-59Z');
+        box(c, -17, -63, 36, 6, 2, '#2a2440');
+        curl(c, '#1f1a24', 'M-4-57Q9-61 23-56Q20-52 9-53.5Q1-54-4-57Z');
+        curl(c, '#ffd94a', 'M-3-72L7-72L7-66Q2-61-3-66Z');
+      },
+      top: (c) => {
+        curl(c, '#6b4a34', 'M2-43.5Q-3-46-8-41Q-4-38 2-40Q8-38 12-41Q7-46 2-43.5Z');
+      },
+    }),
+  ],
   stapler: [
     60,
     44,
@@ -8646,6 +8763,167 @@ export const ART = {
       dot(c, -8, -19.5, 3.4, '#e0a37c');
       box(c, -12.5, -15, 9, 5, 2, '#e0705c', false);
       trace(c, 'M3-23h11M3-18h11M3-13h7', 'rgba(42,22,74,.55)', 2);
+    },
+  ],
+  /* The needle points up, that is the way it flies */
+  syringe: [
+    30,
+    66,
+    (c) => {
+      line(
+        c,
+        [
+          [0, -62],
+          [0, -46],
+        ],
+        4.4,
+      );
+      line(
+        c,
+        [
+          [0, -61],
+          [0, -46],
+        ],
+        1.8,
+        '#dfe5f0',
+      );
+      box(c, -3, -49, 6, 6, 1.5, '#8c8494');
+      box(c, -2.5, -17, 5, 12, 1, '#c9c4cf');
+      box(c, -8, -7, 16, 5, 2, '#dc3a35');
+      box(c, -8, -44, 16, 27, 3, '#f4f6fa');
+      box(c, -5.5, -34, 11, 15, 1.5, '#4fd0a0', false);
+      box(c, -10, -20, 20, 4.5, 2, '#dc3a35');
+      trace(c, 'M2-40h4M3.5-35h2.5M2-30h4M3.5-25h2.5', 'rgba(42,22,74,.6)', 1.4);
+      trace(c, 'M-5-40V-24', 'rgba(255,255,255,.85)', 2);
+    },
+  ],
+  jetinjector: [
+    66,
+    60,
+    (c) => {
+      curl(c, '#4b4562', 'M6-26L20-26L16-5Q10-2 5-6Z');
+      box(c, -6, -23, 13, 8, 4, '#c9c4cf');
+      box(c, -31, -37, 10, 7, 2, '#8c8494');
+      box(c, -24, -42, 47, 17, 6, '#f4f6fa');
+      box(c, 14, -40, 8, 13, 3, '#dc3a35', false);
+      box(c, -10, -57, 14, 18, 4, '#dff3ff');
+      box(c, -7.5, -50, 9, 9.5, 2, '#4fd0a0', false);
+      box(c, -8, -59, 10, 5, 2, '#dc3a35');
+      trace(c, 'M-19-38H8', '#fff', 2.4);
+      trace(c, 'M-14-35.5v7M-17.5-32h7', '#dc3a35', 2.6);
+    },
+  ],
+  /* Shines upwards, that is the way it is held during the run */
+  flashlight: [
+    44,
+    66,
+    (c) => {
+      for (const x of [-14, 0, 14])
+        line(
+          c,
+          [
+            [x * 0.9, -51],
+            [x * 1.25, -61 + Math.abs(x) * 0.2],
+          ],
+          3.4,
+          '#ffd94a',
+        );
+      box(c, -6.5, -31, 13, 29, 4, '#3d6fc4');
+      poly(
+        c,
+        [
+          [-13, -46],
+          [13, -46],
+          [6.5, -29],
+          [-6.5, -29],
+        ],
+        '#3d6fc4',
+      );
+      dot(c, 0, -46, 13, '#fff3b0', true, 4.5);
+      box(c, -3, -24, 6, 7, 2, '#dc3a35');
+      trace(c, 'M-4-12h8M-4-8h8', DIM, 1.8);
+      trace(c, 'M-8.5-41L-4-29V-6', 'rgba(255,255,255,.55)', 1.8);
+    },
+  ],
+  floodlight: [
+    68,
+    64,
+    (c) => {
+      line(
+        c,
+        [
+          [0, -38],
+          [0, -8],
+        ],
+        8,
+      );
+      line(
+        c,
+        [
+          [0, -38],
+          [0, -8],
+        ],
+        4,
+        '#8c8494',
+      );
+      box(c, -16, -9, 32, 7, 3, '#4b4562');
+      for (const s of [-1, 1]) {
+        c.save();
+        c.translate(s * 14, -42);
+        c.rotate(s * 0.25);
+        box(c, -13, -14, 26, 27, 4, '#ffb02e');
+        box(c, -9, -10, 18, 19, 2, '#fff3b0');
+        trace(c, 'M0-10v19M-9-.5h18', 'rgba(42,22,74,.35)', 1.6);
+        trace(c, 'M-6-7h4', '#fff', 2.6);
+        c.restore();
+      }
+    },
+  ],
+  firstaid: [
+    58,
+    52,
+    (c) => {
+      curl(c, '#8c8494', 'M-11-37V-45Q-11-48-8-48H8Q11-48 11-45V-37H6V-43H-6V-37Z');
+      box(c, -25, -38, 50, 34, 5, '#dc3a35');
+      box(c, -25, -38, 50, 9, 4, '#f0645c', false);
+      dot(c, 0, -20, 12, '#fff', true);
+      box(c, -2.8, -28, 5.6, 16, 1, '#3aa05a', false);
+      box(c, -8, -22.8, 16, 5.6, 1, '#3aa05a', false);
+      box(c, -20, -31, 6, 5, 1.5, '#ffd94a');
+      box(c, 14, -31, 6, 5, 1.5, '#ffd94a');
+    },
+  ],
+  camera: [
+    62,
+    52,
+    (c) => {
+      box(c, 20, -46, 8, 36, 2, '#8c8494');
+      line(
+        c,
+        [
+          [21, -20],
+          [4, -28],
+        ],
+        8,
+      );
+      line(
+        c,
+        [
+          [21, -20],
+          [4, -28],
+        ],
+        4,
+        '#c9c4cf',
+      );
+      c.save();
+      c.translate(-6, -33);
+      c.rotate(-0.22);
+      box(c, -14, -9, 32, 18, 5, '#f4f6fa');
+      box(c, -18, -12, 38, 6, 3, '#3d8ac4');
+      box(c, -21, -6.5, 10, 14, 3, '#4b4562');
+      dot(c, -17, 0.5, 3.4, '#6fd0ff');
+      dot(c, 12, 2, 2.4, '#ff4a40');
+      c.restore();
     },
   ],
   pinknote: stickyNote('#ff7ab8', '#c94a88'),

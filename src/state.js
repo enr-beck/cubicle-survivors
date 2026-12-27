@@ -43,6 +43,10 @@ export const game = {
   wet: [],
   /* Desk bells, see src/game/bell.js */
   bells: [],
+  /* Vaccine of the jet injector, see src/game/syringe.js */
+  splashes: [],
+  /* Cones of the flashlight, see src/game/flashlight.js */
+  beams: [],
   /* Sticky notes in flight and on enemies, see src/game/sticky.js */
   notes: [],
   boss: null,
@@ -211,6 +215,8 @@ export function clearRoom() {
     'swings',
     'wet',
     'bells',
+    'splashes',
+    'beams',
     'bands',
     'plants',
     'litter',
@@ -268,8 +274,15 @@ export const healed = (n) => n * stressFactor('heal');
 
 /* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
 /* Values without any bonus: speed, healing per second, pickup range, seconds without damage after a hit
-   and chance of a critical hit in percent */
-export const BASE = { speed: 158, healing: 0.15, pickup: 62, hitPause: 0.45, crit: 8 };
+   chance of a critical hit in percent and health for reaching a level */
+export const BASE = {
+  speed: 158,
+  healing: 0.15,
+  pickup: 62,
+  hitPause: 0.45,
+  crit: 8,
+  levelHeal: 4,
+};
 export const mulD = () =>
   gearFactor('dmg') *
   (1 + fromShop('glasses') / 100) *
@@ -309,6 +322,10 @@ export const rollFactor = () =>
   (1 - (shop('insoles') * UPGRADES.insoles.roll) / 100) * gearFactor('roll');
 /* Wet floor sign: speed of enemies near the player */
 export const foeSpeedFactor = () => gearFactor('foeSlow');
+/* Security camera: more damage to enemies nobody has hurt yet */
+export const freshFactor = () => gearFactor('fresh');
+/* First aid kit: every new level heals more */
+export const levelHeal = () => BASE.levelHeal + fromGear('levelHeal');
 /* Dismissals on top of the one everyone has */
 export const extraVetoes = () => shop('veto') + (game.character.vetoes || 0);
 /* Cards to pick from when reaching this level */

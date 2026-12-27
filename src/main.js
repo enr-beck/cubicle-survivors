@@ -109,6 +109,9 @@ if (location.hash === '#test')
     get bells() {
       return game.bells;
     },
+    get beams() {
+      return game.beams;
+    },
     get notes() {
       return game.notes;
     },

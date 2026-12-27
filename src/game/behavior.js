@@ -5,7 +5,7 @@ import { ELITE } from '../data/days.js';
 import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { NEARBY } from '../data/weapons.js';
+import { LIGHT, NEARBY } from '../data/weapons.js';
 import { foeSpeedFactor, game } from '../state.js';
 import { solid } from './map.js';
 import { boardMove } from './board.js';
@@ -142,7 +142,9 @@ export function brain(e, dt) {
   const goal = e.role === 'thief' ? thiefGoal(e, d, dt) : game.p;
   let a = atan2(goal.y - e.y, goal.x - e.x),
     v = e.v;
-  e.act -= dt;
+  const dazzled = e.dazzled > 0;
+  if (dazzled) e.dazzled -= dt;
+  else e.act -= dt;
   e.t += dt;
   if (e.role === 'phone') {
     if (d < 220) v = d < 150 ? -v * 0.7 : 0;
@@ -230,6 +232,7 @@ export function brain(e, dt) {
     a = e.stray + sin(e.t * 9) * 0.7;
     v = abs(e.v) * 0.6;
   }
+  if (dazzled) v *= LIGHT.slow;
   if (e.role === 'sneezer' && sneeze(e, atan2(dy, dx), d)) v = 0;
   if (e.role === 'racer') [a, v] = race(e, a, v, d, dt);
   if (e.flee > 0) v = min(v * 1.25, game.p.v * THEFT.speed);
