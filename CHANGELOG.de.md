@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.136] - 2026-12-27 05:06 UTC - Verlorene Erfahrung behoben
+
+### Behoben
+- Wenn sehr viele Büroklammern auf dem Boden lagen, ging manchmal Erfahrung verloren.
+
 ## [0.1.135] - 2026-12-27 04:53 UTC - Bessere Karten beim Levelaufstieg
 
 ### Geändert
