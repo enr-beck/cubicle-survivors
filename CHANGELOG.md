@@ -8,12 +8,12 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 <!-- pictures: boss consultancy, boss wrecker -->
 
 ### Added
-- Executive floor: the management consultants now take turns with the paper shredder at 12:00. At half health they split into two who heal each other, until you run through the line between them. ([#141](https://github.com/enr-beck/cubicle-survivors/pull/141))
-- Car park: the tow truck now takes turns with the pay station at 12:00. It throws its hook and drags you in, a dodge roll sets you free. Behind pillars and parked cars it cannot reach you. ([#141](https://github.com/enr-beck/cubicle-survivors/pull/141))
-- Two achievements: “Contract terminated” and “Off the hook” bring €225 and €250. ([#141](https://github.com/enr-beck/cubicle-survivors/pull/141))
+- Executive floor: the management consultants now take turns with the paper shredder at 12:00. At half health they split into two who heal each other, until you run through the line between them. ([#142](https://github.com/enr-beck/cubicle-survivors/pull/142))
+- Car park: the tow truck now takes turns with the pay station at 12:00. It throws its hook and drags you in, a dodge roll sets you free. Behind pillars and parked cars it cannot reach you. ([#142](https://github.com/enr-beck/cubicle-survivors/pull/142))
+- Two achievements: “Contract terminated” and “Off the hook” bring €225 and €250. ([#142](https://github.com/enr-beck/cubicle-survivors/pull/142))
 
 ### Changed
-- Boss marathon: with the two new ones, twenty-nine bosses are waiting now. ([#141](https://github.com/enr-beck/cubicle-survivors/pull/141))
+- Boss marathon: with the two new ones, twenty-nine bosses are waiting now. ([#142](https://github.com/enr-beck/cubicle-survivors/pull/142))
 
 ## [0.1.141] - 2026-12-27 05:33 UTC - Company doctor and security guard
 <!-- pictures: character doctor, character guard -->
