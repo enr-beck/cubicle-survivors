@@ -2,6 +2,24 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.136] - 2026-12-27 05:06 UTC - Verlorene Erfahrung behoben
+
+### Behoben
+- Wenn sehr viele Büroklammern auf dem Boden lagen, ging manchmal Erfahrung verloren.
+
+## [0.1.135] - 2026-12-27 04:53 UTC - Bessere Karten beim Levelaufstieg
+
+### Geändert
+- Beim Levelaufstieg verbessert jetzt immer eine der Karten etwas, das du schon hast, solange das möglich ist.
+- Ausstattung, die eine deiner Waffen befördert, wird etwa dreimal so oft angeboten wie andere neue Ausstattung.
+
+## [0.1.134] - 2026-12-27 04:51 UTC - Neue Waffen in den oberen Stockwerken
+
+### Geändert
+- Den Aktenkoffer gibt es jetzt für den Sieg im Archiv, den Grafikstift für den Sieg in der Chefetage. Wer dort noch nicht gewonnen hat, muss sie neu freischalten.
+- Haftnotizen: „Voll ausgestattet“ zählt erst nach dem ersten Sieg über den Chef.
+- „Kerngesund“ bringt jetzt 200 € und der Sieg in der Kantine 300 €. Die Siege im Archiv und in der Chefetage bringen die Waffe statt Geld.
+
 ## [0.1.133] - 2026-12-27 04:31 UTC - Drei neue Bosse zur Mittagszeit
 
 ### Neu

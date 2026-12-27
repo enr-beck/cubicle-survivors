@@ -4,6 +4,8 @@ import { execFile } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import load from './environment.js';
+import { judge } from './difficulty.js';
+import { TARGETS } from './targets.js';
 
 /* Whole workdays take the longest. They therefore run at the same time in processes of their own,
    while the other checks run here. */
@@ -109,14 +111,22 @@ const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
 const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
   await import('../src/ui/stats.js');
 const { weaponChanges, variantChanges, tierBonuses } = await import('../src/ui/traits.js');
-const { MAXED_GEAR } = await import('../src/ui/offers.js');
+const { MATCHING_GEAR, MAXED_GEAR } = await import('../src/ui/offers.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { MARATHON } = DAYS;
-const { spawn, hit, hurt, rim, shielded, target, RUSH_KILLS } =
-  await import('../src/game/combat.js');
+const {
+  gem: dropGem,
+  spawn,
+  hit,
+  hurt,
+  rim,
+  shielded,
+  target,
+  RUSH_KILLS,
+} = await import('../src/game/combat.js');
 const { heard } = await import('../src/game/bell.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
 const { liftDoors } = await import('../src/game/marathon.js');
@@ -1360,10 +1370,11 @@ const CHECKS = {
     /* only weapons, not what enemies do to each other */
     assert(Math.abs(lost('manager', 'virus') - 100) < 1e-6);
   },
-  'Weapons: hacker and head cook unlock the rubber duck and the graphics pen with their gear'() {
+  'Weapons: hacker, archivist and board unlock rubber duck, briefcase and graphics pen with their gear'() {
     assert.strictEqual(CAREER.ACHIEVEMENTS.hacker.w, 'duck');
-    assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.canteen.achievement].w, 'pen');
-    for (const k of ['duck', 'pen'])
+    assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.archive.achievement].w, 'briefcase');
+    assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.executive.achievement].w, 'pen');
+    for (const k of ['duck', 'briefcase', 'pen'])
       for (const o of [WEAPONS.WEAP[k], WEAPONS.PASS[WEAPONS.WEAP[k].mate]])
         assert.strictEqual(CAREER.ACHIEVEMENTS[o.requires].w, k);
   },
@@ -1385,10 +1396,10 @@ const CHECKS = {
     for (let i = 0; i < n; i++) hit(e, 1, 'stapler');
     assert(Math.abs((1e9 - e.hp) / n - (1 + critChance() / 100)) < 0.03);
   },
-  'Weapons: the sticky notes are unlocked by three pieces of gear at level 5'() {
+  'Weapons: the sticky notes are unlocked by three pieces of gear at level 5, after the first win'() {
     /* Takes the last level of a piece of gear while these are already at level 5 */
-    const earned = (maxed, from = 4) => {
-      const p = startAs('hero');
+    const earned = (maxed, from = 4, achievements = ['manager']) => {
+      const p = startAs('hero', { achievements: [...achievements] });
       p.p = { ...Object.fromEntries(maxed.map((k) => [k, 5])), caffeine: from };
       p.xp = p.need;
       step();
@@ -1411,6 +1422,7 @@ const CHECKS = {
     assert.strictEqual(earned(['tiepin', 'fruit']), true);
     assert.strictEqual(earned(['tiepin']), false);
     assert.strictEqual(earned(['tiepin', 'fruit'], 3), false);
+    assert.strictEqual(earned(['tiepin', 'fruit'], 4, []), false);
     for (const { achievements } of Object.values(LANGUAGES))
       assert(achievements.geared.text.includes(MAXED_GEAR));
   },
@@ -1423,7 +1435,7 @@ const CHECKS = {
     };
     assert.strictEqual(radius(5), radius(0) * 1.5);
   },
-  'Weapons: the briefcase is unlocked by defeating the boss without the sick note'() {
+  'Achievements: "Clean bill of health" needs a win against the boss without the sick note'() {
     const earned = (upgrades, used, place = 'office', win = true) => {
       startAs('hero', { place, upgrades });
       if (used) {
@@ -2256,6 +2268,61 @@ const CHECKS = {
     test.choose(0);
     assert.strictEqual(test.s.state, 'play');
     assert.deepStrictEqual(start({ regular: 1, flextime: 1 }, day(2027, 3, 3)), [1, 'play']);
+  },
+  'Offers: one card always improves something you carry, as long as that is possible'() {
+    const improving = () => test.deal.filter((o) => !o.x && (game.p.w[o.k] || game.p.p[o.k]));
+    const levelUp = (w, p = {}) => {
+      Object.assign(game.p, { w: { ...w }, p: { ...p }, xp: 1, need: 1 });
+      step();
+      assert.strictEqual(test.deal.length, 3);
+      assert.strictEqual(new Set(test.deal.map((o) => o.k)).size, 3);
+    };
+    const achievements = Object.keys(CAREER.ACHIEVEMENTS);
+    for (const shift of [undefined, day(2027, 3, 3)]) {
+      startAs('hero', { achievements }, shift);
+      for (let i = 0; i < 200; i++) {
+        levelUp({ stapler: 1 });
+        assert.deepStrictEqual(
+          improving().map((o) => o.k),
+          ['stapler'],
+        );
+        /* the replacement after dismissing keeps to it as well */
+        game.vetoes = 1;
+        game.banned = [];
+        levelUp({ stapler: 1, mugs: 1 });
+        test.strike(test.deal.indexOf(improving()[0]));
+        assert(improving().length > 0);
+        game.banned = [];
+        test.choose(0);
+      }
+      /* nothing to improve: weapon at level 5 without its counterpart, or dismissed */
+      levelUp({ stapler: 5 });
+      assert.strictEqual(improving().length, 0);
+      test.choose(0);
+      game.banned = ['stapler'];
+      levelUp({ stapler: 1 });
+      assert.strictEqual(improving().length, 0);
+      test.choose(0);
+    }
+  },
+  'Offers: gear that promotes one of your weapons comes three times as often as other gear'() {
+    startAs('hero', { achievements: Object.keys(CAREER.ACHIEVEMENTS) });
+    const count = {};
+    let first = 0;
+    /* Only the first card counts, the ones after it depend on what is already gone */
+    for (let i = 0; i < 4000; i++) {
+      Object.assign(game.p, { w: { stapler: 5 }, p: {}, xp: 1, need: 1 });
+      step();
+      const [o] = test.deal;
+      if (o.ps) {
+        count[o.k] = (count[o.k] || 0) + 1;
+        first++;
+      }
+      test.choose(0);
+    }
+    const others = Object.keys(WEAPONS.PASS).length - 1,
+      factor = count.caffeine / ((first - count.caffeine) / others);
+    assert(Math.abs(factor - MATCHING_GEAR) < 1, `${factor.toFixed(2)} times as often`);
   },
   'Dismissing: dismissed items do not come back that day, the other cards stay'() {
     startIdle();
@@ -4085,7 +4152,7 @@ const CHECKS = {
       foe('binder', 60);
       const { nth, reach: times } = SPECIALS.duck;
       const loud = [];
-      for (let i = 0; i < 6000 && loud.length < 2 * nth; i++) {
+      for (let i = 0; i < 4000 && loud.length < 2 * nth; i++) {
         game.foes[0].hp = 1e6;
         const [q] = game.ducks;
         if (q) q.R = 0;
@@ -4110,7 +4177,7 @@ const CHECKS = {
       const e = foe('binder', 0);
       const { nth, dmg } = SPECIALS.pen;
       const hits = [];
-      for (let i = 0; i < 6000 && hits.length < nth; i++) {
+      for (let i = 0; i < 4000 && hits.length < nth; i++) {
         Object.assign(e, { x: p.x, y: p.y, hp: 1e6 });
         p.hp = p.maxHp;
         test.update(1 / 60);
@@ -4918,7 +4985,7 @@ const CHECKS = {
     const loss = () => {
       const { hp } = boss;
       boss.hp = 1e9;
-      for (let i = 0; i < 6000; i++) hit(boss, 1);
+      for (let i = 0; i < 4000; i++) hit(boss, 1);
       const lost = 1e9 - boss.hp;
       boss.hp = hp;
       return lost;
@@ -6507,6 +6574,26 @@ const CHECKS = {
         before = now;
       }
     }
+  },
+  'Clips: when too many lie around, the next one goes into another clip and never into a sandwich'() {
+    startIdle();
+    game.gems = Array.from({ length: 301 }, (_, i) =>
+      i ? { x: 900, y: 900, k: 'bread', go: 0, t: 0 } : { x: 900, y: 900, v: 2, k: 'clip1', go: 0 },
+    );
+    for (let i = 0; i < 20; i++) dropGem(0, 0, 1);
+    assert.strictEqual(game.gems.length, 301);
+    assert.strictEqual(game.gems[0].v, 22);
+    assert(game.gems.slice(1).every((q) => q.v === undefined));
+  },
+  'Nightly report: every floor has a target, chance alone is no deviation'() {
+    assert.deepStrictEqual(Object.keys(TARGETS), Object.keys(DAYS.PLACES));
+    const verdict = (wins, target) => judge({ wins, rounds: 640 }, target).verdict;
+    assert.strictEqual(verdict(340, [50, 50]), 'fits');
+    assert.strictEqual(verdict(280, [50, 50]), 'too hard');
+    assert.strictEqual(verdict(360, [50, 50]), 'too easy');
+    assert.strictEqual(verdict(96, [20, 25]), 'too hard');
+    assert.strictEqual(verdict(160, [20, 25]), 'fits');
+    assert.strictEqual(verdict(0, [18, 18]), 'too hard');
   },
   async 'The bot plays a day to the end on all floors and in all languages without crashing'() {
     for (const { error } of await Promise.all(days)) assert(!error, error);

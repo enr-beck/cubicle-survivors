@@ -21,25 +21,8 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-## Better cards when levelling up
-Enrico asked what can be done when the new characters bring more and more weapons and gear, and upgrades for what you already carry become less likely (2026-12-27). The ideas are from Claude, and Enrico wanted them in the backlog for now. None of them has been commissioned.
-
-**How it is today:** The weights in `options` in `src/ui/offers.js` already balance out how many weapons there are. This is how often at least one of three cards improves something you carry. It is calculated from the weights with 13 pieces of gear, everything unlocked and nothing at level 5 yet, not measured in the game:
-
-| You carry | 13 weapons | 17 weapons |
-|---|---|---|
-| only the starting weapon | 23% | 23% |
-| two weapons, one piece of gear | 66% | 66% |
-| three weapons, two pieces of gear | 86% | 85% |
-
-So upgrades are mainly rare at the beginning. What does get harder with every addition is finding **one particular** item, such as the counterpart for a promotion.
-
-**Ideas,** in the suggested order:
-1. **Safe card:** One of the three cards always improves something you already carry, as long as that is possible.
-2. **Matching gear:** The counterpart to your weapons comes about three times as often as other gear.
-3. **Packing list:** Before the shift, you deselect a few weapons that should not be offered. This needs another screen, so it comes later if at all.
-
-**Keep in mind:** The first two make the game somewhat easier. Measure before and after with the bot and compensate if a floor misses its [target](decisions.md#difficulty).
+## Packing list
+Before the shift, you deselect a few weapons that should not be offered. This is Claude's idea, left over from the better [cards when levelling up](decisions.md#cards-when-levelling-up). Enrico commissioned it on 2026-12-27.
 
 ## More alternating bosses
 In four floors two bosses take turns at 12:00, see [alternating bosses](decisions.md#alternating-bosses). Enrico wanted these four further ideas by Claude in the backlog (2026-12-27). None of them has been commissioned, names and attacks are suggestions. The final bosses stay as they are.
@@ -62,7 +45,7 @@ There are 17 characters, each with a starting weapon of their own. Two more idea
 - **Company doctor:** The syringe harms enemies and heals you a little.
 - **Security guard:** The flashlight dazzles enemies in a cone in front of you.
 
-**Order:** only after the ideas for [better cards when levelling up](#better-cards-when-levelling-up), because every new weapon makes the selection larger. On the executive floor, the bot already wins less often with 17 weapons than with 13 (15% instead of 26%, see [decisions](decisions.md)). The cause is not known.
+**Keep in mind:** Every new weapon makes the selection larger, so measure the executive floor too. There the bot won only 15% instead of 26% with 17 instead of 13 weapons, until the [cards when levelling up](decisions.md#cards-when-levelling-up) changed.
 
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
@@ -102,6 +85,7 @@ This would need rethinking in two cases:
 - **Sounds:** The volume of the sound effects has not been confirmed by ear yet. The music and the siren during the fire alarm are fine (Enrico, 2026-12-26).
 - **Full screen:** Only tested in the automated browser. Check in a real one whether Escape pauses there and what happens when turning it on with the controller.
 - **Phone:** Only the phone view in a desktop browser has been tested, no real device.
+- **Update after starting without a network on the iPhone:** In WebKit under Linux, a page that was started without a network found no new version in about one of five attempts until it was loaded again (2026-12-27). Loading it again always brought the new version, so little is lost. Whether a real iPhone does this too is not known.
 - **Monday and end of quarter:** There are only a few measured runs for these so far (see [difficulty](decisions.md#difficulty)).
 - **Controller:** Playing with a real controller works (Enrico, 2026-12-26). Not tested on a Steam Deck. Also still open is whether the sound already starts after the first button press on the controller.
 - **Speed:** With 300 enemies, computation and draw calls together take a good 2 ms per frame, with 600 about 4 ms (measured on 2026-12-26 in a browser without a graphics card). For 60 frames per second there are 16 ms available. Reinforcements never exceed about 410 enemies, and only in overtime at the end of quarter on the executive floor. How long a real graphics card needs for the output is still open.

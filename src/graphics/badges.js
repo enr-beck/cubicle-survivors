@@ -42,6 +42,27 @@ const colleague = (c, x, y, shirt, skin, color, hair) => {
 };
 
 export const BADGES = {
+  /* Healthy heart with a pulse */
+  fit: (c) => {
+    curl(
+      c,
+      '#dc3a35',
+      'M0-6C-10-14-25-24-25-37C-25-52-6-54 0-42C6-54 25-52 25-37C25-24 10-14 0-6Z',
+    );
+    line(
+      c,
+      [
+        [-18, -30],
+        [-8, -30],
+        [-3, -40],
+        [4, -20],
+        [8, -30],
+        [18, -30],
+      ],
+      3.5,
+      '#fff',
+    );
+  },
   /* Printer with a crumpled sheet */
   paperjam: (c) => {
     poly(
@@ -298,6 +319,38 @@ export const BADGES = {
     c.stroke(new Path2D('M-9-2L-4-6L-4 14M5-6L13-6L6 14'));
     c.restore();
   },
+  /* empty plate with cutlery */
+  canteen: (c) => {
+    dot(c, 0, -28, 17, '#fff', true);
+    dot(c, 0, -28, 10, '#e4e9f2');
+    for (const [x, y] of [
+      [-4, -25],
+      [3, -31],
+      [4, -23],
+    ])
+      dot(c, x, y, 1.6, '#a8672f');
+    for (const [w, color] of [
+      [6.5, INK],
+      [2.5, '#c9d3e0'],
+    ]) {
+      line(
+        c,
+        [
+          [-23, -40],
+          [-23, -8],
+        ],
+        w,
+        color,
+      );
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.stroke(new Path2D('M-26.5-50L-26.5-42Q-23-37-19.5-42L-19.5-50'));
+      c.restore();
+    }
+    curl(c, '#c9d3e0', 'M21-52Q28-44 26-27L21-27Z');
+    box(c, 20.5, -27, 5, 20, 2, '#4b4562');
+  },
   /* Plunger */
   tube: (c) => {
     line(
@@ -423,24 +476,6 @@ export const BADGES = {
         '#fff',
       );
   },
-  /* closed file with a ribbon and a stamp */
-  archive: (c) => {
-    box(c, -17, -49, 36, 42, 2, '#fbf6e9');
-    box(c, -22, -46, 40, 42, 3, '#c9966a');
-    box(c, -22, -46, 8, 42, 3, '#9a6a44', false);
-    box(c, -9, -40, 21, 12, 2, '#fbf6e9');
-    line(
-      c,
-      [
-        [-22, -18],
-        [18, -18],
-      ],
-      4,
-      '#dc3a35',
-    );
-    dot(c, 2, -18, 7, '#dc3a35', true);
-    dot(c, 0, -20, 2, '#fff');
-  },
   /* Strips of paper held together with tape */
   shredder: (c) => {
     [2, -2, 3, -1, 1].forEach((y, i) => {
@@ -515,44 +550,6 @@ export const BADGES = {
       '#dc3a35',
     );
     dot(c, 13, -13, 5.5, '#fff', true);
-  },
-  /* crossed-out executive chair */
-  executive: (c) => {
-    box(c, -3, -18, 6, 10, 1, '#8c8494');
-    for (const x of [-13, 0, 13]) dot(c, x, -4, 3, '#4b4562', true);
-    line(
-      c,
-      [
-        [-13, -8],
-        [13, -8],
-      ],
-      5,
-    );
-    box(c, -15, -53, 30, 32, 8, '#6b3d2c');
-    for (const [x, y] of [
-      [-6, -45],
-      [6, -45],
-      [0, -38],
-    ])
-      dot(c, x, y, 1.7, '#ffd94a');
-    box(c, -18, -27, 36, 10, 4, '#855039');
-    line(
-      c,
-      [
-        [-22, -50],
-        [22, -10],
-      ],
-      9,
-    );
-    line(
-      c,
-      [
-        [-22, -50],
-        [22, -10],
-      ],
-      4.5,
-      '#dc3a35',
-    );
   },
   /* Paid parking ticket with a coin */
   paystation: (c) => {
