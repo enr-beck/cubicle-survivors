@@ -237,6 +237,8 @@ export default {
       briefcase: 'Chaque ennemi touché à l’aller ajoute 5 % de dégâts au retour, 60 % au maximum.',
       sticky: 'Quand un pense-bête élimine un ennemi, un nouveau s’envole vers un voisin.',
       fan: 'Une bourrasque sur quatre gèle brièvement les ennemis. La climatisation les gèle plus longtemps.',
+      duck: 'Un couinement sur cinq porte presque deux fois plus loin.',
+      pen: 'Une fois sur dix, la traînée inflige le triple de dégâts.',
     },
   },
   storage: {
@@ -311,6 +313,10 @@ export default {
       text: 'Souffle faiblement, mais presque sans arrêt.',
     },
     windmachine: { name: 'Machine à vent', text: 'De rares rafales qui balaient toute la pièce.' },
+    ducklings: { name: 'Canetons', text: 'Deux fois plus, mais encore tout petits.' },
+    giantduck: { name: 'Canard géant', text: 'S’approche et couine rarement, mais très fort.' },
+    fineliner: { name: 'Feutre fin', text: 'Un trait mince qui fait vraiment mal.' },
+    broadbrush: { name: 'Pinceau large', text: 'Une large traînée qui sèche un peu plus vite.' },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1079,6 +1085,20 @@ ${r.points} points, tentative ${r.attempt}`,
       evolvedText:
         'Des rafales glaciales qui gèlent brièvement les ennemis. Qui a réglé ça sur 16 degrés ?',
     },
+    duck: {
+      name: 'Canard en plastique',
+      evolved: 'Escadron de canards',
+      units: ['canard', 'canards'],
+      text: 'Se dandine tout seul vers les ennemis et leur couine dessus.',
+      evolvedText: 'Tout un escadron au débogage. Chaque canard trouve son bug.',
+    },
+    pen: {
+      name: 'Stylet graphique',
+      evolved: 'Pot de peinture',
+      text: 'Laisse en marchant une traînée de peinture collante qui freine et blesse les ennemis.',
+      evolvedText:
+        'Marche en cercle : si la traînée se referme, la zone se remplit et touche tous ceux qui s’y trouvent.',
+    },
   },
   gear: {
     caffeine: { name: 'Comprimés de caféine', text: 'Les armes rechargent 8 % plus vite.' },
@@ -1103,7 +1123,7 @@ ${r.points} points, tentative ${r.attempt}`,
     },
     wateringcan: {
       name: 'Arrosoir',
-      text: 'Lasers, flaques, plantes, pense-bêtes, ventilateurs et e-mails groupés portent 8 % plus loin.',
+      text: 'Lasers, flaques, plantes, pense-bêtes, ventilateurs, canards, peinture et e-mails groupés portent 8 % plus loin.',
     },
     magazine: {
       name: 'Chargeur de rechange',
@@ -1120,6 +1140,14 @@ ${r.points} points, tentative ${r.attempt}`,
     cord: {
       name: 'Rallonge',
       text: 'Toutes les armes repoussent les ennemis 15 % plus loin.',
+    },
+    energydrink: {
+      name: 'Boisson énergisante',
+      text: 'La roulade se recharge 7 % plus vite.',
+    },
+    approval: {
+      name: 'Bon à tirer',
+      text: 'Toutes les armes infligent 9 % de dégâts en plus aux boss.',
     },
   },
 
@@ -1161,6 +1189,14 @@ ${r.points} points, tentative ${r.attempt}`,
       name: 'Technicienne du bâtiment',
       text: 'Commence avec le ventilateur. Personne d’autre ne touche au thermostat.',
     },
+    developer: {
+      name: 'Développeur',
+      text: 'Commence avec le canard en plastique. Sur sa machine, ça marche.',
+    },
+    designer: {
+      name: 'Graphiste',
+      text: 'Commence avec le stylet graphique. Non, le logo ne sera pas plus gros.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1171,6 +1207,7 @@ ${r.points} points, tentative ${r.attempt}`,
     cd: (n) => n + ' % de temps de recharge',
     range: (n) => n + ' % de portée de zone',
     push: (n) => n + ' % de recul',
+    bossDmg: (n) => n + ' % de dégâts aux boss',
     mag: (n) => n + ' % de portée de ramassage',
     xp: (n) => n + ' % d’expérience',
     pay: (n) => n + ' % de salaire',
@@ -1233,6 +1270,7 @@ ${r.points} points, tentative ${r.attempt}`,
       duration: 'Durée d’effet',
       size: 'Taille des projectiles',
       push: 'Recul',
+      bossDmg: 'Dégâts aux boss',
       pierce: 'Coups en plus',
       blasterShots: 'Fléchettes en plus',
       shots: 'Agrafes, élastiques en plus',

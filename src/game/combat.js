@@ -13,6 +13,7 @@ import {
   mulD,
   critChance,
   armorFactor,
+  bossFactor,
   pushFactor,
   hitPause,
   stressFactor,
@@ -207,6 +208,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
     return;
   }
   d *= mulD();
+  if (e.f.boss && WEAP[src]) d *= bossFactor();
   /* The board protects every member who does not have the floor */
   if (e.guarded) d *= BOARD.guard;
   if (e.tired > 0) d *= DOG.tired.dm;

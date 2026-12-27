@@ -65,7 +65,7 @@ import {
   VIRUS,
 } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
-import { FAN } from '../data/weapons.js';
+import { DUCK, FAN, PAINT } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
 import { isDazzling, mugReach } from '../game/specials.js';
@@ -108,6 +108,7 @@ import { STEAM } from '../game/canteen-bosses.js';
 import { liftDoors } from '../game/marathon.js';
 import { rollPause } from '../game/roll.js';
 import { POP } from '../game/sticky.js';
+import { dabRadius } from '../game/paint.js';
 import { SWAP } from '../game/server-bosses.js';
 
 /* Conveyor belt running to the right: rubber with arrows between two rails, as high as the belt */
@@ -1851,6 +1852,7 @@ export function draw(t) {
       }
   }
   g.globalAlpha = 1;
+  drawPaint();
   for (const o of game.litter) {
     g.globalAlpha = min(1, o.t * 2.5) * 0.85;
     putMid('dart', o.x, o.y, o.rot, 0.9);
@@ -2251,6 +2253,7 @@ export function draw(t) {
     if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
   for (const w of game.gusts) drawGust(w);
+  drawDucks();
   drawNotes();
   drawMuzzles();
   /* below the shots, those have to stay visible */
@@ -2548,6 +2551,95 @@ function drawGust(w) {
   if (!w.first) return;
   if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
   else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, variantOf('fan').c);
+}
+
+/* Rubber ducks waddle and hop, a ring shows how far the squeak reaches */
+function drawDucks() {
+  const { c: tint, size = 1 } = variantOf('duck'),
+    k = game.p.w.duck > 5 ? 'coolduck' : 'duck';
+  for (const q of game.ducks) {
+    if (q.quack > 0) {
+      const w = 1 - q.quack / DUCK.quack;
+      g.globalAlpha = 1 - w;
+      g.strokeStyle = '#ffe88f';
+      g.lineWidth = 6 * (1 - w) + 1;
+      g.beginPath();
+      g.arc(q.x, q.y, q.R * (0.35 + 0.65 * w), 0, TAU);
+      g.stroke();
+      g.globalAlpha = 1;
+    }
+    /* it is squeezed flat while squeaking */
+    const flat = q.quack > 0 && !calm ? sin((q.quack / DUCK.quack) * PI) * 0.3 : 0,
+      s = 0.8 * size;
+    shade(q.x, q.y + 12 * size, 13 * size);
+    put(
+      k,
+      0,
+      q.x,
+      q.y + 13 * size - (calm ? 0 : abs(sin(q.walk)) * 5),
+      calm ? 0 : sin(q.walk) * 0.16,
+      q.fx * s * (1 + flat),
+      s * (1 - flat),
+      tint || '',
+    );
+  }
+}
+
+/* Trail of the graphics pen. All dabs of a colour are one shape, so that the overlaps don't show. */
+const PAINT_COLOR = '#9b6cf0',
+  RAINBOW = ['#ff5f7e', '#ff9a3c', '#ffd94a', '#5fd08a', '#4fb4ff', PAINT_COLOR];
+function drawPaint() {
+  const { ink, fills } = game;
+  for (const f of fills) {
+    g.globalAlpha = min(1, f.t / PAINT.show) * 0.6;
+    g.fillStyle = PAINT_COLOR;
+    g.beginPath();
+    for (const o of f.points) g.lineTo(o.x, o.y + 10);
+    g.closePath();
+    g.fill();
+    g.lineWidth = 8;
+    g.strokeStyle = '#fff';
+    g.stroke();
+  }
+  const colors = game.p.w.pen > 5 ? RAINBOW : [variantOf('pen').c || PAINT_COLOR],
+    blob = (list, wider) => {
+      g.beginPath();
+      for (const o of list) {
+        const r = dabRadius(o) + wider;
+        g.moveTo(o.x + r, o.y + 10);
+        g.ellipse(o.x, o.y + 10, r, r * 0.8, 0, 0, TAU);
+      }
+      g.fill();
+    };
+  g.globalAlpha = 0.5;
+  g.fillStyle = INK;
+  blob(ink, 3);
+  g.globalAlpha = 0.85;
+  colors.forEach((c, i) => {
+    g.fillStyle = c;
+    blob(
+      ink.filter((o) => floor(o.n / 5) % colors.length === i),
+      0,
+    );
+  });
+  /* the strong hit of the highest tier */
+  if (game.special.flash > 0) {
+    g.globalAlpha = 0.7;
+    g.fillStyle = '#fff';
+    blob(ink, 0);
+  }
+  /* wet shine */
+  g.globalAlpha = 0.35;
+  g.fillStyle = '#fff';
+  g.beginPath();
+  for (const o of ink) {
+    if (o.n % 4) continue;
+    const r = dabRadius(o);
+    g.moveTo(o.x, o.y + 10 - r * 0.4);
+    g.ellipse(o.x - r * 0.3, o.y + 10 - r * 0.4, r * 0.3, r * 0.14, 0, 0, TAU);
+  }
+  g.fill();
+  g.globalAlpha = 1;
 }
 
 /* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */

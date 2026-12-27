@@ -235,6 +235,8 @@ export default {
         'Cada enemigo alcanzado a la ida suma un 5 % de daño a la vuelta, como máximo un 60 %.',
       sticky: 'Si una nota derrota a alguien, otra nueva vuela hacia un vecino.',
       fan: 'Cada cuarta ráfaga congela brevemente a los enemigos. El aire acondicionado los congela más tiempo.',
+      duck: 'Cada quinto graznido llega casi el doble de lejos.',
+      pen: 'Cada décimo golpe del rastro hace el triple de daño.',
     },
   },
   storage: {
@@ -305,6 +307,10 @@ export default {
       name: 'Máquina de viento',
       text: 'Ráfagas poco frecuentes que barren toda la sala.',
     },
+    ducklings: { name: 'Patitos', text: 'El doble, pero todavía muy pequeños.' },
+    giantduck: { name: 'Pato gigante', text: 'Se acerca y chilla pocas veces, pero a lo grande.' },
+    fineliner: { name: 'Rotulador fino', text: 'Un trazo delgado que duele de verdad.' },
+    broadbrush: { name: 'Brocha ancha', text: 'Un rastro ancho que se seca un poco antes.' },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1063,6 +1069,20 @@ ${r.points} puntos en el intento ${r.attempt}`,
       evolvedText:
         'Ráfagas heladas que congelan un instante a los enemigos. ¿Quién lo ha puesto a 16 grados?',
     },
+    duck: {
+      name: 'Pato de goma',
+      evolved: 'Bandada de patos',
+      units: ['pato', 'patos'],
+      text: 'Va solo hacia los enemigos y les chilla.',
+      evolvedText: 'Una bandada entera depurando. Cada pato encuentra su error.',
+    },
+    pen: {
+      name: 'Lápiz gráfico',
+      evolved: 'Bote de pintura',
+      text: 'Al caminar deja un rastro de pintura pegajosa que frena y daña a los enemigos.',
+      evolvedText:
+        'Camina en círculo: si el rastro se cierra, la zona se rellena y golpea a todos los de dentro.',
+    },
   },
   gear: {
     caffeine: { name: 'Pastillas de cafeína', text: 'Las armas recargan un 8 % más rápido.' },
@@ -1081,7 +1101,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     },
     wateringcan: {
       name: 'Regadera',
-      text: 'Láseres, charcos, plantas, notas adhesivas, ventiladores y correos masivos llegan un 8 % más lejos.',
+      text: 'Láseres, charcos, plantas, notas adhesivas, ventiladores, patos, pintura y correos masivos llegan un 8 % más lejos.',
     },
     magazine: {
       name: 'Cargador de repuesto',
@@ -1098,6 +1118,14 @@ ${r.points} puntos en el intento ${r.attempt}`,
     cord: {
       name: 'Alargador',
       text: 'Todas las armas empujan a los enemigos un 15 % más lejos.',
+    },
+    energydrink: {
+      name: 'Bebida energética',
+      text: 'La voltereta se recarga un 7 % más rápido.',
+    },
+    approval: {
+      name: 'Visto bueno',
+      text: 'Todas las armas hacen un 9 % más de daño a los jefes.',
     },
   },
 
@@ -1139,6 +1167,14 @@ ${r.points} puntos en el intento ${r.attempt}`,
       name: 'Técnica de mantenimiento',
       text: 'Empieza con el ventilador. El termostato no lo toca nadie más.',
     },
+    developer: {
+      name: 'Desarrollador',
+      text: 'Empieza con el pato de goma. En su ordenador funciona.',
+    },
+    designer: {
+      name: 'Diseñadora gráfica',
+      text: 'Empieza con el lápiz gráfico. El logo no va a ser más grande.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1149,6 +1185,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     cd: (n) => n + ' % de tiempo de recarga',
     range: (n) => n + ' % de alcance de área',
     push: (n) => n + ' % de empuje',
+    bossDmg: (n) => n + ' % de daño a los jefes',
     mag: (n) => n + ' % de alcance de recogida',
     xp: (n) => n + ' % de experiencia',
     pay: (n) => n + ' % de sueldo',
@@ -1211,6 +1248,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
       duration: 'Duración del efecto',
       size: 'Tamaño de proyectil',
       push: 'Empuje',
+      bossDmg: 'Daño a los jefes',
       pierce: 'Impactos extra',
       blasterShots: 'Dardos extra',
       shots: 'Grapas y gomas extra',

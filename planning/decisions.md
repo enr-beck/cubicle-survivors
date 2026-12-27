@@ -539,7 +539,6 @@ Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The c
 - **Not a status effect:** Only the super weapon freezes, so the card of the fan would promise something it cannot do yet. That is why no weapon deals more damage to frozen enemies.
 - **Unlocking:** winning in the server room, with the existing achievement "Update postponed". It now brings the weapon instead of €250, as with the other weapons. Whoever already has the achievement gets the fan right away.
 - **Building engineer:** 40% more knockback and 5 more health.
-- **More weapons, fewer matches:** With 13 weapons the matching gear turns up less often. Measure that before adding a fourteenth.
 
 Measured with the smart bot, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
 
@@ -549,6 +548,35 @@ Measured with the smart bot, all weapons, without purchases. The differences are
 | Open-plan office | Building engineer | | 39 of 80 (49%) |
 | Server room | Office clerk | 74 of 160 (46%) | 60 of 160 (38%) |
 | Executive floor | Office clerk | 37 of 160 (23%), earlier measurement | 35 of 160 (22%) |
+
+## Rubber duck and graphics pen
+Commissioned by Enrico on 2026-12-27 together with the developer and the graphic designer, values and details chosen by Claude. The constants are in `DUCK` and `PAINT` in `src/data/weapons.js`.
+
+- **Rubber Duck:** the first companion. Each duck picks an enemy near the player, preferably one no other duck is after, and squeaks when it gets there. The squeak hurts everyone around. Ducks hop over furniture, otherwise they would get stuck in the aisles of the archive. If they fall too far behind, they are brought back.
+- **Graphics Pen:** the way you walk decides about the damage. The whole trail hurts at the same moment and everyone in it once, so overlapping paint is not stronger. It also slows down, because without that the bot died early (13 of 80 wins).
+- **Fill Tool:** a loop closes when the trail comes back to an older part of itself. It hits everyone inside with four times the damage. Walking back and forth fills nothing. The bot does not walk loops on purpose, so in human hands the pen is probably stronger than measured.
+- **Energy Drink and Print Approval:** new effects, so that both are useful without their weapon: the dodge roll recharges 7% faster and all weapons deal 9% more damage to bosses, per level.
+- **Unlocking:** with the existing achievements "Password changed" and "Clean plate". They now bring the weapons instead of €150 and €300, as with the fan.
+- **More weapons, fewer matches?** With 15 instead of 13 weapons, promotions stay as frequent: 1.67 instead of 1.73 per run (160 and 120 runs), at least one in 58% instead of 56% of the runs.
+
+Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, all weapons, without purchases:
+
+| Character | Won |
+|---|---|
+| Office clerk, 13 weapons | 141 of 280 (50%) |
+| Office clerk, 15 weapons | 72 of 160 (45%) |
+| Developer | 41 of 80 (51%) |
+| Developer, Ducklings | 30 of 60 (50%) |
+| Developer, Giant Duck | 45 of 80 (56%) |
+| Developer, tier III | 51 of 80 (64%) |
+| Graphic designer | 89 of 220 (40%) |
+| Graphic designer, Fineliner | 18 of 60 (30%) |
+| Graphic designer, Broad Brush | 23 of 60 (38%) |
+| Graphic designer, tier III | 42 of 120 (35%) |
+
+Tier III of the pen shows no gain over a whole day, which is within about one standard error (5 to 6 percentage points). In runs of 240 seconds with the pen as the only weapon, 21 instead of 14 of 30 runs survived, with only the duck 30 instead of 21, so the tier does work.
+
+The difference for the office clerk is within chance, so the floors stay as they are. The other floors have not been measured again.
 
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.
@@ -580,7 +608,7 @@ The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after,
 ## Characters
 - **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.js`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
 - **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
-- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the nine others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
+- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the eleven others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
 - **Bonuses and penalties:** The displayed values are calculated from `src/data/career.js`, compared with the office clerk.
 - **Achievements:** "Team spirit" still only requires the first four characters, "Company outing" all of them. If a character is added, anyone who already has it keeps it, everyone else needs the new one too.
 
