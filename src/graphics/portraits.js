@@ -1729,7 +1729,7 @@ export const PORTRAITS = {
   }),
 };
 
-/* Finer lines for bought outfits and how far up they reach. back and over replace the simple drawings behind and in front. New outfits work without an entry. */
+/* Finer lines for bought outfits and how far up they reach. back and over replace the simple drawings behind and in front. New ones work without an entry. */
 const OUTFIT_DETAILS = {
   headband: {
     height: -78,
@@ -1857,6 +1857,86 @@ const OUTFIT_DETAILS = {
         dot(c, x - 0.6, y - 0.6, 0.6, '#fff');
       }
       for (let x = -11; x < 13; x += 3.6) dot(c, x, -64.4, 0.7, '#fff3b8');
+    },
+  },
+  /* The small ones would hide behind the shoulders here too */
+  mothwings: {
+    height: -88,
+    back: (c) => {
+      for (const s of [-1, 1]) {
+        const x = (n) => 1.5 + s * n;
+        form(
+          c,
+          `M${x(8)}-36Q${x(20)}-66 ${x(38)}-72Q${x(43)}-62 ${x(39)}-55Q${x(41)}-42 ${x(35)}-34L${x(28)}-18L${x(8)}-20Z`,
+          '#dcc391',
+          () => {
+            stroke(
+              c,
+              `M${x(12)}-36Q${x(24)}-58 ${x(37)}-66M${x(16)}-34Q${x(28)}-44 ${x(39)}-48`,
+              1,
+              'rgba(110,66,26,.5)',
+            );
+            stroke(c, `M${x(14)}-44Q${x(24)}-64 ${x(37)}-70`, 1.2, GLOW);
+          },
+        );
+        dot(c, x(30), -54, 5.6, '#8a5a30', true);
+        dot(c, x(30), -54, 3.4, '#ffb52e');
+        dot(c, x(30), -54, 1.6, INK);
+        dot(c, x(29), -55, 0.7, '#fff');
+      }
+    },
+  },
+  hardhat: {
+    height: -93,
+    detail: (c) => {
+      patch(c, 'M10-83Q18-76 17-65H12Q14-76 10-83Z', SHADE);
+      stroke(c, 'M-14-68Q-14-79-7-82.6M-1.6-86V-68', 1.6, GLOW);
+      stroke(c, 'M-18-63.6H23', 0.8, 'rgba(255,255,255,.7)');
+      stroke(c, 'M10-74h4M10-72h3', 0.8, 'rgba(40,20,60,.6)');
+    },
+  },
+  cablescarf: {
+    detail: (c) => {
+      for (const y of [-33, -28]) stroke(c, `M-8${y}q2 1.4 4 1.8`, 0.8, 'rgba(255,255,255,.7)');
+      stroke(c, 'M-14-11h5', 0.8, GLOW);
+    },
+  },
+  golfcap: {
+    height: -89,
+    detail: (c) => {
+      patch(c, 'M12-79Q21-74 21-62H15Q18-72 12-79Z', SHADE);
+      stroke(c, 'M8-62.6Q18-65 25-60', 0.9, GLOW);
+      dot(c, -1.4, -82.4, 1.2, 'rgba(40,60,90,.25)');
+      dot(c, 1.2, -80.6, 1, 'rgba(40,60,90,.25)');
+    },
+  },
+  peakedcap: {
+    height: -87,
+    detail: (c) => {
+      patch(c, 'M12-79Q22-76 17-67H12Q17-73 12-79Z', SHADE);
+      stroke(c, 'M-18-70Q-18-76-9-78', 1.4, GLOW);
+      stroke(c, 'M-10-60Q3-58.6 16-60.2', 0.8, 'rgba(255,255,255,.55)');
+      stroke(c, 'M0-75.4v3.8M-1.9-73.5h3.8', 0.9, '#a8741a');
+    },
+  },
+  flames: {
+    height: -98,
+    detail: (c) => {
+      stroke(
+        c,
+        'M-17-66Q-19-71-16-75M-9-78Q-9-86-5-90M12-80Q13-84 11-87',
+        1.2,
+        'rgba(255,240,170,.8)',
+      );
+      stroke(c, 'M-7-66Q-8-69-7-70M2-67Q0-73 2-77M10-66Q12-69 11-72', 1.1, 'rgba(255,255,255,.75)');
+    },
+  },
+  mortarboard: {
+    height: -90,
+    detail: (c) => {
+      patch(c, 'M6-67Q14-66 16-61Q17-69 14-72Z', SHADE);
+      stroke(c, 'M-22-76L1-84.4L20-77.4', 1, GLOW);
+      stroke(c, 'M19.6-58v4M21-58v4M22.4-58v4', 0.6, '#a8741a');
     },
   },
 };

@@ -80,7 +80,7 @@ const SAVE = {
   ],
   winners: ['hero', 'intern'],
   place: 'server',
-  looks: { owned: [], outfit: '', floors: {} },
+  looks: { owned: [], outfit: '', floors: {}, companion: '' },
   variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
   materials: { clips: 12, goldstamp: 1 },
   tiers: { stapler: 2 },
@@ -90,6 +90,9 @@ const SAVE = {
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
   marathon: { beaten: 7, t: 187.5 },
   alternate: { coffeemaker: true },
+  promoted: ['stapler', 'mugs'],
+  variantWins: ['plier'],
+  shifts: ['2026-12-24', '2026-12-25'],
 };
 const SAVE_KEY = 'cubicle-survivors-career';
 
@@ -193,7 +196,8 @@ const {
   DOG,
 } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
-const { pickLook, currentLook } = await import('../src/game/looks.js');
+const { pickLook, currentLook, ownsLook, lookFrom } = await import('../src/game/looks.js');
+const { companionWaits, updateCompanion } = await import('../src/game/companion.js');
 const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
   await import('../src/data/materials.js');
 const { isDazzling, mugReach, special } = await import('../src/game/specials.js');
@@ -207,6 +211,7 @@ const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.js');
 const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.js');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
 const { statistics } = await import('../src/game/statistics.js');
+const { progress } = await import('../src/game/milestones.js');
 const { foesOf } = await import('../src/game/defeated.js');
 const { foeName, foeText } = await import('../src/ui/foes.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
@@ -1710,6 +1715,202 @@ const CHECKS = {
       return test.shots[0].r;
     };
     assert.strictEqual(radius(5), radius(0) * 1.5);
+  },
+  'Achievements: standing your ground and by the skin of your teeth count the moment a final boss falls'() {
+    /* actions: what the player does before the final boss shows up and while fighting it */
+    const earned = (k, { before, during, place = 'office', health = 1e6 } = {}) => {
+      startAs('hero', { place });
+      game.p.w = {};
+      game.p.hp = game.p.mh = 1e6;
+      const roll = () => {
+        game.p.rollWait = 0;
+        test.roll();
+        step();
+      };
+      if (before) roll();
+      const boss = (game.boss = spawn(k, 400, 0));
+      if (during) roll();
+      game.p.hp = health;
+      hit(boss, 1e9);
+      return ['noroll', 'closecall'].filter((id) => test.S.achievements.includes(id));
+    };
+    assert.deepStrictEqual(earned('manager'), ['noroll']);
+    assert.deepStrictEqual(earned('manager', { before: true }), ['noroll']);
+    assert.deepStrictEqual(earned('manager', { during: true }), []);
+    assert.deepStrictEqual(earned('update', { place: 'server' }), ['noroll']);
+    assert.deepStrictEqual(earned('printer', { health: 5 }), []);
+    const { CLOSE_CALL } = CAREER;
+    assert.deepStrictEqual(earned('manager', { during: true, health: CLOSE_CALL }), ['closecall']);
+    assert.deepStrictEqual(earned('manager', { during: true, health: CLOSE_CALL + 0.1 }), []);
+    for (const { achievements } of Object.values(LANGUAGES))
+      assert(achievements.closecall.text.includes(CLOSE_CALL));
+  },
+  'Achievements: winning without promotions, without gear and under stress counts on every floor'() {
+    const ids = ['ownsteam', 'minimalist', 'resilient', 'burnout'],
+      earned = ({ w = { stapler: 5 }, gear = {}, stress = 0, win = true, shift } = {}) => {
+        startAs('hero', { place: 'canteen', stress, maxStress: { canteen: 8 } }, shift);
+        Object.assign(game.p, { w, p: gear });
+        test.finish(win);
+        return ids.filter((k) => test.S.achievements.includes(k));
+      };
+    assert.deepStrictEqual(earned(), ['ownsteam', 'minimalist']);
+    assert.deepStrictEqual(earned({ win: false, stress: 8 }), []);
+    assert.deepStrictEqual(earned({ gear: { caffeine: 1 } }), ['ownsteam']);
+    const promoted = { w: { stapler: 6 }, gear: { caffeine: 5 } };
+    assert.deepStrictEqual(earned(promoted), []);
+    assert.deepStrictEqual(earned({ ...promoted, stress: 4 }), []);
+    assert.deepStrictEqual(earned({ ...promoted, stress: 5 }), ['resilient']);
+    assert.deepStrictEqual(earned({ ...promoted, stress: 8 }), ['resilient', 'burnout']);
+    /* the daily shift has no stress */
+    assert.deepStrictEqual(earned({ ...promoted, stress: 8, shift: day(2026, 12, 25) }), []);
+    const { resilient, burnout } = CAREER.ACHIEVEMENTS;
+    assert.strictEqual(burnout.stress, DAYS.STRESS.length);
+    for (const { achievements } of Object.values(LANGUAGES)) {
+      assert(achievements.resilient.text.includes(resilient.stress));
+      assert(achievements.burnout.text.includes(burnout.stress));
+    }
+    Object.assign(test.S, { stress: 0, maxStress: {} });
+  },
+  'Achievements: "Impressive résumé" needs every weapon promoted once, in any number of runs'() {
+    const { S } = test,
+      all = Object.keys(WEAPONS.WEAP);
+    S.promoted = [];
+    startAs('hero');
+    for (const [i, k] of all.entries()) {
+      assert.deepStrictEqual(progress('resume'), [i, all.length]);
+      assert(!S.achievements.includes('resume'), k);
+      const p = startAs('hero', { achievements: [...S.achievements] });
+      p.w = { [k]: 5 };
+      p.p = { [WEAPONS.WEAP[k].mate]: 1 };
+      /* promoting it twice counts once */
+      for (let n = 0; n < (i ? 1 : 2); n++) {
+        p.w[k] = 5;
+        for (let tries = 0; p.w[k] < 6; tries++) {
+          assert(tries < 500, k);
+          p.xp = p.need;
+          step();
+          const card = test.deal.findIndex((o) => o.evo);
+          if (card < 0) test.decline();
+          else test.choose(card);
+        }
+      }
+    }
+    assert(S.achievements.includes('resume'));
+    S.promoted = [];
+  },
+  'Achievements: "Met everyone" needs everyone in the overview, no matter on which floor'() {
+    const { S } = test,
+      before = S.defeated,
+      nobody = () => Object.fromEntries(Object.keys(DAYS.PLACES).map((k) => [k, {}])),
+      all = new Set(Object.keys(DAYS.PLACES).flatMap((place) => foesOf(place).map((o) => o.k))),
+      earned = (defeated) => {
+        S.defeated = defeated;
+        startAs('hero');
+        test.finish(false);
+        return S.achievements.includes('everyone');
+      };
+    /* each of them really can be defeated and is then counted */
+    S.defeated = nobody();
+    for (const place of Object.keys(DAYS.PLACES))
+      for (const { k } of foesOf(place)) {
+        startAs('hero', { place });
+        game.p.w = {};
+        game.p.hp = game.p.mh = 1e9;
+        const e = spawn(k, 300, 0);
+        for (let i = 0; !S.defeated[place][k]; i++) {
+          assert(i < 50, `${k} on ${place}`);
+          for (const o of game.foes.includes(e) ? [...game.foes] : [e]) if (!o.dead) hit(o, 1e9);
+          step();
+          if (test.s.state !== 'play') break;
+        }
+        assert(S.defeated[place][k], `${k} on ${place}`);
+      }
+    assert.strictEqual(earned(S.defeated), true);
+    assert.deepStrictEqual(progress('everyone'), [all.size, all.size]);
+    const some = nobody();
+    for (const k of [...all].slice(1)) some.archive[k] = 1;
+    assert.strictEqual(earned(some), false);
+    assert.deepStrictEqual(progress('everyone'), [all.size - 1, all.size]);
+    some.office[[...all][0]] = 1;
+    assert.strictEqual(earned(some), true);
+    S.defeated = before;
+  },
+  'Achievements: "Tinkerer" needs a win with both variants of the same weapon'() {
+    const { S } = test;
+    S.variantWins = [];
+    const [stapler, mugs] = ['stapler', 'mugs'].map((k) => Object.keys(WEAPONS.VARIANTS[k]));
+    const earned = (character, weapon, id, win = true, shift) => {
+      startAs(character, { variants: { owned: [id], chosen: { [weapon]: id } } }, shift);
+      test.finish(win);
+      return S.achievements.includes('tinkerer');
+    };
+    assert.strictEqual(earned('hero', 'stapler', stapler[0]), false);
+    assert.strictEqual(earned('intern', 'mugs', mugs[1]), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler[1], false), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler[1], true, day(2026, 12, 25)), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler[1]), true);
+    Object.assign(S, { variants: { owned: [], chosen: {} }, variantWins: [] });
+  },
+  'Achievements: "Regular" counts the days of the daily shift, not the attempts'() {
+    const { S } = test,
+      { DAILY_SHIFTS } = CAREER;
+    Object.assign(S, { shifts: [], shift: null });
+    const play = (date, seconds = MIN_TIME) => {
+      startAs('hero', {}, day(2026, 12, date));
+      game.T = seconds;
+      test.finish(false);
+      return S.achievements.includes('dailyregular');
+    };
+    assert.strictEqual(play(1, 5), false);
+    assert.deepStrictEqual(progress('dailyregular'), [0, DAILY_SHIFTS]);
+    for (let i = 1; i < DAILY_SHIFTS; i++) {
+      assert.strictEqual(play(i * 2), false);
+      assert.strictEqual(play(i * 2), false);
+    }
+    assert.deepStrictEqual(progress('dailyregular'), [DAILY_SHIFTS - 1, DAILY_SHIFTS]);
+    /* an ordinary workday is no daily shift */
+    startAs('hero');
+    game.T = MIN_TIME;
+    test.finish(false);
+    assert.strictEqual(S.shifts.length, DAILY_SHIFTS - 1);
+    assert.strictEqual(play(28), true);
+    for (const { achievements } of Object.values(LANGUAGES))
+      assert(achievements.dailyregular.text.includes(DAILY_SHIFTS));
+    const broken = JSON.stringify({ shifts: ['2026-12-25', 7, 'gone', '2026-12-25'], promoted: 3 });
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: broken }).shifts, ['2026-12-25']);
+    Object.assign(S, { shifts: [], shift: null });
+  },
+  'Achievements: "Target reached" needs the highest stake and a target that was hit'() {
+    const earned = (stake, win = true) => {
+      startAs('hero', { money: 1000, goal: { k: 'weapons', stake } });
+      test.finish(win);
+      return test.S.achievements.includes('ambitious');
+    };
+    assert.strictEqual(earned(Math.max(...STAKES)), true);
+    assert.strictEqual(earned(Math.max(...STAKES), false), false);
+    assert.strictEqual(earned(STAKES[0]), false);
+  },
+  'Achievements: "Time in lieu" counts the hours after the win, not the workday'() {
+    const { OVERTIME } = CAREER,
+      earned = () => test.S.achievements.includes('overtime'),
+      p = startAs('hero');
+    p.w = {};
+    /* the clock jumps, nothing else happens */
+    const at = (T) => {
+      Object.assign(game, { T, hour: Math.floor((T + 0.1) / 60) });
+      p.inv = 1e9;
+      step();
+    };
+    at(900);
+    assert(!earned());
+    test.finish(true);
+    document.getElementById('more').onclick();
+    at(game.wonAt + OVERTIME * 60 - 1);
+    assert(!earned());
+    at(game.wonAt + OVERTIME * 60);
+    assert(earned());
+    for (const { achievements } of Object.values(LANGUAGES))
+      assert(achievements.overtime.text.includes(OVERTIME));
   },
   'Achievements: "Clean bill of health" needs a win against the boss without the sick note'() {
     const earned = (upgrades, used, place = 'office', win = true) => {
@@ -3886,7 +4087,11 @@ const CHECKS = {
   },
   'Outfits and floor coverings: paid once, then freely selectable, floor coverings per floor'() {
     const { S } = test;
-    Object.assign(S, { money: 400, place: 'office', looks: { owned: [], outfit: '', floors: {} } });
+    Object.assign(S, {
+      money: 400,
+      place: 'office',
+      looks: { owned: [], outfit: '', floors: {}, companion: '' },
+    });
     assert.strictEqual(pickLook('outfit', 'crown'), null);
     assert.strictEqual(currentLook('outfit'), '');
     assert.strictEqual(pickLook('outfit', 'headband'), 'bought');
@@ -3898,7 +4103,7 @@ const CHECKS = {
     assert.strictEqual(currentLook('floor'), '');
     assert.strictEqual(pickLook('floor', 'chess'), 'chosen');
     assert.strictEqual(S.money, 0);
-    const looks = { owned: ['headband', 'chess'], outfit: 'headband' };
+    const looks = { owned: ['headband', 'chess'], outfit: 'headband', companion: '' };
     looks.floors = { office: 'chess', server: 'chess' };
     assert.deepStrictEqual(S.looks, looks);
     S.place = 'office';
@@ -3912,9 +4117,85 @@ const CHECKS = {
         outfit: 'crown',
         floors: { office: 'lawn', server: 'cape', gone: 'chess' },
       }),
-      { owned: ['cape'], outfit: '', floors: {} },
+      { owned: ['cape'], outfit: '', floors: {}, companion: '' },
     );
-    S.looks = { owned: [], outfit: '', floors: {} };
+    S.looks = { owned: [], outfit: '', floors: {}, companion: '' };
+  },
+  'Looks from achievements: not for sale, also for an earlier achievement, gone without it'() {
+    const { S } = test,
+      before = S.achievements,
+      load = (achievements, looks) =>
+        loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, achievements, looks }) }).looks,
+      chosen = { owned: [], outfit: 'mothwings', floors: { office: 'tiles' }, companion: 'cat' };
+    const none = { owned: [], outfit: '', floors: {}, companion: '' };
+    const items = Object.entries(LOOKS).flatMap(([kind, o]) =>
+      Object.entries(o).map(([id, data]) => ({ kind, id, ...data })),
+    );
+    /* one list of what is owned, so no id may appear twice, and an achievement brings one item at most */
+    assert.strictEqual(new Set(items.map((o) => o.id)).size, items.length);
+    const earned = items.filter((o) => o.by);
+    assert.strictEqual(new Set(earned.map((o) => o.by)).size, earned.length);
+    S.money = 1e6;
+    S.looks = { ...none, owned: [], floors: {} };
+    for (const { kind, id, by, p, k, still } of items) {
+      assert(!by !== !p, id);
+      if (!by) continue;
+      /* the message and the list name both */
+      assert(CAREER.ACHIEVEMENTS[by].g > 0 && !CAREER.ACHIEVEMENTS[by].w, by);
+      assert.deepStrictEqual(lookFrom(by), [kind, id]);
+      if (kind === 'companion') assert(ART[k] && ART[still], id);
+      S.achievements = [];
+      assert(!ownsLook(id), id);
+      assert.strictEqual(pickLook(kind, id), null);
+      S.achievements = [by];
+      assert.strictEqual(pickLook(kind, id), 'chosen');
+      assert.strictEqual(currentLook(kind), id);
+    }
+    assert.strictEqual(S.money, 1e6);
+    assert.deepStrictEqual(S.looks.owned, []);
+    assert.deepStrictEqual(load(['moth', 'canteen', 'allstaff'], chosen), chosen);
+    assert.deepStrictEqual(load([], chosen), none);
+    /* nobody owns them through the list of purchases */
+    assert.deepStrictEqual(load([], { ...chosen, owned: ['mothwings', 'tiles', 'cat'] }), none);
+    Object.assign(S, { achievements: before, looks: none, money: 0 });
+  },
+  'Companions: they walk where the player walked, sit down later and change nothing in the run'() {
+    const { S } = test,
+      before = S.achievements;
+    startIdle();
+    step();
+    assert.strictEqual(game.companion, null);
+    S.achievements = ['allstaff'];
+    S.looks.companion = 'cat';
+    const { p } = game;
+    step();
+    assert(Math.hypot(p.x - game.companion.x, p.y - game.companion.y) <= p.r + 0.01);
+    /* around a corner: it stays on the way of the player instead of cutting across */
+    const [x0, y0] = [p.x, p.y];
+    const move = (dx, dy, n) => {
+      for (let i = 0; i < n; i++) {
+        p.x += dx;
+        p.y += dy;
+        updateCompanion(1 / 30);
+        const { x, y, path } = game.companion;
+        assert(Math.abs(y - y0) < 0.01 || Math.abs(x - x0 - 200) < 0.01, `${x} ${y}`);
+        assert(path.length < 12);
+      }
+    };
+    move(4, 0, 50);
+    assert(!companionWaits(game.companion));
+    move(0, 4, 30);
+    assert(Math.abs(p.y - game.companion.y - 46) < 0.01);
+    for (let i = 0; i < 20; i++) updateCompanion(1 / 30);
+    assert(companionWaits(game.companion));
+    /* after the lift of the marathon it is there right away */
+    p.x += 3000;
+    updateCompanion(1 / 30);
+    assert(Math.hypot(p.x - game.companion.x, p.y - game.companion.y) <= p.r + 0.01);
+    S.looks.companion = '';
+    updateCompanion(1 / 30);
+    assert.strictEqual(game.companion, null);
+    S.achievements = before;
   },
   'Outfits and floor coverings: they do not change the values of the character'() {
     const { S } = test,
@@ -3923,9 +4204,15 @@ const CHECKS = {
         return JSON.stringify(game.p);
       };
     const plain = start();
-    S.looks = { owned: ['cape', 'lawn'], outfit: 'cape', floors: { office: 'lawn' } };
+    S.achievements = ['allstaff'];
+    S.looks = {
+      owned: ['cape', 'lawn'],
+      outfit: 'cape',
+      floors: { office: 'lawn' },
+      companion: 'cat',
+    };
     assert.strictEqual(start(), plain);
-    S.looks = { owned: [], outfit: '', floors: {} };
+    S.looks = { owned: [], outfit: '', floors: {}, companion: '' };
   },
   'Floor coverings: they are as light as the built-in ones, so that dangers stay recognisable'() {
     const brightness = (hex) =>
@@ -4672,6 +4959,9 @@ const CHECKS = {
     same(WEAPONS.VARIANTS, WEAPONS.WEAP);
     same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
     same(de.looks.floor, { none: 0, ...LOOKS.floor });
+    same(de.looks.companion, { none: 0, ...LOOKS.companion });
+    same(de.looks.reward, LOOKS);
+    same(de.looks.active, LOOKS);
     same(OUTFITS, LOOKS.outfit);
     same(de.events, DAYS.EVENT);
     same(de.days, DAYS.DAY_TYPES);

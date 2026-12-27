@@ -75,8 +75,13 @@ export default {
     whereWork: '¿Dónde se trabaja?',
     whichDay: '¿Qué clase de día será?',
     outfitTitle: '¿Qué te pones?',
-    looksHint: 'Le queda bien a todo el mundo y solo cambia el aspecto.',
-    floorHint: 'Se compra una vez y vale para cualquier planta. Solo cambia el aspecto.',
+    looksHint:
+      'Le queda bien a todo el mundo y solo cambia el aspecto. Algunos solo se consiguen con logros.',
+    companionTitle: '¿Quién te acompaña?',
+    companionHint:
+      'Te sigue a todas partes y no hace nada más. Los acompañantes solo se consiguen con logros.',
+    floorHint:
+      'Se compra una vez y vale para cualquier planta. Solo cambia el aspecto. Algunos solo se consiguen con logros.',
     stress: 'Estrés',
     stressHint:
       'Cada nivel conserva las desventajas de los anteriores. Una victoria abre el siguiente, por separado en cada planta.',
@@ -145,6 +150,7 @@ export default {
     find: (name) => '¡Material cerca: ' + name + '! Colócate en el círculo para recogerlo.',
     achievement: (name, reward) => 'Logro «' + name + '»: ' + reward,
     unlocked: (weapon) => '¡Nueva arma disponible: ' + weapon + '!',
+    look: (name, money) => '¡Nuevo: ' + name + ', y una prima de ' + money + '!',
     bonus: (money) => '¡Prima de ' + money + '!',
     evolved: (name, evolved) => '¡Ascenso! ' + name + ' → ' + evolved,
     sicknote: 'Baja médica entregada. ¡Seguimos!',
@@ -399,10 +405,17 @@ export default {
     count: (n, number) => (n === 1 ? 'Derrotado una vez' : 'Derrotado ' + number + ' veces'),
     notHere: 'Aquí aún sin derrotar',
   },
-  /* Outfits and floor coverings */
+  /* Outfits, floor coverings and companions */
   looks: {
     floorTitle: (place) => '¿Qué suelo ponemos? (' + place + ')',
-    active: { outfit: 'Puesto', floor: 'Colocado' },
+    active: { outfit: 'Puesto', floor: 'Colocado', companion: 'Te acompaña' },
+    earn: (name) => 'Logro «' + name + '»',
+    /* in the list of achievements */
+    reward: {
+      outfit: (name, money) => 'atuendo «' + name + '» y ' + money,
+      floor: (name, money) => 'suelo «' + name + '» y ' + money,
+      companion: (name, money) => 'acompañante «' + name + '» y ' + money,
+    },
     outfit: {
       none: 'Ropa de trabajo',
       headband: 'Corbata en la cabeza',
@@ -413,6 +426,13 @@ export default {
       cape: 'Capa de superhéroe',
       wizardhat: 'Sombrero de mago',
       crown: 'Corona',
+      mothwings: 'Alas de polilla',
+      hardhat: 'Casco de obra',
+      cablescarf: 'Bufanda de cables',
+      golfcap: 'Gorra de golf',
+      peakedcap: 'Gorra de vigilante',
+      flames: 'Pelo en llamas',
+      mortarboard: 'Birrete',
     },
     floor: {
       none: 'De serie',
@@ -421,6 +441,16 @@ export default {
       lawn: 'Césped',
       playrug: 'Alfombra de juegos',
       stars: 'Moqueta de cine',
+      confetti: 'Suelo de confeti',
+      tiles: 'Baldosas del comedor',
+      asphalt: 'Asfalto',
+      redcarpet: 'Alfombra roja',
+    },
+    companion: {
+      none: 'Nadie',
+      cat: 'Gato de oficina',
+      pottedplant: 'Maceta con patas',
+      ghost: 'Fantasma de oficina',
     },
   },
   /* Performance target: stake on a target before the workday */

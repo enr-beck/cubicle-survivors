@@ -58,6 +58,7 @@ import { updateArchive } from './archive.js';
 import { updateArchiveBosses } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
 import { updateRoll } from './roll.js';
+import { updateCompanion } from './companion.js';
 import { updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
 import { checkOvertime } from './milestones.js';
@@ -311,6 +312,7 @@ export function update(dt) {
   /* Rolling gets you past a revolving door or out of it */
   if (updateRoll(ix, iy, dt)) game.p.door = null;
   else if (!revolve(game.p, dt)) walk(ix, iy, dt);
+  updateCompanion(dt);
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;

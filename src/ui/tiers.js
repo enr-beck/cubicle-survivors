@@ -1,12 +1,13 @@
 /* Tier of the selected character's starting weapon in the HR office. */
 import { $ } from '../util.js';
-import { euro, texts } from '../i18n.js';
+import { texts } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';
 import { TIERS } from '../data/materials.js';
-import { ACHIEVEMENTS, CHARACTERS } from '../data/career.js';
+import { CHARACTERS } from '../data/career.js';
 import { VARIANTS, WEAP } from '../data/weapons.js';
 import { S } from '../save.js';
 import { boughtTier, buyTier, tierPrice } from '../game/tiers.js';
+import { earned } from '../game/messages.js';
 import { chosenVariant } from '../game/variants.js';
 import { audio, sfx } from '../sound.js';
 import { tierBonuses, traitList } from './traits.js';
@@ -51,10 +52,7 @@ export function connectTier(redo) {
       'beforeend',
       S.achievements
         .slice(before)
-        .map((k) => {
-          const m = texts.messages;
-          return `<p>${m.achievement(texts.achievements[k].name, m.bonus(euro(ACHIEVEMENTS[k].g)))}</p>`;
-        })
+        .map((k) => `<p>${earned(k)}</p>`)
         .join(''),
     );
   };

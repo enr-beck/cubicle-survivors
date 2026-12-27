@@ -114,6 +114,8 @@ import { teeAngles } from '../game/executive-bosses.js';
 import { drawPromotion } from './promotion.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
 import { LADLE, SKID, SURF, trayAt } from '../game/canteen.js';
+import { LOOKS } from '../data/looks.js';
+import { companionWaits } from '../game/companion.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { jetAngle } from '../game/office-bosses.js';
 import { STEAM } from '../game/canteen-bosses.js';
@@ -941,7 +943,7 @@ export function drawTitle(t) {
   );
   pen(g);
   for (const [i, { k, role, x, y, q }] of titleCast(S.place).entries()) {
-    const alive = role in FOE || role === 'hero',
+    const alive = role in FOE || role === 'hero' || role === 'companion',
       flies = FOE[role]?.fly;
     shade(x, y, ART[k][0] * 0.38 * q);
     const phase = calm || !alive ? null : t * (flies ? 14 : 5) + i * 2,
@@ -2322,6 +2324,7 @@ export function draw(t) {
     for (const q of gateArms(game.gate)) L.push([q.upright ? q.y - 2 : q.y, 15, q]);
   if (game.wreck) L.push([game.wreck.y + 24, 14, game.wreck]);
   L.push([game.p.y + 14, 3, game.p]);
+  if (game.companion) L.push([game.companion.y + 14, 20, game.companion]);
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
   for (const o of trays) L.push([o.y + 18, 6, o]);
   for (const q of game.plants) L.push([q.y + 14, 5, q]);
@@ -2339,7 +2342,8 @@ export function draw(t) {
         putShadow(o.look || o.k, o.x, y - 2, facing(o) * (o.size || 1), o.size || 1);
   }
   for (const [y, k, o] of L) {
-    if (k === 1) {
+    if (k === 20) drawCompanion(o, y, t);
+    else if (k === 1) {
       if (!someEffects()) {
         g.fillStyle = 'rgba(12,26,36,.3)';
         g.beginPath();
@@ -2988,6 +2992,17 @@ function drawGust(w) {
   if (!w.first) return;
   if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
   else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, variantOf('fan').c);
+}
+
+/* Smaller than the player, so that nobody takes it for an enemy */
+const COMPANION = 0.85;
+function drawCompanion(o, y, t) {
+  const kind = LOOKS.companion[S.looks.companion];
+  if (!kind) return;
+  const waits = companionWaits(o),
+    f = frameAt(waits ? null : o.walk, !calm && blinks(t + 1.3));
+  shade(o.x, y, 13);
+  put(waits ? kind.still : kind.k, f, o.x, y, 0, o.fx * COMPANION, COMPANION);
 }
 
 /* Rubber ducks waddle and hop, a ring shows how far the squeak reaches */

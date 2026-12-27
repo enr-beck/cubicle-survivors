@@ -75,8 +75,13 @@ export default {
     whereWork: 'Where are you working?',
     whichDay: 'What kind of day will it be?',
     outfitTitle: 'What are you wearing?',
-    looksHint: 'Fits every character and only changes how they look.',
-    floorHint: 'Buy it once, lay it on any floor. Only changes the look.',
+    looksHint:
+      'Fits every character and only changes how they look. Some only come with achievements.',
+    companionTitle: 'Who is tagging along?',
+    companionHint:
+      'Follows you around and does nothing else. Companions only come with achievements.',
+    floorHint:
+      'Buy it once, lay it on any floor. Only changes the look. Some only come with achievements.',
     stress: 'Stress',
     stressHint:
       'Each level keeps the drawbacks of the previous ones. A win unlocks the next, separately on each floor.',
@@ -145,6 +150,7 @@ export default {
     find: (name) => name + ' lying around! Stand in the circle to collect it.',
     achievement: (name, reward) => 'Achievement “' + name + '”: ' + reward,
     unlocked: (weapon) => weapon + ' unlocked!',
+    look: (name, money) => name + ' unlocked, plus ' + money + ' bonus!',
     bonus: (money) => money + ' bonus!',
     evolved: (name, evolved) => name + ' got promoted: ' + evolved + '!',
     sicknote: 'Sick note handed in. On we go!',
@@ -375,10 +381,17 @@ export default {
     count: (n, number) => (n === 1 ? 'Defeated once' : 'Defeated ' + number + ' times'),
     notHere: 'Not defeated here yet',
   },
-  /* Outfits and floor coverings */
+  /* Outfits, floor coverings and companions */
   looks: {
     floorTitle: (place) => 'What is on the floor? (' + place + ')',
-    active: { outfit: 'Wearing it', floor: 'Laid here' },
+    active: { outfit: 'Wearing it', floor: 'Laid here', companion: 'Tagging along' },
+    earn: (name) => 'Achievement “' + name + '”',
+    /* in the list of achievements */
+    reward: {
+      outfit: (name, money) => 'outfit “' + name + '” and ' + money,
+      floor: (name, money) => 'floor “' + name + '” and ' + money,
+      companion: (name, money) => 'companion “' + name + '” and ' + money,
+    },
     outfit: {
       none: 'Work clothes',
       headband: 'Tie around the head',
@@ -389,6 +402,13 @@ export default {
       cape: 'Hero cape',
       wizardhat: 'Wizard hat',
       crown: 'Crown',
+      mothwings: 'Moth wings',
+      hardhat: 'Hard hat',
+      cablescarf: 'Cable scarf',
+      golfcap: 'Golf cap',
+      peakedcap: 'Parking attendant’s cap',
+      flames: 'Flaming hair',
+      mortarboard: 'Mortarboard',
     },
     floor: {
       none: 'As delivered',
@@ -397,6 +417,16 @@ export default {
       lawn: 'Lawn',
       playrug: 'Play rug',
       stars: 'Cinema carpet',
+      confetti: 'Confetti floor',
+      tiles: 'Canteen tiles',
+      asphalt: 'Asphalt',
+      redcarpet: 'Red carpet',
+    },
+    companion: {
+      none: 'Nobody',
+      cat: 'Office cat',
+      pottedplant: 'Potted plant on legs',
+      ghost: 'Office ghost',
     },
   },
   /* Performance target: stake on a target before the workday */
