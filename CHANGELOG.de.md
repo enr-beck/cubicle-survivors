@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.150] - 2026-12-27 06:47 UTC - Schönere Hinweise bei Andenken
+
+### Geändert
+- Zeigst du auf ein Andenken auf dem Startbildschirm, erscheinen Name und Erfolg im Stil des Spiels statt im schlichten Hinweis des Browsers.
+
 ## [0.1.149] - 2026-12-27 06:39 UTC - Andenken und Titel
 
 ### Neu
