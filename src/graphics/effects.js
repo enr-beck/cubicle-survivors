@@ -242,6 +242,7 @@ const FOE_LIGHTS = {
   tangle: [-60, -100, 60, '#6fd0ff'],
   vending: [0, -90, 90, '#fff3b0'],
   forklift: [-34, -100, 50, '#ff8a3c'],
+  wrecker: [0, -126, 60, '#ffb35c'],
   tube: [0, -112, 60, '#8fdcff'],
   sorter: [2, -146, 70, '#ff6a5c'],
   archivist: [40, -26, 110, '#ffc46a'],

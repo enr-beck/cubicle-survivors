@@ -39,6 +39,8 @@ export const RING_HALF = ((LETTERS.wide + 1) / 2 / LETTERS.n) * TAU;
 /* Every boss below the given share of its health sends out rings. Members of the board who don't have the floor wait. */
 function updateRing(e, share, dt) {
   if (!e.f.boss || e.f.part || e.dead || e.guarded || e.under > 0 || e.hp > e.mh * share) return;
+  /* the two consultants are one boss */
+  if (e.firm && e.firm.members.find((o) => !o.dead) !== e) return;
   if (!e.ring) e.ring = { t: LETTERS.warn + 1, turn: 0, warned: false };
   const q = e.ring;
   q.t -= dt;

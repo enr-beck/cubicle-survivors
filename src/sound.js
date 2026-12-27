@@ -107,6 +107,7 @@ export function sfx(k) {
     tone(700, t, 0.12, 0.06, 'triangle', 2400);
     tone(1500, t + 0.08, 0.07, 0.09, 'square', 200);
   }
+  if (k === 'chart') tone(330, t, 0.13, 0.09, 'triangle', 780);
   if (k === 'can') tone(980, t, 0.07, 0.04, 'triangle', 640);
   if (k === 'whistle')
     for (let i = 0; i < 5; i++) tone(2300 + (i % 2) * 180, t + i * 0.05, 0.06, 0.05, 'square');

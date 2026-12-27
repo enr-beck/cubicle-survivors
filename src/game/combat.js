@@ -2,7 +2,17 @@
 import { CLOSING } from './points.js';
 import { floor, rnd, max, random, TAU, PI, sin, cos, atan2, abs, pick, min } from '../util.js';
 import { field } from '../canvas.js';
-import { FOE, THEFT, COPY, QUEUE, BOARD, DOG, COMPANY_CAR, AUDIT } from '../data/foes.js';
+import {
+  FOE,
+  THEFT,
+  COPY,
+  QUEUE,
+  BOARD,
+  DOG,
+  COMPANY_CAR,
+  CONSULTANCY,
+  AUDIT,
+} from '../data/foes.js';
 import { ACHIEVEMENTS } from '../data/career.js';
 import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.js';
@@ -218,8 +228,14 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   if (weak) d *= WEAK_POINT;
   const cr = random() * 100 < critChance();
   if (cr) d *= 2;
-  /* The boss gets out of the company car before anyone can defeat him */
-  d = min(d, e.k === 'companycar' && !e.foot ? e.hp - e.mh * COMPANY_CAR.keep : e.hp);
+  /* The boss gets out of the company car before anyone can defeat him, and the consultants part first */
+  const keep =
+    e.k === 'companycar' && !e.foot
+      ? COMPANY_CAR.keep
+      : e.k === 'consultancy' && !e.firm
+        ? CONSULTANCY.split
+        : 0;
+  d = min(d, e.hp - e.mh * keep);
   e.hp -= d;
   if (e.k === 'update') e.load = max(0, (e.load || 0) - (d / e.mh) * 1.5);
   e.fl = 0.09;
@@ -278,6 +294,15 @@ const otherBoss = () => game.foes.find((o) => o.f.boss && !o.f.part && !o.dead) 
 
 function die(e) {
   e.dead = 1;
+  /* The boss is only defeated with the second consultant */
+  const partner = e.firm?.members.find((o) => !o.dead);
+  if (partner) {
+    shatter(e, 24, ['#fff', '#fbf6e9', '#ffd94a', '#c9a878']);
+    sfx('boom');
+    game.shake = max(game.shake, 8);
+    if (game.boss === e) game.boss = partner;
+    return;
+  }
   /* Copies do not count and drop nothing, otherwise the copier would be a gold mine */
   if (!e.by) {
     recordDefeat(e.k);
@@ -358,6 +383,11 @@ function die(e) {
     if (e.k === 'paystation') {
       game.gate = null;
       game.coins = [];
+    }
+    if (e.k === 'consultancy') game.charts = [];
+    if (e.k === 'wrecker') {
+      game.towed = [];
+      if (game.p.hooked === e) game.p.hooked = null;
     }
     if (e.k === 'attendant') {
       game.clamps = [];

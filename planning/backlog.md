@@ -21,18 +21,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-## More alternating bosses
-On five floors two bosses take turns at 12:00, in the office also at 15:00, see [alternating bosses](decisions.md#alternating-bosses). Enrico commissioned the two below on 2026-12-27, names and attacks are suggestions by Claude. The final bosses stay as they are.
-
-| Floor | Boss | Takes turns with | Attack |
-|---|---|---|---|
-| Executive floor | The management consultants | Paper shredder, 12:00 | Splits into two smaller consultants at half health, who heal each other |
-| Car park | The tow truck | Pay station, 12:00 | Throws out a hook and pulls you in |
-
-**Keep in mind:**
-- The parking attendant already calls a tow truck, the boss would need a look of its own or replace that attack.
-- Each one needs an achievement, a portrait and texts in four languages, and the boss marathon grows with it.
-
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
 

@@ -31,12 +31,12 @@ import {
 } from './canteen-bosses.js';
 import { carry, sorterAttack } from './mailroom.js';
 import { companyCarMove } from './carpark.js';
-import { attendantAttack, paystationAttack } from './carpark-bosses.js';
+import { attendantAttack, paystationAttack, wreckerAttack } from './carpark-bosses.js';
 import { archivistAttack } from './archive.js';
 import { mothMove, privacyAttack, rollshelfAttack } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
 import { dogMove, forkliftMove, tubeAttack } from './mailroom-bosses.js';
-import { golfMove, shredderAttack } from './executive-bosses.js';
+import { consultancyMove, golfMove, shredderAttack } from './executive-bosses.js';
 import { appraisalAttack, coffeeAttack } from './office-bosses.js';
 import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.js';
 import { FADE, frozen } from './fan.js';
@@ -252,6 +252,7 @@ export function brain(e, dt) {
   if (e.k === 'dishwasher' && !dishwasherAttack(e, a, dt)) v = 0;
   if (e.k === 'queue') [a, v] = queueMove(e, a, v, d, dt);
   if (e.k === 'shredder' && !shredderAttack(e, a, dt)) v = 0;
+  if (e.k === 'consultancy') [a, v] = consultancyMove(e, a, v, d, dt);
   if (e.k === 'golfcart') [a, v] = golfMove(e, a, v, d, dt);
   if (e.board) [a, v] = boardMove(e, a, v, d, dt);
   if (e.k === 'tube' && !tubeAttack(e, a, dt)) v = 0;
@@ -263,6 +264,7 @@ export function brain(e, dt) {
   if (e.k === 'privacy' && !privacyAttack(e, dt)) v = 0;
   if (e.k === 'archivist') v = archivistAttack(e, a, v, d, dt);
   if (e.k === 'paystation' && !paystationAttack(e, a)) v = 0;
+  if (e.k === 'wrecker' && !wreckerAttack(e, a, dt)) v = 0;
   if (e.k === 'attendant' && !attendantAttack(e, dt)) v = 0;
   if (e.k === 'companycar') [a, v] = companyCarMove(e, a, v, d, dt);
   if (e.k === 'cook') cookAttack(e, a, dt);

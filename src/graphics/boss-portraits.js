@@ -1206,6 +1206,129 @@ const PORTRAITS = {
     },
   },
 
+  consultancy: {
+    back: ['#2f6b5c', '#3a7d6b'],
+    paint: (c) => {
+      /* chart on the wall, it can only go up */
+      part(c, rect(-8, 10, 66, 82, 4), '#fff', () => {
+        stroke(c, 'M4 20V80H54', 3, 'rgba(60,50,80,.6)');
+        for (const [x, h, q] of [
+          [10, 14, '#dc3a35'],
+          [22, 26, '#ffb52e'],
+          [34, 40, '#5cae5a'],
+        ])
+          part(c, rect(x, 79 - h, 9, h, 1), q, null, 2);
+        stroke(c, 'M8 58L22 46L32 50L50 24M41 25L50 24L49 33', 3.4, '#2f9e5b');
+      });
+      /* coat for two */
+      part(c, 'M-4 210V150Q4 122 48 112L78 106H124L154 112Q196 122 204 150V210Z', '#c9a878', () => {
+        patch(c, 'M160 108Q178 150 170 212H210V108Z', SHADE);
+        stroke(c, 'M22 146V206M34 138L30 206', 2.4, 'rgba(90,60,30,.35)');
+        stroke(c, 'M10 150Q16 134 44 124', 4, 'rgba(255,255,255,.45)');
+      });
+      patch(c, 'M78 108L101 150L124 108Z', '#fff');
+      part(c, 'M95 112H108L112 134L101 150L91 134Z', '#2f9e5b', () =>
+        stroke(c, 'M92 128L108 116M92 140L111 126', 3, '#ffd94a'),
+      );
+      for (const s of [-1, 1])
+        part(
+          c,
+          `M${101 + s * 24} 104L${101 + s * 50} 114L${101 + s * 44} 150L${101 + s * 4} 156Z`,
+          '#dcbd8f',
+          () => stroke(c, `M${101 + s * 26} 110L${101 + s * 8} 148`, 2, GLOW),
+          3.4,
+        );
+      /* the other one looks out between the buttons */
+      part(c, 'M48 162Q100 146 152 162L146 212H54Z', '#28202f');
+      part(c, 'M66 176Q100 164 136 176V212H66Z', '#e0a987', () =>
+        patch(c, 'M118 166H140V212H124Z', SHADE),
+      );
+      part(
+        c,
+        'M60 188Q56 158 102 158Q148 158 142 188Q132 174 118 176Q92 178 82 172Q70 176 60 188Z',
+        '#e2b13c',
+        () =>
+          stroke(c, 'M74 172Q88 162 104 162M112 166Q126 166 134 174', 2.4, 'rgba(120,80,10,.5)'),
+      );
+      eye(c, 86, 192, 11, -1, '#5b7d3a', [0, -1]);
+      eye(c, 117, 192, 11, 1, '#5b7d3a', [0, -1]);
+      for (const x of [86, 117]) {
+        c.save();
+        c.lineWidth = 3;
+        c.beginPath();
+        c.arc(x, 192, 14, 0, TAU);
+        c.stroke();
+        c.restore();
+      }
+      /* head of the one on top */
+      part(
+        c,
+        round(150, 72, 8, 13),
+        '#f0c3a0',
+        () => stroke(c, 'M153 66Q147 72 151 80', 2.2, SHADE),
+        3.4,
+      );
+      part(
+        c,
+        'M54 58Q52 12 101 12Q150 12 148 58Q152 92 136 108Q120 124 101 124Q82 124 66 108Q50 92 54 58Z',
+        '#f0c3a0',
+        () => {
+          patch(c, 'M148 24Q134 60 140 82Q136 112 100 120Q134 128 162 96V24Z', SHADE);
+          for (const x of [68, 134]) dot(c, x, 86, 10, 'rgba(222,88,75,.2)', false, 7);
+          stroke(c, 'M62 80q8 5 18 2M140 80q-8 5-18 2', 2, 'rgba(130,70,50,.4)');
+        },
+      );
+      part(
+        c,
+        'M52 62Q42 2 102 2Q160 2 150 62Q146 40 130 34Q104 38 78 32Q58 40 52 62Z',
+        '#3a2430',
+        () =>
+          stroke(
+            c,
+            'M66 32Q78 10 108 10M80 30Q96 14 124 16M98 32Q112 22 138 28',
+            3,
+            'rgba(255,255,255,.25)',
+          ),
+      );
+      eye(c, 80, 66, 14, -1, '#2f8f6b');
+      eye(c, 122, 66, 14, 1, '#2f8f6b');
+      part(
+        c,
+        'M101 70Q105 82 111 86Q111 95 101 94Q92 94 93 87Q98 82 101 70Z',
+        '#dfa57f',
+        null,
+        2.6,
+      );
+      part(c, 'M74 100Q101 94 128 98Q124 116 102 116Q80 116 74 100Z', '#fff', () =>
+        stroke(
+          c,
+          'M74 106H128M84 96V116M93 96V117M102 95V117M111 95V117M120 95V116',
+          1.6,
+          '#a79fae',
+        ),
+      );
+      /* it sparkles, that costs extra */
+      patch(c, 'M126 88l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z', '#fff');
+      /* headset */
+      stroke(c, 'M50 62Q48 6 101 2', 4, '#28202f');
+      part(c, rect(42, 56, 17, 28, 7), '#4b4562', () => stroke(c, 'M47 62V76', 3, GLOW), 3.4);
+      stroke(c, 'M50 84Q50 112 74 114', 4);
+      dot(c, 77, 114, 5, INK);
+      /* laser pointer */
+      stroke(c, 'M176 128L194 88', 9);
+      stroke(c, 'M176 128L194 88', 4.5, '#c7d0dc');
+      dot(c, 195, 84, 12, 'rgba(255,60,50,.35)');
+      dot(c, 195, 84, 5, '#ff4a3d');
+      part(
+        c,
+        'M160 132Q160 118 174 118H184Q194 120 192 132V146Q188 154 176 154H168Q160 150 160 142Z',
+        '#f0c3a0',
+        () => stroke(c, 'M162 129h20M162 138h20M163 146h18', 2.4, SHADE),
+        3.4,
+      );
+    },
+  },
+
   golfcart: {
     back: ['#3f8a55', '#4f9c65'],
     paint: (c) => {
@@ -2023,6 +2146,76 @@ const PORTRAITS = {
     },
   },
 
+  wrecker: {
+    back: ['#c9862e', '#d8984a'],
+    paint: (c) => {
+      /* crane with its rope, right across the picture */
+      band(c, 'M34 118L10 -8', 20, '#fbf6e9', 7);
+      for (const [x1, y1, x2, y2] of [
+        [31, 102, 27, 82],
+        [23, 62, 19, 42],
+        [15, 22, 12, 4],
+      ])
+        stroke(c, `M${x1} ${y1}L${x2} ${y2}`, 18, '#dc3a35');
+      /* lights on the roof */
+      dot(c, 104, 12, 32, 'rgba(255,217,74,.4)');
+      part(c, 'M82 24V12Q82 0 94 0H114Q126 0 126 12V24Z', '#ffb52e', () => {
+        patch(c, 'M88 4H98V24H88Z', 'rgba(255,255,255,.6)');
+      });
+      part(c, rect(70, 21, 68, 10, 4), '#4b4562', null, 3.4);
+      /* cab with a cream-coloured roof */
+      part(c, 'M42 120L52 48Q56 30 74 30H136Q152 30 157 48L168 120Z', '#3fae8a', () => {
+        patch(c, 'M40 28H170V52H40Z', '#fbf6e9');
+        patch(c, 'M148 28L160 122H176V28Z', SHADE);
+      });
+      part(c, 'M56 104L66 56H142L154 104Z', '#bfe3f2', () => {
+        patch(c, 'M70 52H88L72 108H54Z', 'rgba(255,255,255,.6)');
+        patch(c, 'M54 52H156V62H54Z', SHADE);
+      });
+      eye(c, 84, 82, 20, -1, '#c9862e');
+      eye(c, 128, 82, 20, 1, '#c9862e');
+      /* wings and bonnet */
+      for (const s of [-1, 1])
+        part(
+          c,
+          `M${105 + s * 40} 212V148Q${105 + s * 46} 116 ${105 + s * 76} 118Q${105 + s * 104} 122 ${105 + s * 104} 156V212Z`,
+          '#2f8f70',
+          () => stroke(c, `M${105 + s * 58} 130Q${105 + s * 76} 122 ${105 + s * 90} 136`, 4, GLOW),
+        );
+      part(c, 'M52 212V134Q54 108 84 108H128Q156 108 158 134V212Z', '#3fae8a', () => {
+        stroke(c, 'M105 108V130', 3, 'rgba(20,70,60,.5)');
+        stroke(c, 'M62 136Q66 118 88 116', 4, 'rgba(255,255,255,.65)');
+        patch(c, 'M142 106H162V212H146Z', SHADE);
+      });
+      /* grille with teeth */
+      part(c, 'M66 138Q105 126 144 138L138 176Q105 184 72 176Z', '#17131d', () => {
+        for (let i = 0; i < 6; i++) {
+          const x = 72 + i * 12;
+          part(c, `M${x} 128H${x + 11}L${x + 6} 156Z`, '#fff', null, 2.2);
+          if (i < 5) part(c, `M${x + 6} 186H${x + 17}L${x + 12} 160Z`, '#dfe6ee', null, 2.2);
+        }
+      });
+      for (const x of [22, 188])
+        part(c, round(x, 146, 15), '#fff3b0', () => {
+          dot(c, x, 146, 8, '#ffe07a');
+          dot(c, x - 4, 141, 4, '#fff');
+        });
+      part(c, rect(-6, 178, 216, 20, 6), '#c7d0dc', () => {
+        stroke(c, 'M2 183H200', 3, 'rgba(255,255,255,.8)');
+        patch(c, 'M-6 191H212V200H-6Z', SHADE);
+      });
+      /* dents from the last job */
+      stroke(c, 'M150 120l8 5-3 7M36 160l-9 4 2 8', 2.6, 'rgba(20,60,50,.6)');
+      /* the hook, already very close */
+      stroke(c, 'M10 -10Q60 20 168 14', 7);
+      stroke(c, 'M10 -10Q60 20 168 14', 3, '#c7d0dc');
+      part(c, rect(156, 6, 26, 22, 6), '#ffd94a', () => dot(c, 169, 17, 4, INK), 3.4);
+      const hook = 'M169 32V42Q190 46 190 66Q188 86 168 86Q148 84 148 66';
+      stroke(c, hook, 20);
+      stroke(c, hook, 12, '#c7d0dc');
+      stroke(c, 'M172 46Q184 50 185 64', 3, '#fff');
+    },
+  },
   attendant: {
     back: ['#4e6fa3', '#5d7eb1'],
     paint: (c) => {
