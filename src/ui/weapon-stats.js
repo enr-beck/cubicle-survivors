@@ -12,7 +12,7 @@ import {
   rangeFactor,
   sizeFactor,
 } from '../state.js';
-import { variantId, weaponLevel } from '../game/variants.js';
+import { variantId, weaponLevel, weaponPause } from '../game/variants.js';
 import { formatNumber, texts } from '../i18n.js';
 
 /* Name of a weapon you carry: that of its variant until it is promoted */
@@ -47,19 +47,24 @@ const rounded = (field, n) =>
 
 /* All values of a weapon at its current level: { field, base, value }, base is without any bonuses */
 export function weaponValues(k) {
+  const base = rawValues(k, 0);
+  return Object.entries(rawValues(k)).map(([field, n]) => ({
+    field,
+    base: base[field],
+    value: CURRENT[field](n, k),
+  }));
+}
+/* tier: as in weaponLevel */
+function rawValues(k, tier) {
   const { fields, pause, pauseShare } = WEAP[k],
-    values = weaponLevel(k, game.p.w[k]),
+    values = weaponLevel(k, game.p.w[k], tier),
     raw = Object.fromEntries(
       fields.map((field, i) => [field, values[i]]).filter(([, n]) => n !== undefined),
     );
   /* A promoted laser never goes out and therefore has no pause */
-  if (pause && (k !== 'laser' || raw.duration)) raw.cd = pause;
-  if (pauseShare) raw.cd = raw.duration * pauseShare;
-  return Object.entries(raw).map(([field, n]) => ({
-    field,
-    base: n,
-    value: CURRENT[field](n, k),
-  }));
+  if (pauseShare || (pause && (k !== 'laser' || raw.duration)))
+    raw.cd = weaponPause(k, raw.duration, tier);
+  return raw;
 }
 
 /* Rows of a card. Green is better than without bonuses, red is worse. */

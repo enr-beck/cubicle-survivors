@@ -204,9 +204,19 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' mit ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  tiers: {
+    title: (weapon) => 'Waffenstufe: ' + weapon,
+    hint: 'Mit Material wird die Startwaffe dieser Figur stärker, mit jeder Variante. In der täglichen Schicht zählt das nicht.',
+    now: (n) => (n ? 'Jetzt: Stufe ' + n : 'Jetzt: ohne Stufe'),
+    none: 'Noch keine Verstärkung.',
+    next: (n) => 'Danach: Stufe ' + n,
+    have: (have, need) => have + ' von ' + need,
+    buy: 'Aufwerten',
+    full: (n) => 'Höchste Stufe (' + n + ')',
+  },
   storage: {
     title: 'Material',
-    hint: 'Bosse lassen welches zurück, und dreimal am Tag liegt etwas herum: Stell dich kurz in den Kreis. Du behältst es auch, wenn du verlierst. Bald kannst du damit deine Startwaffen verstärken. Nicht in der täglichen Schicht und im Boss-Marathon.',
+    hint: 'Bosse lassen welches zurück, und dreimal am Tag liegt etwas herum: Stell dich kurz in den Kreis. Du behältst es auch, wenn du verlierst. Damit verstärkst du deine Startwaffen. Nicht in der täglichen Schicht und im Boss-Marathon.',
     stamp: (stress) => 'Endbosse ab ' + stress,
   },
   materials: {

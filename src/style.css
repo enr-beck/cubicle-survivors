@@ -1670,6 +1670,74 @@ dd {
   margin-top: 9px;
   font-style: normal;
 }
+/* Tier of the starting weapon */
+#tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  max-width: 1080px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+#tier > img {
+  width: 72px;
+  height: 64px;
+  object-fit: contain;
+}
+#tier > div {
+  flex: 1 1 170px;
+}
+#tier strong {
+  display: block;
+  margin-bottom: 5px;
+  font: 700 18px/1.1 var(--head);
+}
+#tier span {
+  font:
+    500 14px/1.3 Barlow,
+    sans-serif;
+}
+#tier .price {
+  flex: 1 1 200px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#tier .price li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#tier .price img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+#tier .missing span {
+  color: #a3271f;
+}
+#tier button {
+  padding: 10px 18px;
+  color: #fff;
+  font: 700 20px/1 var(--head);
+  background: var(--red);
+  border-radius: 8px;
+}
+#tier button:disabled {
+  color: var(--ink);
+  background: #e6dcc4;
+  opacity: 0.6;
+  cursor: default;
+}
+#tier em {
+  padding: 4px 9px;
+  font: 700 16px/1.2 var(--head);
+  background: #e6dcc4;
+  border-radius: 6px;
+}
 /* Materials */
 #materials {
   display: grid;
@@ -1992,6 +2060,9 @@ dd {
   }
 }
 @media (max-width: 700px) {
+  #tier > img {
+    display: none;
+  }
   /* above the weapons and boss bar, which need the whole width here */
   #roll {
     right: 14px;

@@ -416,13 +416,15 @@ Measured on 2026-12-26 with the smart bot on the normal day in the open-plan off
 - **Repeat** with `node tests/simulation.js --rounds 100 --character intern --variant jumbo`.
 
 ## Materials
-Every floor has a material that will strengthen the starting weapons (Enrico, 2026-12-27). The full plan is in [phase 008](phase-008-materials.md), the values stand in `src/data/materials.js`.
+Every floor has a material that strengthens the starting weapons (Enrico, 2026-12-27). The full plan is in [phase 008](phase-008-materials.md), the values stand in `src/data/materials.js`.
 
 - **Confirmed by Enrico:** only for the own starting weapon, material is kept after a loss, it comes from bosses and find spots instead of ordinary enemies, nothing in the daily shift.
 - **Find spots:** 1, 2 and 3 pieces at 10:30, 13:30 and 16:30, so that quitting early is not the fastest way. The circle needs 2.5 seconds inside, walking around in it is fine. That way "No stopping" of the parking attendant does not get in the way.
 - **Clear of dangers:** no cables, soup, tray lanes, belts, revolving doors or car lanes in the circle. `tests/check.js` walks to spots on every floor.
 - **Saved at once:** closing the game costs nothing that is already collected.
 - **Difficulty:** With find spots the smart bot, which walks to them, won 84 of 160 runs on the normal day in the open-plan office, without them 93 of 160 (measured on 2026-12-27). The standard error of the difference is 6 percentage points, so it can be chance, and the target is 50%. It collects 6.1 pieces per run, including lost ones. The other floors have not been measured.
+- **Tiers I and II:** tier I brings 15% more damage, tier II 30% more damage and 10% shorter pauses, mugs circle faster instead. The values are in `TIERS`, and `weaponLevel` and `weaponPause` apply them to the original and every variant.
+- **Strength of tier II:** Smart bot, normal day in the open-plan office, no purchases, measured on 2026-12-27: stapler 92 of 160 wins with tier II, 68 of 160 without. Mugs 42 of 100 with, 32 of 100 without. The standard error of the difference is about 6 to 7 percentage points. That is already about what phase 008 plans for tier III, so tier III should mainly play differently and add little strength.
 
 ## Floors
 - **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.

@@ -25,3 +25,26 @@ export const FIND = { r: 75, hold: 2.5, last: 45, end: 480, near: 400, far: 700 
 export const BOSS_FINDS = { printer: 1, meeting: 1, manager: 2 };
 /* Golden stamps from the final boss: one from this stress level on */
 export const STAMP_STRESS = 3;
+/* Tiers of the starting weapons, bought one after the other. price: pieces of the first and the second material.
+   The factors apply to all levels and replace those of the tier before. dmg: damage, cd: pause between two uses,
+   spin: rotation of the mugs, which have no pause. */
+export const TIERS = [
+  { price: [10, 0], dmg: 1.15 },
+  { price: [15, 15], dmg: 1.3, cd: 0.9, spin: 1.1 },
+];
+/* First and second material of every weapon */
+export const TIER_MATERIALS = {
+  stapler: ['clips', 'cable'],
+  mugs: ['clips', 'steel'],
+  punch: ['clips', 'tape'],
+  spill: ['clips', 'steel'],
+  chair: ['cable', 'tape'],
+  mail: ['cable', 'wax'],
+  laser: ['cable', 'goldleaf'],
+  rubberband: ['steel', 'tape'],
+  plant: ['steel', 'wax'],
+  blaster: ['goldleaf', 'oil'],
+  briefcase: ['wax', 'goldleaf'],
+  sticky: ['goldleaf', 'oil'],
+  fan: ['tape', 'oil'],
+};

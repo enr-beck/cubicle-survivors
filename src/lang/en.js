@@ -201,9 +201,19 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' with ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  tiers: {
+    title: (weapon) => 'Weapon tier: ' + weapon,
+    hint: 'Material makes this character’s starting weapon stronger, with every variant. It does not count in the daily shift.',
+    now: (n) => (n ? 'Now: tier ' + n : 'Now: no tier'),
+    none: 'Not strengthened yet.',
+    next: (n) => 'Next: tier ' + n,
+    have: (have, need) => have + ' of ' + need,
+    buy: 'Upgrade',
+    full: (n) => 'Highest tier (' + n + ')',
+  },
   storage: {
     title: 'Material',
-    hint: 'Bosses leave some behind, and three times a day some lies around: stand in the circle for a moment. You keep it even if you lose. Soon you can strengthen your starting weapons with it. Not in the daily shift and the boss marathon.',
+    hint: 'Bosses leave some behind, and three times a day some lies around: stand in the circle for a moment. You keep it even if you lose. It strengthens your starting weapons. Not in the daily shift and the boss marathon.',
     stamp: (stress) => 'Final bosses from ' + stress,
   },
   materials: {

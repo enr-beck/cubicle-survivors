@@ -81,6 +81,7 @@ const SAVE = {
   looks: { owned: [], outfit: '', floors: {} },
   variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
   materials: { clips: 12, goldstamp: 1 },
+  tiers: { stapler: 2 },
   goal: null,
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
@@ -105,7 +106,7 @@ const { explain, promotionHint } = await import('../src/ui/equipment.js');
 const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
 const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
   await import('../src/ui/stats.js');
-const { weaponChanges, variantChanges } = await import('../src/ui/traits.js');
+const { weaponChanges, variantChanges, tierBonuses } = await import('../src/ui/traits.js');
 const { MAXED_GEAR } = await import('../src/ui/offers.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
@@ -116,7 +117,7 @@ const { spawn, hit, hurt, rim, shielded, target, RUSH_KILLS } =
   await import('../src/game/combat.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
 const { liftDoors } = await import('../src/game/marathon.js');
-const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel } =
+const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPause } =
   await import('../src/game/variants.js');
 const { afflict } = await import('../src/game/status.js');
 const { fire } = await import('../src/game/attacks.js');
@@ -169,7 +170,8 @@ const {
 } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
-const { MATERIALS, FIND, FINDS } = await import('../src/data/materials.js');
+const { MATERIALS, FIND, FINDS, TIERS, TIER_MATERIALS } = await import('../src/data/materials.js');
+const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.js');
 const { findPlace } = await import('../src/game/materials.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
 const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.js');
@@ -3072,6 +3074,82 @@ const CHECKS = {
       }
     }
     game.place = 'office';
+  },
+  'Tiers: bought one after the other with two materials, broken saves are repaired'() {
+    const { S } = test;
+    assert.deepStrictEqual(Object.keys(TIER_MATERIALS), Object.keys(WEAPONS.WEAP));
+    for (const list of Object.values(TIER_MATERIALS)) {
+      assert.strictEqual(new Set(list).size, 2);
+      assert(list.every((k) => MATERIALS[k] && k !== 'goldstamp'));
+    }
+    Object.assign(S, { tiers: {}, materials: { clips: 9, cable: 50 } });
+    assert.strictEqual(buyTier('stapler'), false, 'one piece short');
+    S.materials.clips = 30;
+    assert(buyTier('stapler'));
+    assert.deepStrictEqual(S.materials, { clips: 20, cable: 50 });
+    assert(buyTier('stapler'));
+    assert.deepStrictEqual(S.materials, { clips: 5, cable: 35 });
+    S.materials = { clips: 999, cable: 999 };
+    assert.strictEqual(tierPrice('stapler'), null);
+    assert.strictEqual(buyTier('stapler'), false, 'highest tier');
+    assert.deepStrictEqual(S.tiers, { stapler: 2 });
+    const load = (tiers) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, tiers }) }).tiers;
+    assert.deepStrictEqual(load({ stapler: 99, mugs: -1, punch: 'x', sword: 1 }), {
+      stapler: TIERS.length,
+    });
+    assert.deepStrictEqual(load(null), {});
+    Object.assign(S, { tiers: {}, materials: {} });
+  },
+  'Tiers: they only strengthen the own starting weapon, with every variant, and not in the daily shift'() {
+    const { S } = test;
+    S.tiers = { stapler: 2, mugs: 1 };
+    const dmg = (k) => weaponLevel(k, 6)[WEAPONS.WEAP[k].fields.indexOf('dmg')];
+    try {
+      startAs('hero');
+      assert.strictEqual(dmg('stapler'), 22 * 1.3);
+      assert.strictEqual(dmg('mugs'), 30, 'weapon of someone else');
+      S.variants = { owned: ['plier'], chosen: { stapler: 'plier' } };
+      startAs('hero');
+      assert(Math.abs(dmg('stapler') - 22 * 0.58 * 1.3) < 1e-9);
+      startAs('hero', {}, { ...day(2026, 12, 25), character: 'hero' });
+      assert.strictEqual(dmg('stapler'), 22, 'daily shift');
+      test.reset(null, true);
+      assert(dmg('stapler') > 22 * 0.58, 'marathon');
+    } finally {
+      Object.assign(S, { tiers: {}, variants: { owned: [], chosen: {} } });
+    }
+  },
+  'Tiers: every weapon hits harder and more often, and the shown values match'() {
+    const { S } = test;
+    for (const [character, { w }] of Object.entries(CAREER.CHARACTERS)) {
+      const { fields } = WEAPONS.WEAP[w];
+      for (let tier = 1; tier <= TIERS.length; tier++) {
+        S.tiers = { [w]: tier };
+        const p = startAs(character);
+        assert.strictEqual(boughtTier(w), tier);
+        for (let level = 1; level < 7; level++) {
+          p.w[w] = level;
+          const plain = weaponLevel(w, level, 0),
+            values = weaponLevel(w, level);
+          fields.forEach((field, i) => {
+            if (plain[i] === undefined) return;
+            const wanted = plain[i] * (TIERS[tier - 1][field] ?? 1);
+            assert(Math.abs(values[i] - wanted) < 1e-9, w + field);
+          });
+          /* in the pause menu the tier counts as a bonus */
+          const { base, value } = weaponValues(w).find((o) => o.field === 'dmg');
+          assert(Math.abs(value / base - TIERS[tier - 1].dmg * mulD()) < 1e-9, w);
+        }
+        if (WEAPONS.WEAP[w].pause)
+          assert(
+            Math.abs(weaponPause(w) / weaponPause(w, 0, 0) - (TIERS[tier - 1].cd ?? 1)) < 1e-9,
+          );
+        assert.strictEqual(tierBonuses(w, tier).length, tier, w);
+        assert(tierBonuses(w, tier).every((o) => o.good));
+        run(3);
+      }
+    }
+    S.tiers = {};
   },
   'Languages: all have the same texts'() {
     const de = outline(LANGUAGES.de);
