@@ -188,11 +188,31 @@ export default {
       stuck: (names) => 'Stuck enemies take 25% more damage from: ' + names + '.',
       scalded: (names) => 'Scalds enemies. They then take 25% more damage from: ' + names + '.',
       confused: (names) => 'Confuses enemies. They then take 25% more damage from: ' + names + '.',
+      dazzled: (names) => 'Dazzled enemies take 25% more damage from: ' + names + '.',
+      wet: (names) =>
+        'Makes enemies wet. They then slide further when pushed and take 25% more damage from: ' +
+        names +
+        '.',
+      stunned: (names) =>
+        'Stuns enemies briefly. They then take 25% more damage from: ' + names + '.',
+      marked: (names) =>
+        'Marks enemies. Critical hits are then more likely, and they take 25% more damage from: ' +
+        names +
+        '.',
+      drowsy: (names) =>
+        'Makes enemies drowsy. They then hurt you less and take 25% more damage from: ' +
+        names +
+        '.',
     },
     benefits: {
       stuck: (names) => '25% more damage to stuck enemies (' + names + ').',
       scalded: (names) => '25% more damage to scalded enemies (' + names + ').',
       confused: (names) => '25% more damage to confused enemies (' + names + ').',
+      dazzled: (names) => '25% more damage to dazzled enemies (' + names + ').',
+      wet: (names) => '25% more damage to wet enemies (' + names + ').',
+      stunned: (names) => '25% more damage to stunned enemies (' + names + ').',
+      marked: (names) => '25% more damage to marked enemies (' + names + ').',
+      drowsy: (names) => '25% more damage to drowsy enemies (' + names + ').',
     },
     reroll: (n) => 'Reshuffle (' + n + ' left)',
     veto: (n) => 'Dismiss (' + n + ' left)',
@@ -259,7 +279,7 @@ export default {
       spill: 'Whoever is defeated in a puddle briefly leaves a small one.',
       chair: 'Every bounce adds 20% damage.',
       mail: 'Every fifth wave is followed by a second one with half the damage.',
-      laser: 'Every 5 seconds the beam dazzles: whoever it hits wanders around for a moment.',
+      laser: 'Every 5 seconds the beam confuses: whoever it hits wanders around for a moment.',
       rubberband: 'The last jump deals triple damage.',
       plant: 'Every tenth enemy eaten heals 1 health.',
       blaster: 'Every fourth burst has twice as many darts.',

@@ -5,6 +5,7 @@ import { LIGHT } from '../data/weapons.js';
 import { game, mulC, rangeFactor } from '../state.js';
 import { near, hit } from './combat.js';
 import { nthUse, special } from './specials.js';
+import { afflict } from './status.js';
 
 /* The shortest turn from one direction to another */
 const turn = (from, to) => atan2(sin(to - from), cos(to - from));
@@ -42,7 +43,7 @@ export function shine(dt, [count, d, pause, reach, width]) {
   near(p.x, p.y, R, (e) => {
     if (e.under > 0 || !game.beams.some((q) => inBeam(q, e.x, e.y, e.r))) return;
     const l = hypot(e.x - p.x, e.y - p.y) || 1;
-    if (!e.f.boss && !e.head) e.dazzled = LIGHT.dazzle;
+    afflict(e, 'dazzled');
     hit(
       e,
       game.beams[0].d,

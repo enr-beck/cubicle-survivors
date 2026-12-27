@@ -4,6 +4,20 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.155] - 2026-12-27 07:21 UTC - Five new status effects
+<!-- pictures: icon mop, icon pen -->
+
+### Added
+- Five new status effects, so that every weapon now causes one or deals 25% more damage because of one. The cards when levelling up name the matching weapons. ([#154](https://github.com/enr-beck/cubicle-survivors/pull/154))
+- Wet: whoever the Mop hits slides twice as far when pushed. The Fan deals more damage to them. ([#154](https://github.com/enr-beck/cubicle-survivors/pull/154))
+- Stunned: whoever a bursting Desk Bell hits stands still for half a second. The Briefcase deals more damage to them. ([#154](https://github.com/enr-beck/cubicle-survivors/pull/154))
+- Marked: whoever steps into the paint of the Graphics Pen takes more critical hits. The Foam Blaster deals more damage to them. ([#154](https://github.com/enr-beck/cubicle-survivors/pull/154))
+- Drowsy: whoever the Syringe hits hurts you 30% less. The Rubber Duck deals more damage to them. ([#154](https://github.com/enr-beck/cubicle-survivors/pull/154))
+
+### Changed
+- Coffee Mugs deal more damage to enemies dazzled by the Flashlight. ([#154](https://github.com/enr-beck/cubicle-survivors/pull/154))
+- Bosses take the extra damage and the critical hits too, but are neither stunned nor weakened. ([#154](https://github.com/enr-beck/cubicle-survivors/pull/154))
+
 ## [0.1.154] - 2026-12-27 07:19 UTC - Stress at a glance
 
 ### Added

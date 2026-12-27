@@ -46,7 +46,7 @@ Controls:
 
 - Nineteen characters, one for each weapon, unlocked by tasks with that weapon
 - Fifteen of the nineteen weapons are unlocked by achievements
-- Status effects: enemies can be stuck, scalded or confused, matching weapons then deal more damage
+- Status effects: enemies can be stuck, scalded, confused, dazzled, wet, stunned, marked or drowsy, matching weapons then deal more damage
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 21 permanent upgrades, for example more health or a pick right at the start
 - Packing list: leave up to three weapons at home before a workday, they are not offered then

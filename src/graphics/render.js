@@ -1661,6 +1661,17 @@ function drawRim(o, [f, x, y, ...rest]) {
   }
 }
 
+/* Outline of a marked enemy in the colour of the graphics pen, thinner than the golden rim, so that both are visible.
+   It fades at the end. */
+function drawMarked(o, [f, x, y, ...rest]) {
+  g.globalAlpha = min(1, o.marked * 2);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU;
+    put(o.look || o.k, f, x + cos(a) * 3, y + sin(a) * 3, ...rest, 'marked');
+  }
+  g.globalAlpha = 1;
+}
+
 /* Announcement of a ring of letters: red arcs where they will fly, open where the gaps are */
 function drawRingMark(e) {
   const q = e.ring;
@@ -2563,6 +2574,7 @@ export function draw(t) {
       if (o.k === 'dog') o.look = o.tired > 0 ? 'tireddog' : '';
       if (o.shield !== undefined && sin(o.shield) < 0) drawShield(o, y);
       if (o.elite) drawRim(o, pose);
+      if (o.marked > 0) drawMarked(o, pose);
       put(o.look || o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
       if (o.shield !== undefined && sin(o.shield) >= 0) drawShield(o, y);
       g.globalAlpha = 1;
@@ -2890,7 +2902,9 @@ function drawLantern(o, y, t, real) {
   light(x, y - 14, 110, '#ffc46a', 0.6);
 }
 
-/* Drops above scalded enemies, stars around confused ones. Whoever is stuck wears the note itself.
+/* Red drops rise above scalded enemies, blue ones run down wet ones, violet stars circle around confused ones, yellow
+   sound waves ring next to stunned ones and a Z rises above drowsy ones. Whoever is stuck wears the note itself, marked
+   ones have an outline, see drawMarked.
    Guests of the queue have the status at its head, the drawing only appears there. */
 function drawStatus(e, y, t) {
   const top = y - ART[e.k][1] - 4;
@@ -2901,11 +2915,62 @@ function drawStatus(e, y, t) {
     }
   if (e.frozen > 0) e.pinned ? drawPin(e, y) : drawIce(e, y);
   if (e.dazzled > 0) drawDazzle(e, top);
+  if (e.wet > 0)
+    for (const s of [-1, 1]) {
+      const w = calm ? 0.5 : (t * 0.9 + s * 0.25 + 1) % 1;
+      drop(
+        e.x + s * e.r * 0.75,
+        y - e.r * (1.5 - w * 1.2),
+        min(1, e.wet * 2) * (1 - w * 0.6),
+        '#7fd4ff',
+      );
+    }
+  if (e.stunned > 0) drawStun(e, top);
+  if (e.drowsy > 0) drawSleep(e, top, t);
   if (e.confused > 0 || e.dizzy > 0)
     for (let i = 0; i < 3; i++) {
       const q = (calm ? 0 : t * 5) + (i / 3) * TAU;
       star(e.x + cos(q) * e.r * 0.8, top + sin(q) * 5);
     }
+}
+/* Sound waves of the desk bell on both sides of the head */
+function drawStun(e, top) {
+  g.globalAlpha = min(1, e.stunned * 6);
+  g.lineCap = 'round';
+  for (const [color, width] of [
+    [INK, 6],
+    ['#ffd94a', 3],
+  ]) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    for (const side of [0, PI])
+      for (const r of [e.r * 0.8, e.r * 0.8 + 8]) {
+        g.beginPath();
+        g.arc(e.x, top + 8, r, side - 0.5, side + 0.5);
+        g.stroke();
+      }
+  }
+  g.globalAlpha = 1;
+}
+/* Two letters Z that rise to the upper right */
+function drawSleep(e, top, t) {
+  g.lineCap = g.lineJoin = 'round';
+  for (const i of [0, 0.5]) {
+    const w = calm ? 0.2 + i : (t * 0.6 + i) % 1,
+      s = 3 + w * 4,
+      x = e.x + e.r * 0.4 + w * 14,
+      y = top + 6 - w * 20,
+      z = [
+        [x - s, y - s],
+        [x + s, y - s],
+        [x - s, y + s],
+        [x + s, y + s],
+      ];
+    g.globalAlpha = min(1, e.drowsy * 2) * (1 - w * w);
+    line(g, z, 6);
+    line(g, z, 2.6, '#8ff0c8');
+  }
+  g.globalAlpha = 1;
 }
 /* Two big staples across an enemy that is pinned down, they fade at the end */
 function drawPin(e, y) {
@@ -2959,11 +3024,11 @@ function drawIce(e, y) {
     );
   g.globalAlpha = 1;
 }
-function drop(x, y, alpha) {
+function drop(x, y, alpha, color = '#ff5a3c') {
   g.globalAlpha = alpha;
   for (const [r, c] of [
     [6.5, INK],
-    [4.2, '#ff5a3c'],
+    [4.2, color],
   ]) {
     g.fillStyle = c;
     g.beginPath();

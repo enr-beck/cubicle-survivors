@@ -1,4 +1,4 @@
-/* Graphics pen: whoever walks leaves a trail of paint that hurts enemies. With the fill tool, a closed loop fills up
+/* Graphics pen: whoever walks leaves a trail of paint that hurts and marks enemies. With the fill tool, a closed loop fills up
    and hits everyone inside. */
 import { abs, floor, hypot, max, min } from '../util.js';
 import { PAINT } from '../data/weapons.js';
@@ -6,6 +6,7 @@ import { durationFactor, game, mulC, rangeFactor } from '../state.js';
 import { sfx } from '../sound.js';
 import { hit, near } from './combat.js';
 import { nthUse, special } from './specials.js';
+import { afflict } from './status.js';
 
 /* Area of a closed line in square pixels */
 const area = (points) =>
@@ -39,7 +40,11 @@ function close(d) {
   if (area(loop) < PAINT.area) return;
   for (const o of loop) o.used = true;
   game.fills.push({ points: loop.map(({ x, y }) => ({ x, y })), t: PAINT.show });
-  for (const e of game.foes) if (inside(loop, e.x, e.y)) hit(e, d * PAINT.fill, 'pen');
+  for (const e of game.foes) {
+    if (!inside(loop, e.x, e.y)) continue;
+    afflict(e, 'marked');
+    hit(e, d * PAINT.fill, 'pen');
+  }
   sfx('splash');
 }
 
@@ -90,6 +95,7 @@ export function paintTrail(dt, [d, cd, reach, duration], evo) {
   for (const e of soaked) {
     /* wet paint is sticky, bosses are too heavy for that */
     if (!e.f.boss) e.slow = max(e.slow, PAINT.slow);
+    afflict(e, 'marked');
     hit(e, d, 'pen');
   }
 }
