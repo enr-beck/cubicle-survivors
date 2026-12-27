@@ -2277,6 +2277,10 @@ dd {
 #tier > div {
   flex: 1 1 170px;
 }
+#tier .traits + span {
+  display: block;
+  margin-top: 6px;
+}
 #tier strong {
   display: block;
   margin-bottom: 5px;
@@ -2318,6 +2322,11 @@ dd {
   background: #e6dcc4;
   opacity: 0.6;
   cursor: default;
+}
+#tier p {
+  flex: 1 0 100%;
+  margin: 0;
+  font: 700 18px/1.3 var(--hand);
 }
 #tier em {
   padding: 4px 9px;

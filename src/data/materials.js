@@ -25,13 +25,44 @@ export const FIND = { r: 75, hold: 2.5, last: 45, end: 480, near: 400, far: 700 
 export const BOSS_FINDS = { printer: 1, meeting: 1, manager: 2 };
 /* Golden stamps from the final boss: one from this stress level on */
 export const STAMP_STRESS = 3;
-/* Tiers of the starting weapons, bought one after the other. price: pieces of the first and the second material.
+/* Tiers of the starting weapons, bought one after the other. price: pieces of the first and the second
+   material and golden stamps. The highest tier also brings the effect in SPECIALS.
    The factors apply to all levels and replace those of the tier before. dmg: damage, cd: pause between two uses,
    spin: rotation of the mugs, which have no pause. */
 export const TIERS = [
   { price: [10, 0], dmg: 1.15 },
-  { price: [15, 15], dmg: 1.3, cd: 0.9, spin: 1.1 },
+  { price: [15, 15, 0], dmg: 1.3, cd: 0.9, spin: 1.1 },
+  { price: [20, 20, 3], dmg: 1.3, cd: 0.9, spin: 1.1 },
 ];
+/* Effects of the highest tier, see src/game/specials.js. nth: every so many uses or defeats, every: seconds. */
+export const SPECIALS = {
+  /* every tenth staple pins one enemy down for hold seconds, bosses take boss times the damage instead */
+  stapler: { nth: 10, hold: 1.5, boss: 2 },
+  /* the mugs swing out and back within last seconds, at most by this share further */
+  mugs: { every: 8, last: 1.4, further: 0.6 },
+  /* count new scraps from whoever the confetti defeats, pause: seconds between two such bursts */
+  punch: { count: 6, pause: 1 / 3 },
+  /* whoever is defeated in a puddle leaves a smaller one. size: share of the radius, limit: at the same time */
+  spill: { size: 0.6, last: 2, limit: 6 },
+  /* share of the damage that every bounce adds */
+  chair: { gain: 0.2 },
+  /* every fifth wave is followed by a second one, wait: seconds in between, dmg: share of the damage */
+  mail: { nth: 5, wait: 0.5, dmg: 0.5 },
+  /* for last seconds the beam confuses whoever it hits */
+  laser: { every: 5, last: 1 },
+  /* factor for the damage of the last jump */
+  rubberband: { dmg: 3 },
+  /* every tenth enemy the plants eat heals */
+  plant: { nth: 10, heal: 1 },
+  /* every fourth burst has times the darts, promoted every fourth shot */
+  blaster: { nth: 4, times: 2 },
+  /* share of the damage on the way back per enemy hit on the way out, and at most */
+  briefcase: { gain: 0.05, most: 0.6 },
+  /* notes that fly on from a burst that defeats somebody */
+  sticky: { count: 1 },
+  /* every fourth gust freezes for freeze seconds, those of the air conditioning always do for evo seconds */
+  fan: { nth: 4, freeze: 0.5, evo: 1.5 },
+};
 /* First and second material of every weapon */
 export const TIER_MATERIALS = {
   stapler: ['clips', 'cable'],

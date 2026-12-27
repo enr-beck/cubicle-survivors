@@ -655,6 +655,107 @@ export const BADGES = {
       dot(c, x, -9, 2.5, '#fff');
     }
   },
+  /* Paper clip in the ring of a find spot */
+  finder: (c) => {
+    c.beginPath();
+    c.ellipse(0, -11, 25, 10, 0, 0, TAU);
+    c.fillStyle = '#fff3b0';
+    c.fill();
+    c.strokeStyle = INK;
+    c.lineWidth = 3;
+    c.stroke();
+    trace(c, 'M-7-20V-43Q-7-51 1-51Q9-51 9-43V-22Q9-14 3-14Q-2-14-2-21V-40', INK, 7);
+    trace(c, 'M-7-20V-43Q-7-51 1-51Q9-51 9-43V-22Q9-14 3-14Q-2-14-2-21V-40', '#4aa8e0', 3);
+    sparkle(c, -18, -42, 7);
+    sparkle(c, 20, -34, 6);
+  },
+  /* Clipboard with everything ticked off */
+  inventory: (c) => {
+    box(c, -20, -50, 40, 49, 5, '#c98d55');
+    box(c, -15, -44, 30, 39, 2, '#fff');
+    box(c, -9, -55, 18, 11, 3, '#9aa0b0');
+    for (const y of [-35, -24, -13]) {
+      trace(c, `M-11 ${y}l3 3 5-7`, '#3f9a55', 3);
+      line(
+        c,
+        [
+          [1, y],
+          [11, y],
+        ],
+        3,
+      );
+    }
+  },
+  /* Letter with a golden seal */
+  sealed: (c) => {
+    box(c, -21, -52, 34, 46, 3, '#fff');
+    for (const y of [-43, -35, -27])
+      line(
+        c,
+        [
+          [-14, y],
+          [6, y],
+        ],
+        3,
+      );
+    poly(
+      c,
+      [
+        [5, -14],
+        [2, 0],
+        [10, -4],
+        [18, 0],
+        [15, -14],
+      ],
+      '#dc3a35',
+    );
+    dot(c, 10, -18, 12, '#ffd94a', true);
+    dot(c, 10, -18, 5.5, '#e0a92e');
+  },
+  /* Arrow pointing up */
+  upgraded: (c) => {
+    poly(
+      c,
+      [
+        [0, -54],
+        [24, -29],
+        [11, -29],
+        [11, -13],
+        [-11, -13],
+        [-11, -29],
+        [-24, -29],
+      ],
+      '#5fb573',
+    );
+    box(c, -11, -8, 22, 7, 2, '#8fd39c');
+  },
+  /* Cup with a star */
+  masterpiece: (c) => {
+    trace(c, 'M-14-46H-24Q-24-30-11-29M14-46H24Q24-30 11-29', INK, 5);
+    curl(c, '#ffd94a', 'M-16-52H16V-38Q16-21 0-20Q-16-21-16-38Z');
+    box(c, -4, -21, 8, 11, 1, '#e0a92e');
+    box(c, -14, -11, 28, 10, 3, '#7a4a2c');
+    c.save();
+    c.lineWidth = 2;
+    star(c, 0, -38, 9);
+    c.restore();
+  },
+  /* Open steel locker, a star on every shelf */
+  armoury: (c) => {
+    box(c, -24, -54, 48, 52, 4, '#8aa0b8');
+    box(c, -18, -49, 36, 42, 2, '#4b4562');
+    box(c, -18, -29.5, 36, 4, 0, '#c7d2de');
+    c.save();
+    c.lineWidth = 2;
+    for (const [x, y] of [
+      [-9, -38],
+      [9, -38],
+      [-9, -16],
+      [9, -16],
+    ])
+      star(c, x, y, 7.5);
+    c.restore();
+  },
   /* Finish flag with a crown on top of the pole */
   marathon: (c) => {
     line(

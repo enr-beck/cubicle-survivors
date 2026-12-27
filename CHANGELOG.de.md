@@ -2,10 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.124] - 2026-12-27
+## [0.1.125] - 2026-12-27
 
 ### Geändert
 - Die Böden zum Kaufen sind jetzt so fein gezeichnet wie die eingebauten: Dielen mit Maserung und Astlöchern, polierte Fliesen, Grashalme mit Klee und Gänseblümchen, ein Spielteppich mit Häusern, Bäumen und Zebrastreifen und ein Kinoteppich mit Konfetti.
+
+## [0.1.124] - 2026-12-27
+
+### Neu
+- Stufe 3 für jede Startwaffe, mit einem eigenen Effekt: Klammern nageln Gegner fest, der Laser blendet, besiegte Gegner hinterlassen kleine Kaffeepfützen und zehn weitere. Sie kostet Material und drei goldene Stempel, die Endbosse ab Stress 3 zurücklassen.
+- Sechs Erfolge für Material und Waffenstufen.
 
 ## [0.1.123] - 2026-12-27
 
