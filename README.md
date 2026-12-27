@@ -125,6 +125,6 @@ Every push is checked. On `main` the build is then published to GitHub Pages, bu
 
 The commands with `node` also work without `npm install`.
 
-Every night, [a workflow](.github/workflows/nightly.yml) plays all of these combinations, measures the difficulty of every floor, runs the browser tests in Firefox and WebKit (the engine of Safari) and opens the published game. The results are under [Actions](https://github.com/enr-beck/cubicle-survivors/actions/workflows/nightly.yml).
+Every night, [a workflow](.github/workflows/nightly.yml) plays all of these combinations, measures the difficulty of every floor without stress and at stress 5 and 8, runs the browser tests in Firefox and WebKit (the engine of Safari) and opens the published game. The results are under [Actions](https://github.com/enr-beck/cubicle-survivors/actions/workflows/nightly.yml).
 
 Individual simulation results vary a lot. To compare before and after a change, use at least 100 runs for each. The bot does not avoid the cables in the server room, so it does worse there than a human.

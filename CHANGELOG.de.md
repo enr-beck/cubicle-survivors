@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.158] - 2026-12-27 09:18 UTC - Fairere Stressstufen
+
+### Geändert
+- „Druck von oben“ und „So ein Tag“ erhöhen den Schaden jetzt auf jedem Stockwerk unterschiedlich stark. Stress 8 ist in den oberen Stockwerken nicht mehr fast unmöglich, im Großraumbüro dafür schwerer.
+- „Letzte Abmahnung“ erhöht den Schaden um 10 statt 20 %.
+- Normale Gegner im Großraumbüro halten etwas mehr aus.
+
 ## [0.1.157] - 2026-12-27 08:16 UTC - Strengere Zielvereinbarungen
 
 ### Geändert

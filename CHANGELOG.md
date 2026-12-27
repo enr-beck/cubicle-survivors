@@ -4,6 +4,14 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.158] - 2026-12-27 09:18 UTC - Fairer stress levels
+
+### Changed
+- “Pressure from above” and “One of those days” now raise the damage by a different amount on every floor. Stress 8 is no longer almost impossible on the upper floors, but harder in the open-plan office. ([#157](https://github.com/enr-beck/cubicle-survivors/pull/157))
+- “Final warning” raises the damage by 10 instead of 20%. ([#157](https://github.com/enr-beck/cubicle-survivors/pull/157))
+- Normal enemies in the open-plan office can take a little more. ([#157](https://github.com/enr-beck/cubicle-survivors/pull/157))
+- The nightly run also compares stress 5 and 8 with targets (for development). ([#157](https://github.com/enr-beck/cubicle-survivors/pull/157))
+
 ## [0.1.157] - 2026-12-27 08:16 UTC - Stricter performance targets
 
 ### Changed

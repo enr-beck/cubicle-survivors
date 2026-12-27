@@ -8,7 +8,15 @@ A survivors game, because it runs in the browser without a server, works with ke
 ## Difficulty
 Every floor should be harder than the one before, so that the upper ones really need upgrades (Enrico, 2026-12-26). The targets are for the smart bot on a normal day without shop purchases. After every change to enemies, weapons or events, it is measured again. New weapons are matched to the strength of the existing ones.
 
-Reference values without shop purchases, with all 19 weapons unlocked and all alternating bosses, measured on 2026-12-27 with the smart bot and the office clerk, 100 runs each (standard error about 4 to 5 percentage points):
+Current win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
+
+| Open-plan office | Server room | Canteen | Mail room | Archive | Executive floor | Car park |
+|---|---|---|---|---|---|---|
+| 47% | 42% | 29% | 26% | 22% | 20% | 18% |
+
+- **Open-plan office:** it had become too easy with 62 of 100. Damage and number cannot go above those of the server room, so its enemies now have 18 instead of 8% more health (`foeHp` in `ROLL`), as in the canteen.
+
+The adjustment before that: win rates without shop purchases, with all 19 weapons unlocked and all alternating bosses, measured on 2026-12-27 with the smart bot and the office clerk, 100 runs each (standard error about 4 to 5 percentage points):
 
 | Place | Target | Won | Before, 17 weapons | Damage (before) | Number (before) |
 |---|---|---|---|---|---|
@@ -26,7 +34,7 @@ Reference values without shop purchases, with all 19 weapons unlocked and all al
 - **Server room slightly below its target:** 35% is within what chance explains. It has the same values as the open-plan office and cannot get easier through damage and number without that floor getting easier too.
 - **First run gets harder too** (`--weapons start`, office): 19 of 60 (32%), with the values before it was 25 of 60 (42%). Before the new cards it was 31%.
 - **Lost runs end earlier:** From the canteen on, the median length of a run is now 4:15 to 5:00.
-- **Not measured:** Monday, the end of quarter and the stress levels. Their factors come on top, so they got harder as well.
+- **Not measured:** Monday and the end of quarter without stress. Their factors come on top, so they got harder as well. The [stress levels](#targets-for-stress-5-and-8) have targets of their own.
 
 Older measurements, before the new cards:
 
@@ -69,7 +77,7 @@ Older measurements, before the new cards:
 - **Display:** The yellow ring under the character fills up again and briefly flashes white at the end, on a phone the button fills up too.
 - **Not to be confused with the weapon:** The chair of the roll is orange, stands upright, and the character sits on it. The chairs of the weapon are blue and spin.
 - **No accidental picks:** Space bar and A also confirm the selection in menus. So anyone who rolled in the last second before levelling up or losing cannot pick anything for a short time (0.9 seconds).
-- **Balancing:** Enemies can take 8% more, from the canteen on 18%, in the server room nothing extra since version 0.1.110 and in the archive since 0.1.147 (`foeHp` in `ROLL` in `src/data/days.js`), bosses stay at their full thousands. More damage from enemies hardly helped.
+- **Balancing:** Enemies can take 18% more, in the open-plan office only 8% until version 0.1.158, in the server room nothing extra since version 0.1.110 and in the archive since 0.1.147 (`foeHp` in `ROLL` in `src/data/days.js`), bosses stay at their full thousands. More damage from enemies hardly helped.
 - **How the bot plays:** After 0.2 seconds of reaction time it rolls to where there is most space, if three enemies are close around it, a boss is very near or it is standing in an announced danger.
 
 Measured on 2026-12-26 with version 0.1.47, office clerk, normal day in the open-plan office, all weapons, without upgrades, smart bot. The upgrades have not been measured again with the roll yet:
@@ -296,7 +304,7 @@ Measured on 2026-12-27 with the smart bot and the office clerk in the open-plan 
 They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.js`.
 
 - **Name:** not "overtime", that already means playing on after the win.
-- **Drawbacks add up:** 1 half the healing, 2 enemies deal 40% more damage, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health, 6 an elite enemy every minute that makes others around it hurry, 7 twice as many waves of enemies and 30% more damage, 8 bosses below 75% health send out rings of letters and enemies deal another 20% more damage. Bosses keep their full thousands.
+- **Drawbacks add up:** 1 half the healing, 2 enemies deal 43 to 75% more damage depending on the floor, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health, 6 an elite enemy every minute that makes others around it hurry, 7 twice as many waves of enemies and 15 to 50% more damage depending on the floor, 8 bosses below 75% health send out rings of letters and enemies deal another 10% more damage. Bosses keep their full thousands.
 - **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
 - **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
 - **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.
@@ -350,7 +358,27 @@ Smart bot, clerk, stapler, all upgrades of version 0.1.147, end of quarter, on 2
 
 - **Stress 5** is at least about as easy as a normal day without purchases, as intended, in the canteen and the mail room clearly easier.
 - **Stress 8** was only ever measured in the open-plan office. From the archive on, the bot almost never wins, although it has everything.
-- **No targets yet:** they are up to Enrico, so the nightly run does not compare the stress levels.
+- **Since then** both levels have [targets](#targets-for-stress-5-and-8).
+
+### Targets for stress 5 and 8
+Enrico chose them on 2026-12-27: level 5 with all upgrades like a normal day without purchases, level 8 with the starting weapon at tier III half of that. They are in `tests/targets.js`, the nightly run compares them.
+
+Smart bot, clerk, stapler, all upgrades, end of quarter, version 0.1.156, 100 runs each (standard error 3 to 5 percentage points):
+
+| Place | Stress 5 | Target | Stress 8 | Target | Damage from level 2 | from level 7 |
+|---|---|---|---|---|---|---|
+| Open-plan office | 50% | 50% | 20% | 25% | +60% | +50% |
+| Server room | 45% | 40% | 18% | 20% | +55% | +23% |
+| Canteen | 33% | 30% | 11% | 15% | +65% | +25% |
+| Mail room | 28% | 25% | 18% | 12 to 13% | +75% | +15% |
+| Archive | 21% | 24% | 10% | 12% | +43% | +27% |
+| Executive floor | 17% | 20 to 25% | 11% | 10 to 13% | +65% | +23% |
+| Car park | 20% | 18% | 13% | 9% | +55% | +26% |
+
+- **Damage per floor:** With the same values everywhere, level 8 was almost impossible on the upper floors and easy in the open-plan office. So `dm` of levels 2 and 7 in `STRESS` differs from floor to floor. The texts name the value of the chosen floor.
+- **Level 8 itself** adds 10 instead of 20% damage, its drawback is mostly the rings of letters.
+- **Server room at stress 8** was measured with 47% from level 2 and 30% from level 7, together the same damage.
+- **Other levels change too:** 2 to 4 with the damage of level 2, 6 and 7 as well. They have no targets.
 
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
@@ -1177,7 +1205,7 @@ Enrico wanted daily test runs that find mistakes early (2026-12-27). `.github/wo
 
 - **Bot plays everything** (`tests/endurance.js`): every character on every floor at every stress level, and the marathon. Everything else is drawn at random. It reports crashes, invalid numbers and texts, and runs that never end. Every run has a process of its own and depends only on the seed, so the command in the report repeats it exactly on the same version.
 - **First finds:** With more than 300 clips on the floor, new experience could end up in a sandwich, a magnet or a parcel and was lost. The dishwasher counted with an invalid number until its first steam, which had no effect.
-- **Difficulty** (`tests/difficulty.js`): 640 runs per floor against the targets in `tests/targets.js`. A floor stands out from 2.5 standard errors on. That finds the 15% on the executive floor instead of 20%, and chance alone is reported about every twelfth night. It is only a report and never turns the run red.
+- **Difficulty** (`tests/difficulty.js`): 640 runs per floor without stress, at stress 5 and at stress 8 against the targets in `tests/targets.js`. A floor stands out from 3 standard errors on. That finds the 15% on the executive floor instead of 20%, and chance alone is reported about every eighteenth night. It is only a report and never turns the run red.
 - **Other browsers:** the same browser tests in Firefox, WebKit and WebKit in iPhone size. WebKit is the engine of Safari, but not Safari itself.
 - **Published game:** loads completely and starts a run.
 - **Failure:** the run turns red and GitHub sends an email to whoever last changed the schedule.
