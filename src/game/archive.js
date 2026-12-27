@@ -27,13 +27,16 @@ const noticed = (e) => !e.dead && ((e.f.boss && !e.f.part) || NOTICED.includes(e
 /* The archivist while hiding between the false lanterns */
 export const hiding = () => game.foes.find((e) => e.hide > 0 && !e.dead);
 
+/* The giant moth while it eats the light */
+const eating = () => game.foes.some((e) => e.k === 'moth' && e.swoops > 0 && !e.dead);
+
 /* The lamps only change what you see, never a rule */
 function updateLamps(dt) {
   for (const q of game.lamps) {
     q.t -= dt;
     q.on += dt;
   }
-  if (game.ev?.k === 'dark' || hiding()) game.lamps = [];
+  if (game.ev?.k === 'dark' || hiding() || eating()) game.lamps = [];
   else
     for (const o of [game.p, ...game.foes.filter(noticed)]) {
       const x = floor(o.x / LAMPS.x + 0.5) * LAMPS.x,

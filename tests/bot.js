@@ -29,6 +29,7 @@
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
      In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
+     In the office it knows the right answer to the questions of the appraisal.
      In the archive it sees everything the bosses do and walks to the gaps in the shelf walls and into the circle of
      the deletion deadline, but it does not notice how dark it is.
      On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects.
@@ -90,7 +91,15 @@
   /* Way to the place where it is safe, or null if it is already there: the circle of the deletion deadline or the
      gap of the next shelf wall that has not passed yet, in the car park the free lane, the way out of the
      headlights or the open side of the gate */
-  const shelter = ({ p, deadline, walls = [], convoy, gate, foes }) => {
+  const shelter = ({ p, deadline, question, walls = [], convoy, gate, foes }) => {
+    /* like a human, it needs a moment to read the answers */
+    if (question && question.t > 0 && question.t < 2.7) {
+      const q = question.fields[question.right],
+        x = q.x - p.x,
+        y = q.y - p.y,
+        d = Math.hypot(x, y);
+      return Math.abs(x) > 45 || Math.abs(y) > 25 ? [x / d, y / d] : null;
+    }
     if (gate && gate.open != null) {
       const x = p.x - gate.x,
         y = p.y - gate.y;

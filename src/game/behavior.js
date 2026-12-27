@@ -33,11 +33,11 @@ import { carry, sorterAttack } from './mailroom.js';
 import { companyCarMove } from './carpark.js';
 import { attendantAttack, paystationAttack } from './carpark-bosses.js';
 import { archivistAttack } from './archive.js';
-import { privacyAttack, rollshelfAttack } from './archive-bosses.js';
+import { mothMove, privacyAttack, rollshelfAttack } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
 import { dogMove, forkliftMove, tubeAttack } from './mailroom-bosses.js';
 import { golfMove, shredderAttack } from './executive-bosses.js';
-import { coffeeAttack } from './office-bosses.js';
+import { appraisalAttack, coffeeAttack } from './office-bosses.js';
 import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.js';
 import { FADE, frozen } from './fan.js';
 import { heard } from './bell.js';
@@ -242,6 +242,7 @@ export function brain(e, dt) {
     e.act = 2.3;
   }
   if (e.k === 'coffeemaker' && !coffeeAttack(e, a, dt)) v = 0;
+  if (e.k === 'appraisal' && !appraisalAttack(e, a, dt)) v = 0;
   if (e.k === 'cabinet') cabinetAttack(e, a);
   if (e.k === 'tangle' && !tangleAttack(e, a, dt)) v = 0;
   if (e.k === 'vending' && !vendingAttack(e, a, dt)) v = 0;
@@ -255,6 +256,7 @@ export function brain(e, dt) {
   if (e.k === 'forklift') [a, v] = forkliftMove(e, a, v, dt);
   if (e.k === 'sorter' && !sorterAttack(e, a, dt)) v = 0;
   if (e.k === 'rollshelf' && !rollshelfAttack(e, a, dt)) v = 0;
+  if (e.k === 'moth') [a, v] = mothMove(e, a, v, d, dt);
   if (e.k === 'privacy' && !privacyAttack(e, dt)) v = 0;
   if (e.k === 'archivist') v = archivistAttack(e, a, v, d, dt);
   if (e.k === 'paystation' && !paystationAttack(e, a)) v = 0;

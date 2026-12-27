@@ -1,12 +1,13 @@
-/* The coffee machine, which comes to the open-plan office at 12:00 in turn with the printer. The printer,
-   the meeting and the boss are in behavior.js. */
-import { TAU, abs, cos, hypot, max, sin } from '../util.js';
-import { COFFEE } from '../data/foes.js';
+/* The coffee machine and the appraisal, which come to the open-plan office at 12:00 and 15:00 in turn with the printer
+   and the meeting. Those two and the boss are in behavior.js. */
+import { TAU, abs, cos, floor, hypot, max, random, sin } from '../util.js';
+import { APPRAISAL, COFFEE } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
-import { hit, hurt, near } from './combat.js';
+import { hit, hurt, near, shoot } from './combat.js';
 import { burst } from './debris.js';
+import { clearWay } from './map.js';
 
 const DROPS = ['#6b3d22', '#c98a4a', '#fff'];
 
@@ -107,5 +108,121 @@ export function coffeeAttack(e, a, dt) {
     talk(e, texts.coffeeTalk.jet);
     sfx('rattle');
   }
+  return false;
+}
+
+/* Is o in the field q? r is how much of o has to be inside */
+export const inField = (q, o, r = 0) =>
+  abs(o.x - q.x) < APPRAISAL.question.w - r && abs(o.y - q.y) < APPRAISAL.question.h - r;
+
+/* Two places in reach of the player that don't overlap, side by side if possible, because that leaves room for the
+   question above them. e must not stand on them. */
+function findFields(e) {
+  const { away, w, h } = APPRAISAL.question,
+    { p } = game,
+    spots = Array.from({ length: 16 }, (_, i) => {
+      const a = (i / 16) * TAU,
+        far = away * (abs(sin(a)) > 0.9 ? 0.8 : 1);
+      return { x: p.x + cos(a) * far, y: p.y + sin(a) * far };
+    }).filter((q) => clearWay(q.x, q.y));
+  let best = null,
+    most = 0;
+  for (const [i, q] of spots.entries())
+    for (const o of spots.slice(i + 1)) {
+      const x = abs(q.x - o.x),
+        y = abs(q.y - o.y);
+      if (x < w * 2 + 12 && y < h * 2 + 12) continue;
+      let score = 999 + x * 1.6 - y;
+      for (const f of [q, o])
+        if (abs(f.x - e.x) < w + e.r && abs(f.y - e.y) < h + e.r) score *= 0.4;
+      if (score > most) [best, most] = [[q, o], score];
+    }
+  return best;
+}
+
+/* The question is only remembered by its number, its text is in texts.appraisal */
+export function ask(e) {
+  const fields = findFields(e);
+  if (!fields) return false;
+  const n = texts.appraisal.length;
+  /* never the same one twice in a row */
+  e.asked =
+    e.asked === undefined ? floor(random() * n) : (e.asked + 1 + floor(random() * (n - 1))) % n;
+  game.question = {
+    by: e,
+    i: e.asked,
+    x: game.p.x,
+    y: game.p.y,
+    t: APPRAISAL.question.warn,
+    fields,
+    right: random() < 0.5 ? 0 : 1,
+  };
+  sfx('ding');
+  return true;
+}
+
+/* Only whoever is in the field with the right answer when time is up gets away with it */
+export function updateQuestion(dt) {
+  const q = game.question,
+    { last, w, dm, foeDm } = APPRAISAL.question,
+    { p } = game;
+  if (!q) return;
+  const before = q.t;
+  q.t -= dt;
+  if (q.t <= -last) game.question = null;
+  if (before <= 0 || q.t > 0) return;
+  const right = q.fields[q.right],
+    wrong = q.fields[1 - q.right];
+  q.passed = inField(right, p);
+  near(wrong.x, wrong.y, w, (e) => {
+    if (!e.f.boss && inField(wrong, e)) hit(e, foeDm, 'appraisal');
+  });
+  if (q.passed) {
+    q.by.tired = APPRAISAL.speechless;
+    q.by.act += APPRAISAL.speechless;
+    talk(q.by, texts.appraisalTalk.speechless);
+    sfx('coin');
+    burst(right.x, right.y, 12, ['#8ff0a8', '#ffd94a', '#fff']);
+  } else {
+    sfx('stamp');
+    game.shake = max(game.shake, 7);
+    hurt(dm);
+  }
+}
+
+/* a is the direction to the player. Returns false while it stands still. */
+export function appraisalAttack(e, a, dt) {
+  const { question, fan, ring } = APPRAISAL;
+  if (e.tired > 0) {
+    e.tired -= dt;
+    return false;
+  }
+  if (e.volleys > 0 && (e.next -= dt) <= 0) {
+    const { n, spread, every, v, dm } = e.marks,
+      /* the next ring points into the gaps of the one before */
+      shift = --e.volleys % 2 ? 0.5 : 0;
+    e.next = every;
+    for (let i = 0; i < n; i++)
+      shoot(
+        'mark',
+        e.x,
+        e.y,
+        a + (spread ? (i - (n - 1) / 2) * spread : ((i + shift) / n) * TAU),
+        v,
+        dm,
+      );
+    sfx('cards');
+  }
+  if (e.act > 0) return game.question?.by !== e && !(e.volleys > 0);
+  /* there can be a second one because of stress, but only one question at a time */
+  if (++e.n % 3 === 1 && !game.question && ask(e)) {
+    e.act = question.warn + question.rest;
+    return false;
+  }
+  e.marks = e.n % 3 === 2 ? fan : ring;
+  e.volleys = e.marks.count;
+  e.next = 0;
+  e.act = e.marks.every * (e.marks.count - 1) + e.marks.rest;
+  talk(e, texts.appraisalTalk.marks);
   return false;
 }

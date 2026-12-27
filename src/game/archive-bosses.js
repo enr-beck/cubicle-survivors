@@ -1,13 +1,14 @@
-/* Bosses of the archive at 12:00 and 15:00: the rolling shelf and the data protection officer. The forgotten
-   archivist is in archive.js. */
-import { abs, floor, hypot, max, min, random, rnd } from '../util.js';
-import { PRIVACY, ROLLSHELF } from '../data/foes.js';
+/* Bosses of the archive at 12:00 and 15:00: the rolling shelf, the giant moth and the data protection officer. The
+   forgotten archivist is in archive.js. */
+import { abs, floor, hypot, max, min, random, rnd, sin } from '../util.js';
+import { MOTH, PRIVACY, ROLLSHELF } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
 import { hit, hurt, near, shoot } from './combat.js';
 import { burst } from './debris.js';
-import { CS, SHELF, readingRoom, solid } from './map.js';
+import { charge, line } from './mailroom-bosses.js';
+import { CS, SHELF, clearWay, readingRoom } from './map.js';
 
 const FILES = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c'];
 
@@ -99,6 +100,50 @@ export function rollshelfAttack(e, a, dt) {
   return true;
 }
 
+/* Scales come off the wings in a fan, every other one points into the gaps of the one before */
+function flap(e, a) {
+  const { n, spread, v, dm, every } = MOTH.dust;
+  const shift = --e.flaps % 2 ? 0 : 0.5;
+  e.next = every;
+  for (let i = 0; i < n; i++)
+    shoot('wingdust', e.x, e.y, a + (i - (n - 1) / 2 + shift) * spread, v, dm);
+  sfx('gust');
+}
+
+/* a is the direction to the player, d the distance. Returns direction and speed.
+   dusk: how much of the light is gone, from 0 to 1. It only changes what you see, never a rule. */
+export function mothMove(e, a, v, d, dt) {
+  const { swoop, dust, fade } = MOTH;
+  const eating = e.swoops > 0;
+  e.dusk = min(1, max(0, (e.dusk || 0) + (eating ? dt : -dt) / fade));
+  if (e.leap) {
+    const way = charge(e, a, swoop, dt);
+    if (e.leap.left > 0) return way;
+    e.leap = --e.swoops > 0 ? line(swoop) : null;
+    if (!e.leap) e.act = swoop.rest;
+    return way;
+  }
+  if (eating) {
+    /* first it gets dark, then it sets off */
+    if (e.dusk >= 1) e.leap = line(swoop, a);
+    return [a, 0];
+  }
+  if (e.flaps > 0 && (e.next -= dt) <= 0) flap(e, a);
+  /* flutters towards the player */
+  const way = a + (d > 120 ? sin(e.t * 3) * 0.7 : 0);
+  if (e.act > 0) return [way, v];
+  if (++e.n % 2) {
+    e.swoops = swoop.count;
+    talk(e, texts.mothTalk);
+    sfx('power');
+    return [a, 0];
+  }
+  e.flaps = dust.flaps;
+  e.next = 0;
+  e.act = dust.every * (dust.flaps - 1) + dust.rest;
+  return [way, v];
+}
+
 /* Is o on the strip that the bar q blacks out? */
 export function underBar(q, o, r) {
   const { length, half } = PRIVACY.bar;
@@ -122,15 +167,6 @@ function updateBars(dt) {
     if (game.state !== 'play') return;
   }
   game.bars = game.bars.filter((q) => q.t > -bar.last);
-}
-
-/* Can the player walk there in a straight line without bumping into anything? */
-function clearWay(x, y) {
-  const { p } = game,
-    n = max(1, floor(hypot(x - p.x, y - p.y) / 12));
-  for (let i = 1; i <= n; i++)
-    if (solid({ x: p.x + ((x - p.x) * i) / n, y: p.y + ((y - p.y) * i) / n, r: p.r })) return false;
-  return true;
 }
 
 /* The circle lies in the player's aisle, if possible on the side facing away from e and always in reach */
