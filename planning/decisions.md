@@ -691,7 +691,7 @@ Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The c
 - **Highlighter:** 6 percentage points more chance of critical hits per level, on top of the 8% everyone has. It helps every weapon, at level 5 by about 28% more damage on average, about half as much as the Tie Pin.
 - **Colour:** pink, so that nobody takes them for the yellow sticky notes among the enemies.
 - **Unlocking:** three pieces of gear at level 5 in one run, with the achievement "Fully equipped", since 2026-12-27 only after the first win, see [unlocking weapons](#unlocking-weapons). The smart bot managed it in 12 of 30 runs in the open-plan office, the random one in 3.
-- **Status effects:** Being stuck is one of the three [status effects](#status-effects).
+- **Status effects:** Being stuck is one of the eight [status effects](#status-effects).
 
 Measured with the smart bot and the office clerk, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
 
@@ -764,7 +764,7 @@ Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The c
 - **Wet Floor Sign:** enemies within 170 pixels are 5% slower per level, bosses are not. **Visitor Badge:** 0.05 seconds longer invulnerable after a hit per level, on top of "Dismissal protection". Both help with every weapon.
 - **Unlocking:** defeating the dishwasher in the canteen brings the mop instead of €150, winning in the mail room the desk bell instead of €350. Whoever already has the achievement gets the weapon right away.
 - **Cleaner:** 25 more health and 5% more speed, because the mop only works up close. **Receptionist:** 40% more pickup range and one more dismissal, but 10 less health. The dismissal counts in the daily shift too, as it belongs to the character, but like the free one it brings no pay when it is left over.
-- **Not a status effect:** neither the wet floor nor the ringing, so no weapon deals more damage because of them.
+- **Status effects:** the mop and the wet floor make enemies wet, the bursting bell stuns them, see [status effects](#status-effects). Being lured is not a status.
 
 Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, without purchases, with 13 to 15 weapons in the game:
 
@@ -783,13 +783,13 @@ Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The c
 
 - **Syringe:** every one flies to another enemy, the nearest first, and goes through one or two more. It heals 0.2 to 0.3 health on its first hit, so more enemies in its way don't heal more. Stress reduces it like all healing. The player sees a green number once 2 health have added up.
 - **Jet Injector:** four syringes in quick succession, and the vaccine hits everyone within 62 pixels of an enemy hit for half the damage.
-- **Flashlight:** always on, shines the way you walk and turns along quickly. Whoever is in the cone takes damage several times a second and is dazzled: they walk at 55% speed, and their next attack does not get any closer. Bosses take the damage but are not dazzled.
+- **Flashlight:** always on, shines the way you walk and turns along quickly. Whoever is in the cone takes damage several times a second and is dazzled: they walk at 55% speed, and their next attack does not get any closer. Bosses take the damage but keep their speed and their attacks.
 - **Floodlight:** a second cone behind you, wider and further.
 - **In the dark:** during the power cut and in the archive the cone lights up the floor. That only changes what you see, like the lamps there.
 - **First Aid Kit:** every new level heals 3 more health per level of the gear, on top of the 4 everyone gets. **Security Camera:** 20% more damage per level to enemies with full health, bosses included, so only on the first hit.
 - **Unlocking:** defeating the queue in the canteen brings the syringe instead of €175, defeating the guard dog in the mail room the flashlight instead of €200. The first win therefore brings no more weapons than before. Whoever already has the achievement gets the weapon right away.
 - **Company doctor:** heals 0.3 health per second and gets 10% more experience, but has 10 less health. **Security guard:** 20 more health and 5 percentage points more critical hits, but 5% slower.
-- **Not a status effect:** being dazzled does not make other weapons deal more damage.
+- **Status effects:** the flashlight dazzles, the syringe makes drowsy, see [status effects](#status-effects).
 
 Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, without purchases, all 19 weapons and the new [cards when levelling up](#cards-when-levelling-up):
 
@@ -811,11 +811,18 @@ Suggested by Claude together with the sticky notes, commissioned by Enrico on 20
 | Stuck | Sticky Notes, as long as a note sticks | slows down | Stapler, Hole Punch |
 | Scalded | Spilled Coffee, 2 seconds after leaving the puddle | keeps burning with 30% of the puddle's damage | Potted Plant, Laser Pointer |
 | Confused | Mass Email, 1 second | stumbles in a random direction | Rubber Band, Office Chair |
+| Dazzled | Flashlight, 0.6 seconds | 55% speed, attacks don't get closer | Coffee Mugs |
+| Wet | Mop and wet floor of the Floor Polisher, 2.5 seconds | slides twice as far when pushed | Fan |
+| Stunned | Desk Bell when it bursts, 0.5 seconds | stands still and hurts nobody | Briefcase |
+| Marked | Graphics Pen, 2 seconds | 15 percentage points more critical hits | Foam Blaster |
+| Drowsy | Syringe and its vaccine, 3 seconds | deals 30% less damage to the player | Rubber Duck |
 
 - **Same bonus for every pair:** easy to remember. Several statuses at once do not add up, no weapon benefits from more than one.
-- **Bosses:** take the extra damage and burn, but are neither slowed down nor confused.
-- **Display:** red drops above scalded enemies, violet stars around confused ones, the note itself on stuck ones. Extra damage has turquoise numbers. The cards of new weapons and the explanations in the sidebar name the matching weapons.
-- **All three in one pull request:** planned were several. This way the floors only had to be measured and balanced once.
+- **Bosses:** take the extra damage, burn and get more critical hits when marked. Apart from that the statuses do nothing to them.
+- **The last five:** commissioned by Enrico on 2026-12-27, numbers chosen by Claude. With them every weapon belongs to exactly one status, `tests/check.js` makes sure of it. So a new weapon needs a place in `STATUS`.
+- **Limits of the new ones:** the mop does not shove wet enemies further itself, otherwise its card would be wrong from the second swing on. Whoever was stunned is immune for one second, otherwise the gong would hold everyone in place.
+- **Display:** red drops above scalded enemies, violet stars around confused ones, the note itself on stuck ones, bright rays above dazzled ones, blue drops on wet ones, sound waves next to stunned ones, a violet outline around marked ones and a Z above drowsy ones. Extra damage has turquoise numbers. The cards of new weapons and the explanations in the sidebar name the matching weapons.
+- **The first three in one pull request:** planned were several. This way the floors only had to be measured and balanced once.
 
 Measured with the smart bot and the office clerk, all weapons, without purchases:
 
