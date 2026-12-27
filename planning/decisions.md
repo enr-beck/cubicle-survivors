@@ -419,13 +419,14 @@ The other nine weapons were measured on 2026-12-27 in the same way, with version
 | Office Chair | 37 of 60 (62%) | Rolling Stool 38 of 60 (63%) | Wing Chair 34 of 60 (57%) |
 | Mass Email | 81 of 160 (51%) | Urgent Email 57 of 100 (57%) | Newsletter 28 of 60 (47%) |
 | Laser Pointer | 64 of 160 (40%) | Pointer Stick 24 of 60 (40%) | Cross-Line Laser 45 of 100 (45%) |
-| Rubber Band | 54 of 160 (34%) | Canning Ring @canning | Hair Tie 19 of 60 (32%) |
+| Rubber Band | 54 of 160 (34%) | Canning Ring 56 of 160 (35%) | Hair Tie 19 of 60 (32%) |
 | Potted Plant | 67 of 160 (42%) | Cactus 40 of 100 (40%) | Ivy 21 of 60 (35%) |
-| Foam Blaster | 74 of 160 (46%) | Precision Blaster 52 of 100 (52%) | Bouncy Blaster @bouncy |
-| Briefcase | 63 of 160 (39%) | Hard-Shell Case 23 of 60 (38%) | Laptop Bag @laptop |
-| Sticky Notes | 91 of 160 (57%) | Flip Chart Sheets @flipchart | Page Flags @flags |
-| Fan | 56 of 160 (35%) | Handheld Fan @handheld | Wind Machine 36 of 100 (36%) |
+| Foam Blaster | 74 of 160 (46%) | Precision Blaster 52 of 100 (52%) | Bouncy Blaster 47 of 100 (47%) |
+| Briefcase | 63 of 160 (39%) | Hard-Shell Case 23 of 60 (38%) | Laptop Bag 46 of 100 (46%) |
+| Sticky Notes | 91 of 160 (57%) | Flip Chart Sheets 49 of 100 (49%) | Page Flags 36 of 60 (60%) |
+| Fan | 56 of 160 (35%) | Handheld Fan 36 of 100 (36%) | Wind Machine 36 of 100 (36%) |
 
+- **Adjusted while measuring:** Values were changed until a variant met the aim, the table shows only the final ones, so they look a little closer to the original than they may be. Page Flags with slightly less damage (×0.65 and ×0.68) won 93 of 200 (47%), the Canning Ring without the longer pause (damage ×1.55) 77 of 160 (48%).
 - **What makes a variant strong:** reach and hitting all around count much more for the bot than damage. The first Jumbo Mugs (35% more radius, 60% more damage) won 35 of 60, the first Confetti Cannon (60% more confetti, 20% longer pause) 34 of 60.
 - **The bot does not aim.** In human hands the Single-Hole Punch is probably stronger than measured, the Confetti Cannon and the Precision Blaster, which aims by itself, weaker.
 - **Repeat** with `node tests/simulation.js --rounds 100 --character intern --variant jumbo`.

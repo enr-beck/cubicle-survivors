@@ -34,7 +34,7 @@ The values are factors on every level, "+" and "−" are added. They are measure
 | | Newsletter (Newsletter) | rare, but reaches everyone | radius ×1.3, damage ×1.4, pause ×1.7 |
 | Laser Pointer | Pointer Stick (Zeigestock) | short, strong beam | reach ×0.65, damage ×1.7 |
 | | Cross-Line Laser (Kreuzlinienlaser) | twice the beams, each weaker | beams ×2, damage ×0.48 |
-| Rubber Band | Canning Ring (Einmachgummi) | few jumps, hard hits | jumps −1, damage ×1.65 |
+| Rubber Band | Canning Ring (Einmachgummi) | few jumps, hard hits | jumps −1, damage ×1.45, pause ×1.2 |
 | | Hair Tie (Haargummi) | jumps through the whole crowd | jumps +3, damage ×0.7 |
 | Potted Plant | Cactus (Kaktus) | stings everything right next to it | targets +3, reach ×0.75, damage ×0.8 |
 | | Ivy (Efeu) | reaches far, bites fewer at once | targets −1, reach ×1.3, damage ×1.1 |
@@ -43,7 +43,7 @@ The values are factors on every level, "+" and "−" are added. They are measure
 | Briefcase | Hard-Shell Case (Hartschalenkoffer) | heavy and short | size ×1.3, reach ×0.7, damage ×1.5, pause ×1.2 |
 | | Laptop Bag (Laptoptasche) | light, far and frequent | size ×0.85, reach ×1.3, damage ×0.57, pause ×0.7 |
 | Sticky Notes | Flip Chart Sheets (Flipchart-Bögen) | rare, large bursts | radius ×1.4, damage ×1.25, pause ×1.7 |
-| | Page Flags (Seitenmarker) | many small ones that burst sooner | notes ×1.5, radius ×0.75, damage ×0.68, fuse ×0.6 |
+| | Page Flags (Seitenmarker) | many small ones that burst sooner | notes ×1.5, radius ×0.75, damage ×0.7, fuse ×0.6 |
 | Fan | Handheld Fan (Handventilator) | constant weak breeze | pause ×0.5, damage ×0.48, push ×0.5, reach ×0.8 |
 | | Wind Machine (Windmaschine) | rare gusts that sweep the room clear | push ×1.6, reach ×1.15, damage ×1.1, pause ×1.6 |
 

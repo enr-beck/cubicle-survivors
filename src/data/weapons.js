@@ -283,7 +283,7 @@ export const VARIANTS = {
     crossline: { c: '#4fc06a', times: { count: 2, dmg: 0.48 } },
   },
   rubberband: {
-    canning: { c: '#d0584a', times: { dmg: 1.55 }, plus: { jumps: -1 } },
+    canning: { c: '#d0584a', times: { dmg: 1.45, cd: 1.2 }, plus: { jumps: -1 } },
     hairtie: { c: '#a06ac8', times: { dmg: 0.7 }, plus: { jumps: 3 } },
   },
   plant: {

@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.120] - 2026-12-27
+
+### Neu
+- Werkstatt: Auch die übrigen neun Startwaffen haben jetzt je zwei Varianten: Rollhocker und Ohrensessel, Eilmeldung und Newsletter, Zeigestock und Kreuzlinienlaser, Einmachgummi und Haargummi, Kaktus und Efeu, Präzisionsblaster und Flummi-Blaster, Hartschalenkoffer und Laptoptasche, Flipchart-Bögen und Seitenmarker, Handventilator und Windmaschine.
+
 ## [0.1.119] - 2026-12-27
 
 ### Geändert
