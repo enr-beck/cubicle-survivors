@@ -123,6 +123,7 @@ export default {
     perLevel: (text) => 'Pro Stufe: ' + text,
   },
   messages: {
+    find: (name) => name + ' in der Nähe! Stell dich zum Einsammeln in den Kreis.',
     achievement: (name, reward) => 'Erfolg „' + name + '“: ' + reward,
     unlocked: (weapon) => weapon + ' freigeschaltet!',
     bonus: (money) => money + ' Prämie!',
@@ -157,7 +158,6 @@ export default {
       scalded: (names) => '25\u00a0% mehr Schaden an Verbrühten (' + names + ').',
       confused: (names) => '25\u00a0% mehr Schaden an Verwirrten (' + names + ').',
     },
-    evolvesWith: (gear) => 'Danach mit „' + gear + '“ beförderbar.',
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
     veto: (n) => 'Streichen (' + n + ' übrig)',
     cancelVeto: 'Nichts streichen',
@@ -204,6 +204,21 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' mit ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  storage: {
+    title: 'Material',
+    hint: 'Bosse lassen welches zurück, und dreimal am Tag liegt etwas herum: Stell dich kurz in den Kreis. Du behältst es auch, wenn du verlierst. Bald kannst du damit deine Startwaffen verstärken. Nicht in der täglichen Schicht und im Boss-Marathon.',
+    stamp: (stress) => 'Endbosse ab ' + stress,
+  },
+  materials: {
+    clips: 'Büroklammern',
+    cable: 'Kupferkabel',
+    steel: 'Edelstahl',
+    tape: 'Paketband',
+    wax: 'Siegelwachs',
+    goldleaf: 'Blattgold',
+    oil: 'Motoröl',
+    goldstamp: 'Goldene Stempel',
+  },
   workshop: {
     title: (weapon) => 'Werkstatt: ' + weapon,
     hint: 'Jeder Umbau spielt sich anders, ist aber etwa gleich stark. Er gilt nur für die eigene Startwaffe, nicht in der täglichen Schicht.',
@@ -479,6 +494,7 @@ export default {
     ],
     pay: 'Gehalt',
     unused: 'Davon für ungenutzte Angebote',
+    material: 'Material',
     day: 'Arbeitstag',
     time: 'Uhrzeit',
     clock: (clock) => clock + ' Uhr',

@@ -255,6 +255,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await readable('#workshop', texts.workshop.active);
     await press(page.locator('#variant-none'));
     await expect(page.locator('#variant-none')).toHaveAttribute('aria-pressed', 'true');
+    await readable('#materials', texts.materials.goldstamp);
     await press(page.locator('#tab-achievements'));
     await press(page.locator('#statisticsDetails summary'));
     await readable('#statistics', texts.statistics.attempts);
@@ -406,6 +407,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
             page.locator('#cards strong').getByText(name, { exact: true }),
           ).toBeVisible();
         await expect(page.locator('#cards .traits')).toHaveCount(3);
+        await expect(page.locator('#cards .promotion')).toHaveCount(level > 4 ? 0 : 3);
         await readable('#level');
       }
 

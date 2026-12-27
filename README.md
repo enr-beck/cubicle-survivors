@@ -50,6 +50,7 @@ Controls:
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
 - Workshop with variants of the starting weapons that play differently but are about as strong
+- Materials to collect: every floor has its own, from bosses and find spots. They will strengthen the starting weapons
 - Outfits and floor coverings to buy, only for looks
 - Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back
@@ -85,7 +86,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 | `src/game/` | Game logic |
 | `src/graphics/` | Figures and drawing |
 | `src/ui/` | Screens and displays |
-| `server/` | Service for the leaderboard of the daily shift, not live yet |
+| `server/` | Service for the leaderboard of the daily shift |
 | `public/` | Manifest and icons of the installable app |
 | `src/pwa.js`, `src/service-worker.js` | Offline use and notice about new versions |
 

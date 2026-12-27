@@ -102,6 +102,13 @@ export const game = {
   msgQ: [],
   ev: null,
   cake: null,
+  /* Find spot, how many there have been today, bosses just defeated, those that have already left something and
+     what was collected in this run, see src/game/materials.js */
+  find: null,
+  findCount: 0,
+  fallen: [],
+  bossFinds: [],
+  collected: {},
   evT: 70,
   bag: [],
   bonus: 0,
@@ -193,6 +200,7 @@ export function clearRoom() {
     'noStopping',
     'ev',
     'cake',
+    'find',
   ])
     game[k] = null;
 }

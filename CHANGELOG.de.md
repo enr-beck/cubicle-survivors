@@ -2,6 +2,26 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.113] - 2026-12-27
+
+### Neu
+- Gemeinsame Rangliste für die tägliche Schicht: Wähle einen Namen und vergleiche deinen besten Lauf des Tages mit allen anderen. Mitmachen ist freiwillig und braucht kein Konto, und du kannst jederzeit alles löschen. Auf der Startseite gibt es dazu Datenschutzhinweise und ein Impressum.
+
+## [0.1.112] - 2026-12-27
+
+### Geändert
+- Beim Levelaufstieg zeigt jede Ausstattung, welche Waffe sie befördert, und jede Waffe von Anfang an, welche Ausstattung sie braucht. Trägst du das Gegenstück schon, ist der Hinweis hervorgehoben, sonst blasser. Was du noch nicht freigeschaltet hast, erscheint als „???“.
+
+## [0.1.111] - 2026-12-27
+
+### Neu
+- Material: Jedes Stockwerk hat sein eigenes, von Büroklammern bis Motoröl. Bosse lassen welches zurück, und dreimal am Tag erscheint eine Fundstelle: Stell dich kurz in den Kreis, um es einzusammeln. Endbosse ab Stress 3 hinterlassen außerdem goldene Stempel. Du behältst alles, auch wenn du verlierst, und siehst es im Personalbüro unter „Team“. Bald verstärkst du damit deine Startwaffen. Nicht in der täglichen Schicht und im Boss-Marathon.
+
+## [0.1.110] - 2026-12-27
+
+### Geändert
+- Der Serverraum ist etwas leichter: Gegner haben dort rund 7 % weniger Leben, Bosse bleiben gleich. Er war schwerer geworden als gedacht.
+
 ## [0.1.109] - 2026-12-27
 
 ### Neu

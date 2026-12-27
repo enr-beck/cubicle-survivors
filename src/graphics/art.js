@@ -13,6 +13,7 @@ import {
   person,
   scaled,
   moved,
+  hanging,
   clip,
   lit,
   trace,
@@ -7803,6 +7804,116 @@ export const ART = {
     },
   ],
   /* Pink, so that nobody takes them for the yellow sticky notes among the enemies */
+  /* Materials, see src/data/materials.js */
+  clips: [
+    50,
+    46,
+    (c) => {
+      for (const [x, y, a, q] of [
+        [-13, -20, -0.45, '#6fd0ff'],
+        [13, -20, 0.45, '#ff8d80'],
+        [0, -24, 0, '#ffd94a'],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(a);
+        clip(c, q);
+        c.restore();
+      }
+    },
+  ],
+  cable: [
+    50,
+    46,
+    (c) => {
+      for (const [w, q] of [
+        [10, INK],
+        [5.5, '#d9763a'],
+      ])
+        for (const r of [17, 9]) {
+          c.save();
+          c.lineWidth = w;
+          c.strokeStyle = q;
+          c.beginPath();
+          c.ellipse(0, -21, r + 3, r, 0, 0, TAU);
+          c.stroke();
+          c.restore();
+        }
+      trace(c, 'M-15-28Q-9-37 2-37M-8-24Q-4-28 1-28', '#ffd0a0', 2);
+      box(c, -4, -43, 9, 13, 2, '#4b4562');
+    },
+  ],
+  steel: [
+    54,
+    44,
+    (c) => {
+      for (const [x, y] of [
+        [-24, -19],
+        [-2, -19],
+        [-13, -35],
+      ]) {
+        box(c, x, y, 25, 15, 3, '#b9cad6');
+        box(c, x + 4, y + 3.5, 14, 3, 1, '#f4fafd', false);
+      }
+    },
+  ],
+  tape: [
+    50,
+    46,
+    (c) => {
+      dot(c, 0, -22, 19, '#c98d55', true);
+      dot(c, 0, -22, 10, '#fbf6e9', true);
+      dot(c, 0, -22, 6, '#6d5140');
+      box(c, 0, -10, 24, 8, 1, '#dda86f');
+      trace(c, 'M-14-27Q-10-37 0-37', '#f0cb9c', 2.4);
+    },
+  ],
+  wax: [
+    46,
+    48,
+    (c) => {
+      box(c, 5, -44, 11, 36, 2, '#dc3a35');
+      box(c, 7.5, -41, 2.5, 28, 1, '#ff9a8c', false);
+      curl(c, '#c22f35', 'M-20-14Q-22-25-11-27Q-1-31 6-24Q15-18 10-9Q6-1-6-2Q-18-2-20-14Z');
+      dot(c, -5, -14, 8, '#e2544e', true);
+      trace(c, 'M-8-14.5l2.5 3 4.5-6', '#ffd0c8', 2.4);
+    },
+  ],
+  goldleaf: [
+    50,
+    46,
+    (c) => {
+      for (const [x, y, a, q] of [
+        [-4, -15, -0.25, '#d9a520'],
+        [2, -20, 0.05, '#ffd94a'],
+        [5, -26, 0.3, '#ffe88f'],
+      ])
+        hanging(c, x, y, a, () => box(c, x - 14, y - 12, 28, 24, 1, q));
+      trace(c, 'M-2-32l7 2M0-26l12 3', '#fffbe0', 2);
+    },
+  ],
+  oil: [
+    46,
+    50,
+    (c) => {
+      box(c, -14, -36, 28, 33, 4, '#4b4562');
+      box(c, -8, -45, 11, 9, 2, '#dc3a35');
+      box(c, -10, -27, 20, 17, 2, '#ffd94a');
+      curl(c, INK, 'M0-25Q6-18 5-15Q4-12 0-12Q-4-12-5-15Q-6-18 0-25Z');
+      box(c, 7, -34, 3, 5, 1, '#8b83a8', false);
+    },
+  ],
+  goldstamp: [
+    46,
+    50,
+    (c) => {
+      dot(c, 0, -39, 8, '#ffd94a', true);
+      box(c, -4, -33, 8, 14, 1, '#e8b830');
+      box(c, -15, -20, 30, 11, 3, '#ffd94a');
+      box(c, -17, -10, 34, 6, 1, '#dc3a35');
+      trace(c, 'M-4-42q2-3 5-2M-11-16.5h13', '#fffbe0', 2.2);
+    },
+  ],
   stickypad: [
     52,
     50,

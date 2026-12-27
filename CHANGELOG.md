@@ -4,6 +4,32 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.114] - 2026-12-27
+
+### Fixed
+- The check for the number of enemies per floor no longer fails by chance when a new enemy in the server room appears on a live cable (for development). ([#111](https://github.com/enr-beck/cubicle-survivors/pull/111))
+
+## [0.1.113] - 2026-12-27
+
+### Added
+- Shared leaderboard for the daily shift: choose a name and compare your best run of the day with everyone else. Taking part is voluntary, needs no account, and you can delete everything at any time. The start screen has a privacy notice and an imprint. ([#112](https://github.com/enr-beck/cubicle-survivors/pull/112))
+
+## [0.1.112] - 2026-12-27
+
+### Changed
+- When levelling up, every piece of gear shows which weapon it promotes, and every weapon shows from the start which gear it needs. The hint is highlighted if you already carry the counterpart, otherwise it is paler. Anything you have not unlocked yet appears as “???”. ([#113](https://github.com/enr-beck/cubicle-survivors/pull/113))
+
+## [0.1.111] - 2026-12-27
+
+### Added
+- Materials: every floor has its own, from paper clips to motor oil. Bosses leave some behind, and three times a day a find spot appears: stand in the circle for a moment to collect it. Final bosses from stress 3 on also drop golden stamps. You keep everything even if you lose, and the HR office shows it under Team. Soon it will strengthen your starting weapons. Not in the daily shift and the boss marathon. ([#110](https://github.com/enr-beck/cubicle-survivors/pull/110))
+- The simulation shows how much material the bot collects per run (for development). ([#110](https://github.com/enr-beck/cubicle-survivors/pull/110))
+
+## [0.1.110] - 2026-12-27
+
+### Changed
+- The server room is slightly easier: enemies there have about 7% less health, bosses stay the same. It had become harder than intended. ([#109](https://github.com/enr-beck/cubicle-survivors/pull/109))
+
 ## [0.1.109] - 2026-12-27
 
 ### Added

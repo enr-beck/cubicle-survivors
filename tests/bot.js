@@ -208,6 +208,18 @@
           goal = g;
         }
       }
+      /* It walks to a find spot, a bit less eagerly than out of danger, and stays inside until it has the material */
+      if (s.find) {
+        const dx = s.find.x - p.x,
+          dy = s.find.y - p.y,
+          d = Math.hypot(dx, dy);
+        if (d > 40) {
+          x += (dx / d) * 9;
+          y += (dy / d) * 9;
+        }
+        /* experience further away can wait */
+        if (nearest > 120) goal = null;
+      }
       if (goal) {
         x += ((goal.x - p.x) / nearest) * 7;
         y += ((goal.y - p.y) / nearest) * 7;

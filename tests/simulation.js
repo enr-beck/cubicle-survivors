@@ -104,9 +104,17 @@ async function runPart(o) {
       achievements:
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
+    test.S.materials = {};
     const { won, seconds, goal, beaten } =
       o.mode === 'marathon' ? playDay(o.bot === 'smart', 1800, true) : playDay(o.bot === 'smart');
-    results.push({ won, seconds, goal, beaten, upgrades: { ...test.S.upgrades } });
+    results.push({
+      won,
+      seconds,
+      goal,
+      beaten,
+      upgrades: { ...test.S.upgrades },
+      material: Object.values(test.S.materials).reduce((sum, n) => sum + n, 0),
+    });
   }
   process.stdout.write(JSON.stringify(results));
 }
@@ -144,6 +152,10 @@ async function distribute(o) {
   console.log(
     `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,
   );
+  if (o.mode === 'day')
+    console.log(
+      `Material per run: ${(all.reduce((sum, e) => sum + e.material, 0) / n).toFixed(1)}`,
+    );
   if (o.mode === 'marathon') {
     const beaten = all.map((e) => e.beaten),
       most = Math.max(...beaten);

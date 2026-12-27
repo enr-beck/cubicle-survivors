@@ -10,7 +10,7 @@ import { rolledJustNow } from '../game/roll.js';
 import { flare } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';
 import { unlockCharacters } from '../game/unlocks.js';
-import { slots } from './equipment.js';
+import { promotionHint, slots } from './equipment.js';
 import { variantOf } from '../game/variants.js';
 import { weaponName } from './weapon-stats.js';
 import { statusHints, traitList, weaponChanges } from './traits.js';
@@ -108,6 +108,9 @@ export function offer(h, cards = 3) {
 /* Promotions, small bonuses and the sandwich cannot be dismissed */
 const strikable = (o) => !o.evo && !o.x;
 
+/* The promotion itself needs no hint any more */
+const promotion = (o) => (o.evo ? '' : promotionHint(o.k));
+
 function paint() {
   $('lvh').textContent = striking ? texts.offers.strike : heading;
   $('cards').className = striking ? 'striking' : '';
@@ -135,8 +138,6 @@ function paint() {
         n = texts.gear[o.k].name;
         ic = q.i;
         d = texts.gear[o.k].text;
-        const f = Object.entries(WEAP).find((a) => a[1].mate === o.k);
-        if (!pl(o.k) && game.p.w[f[0]]) hint = texts.offers.neededFor(weaponName(f[0]));
       } else {
         const l = game.p.w[o.k] || 0;
         n = weaponName(o.k, o.evo);
@@ -148,9 +149,8 @@ function paint() {
           hint = statusHints(o.k).join(' ');
         } else changes = traitList(weaponChanges(o.k, l));
         if (o.evo) d = texts.weapons[o.k].evolvedText;
-        if (l === 4 && !pl(w.mate)) hint = texts.offers.evolvesWith(texts.gear[w.mate].name);
       }
-      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}><img src="${icon(ic, undefined, tint)}" alt=""><strong>${n}</strong><em>${o.t}</em>${d && `<span>${d}</span>`}${changes}${hint && `<span>${hint}</span>`}</button>`;
+      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}><img src="${icon(ic, undefined, tint)}" alt=""><strong>${n}</strong><em>${o.t}</em>${d && `<span>${d}</span>`}${changes}${hint && `<span>${hint}</span>`}${w || q ? promotion(o) : ''}</button>`;
     })
     .join('');
   $('reroll').textContent = texts.offers.reroll(game.rolls);
