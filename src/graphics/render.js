@@ -25,6 +25,7 @@ import { titleCast } from './title.js';
 import { simpleTint } from './daylight.js';
 import { drawDecor } from './decor.js';
 import { drawPuddle } from './puddles.js';
+import { drawArrows } from './arrows.js';
 import { put, putEyes, putMid, putShadow, clearSprites } from './sprites.js';
 import { blinks, frameAt, poseAt, posed } from './motion.js';
 import {
@@ -68,7 +69,7 @@ import {
   VIRUS,
 } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
-import { FAN } from '../data/weapons.js';
+import { BELL, DUCK, FAN, PAINT } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
 import { isDazzling, mugReach } from '../game/specials.js';
@@ -89,6 +90,8 @@ import {
   marbleRow,
   props,
 } from '../game/map.js';
+import { mopAngle } from '../game/mop.js';
+import { RING } from '../game/bell.js';
 import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.js';
 import { DOOR, doorAngle } from '../game/executive.js';
 import {
@@ -111,6 +114,7 @@ import { STEAM } from '../game/canteen-bosses.js';
 import { liftDoors } from '../game/marathon.js';
 import { rollPause } from '../game/roll.js';
 import { POP } from '../game/sticky.js';
+import { dabRadius } from '../game/paint.js';
 import { SWAP } from '../game/server-bosses.js';
 
 /* Conveyor belt running to the right: rubber with arrows between two rails, as high as the belt */
@@ -1957,6 +1961,8 @@ export function draw(t) {
       line(g, rope, 13);
       line(g, rope, 7, '#dc3a35');
     }
+  for (const q of game.wet) drawWet(q);
+  for (const q of game.bells) drawBellArea(q, t);
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
@@ -1970,6 +1976,7 @@ export function draw(t) {
       }
   }
   g.globalAlpha = 1;
+  drawPaint();
   for (const o of game.litter) {
     g.globalAlpha = min(1, o.t * 2.5) * 0.85;
     putMid('dart', o.x, o.y, o.rot, 0.9);
@@ -2393,6 +2400,9 @@ export function draw(t) {
     if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
   for (const w of game.gusts) drawGust(w);
+  drawDucks();
+  for (const w of game.swings) drawSwing(w);
+  for (const q of game.bells) if (q.left) drawBell(q, t);
   drawNotes();
   drawMuzzles();
   /* below the shots, those have to stay visible */
@@ -2506,32 +2516,7 @@ export function draw(t) {
   g.globalAlpha = 1;
   if (game.swap) swapSign(t);
   else if (game.p.watched > 0) watchedSign(game.p);
-  const arrow = (o, c) => {
-    const q = atan2(o.y - game.p.y, o.x - game.p.x),
-      k = min((a - 40) / abs(cos(q) || 0.001), (b - 90) / abs(sin(q) || 0.001));
-    g.save();
-    g.translate(game.p.x + cos(q) * k, game.p.y + sin(q) * k);
-    g.rotate(q);
-    pen(g);
-    poly(
-      g,
-      [
-        [18, 0],
-        [-10, -14],
-        [-4, 0],
-        [-10, 14],
-      ],
-      c,
-    );
-    g.restore();
-  };
-  /* Of the board only the member that has the floor counts */
-  for (const e of game.foes)
-    if (e.f.boss && !e.f.part && (!e.board || e === game.boss) && !inV(e, -10)) arrow(e, '#ff8a3c');
-  const thief = game.foes.find((e) => e.loot.length);
-  if (thief && !inV(thief, -10)) arrow(thief, '#ffd94a');
-  if (game.cake && !inV(game.cake, -10)) arrow(game.cake, '#ff9dae');
-  if (game.find && !inV(game.find, -10)) arrow(game.find, MATERIALS[game.find.k]);
+  drawArrows(t);
   drawLift();
   if (game.stick) {
     g.setTransform(D, 0, 0, D, 0, 0);
@@ -2693,6 +2678,177 @@ function drawGust(w) {
   if (!w.first) return;
   if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
   else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, variantOf('fan').c);
+}
+
+/* Rubber ducks waddle and hop, a ring shows how far the squeak reaches */
+function drawDucks() {
+  const { c: tint, size = 1 } = variantOf('duck'),
+    k = game.p.w.duck > 5 ? 'coolduck' : 'duck';
+  for (const q of game.ducks) {
+    if (q.quack > 0) {
+      const w = 1 - q.quack / DUCK.quack;
+      g.globalAlpha = 1 - w;
+      g.strokeStyle = '#ffe88f';
+      g.lineWidth = 6 * (1 - w) + 1;
+      g.beginPath();
+      g.arc(q.x, q.y, q.R * (0.35 + 0.65 * w), 0, TAU);
+      g.stroke();
+      g.globalAlpha = 1;
+    }
+    /* it is squeezed flat while squeaking */
+    const flat = q.quack > 0 && !calm ? sin((q.quack / DUCK.quack) * PI) * 0.3 : 0,
+      s = 0.8 * size;
+    shade(q.x, q.y + 12 * size, 13 * size);
+    put(
+      k,
+      0,
+      q.x,
+      q.y + 13 * size - (calm ? 0 : abs(sin(q.walk)) * 5),
+      calm ? 0 : sin(q.walk) * 0.16,
+      q.fx * s * (1 + flat),
+      s * (1 - flat),
+      tint || '',
+    );
+  }
+}
+
+/* Trail of the graphics pen. All dabs of a colour are one shape, so that the overlaps don't show. */
+const PAINT_COLOR = '#9b6cf0',
+  RAINBOW = ['#ff5f7e', '#ff9a3c', '#ffd94a', '#5fd08a', '#4fb4ff', PAINT_COLOR];
+function drawPaint() {
+  const { ink, fills } = game;
+  for (const f of fills) {
+    g.globalAlpha = min(1, f.t / PAINT.show) * 0.6;
+    g.fillStyle = PAINT_COLOR;
+    g.beginPath();
+    for (const o of f.points) g.lineTo(o.x, o.y + 10);
+    g.closePath();
+    g.fill();
+    g.lineWidth = 8;
+    g.strokeStyle = '#fff';
+    g.stroke();
+  }
+  const colors = game.p.w.pen > 5 ? RAINBOW : [variantOf('pen').c || PAINT_COLOR],
+    blob = (list, wider) => {
+      g.beginPath();
+      for (const o of list) {
+        const r = dabRadius(o) + wider;
+        g.moveTo(o.x + r, o.y + 10);
+        g.ellipse(o.x, o.y + 10, r, r * 0.8, 0, 0, TAU);
+      }
+      g.fill();
+    };
+  g.globalAlpha = 0.5;
+  g.fillStyle = INK;
+  blob(ink, 3);
+  g.globalAlpha = 0.85;
+  colors.forEach((c, i) => {
+    g.fillStyle = c;
+    blob(
+      ink.filter((o) => floor(o.n / 5) % colors.length === i),
+      0,
+    );
+  });
+  /* the strong hit of the highest tier */
+  if (game.special.flash > 0) {
+    g.globalAlpha = 0.7;
+    g.fillStyle = '#fff';
+    blob(ink, 0);
+  }
+  /* wet shine */
+  g.globalAlpha = 0.35;
+  g.fillStyle = '#fff';
+  g.beginPath();
+  for (const o of ink) {
+    if (o.n % 4) continue;
+    const r = dabRadius(o);
+    g.moveTo(o.x, o.y + 10 - r * 0.4);
+    g.ellipse(o.x - r * 0.3, o.y + 10 - r * 0.4, r * 0.3, r * 0.14, 0, 0, TAU);
+  }
+  g.fill();
+  g.globalAlpha = 1;
+}
+/* Swing of the mop: a wiped trail that fades behind it, see src/game/mop.js */
+function drawSwing(w) {
+  const now = mopAngle(w),
+    { c } = variantOf('mop'),
+    length = min(1.7, w.t * 12);
+  g.lineCap = 'butt';
+  for (const [i, color] of ['#8fd4ee', '#dff3ff', '#fff'].entries()) {
+    const tail = now - w.dir * length * (1 - i * 0.25);
+    g.globalAlpha = 0.3;
+    g.strokeStyle = color;
+    g.lineWidth = w.R * (0.42 - i * 0.11);
+    g.beginPath();
+    g.arc(w.x, w.y, w.R * 0.78, tail, now, w.dir < 0);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  if (w.evo) putMid('polisher', w.x + cos(now) * w.R * 0.75, w.y + sin(now) * w.R * 0.75, 0, 1, c);
+  /* the strands point outwards */
+  else {
+    const far = w.R - 34;
+    putMid('mop', w.x + cos(now) * far, w.y + sin(now) * far, now - PI / 2, max(1, w.R / 100), c);
+  }
+}
+/* Wet floor behind the floor polisher */
+function drawWet(q) {
+  const a = min(1, q.t * 1.5, (q.n - q.t) * 6);
+  g.globalAlpha = a * 0.3;
+  dotE(q.x, q.y, q.r, q.r * 0.68, '#6fc4e8');
+  g.globalAlpha = a * 0.55;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 3;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.ellipse(q.x, q.y, q.r * 0.72, q.r * 0.46, 0, 3.5, 4.4);
+  g.stroke();
+  g.globalAlpha = 1;
+}
+/* How far the burst of a desk bell reaches, sound waves run outwards as far as enemies hear it */
+function drawBellArea(q, t) {
+  const calm = !someEffects();
+  if (q.fly <= 0 && q.left) {
+    g.globalAlpha = 0.1;
+    dotE(q.x, q.y, q.R, q.R, '#ffd94a');
+    g.strokeStyle = '#ffd94a';
+    g.lineWidth = 3;
+    for (const i of calm ? [0] : [0, 0.5]) {
+      const w = calm ? 0.45 : (t * 0.9 + i) % 1;
+      g.globalAlpha = (1 - w) * 0.5;
+      g.beginPath();
+      g.arc(q.x, q.y, 14 + w * (q.R * BELL.lure - 14), 0, TAU);
+      g.stroke();
+    }
+  }
+  if (q.pop) {
+    const w = 1 - q.pop / RING,
+      r = q.R * (0.4 + 0.6 * w);
+    g.globalAlpha = (1 - w) * 0.7;
+    dotE(q.x, q.y, r, r, '#fff3b0');
+    g.strokeStyle = '#ff8a3c';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.arc(q.x, q.y, r, 0, TAU);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+/* The bell flies in an arc and shakes while ringing. It is drawn above the enemies that crowd around it. */
+function drawBell(q, t) {
+  const landed = q.fly <= 0,
+    way = landed ? 1 : 1 - q.fly / BELL.fly,
+    x = q.from.x + (q.x - q.from.x) * way,
+    y = q.from.y + (q.y - q.from.y) * way;
+  shade(x, y + 12, 15);
+  putMid(
+    q.evo ? 'gong' : 'bell',
+    x,
+    y - sin(way * PI) * 45,
+    landed && someEffects() ? sin(t * 42) * 0.12 : 0,
+    q.evo ? 0.95 : 0.8,
+    variantOf('bell').c,
+  );
 }
 
 /* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */

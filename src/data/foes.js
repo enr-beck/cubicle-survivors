@@ -189,7 +189,7 @@ export const REPORT = { size: 0.5, haste: 1.3 };
 export const RACE = { near: 330, warn: 0.9, back: 55, v: 390, last: 2.3, rest: 1.6 };
 /* Tax auditor: half the angle that the shield covers and how fast it turns towards the player, in radians.
    At close range you run around it faster than that. through: weapons that get past it. */
-export const AUDIT = { half: 1.2, turn: 0.9, through: ['spill', 'plant'] };
+export const AUDIT = { half: 1.2, turn: 0.9, through: ['spill', 'plant', 'pen'] };
 /* Works council member: the first hit on every enemy within the radius r bounces off, once per enemy */
 export const COUNCIL = { r: 135 };
 /* Birthday colleague: puts down at most count pieces of cake, one every so many seconds. After last seconds a piece

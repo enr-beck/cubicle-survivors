@@ -33,6 +33,16 @@ export const game = {
   cases: [],
   /* Gusts of the fan, see src/game/fan.js */
   gusts: [],
+  /* Rubber ducks, see src/game/duck.js */
+  ducks: [],
+  /* Trail of the graphics pen and filled loops, see src/game/paint.js */
+  ink: [],
+  fills: [],
+  /* Swings of the mop and wet floor behind the floor polisher, see src/game/mop.js */
+  swings: [],
+  wet: [],
+  /* Desk bells, see src/game/bell.js */
+  bells: [],
   /* Sticky notes in flight and on enemies, see src/game/sticky.js */
   notes: [],
   boss: null,
@@ -195,6 +205,12 @@ export function clearRoom() {
     'cases',
     'notes',
     'gusts',
+    'ducks',
+    'ink',
+    'fills',
+    'swings',
+    'wet',
+    'bells',
     'bands',
     'plants',
     'litter',
@@ -284,9 +300,14 @@ export const mealFactor = () => 1 + fromShop('vouchers') / 100;
 export const experienceFactor = () =>
   gearFactor('xp') * (1 + fromShop('course') / 100) * (game.character.xp || 1);
 /* You are invulnerable for this many seconds after a hit */
-export const hitPause = () => BASE.hitPause + fromShop('protection');
-/* Soft insoles: the dodge roll recharges sooner */
-export const rollFactor = () => 1 - (shop('insoles') * UPGRADES.insoles.roll) / 100;
+export const hitPause = () => BASE.hitPause + fromShop('protection') + fromGear('hitPause');
+/* Soft insoles and energy drink: the dodge roll recharges sooner */
+export const rollFactor = () =>
+  (1 - (shop('insoles') * UPGRADES.insoles.roll) / 100) * gearFactor('roll');
+/* Wet floor sign: speed of enemies near the player */
+export const foeSpeedFactor = () => gearFactor('foeSlow');
+/* Dismissals on top of the one everyone has */
+export const extraVetoes = () => shop('veto') + (game.character.vetoes || 0);
 /* Cards to pick from when reaching this level */
 export const cardsAt = (level) =>
   shop('course') === UPGRADES.course.p.length && level % EXTRA_CARD === 0 ? 4 : 3;
@@ -297,6 +318,8 @@ export const unusedPay = () =>
 export const sizeFactor = () => gearFactor('size');
 /* Extension cord: all weapons shove enemies further away */
 export const pushFactor = () => gearFactor('push') * (game.character.push || 1);
+/* Print approval: more damage to bosses */
+export const bossFactor = () => gearFactor('bossDmg');
 export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
 export const gearSlots = (character = game.character) => character.gear || SLOTS;
 export const rangeFactor = () => gearFactor('range') * (game.character.range || 1);

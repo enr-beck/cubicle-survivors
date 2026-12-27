@@ -2,7 +2,7 @@
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
-import { STICKY } from '../data/weapons.js';
+import { BELL, STICKY } from '../data/weapons.js';
 import { sfx } from '../sound.js';
 import {
   fromGear,
@@ -20,6 +20,10 @@ import { near, target, hit } from './combat.js';
 import { afflict } from './status.js';
 import { throwNote, untagged } from './sticky.js';
 import { blow } from './fan.js';
+import { huntDucks } from './duck.js';
+import { paintTrail } from './paint.js';
+import { swingMop } from './mop.js';
+import { throwBell } from './bell.js';
 import { muzzleFlash } from './debris.js';
 
 export function fire(dt) {
@@ -78,6 +82,14 @@ export function fire(dt) {
         game.p.lasT = s[3] * durationFactor();
         game.p.cd[k] = game.p.lasT + weaponPause(k) * mulC();
       }
+      continue;
+    }
+    if (k === 'duck') {
+      huntDucks(dt, load, s, { ...variant, evo });
+      continue;
+    }
+    if (k === 'pen') {
+      paintTrail(dt, s, evo);
       continue;
     }
     if (game.p.cd[k] > 0) continue;
@@ -341,6 +353,43 @@ export function fire(dt) {
         },
       );
       sfx('gust');
+      game.p.cd[k] = s[2] * mulC();
+    }
+    if (k === 'mop') {
+      const R = s[2] * rangeFactor(),
+        e = target(R + 40);
+      if (!e) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      swingMop(atan2(e.y - game.p.y, e.x - game.p.x), {
+        d: s[0],
+        R,
+        push: s[3],
+        evo,
+        round: evo || nthUse(k),
+        wet: special(k)?.wet,
+      });
+      sfx('swish');
+      game.p.cd[k] = s[1] * mulC();
+    }
+    if (k === 'bell') {
+      const e = target();
+      if (!e) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      /* The first one lands towards the nearest enemy, the others are spread evenly in a circle */
+      const a = atan2(e.y - game.p.y, e.x - game.p.x),
+        more = nthUse(k) ? special(k).more : 0;
+      for (let i = 0; i < s[0]; i++)
+        throwBell(a + (i / s[0]) * TAU, i ? BELL.throw : hypot(e.x - game.p.x, e.y - game.p.y), {
+          d: s[1],
+          R: s[3] * rangeFactor(),
+          evo,
+          fuse: variant.fuse,
+          more,
+        });
       game.p.cd[k] = s[2] * mulC();
     }
     if (k === 'mail') {

@@ -228,7 +228,6 @@ export const BADGES = {
       '#ffd94a',
     );
   },
-  /* Padlock with a new password */
   /* Cable neatly rolled up, with its plug */
   tangle: (c) => {
     for (const [w, color] of [
@@ -252,39 +251,6 @@ export const BADGES = {
     box(c, 12, -18, 10, 13, 3, '#c9d3e0');
     for (const y of [-16, -10]) box(c, 21, y, 7, 3, 1, '#c9d3e0');
   },
-  hacker: (c) => {
-    for (const [w, color] of [
-      [10, INK],
-      [5, '#c9d3e0'],
-    ]) {
-      c.save();
-      c.lineWidth = w;
-      c.strokeStyle = color;
-      c.stroke(new Path2D('M-11-30L-11-40Q-11-50 0-50Q11-50 11-40L11-30'));
-      c.restore();
-    }
-    box(c, -23, -33, 46, 29, 5, '#ffd94a');
-    box(c, -18, -24, 36, 12, 2, '#fff');
-    for (const x of [-11, -3.7, 3.7, 11]) dot(c, x, -18, 2.5, INK);
-  },
-  /* Glass without a single spot */
-  dishwasher: (c) => {
-    curl(c, '#bfe6fb', 'M-16-52L12-52L7-5L-11-5Z');
-    line(
-      c,
-      [
-        [-9, -44],
-        [-6, -17],
-      ],
-      4,
-      '#fff',
-    );
-    sparkle(c, 15, -40, 12);
-    sparkle(c, -19, -16, 7);
-    dot(c, 18, -12, 5, '#fff', true);
-    dot(c, 10, -6, 3.5, '#fff', true);
-  },
-  /* Ticket with a number */
   /* Can on its way back, with an arrow around it */
   vending: (c) => {
     for (const [w, color] of [
@@ -320,6 +286,7 @@ export const BADGES = {
       3,
     );
   },
+  /* Ticket with a number */
   queue: (c) => {
     c.save();
     c.translate(0, -28);
@@ -330,38 +297,6 @@ export const BADGES = {
     c.lineWidth = 5;
     c.stroke(new Path2D('M-9-2L-4-6L-4 14M5-6L13-6L6 14'));
     c.restore();
-  },
-  /* empty plate with cutlery */
-  canteen: (c) => {
-    dot(c, 0, -28, 17, '#fff', true);
-    dot(c, 0, -28, 10, '#e4e9f2');
-    for (const [x, y] of [
-      [-4, -25],
-      [3, -31],
-      [4, -23],
-    ])
-      dot(c, x, y, 1.6, '#a8672f');
-    for (const [w, color] of [
-      [6.5, INK],
-      [2.5, '#c9d3e0'],
-    ]) {
-      line(
-        c,
-        [
-          [-23, -40],
-          [-23, -8],
-        ],
-        w,
-        color,
-      );
-      c.save();
-      c.lineWidth = w;
-      c.strokeStyle = color;
-      c.stroke(new Path2D('M-26.5-50L-26.5-42Q-23-37-19.5-42L-19.5-50'));
-      c.restore();
-    }
-    curl(c, '#c9d3e0', 'M21-52Q28-44 26-27L21-27Z');
-    box(c, 20.5, -27, 5, 20, 2, '#4b4562');
   },
   /* Plunger */
   tube: (c) => {
@@ -450,12 +385,6 @@ export const BADGES = {
       '#fff',
     );
     c.restore();
-  },
-  /* Parcel that is going back, with an arrow */
-  mailroom: (c) => {
-    box(c, -21, -42, 42, 38, 3, '#d9a066');
-    box(c, -4, -42, 8, 38, 0, '#f0d5a0', false);
-    curl(c, '#dc3a35', 'M-24-33L-7-49L-7-40Q22-42 22-20Q14-29-7-27L-7-18Z');
   },
   /* Tidy shelf */
   rollshelf: (c) => {

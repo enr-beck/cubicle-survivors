@@ -30,6 +30,9 @@
 - `src/game/colleagues.js`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.js`
 - `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.js`
 - `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.js`
+- `src/game/duck.js`: rubber ducks that hunt on their own, values in `DUCK` in `src/data/weapons.js`
+- `src/game/paint.js`: trail of the graphics pen and the loops of the fill tool, values in `PAINT` in `src/data/weapons.js`
+- `src/game/mop.js`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.js`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.js`
 - `src/game/variants.js`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.js`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
 - `src/game/materials.js`: find spots and what bosses leave behind, values in `src/data/materials.js`, the list in the HR office is `src/ui/materials.js`
 - `src/game/tiers.js`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.js`, the screen for it is `src/ui/tiers.js`. Pauses that are the same at every level are read through `weaponPause`
@@ -38,7 +41,7 @@
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`
 - `src/game/marathon.js`: boss marathon, values in `MARATHON` in `src/data/days.js`
-- `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), pictures for achievements and events (`badges.js`), floor coverings to buy (`floors.js`), grounds of the workplaces (`ground.js`), structure shared by both (`texture.js`), puddles (`puddles.js`), title picture (`title.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), daylight that follows the clock (`daylight.js`), entrance of a super weapon (`promotion.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
+- `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), pictures for achievements and events (`badges.js`), floor coverings to buy (`floors.js`), grounds of the workplaces (`ground.js`), structure shared by both (`texture.js`), puddles (`puddles.js`), title picture (`title.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), daylight that follows the clock (`daylight.js`), entrance of a super weapon (`promotion.js`), arrows at the edge of the picture (`arrows.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
 - `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
 - `src/ui/`: screens and displays, `tiles.js` the picture cards of the start screen, `controls-help.js` the screen for the controls
 - `src/leaderboard.js`: connection to the leaderboard, `src/ui/ranking.js`: its screen, `src/ui/legal.js`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`

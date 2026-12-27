@@ -18,9 +18,9 @@ An office nightmare as a survivors game for your browser. Hold out from 9 to 5 a
 |---|---|
 | ![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp) | ![Car park: the apprentice among satnavs and tyres has to get out of the headlights of the boss's company car](docs/images/car-park.webp) |
 
-Each of the thirteen characters starts with a weapon of their own:
+Each of the seventeen characters starts with a weapon of their own:
 
-![All thirteen characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student, sales rep, project manager and building engineer](docs/images/characters.webp)
+![All seventeen characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student, sales rep, project manager, building engineer, developer, graphic designer, cleaner and receptionist](docs/images/characters.webp)
 
 ## Playing
 
@@ -44,8 +44,8 @@ Controls:
 
 ## Content
 
-- Thirteen characters, one for each weapon, unlocked by tasks with that weapon
-- Nine of the thirteen weapons are unlocked by achievements
+- Seventeen characters, one for each weapon, unlocked by tasks with that weapon
+- Thirteen of the seventeen weapons are unlocked by achievements
 - Status effects: enemies can be stuck, scalded or confused, matching weapons then deal more damage
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
@@ -57,6 +57,7 @@ Controls:
 - Seven floors: open-plan office, server room, canteen, mail room, archive, executive floor and car park. Each has its own enemies and bosses, on the first four floors two of them take turns at 12:00
 - Closing credits after a win in the car park, with the drive home and what became of all the bosses
 - Daylight that follows the clock, from the morning sun through the windows to dusk
+- Arrows at the edge of the picture for bosses and fast enemies you cannot see yet
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
 - 36 music tracks: five per floor, shuffled anew in every run, and one for the credits
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, a micromanager under whose gaze weapons reload more slowly, and a tax auditor who can only be hit from behind

@@ -17,6 +17,7 @@ import {
   clip,
   lit,
   trace,
+  DIM,
   SHINE,
 } from './primitives.js';
 import { stride } from './motion.js';
@@ -28,6 +29,25 @@ const servingTray = (c) => {
   dot(c, -5, -28, 4.5, '#a9c653', false, 1.6);
   trace(c, 'M-13-20.5l22 0', 'rgba(255,255,255,.4)', 1.4);
   box(c, 7, -35, 7, 11, 2, '#ffd94a');
+};
+
+/* Rubber duck, swimming to the right */
+const rubberDuck = (c, color, dark) => {
+  curl(c, color, 'M-19-19Q-20-26-15-25Q-10-19-3-20L14-19Q20-17 18-9Q15-2 2-2L-6-2Q-18-3-19-19Z');
+  curl(c, dark, 'M-9-14Q-2-18 6-14Q4-7-3-7Q-9-8-9-14Z');
+  poly(
+    c,
+    [
+      [13, -29],
+      [23, -27],
+      [21, -22],
+      [13, -23],
+    ],
+    '#ff8a3c',
+  );
+  dot(c, 5, -28, 11, color, true);
+  dot(c, 8.5, -31, 2.3, INK);
+  dot(c, 7.8, -31.8, 0.8, '#fff');
 };
 
 /* Oil lantern, hanging from the point x, y */
@@ -6791,6 +6811,185 @@ export const ART = {
       },
     }),
   ],
+  /* Dark hoodie with a code bracket, headphones around the neck, messy hair, stubble and tired eyes */
+  developer: [
+    62,
+    76,
+    person({
+      shirt: '#3d4a6b',
+      dim: '#2f3a55',
+      legs: '#5b6488',
+      skin: '#e8b48c',
+      bags: '#a678a0',
+      /* hood lying on the back */
+      tail: (c) => curl(c, '#2f3a55', 'M-15-42Q-22-38-19-29L19-29Q23-38 16-42Z'),
+      front: (c) => {
+        box(c, -8, -21, 16, 7, 3, '#2f3a55', false);
+        trace(c, 'M-4-37l-1 7M5-37l1 6', '#fff', 1.8);
+        trace(c, 'M-4-29l-4 3l4 3M4-29l4 3l-4 3M1.5-30l-3 8', '#ffd94a', 2);
+      },
+      detail: (c) => trace(c, 'M-8-21q8 3 16 0'),
+      hair: (c) => {
+        for (const x of [-9, -6, 9, 12]) dot(c, x, -38.5 - (x > 0 ? 1 : 0), 0.7, '#6b4226');
+        curl(
+          c,
+          '#6b4226',
+          'M-17-48Q-21-59-15-64L-18-70L-10-67L-8-74L-2-68L4-74L6-68L14-71L13-65Q20-59 17-48L13-56L7-54L2-58L-4-54L-9-58Z',
+        );
+      },
+      /* large headphones, unlike the narrow headset of the IT colleague */
+      top: (c) => {
+        c.save();
+        c.lineWidth = 7;
+        c.beginPath();
+        c.arc(0, -52, 19, PI * 1.08, PI * 1.92);
+        c.stroke();
+        c.lineWidth = 3.4;
+        c.strokeStyle = '#ffd94a';
+        c.stroke();
+        c.restore();
+        box(c, -23, -55, 8, 15, 4, '#ffd94a');
+        box(c, 15, -55, 8, 15, 4, '#ffd94a');
+      },
+    }),
+  ],
+  /* Coral bob and beret, striped top under dungarees with a splash of paint, pen behind the ear */
+  designer: [
+    64,
+    84,
+    person({
+      shirt: '#fff',
+      dim: '#dfe5f0',
+      legs: '#3b3a55',
+      skin: '#8d5a3b',
+      tail: (c) =>
+        curl(c, '#1f2a3f', 'M-17-58Q-23-44-20-36Q-14-33-8-37L9-37Q15-33 21-37Q23-46 17-58Z'),
+      front: (c) => {
+        for (const y of [-33, -28, -23]) box(c, -13, y, 26, 2.2, 0, '#3b3a55', false);
+        box(c, -9, -29, 18, 15, 3, '#ff7a5c');
+        trace(c, 'M-8-29l-2-8M8-29l2-8', INK, 5);
+        trace(c, 'M-8-29l-2-8M8-29l2-8', '#ff7a5c', 2.6);
+      },
+      detail: (c) => {
+        dot(c, -4, -20, 2.4, '#6fd0ff');
+        dot(c, -1, -17.5, 1.3, '#6fd0ff');
+        dot(c, 4, -24, 1.8, '#ffd94a');
+      },
+      hair: (c) =>
+        curl(c, '#1f2a3f', 'M-17-45Q-21-66 0-66Q21-66 18-45L14-54Q4-57-5-55Q-13-54-13-50Z'),
+      hat: (c) => {
+        trace(c, 'M4-75l2-5', INK, 4);
+        curl(c, '#9b6cf0', 'M-20-62Q-22-77 2-76Q22-75 20-62Q0-68-20-62Z');
+      },
+      top: (c) => {
+        hanging(c, 17, -52, 0.5, () => {
+          box(c, 15, -66, 5, 20, 2, '#fff');
+          poly(
+            c,
+            [
+              [15, -46],
+              [20, -46],
+              [17.5, -40],
+            ],
+            '#4b4562',
+          );
+        });
+      },
+    }),
+  ],
+  /* Checked headscarf over grey curls, teal smock with an apron pocket, yellow rubber gloves */
+  cleaner: [
+    64,
+    76,
+    person({
+      shirt: '#2fa39a',
+      dim: '#227a74',
+      legs: '#4b4562',
+      skin: '#e0a37c',
+      front: (c) => {
+        box(c, -9, -32, 20, 18, 4, '#f4f6fa');
+        box(c, -5, -24, 12, 8, 2, '#dfe5f0', false);
+        box(c, -1, -28, 5, 9, 1.5, '#6fd0ff');
+        /* gloves */
+        dot(c, -17.5, -18, 4.6, '#ffd94a', true);
+        dot(c, 18.5, -20, 4.6, '#ffd94a', true);
+      },
+      detail: (c) => {
+        trace(c, 'M-7-32L-9-37M9-32L11-37', '#f4f6fa', 2.6);
+        trace(c, 'M-5-20.5h12', 'rgba(42,22,74,.35)', 1.3);
+        trace(c, 'M0-26.5h3', 'rgba(255,255,255,.8)', 1.4);
+      },
+      hair: (c) => {
+        curl(c, '#b9b4c0', 'M-16-45Q-21-52-17-60L-8-62Q-12-55-13-48Z');
+        curl(c, '#b9b4c0', 'M16-46Q21-52 17-60L10-61Q14-54 14-48Z');
+        curl(c, '#b9b4c0', 'M-12-59Q-9-54-4-57Q0-53 4-57Q9-53 14-59L10-64H-8Z');
+      },
+      hat: (c) => {
+        curl(c, '#dc3a35', 'M-17-56Q-19-73 1-74Q20-73 18-56Q1-64-17-56Z');
+        curl(c, '#dc3a35', 'M-15-60Q-25-64-24-56Q-22-52-16-56Q-24-50-19-47Q-14-48-14-56Z');
+        for (const [x, y] of [
+          [-9, -66],
+          [-1, -70],
+          [8, -67],
+          [13, -62],
+          [2, -64.5],
+        ])
+          dot(c, x, y, 1.7, '#fff');
+      },
+    }),
+  ],
+  /* Dark red bob, coral jacket with a neck scarf and a name tag, headset */
+  receptionist: [
+    64,
+    76,
+    person({
+      shirt: '#e0705c',
+      dim: '#b95343',
+      legs: '#3a3550',
+      skin: '#f7d3b8',
+      tail: (c) =>
+        curl(c, '#7a2f2a', 'M-17-58Q-24-46-20-36Q-14-32-9-36L11-36Q17-32 21-37Q23-47 17-58Z'),
+      front: (c) => {
+        poly(
+          c,
+          [
+            [-7, -37],
+            [8, -37],
+            [0.5, -26],
+          ],
+          '#fff',
+        );
+        curl(c, '#3d8ac4', 'M-7-37Q1-31 9-37L8-32Q1-28-6-32Z');
+        curl(c, '#3d8ac4', 'M4-32L11-24L5-23Z');
+        box(c, -11, -28, 8, 5, 1, '#ffd94a');
+      },
+      detail: (c) => {
+        trace(c, 'M0-24L0-15', 'rgba(42,22,74,.5)', 1.6);
+        trace(c, 'M-9.5-25.5h5', 'rgba(42,22,74,.6)', 1.2);
+        trace(c, 'M-2-33l1.5 1.2M4-33l-1 1.4', '#fff', 1.6);
+      },
+      hair: (c) =>
+        curl(
+          c,
+          '#7a2f2a',
+          'M-17-44Q-23-71 1-71Q23-71 18-44Q15-49 15-56Q8-55 2-60Q-5-55-13-56Q-13-49-17-44Z',
+        ),
+      /* Headset, the microphone reaches to the mouth */
+      top: (c) => {
+        line(
+          c,
+          [
+            [16, -46],
+            [13, -40],
+            [8, -39],
+          ],
+          3,
+        );
+        dot(c, 8, -39, 2, INK);
+        box(c, 13, -53, 6, 10, 3, '#4b4562');
+      },
+    }),
+  ],
   stapler: [
     60,
     44,
@@ -8205,6 +8404,248 @@ export const ART = {
         dot(c, x, -14.5, 4.5, '#c9c4cf');
         for (const y of [-16, -13]) dot(c, x, y, 1.1, INK);
       }
+    },
+  ],
+  duck: [44, 42, (c) => rubberDuck(c, '#ffd94a', '#e8b01e')],
+  /* the promoted ones wear sunglasses */
+  coolduck: [
+    44,
+    42,
+    (c) => {
+      rubberDuck(c, '#ffd94a', '#e8b01e');
+      box(c, 1, -33.5, 8, 6, 2, INK, false);
+      box(c, 11, -33.5, 7, 6, 2, INK, false);
+      trace(c, 'M-4-32h20', INK, 2);
+      trace(c, 'M3-31.5l3-1.4M13-31.5l2.4-1.4', '#8fc7ea', 1.6);
+    },
+  ],
+  duckswarm: [
+    66,
+    60,
+    (c) => {
+      for (const [x, y, q] of [
+        [-15, -24, 0.72],
+        [15, -26, 0.72],
+        [0, -1, 1],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.scale(q, q);
+        rubberDuck(c, '#ffd94a', '#e8b01e');
+        box(c, 1, -33.5, 8, 6, 2, INK, false);
+        box(c, 11, -33.5, 7, 6, 2, INK, false);
+        c.restore();
+      }
+    },
+  ],
+  pen: [
+    56,
+    58,
+    (c) => {
+      trace(c, 'M-22-6Q-10-16-2-6T20-8', INK, 8);
+      trace(c, 'M-22-6Q-10-16-2-6T20-8', '#9b6cf0', 4.5);
+      hanging(c, -10, -12, 0.62, () => {
+        poly(
+          c,
+          [
+            [-16, -20],
+            [-4, -20],
+            [-10, -9],
+          ],
+          '#4b4562',
+        );
+        box(c, -16, -56, 12, 37, 3, '#9b6cf0');
+        box(c, -13, -44, 6, 12, 2, '#fff');
+        box(c, -16, -60, 12, 7, 3, '#ffd94a');
+      });
+    },
+  ],
+  filltool: [
+    62,
+    60,
+    (c) => {
+      curl(c, '#ff7ab8', 'M-27-6Q-28-14-14-13Q-8-20-2-13Q14-15 12-6Q0-1-27-6Z');
+      hanging(c, 2, -30, 0.55, () => {
+        c.save();
+        c.lineWidth = 4;
+        c.beginPath();
+        c.arc(2, -44, 15, PI, 0);
+        c.stroke();
+        c.restore();
+        poly(
+          c,
+          [
+            [-16, -44],
+            [20, -44],
+            [15, -14],
+            [-11, -14],
+          ],
+          '#9b6cf0',
+        );
+        box(c, -18, -49, 40, 8, 3, '#ffd94a');
+        trace(c, 'M-9-38l3 18', 'rgba(255,255,255,.6)', 3);
+      });
+      curl(c, '#ff7ab8', 'M-20-34Q-26-22-23-13Q-19-9-16-14Q-17-24-10-32Z');
+    },
+  ],
+  energydrink: [
+    46,
+    60,
+    (c) => {
+      curl(c, '#dc3a35', 'M-13-47L-10-52H10L13-47V-9L10-4H-10L-13-9Z');
+      curl(c, '#c9d3e0', 'M-13-47L-10-52H10L13-47Z');
+      curl(c, '#c9d3e0', 'M-13-9H13L10-4H-10Z');
+      /* ring pull */
+      dot(c, 3, -54, 5, '#c9d3e0', true, 2.6);
+      poly(
+        c,
+        [
+          [5, -43],
+          [-9, -26],
+          [-1, -26],
+          [-5, -13],
+          [9, -30],
+          [1, -30],
+        ],
+        '#ffd94a',
+        false,
+      );
+      trace(c, 'M-9.5-42v28', 'rgba(255,255,255,.45)', 2.4);
+    },
+  ],
+  approval: [
+    56,
+    58,
+    (c) => {
+      box(c, -20, -52, 36, 46, 2, '#fff');
+      box(c, -15, -47, 26, 15, 1, '#6fd0ff', false);
+      curl(c, '#ff9f80', 'M-12-33L-5-42L0-37L4-41L9-33Z');
+      trace(c, 'M-15-26h16M-15-21h11', 'rgba(42,22,74,.5)', 2.4);
+      dot(c, 12, -15, 12, '#5cae5a', true);
+      trace(c, 'M6.5-15l4 4.5l7-9', '#fff', 4);
+    },
+  ],
+  mop: [
+    46,
+    66,
+    (c) => {
+      box(c, -2.5, -64, 5, 44, 2.5, '#d9a04a');
+      box(c, -3, -64, 6, 7, 2.5, '#3d8ac4');
+      box(c, -10, -26, 20, 7, 3, '#3d8ac4');
+      curl(
+        c,
+        '#f4f6fa',
+        'M-10-20Q-19-12-18-4Q-15 0-12-4Q-9 1-6-3Q-3 1 0-3Q3 1 6-3Q9 1 12-4Q15 0 18-4Q19-12 10-20Z',
+      );
+      trace(c, 'M-7-18Q-12-11-12-5M-3-18L-6-5M1-18L0-5M5-18L6-5M8-18Q12-11 12-5', DIM, 1.6);
+    },
+  ],
+  /* Disc machine with a handle and a rotating brush */
+  polisher: [
+    62,
+    68,
+    (c) => {
+      line(
+        c,
+        [
+          [-20, -60],
+          [-4, -24],
+        ],
+        8,
+      );
+      line(
+        c,
+        [
+          [-20, -60],
+          [-4, -24],
+        ],
+        4,
+        '#c9c4cf',
+      );
+      line(
+        c,
+        [
+          [-27, -58],
+          [-14, -63],
+        ],
+        8,
+      );
+      box(c, -15, -34, 28, 18, 7, '#ffd94a');
+      box(c, 0, -30, 9, 6, 2, '#dc3a35', false);
+      box(c, -24, -18, 48, 10, 4, '#3d8ac4');
+      curl(c, '#f4f6fa', 'M-22-8L22-8L25-2Q18 1 12-2Q6 1 0-2Q-6 1-12-2Q-18 1-25-2Z');
+      trace(c, 'M-19-14.5h20', 'rgba(255,255,255,.6)', 2);
+    },
+  ],
+  bell: [
+    56,
+    46,
+    (c) => {
+      box(c, -24, -10, 48, 8, 4, '#4b4562');
+      curl(c, '#ffd94a', 'M-20-10Q-20-33 0-33Q20-33 20-10Z');
+      trace(c, 'M-14-14Q-14-26-5-28', 'rgba(255,255,255,.85)', 3.4);
+      trace(c, 'M12-26Q16-21 16-13', 'rgba(42,22,74,.3)', 3);
+      box(c, -2.5, -38, 5, 6, 1, '#8c8494');
+      dot(c, 0, -39, 4.5, '#dc3a35', true);
+    },
+  ],
+  gong: [
+    64,
+    66,
+    (c) => {
+      for (const x of [-27, 21]) box(c, x, -60, 6, 58, 2, '#8a5a34');
+      box(c, -30, -64, 60, 7, 3, '#a86f42');
+      box(c, -31, -6, 14, 5, 2, '#8a5a34');
+      box(c, 17, -6, 14, 5, 2, '#8a5a34');
+      trace(c, 'M-10-57L-9-46M10-57L9-46', INK, 2);
+      dot(c, 0, -32, 19, '#e0a030', true);
+      dot(c, 0, -32, 13, '#ffd94a');
+      dot(c, 0, -32, 5.5, '#e0a030', true);
+      trace(c, 'M-11-39Q-7-45 0-45', 'rgba(255,255,255,.85)', 3);
+    },
+  ],
+  wetsign: [
+    50,
+    62,
+    (c) => {
+      poly(
+        c,
+        [
+          [8, -56],
+          [25, -4],
+          [16, -4],
+          [2, -52],
+        ],
+        '#d9a92a',
+      );
+      curl(c, '#ffd94a', 'M-10-58Q0-62 8-58L18-4L-22-4Z');
+      dot(c, 0, -46, 4, INK);
+      trace(c, 'M-1-41L-6-31L3-25L9-17M-6-31L-13-24L-15-17M-2-38L7-35M-2-38L-10-39', INK, 3.6);
+      trace(c, 'M-15-10h27', '#3d8ac4', 3);
+    },
+  ],
+  /* Card on a lanyard */
+  badge: [
+    48,
+    64,
+    (c) => {
+      for (const [w, color] of [
+        [7, INK],
+        [3, '#dc3a35'],
+      ]) {
+        c.save();
+        c.lineWidth = w;
+        c.strokeStyle = color;
+        c.stroke(new Path2D('M-14-60L0-42L14-60'));
+        c.restore();
+      }
+      box(c, -4, -45, 8, 8, 2, '#8c8494');
+      box(c, -19, -38, 38, 34, 4, '#fff');
+      box(c, -19, -38, 38, 9, 3, '#3d8ac4');
+      box(c, -14, -25, 12, 15, 2, '#dff3ff');
+      dot(c, -8, -19.5, 3.4, '#e0a37c');
+      box(c, -12.5, -15, 9, 5, 2, '#e0705c', false);
+      trace(c, 'M3-23h11M3-18h11M3-13h7', 'rgba(42,22,74,.55)', 2);
     },
   ],
   pinknote: stickyNote('#ff7ab8', '#c94a88'),

@@ -8,7 +8,7 @@ export const RESOLUTIONS = [100, 75, 50];
 /* How many effects are drawn, see src/graphics/level.js */
 export const EFFECT_LEVELS = ['off', 'low', 'full'];
 /* How close the camera is, see src/canvas.js */
-export const CAMERAS = ['far', 'near'];
+export const CAMERAS = ['far', 'medium', 'near'];
 export const VOLUME_STEP = 10;
 
 /* Invalid values are discarded. shake and effects stay null until someone chooses:

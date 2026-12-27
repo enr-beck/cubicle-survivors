@@ -4,6 +4,28 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.128] - 2026-12-27
+
+### Added
+- Cleaner: a new character with the Mop, a melee weapon that wipes enemies away in a half circle. Promoted, it becomes the Floor Polisher, which goes all the way round and leaves a wet floor that slows enemies down. You unlock the weapon by defeating the dishwasher. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Receptionist: a new character with the Desk Bell, which lures enemies and then bursts. Promoted, it becomes the Reception Gong and strikes three times. She may dismiss one more offer per day. You unlock the weapon by winning in the mail room. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Two new pieces of gear: the Wet Floor Sign slows down enemies near you, the Visitor Badge protects you for longer after a hit. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Workshop variants for both weapons: Broom and Feather Duster, Cowbell and Bicycle Bell. With tier 3 every fourth swing of the mop goes all the way round, and the bells of every third throw burst once more. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+
+### Changed
+- “Squeaky clean” and “Return to sender” now bring the new weapons instead of €150 and €350. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+
+## [0.1.127] - 2026-12-27
+
+### Added
+- Developer: a new character with the Rubber Duck, a companion that waddles to the enemies on its own and squeaks at them. Promoted, it becomes the Duck Squad with eight ducks. You unlock the weapon by defeating the hacker. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+- Graphic designer: a new character with the Graphics Pen, which leaves a sticky trail of paint as you walk. With its promotion, the Fill Tool, a closed loop fills up and hits everyone inside. You unlock the weapon by winning in the canteen. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+- Two pieces of gear: with the Energy Drink the dodge roll recharges sooner, with the Print Approval all weapons deal more damage to bosses. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+- Workshop: Ducklings and Giant Duck for the Rubber Duck, Fineliner and Broad Brush for the Graphics Pen. At tier 3, every fifth squeak reaches almost twice as far and every tenth hit of the trail deals triple damage. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+
+### Changed
+- "Password changed" and "Clean plate" now unlock the two new weapons instead of bringing €150 and €300. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+
 ## [0.1.126] - 2026-12-27
 
 ### Changed
