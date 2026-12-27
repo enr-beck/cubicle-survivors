@@ -13,6 +13,7 @@ import {
   extraShots,
   game,
 } from '../state.js';
+import { variantOf, weaponLevel } from './variants.js';
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
 import { throwNote, untagged } from './sticky.js';
@@ -24,17 +25,19 @@ export function fire(dt) {
   const load = dt * (game.p.watched > 0 ? GAZE.reload : 1);
   for (const k in game.p.w) {
     const L = game.p.w[k] - 1,
-      s = WEAP[k].s[L],
+      s = weaponLevel(k, L + 1),
+      variant = variantOf(k),
       evo = L === 5;
     game.p.cd[k] = (game.p.cd[k] ?? 0.3) - load;
     if (k === 'mugs') {
+      const big = variant.size || 1;
       game.p.spin += dt * s[3];
       for (let i = 0; i < s[0]; i++) {
         const a = game.p.spin + (i / s[0]) * TAU,
           x = game.p.x + cos(a) * s[2],
           y = game.p.y + sin(a) * s[2];
-        near(x, y, 16, (e) => {
-          if (e.cup <= 0 && hypot(e.x - x, e.y - y) < e.r + 15) {
+        near(x, y, 16 * big, (e) => {
+          if (e.cup <= 0 && hypot(e.x - x, e.y - y) < e.r + 15 * big) {
             e.cup = 0.42;
             hit(e, s[1], k, cos(a) * 130, sin(a) * 130);
           }
@@ -90,8 +93,8 @@ export function fire(dt) {
           d: s[1],
           pc: s[3] + fromGear('pierce'),
           t: 1.1,
-          r: 7 * size,
-          size,
+          r: 7 * size * (variant.size || 1),
+          size: size * (variant.size || 1),
           rot: b + PI / 2,
           h: [],
         });
@@ -103,8 +106,12 @@ export function fire(dt) {
     if (k === 'punch') {
       const a = atan2(game.p.dy, game.p.dx);
       for (let i = 0; i < s[0]; i++) {
-        const b = evo ? (i / s[0]) * TAU + game.p.spin : a + rnd(-0.5, 0.5),
-          v = rnd(330, 500);
+        const wide = 0.5 * (variant.spread || 1),
+          b =
+            evo || variant.circle
+              ? (i / s[0]) * TAU + (evo ? game.p.spin : a)
+              : a + rnd(-wide, wide),
+          v = rnd(330, 500) * (variant.flight || 1);
         game.shots.push({
           k: 'dot',
           c: pick(['#ffd94a', '#ff9dae', '#fff', '#9fe0d0']),

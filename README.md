@@ -49,6 +49,7 @@ Controls:
 - Status effects: enemies can be stuck, scalded or confused, matching weapons then deal more damage
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
+- Workshop with variants of the starting weapons that play differently but are about as strong
 - Outfits and floor coverings to buy, only for looks
 - Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back

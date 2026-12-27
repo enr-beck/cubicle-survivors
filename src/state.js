@@ -113,6 +113,8 @@ export const game = {
   character: CHARACTERS.hero,
   day: DAY_TYPES[0],
   place: 'office',
+  /* Variant of the starting weapon, empty for the original, see src/game/variants.js */
+  variant: '',
   /* Is it the turn of the second one of two bosses that alternate? See alternates in PLACES. */
   alternate: false,
   /* Stress level, 0 is no stress, see STRESS */

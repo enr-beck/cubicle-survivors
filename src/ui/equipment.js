@@ -6,24 +6,25 @@ import { WEAP, PASS, EI } from '../data/weapons.js';
 import { texts, formatNumber } from '../i18n.js';
 import { game, pl, fromGear, mulD, extraShots } from '../state.js';
 import { bonusList, statusHints, traitList } from './traits.js';
+import { variantId, variantOf, weaponLevel } from '../game/variants.js';
 import { currentBonuses, explainStat, statTable } from './stats.js';
-import { weaponRows } from './weapon-stats.js';
+import { weaponName, weaponRows } from './weapon-stats.js';
 
 const isEvolved = (k) => game.p.w[k] > 5;
-const weaponName = (k) => (isEvolved(k) ? texts.weapons[k].evolved : texts.weapons[k].name);
+const currentName = (k) => weaponName(k, isEvolved(k));
 
 const weaponImage = (k) => (isEvolved(k) && EI[k]) || WEAP[k].i;
 
 /* Weapons and gear separately. Without gear its group is missing. In the sidebar the icons are buttons. */
 function groups(tag) {
-  const slot = (k, image, name, level, evolved) =>
-    `<${tag} class="slot ${evolved ? 'evo' : ''}" data-k="${k}"><img src="${icon(image)}" alt="${name}"><b>${evolved ? '★' : level}</b></${tag}>`;
+  const slot = (k, image, name, level, evolved, tint) =>
+    `<${tag} class="slot ${evolved ? 'evo' : ''}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt="${name}"><b>${evolved ? '★' : level}</b></${tag}>`;
   const group = (id, title, items) =>
     items.length
       ? `<section class="${id}"><h3>${title}</h3><div class="row">${items.join('')}</div></section>`
       : '';
   const weapons = Object.entries(game.p.w).map(([k, level]) =>
-    slot(k, weaponImage(k), weaponName(k), level, isEvolved(k)),
+    slot(k, weaponImage(k), currentName(k), level, isEvolved(k), variantOf(k).c),
   );
   const gear = Object.entries(game.p.p).map(([k, level]) =>
     slot(k, PASS[k].i, texts.gear[k].name, level),
@@ -51,8 +52,8 @@ const LONG_WORD = /\S{17}/;
 
 /* Weapons and gear with their current values, the explanation has the rest */
 function cards() {
-  const card = (k, image, name, level, body) =>
-      `<button class="item ${isEvolved(k) ? 'evo' : ''}" data-k="${k}"><img src="${icon(image)}" alt=""><strong class="${LONG_WORD.test(name) ? 'long' : ''}">${name}</strong><em>${level}</em>${body}</button>`,
+  const card = (k, image, name, level, body, tint) =>
+      `<button class="item ${isEvolved(k) ? 'evo' : ''}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt=""><strong class="${LONG_WORD.test(name) ? 'long' : ''}">${name}</strong><em>${level}</em>${body}</button>`,
     group = (id, title, items) =>
       items.length
         ? `<section class="${id}"><h3>${title}</h3><div class="items">${items.join('')}</div></section>`
@@ -66,9 +67,10 @@ function cards() {
         card(
           k,
           weaponImage(k),
-          weaponName(k),
+          currentName(k),
           isEvolved(k) ? texts.equipment.promoted : level(n),
           weaponRows(k),
+          variantOf(k).c,
         ),
       ),
     ) +
@@ -106,17 +108,18 @@ export function explain(k) {
       lines(
         t.perLevel(texts.gear[k].text),
         ...(game.p.w[weapon] && !isEvolved(weapon)
-          ? [texts.offers.neededFor(texts.weapons[weapon].name)]
+          ? [texts.offers.neededFor(weaponName(weapon))]
           : []),
       )
     );
   }
-  const { s, fields, mate, perSecond } = WEAP[k],
+  const { fields, mate, perSecond } = WEAP[k],
     level = game.p.w[k],
-    value = (field) => s[level - 1][fields.indexOf(field)],
-    { text, evolvedText } = texts.weapons[k];
+    value = (field) => weaponLevel(k, level)[fields.indexOf(field)],
+    { evolvedText } = texts.weapons[k],
+    { text } = texts.variants[variantId(k)] || texts.weapons[k];
   return (
-    `<strong>${t.title(weaponName(k), isEvolved(k) ? t.promoted : texts.offers.level(level))}</strong>` +
+    `<strong>${t.title(currentName(k), isEvolved(k) ? t.promoted : texts.offers.level(level))}</strong>` +
     lines(
       text,
       ...(isEvolved(k) ? [evolvedText] : []),

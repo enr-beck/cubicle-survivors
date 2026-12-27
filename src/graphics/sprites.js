@@ -130,15 +130,25 @@ export function putEyes(k, f, x, y, rot = 0, sx = 1, sy = 1) {
   g.restore();
 }
 
+/* In the colour of a variant from the workshop, only drawn when needed */
+function tinted(s, tint) {
+  if (s.tint === tint) return s.tinted;
+  const [a, c] = canvas(s.a.width, s.a.height);
+  c.drawImage(s.a, 0, 0);
+  recolor(c, tint);
+  s.tint = tint;
+  return (s.tinted = a);
+}
+
 /* rotated around the centre, for projectiles and icons */
-export function putMid(k, x, y, rot, s = 1) {
+export function putMid(k, x, y, rot, s = 1, tint) {
   const h = ART[k][1];
   g.save();
   g.translate(x, y);
   g.rotate(rot);
   g.scale(s, s);
   const q = sprite(k);
-  g.drawImage(q.a, q.x, q.y + h / 2, q.w, q.h);
+  g.drawImage(tint ? tinted(q, tint) : q.a, q.x, q.y + h / 2, q.w, q.h);
   g.restore();
 }
 const icons = {};
@@ -158,11 +168,36 @@ function picture(id, w, h, paint) {
 }
 
 /* With outfit there is room above the head for a hat, even if it is empty */
-export function icon(k, outfit) {
+export function icon(k, outfit, tint) {
   const [w, h, fn] = ART[k];
-  return picture(k + '/' + outfit, w, h + (outfit === undefined ? 0 : 28), (c) =>
-    fn(c, 0, OUTFITS[outfit]),
-  );
+  return picture(k + '/' + outfit + '/' + tint, w, h + (outfit === undefined ? 0 : 28), (c) => {
+    fn(c, 0, OUTFITS[outfit]);
+    if (tint) recolor(c, tint);
+  });
+}
+
+/* Gives a finished picture another colour: strong colours change completely, white parts a little, outlines stay */
+function recolor(c, tint) {
+  const { canvas } = c,
+    shape = document.createElement('canvas');
+  shape.width = canvas.width;
+  shape.height = canvas.height;
+  shape.getContext('2d').drawImage(canvas, 0, 0);
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = tint;
+  for (const [mode, alpha] of [
+    ['color', 1],
+    ['multiply', 0.45],
+  ]) {
+    c.globalCompositeOperation = mode;
+    c.globalAlpha = alpha;
+    c.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'destination-in';
+  c.drawImage(shape, 0, 0);
+  c.restore();
 }
 
 /* Large picture of a character for the HR office. Only those with the current outfit are kept,

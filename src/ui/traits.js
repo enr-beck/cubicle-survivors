@@ -1,6 +1,7 @@
 /* Bonuses and penalties as text: in general and for the characters, calculated from the game data. */
 import { texts, formatNumber } from '../i18n.js';
-import { STATUS, WEAP } from '../data/weapons.js';
+import { STATUS, VARIANTS, WEAP } from '../data/weapons.js';
+import { weaponLevel } from '../game/variants.js';
 import { CHARACTERS, SLOTS } from '../data/career.js';
 
 export const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));
@@ -26,9 +27,9 @@ const COUNTED = ['pierce', 'bounces', 'jumps', 'targets'];
 
 /* What changes about a weapon from level to the next one, level 6 is the promotion */
 export function weaponChanges(k, level) {
-  const { fields, s } = WEAP[k],
-    before = s[level - 1],
-    after = s[level],
+  const { fields } = WEAP[k],
+    before = weaponLevel(k, level),
+    after = weaponLevel(k, level + 1),
     more = after[fields.indexOf('count')] - before[fields.indexOf('count')],
     changes = {};
   fields.forEach((field, i) => {
@@ -45,6 +46,28 @@ export function weaponChanges(k, level) {
         ]
       : []),
     ...bonusList(changes),
+  ];
+}
+
+/* What is different about a variant compared to the original, the same at every level */
+export function variantChanges(k, id) {
+  const { times = {}, plus = {}, size, flight } = VARIANTS[k][id],
+    { units } = texts.weapons[k],
+    { count: share, ...factors } = times,
+    { count: more, ...added } = plus;
+  return [
+    ...(share
+      ? [{ text: texts.workshop.share(signed(percent(share)), units[1]), good: share > 1 }]
+      : []),
+    ...(more
+      ? [{ text: signed(more) + ' ' + units[Math.abs(more) === 1 ? 0 : 1], good: more > 0 }]
+      : []),
+    ...bonusList({
+      ...Object.fromEntries(Object.entries(factors).map(([field, f]) => [field, percent(f)])),
+      ...added,
+      ...(flight && { reach: percent(flight) }),
+      ...(size && { size: percent(size) }),
+    }),
   ];
 }
 

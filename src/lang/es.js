@@ -202,6 +202,31 @@ export default {
     reward: 'Recompensa: ',
     weaponWithGear: (weapon, gear) => weapon + ' con ' + gear,
   },
+  /* Workshop: variants of the starting weapon */
+  workshop: {
+    title: (weapon) => 'Taller: ' + weapon,
+    hint: 'Cada variante se juega de otra forma, pero es más o menos igual de fuerte. Solo vale para tu propia arma inicial, no en el turno diario.',
+    locked: (character) => 'Abre cuando sobrevivas un día con este personaje: ' + character + '.',
+    active: 'Lista para usar',
+    closed: 'Cerrado',
+    share: (n, unit) => n + ' % ' + unit,
+  },
+  variants: {
+    heavyduty: {
+      name: 'Grapadora industrial',
+      text: 'Lenta, pero cada grapa atraviesa filas enteras.',
+    },
+    plier: { name: 'Grapadora de tenaza', text: 'Dispara rápido, pero con grapas débiles.' },
+    espresso: { name: 'Tazas de espresso', text: 'Giran rápido y muy cerca de ti.' },
+    jumbo: { name: 'Tazones de litro', text: 'Giran despacio en un arco amplio y golpean fuerte.' },
+    singlehole: {
+      name: 'Perforadora simple',
+      text: 'Un chorro estrecho de confeti que llega lejos. ¡Apunta bien!',
+    },
+    confetti: { name: 'Cañón de confeti', text: 'Esparce confeti en todas direcciones.' },
+    ristretto: { name: 'Ristretto', text: 'Charcos pequeños, pero muy calientes.' },
+    filter: { name: 'Café de filtro', text: 'Charcos grandes que duran mucho y queman poco.' },
+  },
   /* Statistics about the runs played */
   statistics: {
     hint: (limit, clock) =>
@@ -879,7 +904,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
       evolved: 'Termos',
       units: ['taza', 'tazas'],
       text: 'Dos tazas giran a tu alrededor.',
-      evolvedText: 'Ocho termos mantienen todo a raya.',
+      evolvedText: 'Los termos llenos mantienen todo a raya.',
     },
     punch: {
       name: 'Perforadora',

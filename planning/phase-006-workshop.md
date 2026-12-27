@@ -1,6 +1,6 @@
 # Phase 006: Workshop for starting weapons
 
-**Status:** plan, waiting for Enrico's confirmation. Enrico commissioned the workshop on 2026-12-26. Names, values, prices and rules below are suggestions by Claude.
+**Status:** step 1 is built, step 2 follows. Enrico commissioned the workshop on 2026-12-26 and confirmed this plan on the same day. Names, values, prices and rules below are suggestions by Claude.
 
 In the workshop you rebuild the starting weapon of your character. Every weapon gets two variants that play differently but are about as strong as the original.
 
@@ -16,18 +16,18 @@ In the workshop you rebuild the starting weapon of your character. Every weapon 
 - **Not included:** variants of promotions, combining several modifications, a new achievement.
 
 ## Variants
-The values are factors on every level, "+" and "−" are added. They are starting values and will be adjusted by measurement.
+The values are factors on every level, "+" and "−" are added. For the first four weapons they are measured, see [decisions.md](decisions.md#workshop), for the others they are starting values.
 
 | Weapon | Variant | How it plays | Starting values |
 |---|---|---|---|
 | Stapler | Heavy-Duty Stapler (Blockhefter) | slow, but goes through whole rows | damage ×2.2, pause ×2, pierces +2 |
-| | Plier Stapler (Klammeraffe) | fires fast with weak staples | damage ×0.65, pause ×0.6 |
-| Coffee Mugs | Espresso Cups (Espressotassen) | tight, fast ring | cups +1, radius ×0.75, speed ×1.5, damage ×0.85 |
-| | Jumbo Mugs (Literbecher) | wide, slow ring with heavy hits | cups −1, radius ×1.35, speed ×0.75, damage ×1.6 |
-| Hole Punch | Single-Hole Punch (Einzellocher) | narrow, far jet, needs aiming | confetti ×0.6, damage ×1.5, spread ×0.3, flight ×1.6 |
-| | Confetti Cannon (Konfettikanone) | fires all around, no aiming | confetti ×1.6 in a circle, pause ×1.2 |
-| Spilled Coffee | Ristretto (Ristretto) | small puddles that burn hard | radius ×0.7, damage ×1.9 |
-| | Filter Coffee (Filterkaffee) | large, weak puddles that stay longer | radius ×1.35, damage ×0.55, duration ×1.2 |
+| | Plier Stapler (Klammeraffe) | fires fast with weak staples | damage ×0.58, pause ×0.6 |
+| Coffee Mugs | Espresso Cups (Espressotassen) | tight, fast ring | cups +1, radius ×0.85, speed ×1.5 |
+| | Jumbo Mugs (Literbecher) | wide, slow ring with heavy hits | cups −1, radius ×1.25, speed ×0.6, damage ×1.2 |
+| Hole Punch | Single-Hole Punch (Einzellocher) | narrow, far jet, needs aiming | confetti ×0.6, damage ×1.5, spread ×0.3, range ×1.5 |
+| | Confetti Cannon (Konfettikanone) | fires all around, no aiming | confetti ×1.2 in a circle, pause ×1.5 |
+| Spilled Coffee | Ristretto (Ristretto) | small puddles that burn hard | radius ×0.8, damage ×2.6 |
+| | Filter Coffee (Filterkaffee) | large, weak puddles that stay longer | radius ×1.35, damage ×0.65, duration ×1.2 |
 | Office Chair | Rolling Stool (Rollhocker) | small, fast, bounces often | size ×0.7, speed ×1.4, bounces +2, damage ×0.8 |
 | | Wing Chair (Ohrensessel) | large and slow, clears a lane | size ×1.5, speed ×0.65, bounces −1, damage ×1.4 |
 | Mass Email | Urgent Email (Eilmeldung) | small waves in quick succession | radius ×0.75, damage ×0.7, pause ×0.55 |
@@ -51,11 +51,11 @@ Counts are rounded and never drop below one, bounces not below zero.
 
 ## Technical side
 - **Data:** `VARIANTS` next to the weapons, with factors per field. One function in `src/state.js` returns the current values of a weapon. Attacks, drawing, level-up cards, sidebar and pause screen read from it instead of from `WEAP` directly, so all numbers in the game are right by themselves.
-- **New behaviour** only where factors are not enough: spread, flight time and circle for the hole punch, speed for the office chair, fuse for the sticky notes, aiming for the foam blaster.
+- **New behaviour** only where factors are not enough: spread, range and circle for the hole punch, size for staples and mugs, speed for the office chair, fuse for the sticky notes, aiming for the foam blaster.
 - **Save:** variants bought and the one chosen per character. Unknown values are discarded.
 
 ## Pull requests
-1. **Workshop with the first four weapons:** stapler, coffee mugs, hole punch and spilled coffee, together with the selection, saving, prices and checks. Characters without variants yet show no workshop.
+1. **Workshop with the first four weapons (done):** stapler, coffee mugs, hole punch and spilled coffee, together with the selection, saving, prices and checks. Characters without variants yet show no workshop.
 2. **The other nine weapons.**
 
 ## Difficulty

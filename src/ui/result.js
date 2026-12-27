@@ -17,6 +17,7 @@ import { maxStress, raiseStress } from '../game/stress.js';
 import { MARATHON_BOSSES } from '../game/schedule.js';
 import { recordMarathon, recordRound } from '../game/statistics.js';
 import { unlockCharacters } from '../game/unlocks.js';
+import { weaponName } from './weapon-stats.js';
 import { showRankingButtons } from './ranking.js';
 import { show } from './screens.js';
 import { startCredits } from './credits.js';
@@ -162,7 +163,7 @@ export function finish(win) {
   $('bars').innerHTML = r
     .map(
       ([k, v]) =>
-        `<div class="bar"><span>${texts.weapons[k].name}</span><i style="width:${(v / mx) * 100}%"></i><b>${v > 9999 ? texts.thousands(Math.round(v / 1000)) : Math.round(v)}</b></div>`,
+        `<div class="bar"><span>${weaponName(k)}</span><i style="width:${(v / mx) * 100}%"></i><b>${v > 9999 ? texts.thousands(Math.round(v / 1000)) : Math.round(v)}</b></div>`,
     )
     .join('');
   $('more').textContent = game.place === 'carpark' ? t.forgotCard : texts.ui.overtime;
