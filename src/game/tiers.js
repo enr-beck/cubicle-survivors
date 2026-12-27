@@ -9,7 +9,7 @@ export const boughtTier = (weapon) => S.tiers[weapon] || 0;
 export function tierPrice(weapon) {
   const next = TIERS[boughtTier(weapon)];
   if (!next) return null;
-  return TIER_MATERIALS[weapon]
+  return [...TIER_MATERIALS[weapon], 'goldstamp']
     .map((k, i) => ({ k, n: next.price[i], enough: (S.materials[k] || 0) >= next.price[i] }))
     .filter(({ n }) => n);
 }

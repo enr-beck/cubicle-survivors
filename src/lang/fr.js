@@ -219,6 +219,23 @@ export default {
     have: (have, need) => have + ' sur ' + need,
     buy: 'Améliorer',
     full: (n) => 'Rang maximal (' + n + ')',
+    /* what the highest tier adds */
+    effects: {
+      stapler:
+        'Une agrafe sur dix cloue un ennemi sur place pendant 1,5 seconde. Les boss subissent plutôt le double de dégâts.',
+      mugs: 'Toutes les 8 secondes, les tasses s’écartent largement une fois.',
+      punch: 'Un ennemi vaincu par les confettis éclate en six nouveaux morceaux.',
+      spill: 'Un ennemi vaincu dans une flaque en laisse brièvement une petite.',
+      chair: 'Chaque rebond ajoute 20 % de dégâts.',
+      mail: 'Une vague sur trois est suivie d’une seconde avec la moitié des dégâts.',
+      laser: 'Toutes les 5 secondes, le rayon éblouit : un ennemi touché erre un instant.',
+      rubberband: 'Le dernier saut inflige le triple de dégâts.',
+      plant: 'Un ennemi dévoré sur dix rend 1 point de vie.',
+      blaster: 'Une rafale sur quatre a deux fois plus de fléchettes.',
+      briefcase: 'Chaque ennemi touché à l’aller ajoute 5 % de dégâts au retour, 60 % au maximum.',
+      sticky: 'Quand un pense-bête élimine un ennemi, un nouveau s’envole vers un voisin.',
+      fan: 'Une bourrasque sur quatre gèle brièvement les ennemis. La climatisation les gèle plus longtemps.',
+    },
   },
   storage: {
     title: 'Matériel',

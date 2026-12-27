@@ -17,7 +17,9 @@ export function showTier() {
     now = boughtTier(w),
     price = tierPrice(w),
     column = (title, tier) =>
-      `<div><strong>${title}</strong>${tier ? traitList(tierBonuses(w, tier)) : `<span>${t.none}</span>`}</div>`;
+      `<div><strong>${title}</strong>${tier ? traitList(tierBonuses(w, tier)) : `<span>${t.none}</span>`}${
+        tier === TIERS.length ? `<span>${t.effects[w]}</span>` : ''
+      }</div>`;
   $('tierTitle').textContent = t.title(texts.weapons[w].name);
   $('tierHint').textContent = t.hint;
   $('tier').innerHTML =

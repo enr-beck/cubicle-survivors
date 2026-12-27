@@ -2,6 +2,7 @@
 import { TAU, atan2, cos, sin, hypot, max, pick, rnd } from '../util.js';
 import { STICKY } from '../data/weapons.js';
 import { game } from '../state.js';
+import { special } from './specials.js';
 import { afflict } from './status.js';
 import { near, hit } from './combat.js';
 import { burst } from './debris.js';
@@ -20,8 +21,14 @@ export function untagged(x, y, range) {
     .sort((a, b) => distance(a) - distance(b));
 }
 
-/* d: damage, R: radius of the burst, spread: whether new notes fly on from there, from: enemy it just came off */
-export function throwNote(x, y, e, { d, R, spread = false, colorful = spread, from = null }) {
+/* d: damage, R: radius of the burst, spread: whether new notes fly on from there, last: whether it flew on itself and
+   so sends off no others, from: enemy it just came off */
+export function throwNote(
+  x,
+  y,
+  e,
+  { d, R, spread = false, last = false, colorful = spread, from = null },
+) {
   if (game.notes.length >= STICKY.limit) return;
   const a = atan2(e.y - y, e.x - x);
   game.notes.push({
@@ -32,6 +39,7 @@ export function throwNote(x, y, e, { d, R, spread = false, colorful = spread, fr
     d,
     R,
     spread,
+    last,
     from,
     k: colorful ? pick(Object.keys(COLORS)) : 'pinknote',
     rot: rnd(0, TAU),
@@ -53,17 +61,22 @@ function stick(q, e) {
 
 function pop(q) {
   const { x, y, d, R, e: stuckTo } = q;
+  let defeated = false;
   q.pop = POP;
   burst(x, y, 5, [COLORS[q.k], '#fff']);
   near(x, y, R, (e) => {
     const l = hypot(e.x - x, e.y - y);
-    if (l < R + e.r) hit(e, d, 'sticky', ((e.x - x) / (l || 1)) * 60, ((e.y - y) / (l || 1)) * 60);
+    if (l >= R + e.r) return;
+    hit(e, d, 'sticky', ((e.x - x) / (l || 1)) * 60, ((e.y - y) / (l || 1)) * 60);
+    if (e.dead) defeated = true;
   });
-  if (!q.spread) return;
+  if (q.last) return;
+  const onward = (q.spread ? STICKY.spread : 0) + (defeated ? special('sticky')?.count || 0 : 0);
+  if (!onward) return;
   for (const e of untagged(x, y, STICKY.far)
     .filter((o) => o !== stuckTo)
-    .slice(0, STICKY.spread))
-    throwNote(x, y, e, { d, R, colorful: true, from: stuckTo });
+    .slice(0, onward))
+    throwNote(x, y, e, { d, R, last: true, colorful: q.spread, from: stuckTo });
 }
 
 export function updateNotes(dt) {

@@ -259,17 +259,20 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#variant-none'));
     await expect(page.locator('#variant-none')).toHaveAttribute('aria-pressed', 'true');
     await readable('#materials', texts.materials.goldstamp);
-    /* Tier: too little material, then both tiers one after the other */
+    /* Tier: too little material, then all tiers one after the other */
     await readable('#tier', texts.tiers.none);
     await expect(page.locator('#buyTier')).toBeDisabled();
     await page.evaluate(() => {
-      window.test.S.materials = { clips: 1000, cable: 1000 };
+      window.test.S.materials = { clips: 1000, cable: 1000, goldstamp: 3 };
       window.test.office();
     });
     await press(page.locator('#buyTier'));
     await readable('#tier', texts.tiers.now(1));
     await press(page.locator('#buyTier'));
     await readable('#tier', texts.tiers.now(2));
+    await readable('#tier', texts.tiers.effects.stapler);
+    await press(page.locator('#buyTier'));
+    await readable('#tier', texts.tiers.now(3));
     await expect(page.locator('#buyTier')).toHaveCount(0);
     await press(page.locator('#tab-achievements'));
     await press(page.locator('#statisticsDetails summary'));

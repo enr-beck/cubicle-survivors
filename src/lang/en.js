@@ -214,6 +214,23 @@ export default {
     have: (have, need) => have + ' of ' + need,
     buy: 'Upgrade',
     full: (n) => 'Highest tier (' + n + ')',
+    /* what the highest tier adds */
+    effects: {
+      stapler:
+        'Every tenth staple pins an enemy down for 1.5 seconds. Bosses take double damage from it instead.',
+      mugs: 'Every 8 seconds the mugs swing out wide once.',
+      punch: 'Whoever is defeated by confetti bursts into six new scraps.',
+      spill: 'Whoever is defeated in a puddle briefly leaves a small one.',
+      chair: 'Every bounce adds 20% damage.',
+      mail: 'Every third wave is followed by a second one with half the damage.',
+      laser: 'Every 5 seconds the beam dazzles: whoever it hits wanders around for a moment.',
+      rubberband: 'The last jump deals triple damage.',
+      plant: 'Every tenth enemy eaten heals 1 health.',
+      blaster: 'Every fourth burst has twice as many darts.',
+      briefcase: 'Every enemy hit on the way out adds 5% damage on the way back, 60% at most.',
+      sticky: 'When a note defeats somebody, a new one flies on to a neighbour.',
+      fan: 'Every fourth gust briefly freezes enemies. The air conditioning freezes them for longer.',
+    },
   },
   storage: {
     title: 'Material',

@@ -2277,6 +2277,10 @@ dd {
 #tier > div {
   flex: 1 1 170px;
 }
+#tier .traits + span {
+  display: block;
+  margin-top: 6px;
+}
 #tier strong {
   display: block;
   margin-bottom: 5px;

@@ -216,6 +216,24 @@ export default {
     have: (have, need) => have + ' de ' + need,
     buy: 'Mejorar',
     full: (n) => 'Rango máximo (' + n + ')',
+    /* what the highest tier adds */
+    effects: {
+      stapler:
+        'Cada décima grapa clava a un enemigo durante 1,5 segundos. A los jefes les hace el doble de daño.',
+      mugs: 'Cada 8 segundos, las tazas se abren una vez en un círculo amplio.',
+      punch: 'Quien cae por el confeti estalla en seis recortes nuevos.',
+      spill: 'Quien cae en un charco deja otro pequeño por un momento.',
+      chair: 'Cada rebote suma un 20 % de daño.',
+      mail: 'A cada tercera onda le sigue otra con la mitad de daño.',
+      laser: 'Cada 5 segundos el rayo deslumbra: quien lo recibe vaga un momento sin rumbo.',
+      rubberband: 'El último salto hace el triple de daño.',
+      plant: 'Cada décimo enemigo devorado cura 1 de vida.',
+      blaster: 'Cada cuarta ráfaga tiene el doble de dardos.',
+      briefcase:
+        'Cada enemigo alcanzado a la ida suma un 5 % de daño a la vuelta, como máximo un 60 %.',
+      sticky: 'Si una nota derrota a alguien, otra nueva vuela hacia un vecino.',
+      fan: 'Cada cuarta ráfaga congela brevemente a los enemigos. El aire acondicionado los congela más tiempo.',
+    },
   },
   storage: {
     title: 'Material',

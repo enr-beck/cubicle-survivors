@@ -37,7 +37,8 @@ import { near, hit, hurt, regrid, spawn, enterBoss, txt } from './combat.js';
 import { fire } from './attacks.js';
 import { afflict, scald, updateStatus } from './status.js';
 import { updateNotes } from './sticky.js';
-import { updateGusts } from './fan.js';
+import { hold, updateGusts } from './fan.js';
+import { nthUse, scraps, special } from './specials.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
 import { updateFinds } from './materials.js';
@@ -114,6 +115,48 @@ function ricochet(s) {
   return true;
 }
 
+/* A staple that pins: the first enemy it hits is held in place, bosses take more damage instead. Returns the damage. */
+function pin(s, e) {
+  const { hold: seconds, boss } = special(s.src);
+  s.pins = false;
+  return hold(e, seconds, true) || !e.f.boss ? s.d : s.d * boss;
+}
+
+/* Confetti from an enemy that the scrap s has just defeated */
+function scatter(s, e) {
+  const n = scraps(),
+    turn = rnd(0, TAU);
+  for (let i = 0; i < n; i++) {
+    const a = turn + (i / n) * TAU;
+    game.shots.push({
+      ...s,
+      x: e.x,
+      y: e.y,
+      vx: cos(a) * 380,
+      vy: sin(a) * 380,
+      pc: 0,
+      t: 0.45,
+      h: [e],
+    });
+  }
+}
+
+/* A small puddle where somebody was defeated in the puddle o */
+function drip(o, e) {
+  const { size, last, limit } = special('spill');
+  if (game.pools.filter((q) => q.small).length >= limit) return;
+  game.pools.push({
+    ...o,
+    x: e.x,
+    y: e.y,
+    r: o.R * size,
+    t: last,
+    n: last,
+    tick: 0.35,
+    small: true,
+  });
+}
+
 /* Briefcase: flies more and more slowly to the turning point, then back to the player. It hits
    every enemy once on each way. The wheeled suitcase hits more often and drags enemies along, but only
    on the way out, otherwise it would bring them right to the player's feet. */
@@ -127,6 +170,8 @@ function flyCases(dt) {
     if (c.t >= out) {
       if (!c.back) {
         c.back = true;
+        const o = special('briefcase');
+        if (o) c.d *= 1 + min(o.most, o.gain * c.h.size);
         c.h.clear();
       }
       a = atan2(game.p.y - c.y, game.p.x - c.x);
@@ -304,7 +349,8 @@ export function update(dt) {
       if (hypot(e.x - s.x, e.y - s.y) < e.r + s.r) {
         s.h.push(e);
         const q = hypot(s.vx, s.vy) || 1;
-        hit(e, s.d, s.src, (s.vx / q) * 75, (s.vy / q) * 75);
+        hit(e, s.pins ? pin(s, e) : s.d, s.src, (s.vx / q) * 75, (s.vy / q) * 75);
+        if (e.dead && s.src === 'punch') scatter(s, e);
         if (s.bounce > 0 && ricochet(s)) return false;
         if (s.pc-- <= 0) {
           s.t = 0;
@@ -333,11 +379,13 @@ export function update(dt) {
       if (abs(c.x - game.p.x) > a - 20 && (c.x - game.p.x) * c.vx > 0) {
         c.vx *= -1;
         c.b--;
+        c.d += c.gain;
         c.h.clear();
       }
       if (abs(c.y - game.p.y) > b - 20 && (c.y - game.p.y) * c.vy > 0) {
         c.vy *= -1;
         c.b--;
+        c.d += c.gain;
         c.h.clear();
       }
     } else if (abs(c.x - game.p.x) > a + 60 || abs(c.y - game.p.y) > b + 60) c.t = 0;
@@ -383,7 +431,13 @@ export function update(dt) {
       o.y = e.y;
       o.h.push(e);
       if (o.h.length > 3) o.h.shift();
-      hit(e, o.d, 'rubberband', (x / d) * 70, (y / d) * 70);
+      hit(
+        e,
+        o.d * (o.j === 1 ? special('rubberband')?.dmg || 1 : 1),
+        'rubberband',
+        (x / d) * 70,
+        (y / d) * 70,
+      );
       if (--o.j <= 0) o.t = 0;
       else retarget();
     } else {
@@ -409,6 +463,11 @@ export function update(dt) {
         for (const [d, e] of c.slice(0, o.targets)) {
           o.b.push([e.x, e.y]);
           hit(e, o.d, 'plant', ((o.x - e.x) / (d || 1)) * 30, ((o.y - e.y) / (d || 1)) * 30);
+          if (e.dead && nthUse('plant')) {
+            const heal = healed(special('plant').heal);
+            game.p.hp = min(game.p.mh, game.p.hp + heal);
+            txt(o.x, o.y - 40, '+' + Math.round(heal), '#a8f0a0', 20);
+          }
         }
       } else o.tick = 0.12;
     }
@@ -423,11 +482,16 @@ export function update(dt) {
           if (o.slow) e.slow = 0.5;
           scald(e, o.d);
           hit(e, o.d * 0.35, 'spill');
+          if (e.dead && special('spill')) drip(o, e);
         }
       });
     }
   }
   for (const w of game.waves) {
+    if (w.wait > 0) {
+      w.wait -= dt;
+      continue;
+    }
     w.r += dt * 430;
     w.x = game.p.x;
     w.y = game.p.y;

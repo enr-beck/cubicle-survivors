@@ -217,6 +217,24 @@ export default {
     have: (have, need) => have + ' von ' + need,
     buy: 'Aufwerten',
     full: (n) => 'Höchste Stufe (' + n + ')',
+    /* what the highest tier adds */
+    effects: {
+      stapler:
+        'Jede zehnte Klammer nagelt einen Gegner 1,5 Sekunden fest. Bosse treffen sie stattdessen mit doppeltem Schaden.',
+      mugs: 'Alle 8 Sekunden schwingen die Tassen einmal weit aus.',
+      punch: 'Wer am Konfetti scheitert, zerplatzt in sechs neue Schnipsel.',
+      spill: 'Wer in einer Pfütze besiegt wird, hinterlässt kurz eine kleine.',
+      chair: 'Jeder Abpraller bringt 20 % mehr Schaden.',
+      mail: 'Auf jede dritte Welle folgt eine zweite mit halbem Schaden.',
+      laser: 'Alle 5 Sekunden blendet der Strahl: Wen er trifft, der irrt kurz umher.',
+      rubberband: 'Der letzte Sprung macht dreifachen Schaden.',
+      plant: 'Jeder zehnte gefressene Gegner heilt 1 Leben.',
+      blaster: 'Jede vierte Salve hat doppelt so viele Pfeile.',
+      briefcase:
+        'Jeder Gegner auf dem Hinweg bringt 5 % mehr Schaden auf dem Rückweg, höchstens 60 %.',
+      sticky: 'Besiegt ein Zettel jemanden, fliegt ein neuer zum Nachbarn weiter.',
+      fan: 'Jeder vierte Windstoß friert Gegner kurz ein. Die Klimaanlage friert länger ein.',
+    },
   },
   storage: {
     title: 'Material',
