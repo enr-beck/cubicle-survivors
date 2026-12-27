@@ -4,6 +4,14 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.154] - 2026-12-27 07:19 UTC - Stress at a glance
+
+### Added
+- After your first win, the start screen has a bar for the stress level: change it with minus and plus, by mouse, touch, keyboard or controller. It shows the newest drawback, the extra pay and how many levels are open on this floor. Tap the middle for all levels in the HR office. ([#153](https://github.com/enr-beck/cubicle-survivors/pull/153))
+
+### Changed
+- On phones, the introduction on the start screen makes room for this bar. ([#153](https://github.com/enr-beck/cubicle-survivors/pull/153))
+
 ## [0.1.153] - 2026-12-27 07:15 UTC - Names of mementos stay
 
 ### Fixed

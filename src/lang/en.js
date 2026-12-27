@@ -92,6 +92,8 @@ export default {
     floorHint:
       'Buy it once, lay it on any floor. Only changes the look. Some only come with achievements.',
     stress: 'Stress',
+    lessStress: 'Less stress',
+    moreStress: 'More stress',
     stressHint:
       'Each level keeps the drawbacks of the previous ones. A win unlocks the next, separately on each floor.',
     goalTitle: 'Performance target',

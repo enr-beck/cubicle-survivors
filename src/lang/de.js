@@ -93,6 +93,8 @@ export default {
     floorHint:
       'Einmal kaufen, in jedem Stockwerk verlegen. Ändert nur das Aussehen. Manche bekommst du nur durch Erfolge.',
     stress: 'Stress',
+    lessStress: 'Weniger Stress',
+    moreStress: 'Mehr Stress',
     stressHint:
       'Jede Stufe behält die Nachteile der vorigen. Ein Sieg öffnet die nächste, in jedem Stockwerk einzeln.',
     goalTitle: 'Zielvereinbarung',

@@ -274,7 +274,7 @@ They challenge saves with all upgrades again, without weakening the upgrades (En
 - **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
 - **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
 - **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.
-- **On the title screen:** no fifth card, stress stands behind the workday ("Monday, Stress 2") and only if there is any.
+- **On the title screen:** a bar of its own with minus and plus instead of a fifth card (Enrico, 2026-12-27). It shows level, newest drawback, pay and one box per level, locked ones are faint. The middle leads to all levels in the HR office. The bar appears once any level is unlocked. On phones the introduction then disappears, so that "Clock in" stays in view.
 - **Sidebar:** shows bonuses without stress, just as the workday does not count there. The drawbacks are on the pause screen.
 - **Daily shift:** always without stress. A first win there opens level 1, like it opens floors, but no further level. Performance targets stay the same.
 
