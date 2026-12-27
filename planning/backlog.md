@@ -59,6 +59,13 @@ This would need rethinking in two cases:
 - **AI disclosure:** [Content created with AI](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) must be disclosed, which applies to this game. According to [GamingOnLinux](https://gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players), since January 2026 this is about content that players see or hear, such as graphics, sound and texts, and not about tools used in development. Check again before the release.
 - **Name:** There has been no [trademark check](decisions.md#name) yet. It should be done before selling the game.
 
+**Repository:** it stays public for now and is only made private shortly before a sale (Enrico, 2026-12-27). What to expect then:
+- **Game page:** With a free GitHub account, GitHub Pages [goes offline](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) as soon as the repository is private. With [GitHub Pro](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) it keeps running and stays public. On another host it would get a new address, and saves in the browser would not move along.
+- **CI:** no longer free. The [monthly credit](https://docs.github.com/en/billing/concepts/product-billing/github-actions) is 12 US dollars on Free (roughly 2,000 minutes) and 18 on Pro (roughly 3,000). One run takes about 4 minutes. Once the credit is used up, CI and publishing stop unless a payment method is on file.
+- **Stars:** all of them are lost.
+- **Earlier copies:** Anyone who copied the code while it was public keeps the copy.
+- **License and rights (assessment, not verified):** Without a license, others may only view the code and fork it on GitHub, so don't add an open source license. Protection may be weaker because much of the game was created with AI. Get legal advice on this before a sale.
+
 ## Still to be checked
 - **Sounds:** The volume of the sound effects has not been confirmed by ear yet. The music and the siren during the fire alarm are fine (Enrico, 2026-12-26).
 - **Full screen:** Only tested in the automated browser. Check in a real one whether Escape pauses there and what happens when turning it on with the controller.
