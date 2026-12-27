@@ -2,13 +2,18 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.153] - 2026-12-27 07:15 UTC - Stress auf einen Blick
+## [0.1.154] - 2026-12-27 07:19 UTC - Stress auf einen Blick
 
 ### Neu
 - Nach deinem ersten Sieg hat der Startbildschirm eine Leiste für die Stressstufe: Du änderst sie mit Minus und Plus, per Maus, Finger, Tastatur oder Controller. Sie zeigt den neuesten Nachteil, das zusätzliche Gehalt und wie viele Stufen in diesem Stockwerk offen sind. Ein Tipp auf die Mitte führt zu allen Stufen im Personalbüro.
 
 ### Geändert
 - Am Handy macht die Einleitung auf dem Startbildschirm Platz für diese Leiste.
+
+## [0.1.153] - 2026-12-27 07:15 UTC - Namen der Andenken bleiben stehen
+
+### Behoben
+- Der Name eines Andenkens verschwindet nicht mehr sofort wieder, wenn der Startbildschirm noch scrollt.
 
 ## [0.1.152] - 2026-12-27 07:04 UTC - Casual Friday und Tag der offenen Tür
 

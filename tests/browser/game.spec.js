@@ -180,9 +180,6 @@ test('Mementos fill the shelf on the start screen, a title stands below the name
   /* The names have the same look as the other explanations in the game */
   const tip = page.locator('#tip');
   await expect(shelf.locator('[title]')).toHaveCount(0);
-  /* scroll there first, because scrolling hides the explanation again */
-  await shelf.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(200);
   await shelf.locator('img').last().hover();
   await expect(tip).toContainText(de.looks.memento.towhook);
   await expect(tip).toContainText(de.achievements.wrecker.name);
