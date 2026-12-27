@@ -35,6 +35,7 @@ export function updateRoll(ix, iy, dt) {
     p.hooked = null;
     p.roll = { x: p.dx, y: p.dy, t: ROLL.last };
     p.rollWait = rollPause();
+    p.rolled++;
     /* slightly longer, so that the last time step still counts */
     p.inv = max(p.inv, ROLL.last + 0.05);
     if (p.dx) p.fx = p.dx < 0 ? -1 : 1;

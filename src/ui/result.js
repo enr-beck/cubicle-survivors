@@ -12,6 +12,7 @@ import { stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
 import { payFactor, unusedPay, shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
+import { checkEnd, checkWin } from '../game/milestones.js';
 import { settleGoal } from '../game/goals.js';
 import { maxStress, raiseStress } from '../game/stress.js';
 import { MARATHON_BOSSES } from '../game/schedule.js';
@@ -57,6 +58,7 @@ function unlockByWin() {
   if (ti === 2) earn('quarter');
   unlockCharacters('win');
   earn(PLACES[game.place].achievement);
+  checkWin();
   if (game.place === 'office') {
     if (Object.keys(game.p.w).length < 3) earn('worktorule');
     if (game.p.rev === shop('sicknote')) earn('fit');
@@ -118,12 +120,14 @@ export function finish(win) {
   if (win) {
     game.won = true;
     game.saved = unusedPay();
+    if (!game.marathon) game.wonAt = game.T;
   }
   const plus = max(0, wage() - game.paid);
   game.paid += plus;
   S.money += plus;
   const goal = settleGoal(win);
   recordRound(win);
+  checkEnd(win, goal);
   let result;
   if (game.marathon) {
     const record = recordMarathon();

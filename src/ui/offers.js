@@ -9,6 +9,7 @@ import { pl, extra, game, healed, mealFactor, weaponSlots, gearSlots } from '../
 import { rolledJustNow } from '../game/roll.js';
 import { promote } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';
+import { recordPromotion } from '../game/milestones.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { promotionHint, slots } from './equipment.js';
 import { variantOf } from '../game/variants.js';
@@ -228,6 +229,7 @@ export function choose(i) {
     promote(o.k);
     say(texts.messages.evolved(texts.weapons[o.k].name, texts.weapons[o.k].evolved));
     earn('promoted');
+    recordPromotion(o.k);
     unlockCharacters('promote');
     if (Object.values(game.p.w).filter((l) => l > 5).length > 2) earn('triple');
   }

@@ -856,6 +856,294 @@ export const BADGES = {
       '#ffd94a',
     );
   },
+  /* Office chair that must not roll */
+  noroll: (c) => {
+    line(
+      c,
+      [
+        [0, -24],
+        [0, -10],
+      ],
+      8,
+    );
+    line(
+      c,
+      [
+        [0, -24],
+        [0, -10],
+      ],
+      3.5,
+      '#c9d3e0',
+    );
+    line(
+      c,
+      [
+        [-15, -6],
+        [0, -12],
+        [15, -6],
+      ],
+      5,
+    );
+    for (const x of [-15, 0, 15]) dot(c, x, -5, 3.6, '#4b4562', true);
+    box(c, -14, -52, 28, 21, 6, '#3d72b8');
+    box(c, -18, -30, 36, 9, 4, '#5b8bd0');
+    dot(c, 17, -42, 10, '#dc3a35', true);
+    line(
+      c,
+      [
+        [11.5, -42],
+        [22.5, -42],
+      ],
+      4.5,
+      '#fff',
+    );
+  },
+  /* Heart with a plaster and hardly anything left in it */
+  closecall: (c) => {
+    const heart = 'M0-5C-10-13-25-23-25-36C-25-51-6-53 0-41C6-53 25-51 25-36C25-23 10-13 0-5Z';
+    curl(c, '#e9e4ee', heart);
+    c.save();
+    c.clip(new Path2D(heart));
+    c.fillStyle = '#dc3a35';
+    c.fillRect(-28, -17, 56, 17);
+    c.restore();
+    curl(c, 'transparent', heart);
+    c.save();
+    c.translate(5, -34);
+    c.rotate(-0.6);
+    box(c, -14, -5, 28, 10, 5, '#f0c9a4');
+    for (const x of [-2, 2]) for (const y of [-1.8, 1.8]) dot(c, x, y, 1, INK);
+    c.restore();
+  },
+  /* Flexed arm in a rolled-up shirt sleeve */
+  ownsteam: (c) => {
+    curl(
+      c,
+      '#eeb08c',
+      'M-24-8L-24-24Q-12-33-2-26Q3-32 2-38L-3-42Q-6-52 4-54Q17-55 18-45Q20-28 18-16Q14-4-2-4Q-14-4-24-8Z',
+    );
+    trace(c, 'M4-54Q2-47 8-45M-1-25Q5-23 7-17', INK, 2.4);
+    box(c, -27, -28, 13, 24, 3, '#fff');
+    line(
+      c,
+      [
+        [-20, -25],
+        [-20, -7],
+      ],
+      2,
+    );
+    sparkle(c, -11, -46, 8);
+  },
+  /* Bare coat hook on an empty wall */
+  minimalist: (c) => {
+    box(c, -26, -52, 52, 46, 3, '#f3ead6');
+    box(c, -20, -40, 40, 9, 3, '#a9743f');
+    for (const x of [-11, 0, 11])
+      for (const [w, color] of [
+        [6, INK],
+        [2.6, '#c9d3e0'],
+      ]) {
+        c.save();
+        c.lineWidth = w;
+        c.strokeStyle = color;
+        c.lineCap = 'round';
+        c.stroke(new Path2D(`M${x}-35V-24Q${x}-19 ${x + 5}-21`));
+        c.restore();
+      }
+  },
+  /* Stress ball squeezed by its face, still smiling */
+  resilient: (c) => {
+    curl(
+      c,
+      '#ffd94a',
+      'M-21-37Q-9-32 0-32Q9-32 21-37Q29-27 21-16Q9-22 0-22Q-9-22-21-16Q-29-27-21-37Z',
+    );
+    box(c, -25, -54, 50, 12, 3, '#8a8296');
+    box(c, -25, -14, 50, 11, 3, '#8a8296');
+    box(c, -7, -56, 14, 8, 2, '#c9d3e0');
+    curl(c, '#ffd94a', 'M-20-42H20Q28-28 20-14H-20Q-28-28-20-42Z');
+    for (const s of [-1, 1]) dot(c, s * 8, -32, 2.8, INK);
+    trace(c, 'M-9-24Q0-17 9-24', INK, 3);
+  },
+  /* Flame in sunglasses */
+  burnout: (c) => {
+    curl(
+      c,
+      '#ff8a3c',
+      'M0-3C-17-3-24-14-21-27C-19-35-13-37-12-46C-5-43-3-39-2-35C2-41 4-47 2-55C15-49 24-35 22-21C20-9 13-3 0-3Z',
+    );
+    curl(c, '#ffd94a', 'M0-5C-9-5-13-10-12-17C-8-15-4-19-1-25C6-20 13-17 12-12C11-7 6-5 0-5Z', 0);
+    for (const s of [-1, 1]) box(c, s * 9 - 8, -31, 16, 10, 4, INK, false);
+    line(
+      c,
+      [
+        [-20, -30],
+        [20, -30],
+      ],
+      3,
+    );
+    for (const s of [-1, 1])
+      line(
+        c,
+        [
+          [s * 9 - 4, -28],
+          [s * 9 - 1, -28],
+        ],
+        2,
+        '#8fb0ff',
+      );
+    trace(c, 'M-6-13Q0-9 6-13', INK, 2.6);
+  },
+  /* CV with a photo and a long list */
+  resume: (c) => {
+    box(c, -20, -54, 40, 51, 3, '#fff');
+    box(c, -15, -49, 14, 17, 1, '#bfe3f2');
+    dot(c, -8, -41.5, 3.4, '#eeb08c');
+    box(c, -12.5, -37, 9, 4, 1.5, '#3d72b8', false);
+    for (const y of [-46, -40, -34])
+      line(
+        c,
+        [
+          [4, y],
+          [14, y],
+        ],
+        2.4,
+      );
+    for (const y of [-25, -17, -9]) {
+      c.save();
+      c.lineWidth = 1.5;
+      star(c, -12, y, 4.6);
+      c.restore();
+      line(
+        c,
+        [
+          [-3, y],
+          [14, y],
+        ],
+        2.4,
+      );
+    }
+  },
+  /* Name tag with a waving hand */
+  everyone: (c) => {
+    box(c, -26, -46, 52, 40, 6, '#dc3a35');
+    box(c, -21, -34, 42, 23, 2, '#fff', false);
+    line(
+      c,
+      [
+        [-12, -40],
+        [12, -40],
+      ],
+      3.5,
+      '#fff',
+    );
+    trace(c, 'M-15-17Q-12-29-8-22T-1-22T6-21T14-24', '#3d72b8', 3.4);
+    dot(c, 18, -44, 9.5, '#ffd94a', true);
+    for (const s of [-1, 1]) dot(c, 18 + s * 3.4, -46, 1.6, INK);
+    trace(c, 'M14-42Q18-37 22-42', INK, 2.2);
+  },
+  /* Screwdriver and spanner, crossed */
+  tinkerer: (c) => {
+    c.save();
+    c.translate(0, -28);
+    c.rotate(0.75);
+    curl(c, '#c9d3e0', 'M-5 24V-10Q-12-14-10-24L-4-19H4L10-24Q12-14 5-10V24Q0 29-5 24Z');
+    c.restore();
+    c.save();
+    c.translate(0, -28);
+    c.rotate(-0.75);
+    box(c, -2.5, -26, 5, 28, 1, '#c9d3e0');
+    box(c, -6.5, 0, 13, 26, 5, '#dc3a35');
+    line(
+      c,
+      [
+        [0, 6],
+        [0, 20],
+      ],
+      2.4,
+      '#ff9d8a',
+    );
+    c.restore();
+  },
+  /* Stamp card with seven stamps */
+  dailyregular: (c) => {
+    box(c, -26, -47, 52, 38, 4, '#f3ead6');
+    line(
+      c,
+      [
+        [-19, -40],
+        [2, -40],
+      ],
+      3,
+    );
+    for (let i = 0; i < 7; i++) {
+      const x = i < 3 ? -4 + i * 11 : -17 + (i - 3) * 11.4,
+        y = i < 3 ? -31 : -18;
+      dot(c, x, y, 4.2, '#5cae5a', true);
+    }
+    star(c, -18, -30, 7);
+  },
+  /* Arrow in the middle of a target */
+  ambitious: (c) => {
+    dot(c, -3, -26, 22, '#dc3a35', true);
+    dot(c, -3, -26, 14.5, '#fff');
+    dot(c, -3, -26, 7.5, '#dc3a35');
+    line(
+      c,
+      [
+        [-3, -26],
+        [19, -48],
+      ],
+      5,
+    );
+    line(
+      c,
+      [
+        [-3, -26],
+        [19, -48],
+      ],
+      2,
+      '#ffd94a',
+    );
+    poly(
+      c,
+      [
+        [14, -43],
+        [15, -52],
+        [23, -56],
+        [23, -50],
+        [28, -49],
+        [22, -42],
+      ],
+      '#ffd94a',
+    );
+  },
+  /* Clock at night */
+  overtime: (c) => {
+    dot(c, 0, -27, 24, '#3b4a6b', true);
+    dot(c, 0, -27, 17.5, '#fff');
+    for (let i = 0; i < 12; i++) {
+      const a = (i * TAU) / 12;
+      dot(c, Math.cos(a) * 14, -27 + Math.sin(a) * 14, i % 3 ? 0.9 : 1.8, INK);
+    }
+    line(
+      c,
+      [
+        [0, -27],
+        [0, -38],
+      ],
+      3.4,
+    );
+    line(
+      c,
+      [
+        [0, -27],
+        [-7, -23],
+      ],
+      3.4,
+    );
+    curl(c, '#ffd94a', 'M20-56Q9-54 11-44Q14-34 25-38Q17-41 16-47Q16-52 20-56Z');
+  },
 };
 
 /* Pictures of events for their door sign, same size. The cake is in BADGES. */

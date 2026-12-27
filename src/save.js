@@ -1,7 +1,7 @@
 /* Save in browser storage. */
 import { max, floor, clamp } from './util.js';
 import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
-import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
+import { ACHIEVEMENTS, CHARACTERS, DAILY_SHIFTS, UPGRADES } from './data/career.js';
 import { FOE } from './data/foes.js';
 import { PACKING, VARIANTS, WEAP } from './data/weapons.js';
 import { MATERIALS, TIERS, TIER_MATERIALS } from './data/materials.js';
@@ -70,6 +70,11 @@ export function loadCareer() {
     goal: null,
     /* runs played for the statistics, see src/game/statistics.js */
     rounds: [],
+    /* weapons promoted at least once, variants of a starting weapon that have won, and days with a daily shift,
+       see src/game/milestones.js */
+    promoted: [],
+    variantWins: [],
+    shifts: [],
     /* enemies defeated per floor, see src/game/defeated.js */
     defeated: Object.fromEntries(Object.keys(PLACES).map((k) => [k, {}])),
     shift: null,
@@ -126,6 +131,14 @@ export function loadCareer() {
         const n = clamp(floor(+o.tiers?.[weapon]) || 0, 0, TIERS.length);
         if (n) S.tiers[weapon] = n;
       }
+      S.promoted = Object.keys(WEAP).filter((k) => o.promoted?.includes?.(k));
+      S.variantWins = Object.values(VARIANTS)
+        .flatMap(Object.keys)
+        .filter((id) => o.variantWins?.includes?.(id));
+      if (Array.isArray(o.shifts))
+        S.shifts = [...new Set(o.shifts)]
+          .filter((d) => /^\d{4}-\d\d-\d\d$/.test(d))
+          .slice(0, DAILY_SHIFTS);
       const { beaten, t } = o.marathon || {};
       if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
         S.marathon = { beaten, t };

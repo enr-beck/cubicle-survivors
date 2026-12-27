@@ -6,12 +6,14 @@ import { TEAM, UPGRADES } from '../data/career.js';
 import { MARATHON_BOSSES } from './schedule.js';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';
 
-/* Counts a run only once, at its first end: overtime after a win no longer changes anything.
-   Quitting shortly after the start just means a change of mind. Quitting later counts as a loss. */
+/* Quitting shortly after the start just means a change of mind. Quitting later counts as a loss. */
+export const countsAsRun = (win) => win || game.p.hp <= 0 || game.T >= MIN_TIME;
+
+/* Counts a run only once, at its first end: overtime after a win no longer changes anything. */
 export function recordRound(win) {
   if (game.recorded) return;
   game.recorded = true;
-  if (!win && game.p.hp > 0 && game.T < MIN_TIME) return;
+  if (!countsAsRun(win)) return;
   S.rounds.push({
     character: game.p.k,
     place: game.place,
