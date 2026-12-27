@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.146] - 2026-12-27 06:07 UTC - Zwölf neue Erfolge
+
+### Neu
+- Vier Erfolge für Könner: Besiege einen Endboss ohne Ausweichrolle, gewinne mit höchstens 10 Leben, ohne Beförderung oder ganz ohne Ausstattung.
+- Fünf Fernziele: Gewinne mit Stress 5 und mit Stress 8, befördere jede Waffe, besiege alle aus der Gegnerübersicht und gewinne mit beiden Umbauten einer Startwaffe.
+- Drei für nebenbei: Spiele an sieben Tagen die tägliche Schicht, erfülle eine Zielvereinbarung mit dem höchsten Einsatz und halte fünf Stunden Überstunden durch.
+- Die drei schwersten bringen auch etwas zum Vorzeigen: die Flammenfrisur für „Burnout? Nie gehört“, den Doktorhut für „Lebenslauf“ und den Bürogeist als Begleiter für „Alle kennengelernt“.
+- Die Liste der Erfolge zeigt, wie weit du bei Waffen, Gegnern und täglichen Schichten bist. Schon besiegte Gegner zählen mit, Beförderungen und tägliche Schichten zählen ab jetzt.
+
 ## [0.1.145] - 2026-12-27 06:01 UTC - Trophäen und eine Bürokatze
 
 ### Neu

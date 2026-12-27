@@ -33,6 +33,7 @@ import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
 import { baseHealth, recordDefeat } from './defeated.js';
+import { finalBossDefeated } from './milestones.js';
 import { flare, shatter, SLOW } from './debris.js';
 import { finish } from '../ui/result.js';
 
@@ -164,6 +165,7 @@ export function spawn(k, x, y, by = null) {
     dash: 0,
     tele: 0,
     hits: game.p.hits,
+    rolled: game.p.rolled,
     born: game.T,
     calm: rnd(28, 55),
     lure: random() < 0.6,
@@ -400,7 +402,9 @@ function die(e) {
       game.surf = [];
     }
     if (game.swap?.by === e) game.swap = null;
-    if (role === 'manager' && !game.won && !game.marathon) {
+    const wins = role === 'manager' && !game.won && !game.marathon;
+    if (role === 'manager') finalBossDefeated(e, wins);
+    if (wins) {
       game.won = true;
       game.winT = 1.1;
       game.p.inv = 3;

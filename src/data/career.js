@@ -1,6 +1,7 @@
 /* Characters, office shop and achievements. Names and descriptions are in src/lang/. */
 
 /* w: unlocks this weapon, g: reward, about half as much if the achievement also brings something from src/data/looks.js (needs a picture in src/graphics/badges.js), after: only counts once this achievement is done,
+   stress: earned by winning at this stress level or a higher one,
    boss: earned by defeating this boss. The final bosses count through achievement in PLACES instead. */
 export const ACHIEVEMENTS = {
   noon: { w: 'laser' },
@@ -59,7 +60,26 @@ export const ACHIEVEMENTS = {
   masterpiece: { g: 500 },
   armoury: { g: 1000 },
   marathon: { g: 250 },
+  /* skill, long-term goals and things on the side, see src/game/milestones.js */
+  noroll: { g: 150 },
+  closecall: { g: 200 },
+  ownsteam: { g: 250 },
+  minimalist: { g: 500 },
+  resilient: { g: 400, stress: 5 },
+  burnout: { g: 500, stress: 8 },
+  resume: { g: 500 },
+  everyone: { g: 500 },
+  tinkerer: { g: 300 },
+  dailyregular: { g: 200 },
+  ambitious: { g: 250 },
+  overtime: { g: 200 },
 };
+/* "By the skin of your teeth": at most this much health left when the final boss falls */
+export const CLOSE_CALL = 10;
+/* "Regular": daily shifts on this many different days, not necessarily in a row */
+export const DAILY_SHIFTS = 7;
+/* "Time in lieu": hours of overtime after the win, one hour is one minute of play */
+export const OVERTIME = 5;
 /* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,
    xp: experience, crit: chance of critical hits in percentage points, range: reach, push: knockback, pay: pay, regen: healing per second, rolls: additional reshuffles, vetoes: additional dismissals,
    weapons and gear: slots for weapons and gear if they differ from SLOTS.

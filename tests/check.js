@@ -97,6 +97,9 @@ const SAVE = {
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
   marathon: { beaten: 7, t: 187.5 },
   alternate: { coffeemaker: true },
+  promoted: ['stapler', 'mugs'],
+  variantWins: ['plier'],
+  shifts: ['2026-12-24', '2026-12-25'],
 };
 const SAVE_KEY = 'cubicle-survivors-career';
 
@@ -226,6 +229,7 @@ const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.js');
 const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.js');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
 const { statistics } = await import('../src/game/statistics.js');
+const { progress } = await import('../src/game/milestones.js');
 const { foesOf } = await import('../src/game/defeated.js');
 const { foeName, foeText } = await import('../src/ui/foes.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
@@ -1729,6 +1733,202 @@ const CHECKS = {
       return test.shots[0].r;
     };
     assert.strictEqual(radius(5), radius(0) * 1.5);
+  },
+  'Achievements: standing your ground and by the skin of your teeth count the moment a final boss falls'() {
+    /* actions: what the player does before the final boss shows up and while fighting it */
+    const earned = (k, { before, during, place = 'office', health = 1e6 } = {}) => {
+      startAs('hero', { place });
+      game.p.w = {};
+      game.p.hp = game.p.mh = 1e6;
+      const roll = () => {
+        game.p.rollWait = 0;
+        test.roll();
+        step();
+      };
+      if (before) roll();
+      const boss = (game.boss = spawn(k, 400, 0));
+      if (during) roll();
+      game.p.hp = health;
+      hit(boss, 1e9);
+      return ['noroll', 'closecall'].filter((id) => test.S.achievements.includes(id));
+    };
+    assert.deepStrictEqual(earned('manager'), ['noroll']);
+    assert.deepStrictEqual(earned('manager', { before: true }), ['noroll']);
+    assert.deepStrictEqual(earned('manager', { during: true }), []);
+    assert.deepStrictEqual(earned('update', { place: 'server' }), ['noroll']);
+    assert.deepStrictEqual(earned('printer', { health: 5 }), []);
+    const { CLOSE_CALL } = CAREER;
+    assert.deepStrictEqual(earned('manager', { during: true, health: CLOSE_CALL }), ['closecall']);
+    assert.deepStrictEqual(earned('manager', { during: true, health: CLOSE_CALL + 0.1 }), []);
+    for (const { achievements } of Object.values(LANGUAGES))
+      assert(achievements.closecall.text.includes(CLOSE_CALL));
+  },
+  'Achievements: winning without promotions, without gear and under stress counts on every floor'() {
+    const ids = ['ownsteam', 'minimalist', 'resilient', 'burnout'],
+      earned = ({ w = { stapler: 5 }, gear = {}, stress = 0, win = true, shift } = {}) => {
+        startAs('hero', { place: 'canteen', stress, maxStress: { canteen: 8 } }, shift);
+        Object.assign(game.p, { w, p: gear });
+        test.finish(win);
+        return ids.filter((k) => test.S.achievements.includes(k));
+      };
+    assert.deepStrictEqual(earned(), ['ownsteam', 'minimalist']);
+    assert.deepStrictEqual(earned({ win: false, stress: 8 }), []);
+    assert.deepStrictEqual(earned({ gear: { caffeine: 1 } }), ['ownsteam']);
+    const promoted = { w: { stapler: 6 }, gear: { caffeine: 5 } };
+    assert.deepStrictEqual(earned(promoted), []);
+    assert.deepStrictEqual(earned({ ...promoted, stress: 4 }), []);
+    assert.deepStrictEqual(earned({ ...promoted, stress: 5 }), ['resilient']);
+    assert.deepStrictEqual(earned({ ...promoted, stress: 8 }), ['resilient', 'burnout']);
+    /* the daily shift has no stress */
+    assert.deepStrictEqual(earned({ ...promoted, stress: 8, shift: day(2026, 12, 25) }), []);
+    const { resilient, burnout } = CAREER.ACHIEVEMENTS;
+    assert.strictEqual(burnout.stress, DAYS.STRESS.length);
+    for (const { achievements } of Object.values(LANGUAGES)) {
+      assert(achievements.resilient.text.includes(resilient.stress));
+      assert(achievements.burnout.text.includes(burnout.stress));
+    }
+    Object.assign(test.S, { stress: 0, maxStress: {} });
+  },
+  'Achievements: "Impressive résumé" needs every weapon promoted once, in any number of runs'() {
+    const { S } = test,
+      all = Object.keys(WEAPONS.WEAP);
+    S.promoted = [];
+    startAs('hero');
+    for (const [i, k] of all.entries()) {
+      assert.deepStrictEqual(progress('resume'), [i, all.length]);
+      assert(!S.achievements.includes('resume'), k);
+      const p = startAs('hero', { achievements: [...S.achievements] });
+      p.w = { [k]: 5 };
+      p.p = { [WEAPONS.WEAP[k].mate]: 1 };
+      /* promoting it twice counts once */
+      for (let n = 0; n < (i ? 1 : 2); n++) {
+        p.w[k] = 5;
+        for (let tries = 0; p.w[k] < 6; tries++) {
+          assert(tries < 500, k);
+          p.xp = p.need;
+          step();
+          const card = test.deal.findIndex((o) => o.evo);
+          if (card < 0) test.decline();
+          else test.choose(card);
+        }
+      }
+    }
+    assert(S.achievements.includes('resume'));
+    S.promoted = [];
+  },
+  'Achievements: "Met everyone" needs everyone in the overview, no matter on which floor'() {
+    const { S } = test,
+      before = S.defeated,
+      nobody = () => Object.fromEntries(Object.keys(DAYS.PLACES).map((k) => [k, {}])),
+      all = new Set(Object.keys(DAYS.PLACES).flatMap((place) => foesOf(place).map((o) => o.k))),
+      earned = (defeated) => {
+        S.defeated = defeated;
+        startAs('hero');
+        test.finish(false);
+        return S.achievements.includes('everyone');
+      };
+    /* each of them really can be defeated and is then counted */
+    S.defeated = nobody();
+    for (const place of Object.keys(DAYS.PLACES))
+      for (const { k } of foesOf(place)) {
+        startAs('hero', { place });
+        game.p.w = {};
+        game.p.hp = game.p.mh = 1e9;
+        const e = spawn(k, 300, 0);
+        for (let i = 0; !S.defeated[place][k]; i++) {
+          assert(i < 50, `${k} on ${place}`);
+          for (const o of game.foes.includes(e) ? [...game.foes] : [e]) if (!o.dead) hit(o, 1e9);
+          step();
+          if (test.s.state !== 'play') break;
+        }
+        assert(S.defeated[place][k], `${k} on ${place}`);
+      }
+    assert.strictEqual(earned(S.defeated), true);
+    assert.deepStrictEqual(progress('everyone'), [all.size, all.size]);
+    const some = nobody();
+    for (const k of [...all].slice(1)) some.archive[k] = 1;
+    assert.strictEqual(earned(some), false);
+    assert.deepStrictEqual(progress('everyone'), [all.size - 1, all.size]);
+    some.office[[...all][0]] = 1;
+    assert.strictEqual(earned(some), true);
+    S.defeated = before;
+  },
+  'Achievements: "Tinkerer" needs a win with both variants of the same weapon'() {
+    const { S } = test;
+    S.variantWins = [];
+    const [stapler, mugs] = ['stapler', 'mugs'].map((k) => Object.keys(WEAPONS.VARIANTS[k]));
+    const earned = (character, weapon, id, win = true, shift) => {
+      startAs(character, { variants: { owned: [id], chosen: { [weapon]: id } } }, shift);
+      test.finish(win);
+      return S.achievements.includes('tinkerer');
+    };
+    assert.strictEqual(earned('hero', 'stapler', stapler[0]), false);
+    assert.strictEqual(earned('intern', 'mugs', mugs[1]), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler[1], false), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler[1], true, day(2026, 12, 25)), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler[1]), true);
+    Object.assign(S, { variants: { owned: [], chosen: {} }, variantWins: [] });
+  },
+  'Achievements: "Regular" counts the days of the daily shift, not the attempts'() {
+    const { S } = test,
+      { DAILY_SHIFTS } = CAREER;
+    Object.assign(S, { shifts: [], shift: null });
+    const play = (date, seconds = MIN_TIME) => {
+      startAs('hero', {}, day(2026, 12, date));
+      game.T = seconds;
+      test.finish(false);
+      return S.achievements.includes('dailyregular');
+    };
+    assert.strictEqual(play(1, 5), false);
+    assert.deepStrictEqual(progress('dailyregular'), [0, DAILY_SHIFTS]);
+    for (let i = 1; i < DAILY_SHIFTS; i++) {
+      assert.strictEqual(play(i * 2), false);
+      assert.strictEqual(play(i * 2), false);
+    }
+    assert.deepStrictEqual(progress('dailyregular'), [DAILY_SHIFTS - 1, DAILY_SHIFTS]);
+    /* an ordinary workday is no daily shift */
+    startAs('hero');
+    game.T = MIN_TIME;
+    test.finish(false);
+    assert.strictEqual(S.shifts.length, DAILY_SHIFTS - 1);
+    assert.strictEqual(play(28), true);
+    for (const { achievements } of Object.values(LANGUAGES))
+      assert(achievements.dailyregular.text.includes(DAILY_SHIFTS));
+    const broken = JSON.stringify({ shifts: ['2026-12-25', 7, 'gone', '2026-12-25'], promoted: 3 });
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: broken }).shifts, ['2026-12-25']);
+    Object.assign(S, { shifts: [], shift: null });
+  },
+  'Achievements: "Target reached" needs the highest stake and a target that was hit'() {
+    const earned = (stake, win = true) => {
+      startAs('hero', { money: 1000, goal: { k: 'weapons', stake } });
+      test.finish(win);
+      return test.S.achievements.includes('ambitious');
+    };
+    assert.strictEqual(earned(Math.max(...STAKES)), true);
+    assert.strictEqual(earned(Math.max(...STAKES), false), false);
+    assert.strictEqual(earned(STAKES[0]), false);
+  },
+  'Achievements: "Time in lieu" counts the hours after the win, not the workday'() {
+    const { OVERTIME } = CAREER,
+      earned = () => test.S.achievements.includes('overtime'),
+      p = startAs('hero');
+    p.w = {};
+    /* the clock jumps, nothing else happens */
+    const at = (T) => {
+      Object.assign(game, { T, hour: Math.floor((T + 0.1) / 60) });
+      p.inv = 1e9;
+      step();
+    };
+    at(900);
+    assert(!earned());
+    test.finish(true);
+    document.getElementById('more').onclick();
+    at(game.wonAt + OVERTIME * 60 - 1);
+    assert(!earned());
+    at(game.wonAt + OVERTIME * 60);
+    assert(earned());
+    for (const { achievements } of Object.values(LANGUAGES))
+      assert(achievements.overtime.text.includes(OVERTIME));
   },
   'Achievements: "Clean bill of health" needs a win against the boss without the sick note'() {
     const earned = (upgrades, used, place = 'office', win = true) => {

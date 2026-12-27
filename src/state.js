@@ -115,6 +115,8 @@ export const game = {
   /* slow motion left in real seconds */
   slowT: 0,
   won: false,
+  /* time of the first win on a workday, null before that and in the marathon */
+  wonAt: null,
   winT: 0,
   bands: [],
   plants: [],

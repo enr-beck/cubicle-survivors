@@ -8716,6 +8716,35 @@ export const ART = {
       trace(c, 'M-1-14Q2-11.5 5-14', INK, 2);
     },
   ],
+  /* It floats, its hem waves with the walking cycle */
+  officeghost: [
+    44,
+    58,
+    (c, f) => {
+      const hem = f * 2;
+      curl(
+        c,
+        '#eef0fb',
+        `M-15-12V-36Q-15-53 0-53Q15-53 15-36V-12Q${12 + hem}-5 8-12Q${4 + hem}-3 0-11Q${-4 + hem}-3-8-12Q${-12 + hem}-5-15-12Z`,
+      );
+      for (const s of [-1, 1]) dot(c, s * 16, -28 - s * f * 2, 4.5, '#eef0fb', true, 3.4);
+      trace(c, 'M-10-34Q-11-46-3-48', '#fff', 2.6);
+      eyes(c, 3, -37, 6, 4.4, 0);
+      dot(c, 3, -29, 2.6, INK, false, 3.2);
+      for (const s of [-1, 1]) dot(c, 3 + s * 9, -31, 2.4, 'rgba(255,157,174,.8)', false, 1.6);
+      poly(
+        c,
+        [
+          [0.5, -24],
+          [5.5, -24],
+          [6.5, -15],
+          [3, -11],
+          [-0.5, -15],
+        ],
+        '#3d72b8',
+      );
+    },
+  ],
   duck: [44, 42, (c) => rubberDuck(c, '#ffd94a', '#e8b01e')],
   /* the promoted ones wear sunglasses */
   coolduck: [

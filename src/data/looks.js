@@ -17,6 +17,8 @@ export const LOOKS = {
     cablescarf: { by: 'tangle' },
     golfcap: { by: 'golfcart' },
     peakedcap: { by: 'attendant' },
+    flames: { by: 'burnout' },
+    mortarboard: { by: 'resume' },
   },
   /* c: the two base colours. They are about as light as the floors that come with the game,
      so that cables, puddles and warning circles are just as easy to see. */
@@ -35,5 +37,6 @@ export const LOOKS = {
   companion: {
     cat: { by: 'allstaff', k: 'officecat', still: 'sittingcat' },
     pottedplant: { by: 'greenthumb', k: 'walkingplant', still: 'walkingplant' },
+    ghost: { by: 'everyone', k: 'officeghost', still: 'officeghost' },
   },
 };

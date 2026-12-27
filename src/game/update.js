@@ -61,6 +61,7 @@ import { updateRoll } from './roll.js';
 import { updateCompanion } from './companion.js';
 import { updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
+import { checkOvertime } from './milestones.js';
 import { updateMarathon } from './marathon.js';
 import { bossAt, bossIn } from './schedule.js';
 import { updateOverload } from './overload.js';
@@ -304,6 +305,7 @@ export function update(dt) {
   }
   if (game.marathon) updateMarathon(dt);
   else schedule(dt);
+  checkOvertime();
   /* Player */
   updateSwap(dt);
   const [ix, iy] = input();

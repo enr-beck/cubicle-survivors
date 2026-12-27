@@ -12,6 +12,7 @@ import { startCredits } from './credits.js';
 import { traits } from './traits.js';
 import { GOALS, STAKES } from '../data/goals.js';
 import { agreement, goalText } from '../game/goals.js';
+import { progress } from '../game/milestones.js';
 import { maxStress, currentStress, drawback } from '../game/stress.js';
 import { lookFrom } from '../game/looks.js';
 import { showLooks, connectLooks } from './looks.js';
@@ -122,8 +123,9 @@ export function office() {
   );
   $('achievements').innerHTML = Object.entries(ACHIEVEMENTS)
     .map(([k, o]) => {
-      const done = S.achievements.includes(k);
-      return `<div class="${done ? 'done' : ''}"><img src="${o.w ? icon(WEAP[o.w].i) : badge(k)}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? weaponReward(o.w) : otherReward(k)}</b></span></div></div>`;
+      const done = S.achievements.includes(k),
+        way = !done && progress(k);
+      return `<div class="${done ? 'done' : ''}"><img src="${o.w ? icon(WEAP[o.w].i) : badge(k)}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? weaponReward(o.w) : otherReward(k)}</b>${way ? ' · ' + texts.foeOverview.progress(...way).replaceAll(' ', '\u00a0') : ''}</span></div></div>`;
     })
     .join('');
 }

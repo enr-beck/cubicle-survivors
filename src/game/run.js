@@ -42,6 +42,7 @@ export function reset(d, marathon = false) {
   game.shake = 0;
   game.slowT = 0;
   game.won = false;
+  game.wonAt = null;
   game.winT = 0;
   game.killTimes = [];
   game.newAchievements = [];
@@ -113,6 +114,8 @@ export function reset(d, marathon = false) {
     rollStart: false,
     rollWait: 0,
     hits: 0,
+    /* dodge rolls so far */
+    rolled: 0,
     las: 0,
     lasT: 0,
     w: { [game.character.w]: 1 + shop('regular') },

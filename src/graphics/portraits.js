@@ -1919,6 +1919,26 @@ const OUTFIT_DETAILS = {
       stroke(c, 'M0-75.4v3.8M-1.9-73.5h3.8', 0.9, '#a8741a');
     },
   },
+  flames: {
+    height: -98,
+    detail: (c) => {
+      stroke(
+        c,
+        'M-17-66Q-19-71-16-75M-9-78Q-9-86-5-90M12-80Q13-84 11-87',
+        1.2,
+        'rgba(255,240,170,.8)',
+      );
+      stroke(c, 'M-7-66Q-8-69-7-70M2-67Q0-73 2-77M10-66Q12-69 11-72', 1.1, 'rgba(255,255,255,.75)');
+    },
+  },
+  mortarboard: {
+    height: -90,
+    detail: (c) => {
+      patch(c, 'M6-67Q14-66 16-61Q17-69 14-72Z', SHADE);
+      stroke(c, 'M-22-76L1-84.4L20-77.4', 1, GLOW);
+      stroke(c, 'M19.6-58v4M21-58v4M22.4-58v4', 0.6, '#a8741a');
+    },
+  },
 };
 
 /* Draws the portrait of a character so that it fills a square of the given size. The bust ends at the lower

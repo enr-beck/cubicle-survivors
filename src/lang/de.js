@@ -428,6 +428,8 @@ export default {
       cablescarf: 'Kabelschal',
       golfcap: 'Golfkappe',
       peakedcap: 'Parkwächtermütze',
+      flames: 'Flammenfrisur',
+      mortarboard: 'Doktorhut',
     },
     floor: {
       none: 'Wie geliefert',
@@ -445,6 +447,7 @@ export default {
       none: 'Niemand',
       cat: 'Bürokatze',
       pottedplant: 'Topfpflanze auf Beinen',
+      ghost: 'Bürogeist',
     },
   },
   /* Performance target: stake on a target before the workday */
@@ -1661,5 +1664,38 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Kahlschlag in der Führung',
       text: 'Besiege im Boss-Marathon alle neunundzwanzig Bosse.',
     },
+    noroll: {
+      name: 'Nicht mit mir',
+      text: 'Besiege einen Endboss, ohne im Kampf gegen ihn die Ausweichrolle zu benutzen.',
+    },
+    closecall: { name: 'Auf dem Zahnfleisch', text: 'Gewinne mit höchstens 10 Leben.' },
+    ownsteam: { name: 'Aus eigener Kraft', text: 'Gewinne, ohne eine Waffe zu befördern.' },
+    minimalist: { name: 'Minimalist', text: 'Gewinne ganz ohne Ausstattung.' },
+    resilient: {
+      name: 'Belastbar',
+      text: 'Gewinne mit Stress 5 oder mehr, egal auf welchem Stockwerk.',
+    },
+    burnout: {
+      name: 'Burnout? Nie gehört',
+      text: 'Gewinne mit Stress 8, egal auf welchem Stockwerk.',
+    },
+    resume: { name: 'Lebenslauf', text: 'Befördere jede Waffe mindestens einmal.' },
+    everyone: {
+      name: 'Alle kennengelernt',
+      text: 'Besiege jeden Gegner und jeden Boss aus der Gegnerübersicht mindestens einmal.',
+    },
+    tinkerer: {
+      name: 'Bastler',
+      text: 'Gewinne mit beiden Umbauten derselben Startwaffe aus der Werkstatt.',
+    },
+    dailyregular: {
+      name: 'Stammgast',
+      text: 'Spiele die tägliche Schicht an 7 verschiedenen Tagen.',
+    },
+    ambitious: {
+      name: 'Ziel erreicht',
+      text: 'Erfülle eine Zielvereinbarung mit dem höchsten Einsatz.',
+    },
+    overtime: { name: 'Stundenkonto', text: 'Halte nach einem Sieg 5 Stunden Überstunden durch.' },
   },
 };

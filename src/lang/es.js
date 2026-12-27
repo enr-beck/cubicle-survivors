@@ -431,6 +431,8 @@ export default {
       cablescarf: 'Bufanda de cables',
       golfcap: 'Gorra de golf',
       peakedcap: 'Gorra de vigilante',
+      flames: 'Pelo en llamas',
+      mortarboard: 'Birrete',
     },
     floor: {
       none: 'De serie',
@@ -448,6 +450,7 @@ export default {
       none: 'Nadie',
       cat: 'Gato de oficina',
       pottedplant: 'Maceta con patas',
+      ghost: 'Fantasma de oficina',
     },
   },
   /* Performance target: stake on a target before the workday */
@@ -1710,5 +1713,26 @@ ${r.points} puntos en el intento ${r.attempt}`,
       name: 'Limpieza en la cúpula',
       text: 'Derrota a los veintinueve jefes en la maratón de jefes.',
     },
+    noroll: {
+      name: 'Conmigo no',
+      text: 'Derrota a un jefe final sin usar la voltereta mientras luchas contra él.',
+    },
+    closecall: { name: 'Por los pelos', text: 'Gana con 10 de vida como máximo.' },
+    ownsteam: { name: 'Por méritos propios', text: 'Gana sin ascender ningún arma.' },
+    minimalist: { name: 'Minimalista', text: 'Gana sin ningún equipamiento.' },
+    resilient: { name: 'Aguante', text: 'Gana con estrés 5 o más, en cualquier planta.' },
+    burnout: { name: '¿Agotamiento? Ni idea', text: 'Gana con estrés 8, en cualquier planta.' },
+    resume: { name: 'Buen currículum', text: 'Asciende cada arma al menos una vez.' },
+    everyone: {
+      name: 'Ya nos conocemos',
+      text: 'Derrota al menos una vez a cada enemigo y a cada jefe de la lista de enemigos.',
+    },
+    tinkerer: {
+      name: 'Manitas',
+      text: 'Gana con las dos variantes de taller de la misma arma inicial.',
+    },
+    dailyregular: { name: 'Cliente habitual', text: 'Juega el turno diario en 7 días distintos.' },
+    ambitious: { name: 'Objetivo cumplido', text: 'Cumple un objetivo con la apuesta más alta.' },
+    overtime: { name: 'Bolsa de horas', text: 'Aguanta 5 horas extra después de ganar.' },
   },
 };

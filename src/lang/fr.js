@@ -442,6 +442,8 @@ export default {
       cablescarf: 'Écharpe de câbles',
       golfcap: 'Casquette de golf',
       peakedcap: 'Casquette de gardien',
+      flames: 'Cheveux en feu',
+      mortarboard: 'Toque de diplômé',
     },
     floor: {
       none: 'D’origine',
@@ -459,6 +461,7 @@ export default {
       none: 'Personne',
       cat: 'Chat de bureau',
       pottedplant: 'Plante en pot à pattes',
+      ghost: 'Fantôme de bureau',
     },
   },
   /* Performance target: stake on a target before the workday */
@@ -1729,5 +1732,35 @@ ${r.points} points, tentative ${r.attempt}`,
       name: 'Coup de balai',
       text: 'Bats les vingt-neuf boss du marathon des boss.',
     },
+    noroll: {
+      name: 'Pas avec moi',
+      text: 'Bats un boss final sans utiliser la roulade pendant le combat.',
+    },
+    closecall: { name: 'Sur les rotules', text: 'Gagne avec 10 points de vie au maximum.' },
+    ownsteam: { name: 'À la force du poignet', text: 'Gagne sans aucune promotion d’arme.' },
+    minimalist: { name: 'Minimaliste', text: 'Gagne sans aucun équipement.' },
+    resilient: {
+      name: 'Résistance au stress',
+      text: 'Gagne avec stress 5 ou plus, à n’importe quel étage.',
+    },
+    burnout: {
+      name: 'Burn-out ? Connais pas',
+      text: 'Gagne avec stress 8, à n’importe quel étage.',
+    },
+    resume: { name: 'Beau CV', text: 'Obtiens au moins une fois la promotion de chaque arme.' },
+    everyone: {
+      name: 'Tour des bureaux',
+      text: 'Bats au moins une fois chaque ennemi et chaque boss de la liste des ennemis.',
+    },
+    tinkerer: {
+      name: 'Bricolage',
+      text: 'Gagne avec les deux variantes d’atelier de la même arme de départ.',
+    },
+    dailyregular: { name: 'Fidèle au poste', text: 'Joue le service du jour 7 jours différents.' },
+    ambitious: {
+      name: 'Objectif atteint',
+      text: 'Atteins un objectif avec la mise la plus élevée.',
+    },
+    overtime: { name: 'Compte épargne-temps', text: 'Tiens 5 heures sup après une victoire.' },
   },
 };

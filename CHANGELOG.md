@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.146] - 2026-12-27 06:07 UTC - Twelve new achievements
+<!-- pictures: icon officeghost -->
+
+### Added
+- Four achievements for skill: defeat a final boss without a dodge roll, win with no more than 10 health, without promoting a weapon or without any gear. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+- Five long-term goals: win with stress 5 and with stress 8, promote every weapon, defeat everyone in the enemy overview, and win with both workshop variants of a starting weapon. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+- Three on the side: play the daily shift on seven days, hit a performance target with the highest stake, and hold out for five hours of overtime. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+- The hardest three also bring something to show off: flaming hair for “Burnout? Never heard of it”, the mortarboard for “Impressive résumé” and the office ghost as a companion for “Met everyone”. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+- The list of achievements shows how far you are with weapons, enemies and daily shifts. Enemies you have already defeated count, promotions and daily shifts count from now on. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+
 ## [0.1.145] - 2026-12-27 06:01 UTC - Trophies and an office cat
 <!-- pictures: icon sittingcat, icon walkingplant -->
 
