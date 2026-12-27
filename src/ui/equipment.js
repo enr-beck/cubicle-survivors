@@ -4,6 +4,7 @@ import { $, clamp, min, max } from '../util.js';
 import { icon } from '../graphics/sprites.js';
 import { WEAP, PASS, EI } from '../data/weapons.js';
 import { texts, formatNumber } from '../i18n.js';
+import { isUnlocked } from '../save.js';
 import { game, pl, fromGear, mulD, extraShots } from '../state.js';
 import { bonusList, statusHints, traitList } from './traits.js';
 import { variantId, variantOf, weaponLevel } from '../game/variants.js';
@@ -95,25 +96,40 @@ function bonusSection() {
   return `<section><h3>${texts.ui.bonuses}</h3>${bonuses.length ? traitList(bonuses) : `<p>${texts.equipment.none}</p>`}</section>`;
 }
 
+/* A weapon or piece of gear that is still locked keeps its name secret. In the daily shift everything is available. */
+const isKnown = (k) => game.p.w[k] || pl(k) || game.dailyRun || isUnlocked(WEAP[k] || PASS[k]);
+
+/* Which counterpart a weapon or piece of gear needs for the promotion, highlighted if you already carry it.
+   Empty once the weapon is promoted. */
+export function promotionHint(k) {
+  const weapon = WEAP[k] ? k : Object.keys(WEAP).find((w) => WEAP[w].mate === k);
+  if (isEvolved(weapon)) return '';
+  const { mate } = WEAP[weapon],
+    { unknown } = texts.foeOverview,
+    [text, carried] =
+      k === weapon
+        ? [texts.equipment.promotion(isKnown(mate) ? texts.gear[mate].name : unknown), pl(mate)]
+        : [
+            texts.offers.neededFor(isKnown(weapon) ? weaponName(weapon) : unknown),
+            game.p.w[weapon],
+          ];
+  return `<span class="promotion ${carried ? 'carried' : ''}">${text}</span>`;
+}
+
 /* Explanation of a weapon or piece of gear you currently have */
 export function explain(k) {
   const t = texts.equipment,
     lines = (...items) => items.map((s) => `<p>${s}</p>`).join('');
   if (PASS[k]) {
     const level = pl(k),
-      weapon = Object.keys(WEAP).find((w) => WEAP[w].mate === k);
+      hint = promotionHint(k);
     return (
       `<strong>${t.title(texts.gear[k].name, texts.offers.level(level))}</strong>` +
       gearBonuses(k) +
-      lines(
-        t.perLevel(texts.gear[k].text),
-        ...(game.p.w[weapon] && !isEvolved(weapon)
-          ? [texts.offers.neededFor(weaponName(weapon))]
-          : []),
-      )
+      lines(t.perLevel(texts.gear[k].text), ...(hint ? [hint] : []))
     );
   }
-  const { fields, mate, perSecond } = WEAP[k],
+  const { fields, perSecond } = WEAP[k],
     level = game.p.w[k],
     value = (field) => weaponLevel(k, level)[fields.indexOf(field)],
     { evolvedText } = texts.weapons[k],
@@ -126,7 +142,7 @@ export function explain(k) {
       (perSecond ? t.damagePerSecond : t.damage)(formatNumber(Math.round(value('dmg') * mulD()))),
       ...(fields.includes('count') ? [t.count(value('count') + extraShots(k))] : []),
       ...statusHints(k),
-      ...(isEvolved(k) ? [] : [t.promotion(texts.gear[mate].name)]),
+      ...(isEvolved(k) ? [] : [promotionHint(k)]),
     )
   );
 }

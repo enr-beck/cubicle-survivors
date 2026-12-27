@@ -407,6 +407,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
             page.locator('#cards strong').getByText(name, { exact: true }),
           ).toBeVisible();
         await expect(page.locator('#cards .traits')).toHaveCount(3);
+        await expect(page.locator('#cards .promotion')).toHaveCount(level > 4 ? 0 : 3);
         await readable('#level');
       }
 

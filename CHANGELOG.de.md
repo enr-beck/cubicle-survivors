@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.112] - 2026-12-27
+
+### Geändert
+- Beim Levelaufstieg zeigt jede Ausstattung, welche Waffe sie befördert, und jede Waffe von Anfang an, welche Ausstattung sie braucht. Trägst du das Gegenstück schon, ist der Hinweis hervorgehoben, sonst blasser. Was du noch nicht freigeschaltet hast, erscheint als „???“.
+
 ## [0.1.111] - 2026-12-27
 
 ### Neu
