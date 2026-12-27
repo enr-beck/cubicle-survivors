@@ -25,6 +25,26 @@ Seven floors are intended, each with a special feature of its own in the room. M
 ## Materials and tiers for starting weapons
 Every floor has a material that strengthens the starting weapons, with three more stress levels for them (Enrico, 2026-12-27). In progress, see [phase 008](phase-008-materials.md).
 
+## Better cards when levelling up
+Enrico asked what can be done when the new characters bring more and more weapons and gear, and upgrades for what you already carry become less likely (2026-12-27). The ideas are from Claude, and Enrico wanted them in the backlog for now. None of them has been commissioned.
+
+**How it is today:** The weights in `options` in `src/ui/offers.js` already balance out how many weapons there are. This is how often at least one of three cards improves something you carry. It is calculated from the weights with 13 pieces of gear, everything unlocked and nothing at level 5 yet, not measured in the game:
+
+| You carry | 13 weapons | 17 weapons |
+|---|---|---|
+| only the starting weapon | 23% | 23% |
+| two weapons, one piece of gear | 66% | 66% |
+| three weapons, two pieces of gear | 86% | 85% |
+
+So upgrades are mainly rare at the beginning. What does get harder with every addition is finding **one particular** item, such as the counterpart for a promotion.
+
+**Ideas,** in the suggested order:
+1. **Safe card:** One of the three cards always improves something you already carry, as long as that is possible.
+2. **Matching gear:** The counterpart to your weapons comes about three times as often as other gear.
+3. **Packing list:** Before the shift, you deselect a few weapons that should not be offered. This needs another screen, so it comes later if at all.
+
+**Keep in mind:** The first two make the game somewhat easier. Measure before and after with the bot and compensate if a floor misses its [target](decisions.md#difficulty).
+
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
 
