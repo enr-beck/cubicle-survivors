@@ -283,6 +283,9 @@
           <p id="goalHint"></p>
           <div id="goals"></div>
           <div id="stakes" role="group" data-label="stakeLabel" hidden></div>
+          <h3 data-text="packing"></h3>
+          <p id="packingToday"></p>
+          <button class="alt" id="toPacking" data-text="choosePacking"></button>
           <h3 id="floorTitle"></h3>
           <p data-text="floorHint"></p>
           <div id="floors"></div>
@@ -314,6 +317,18 @@
           <p id="choice" role="status"></p>
           <button class="alt" id="back" data-text="back"></button
           ><button class="go" id="start2" data-text="clockIn"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="over" id="packing" hidden>
+      <div class="card">
+        <h2 data-text="packing"></h2>
+        <p id="packingHint"></p>
+        <div id="packingList"></div>
+        <div class="foot">
+          <p id="packingCount" role="status"></p>
+          <button class="alt" id="packingBack" data-text="back"></button>
         </div>
       </div>
     </div>

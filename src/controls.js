@@ -11,6 +11,7 @@ import { finish } from './ui/result.js';
 import { skipCredits } from './ui/credits.js';
 import { closeRanking } from './ui/ranking.js';
 import { closeLegal } from './ui/legal.js';
+import { closePacking } from './ui/packing.js';
 import { closeSettings, toggleSound } from './ui/settings.js';
 import { keys } from './input.js';
 
@@ -26,6 +27,7 @@ export const back = () => {
   else if (game.state === 'settings') closeSettings();
   else if (game.state === 'ranking') closeRanking();
   else if (game.state === 'legal') closeLegal();
+  else if (game.state === 'packing') closePacking();
   else if (outsideRun()) show('title');
   else toggle();
 };

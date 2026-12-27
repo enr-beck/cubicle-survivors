@@ -113,6 +113,16 @@ Measured on 2026-12-27 with the smart bot and the office clerk on the normal day
 
 - **Easier everywhere:** by 11 to 22 percentage points. The executive floor no longer suffers from the 17 weapons, and all floors except for the archive are now above their target, the server room only within chance.
 - **Not adjusted yet:** Enrico agreed to adjust all floors in a separate step once the cards and later unlocks are merged. The measurements are from before stress 6 to 8 and the alternating bosses cable tangle, vending machine and forklift, so measure again before adjusting.
+## Packing list
+Enrico commissioned it on 2026-12-27. The number of weapons, where it counts and the wording are suggestions by Claude.
+
+- **What it does:** Weapons left at home are not offered during the run, as if they had been dismissed right at the start. It costs no dismissal. The list stays until it is changed, and the other new weapons move up, so new weapons don't come less often overall. Gear is not affected, the counterparts of these weapons are still offered.
+- **How many:** three at most, and at least six unlocked weapons always come along (`PACKING` in `src/data/weapons.js`). So the list opens with the seventh weapon and allows all three from the ninth on. The sales rep can carry five weapons and still has a choice.
+- **Starting weapon:** always comes along. If it is on the list of another character, the entry is only ignored, until a new one needs its place.
+- **Where it counts:** on workdays and in the boss marathon. Not in the daily shift, where everyone has the same conditions, so the leaderboard is not affected.
+- **Where it is:** a screen of its own, opened from the tab Workday in the HR office.
+- **Difficulty:** no difference beyond chance. The smart bot won 62 of 100 runs in the open-plan office without the list and 63 without desk bell, mop and graphics pen. On the executive floor it won 38 and 35 of 100. These three are an example, not the best possible choice, and a player who picks to suit their style may gain more. Measured with the [safe card](#cards-when-levelling-up).
+
 ## Dismissing
 - **For everyone:** Once per run, everyone may dismiss one weapon or piece of gear from the offers, also in the daily shift. The "Veto" upgrade adds further uses, which like all purchases does not count there.
 - **What happens:** The dismissed item does not come back that day, only its card is replaced. The remaining new weapons or gear move up, otherwise something new would come less often overall. What you already carry stays, but is no longer improved. Promotions, small bonuses and the sandwich cannot be dismissed.

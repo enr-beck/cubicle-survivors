@@ -16,6 +16,7 @@ import { maxStress, currentStress, drawback } from '../game/stress.js';
 import { showLooks, connectLooks } from './looks.js';
 import { showWorkshop, connectWorkshop } from './workshop.js';
 import { showTier, connectTier } from './tiers.js';
+import { showPacking } from './packing.js';
 import { showMaterials } from './materials.js';
 import { showStatistics } from './statistics.js';
 import { showFoes } from './foes.js';
@@ -86,6 +87,7 @@ export function office() {
     })
     .join('');
   showGoals();
+  showPacking();
   showLooks();
   showWorkshop();
   showTier();

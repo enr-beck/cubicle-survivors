@@ -3,6 +3,7 @@
                             [--day 0|1|2] [--stress 0-8] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
+                            [--leave pen,bell,mop]
                             [--boss turns|first|second|appraisal|...]
                             [--file src/main.js] [--processes 2] [--output text|json]
    --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.js.
@@ -12,6 +13,7 @@
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
    --variant rebuilds the starting weapon of the character in the workshop, see VARIANTS in src/data/weapons.js.
    --tier strengthens the starting weapon of the character, see TIERS in src/data/materials.js.
+   --leave leaves weapons at home, see PACKING in src/data/weapons.js.
    --processes is how many runs are played at the same time, by default half as many as there are processor cores.
    --output json only prints floor, runs and wins, for the nightly report in tests/difficulty.js.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
@@ -24,7 +26,7 @@ import load from './environment.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.js';
 import { PLACES, STRESS } from '../src/data/days.js';
 import { TIERS } from '../src/data/materials.js';
-import { VARIANTS } from '../src/data/weapons.js';
+import { PACKING, VARIANTS, WEAP } from '../src/data/weapons.js';
 import { GOALS, STAKES } from '../src/data/goals.js';
 
 const DEFAULTS = {
@@ -39,6 +41,7 @@ const DEFAULTS = {
   goal: 'none',
   variant: 'none',
   tier: '0',
+  leave: 'none',
   boss: 'turns',
   mode: 'day',
   file: path.join(import.meta.dirname, '..', 'src', 'main.js'),
@@ -80,6 +83,8 @@ function parseUpgrades(s) {
   );
 }
 
+const parseLeave = (s) => (s === 'none' ? [] : s.split(','));
+
 function parseOptions(args) {
   const o = { ...DEFAULTS };
   for (let i = 0; i < args.length; i += 2) {
@@ -93,6 +98,9 @@ function parseOptions(args) {
   for (const k of ['rounds', 'processes'])
     if (!/^[1-9]\d*$/.test(o[k])) throw new Error(`--${k} must be a whole number of at least 1`);
   parseUpgrades(o.upgrades);
+  const leave = parseLeave(o.leave);
+  if (leave.length > PACKING.max || leave.some((k) => !Object.hasOwn(WEAP, k)))
+    throw new Error('--leave needs up to ' + PACKING.max + ' known weapons');
   if (o.variant !== 'none' && !VARIANTS[CHARACTERS[o.character].w]?.[o.variant])
     throw new Error(`${o.character} has no variant ${o.variant}`);
   return o;
@@ -124,6 +132,7 @@ async function runPart(o) {
       test.S.alternate = Object.fromEntries(
         SECOND.map((k) => [k, o.boss === 'second' || o.boss === k]),
       );
+    test.S.leftAtHome = parseLeave(o.leave);
     test.S.materials = {};
     test.S.tiers = { [CHARACTERS[o.character].w]: +o.tier };
     const { won, seconds, goal, beaten } =
@@ -172,7 +181,7 @@ async function distribute(o) {
     return;
   }
   console.log(
-    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}, tier ${o.tier}, boss ${o.boss}`,
+    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}, tier ${o.tier}, left at home ${o.leave}, boss ${o.boss}`,
   );
   console.log(
     `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,
