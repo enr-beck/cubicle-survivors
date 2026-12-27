@@ -391,7 +391,7 @@ export default {
       },
       {
         title: 'For how long',
-        text: 'Results are deleted after 90 days, and so are names without results. With “Delete me” in the leaderboard you delete everything at once and withdraw your consent. It disappears from the daily backups after about a week.',
+        text: 'Results are deleted after 90 days, and so are names without results. With “Delete me” in the leaderboard you delete everything at once and withdraw your consent. It disappears from the daily backups on the server after about a week, and from their encrypted copies on a computer of the operator after 14 days.',
       },
       {
         title: 'Your rights',
