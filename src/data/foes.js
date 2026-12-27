@@ -122,6 +122,8 @@ export const FOE = {
   /* open-plan office only, in turn with the printer, see COFFEE */
   coffeemaker: { hp: 1000, v: 46, dm: 15, r: 46, xp: 40, boss: true },
   meeting: { hp: 4000, v: 50, dm: 22, r: 54, xp: 80, boss: true },
+  /* open-plan office only, in turn with the meeting, see APPRAISAL */
+  appraisal: { hp: 4000, v: 50, dm: 20, r: 46, xp: 80, boss: true },
   /* server room only: server cabinet instead of the printer, in turn with the cable tangle, see TANGLE,
      hacker instead of the meeting */
   cabinet: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
@@ -150,9 +152,10 @@ export const FOE = {
   forklift: { hp: 1000, v: 70, dm: 15, r: 46, xp: 40, boss: true },
   dog: { hp: 4000, v: 92, dm: 23, r: 42, xp: 80, boss: true },
   sorter: { hp: 19000, v: 46, dm: 24, r: 50, xp: 120, boss: true },
-  /* archive only: the rolling shelf instead of the printer, the data protection officer instead of the meeting
-     and the forgotten archivist instead of the boss, see ROLLSHELF, PRIVACY and ARCHIVIST */
+  /* archive only: the rolling shelf instead of the printer, in turn with the giant moth, the data protection officer
+     instead of the meeting and the forgotten archivist instead of the boss, see ROLLSHELF, MOTH, PRIVACY and ARCHIVIST */
   rollshelf: { hp: 1000, v: 44, dm: 15, r: 46, xp: 40, boss: true },
+  moth: { hp: 1000, v: 60, dm: 15, r: 42, xp: 40, boss: true, fly: true },
   privacy: { hp: 4000, v: 66, dm: 21, r: 40, xp: 80, boss: true },
   archivist: { hp: 19000, v: 52, dm: 24, r: 44, xp: 120, boss: true },
   /* car park only: the pay station instead of the printer, in turn with the tow truck, the parking attendant
@@ -250,6 +253,29 @@ export const COFFEE = {
     push: 260,
     rest: 0.3,
   },
+};
+/* Appraisal. Times in seconds, distances in pixels.
+   question: two fields at the distance away from the player, w and h are half their width and height. After warn
+   seconds everyone outside the right one takes damage, enemies only in the wrong one. The right answer also hurts
+   enemies within r of the player and pushes them away. The result stays visible for
+   last seconds. speechless: how long the right answer leaves the boss standing there. Meanwhile it takes as much
+   more damage as a tired guard dog, see DOG. fan and ring: n marks at once, count times, every so many seconds. */
+export const APPRAISAL = {
+  question: {
+    warn: 3.6,
+    last: 0.7,
+    away: 160,
+    w: 74,
+    h: 46,
+    dm: 18,
+    foeDm: 60,
+    r: 170,
+    push: 420,
+    rest: 1,
+  },
+  speechless: 2.5,
+  fan: { n: 6, spread: 0.2, count: 2, every: 0.8, v: 190, dm: 9, rest: 2 },
+  ring: { n: 12, count: 2, every: 0.9, v: 140, dm: 9, rest: 2 },
 };
 /* Cable tangle. Times in seconds, warn is always the announcement, distances in pixels. An arm lashes out along a
    line of the given length, half is half its width, and holds on to the player for hold seconds. Only a dodge roll
@@ -385,6 +411,14 @@ export const ROLLSHELF = {
     foeDm: 40,
   },
   fan: { n: 6, spread: 0.23, v: 195, rest: 1.8, dm: 11 },
+};
+/* Giant moth. Times in seconds, warn is always the announcement, distances in pixels.
+   swoop: it eats the light and then flies count times along a line. fade is how long the light takes to go and
+   to come back. dust: flaps fans of n scales each. rest is always the pause afterwards. */
+export const MOTH = {
+  fade: 0.6,
+  swoop: { count: 3, warn: 0.8, length: 420, v: 620, rest: 1.6 },
+  dust: { n: 7, spread: 0.24, flaps: 2, every: 0.75, v: 175, dm: 11, rest: 1.8 },
 };
 /* Data protection officer. bar: count black bars one after the other, every second one where the player is. They
    stay for last seconds and hurt whoever touches them. deadline: a circle with the radius r at the distance away

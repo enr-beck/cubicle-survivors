@@ -2,6 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.137] - 2026-12-27 05:13 UTC - Mitarbeitergespräch und Riesenmotte
+
+### Neu
+- Großraumbüro: Um 15:00 wechselt sich das Mitarbeitergespräch jetzt mit dem Meeting ab. Es stellt Fragen, und du musst rechtzeitig in das Feld mit der richtigen Antwort laufen. Dann ist es sprachlos.
+- Archiv: Um 12:00 wechselt sich die Riesenmotte jetzt mit dem Rollregal ab. Sie frisst das Licht, bis du nur noch ihre Augen siehst, und stürzt sich aus der Dunkelheit auf dich.
+- Zwei Erfolge: „Ziele übertroffen“ und „Licht aus, Licht an“ bringen 125 € und 200 €.
+
+### Geändert
+- Boss-Marathon: Mit den beiden neuen warten jetzt siebenundzwanzig Bosse.
+- Bosse, die sich abwechseln, tun das jetzt je Paar statt je Stockwerk. Wer an der Reihe ist, beginnt dabei einmal von vorn.
+
 ## [0.1.136] - 2026-12-27 05:06 UTC - Verlorene Erfahrung behoben
 
 ### Behoben

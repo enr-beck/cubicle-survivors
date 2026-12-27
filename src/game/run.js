@@ -1,6 +1,6 @@
 /* Start of a new run. */
 import { random, seededRandom } from '../util.js';
-import { DAY_TYPES } from '../data/days.js';
+import { DAY_TYPES, PLACES } from '../data/days.js';
 import { CHARACTERS } from '../data/career.js';
 import { S } from '../save.js';
 import {
@@ -68,7 +68,12 @@ export function reset(d, marathon = false) {
   game.special = {};
   game.tier = d ? 0 : boughtTier(game.character.w);
   /* The daily shift is the same for everyone, otherwise the two bosses take turns */
-  game.alternate = d ? seededRandom(d.d + 'boss')() < 0.5 : !!S.alternate[game.place];
+  const drawn = d && seededRandom(d.d + 'boss');
+  game.alternate = d
+    ? Object.fromEntries(
+        Object.values(PLACES[game.place].alternates || {}).map((k) => [k, drawn() < 0.5]),
+      )
+    : { ...S.alternate };
   game.stress = d || marathon ? 0 : currentStress();
   /* seconds until the next elite enemy */
   game.eliteT = stressValue('elite') || 0;

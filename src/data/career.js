@@ -13,6 +13,7 @@ export const ACHIEVEMENTS = {
   geared: { w: 'sticky', after: 'manager' },
   paperjam: { g: 100, boss: 'printer' },
   coffeemaker: { g: 100, boss: 'coffeemaker' },
+  appraisal: { g: 125, boss: 'appraisal' },
   greenthumb: { g: 200 },
   smokebreak: { g: 120 },
   cake: {
@@ -32,6 +33,7 @@ export const ACHIEVEMENTS = {
   dog: { g: 200, boss: 'dog' },
   mailroom: { w: 'bell' },
   rollshelf: { g: 200, boss: 'rollshelf' },
+  moth: { g: 200, boss: 'moth' },
   privacy: { g: 225, boss: 'privacy' },
   archive: { w: 'briefcase' },
   shredder: { g: 225, boss: 'shredder' },

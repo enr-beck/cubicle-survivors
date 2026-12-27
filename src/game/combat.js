@@ -362,6 +362,7 @@ function die(e) {
       game.scan = null;
     }
     if (e.k === 'coffeemaker') game.brews = [];
+    if (e.k === 'appraisal') game.question = null;
     if (e.k === 'tangle') {
       game.arms = [];
       game.p.tied = 0;

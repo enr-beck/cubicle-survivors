@@ -61,7 +61,7 @@ import { checkGoal } from './goals.js';
 import { updateMarathon } from './marathon.js';
 import { bossAt, bossIn } from './schedule.js';
 import { updateOverload } from './overload.js';
-import { updateCoffee } from './office-bosses.js';
+import { updateCoffee, updateQuestion } from './office-bosses.js';
 import { updateArms } from './server-bosses.js';
 import { updateCans } from './canteen-bosses.js';
 import { updateCrates } from './mailroom-bosses.js';
@@ -259,8 +259,8 @@ function schedule(dt) {
           : b,
       );
       /* Only a boss that has shown up gives way to the other one, the daily shift stays out of it */
-      if (!game.dailyRun && PLACES[game.place].alternates?.[BOSSES[m]])
-        S.alternate[game.place] = !game.alternate;
+      const second = PLACES[game.place].alternates?.[BOSSES[m]];
+      if (second && !game.dailyRun) S.alternate[second] = !game.alternate[second];
     }
   }
   /* Reinforcements */
@@ -322,6 +322,8 @@ export function update(dt) {
   updateCanteen(dt);
   if (game.state !== 'play') return;
   updateCoffee(dt);
+  if (game.state !== 'play') return;
+  updateQuestion(dt);
   if (game.state !== 'play') return;
   updateBoards(dt);
   if (game.state !== 'play') return;

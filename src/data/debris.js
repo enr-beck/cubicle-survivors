@@ -92,6 +92,7 @@ export const DEBRIS = {
     shard: ['#c0392f', '#c7d0dc'],
   },
   meeting: { paper: [...PAPER, '#ffd94a'], crumb: ['#c4843a', '#e8b04a'] },
+  appraisal: { paper: [...PAPER, '#ffd94a'], shard: ['#a9743f', '#c7d0dc'] },
   cabinet: { cut: true, spark: ['#6fd0ff', '#fff3b0'], shard: ['#5b6488', '#28324a'] },
   tangle: {
     spark: ['#6fd0ff', '#fff3b0'],
@@ -124,6 +125,7 @@ export const DEBRIS = {
   forklift: { cut: true, shard: ['#f57c1f', '#4b4562', '#d9a066'], spark: SPARK },
   dog: { paper: PAPER, crumb: ['#c98a52', '#4b3a35'] },
   rollshelf: { cut: true, paper: [...PAPER, '#d9b98a'], shard: ['#7d8794', '#939daa', '#c9705c'] },
+  moth: { shard: ['#d9c39a', '#a8875c', '#f3e6c4'], paper: ['#e8d8b0', '#cbb083'] },
   privacy: { paper: PAPER, shard: ['#17131d', '#3b4a6b'] },
   archivist: { paper: [...PAPER, '#d9b98a'], shard: ['#d9b98a', '#c9705c'] },
   sorter: {
