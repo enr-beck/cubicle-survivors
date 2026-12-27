@@ -85,6 +85,34 @@ On the other floors, 160 runs each. "After" already includes the finer graphics 
 In the canteen the roll helps the bot the most, presumably against the ladle strikes. Together with earlier measurements it won 175 of 360 runs there before (49%), so 18% comes closest.
 
 
+## Cards when levelling up
+Enrico asked what can be done about the many weapons and gear making upgrades for what you already carry less likely (2026-12-27), and chose to act on Claude's suggestions. Both apply in the daily shift too.
+
+- **Safe card:** One of the cards always improves something you carry, or promotes a weapon, as long as that is possible. The cards are drawn as before. Only if none of them improves anything, the last one is replaced. So cards that already had an upgrade among them stay as they were. It also applies after reshuffling and dismissing.
+- **Matching gear:** New gear that promotes one of your weapons is three times as likely as other new gear (`MATCHING_GEAR` in `src/ui/offers.js`). It takes that share from the other gear, so gear as a whole does not become more likely.
+
+How often three cards contain it, from 4,000 offers each with 17 weapons, everything unlocked:
+
+| You carry | An upgrade, before | after | Matching gear, before | after |
+|---|---|---|---|---|
+| only the starting weapon | 23% | 100% | 7% | 11% |
+| two weapons, one piece of gear | 64% | 100% | 15% | 28% |
+| three weapons, two pieces of gear | 86% | 100% | 17% | 34% |
+
+Measured on 2026-12-27 with the smart bot and the office clerk on the normal day, all 17 weapons, without purchases, 100 runs each (standard error about 5 percentage points):
+
+| Place | Target | Before | After |
+|---|---|---|---|
+| Open-plan office | 50% | 48% (from [mop and desk bell](#mop-and-desk-bell)) | 60% |
+| Server room | 40% | 33% | 45% |
+| Canteen | 30% | 34% | 46% |
+| Mail room | 25% | 29% | 41% |
+| Archive | 24% | 15% | 26% |
+| Executive floor | 20 to 25% | 15% (260 runs, from [mop and desk bell](#mop-and-desk-bell)) | 34% |
+| Car park | 18% | 6% | 28% |
+
+- **Easier everywhere:** by 11 to 22 percentage points. The executive floor no longer suffers from the 17 weapons, and all floors except for the archive are now above their target, the server room only within chance.
+- **Not adjusted yet:** Enrico agreed to adjust all floors in a separate step once the cards and later unlocks are merged. The measurements are from before stress 6 to 8 and the alternating bosses cable tangle, vending machine and forklift, so measure again before adjusting.
 ## Dismissing
 - **For everyone:** Once per run, everyone may dismiss one weapon or piece of gear from the offers, also in the daily shift. The "Veto" upgrade adds further uses, which like all purchases does not count there.
 - **What happens:** The dismissed item does not come back that day, only its card is replaced. The remaining new weapons or gear move up, otherwise something new would come less often overall. What you already carry stays, but is no longer improved. Promotions, small bonuses and the sandwich cannot be dismissed.

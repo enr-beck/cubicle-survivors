@@ -38,7 +38,7 @@ Controls:
 - **Move:** WASD, arrow keys, left stick or D-pad on a controller, drag a finger
 - **Dodge:** space bar, A on a controller or the button at the bottom right on a phone. You roll a short distance on your office chair and are invulnerable while doing so
 - **Attack:** happens by itself
-- **Level up:** pick one of three sticky notes, reshuffle, or once per run dismiss something for the rest of the day
+- **Level up:** pick one of three sticky notes, one of which improves something you already carry whenever possible, reshuffle, or once per run dismiss something for the rest of the day
 - **Pause and sound:** Esc or P pauses, M toggles the sound. Both also work with the buttons at the top right
 - **Controller in menus:** stick or D-pad to select, A confirms, B goes back, Start pauses, LB and RB switch tabs in the HR office, the right stick scrolls, Back toggles the sound
 
