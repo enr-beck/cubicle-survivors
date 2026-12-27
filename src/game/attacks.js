@@ -27,7 +27,9 @@ export function fire(dt) {
     const L = game.p.w[k] - 1,
       s = weaponLevel(k, L + 1),
       variant = variantOf(k),
-      evo = L === 5;
+      evo = L === 5,
+      /* the picture grows with the size of the variant */
+      drawn = variant.times?.size || 1;
     game.p.cd[k] = (game.p.cd[k] ?? 0.3) - load;
     if (k === 'mugs') {
       const big = variant.size || 1;
@@ -153,19 +155,20 @@ export function fire(dt) {
       game.p.cd[k] = WEAP[k].pause * mulC();
     }
     if (k === 'chair') {
+      const fast = variant.speed || 1;
       for (let i = 0; i < s[0]; i++) {
         const e = game.foes.length ? pick(game.foes) : null,
           a = e ? atan2(e.y - game.p.y, e.x - game.p.x) : rnd(0, TAU);
         game.chairs.push({
           x: game.p.x,
           y: game.p.y,
-          vx: cos(a) * 390,
-          vy: sin(a) * 390,
+          vx: cos(a) * 390 * fast,
+          vy: sin(a) * 390 * fast,
           d: s[1],
           b: s[2] + fromGear('pierce'),
           evo,
           r: s[3] * size,
-          size,
+          size: size * drawn,
           t: 6,
           rot: 0,
           h: new Map(),
@@ -255,7 +258,10 @@ export function fire(dt) {
       } else {
         /* The darts of a burst follow each other quickly, each in the current walking direction */
         if (game.p.salvo <= 0) game.p.salvo = s[0] + extraShots(k);
-        const a = atan2(game.p.dy, game.p.dx) + rnd(-0.07, 0.07);
+        const e = variant.aims && target(),
+          a =
+            (e ? atan2(e.y - game.p.y, e.x - game.p.x) : atan2(game.p.dy, game.p.dx)) +
+            rnd(-0.07, 0.07);
         dart(a);
         muzzleFlash(k, [a]);
         game.p.cd[k] = --game.p.salvo > 0 ? 0.06 : s[2] * mulC();
@@ -278,7 +284,7 @@ export function fire(dt) {
           d: s[1],
           reach: s[3],
           r: s[4] * size,
-          size,
+          size: size * drawn,
           evo,
           t: 0,
           back: false,
@@ -300,6 +306,7 @@ export function fire(dt) {
           d: s[1],
           R: s[3] * rangeFactor(),
           spread: evo,
+          fuse: variant.fuse,
         });
       sfx('shot');
       game.p.cd[k] = s[2] * mulC();

@@ -229,7 +229,9 @@ export const STATUS = {
    as strong as the original. Every id exists only once.
    c: colour of the picture. times: factors for the fields of the weapon, plus: what is added to them.
    The rest is independent of the level. size: factor for how big the weapon is drawn and how far it hits,
-   spread and flight: factors for the angle and the range of the confetti, circle: confetti in all directions. */
+   spread and flight: factors for the angle and the range of the confetti, circle: confetti in all directions,
+   speed: factor for how fast the chair rolls, aims: the bursts go to the nearest enemy instead of the way you walk,
+   fuse: factor for the seconds until a note bursts. */
 export const VARIANT_PRICE = 300;
 export const VARIANTS = {
   stapler: {
@@ -257,6 +259,52 @@ export const VARIANTS = {
   spill: {
     ristretto: { c: '#d0584a', times: { reach: 0.8, dmg: 2.6 } },
     filter: { c: '#d9b26a', times: { reach: 1.35, dmg: 0.65, duration: 1.2 } },
+  },
+  chair: {
+    stool: {
+      c: '#5fb573',
+      times: { dmg: 0.85, size: 0.7 },
+      plus: { bounces: 2 },
+      speed: 1.4,
+    },
+    wing: {
+      c: '#a06ac8',
+      times: { dmg: 1.2, size: 1.5 },
+      plus: { bounces: -1 },
+      speed: 0.65,
+    },
+  },
+  mail: {
+    urgent: { c: '#e0604a', times: { reach: 0.75, dmg: 0.7, cd: 0.55 } },
+    newsletter: { c: '#5b8bd0', times: { reach: 1.3, dmg: 1.4, cd: 1.7 } },
+  },
+  laser: {
+    pointer: { c: '#d9a04a', times: { reach: 0.65, dmg: 1.7 } },
+    crossline: { c: '#4fc06a', times: { count: 2, dmg: 0.55 } },
+  },
+  rubberband: {
+    canning: { c: '#d0584a', times: { dmg: 1.6 }, plus: { jumps: -1 } },
+    hairtie: { c: '#a06ac8', times: { dmg: 0.7 }, plus: { jumps: 3 } },
+  },
+  plant: {
+    cactus: { c: '#d9b23a', times: { reach: 0.75, dmg: 0.9 }, plus: { targets: 3 } },
+    ivy: { c: '#4fa0a8', times: { reach: 1.3, dmg: 1.1 }, plus: { targets: -1 } },
+  },
+  blaster: {
+    precision: { c: '#5b8bd0', times: { count: 0.6, dmg: 1.5 }, aims: true },
+    bouncy: { c: '#e58ac0', times: { dmg: 0.75 }, plus: { bounces: 2 } },
+  },
+  briefcase: {
+    hardshell: { c: '#5b8bd0', times: { size: 1.3, reach: 0.7, dmg: 1.5, cd: 1.2 } },
+    laptop: { c: '#8a8fa0', times: { size: 0.85, reach: 1.3, dmg: 0.7, cd: 0.7 } },
+  },
+  sticky: {
+    flipchart: { c: '#6fb0e8', times: { reach: 1.4, dmg: 1.2, cd: 1.7 } },
+    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.7 }, fuse: 0.6 },
+  },
+  fan: {
+    handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.6, reach: 0.8, push: 0.5 } },
+    windmachine: { c: '#d9a04a', times: { cd: 1.5, dmg: 1.2, reach: 1.2, push: 1.6 } },
   },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
