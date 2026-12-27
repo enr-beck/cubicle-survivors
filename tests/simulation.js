@@ -2,11 +2,12 @@
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|mailroom|archive|executive|carpark]
                             [--day 0|1|2] [--stress 0-5] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
-                            [--mode day|marathon]
+                            [--variant heavyduty|plier|...] [--mode day|marathon]
                             [--file src/main.js]
    --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
+   --variant rebuilds the starting weapon of the character in the workshop, see VARIANTS in src/data/weapons.js.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
    how much more often the bot won with it. This way every run measures all upgrades at once.
    All characters and upgrades are in src/data/career.js, all targets in src/data/goals.js. */
@@ -16,6 +17,7 @@ import path from 'node:path';
 import load from './environment.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.js';
 import { PLACES } from '../src/data/days.js';
+import { VARIANTS } from '../src/data/weapons.js';
 import { GOALS, STAKES } from '../src/data/goals.js';
 
 const DEFAULTS = {
@@ -28,6 +30,7 @@ const DEFAULTS = {
   weapons: 'all',
   upgrades: 'none',
   goal: 'none',
+  variant: 'none',
   mode: 'day',
   file: path.join(import.meta.dirname, '..', 'src', 'main.js'),
 };
@@ -74,6 +77,8 @@ function parseOptions(args) {
   if (!/^[1-9]\d*$/.test(o.rounds))
     throw new Error('--rounds must be a whole number of at least 1');
   parseUpgrades(o.upgrades);
+  if (o.variant !== 'none' && !VARIANTS[CHARACTERS[o.character].w]?.[o.variant])
+    throw new Error(`${o.character} has no variant ${o.variant}`);
   return o;
 }
 
@@ -91,6 +96,10 @@ async function runPart(o) {
       place: o.place,
       upgrades: parseUpgrades(o.upgrades),
       money: STAKES[0],
+      variants: {
+        owned: [],
+        chosen: o.variant === 'none' ? {} : { [CHARACTERS[o.character].w]: o.variant },
+      },
       goal: o.goal === 'none' ? null : { k: o.goal, stake: STAKES[0] },
       achievements:
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
@@ -130,7 +139,7 @@ async function distribute(o) {
   const times = all.map((e) => e.seconds).sort((a, b) => a - b),
     wins = all.filter((e) => e.won).length;
   console.log(
-    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}`,
+    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}`,
   );
   console.log(
     `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,

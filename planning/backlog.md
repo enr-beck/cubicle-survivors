@@ -24,7 +24,7 @@ Seven floors are intended, each with a special feature of its own in the room. M
 
 ## Workshop for starting weapons
 You build variants of your own starting weapon, for example a slow but powerful stapler.
-Planned in [phase 006](phase-006-workshop.md), waiting for Enrico's confirmation.
+The first four weapons are built, the other nine follow in [phase 006](phase-006-workshop.md).
 
 ## Shared leaderboard for the daily shift
 In progress, see [phase 007](phase-007-leaderboard.md).

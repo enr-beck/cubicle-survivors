@@ -2,10 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.109] - 2026-12-27
+## [0.1.110] - 2026-12-27
 
 ### Geändert
 - Der Serverraum ist etwas leichter: Gegner haben dort rund 7 % weniger Leben, Bosse bleiben gleich. Er war schwerer geworden als gedacht.
+
+## [0.1.109] - 2026-12-27
+
+### Neu
+- Werkstatt im Personalbüro unter „Team“: Sobald du mit einer Figur einen Tag überstanden hast, kannst du dort ihre Startwaffe umbauen. Jede Variante kostet einmal 300 €, danach wechselst du gratis. Varianten spielen sich anders, sind aber etwa gleich stark. In der täglichen Schicht zählen sie nicht.
+- Die ersten vier Waffen haben je zwei Varianten: Blockhefter und Klammeraffe, Espressotassen und Literbecher, Einzellocher und Konfettikanone, Ristretto und Filterkaffee.
 
 ## [0.1.107] - 2026-12-27
 

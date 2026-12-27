@@ -200,6 +200,31 @@ export default {
     reward: 'Reward: ',
     weaponWithGear: (weapon, gear) => weapon + ' with ' + gear,
   },
+  /* Workshop: variants of the starting weapon */
+  workshop: {
+    title: (weapon) => 'Workshop: ' + weapon,
+    hint: 'Every variant plays differently but is about as strong. It only applies to your own starting weapon, not in the daily shift.',
+    locked: (character) => 'Opens once you survive a day with this character: ' + character + '.',
+    active: 'Ready for work',
+    closed: 'Closed',
+    share: (n, unit) => n + '% ' + unit,
+  },
+  variants: {
+    heavyduty: {
+      name: 'Heavy-Duty Stapler',
+      text: 'Slow, but every staple goes through whole rows.',
+    },
+    plier: { name: 'Plier Stapler', text: 'Fires quickly, but the staples are weak.' },
+    espresso: { name: 'Espresso Cups', text: 'Circle fast and close around you.' },
+    jumbo: { name: 'Jumbo Mugs', text: 'Circle slowly in a wide arc and hit hard.' },
+    singlehole: {
+      name: 'Single-Hole Punch',
+      text: 'A narrow jet of confetti that reaches far. Aim well!',
+    },
+    confetti: { name: 'Confetti Cannon', text: 'Scatters confetti in all directions.' },
+    ristretto: { name: 'Ristretto', text: 'Small puddles, but very hot.' },
+    filter: { name: 'Filter Coffee', text: 'Large puddles that last long and burn weakly.' },
+  },
   /* Statistics about the runs played */
   statistics: {
     hint: (limit, clock) =>
@@ -838,7 +863,7 @@ ${r.points} points on attempt ${r.attempt}`,
       evolved: 'Thermos Flasks',
       units: ['mug', 'mugs'],
       text: 'Two mugs circle around you.',
-      evolvedText: 'Eight flasks keep everything at bay.',
+      evolvedText: 'Full flasks keep everything at bay.',
     },
     punch: {
       name: 'Hole Punch',

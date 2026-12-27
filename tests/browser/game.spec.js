@@ -1,12 +1,20 @@
 /* Starts the built game in a real browser and operates it like a human.
    tests/check.js checks game rules, this is about startup, controls, storage and display. */
 import { test, expect } from './fixtures.js';
-import { WEAP } from '../../src/data/weapons.js';
+import { CHARACTERS } from '../../src/data/career.js';
+import { VARIANTS, WEAP } from '../../src/data/weapons.js';
 import de from '../../src/lang/de.js';
 import en from '../../src/lang/en.js';
 import es from '../../src/lang/es.js';
 import fr from '../../src/lang/fr.js';
 import { findTextProblems } from './readability.js';
+
+/* Characters whose starting weapon has variants in the workshop */
+const VARIED = Object.fromEntries(
+  Object.entries(CHARACTERS)
+    .filter(([, { w }]) => VARIANTS[w])
+    .map(([k, { w }]) => [k, w]),
+);
 
 test('Game starts, the run is going and the player moves', async ({
   page,
@@ -233,6 +241,20 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     }, [texts.achievements, texts.characters, texts.upgrades].map(Object.keys));
     await press(page.locator('#title .toshop'));
     await officeReadable(texts.office.choose);
+    /* Workshop: closed without a win, then every variant for sale. Buying one selects it. */
+    await readable('#workshop', texts.workshop.closed);
+    await page.evaluate(() => (window.test.S.winners = [...window.test.S.owned]));
+    for (const [character, weapon] of Object.entries(VARIED)) {
+      await press(page.locator('#character-' + character));
+      await readable('#workshop', texts.weapons[weapon].name);
+      await expect(page.locator('#variants button')).toHaveCount(3);
+    }
+    await press(page.locator('#character-hero'));
+    await press(page.locator('#variant-plier'));
+    await expect(page.locator('#variant-plier')).toHaveAttribute('aria-pressed', 'true');
+    await readable('#workshop', texts.workshop.active);
+    await press(page.locator('#variant-none'));
+    await expect(page.locator('#variant-none')).toHaveAttribute('aria-pressed', 'true');
     await press(page.locator('#tab-achievements'));
     await press(page.locator('#statisticsDetails summary'));
     await readable('#statistics', texts.statistics.attempts);

@@ -203,6 +203,32 @@ export default {
     reward: 'Belohnung: ',
     weaponWithGear: (weapon, gear) => weapon + ' mit ' + gear,
   },
+  /* Workshop: variants of the starting weapon */
+  workshop: {
+    title: (weapon) => 'Werkstatt: ' + weapon,
+    hint: 'Jeder Umbau spielt sich anders, ist aber etwa gleich stark. Er gilt nur für die eigene Startwaffe, nicht in der täglichen Schicht.',
+    locked: (character) =>
+      'Öffnet, sobald du mit dieser Figur einen Tag überstehst: ' + character + '.',
+    active: 'Einsatzbereit',
+    closed: 'Noch zu',
+    share: (n, unit) => n + ' % ' + unit,
+  },
+  variants: {
+    heavyduty: {
+      name: 'Blockhefter',
+      text: 'Langsam, aber jede Klammer geht durch ganze Reihen.',
+    },
+    plier: { name: 'Klammeraffe', text: 'Schießt schnell, dafür mit schwachen Klammern.' },
+    espresso: { name: 'Espressotassen', text: 'Kreisen schnell und dicht um dich herum.' },
+    jumbo: { name: 'Literbecher', text: 'Kreisen langsam in weitem Bogen und treffen hart.' },
+    singlehole: {
+      name: 'Einzellocher',
+      text: 'Schmaler Strahl aus Konfetti, der weit reicht. Gut zielen!',
+    },
+    confetti: { name: 'Konfettikanone', text: 'Streut Konfetti in alle Richtungen.' },
+    ristretto: { name: 'Ristretto', text: 'Kleine Pfützen, aber sehr heiß.' },
+    filter: { name: 'Filterkaffee', text: 'Große Pfützen, die lange bleiben und schwach brennen.' },
+  },
   /* Statistics about the runs played */
   statistics: {
     hint: (limit, clock) =>
@@ -861,7 +887,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       evolved: 'Thermoskannen',
       units: ['Tasse', 'Tassen'],
       text: 'Zwei Tassen kreisen um dich.',
-      evolvedText: 'Acht Kannen halten alles auf Abstand.',
+      evolvedText: 'Volle Kannen halten alles auf Abstand.',
     },
     punch: {
       name: 'Locher',

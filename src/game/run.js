@@ -9,6 +9,7 @@ import { texts } from '../i18n.js';
 import { show } from '../ui/screens.js';
 import { offer } from '../ui/offers.js';
 import { slots } from '../ui/equipment.js';
+import { chosenVariant } from './variants.js';
 import { currentStress } from './stress.js';
 import { startGoal } from './goals.js';
 import { startMarathon } from './marathon.js';
@@ -47,6 +48,8 @@ export function reset(d, marathon = false) {
   game.character = CHARACTERS[h.character];
   game.day = DAY_TYPES[marathon ? 0 : h.day];
   game.place = h.place;
+  /* Like all purchases, variants don't count in the daily shift */
+  game.variant = d ? '' : chosenVariant(game.character.w);
   /* The daily shift is the same for everyone, otherwise the two bosses take turns */
   game.alternate = d ? seededRandom(d.d + 'boss')() < 0.5 : S.alternate;
   game.stress = d || marathon ? 0 : currentStress();

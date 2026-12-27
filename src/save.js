@@ -3,6 +3,7 @@ import { max, floor, clamp } from './util.js';
 import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 import { FOE } from './data/foes.js';
+import { VARIANTS } from './data/weapons.js';
 import { LOOKS } from './data/looks.js';
 import { GOALS, STAKES } from './data/goals.js';
 import { ROUND_LIMIT } from './data/statistics.js';
@@ -56,6 +57,8 @@ export function loadCareer() {
     maxStress: {},
     /* outfits and floor coverings bought, outfit worn and floor covering per floor */
     looks: { owned: [], outfit: '', floors: {} },
+    /* variants of the starting weapons bought and the one chosen per weapon, see src/game/variants.js */
+    variants: { owned: [], chosen: {} },
     /* Performance target for the next day: target k and stake */
     goal: null,
     /* runs played for the statistics, see src/game/statistics.js */
@@ -96,6 +99,13 @@ export function loadCareer() {
       const usable = (kind, k) => Object.hasOwn(LOOKS[kind], k) && S.looks.owned.includes(k);
       if (usable('outfit', outfit)) S.looks.outfit = outfit;
       for (const k in PLACES) if (usable('floor', floors?.[k])) S.looks.floors[k] = floors[k];
+      const { owned: bought, chosen } = o.variants || {};
+      for (const weapon in VARIANTS)
+        for (const id in VARIANTS[weapon]) {
+          if (!bought?.includes?.(id)) continue;
+          S.variants.owned.push(id);
+          if (chosen?.[weapon] === id) S.variants.chosen[weapon] = id;
+        }
       const { beaten, t } = o.marathon || {};
       if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
         S.marathon = { beaten, t };

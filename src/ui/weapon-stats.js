@@ -12,7 +12,12 @@ import {
   rangeFactor,
   sizeFactor,
 } from '../state.js';
+import { variantId, weaponLevel } from '../game/variants.js';
 import { formatNumber, texts } from '../i18n.js';
+
+/* Name of a weapon you carry: that of its variant until it is promoted */
+export const weaponName = (k, evolved = false) =>
+  evolved ? texts.weapons[k].evolved : (texts.variants[variantId(k)] || texts.weapons[k]).name;
 
 /* Weapons whose projectiles hit once more with the paper clip chain, and those with a fixed reach,
    see src/game/attacks.js */
@@ -42,8 +47,8 @@ const rounded = (field, n) =>
 
 /* All values of a weapon at its current level: { field, base, value }, base is without any bonuses */
 export function weaponValues(k) {
-  const { fields, s, pause, pauseShare } = WEAP[k],
-    values = s[game.p.w[k] - 1],
+  const { fields, pause, pauseShare } = WEAP[k],
+    values = weaponLevel(k, game.p.w[k]),
     raw = Object.fromEntries(
       fields.map((field, i) => [field, values[i]]).filter(([, n]) => n !== undefined),
     );

@@ -61,7 +61,8 @@ import {
   VIRUS,
 } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
-import { FAN, WEAP } from '../data/weapons.js';
+import { FAN } from '../data/weapons.js';
+import { variantOf, weaponLevel } from '../game/variants.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
@@ -2364,20 +2365,28 @@ export function draw(t) {
     if (left > 0 && left < 0.35) put(k, 0, q.x, q.y + 16 - (left / 0.35) * 300, left * 2);
   if (game.p.w.mugs) {
     const l = game.p.w.mugs - 1,
-      s = WEAP.mugs.s[l];
+      s = weaponLevel('mugs', l + 1),
+      { size: big = 1, c: tint } = variantOf('mugs');
     for (let i = 0; i < s[0]; i++) {
       const q = game.p.spin + (i / s[0]) * TAU,
         x = game.p.x + cos(q) * s[2],
         y = game.p.y + sin(q) * s[2];
       shade(x, y + 17, 11);
-      putMid(l === 5 ? 'thermo' : 'mug', x, y, sin(t * 6 + i) * 0.2, l === 5 ? 0.95 : 0.85);
+      putMid(
+        l === 5 ? 'thermo' : 'mug',
+        x,
+        y,
+        sin(t * 6 + i) * 0.2,
+        (l === 5 ? 0.95 : 0.85) * big,
+        tint,
+      );
       if (l === 5) light(x, y, 38, '#ffd94a', 0.4);
       steam(x, y - 12, t + i, 0.55, 0.9);
     }
   }
   if (game.p.w.laser && game.p.lasT > 0) {
     const l = game.p.w.laser - 1,
-      q = WEAP.laser.s[l],
+      q = weaponLevel('laser', l + 1),
       R = q[2] * rangeFactor();
     for (let i = 0; i < q[0]; i++) {
       const c = game.p.las + (i / q[0]) * TAU,

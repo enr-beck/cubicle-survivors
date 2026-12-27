@@ -225,6 +225,40 @@ export const STATUS = {
   scalded: { by: 'spill', weapons: ['plant', 'laser'], last: 2, burn: 0.3, every: 0.5 },
   confused: { by: 'mail', weapons: ['rubberband', 'chair'], last: 1 },
 };
+/* Workshop: variants of the starting weapons, see src/game/variants.js. They play differently but are meant to be
+   as strong as the original. Every id exists only once.
+   c: colour of the picture. times: factors for the fields of the weapon, plus: what is added to them.
+   The rest is independent of the level. size: factor for how big the weapon is drawn and how far it hits,
+   spread and flight: factors for the angle and the range of the confetti, circle: confetti in all directions. */
+export const VARIANT_PRICE = 300;
+export const VARIANTS = {
+  stapler: {
+    heavyduty: { c: '#5b8bd0', times: { dmg: 2.2, cd: 2 }, plus: { pierce: 2 }, size: 1.5 },
+    plier: { c: '#5fb573', times: { dmg: 0.58, cd: 0.6 }, size: 0.8 },
+  },
+  mugs: {
+    espresso: {
+      c: '#b9825a',
+      times: { reach: 0.85, spin: 1.5 },
+      plus: { count: 1 },
+      size: 0.8,
+    },
+    jumbo: {
+      c: '#7fb8e8',
+      times: { reach: 1.25, spin: 0.6, dmg: 1.2 },
+      plus: { count: -1 },
+      size: 1.15,
+    },
+  },
+  punch: {
+    singlehole: { c: '#5fb573', times: { count: 0.6, dmg: 1.5 }, spread: 0.3, flight: 1.5 },
+    confetti: { c: '#e58ac0', times: { count: 1.2, cd: 1.5 }, circle: true },
+  },
+  spill: {
+    ristretto: { c: '#d0584a', times: { reach: 0.8, dmg: 2.6 } },
+    filter: { c: '#d9b26a', times: { reach: 1.35, dmg: 0.65, duration: 1.2 } },
+  },
+};
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
    push (knockback of all weapons) and crit (chance),
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */

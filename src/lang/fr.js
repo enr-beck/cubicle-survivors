@@ -204,6 +204,35 @@ export default {
     reward: 'Récompense : ',
     weaponWithGear: (weapon, gear) => weapon + ' avec ' + gear,
   },
+  /* Workshop: variants of the starting weapon */
+  workshop: {
+    title: (weapon) => 'Atelier : ' + weapon,
+    hint: 'Chaque variante se joue autrement, mais reste à peu près aussi forte. Elle ne vaut que pour ta propre arme de départ, pas dans le service du jour.',
+    locked: (character) =>
+      'Ouvre dès que tu survis à une journée avec ce personnage : ' + character + '.',
+    active: 'Prête à servir',
+    closed: 'Fermé',
+    share: (n, unit) => n + ' % ' + unit,
+  },
+  variants: {
+    heavyduty: {
+      name: 'Agrafeuse grande capacité',
+      text: 'Lente, mais chaque agrafe traverse des rangées entières.',
+    },
+    plier: { name: 'Pince agrafeuse', text: 'Tire vite, mais les agrafes sont faibles.' },
+    espresso: { name: 'Tasses à expresso', text: 'Tournent vite et tout près de toi.' },
+    jumbo: { name: 'Mugs géants', text: 'Tournent lentement en large cercle et frappent fort.' },
+    singlehole: {
+      name: 'Perforatrice un trou',
+      text: 'Un jet étroit de confettis qui va loin. Vise bien !',
+    },
+    confetti: {
+      name: 'Canon à confettis',
+      text: 'Projette des confettis dans toutes les directions.',
+    },
+    ristretto: { name: 'Ristretto', text: 'Petites flaques, mais très chaudes.' },
+    filter: { name: 'Café filtre', text: 'Grandes flaques qui durent longtemps et brûlent peu.' },
+  },
   /* Statistics about the runs played */
   statistics: {
     hint: (limit, clock) =>
@@ -890,7 +919,7 @@ ${r.points} points, tentative ${r.attempt}`,
       evolved: 'Thermos',
       units: ['tasse', 'tasses'],
       text: 'Deux tasses tournent autour de toi.',
-      evolvedText: 'Huit thermos tiennent tout à distance.',
+      evolvedText: 'Des thermos pleins tiennent tout à distance.',
     },
     punch: {
       name: 'Perforatrice',
