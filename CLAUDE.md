@@ -45,7 +45,7 @@
 - `public/`: manifest and app icons, copied into the build unchanged
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
 - `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard
-- `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `tests/server.js` checks it
+- `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `.github/workflows/monitor-leaderboard.yml` watches it, `tests/server.js` checks it
 - `tests/check.js`: fast checks of the game rules. For the bot's full workdays it starts `tests/day.js` in a separate process per floor
 - `tests/simulation.js`: measures difficulty, using the bot from `tests/bot.js`
 - `tests/environment.js`: loads the game in Node, with stand-ins for screen, sound and storage

@@ -462,6 +462,36 @@ const CHECKS = {
       }
     });
   },
+
+  async 'The monitoring reports a missing service and a missing or old backup'() {
+    const hour = 60 * 60 * 1000;
+    let answer;
+    const health = createServer((_, response) => {
+      response.statusCode = answer.code || 200;
+      response.end(answer.text ?? JSON.stringify({ status: 'ok', version: 'v', ...answer }));
+    });
+    await new Promise((ok) => health.listen(0, '127.0.0.1', ok));
+    const { execFile } = await import('node:child_process'),
+      url = 'http://127.0.0.1:' + health.address().port;
+    const monitor = (next, address = url) => {
+      answer = next;
+      const script = path.join(import.meta.dirname, '../server/deploy/monitor.sh'),
+        env = { ...process.env, MONITOR_WAIT: '0', no_proxy: '127.0.0.1' };
+      return new Promise((ok) => execFile('bash', [script, address], { env }, (e) => ok(!e)));
+    };
+    const copy = (hours, ok = true) => ({ lastBackup: { ok, at: Date.now() - hours * hour } });
+    try {
+      assert(await monitor(copy(25)), 'a backup from yesterday is fine');
+      assert(!(await monitor(copy(31))), 'old backup');
+      assert(!(await monitor(copy(1, false))), 'failed backup');
+      assert(!(await monitor({ lastBackup: null })), 'no backup');
+      assert(!(await monitor({ code: 503, ...copy(1) })), 'database');
+      assert(!(await monitor({ text: '<html>' })), 'another page');
+    } finally {
+      await new Promise((ok) => health.close(ok));
+    }
+    assert(!(await monitor({}, url)), 'unreachable');
+  },
 };
 
 let failures = 0;
