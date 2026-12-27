@@ -173,7 +173,7 @@ So the weakening changes little: anyone who has bought everything has it easy ev
 They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.js`.
 
 - **Name:** not "overtime", that already means playing on after the win.
-- **Drawbacks add up:** 1 half the healing, 2 enemies deal 40% more damage, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health. Bosses keep their full thousands.
+- **Drawbacks add up:** 1 half the healing, 2 enemies deal 40% more damage, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health, 6 an elite enemy every minute that makes others around it hurry, 7 twice as many waves of enemies and 30% more damage, 8 bosses below 75% health send out rings of letters and enemies deal another 20% more damage. Bosses keep their full thousands.
 - **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
 - **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
 - **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.
@@ -203,6 +203,14 @@ The mail room and the archive came later, there it is 13 of 60 and 5 of 60.
 With the [extra effects for weak upgrades](#extra-effects-for-weak-upgrades) it is a little easier again.
 
 Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
+
+### Stress 6 to 8
+Smart bot, clerk, all upgrades, end of quarter, open-plan office, stapler at tier III, on 2026-12-27. The aim for level 8 was the difficulty of level 5 without a tier (43 of 100):
+
+- **Level 5** with tier III: 70 of 100.
+- **First values** of level 8 (elite every 90 seconds, twice as many events, rings below half the health): 69 of 100. Events help the player more than they hurt: the fire alarm scatters enemies, the power cut slows them down and the cake heals. So level 7 brings waves instead.
+- **Stronger elites and rings, waves instead of events:** level 6 70 of 100, level 8 64 of 100. For the bot elites, waves and rings alone change little, it dodges well. Damage makes the difference, so levels 7 and 8 bring some of it too. Humans will probably find the new attacks harder than the bot does.
+- **Current values:** level 8 87 of 200 (44%). Levels 6 and 7 have not been measured with them, and neither have other floors and weapons.
 
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
@@ -443,7 +451,7 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Strength of tier II:** Smart bot, normal day in the open-plan office, no purchases, measured on 2026-12-27: stapler 92 of 160 wins with tier II, 68 of 160 without. Mugs 42 of 100 with, 32 of 100 without. The standard error of the difference is about 6 to 7 percentage points. That is already about what phase 008 plans for tier III, so tier III should mainly play differently and add little strength.
 - **Tier II at stress 5:** End of quarter with all upgrades, stapler, open-plan office: 70 of 100 wins with tier II, 43 of 100 without. So fully developed saves need stress levels 6 to 8 (step 4 of phase 008).
 - **Tier III:** 20 pieces of both materials and 3 golden stamps. Same damage and pauses as tier II, because that one is already strong, plus an effect of its own per weapon (`SPECIALS`). It lasts for all levels including the promotion and works with every variant.
-- **Strength of tier III:** Smart bot, normal day in the open-plan office, no purchases, originals from the workshop, 100 runs each on 2026-12-27, wins without a tier and with tier III: hole punch 34 and 51, spilled coffee 33 and 52, office chair 52 and 72, laser 44 and 58, rubber band 36 and 59. With the stapler 56 (68 of 160 without), with the mugs 47 (32 without). The standard error of a difference is about 7 percentage points. The mass email first had a second wave after every third one and won 63 instead of 34, with every fifth one 59. So most of it comes from the damage and pauses of tier II, not from the effect.
+- **Strength of tier III:** Smart bot, normal day in the open-plan office, no purchases, originals from the workshop, 100 runs each on 2026-12-27, wins without a tier and with tier III: hole punch 34 and 51, spilled coffee 33 and 52, office chair 52 and 72, laser 44 and 58, rubber band 36 and 59. With the stapler 56 (68 of 160 without), with the mugs 47 (32 without). The standard error of a difference is about 7 percentage points. The mass email first had a second wave after every third one and won 63 instead of 34, with every fifth one 59. So most of it comes from the damage and pauses of tier II, not from the effect. Potted plant 38 and 60, foam blaster 47 and 68, briefcase 46 and 54, sticky notes 52 and 74.
 - **Achievements:** six for materials and tiers (idea by Enrico, 2026-12-27, names, conditions and rewards are suggestions by Claude): first find spot €100, material from every floor €400, first golden stamp €300, first tier I €100, first tier III €500, all weapons at tier III €1,000. Used up materials stay in the save with 0, so they still count for "Stocktaking".
 
 ## Floors

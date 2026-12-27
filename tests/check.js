@@ -188,6 +188,8 @@ const { pickLook, currentLook } = await import('../src/game/looks.js');
 const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
   await import('../src/data/materials.js');
 const { isDazzling, mugReach, special } = await import('../src/game/specials.js');
+const { RING_HALF, ringAngles, ringGaps, spawnElite, updateOverload } =
+  await import('../src/game/overload.js');
 const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.js');
 const { findPlace } = await import('../src/game/materials.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -2416,7 +2418,7 @@ const CHECKS = {
     }
     /* The choice stays, but only counts as far as the floor allows */
     S.place = 'server';
-    assert.deepStrictEqual([S.stress, currentStress()], [5, 0]);
+    assert.deepStrictEqual([S.stress, currentStress()], [DAYS.STRESS.length, 0]);
     /* A loss unlocks nothing */
     S.maxStress = { office: 2 };
     startAs('hero', { stress: 2 });
@@ -2493,6 +2495,101 @@ const CHECKS = {
           for (const e of [...main]) if (!e.dead) hit(e, 1e9);
           assert.strictEqual(game.won, true);
         }
+    Object.assign(test.S, { stress: 0, maxStress: {} });
+  },
+  'Stress 6: every minute an elite enemy comes and leaves one material behind'() {
+    const { S } = test,
+      { hp, size, dm, never } = DAYS.ELITE,
+      { elite: every } = DAYS.STRESS[5];
+    for (const [stress, count] of [
+      [5, 0],
+      [6, 1],
+    ]) {
+      startAs('hero', { stress, maxStress: { office: 8 }, materials: {} });
+      game.p.w = {};
+      game.p.inv = game.p.need = 1e9;
+      const elites = () => game.foes.filter((e) => e.elite);
+      for (let i = 0; i < every * 30 - 30; i++) test.update(1 / 30);
+      assert.strictEqual(elites().length, 0);
+      for (let i = 0; i < 60; i++) test.update(1 / 30);
+      assert.strictEqual(elites().length, count);
+      if (!count) continue;
+      const [e] = elites();
+      assert(!e.f.boss && !never.includes(e.role));
+      assert(Math.abs(e.r - e.f.r * size) < 1e-9);
+      /* bigger damage than the same enemy without the rim */
+      game.foes = [e];
+      const lost = [true, false].map((elite) => {
+        Object.assign(e, { elite, x: game.p.x, y: game.p.y });
+        Object.assign(game.p, { inv: 0, hp: 100 });
+        step();
+        return 100 - game.p.hp;
+      });
+      assert(Math.abs(lost[0] / lost[1] - dm) < 0.01);
+      e.elite = true;
+      hit(e, 1e9);
+      step();
+      assert.strictEqual(S.materials.clips, 1);
+      /* health: several times as much as an ordinary one at the same time */
+      game.T = 30;
+      const plain = spawn('note').hp,
+        strong = spawnElite();
+      assert.strictEqual(strong.k, 'note');
+      assert(Math.abs(strong.hp / plain - hp) < 1e-9);
+      /* drives others on */
+      const slow = spawn('binder', strong.x + 100, strong.y);
+      step();
+      assert(slow.haste > 0);
+      /* nothing in overtime */
+      game.won = true;
+      hit(strong, 1e9);
+      step();
+      assert.strictEqual(S.materials.clips, 1);
+    }
+    Object.assign(S, { stress: 0, maxStress: {}, materials: {} });
+  },
+  'Stress 7: waves of enemies come twice as often'() {
+    const pause = (stress) => {
+      startAs('hero', { stress, maxStress: { office: 8 } });
+      game.rushT = 0;
+      step();
+      return game.rushT;
+    };
+    assert(Math.abs(pause(7) / pause(6) - 0.5) < 1e-9);
+    Object.assign(test.S, { stress: 0, maxStress: {} });
+  },
+  'Stress 8: bosses below half their health send out rings of letters with gaps to slip through'() {
+    const { n, gaps, wide, every, warn } = DAYS.LETTERS;
+    const angles = ringAngles(0);
+    assert.strictEqual(angles.length, n - gaps * wide);
+    for (const a of ringGaps(0))
+      for (const b of angles) {
+        const off = Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+        assert(off > RING_HALF - 1e-9, 'gap');
+      }
+    const letters = (place, k, stress, health) => {
+      startAs('hero', { stress, place, maxStress: { [place]: 8 } });
+      Object.assign(game.p, { w: {}, inv: 1e9 });
+      const e = spawn(k, 400, 0);
+      e.hp = e.mh * health;
+      let seen = 0,
+        warned = 0;
+      for (let i = 0; i < (every + warn + 1) * 30; i++) {
+        const before = game.bad.length;
+        updateOverload(1 / 30);
+        if (e.ring?.warned) warned++;
+        if (game.bad.length > before) seen++;
+      }
+      assert(game.bad.every((b) => b.k === 'notice'));
+      return [seen, warned >= warn * 30 - 2];
+    };
+    assert.deepStrictEqual(letters('office', 'manager', 7, 0.4), [0, false]);
+    assert.deepStrictEqual(letters('office', 'manager', 8, 0.8), [0, false]);
+    /* one shared attack for every boss */
+    for (const { k, place } of MARATHON_BOSSES) {
+      const [seen, warned] = letters(place, k, 8, 0.4);
+      assert(seen >= 1 && warned, k);
+    }
     Object.assign(test.S, { stress: 0, maxStress: {} });
   },
   'Marathon: every boss once, on its own floor, without reinforcements, and only the last one wins'() {
@@ -3335,7 +3432,7 @@ const CHECKS = {
       ['office', 'clips'],
       ['executive', 'goldleaf'],
     ])
-      for (const stress of [0, 2, 3, 5]) {
+      for (const stress of [0, 2, 3, 5, 6]) {
         startAs('hero', { place, stress, maxStress: { [place]: stress } });
         S.materials = {};
         const bosses = DAYS.PLACES[place].bosses || { printer: 'printer', meeting: 'meeting' };
@@ -3349,7 +3446,7 @@ const CHECKS = {
         step();
         assert.deepStrictEqual(
           S.materials,
-          stress < 3 ? { [material]: 4 } : { [material]: 4, goldstamp: 1 },
+          stress < 3 ? { [material]: 4 } : { [material]: 4, goldstamp: stress < 6 ? 1 : 2 },
           place + stress,
         );
       }

@@ -108,15 +108,16 @@ export function putShadow(k, x, y, sx = 1, sy = 1, outfit = '') {
   g.restore();
 }
 
-/* White shape for the moment of a hit. It is that short that a coarse one is enough. */
-function silhouette(s) {
-  if (s.white) return s.white;
+/* Shape in one colour: white for the moment of a hit, gold for the rim of elite enemies. A coarse one is enough. */
+const LOOK_COLORS = { white: '#fff', gold: '#ffc629' };
+function silhouette(s, look = 'white') {
+  if (s[look]) return s[look];
   const [b, d] = canvas(s.w, s.h);
   d.drawImage(s.a, 0, 0, b.width, b.height);
   d.globalCompositeOperation = 'source-in';
-  d.fillStyle = '#fff';
+  d.fillStyle = LOOK_COLORS[look];
   d.fillRect(0, 0, b.width, b.height);
-  return (s.white = b);
+  return (s[look] = b);
 }
 
 /* Black and white version for the copies made by the copier, only drawn when needed */
@@ -132,7 +133,7 @@ function grayscale(s) {
   return (s.gray = c);
 }
 
-/* look: 'white' when hit, 'gray' for copies, or the colour of a variant from the workshop */
+/* look: 'white' when hit, 'gold' for a rim, 'gray' for copies, or the colour of a variant from the workshop */
 export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '') {
   const s = sprite(k, f, outfit);
   g.save();
@@ -140,8 +141,8 @@ export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '')
   if (rot) g.rotate(rot);
   if (sx !== 1 || sy !== 1) g.scale(sx, sy);
   g.drawImage(
-    look === 'white'
-      ? silhouette(s)
+    look in LOOK_COLORS
+      ? silhouette(s, look)
       : look === 'gray'
         ? grayscale(s)
         : look

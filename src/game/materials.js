@@ -1,7 +1,7 @@
 /* Materials: find spots during the day and what bosses leave behind. Everything collected is kept, also after a loss.
    Not in the daily shift, in the boss marathon and in overtime. */
 import { TAU, cos, hypot, rnd, sin } from '../util.js';
-import { BOSS_FINDS, FIND, FINDS, STAMP_STRESS } from '../data/materials.js';
+import { BOSS_FINDS, ELITE_FINDS, FIND, FINDS, STAMP_STRESS } from '../data/materials.js';
 import { PLACES } from '../data/days.js';
 import { S, save } from '../save.js';
 import { game } from '../state.js';
@@ -66,8 +66,13 @@ export function updateFinds(dt) {
 
 /* role: boss of the office whom the defeated one stands in for. A second one with stress brings nothing extra. */
 function bossFinds({ role, x, y }) {
+  if (role === 'elite') {
+    collect(PLACES[game.place].material, ELITE_FINDS, x, y - 40);
+    return;
+  }
   if (!BOSS_FINDS[role] || game.bossFinds.includes(role)) return;
   game.bossFinds.push(role);
   collect(PLACES[game.place].material, BOSS_FINDS[role], x, y - 60);
-  if (role === 'manager' && game.stress >= STAMP_STRESS) collect('goldstamp', 1, x, y - 90);
+  const stamps = STAMP_STRESS.filter((n) => game.stress >= n).length;
+  if (role === 'manager' && stamps) collect('goldstamp', stamps, x, y - 90);
 }
