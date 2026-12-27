@@ -2,14 +2,15 @@
    Every target also requires surviving the day. Texts are in src/lang/.
    The limits were measured with the bot, see planning/decisions.md. */
 export const GOALS = {
-  /* at most this many different weapons, one less than the slots on a workday with fewer of them */
-  weapons: { limit: 2 },
-  /* at most this many different pieces of gear */
+  /* at most this many different weapons, and gear chosen at most this many times. On a workday with fewer slots for weapons one less than
+     those, then gear is free, see src/game/goals.js */
+  weapons: { limit: 2, gear: 4 },
+  /* choose gear at most this many times, a higher level of the same piece counts too */
   gear: { limit: 1 },
   /* never drop below this share of health */
-  health: { limit: 0.7 },
-  /* defeat the final boss before this point in time, 525 is 17:45 */
-  early: { limit: 525 },
+  health: { limit: 0.75 },
+  /* defeat the final boss before this point in time, 510 is 17:30 */
+  early: { limit: 510 },
   /* promote this many weapons, 4 is all you can carry.
      The sales rep only needs 3, and nobody more than the workday has slots, see goalLimit in src/game/goals.js */
   promotions: { limit: 4 },

@@ -552,12 +552,14 @@ export default {
   goals: {
     weapons: {
       name: 'Leichtes Gepäck',
-      text: (n) => (n === 1 ? 'Höchstens eine Waffe.' : 'Höchstens ' + n + ' verschiedene Waffen.'),
+      text: (n, gear) =>
+        n === 1
+          ? 'Höchstens eine Waffe.'
+          : 'Höchstens ' + n + ' Waffen, höchstens ' + gear + '-mal Ausstattung wählen.',
     },
     gear: {
       name: 'Sparkurs',
-      text: (n) =>
-        n === 1 ? 'Höchstens eine Ausstattung.' : 'Höchstens ' + n + ' verschiedene Ausstattungen.',
+      text: (n) => 'Höchstens ' + (n === 1 ? 'einmal' : n + '-mal') + ' Ausstattung wählen.',
     },
     health: { name: 'Gesund bleiben', text: (n) => 'Nie unter ' + n + ' Leben fallen.' },
     early: {

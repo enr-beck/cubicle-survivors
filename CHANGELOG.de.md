@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.157] - 2026-12-27 08:16 UTC - Strengere Zielvereinbarungen
+
+### Geändert
+- „Leichtes Gepäck“ begrenzt jetzt auch die Ausstattung: höchstens 2 Waffen, und höchstens 4-mal Ausstattung wählen. Am Casual Friday bleibt es bei einer Waffe mit beliebiger Ausstattung.
+- Beim „Sparkurs“ darfst du nur noch einmal Ausstattung wählen, auch eine höhere Stufe zählt also mit.
+- „Gesund bleiben“ verlangt 75 statt 70 % Leben, und „Pünktlich raus“ endet um 17:30 statt 17:45 Uhr.
+
 ## [0.1.156] - 2026-12-27 07:31 UTC - Kritischer Schaden
 
 ### Neu

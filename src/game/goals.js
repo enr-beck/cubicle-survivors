@@ -8,12 +8,15 @@ import { say } from './messages.js';
 
 const count = {
   weapons: () => Object.keys(game.p.w).length,
-  gear: () => Object.keys(game.p.p).length,
+  /* every level counts, the same piece twice is two */
+  gear: () => Object.values(game.p.p).reduce((sum, level) => sum + level, 0),
   promotions: () => Object.values(game.p.w).filter((level) => level > 5).length,
 };
+/* How often gear may be chosen next to this many weapons. A single weapon is hard enough, so gear is free then. */
+export const gearNextTo = (weapons) => (weapons > 1 ? GOALS.weapons.gear : Infinity);
 /* When a target can no longer be hit */
 const broken = {
-  weapons: (limit) => count.weapons() > limit,
+  weapons: (limit) => count.weapons() > limit || count.gear() > gearNextTo(limit),
   gear: (limit) => count.gear() > limit,
   health: (limit) => game.p.hp < game.p.mh * limit,
   early: (limit) => game.T >= limit,
@@ -36,6 +39,7 @@ export function goalText(k, character, day) {
   const limit = goalLimit(k, character, day);
   return texts.goals[k].text(
     k === 'health' ? texts.percent(limit * 100) : k === 'early' ? clock(limit) : limit,
+    GOALS[k].gear,
   );
 }
 
@@ -74,6 +78,14 @@ export function settleGoal(win) {
   return goal;
 }
 
+/* How many so far and how many are allowed or needed, weapons and gear together if both are limited */
+function progress(k) {
+  const limit = goalLimit(k);
+  return k === 'weapons' && limit > 1
+    ? [count.weapons() + count.gear(), limit + gearNextTo(limit)]
+    : [count[k](), limit];
+}
+
 /* Progress for the pause menu and the selection when levelling up, empty without an active target */
 export function goalStatus() {
   const { goal } = game;
@@ -82,8 +94,7 @@ export function goalStatus() {
     { name } = texts.goals[goal.k];
   if (goal.status === 'failed') return t.failed(name);
   return (
-    t.current(name, goalText(goal.k)) +
-    (count[goal.k] ? ' ' + t.progress(count[goal.k](), goalLimit(goal.k)) : '')
+    t.current(name, goalText(goal.k)) + (count[goal.k] ? ' ' + t.progress(...progress(goal.k)) : '')
   );
 }
 export const stakeHint = () => {

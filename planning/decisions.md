@@ -242,6 +242,9 @@ The smart bot does not win more often because of it, open-plan office, normal da
 |---|---|---|
 | Project manager, nothing bought | 98 of 200 | 98 of 200 |
 | Clerk, stress 8, all upgrades | 76 of 100 | 75 of 100 |
+| Clerk, nothing bought | 44 of 100 | 49 of 100 |
+
+The standard error of the differences is 5 to 7 percentage points. Measured on version 0.1.151, before the five new [status effects](#status-effects), one of which adds to the chance of critical hits. The other floors were not measured.
 
 ### Earlier measurements
 From before the ten levels, the eight newer upgrades came with version 0.1.44. The first draft was stronger:
@@ -1100,19 +1103,24 @@ Before the workday you stake €100, €250 or €500 on a target. If you hit it
 - **Daily shift:** without a performance target, because it is the same for everyone. One that is already selected stays for the next normal day.
 - **No target "without healing":** You pick up sandwiches by accident while walking, that would be annoying instead of hard.
 
-This is how often the smart bot managed the target and the day, measured with the office clerk on the normal day in the open-plan office with all weapons. New upgrades shift the right column upwards, in that case check `limit` in `src/data/goals.js`. From 50% the stake pays off on average:
+This is how often the smart bot managed the target and the day, measured with the office clerk on the normal day in the open-plan office with all weapons, on version 0.1.156 with all 22 upgrades (2026-12-27). The aim is 50 to 70% with all upgrades. New upgrades shift the right column upwards, in that case check the limits in `src/data/goals.js`. From 50% the stake pays off on average:
 
 | Target | Without upgrades | All upgrades |
 |---|---|---|
-| At most 2 weapons | 14 of 60 | 43 of 60 |
-| At most one piece of gear | 1 of 60 | 28 of 60 |
-| Never below 70% health | 7 of 60 | 43 of 60 |
-| Final boss before 17:45 | 14 of 60 | 40 of 60 |
-| Promote 4 weapons | 22 of 60 | 27 of 60 |
+| At most 2 weapons, choose gear at most 4 times | 1 of 40 | 46 of 80 (58%) |
+| Choose gear at most once | 0 of 40 | 33 of 49 (67%) |
+| Never below 75% health | 0 of 40 | 37 of 54 (69%) |
+| Final boss before 17:30 | 8 of 40 | 36 of 54 (67%) |
+| Promote 4 weapons | 15 of 40 | 38 of 54 (70%) |
 
-With all 21 upgrades on version 0.1.138 (2026-12-27, 40 runs each, in the order of the table): 35, 36, 33, 28 and 30 of 40, so 70 to 90%. That is above the 50 to 70% aimed for. How much of it comes from the seven newer upgrades was not measured, the cards when levelling up changed in between too. The limits are unchanged, stricter ones are still to be measured.
+- **Without upgrades** all but the last two are practically out of reach. They are meant for saves that have bought most of the shop.
+- **Before:** at most 2 weapons with any gear and one piece of gear at any level succeeded in 93 and 82% of the runs (version 0.1.151), 70% health and 17:45 in 76 and 85%.
+- **Health, time and promotions** come from the same runs without a target, because the bot plays no differently for them.
+- **Gear counts by level:** one piece at any level was too easy (82%), none at all too hard (3%). "Choose at most once" lies between them and works for the other characters too (about 64%, three runs each).
+- **Rejected for "Travel light":** a single weapon (clerk 56%, most other characters never), two weapons with only one promoted (82%) or none (16%), two weapons with two different pieces of gear at any level (85%), and choosing gear two or three times (45% each). Four times gives 11 of 18 with the other characters, one run each.
+- **Casual Friday:** "Travel light" stays at one weapon with any gear there, it was at 16 of 40 already.
 
-Apart from "Never below 70% health", the "Without upgrades" column dates from before dismissing, which makes all runs a little easier. The right column applies with the ten levels, but except for "Never below 70% health" still with the weaker Thermos flask (there it was 33 of 60 with it). Before, it was 42, 31, 46, 38 and 35 of 60, the limits stay. With the eight newer upgrades, two targets became stricter: at most 2 pieces of gear succeeded in 55 of 60 runs, never below 50% health in 53 of 60. Rejected: at most one weapon (8 of 60 with the first six upgrades). Measure again with `node tests/simulation.js --goal weapons --upgrades all`.
+Measure again with `node tests/simulation.js --goal weapons --upgrades all`.
 
 ## Controller
 - **Mapping:** left stick or D-pad to move and select, A confirms, B goes back, Start pauses, LB and RB switch tabs in the HR office, the right stick scrolls, Back toggles the sound. Names as on Xbox, on other controllers the position of the buttons counts.
