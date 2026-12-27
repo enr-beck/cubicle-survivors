@@ -2,10 +2,32 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.129] - 2026-12-27
+
+### Neu
+- Stress 6 bis 8: Streber mit goldenem Rand, die andere antreiben und Material hinterlassen, doppelt so viele Gegnerwellen und Bosse, die Kündigungen in alle Richtungen verschicken. Ab Stress 6 hinterlassen Endbosse zwei goldene Stempel.
+
+## [0.1.128] - 2026-12-27
+
+### Neu
+- Reinigungskraft: neue Figur mit dem Wischmopp, einer Nahkampfwaffe, die Gegner im Halbkreis wegwischt. Befördert wird er zur Bohnermaschine, die rundherum wischt und einen nassen Boden hinterlässt, der Gegner bremst. Die Waffe bekommst du, wenn du die Spülmaschine besiegst.
+- Empfangsdame: neue Figur mit der Tischklingel, die Gegner anlockt und dann platzt. Befördert wird sie zum Empfangsgong und schlägt dreimal. Die Empfangsdame darf pro Tag einmal mehr streichen. Die Waffe bekommst du für einen Sieg in der Poststelle.
+- Zwei neue Ausstattungen: Das Warnschild „Rutschgefahr“ bremst Gegner in deiner Nähe, der Besucherausweis schützt dich nach einem Treffer länger.
+- Werkstatt-Varianten für beide Waffen: Besen und Staubwedel, Kuhglocke und Fahrradklingel. Mit Stufe 3 geht jeder vierte Wischer ganz herum, und jeder dritte Wurf mit der Klingel platzt einmal öfter.
+
+### Geändert
+- „Blitzblank“ und „Zurück an Absender“ bringen jetzt die neuen Waffen statt 150 € und 350 €.
+
 ## [0.1.127] - 2026-12-27
 
 ### Neu
-- Stress 6 bis 8: Streber mit goldenem Rand, die Material hinterlassen, doppelt so viele Ereignisse und Bosse, die unter der Hälfte ihres Lebens Kündigungen in alle Richtungen verschicken. Ab Stress 6 hinterlassen Endbosse zwei goldene Stempel.
+- Entwickler: eine neue Figur mit der Gummiente, einer Begleiterin, die selbst zu den Gegnern watschelt und sie anquietscht. Befördert wird daraus der Entenschwarm mit acht Enten. Die Waffe schaltest du frei, indem du den Hacker besiegst.
+- Grafikerin: eine neue Figur mit dem Grafikstift, der beim Laufen eine klebrige Farbspur zieht. Mit der Beförderung zum Füllwerkzeug füllt sich ein geschlossener Kreis und trifft alle darin. Die Waffe schaltest du frei, indem du in der Kantine gewinnst.
+- Zwei Ausstattungen: Mit dem Energydrink lädt die Ausweichrolle schneller, mit der Druckfreigabe machen alle Waffen mehr Schaden an Bossen.
+- Werkstatt: Entenküken und Riesenente für die Gummiente, Fineliner und Breitpinsel für den Grafikstift. Auf Stufe 3 reicht jedes fünfte Quietschen fast doppelt so weit, und jeder zehnte Treffer der Farbspur macht dreifachen Schaden.
+
+### Geändert
+- „Passwort geändert“ und „Aufgegessen“ schalten jetzt die beiden neuen Waffen frei, statt 150 € und 300 € zu bringen.
 
 ## [0.1.126] - 2026-12-27
 

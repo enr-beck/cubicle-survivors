@@ -173,7 +173,7 @@ So the weakening changes little: anyone who has bought everything has it easy ev
 They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.js`.
 
 - **Name:** not "overtime", that already means playing on after the win.
-- **Drawbacks add up:** 1 half the healing, 2 enemies deal 40% more damage, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health, 6 an elite enemy every 90 seconds, 7 twice as many events, 8 bosses below half their health send out rings of letters. Bosses keep their full thousands.
+- **Drawbacks add up:** 1 half the healing, 2 enemies deal 40% more damage, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health, 6 an elite enemy every minute that makes others around it hurry, 7 twice as many waves of enemies and 30% more damage, 8 bosses below 75% health send out rings of letters and enemies deal another 20% more damage. Bosses keep their full thousands.
 - **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
 - **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
 - **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.
@@ -203,6 +203,14 @@ The mail room and the archive came later, there it is 13 of 60 and 5 of 60.
 With the [extra effects for weak upgrades](#extra-effects-for-weak-upgrades) it is a little easier again.
 
 Repeat with `node tests/simulation.js --upgrades all --day 2 --stress 5 --place server`.
+
+### Stress 6 to 8
+Smart bot, clerk, all upgrades, end of quarter, open-plan office, stapler at tier III, on 2026-12-27. The aim for level 8 was the difficulty of level 5 without a tier (43 of 100):
+
+- **Level 5** with tier III: 70 of 100.
+- **First values** of level 8 (elite every 90 seconds, twice as many events, rings below half the health): 69 of 100. Events help the player more than they hurt: the fire alarm scatters enemies, the power cut slows them down and the cake heals. So level 7 brings waves instead.
+- **Stronger elites and rings, waves instead of events:** level 6 70 of 100, level 8 64 of 100. For the bot elites, waves and rings alone change little, it dodges well. Damage makes the difference, so levels 7 and 8 bring some of it too. Humans will probably find the new attacks harder than the bot does.
+- **Current values:** level 8 87 of 200 (44%). Levels 6 and 7 have not been measured with them, and neither have other floors and weapons.
 
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
@@ -443,7 +451,7 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Strength of tier II:** Smart bot, normal day in the open-plan office, no purchases, measured on 2026-12-27: stapler 92 of 160 wins with tier II, 68 of 160 without. Mugs 42 of 100 with, 32 of 100 without. The standard error of the difference is about 6 to 7 percentage points. That is already about what phase 008 plans for tier III, so tier III should mainly play differently and add little strength.
 - **Tier II at stress 5:** End of quarter with all upgrades, stapler, open-plan office: 70 of 100 wins with tier II, 43 of 100 without. So fully developed saves need stress levels 6 to 8 (step 4 of phase 008).
 - **Tier III:** 20 pieces of both materials and 3 golden stamps. Same damage and pauses as tier II, because that one is already strong, plus an effect of its own per weapon (`SPECIALS`). It lasts for all levels including the promotion and works with every variant.
-- **Strength of tier III:** Smart bot, normal day in the open-plan office, no purchases, originals from the workshop, 100 runs each on 2026-12-27, wins without a tier and with tier III: hole punch 34 and 51, spilled coffee 33 and 52, office chair 52 and 72, laser 44 and 58, rubber band 36 and 59. With the stapler 56 (68 of 160 without), with the mugs 47 (32 without). The standard error of a difference is about 7 percentage points. The mass email first had a second wave after every third one and won 63 instead of 34, with every fifth one 59. So most of it comes from the damage and pauses of tier II, not from the effect.
+- **Strength of tier III:** Smart bot, normal day in the open-plan office, no purchases, originals from the workshop, 100 runs each on 2026-12-27, wins without a tier and with tier III: hole punch 34 and 51, spilled coffee 33 and 52, office chair 52 and 72, laser 44 and 58, rubber band 36 and 59. With the stapler 56 (68 of 160 without), with the mugs 47 (32 without). The standard error of a difference is about 7 percentage points. The mass email first had a second wave after every third one and won 63 instead of 34, with every fifth one 59. So most of it comes from the damage and pauses of tier II, not from the effect. Potted plant 38 and 60, foam blaster 47 and 68, briefcase 46 and 54.
 - **Achievements:** six for materials and tiers (idea by Enrico, 2026-12-27, names, conditions and rewards are suggestions by Claude): first find spot €100, material from every floor €400, first golden stamp €300, first tier I €100, first tier III €500, all weapons at tier III €1,000. Used up materials stay in the save with 0, so they still count for "Stocktaking".
 
 ## Floors
@@ -539,7 +547,6 @@ Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The c
 - **Not a status effect:** Only the super weapon freezes, so the card of the fan would promise something it cannot do yet. That is why no weapon deals more damage to frozen enemies.
 - **Unlocking:** winning in the server room, with the existing achievement "Update postponed". It now brings the weapon instead of €250, as with the other weapons. Whoever already has the achievement gets the fan right away.
 - **Building engineer:** 40% more knockback and 5 more health.
-- **More weapons, fewer matches:** With 13 weapons the matching gear turns up less often. Measure that before adding a fourteenth.
 
 Measured with the smart bot, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
 
@@ -549,6 +556,59 @@ Measured with the smart bot, all weapons, without purchases. The differences are
 | Open-plan office | Building engineer | | 39 of 80 (49%) |
 | Server room | Office clerk | 74 of 160 (46%) | 60 of 160 (38%) |
 | Executive floor | Office clerk | 37 of 160 (23%), earlier measurement | 35 of 160 (22%) |
+
+## Rubber duck and graphics pen
+Commissioned by Enrico on 2026-12-27 together with the developer and the graphic designer, values and details chosen by Claude. The constants are in `DUCK` and `PAINT` in `src/data/weapons.js`.
+
+- **Rubber Duck:** the first companion. Each duck picks an enemy near the player, preferably one no other duck is after, and squeaks when it gets there. The squeak hurts everyone around. Ducks hop over furniture, otherwise they would get stuck in the aisles of the archive. If they fall too far behind, they are brought back.
+- **Graphics Pen:** the way you walk decides about the damage. The whole trail hurts at the same moment and everyone in it once, so overlapping paint is not stronger. It also slows down, because without that the bot died early (13 of 80 wins).
+- **Fill Tool:** a loop closes when the trail comes back to an older part of itself. It hits everyone inside with four times the damage. Walking back and forth fills nothing. The bot does not walk loops on purpose, so in human hands the pen is probably stronger than measured.
+- **Energy Drink and Print Approval:** new effects, so that both are useful without their weapon: the dodge roll recharges 7% faster and all weapons deal 9% more damage to bosses, per level.
+- **Unlocking:** with the existing achievements "Password changed" and "Clean plate". They now bring the weapons instead of €150 and €300, as with the fan.
+- **More weapons, fewer matches?** With 15 instead of 13 weapons, promotions stay as frequent: 1.67 instead of 1.73 per run (160 and 120 runs), at least one in 58% instead of 56% of the runs.
+
+Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, all weapons, without purchases:
+
+| Character | Won |
+|---|---|
+| Office clerk, 13 weapons | 141 of 280 (50%) |
+| Office clerk, 15 weapons | 72 of 160 (45%) |
+| Developer | 41 of 80 (51%) |
+| Developer, Ducklings | 30 of 60 (50%) |
+| Developer, Giant Duck | 45 of 80 (56%) |
+| Developer, tier III | 51 of 80 (64%) |
+| Graphic designer | 89 of 220 (40%) |
+| Graphic designer, Fineliner | 18 of 60 (30%) |
+| Graphic designer, Broad Brush | 23 of 60 (38%) |
+| Graphic designer, tier III | 42 of 120 (35%) |
+
+Tier III of the pen shows no gain over a whole day, which is within about one standard error (5 to 6 percentage points). In runs of 240 seconds with the pen as the only weapon, 21 instead of 14 of 30 runs survived, with only the duck 30 instead of 21, so the tier does work.
+
+The difference for the office clerk is within chance, so the floors stay as they are. The other floors have not been measured again.
+
+## Mop and desk bell
+Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The constants are in `MOP` and `BELL` in `src/data/weapons.js`.
+
+- **Mop:** the first real melee weapon. It swings in a half circle towards the nearest enemy, hits everyone in it once and shoves them away. Its reach is short, so it deals more damage per hit than the fan.
+- **Floor Polisher:** goes all the way round and leaves a wet spot that slows down whoever walks through it, except for bosses and flying enemies.
+- **Desk Bell:** lands towards the nearest enemy, at most 150 pixels away, rings for 1.5 seconds and then bursts. Enemies within 2.2 times the reach of the burst walk to it instead of to the player, even during the fire alarm. Bosses, guests of the queue and frozen enemies don't listen. Enemies on their way still hurt on contact.
+- **Reception Gong:** bursts three times and keeps luring until the last one.
+- **Wet Floor Sign:** enemies within 170 pixels are 5% slower per level, bosses are not. **Visitor Badge:** 0.05 seconds longer invulnerable after a hit per level, on top of "Dismissal protection". Both help with every weapon.
+- **Unlocking:** defeating the dishwasher in the canteen brings the mop instead of €150, winning in the mail room the desk bell instead of €350. Whoever already has the achievement gets the weapon right away.
+- **Cleaner:** 25 more health and 5% more speed, because the mop only works up close. **Receptionist:** 40% more pickup range and one more dismissal, but 10 less health. The dismissal counts in the daily shift too, as it belongs to the character, but like the free one it brings no pay when it is left over.
+- **Not a status effect:** neither the wet floor nor the ringing, so no weapon deals more damage because of them.
+
+Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, without purchases, with 13 to 15 weapons in the game:
+
+| Weapon | Original | First variant | Second variant |
+|---|---|---|---|
+| Mop | 45 of 100 (45%) | Broom 32 of 60 (53%) | Feather Duster 30 of 60 (50%) |
+| Desk Bell | 71 of 160 (44%) | Cowbell 23 of 60 (38%) | Bicycle Bell 25 of 60 (42%) |
+
+- **Adjusted while measuring:** the first mop (reach 100, damage 20, pause 1.1 at level 1) won 22 of 60 (37%) and often lost before noon, one with reach 115, damage 22 and pause 0.95 won 65 of 100. The values built in lie in between.
+- **17 weapons, open-plan office:** the office clerk won 48 of 100, the target is 50%.
+- **17 weapons, executive floor:** now below its target of 20 to 25%. It won 41 of 160 (26%) with the 13 weapons before, 29 of 160 (18%) with the rubber duck and the graphics pen, and 40 of 260 (15%) with all 17. Each step alone can be chance, from 13 to 17 it hardly is. Damage 1.45 instead of 1.52 did not help (25 of 160, 16%), so nothing was adjusted. The cause is not known. The other floors have not been measured with 17 weapons.
+- **Tier III of both weapons** has not been measured.
 
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.
@@ -580,7 +640,7 @@ The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after,
 ## Characters
 - **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.js`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
 - **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
-- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the nine others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
+- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the eleven others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
 - **Bonuses and penalties:** The displayed values are calculated from `src/data/career.js`, compared with the office clerk.
 - **Achievements:** "Team spirit" still only requires the first four characters, "Company outing" all of them. If a character is added, anyone who already has it keeps it, everyone else needs the new one too.
 
@@ -627,6 +687,8 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 - **Office things instead of bars:** Enrico chose this together with the desk (2026-12-27). Health, level and kills are on a staff badge with the portrait, experience is a ruler along the top edge, bosses and events have a door sign with a picture. A new event needs a picture in `SIGNS` or `BADGES` in `src/graphics/badges.js`, a new performance target one in `GOAL_ICONS` in `src/ui/tiles.js`, `tests/check.js` checks both.
 - **Small screens:** the badge drops name and kills so that it fits next to the clock. In landscape from 640 pixels the door sign is beside the weapons, because above them it would come too close to the player. Checked from 568 × 320 to 932 × 430 pixels.
 
+- **Arrows at the edge** (Enrico, 2026-12-27, details chosen by Claude): `src/graphics/arrows.js`. Bosses outside the picture have an arrow with their picture, new bosses get it by themselves. Red double arrows announce racers, queue jumpers and swarms of at least five emails from the same direction, bigger the closer they are. Single emails get none, there are always some around. The arrows keep clear of the displays, and none gives away the archivist between his lanterns or where the pneumatic tube comes up.
+
 Weapons and gear are at the bottom left in two labelled groups: weapons square and light, gear round and turquoise. Both fit side by side even on a width of 360 pixels, as long as there are at most eight in total.
 
 - **Values when pausing:** Enrico wanted to see the actual values of the character, weapons and gear instead of only the differences (2026-12-26). The table comes from `STATS` in `src/ui/stats.js`, a new value there also appears among the bonuses when picking. Explanations list character, shop, gear and small bonuses separately. The cards of the weapons are in `src/ui/weapon-stats.js`, `tests/check.js` compares them with the real attacks. Green and red compare with the values without bonuses. Drawbacks from stress, workday and events are not included.
@@ -666,9 +728,10 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 - **Resolution as a percentage** of the window (100, 75, 50) instead of fixed values such as 1920 × 1080. This way it is right in every window and on a phone, and the picture is never distorted. Menus and displays stay sharp. At 100% the limit of two picture elements per pixel still applies.
 - **Volume:** music and sound effects separately in steps of ten, 100% is the previous volume. The music plays in the settings, so that you can hear the difference.
 - **Screen shake:** off without an explicit choice if the device asks for reduced motion.
-- **Camera, normal or close** (idea confirmed by Enrico on 2026-12-26): normal stays the default. Close enlarges the picture by 30 %, so details are easier to see, but enemies come into view later.
-- **The camera changes no rule:** where enemies appear, where chairs bounce and how far thieves run always follows the normal view (`field()` in `src/canvas.js`), only drawing uses `vis()`. Nothing pops up inside the picture, and the setting is allowed in the daily shift, because close brings no advantage. The bot does not look at the picture, so it cannot measure how much harder close is for people. In exchange, chairs bounce slightly outside the close picture.
-- **Less zoom in small windows:** at least 235 units stay visible in every direction, because copiers, consultants and phones stop up to 230 away. On a phone close therefore only enlarges by about 20 %.
+- **Camera, far, medium or close** (close confirmed by Enrico on 2026-12-26, the size as a choice on 2026-12-27): far is the default and shows the most. Close enlarges the picture by 30 %, so details are easier to see, but enemies come into view later. Medium is halfway, on a phone that is the size it had before 2026-12-27.
+- **Phones show more:** Enrico saw too little to the left and right in portrait (2026-12-27). Below 500 pixels in one direction, the standard view shows 320 units towards the narrow sides, about as much as on a desktop, instead of around 280. Figures are about 12 % smaller for it. Values in `PHONE` in `src/canvas.js`. Laptops and desktops are unchanged.
+- **The camera changes no rule:** where enemies appear, where chairs bounce and how far thieves run always follows the far view (`field()` in `src/canvas.js`), only drawing uses `vis()`. No camera shows more than that, so nothing pops up inside the picture, and the setting is allowed in the daily shift. The bot does not look at the picture, so it cannot measure how much harder close is for people. In exchange, chairs bounce slightly outside the close picture.
+- **Less zoom in small windows:** at least 235 units stay visible in every direction, because copiers, consultants and phones stop up to 230 away.
 - **Full screen is not stored,** because browsers only allow it after a click, tap or key press. A button on the controller does not necessarily count, in which case a hint appears. Where the browser does not support full screen, the row is missing.
 
 ## Music

@@ -94,6 +94,21 @@ if (location.hash === '#test')
     get gusts() {
       return game.gusts;
     },
+    get ducks() {
+      return game.ducks;
+    },
+    get ink() {
+      return game.ink;
+    },
+    get fills() {
+      return game.fills;
+    },
+    get swings() {
+      return game.swings;
+    },
+    get bells() {
+      return game.bells;
+    },
     get notes() {
       return game.notes;
     },

@@ -22,10 +22,13 @@ import {
   gearSlots,
   extra,
   extraRolls,
+  extraVetoes,
   extraShots,
   durationFactor,
   rangeFactor,
   pushFactor,
+  bossFactor,
+  foeSpeedFactor,
 } from '../state.js';
 import { CHARACTERS, SLOTS, UPGRADES } from '../data/career.js';
 import { texts, formatNumber } from '../i18n.js';
@@ -47,6 +50,7 @@ export const STATS = {
     meal: { factor: mealFactor, shop: 'vouchers' },
     armor: { factor: armorFactor },
     hitPause: { base: BASE.hitPause, value: hitPause, unit: 'seconds', shop: 'protection' },
+    foeSlow: { factor: foeSpeedFactor },
   },
   movement: {
     v: {
@@ -64,6 +68,7 @@ export const STATS = {
     duration: { factor: durationFactor },
     size: { factor: sizeFactor },
     push: { factor: pushFactor },
+    bossDmg: { factor: bossFactor },
     pierce: { base: 0, value: () => fromGear('pierce') },
     blasterShots: { base: 0, value: () => extraShots('blaster') },
     shots: { base: 0, value: () => extraShots('stapler') },
@@ -74,7 +79,7 @@ export const STATS = {
     xp: { factor: experienceFactor, digits: 1, shop: 'course' },
     pay: { factor: payFactor, shop: 'raise' },
     rolls: { base: 0, value: extraRolls, shop: 'council' },
-    vetoes: { base: 0, value: () => shop('veto'), shop: 'veto' },
+    vetoes: { base: 0, value: extraVetoes, shop: 'veto' },
     weapons: { base: SLOTS, value: () => weaponSlots(), absolute: true },
     gear: { base: SLOTS, value: () => gearSlots(), absolute: true },
   },

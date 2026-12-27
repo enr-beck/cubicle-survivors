@@ -7,7 +7,7 @@ In the workshop you rebuild the starting weapon of your character. Every weapon 
 ## Rules
 - **Different, not stronger:** With all upgrades the game is easy enough already, see [decisions.md](decisions.md#earlier-measurements). A variant should win about as often as the original.
 - **Opening the workshop:** per character, by surviving a day with them. The save already remembers this (`winners`), so existing wins count.
-- **Price:** €300 per variant, €7,800 for all 26. Afterwards you can switch for free, also back to the original.
+- **Price:** €300 per variant, €9,000 for all 30. Afterwards you can switch for free, also back to the original.
 - **Only your own starting weapon:** If another character picks the same weapon during a run, it is the original.
 - **The whole run:** A variant changes all levels including the promotion. Gear, promotion, status effects and unlocks stay the same.
 - **Daily shift:** always the original, like all purchases. Workdays and the boss marathon use the variant.
@@ -46,6 +46,10 @@ The values are factors on every level, "+" and "−" are added. They are measure
 | | Page Flags (Seitenmarker) | many small ones that burst sooner | notes ×1.5, radius ×0.75, damage ×0.7, fuse ×0.6 |
 | Fan | Handheld Fan (Handventilator) | constant weak breeze | pause ×0.5, damage ×0.48, push ×0.5, reach ×0.8 |
 | | Wind Machine (Windmaschine) | rare gusts that sweep the room clear | push ×1.6, reach ×1.15, damage ×1.1, pause ×1.6 |
+| Rubber Duck | Ducklings (Entenküken) | twice as many, small and weak | ducks ×2, damage ×0.55, radius ×0.8 |
+| | Giant Duck (Riesenente) | squeaks rarely, but mightily | damage ×1.4, pause ×1.5, radius ×1.3 |
+| Graphics Pen | Fineliner (Fineliner) | thin line that really hurts | damage ×1.6, width ×0.75 |
+| | Broad Brush (Breitpinsel) | wide trail that dries sooner | damage ×0.86, width ×1.45, duration ×0.85 |
 
 Counts are rounded and never drop below one, bounces not below zero.
 

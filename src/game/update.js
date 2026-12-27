@@ -39,6 +39,8 @@ import { fire } from './attacks.js';
 import { afflict, scald, updateStatus } from './status.js';
 import { updateNotes } from './sticky.js';
 import { hold, updateGusts } from './fan.js';
+import { updateSwings } from './mop.js';
+import { updateBells } from './bell.js';
 import { nthUse, scraps, special } from './specials.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
@@ -403,6 +405,8 @@ export function update(dt) {
   flyCases(dt);
   updateNotes(dt);
   updateGusts(dt);
+  updateSwings(dt);
+  updateBells(dt);
   updateStatus(dt);
   for (const o of game.bands) {
     o.t -= dt;

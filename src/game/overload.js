@@ -1,7 +1,7 @@
 /* What the highest stress levels bring besides factors: elite enemies and rings of dismissal letters around bosses.
-   Values in ELITE and RING in src/data/days.js. */
+   Values in ELITE and LETTERS in src/data/days.js. */
 import { PI, TAU, hypot, pick, rnd } from '../util.js';
-import { DAY, ELITE, RING } from '../data/days.js';
+import { DAY, ELITE, LETTERS } from '../data/days.js';
 import { game, stressValue } from '../state.js';
 import { sfx } from '../sound.js';
 import { near, shoot, spawn } from './combat.js';
@@ -21,7 +21,7 @@ export function spawnElite() {
 
 /* Angles of the letters: evenly around, apart from the gaps to slip through */
 export function ringAngles(turn) {
-  const { n, gaps, wide } = RING,
+  const { n, gaps, wide } = LETTERS,
     part = n / gaps;
   return Array.from({ length: n }, (_, i) => i)
     .filter((i) => i % part >= wide)
@@ -29,28 +29,28 @@ export function ringAngles(turn) {
 }
 /* Middle of the gaps, for the announcement */
 export const ringGaps = (turn) =>
-  Array.from({ length: RING.gaps }, (_, i) => {
-    const step = TAU / RING.n;
-    return turn + (i / RING.gaps) * TAU + ((RING.wide - 1) / 2) * step;
+  Array.from({ length: LETTERS.gaps }, (_, i) => {
+    const step = TAU / LETTERS.n;
+    return turn + (i / LETTERS.gaps) * TAU + ((LETTERS.wide - 1) / 2) * step;
   });
 /* Half the angle of a gap */
-export const RING_HALF = ((RING.wide + 1) / 2 / RING.n) * TAU;
+export const RING_HALF = ((LETTERS.wide + 1) / 2 / LETTERS.n) * TAU;
 
 /* Every boss below the given share of its health sends out rings. Members of the board who don't have the floor wait. */
 function updateRing(e, share, dt) {
   if (!e.f.boss || e.f.part || e.dead || e.guarded || e.under > 0 || e.hp > e.mh * share) return;
-  if (!e.ring) e.ring = { t: RING.warn + 1, turn: 0, warned: false };
+  if (!e.ring) e.ring = { t: LETTERS.warn + 1, turn: 0, warned: false };
   const q = e.ring;
   q.t -= dt;
-  if (q.t <= RING.warn && !q.warned) {
+  if (q.t <= LETTERS.warn && !q.warned) {
     q.warned = true;
     q.turn = rnd(-PI, PI);
     sfx('fuse');
   }
   if (q.t > 0) return;
-  for (const a of ringAngles(q.turn)) shoot('notice', e.x, e.y, a, RING.v, RING.dm);
+  for (const a of ringAngles(q.turn)) shoot('notice', e.x, e.y, a, LETTERS.v, LETTERS.dm);
   sfx('cards');
-  Object.assign(q, { t: RING.every, warned: false });
+  Object.assign(q, { t: LETTERS.every, warned: false });
 }
 
 export function updateOverload(dt) {

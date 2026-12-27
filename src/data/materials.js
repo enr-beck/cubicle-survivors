@@ -64,6 +64,14 @@ export const SPECIALS = {
   sticky: { count: 1 },
   /* every fourth gust freezes for freeze seconds, those of the air conditioning always do for evo seconds */
   fan: { nth: 4, freeze: 0.5, evo: 1.5 },
+  /* every fifth squeak has reach times the radius */
+  duck: { nth: 5, reach: 1.8 },
+  /* every tenth hit of the trail deals dmg times the damage, it flashes for show seconds */
+  pen: { nth: 10, dmg: 3, show: 0.25 },
+  /* every fourth swing goes all the way round, the floor polisher always does and wets the floor for wet seconds */
+  mop: { nth: 4, wet: 4 },
+  /* the bells of every third throw strike more times more */
+  bell: { nth: 3, more: 1 },
 };
 /* First and second material of every weapon */
 export const TIER_MATERIALS = {
@@ -80,4 +88,8 @@ export const TIER_MATERIALS = {
   briefcase: ['wax', 'goldleaf'],
   sticky: ['goldleaf', 'oil'],
   fan: ['tape', 'oil'],
+  duck: ['steel', 'oil'],
+  pen: ['tape', 'wax'],
+  mop: ['clips', 'wax'],
+  bell: ['steel', 'goldleaf'],
 };
