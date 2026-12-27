@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.131] - 2026-12-27
+
+### Geändert
+- Stufen der Startwaffen: Vom Material des ersten Stockwerks brauchst du jetzt am meisten, von dem des letzten am wenigsten. Gummiband, Zimmerpflanze, Gummiente, Haftnotizen und Wischmopp brauchen dafür andere Materialien.
+
 ## [0.1.130] - 2026-12-27
 
 ### Neu

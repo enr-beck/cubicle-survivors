@@ -73,7 +73,8 @@ export const SPECIALS = {
   /* the bells of every third throw strike more times more */
   bell: { nth: 3, more: 1 },
 };
-/* First and second material of every weapon */
+/* First and second material of every weapon. The first one comes from the earlier floor, and over all weapons every
+   floor's material is needed more than that of the next floor. */
 export const TIER_MATERIALS = {
   stapler: ['clips', 'cable'],
   mugs: ['clips', 'steel'],
@@ -82,14 +83,14 @@ export const TIER_MATERIALS = {
   chair: ['cable', 'tape'],
   mail: ['cable', 'wax'],
   laser: ['cable', 'goldleaf'],
-  rubberband: ['steel', 'tape'],
-  plant: ['steel', 'wax'],
+  rubberband: ['clips', 'cable'],
+  plant: ['steel', 'tape'],
   blaster: ['goldleaf', 'oil'],
   briefcase: ['wax', 'goldleaf'],
-  sticky: ['goldleaf', 'oil'],
+  sticky: ['wax', 'oil'],
   fan: ['tape', 'oil'],
-  duck: ['steel', 'oil'],
+  duck: ['cable', 'steel'],
   pen: ['tape', 'wax'],
-  mop: ['clips', 'wax'],
+  mop: ['clips', 'steel'],
   bell: ['steel', 'goldleaf'],
 };

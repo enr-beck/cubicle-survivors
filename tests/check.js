@@ -3512,6 +3512,19 @@ const CHECKS = {
       assert.strictEqual(new Set(list).size, 2);
       assert(list.every((k) => MATERIALS[k] && k !== 'goldstamp'));
     }
+    /* over all weapons, every floor's material is needed more than that of the next floor */
+    const floors = Object.values(DAYS.PLACES).map((o) => o.material);
+    const demand = floors.map(() => 0);
+    for (const list of Object.values(TIER_MATERIALS))
+      for (const { price } of TIERS)
+        list.forEach((k, i) => (demand[floors.indexOf(k)] += price[i]));
+    for (let i = 1; i < floors.length; i++)
+      assert(
+        demand[i] < demand[i - 1],
+        `${floors[i]} ${demand[i]}, ${floors[i - 1]} ${demand[i - 1]}`,
+      );
+    for (const [w, [first, second]] of Object.entries(TIER_MATERIALS))
+      assert(floors.indexOf(first) < floors.indexOf(second), `${w}: earlier floor first`);
     Object.assign(S, { tiers: {}, materials: { clips: 9, cable: 50 } });
     assert.strictEqual(buyTier('stapler'), false, 'one piece short');
     S.materials.clips = 30;
