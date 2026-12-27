@@ -2,6 +2,19 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.129] - 2026-12-27
+
+### Neu
+- Rote Doppelpfeile am Bildrand kündigen Drehstuhl-Raser, Vordrängler und E-Mail-Schwärme an, bevor du sie siehst.
+- Kamera in den Einstellungen mit drei Größen: Weit, Mittel und Nah.
+
+### Geändert
+- Am Handy siehst du zu den schmalen Seiten weiter, etwa so weit wie am Desktop. Die Figuren sind dafür etwas kleiner. Die bisherige Größe heißt in den Einstellungen „Mittel“.
+- Der Pfeil zum Boss zeigt sein Bild und wird nicht mehr von den Anzeigen verdeckt.
+
+### Behoben
+- Der Pfeil verrät nicht mehr, welche Laterne der Archivar ist und wo die Rohrpost auftaucht.
+
 ## [0.1.128] - 2026-12-27
 
 ### Neu
