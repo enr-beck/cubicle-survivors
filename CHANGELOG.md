@@ -4,6 +4,19 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.136] - 2026-12-27 05:11 UTC - Appraisal and giant moth
+<!-- pictures: boss appraisal, boss moth -->
+
+### Added
+- Open-plan office: the appraisal now takes turns with the meeting at 15:00. It asks questions, and you have to run to the field with the right answer in time. That leaves it speechless. ([#137](https://github.com/enr-beck/cubicle-survivors/pull/137))
+- Archive: the giant moth now takes turns with the rolling shelf at 12:00. It eats the light until you only see its eyes, and swoops down on you from the dark. ([#137](https://github.com/enr-beck/cubicle-survivors/pull/137))
+- Two achievements: “Exceeds expectations” and “Lights back on” bring €125 and €200. ([#137](https://github.com/enr-beck/cubicle-survivors/pull/137))
+- Simulation: `--boss appraisal` and the like bring just this one of the bosses that take turns. (for development) ([#137](https://github.com/enr-beck/cubicle-survivors/pull/137))
+
+### Changed
+- Boss marathon: with the two new ones, twenty-seven bosses are waiting now. ([#137](https://github.com/enr-beck/cubicle-survivors/pull/137))
+- Bosses that take turns now do so per pair instead of per floor. Whose turn it is starts over once. ([#137](https://github.com/enr-beck/cubicle-survivors/pull/137))
+
 ## [0.1.135] - 2026-12-27 04:53 UTC - Better cards when levelling up
 
 ### Changed
