@@ -283,7 +283,7 @@ export const VARIANTS = {
     crossline: { c: '#4fc06a', times: { count: 2, dmg: 0.48 } },
   },
   rubberband: {
-    canning: { c: '#d0584a', times: { dmg: 1.65 }, plus: { jumps: -1 } },
+    canning: { c: '#d0584a', times: { dmg: 1.55 }, plus: { jumps: -1 } },
     hairtie: { c: '#a06ac8', times: { dmg: 0.7 }, plus: { jumps: 3 } },
   },
   plant: {
@@ -300,7 +300,7 @@ export const VARIANTS = {
   },
   sticky: {
     flipchart: { c: '#6fb0e8', times: { reach: 1.4, dmg: 1.25, cd: 1.7 } },
-    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.68 }, fuse: 0.6 },
+    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.7 }, fuse: 0.6 },
   },
   fan: {
     handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.48, reach: 0.8, push: 0.5 } },
