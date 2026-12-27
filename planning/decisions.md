@@ -425,6 +425,7 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Difficulty:** With find spots the smart bot, which walks to them, won 84 of 160 runs on the normal day in the open-plan office, without them 93 of 160 (measured on 2026-12-27). The standard error of the difference is 6 percentage points, so it can be chance, and the target is 50%. It collects 6.1 pieces per run, including lost ones. The other floors have not been measured.
 - **Tiers I and II:** tier I brings 15% more damage, tier II 30% more damage and 10% shorter pauses, mugs circle faster instead. The values are in `TIERS`, and `weaponLevel` and `weaponPause` apply them to the original and every variant.
 - **Strength of tier II:** Smart bot, normal day in the open-plan office, no purchases, measured on 2026-12-27: stapler 92 of 160 wins with tier II, 68 of 160 without. Mugs 42 of 100 with, 32 of 100 without. The standard error of the difference is about 6 to 7 percentage points. That is already about what phase 008 plans for tier III, so tier III should mainly play differently and add little strength.
+- **Tier II at stress 5:** End of quarter with all upgrades, stapler, open-plan office: 70 of 100 wins with tier II, 43 of 100 without. So fully developed saves need stress levels 6 to 8 (step 4 of phase 008).
 
 ## Floors
 - **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.
