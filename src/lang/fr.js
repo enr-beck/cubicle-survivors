@@ -230,6 +230,7 @@ export default {
       win: (weapon) => 'Obtiens la promotion de « ' + weapon + ' » et survis à la journée.',
     },
     surviveDay: (day) => 'Survis d’abord à « ' + day + ' ».',
+    dayReward: (day, money) => 'journée « ' + day + ' » et ' + money,
     normalPay: 'Salaire normal',
     morePay: (n) => n + ' % de salaire en plus',
     perLevel: ' par niveau',
@@ -541,7 +542,10 @@ export default {
     result: (done, money) => (done ? 'atteint, ' : 'manqué, ') + money,
   },
   goals: {
-    weapons: { name: 'Voyager léger', text: (n) => 'Au maximum ' + n + ' armes différentes.' },
+    weapons: {
+      name: 'Voyager léger',
+      text: (n) => (n === 1 ? 'Au maximum une arme.' : 'Au maximum ' + n + ' armes différentes.'),
+    },
     gear: {
       name: 'Coupes budgétaires',
       text: (n) =>
@@ -861,6 +865,8 @@ ${r.points} points, tentative ${r.attempt}`,
       name: 'Clôture trimestrielle',
       text: 'Des ennemis plus nombreux, plus coriaces et plus rapides.',
     },
+    { name: 'Vendredi décontracté', text: 'Deux armes seulement, mais un meilleur salaire.' },
+    { name: 'Portes ouvertes', text: 'Deux fois plus d’ennemis.' },
   ],
   stress: {
     none: 'Pas de stress',

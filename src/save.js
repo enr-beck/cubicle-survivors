@@ -1,6 +1,6 @@
 /* Save in browser storage. */
 import { max, floor, clamp } from './util.js';
-import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
+import { DAY_TYPES, PLACES, REGULAR_DAYS, STRESS } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, DAILY_SHIFTS, UPGRADES } from './data/career.js';
 import { FOE } from './data/foes.js';
 import { PACKING, VARIANTS, WEAP } from './data/weapons.js';
@@ -40,6 +40,13 @@ const loadRounds = (list) =>
       daily: !!r.daily,
     }))
     .slice(-ROUND_LIMIT);
+
+/* Regular workdays are unlocked one after the other, the others by an achievement */
+export const dayUnlocked = (i, { maxDay, achievements } = S) =>
+  DAY_TYPES[i]?.requires ? achievements.includes(DAY_TYPES[i].requires) : i >= 0 && i <= maxDay;
+
+/* The workday that comes with an achievement, -1 if there is none */
+export const dayFrom = (achievement) => DAY_TYPES.findIndex((o) => o.requires === achievement);
 
 /* Reads the save from browser storage, invalid values are discarded. */
 export function loadCareer() {
@@ -91,10 +98,10 @@ export function loadCareer() {
       for (const k in UPGRADES)
         S.upgrades[k] = clamp(floor(+o.upgrades?.[k]) || 0, 0, UPGRADES[k].p.length);
       for (const k in CHARACTERS) if (k !== 'hero' && o.owned?.includes(k)) S.owned.push(k);
-      S.maxDay = clamp(floor(+o.maxDay) || 0, 0, DAY_TYPES.length - 1);
-      S.day = clamp(floor(+o.day) || 0, 0, S.maxDay);
+      S.maxDay = clamp(floor(+o.maxDay) || 0, 0, REGULAR_DAYS - 1);
       if (S.owned.includes(o.character)) S.character = o.character;
       S.achievements = Object.keys(ACHIEVEMENTS).filter((k) => o.achievements?.includes(k));
+      if (Number.isInteger(o.day) && dayUnlocked(o.day, S)) S.day = o.day;
       if (o.goal && Object.hasOwn(GOALS, o.goal.k) && STAKES.includes(o.goal.stake))
         S.goal = { k: o.goal.k, stake: o.goal.stake };
       S.stress = level(o.stress);

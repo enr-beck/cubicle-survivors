@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.152] - 2026-12-27 07:04 UTC - Casual Friday und Tag der offenen Tür
+
+### Neu
+- Zwei neue Arbeitstage, die du mit Erfolgen bekommst. „Dienst nach Vorschrift“ schaltet den Casual Friday frei, mit nur zwei Waffen und 25 % mehr Gehalt.
+- „Vetternwirtschaft“ schaltet den Tag der offenen Tür frei, mit doppelt so vielen Gegnern und 40 % mehr Gehalt.
+
+### Geändert
+- Die beiden Erfolge bringen halb so viel Geld. Hast du einen davon schon, kannst du seinen Arbeitstag sofort wählen.
+
 ## [0.1.151] - 2026-12-27 06:52 UTC - Einkaufswagen und goldene Waffen
 
 ### Neu
