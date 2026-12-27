@@ -114,6 +114,8 @@ export default {
     kills: (kills) => kills + ' erledigt',
     weapons: 'Waffen',
     gear: 'Ausstattung',
+    /* Stamp on a super weapon, short */
+    promoted: 'Befördert',
   },
   /* Sidebar when picking and pausing */
   equipment: {

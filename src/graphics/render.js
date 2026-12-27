@@ -22,6 +22,7 @@ import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
 import { FLOORS } from './ground.js';
 import { titleCast } from './title.js';
+import { simpleTint } from './daylight.js';
 import { drawDecor } from './decor.js';
 import { put, putEyes, putMid, clearSprites } from './sprites.js';
 import { blinks, frameAt, poseAt, posed } from './motion.js';
@@ -97,6 +98,7 @@ import {
 } from '../game/carpark.js';
 import { gateArms, SIDES, towX } from '../game/carpark-bosses.js';
 import { teeAngles } from '../game/executive-bosses.js';
+import { drawPromotion } from './promotion.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
 import { LADLE, SKID, SURF, trayAt } from '../game/canteen.js';
 import { cloudSpot } from '../game/colleagues.js';
@@ -2277,6 +2279,8 @@ export function draw(t) {
   for (const w of game.gusts) drawGust(w);
   drawNotes();
   drawMuzzles();
+  /* below the shots, those have to stay visible */
+  drawPromotion();
   for (const s of game.shots)
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
@@ -2293,10 +2297,10 @@ export function draw(t) {
     if (cableState(q) === 2)
       for (const w of [0.15, 0.5, 0.85])
         light(q.x1 + (q.x2 - q.x1) * w, q.y1 + (q.y2 - q.y1) * w, 70, '#6fd0ff', 0.4);
-  /* Dusk */
-  const n = clamp((game.T - 240) / 300, 0, 1);
-  if (!drawLight(a, b, t) && n) {
-    g.fillStyle = `rgba(52,18,74,${n * 0.3})`;
+  /* Daylight */
+  const tint = simpleTint(game.T);
+  if (!drawLight(a, b, t) && tint) {
+    g.fillStyle = tint;
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
   }
   if (game.ev?.k === 'fire') {

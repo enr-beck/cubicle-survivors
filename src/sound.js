@@ -118,6 +118,14 @@ export function sfx(k) {
   if (k === 'hurt') tone(180, t, 0.22, 0.28, 'sawtooth', 60);
   if (k === 'boom') tone(130, t, 0.35, 0.3, 'sawtooth', 35);
   if (k === 'lvl') [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.08, 0.25, 0.18));
+  if (k === 'promotion') {
+    [392, 523, 659].forEach((f, i) => tone(f, t + i * 0.1, 0.16, 0.16));
+    for (const f of [523, 659, 784, 1047]) tone(f, t + 0.32, 0.7, 0.1);
+  }
+  if (k === 'stamp') {
+    tone(170, t, 0.14, 0.3, 'triangle', 60);
+    tone(900, t, 0.04, 0.06, 'square', 300);
+  }
   if (k === 'boss')
     [196, 185, 175, 165].forEach((f, i) => tone(f, t + i * 0.2, 0.35, 0.25, 'sawtooth'));
   if (k === 'siren') {

@@ -2,11 +2,20 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.121] - 2026-12-27
+## [0.1.123] - 2026-12-27
 
 ### Neu
 - Stufe 3 für jede Startwaffe, mit einem eigenen Effekt: Klammern nageln Gegner fest, der Laser blendet, besiegte Gegner hinterlassen kleine Kaffeepfützen und zehn weitere. Sie kostet Material und drei goldene Stempel, die Endbosse ab Stress 3 zurücklassen.
 - Sechs Erfolge für Material und Waffenstufen.
+## [0.1.122] - 2026-12-27
+
+### Neu
+- Wird eine Waffe befördert, bekommt sie einen eigenen Auftritt: Sie dreht sich neben der Figur, kommt als Superwaffe auf einem goldenen Siegel zurück und wird abgestempelt, mit kurzer Zeitlupe und Fanfare. „Effekte: Wenig“ lässt die Zeitlupe weg, „Aus“ den ganzen Auftritt.
+
+## [0.1.121] - 2026-12-27
+
+### Neu
+- Tageslicht: Das Licht im Stockwerk wandert mit der Uhr. Morgens fällt die Sonne in langen Streifen durch die Fenster, mittags sind sie kurz und blass, nachmittags werden sie orange und zeigen zur anderen Seite, bis es dunkel wird. Serverraum, Archiv und Tiefgarage haben keine Fenster, dort ändert sich nur das Deckenlicht. Die Sonnenstreifen gibt es nur mit „Effekte: Voll“.
 
 ## [0.1.120] - 2026-12-27
 
