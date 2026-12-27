@@ -22,6 +22,7 @@ import {
   game,
   mulD,
   critChance,
+  critDamage,
   armorFactor,
   bossFactor,
   freshFactor,
@@ -197,6 +198,12 @@ export function txt(x, y, s, c = '#fff', z = 17) {
 const weakTo = (e, src) =>
   Object.keys(STATUS).some((k) => e[k] > 0 && STATUS[k].weapons.includes(src));
 
+/* Factor for the damage of an enemy to the player, bosses don't get drowsy */
+export const vigor = (e) => (e.drowsy > 0 && !e.f.boss ? STATUS.drowsy.dm : 1);
+
+/* Wet enemies slide further, bosses are too heavy for that */
+const slide = (e, src) => (e.wet > 0 && !e.f.boss && src !== STATUS.wet.by ? STATUS.wet.slide : 1);
+
 /* Does the hit bounce off? The shield of the tax auditor only stops the player's weapons, and those come from where
    they push away from. The works council saves everyone near them once, no matter from what. */
 function bounces(e, src, kx, ky) {
@@ -228,8 +235,8 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   if (e.tired > 0) d *= DOG.tired.dm;
   const weak = weakTo(e, src);
   if (weak) d *= WEAK_POINT;
-  const cr = random() * 100 < critChance();
-  if (cr) d *= 2;
+  const cr = random() * 100 < critChance() + (e.marked > 0 ? STATUS.marked.crit : 0);
+  if (cr) d *= critDamage() / 100;
   /* The boss gets out of the company car before anyone can defeat him, and the consultants part first */
   const keep =
     e.k === 'companycar' && !e.foot
@@ -242,7 +249,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   if (e.k === 'update') e.load = max(0, (e.load || 0) - (d / e.mh) * 1.5);
   e.fl = 0.09;
   game.dealt[src] = (game.dealt[src] || 0) + d;
-  const kr = (e.f.boss ? 0.05 : 1) * (WEAP[src] ? pushFactor() : 1);
+  const kr = (e.f.boss ? 0.05 : 1) * (WEAP[src] ? pushFactor() : 1) * slide(e, src);
   e.kx += kx * kr;
   e.ky += ky * kr;
   if (d >= 1)
@@ -319,7 +326,7 @@ function die(e) {
   shatter(e, e.k === 'dog' ? 14 : e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
   if (e.role === 'xls')
     for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
-      shoot(e.f.shot, e.x, e.y, a + (i / 5) * TAU, 190, 7);
+      shoot(e.f.shot, e.x, e.y, a + (i / 5) * TAU, 190, 7 * vigor(e));
       game.bad[game.bad.length - 1].t = 1.25;
     }
   if (e.f.parts)

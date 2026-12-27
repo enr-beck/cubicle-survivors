@@ -93,6 +93,8 @@ export default {
     floorHint:
       'Einmal kaufen, in jedem Stockwerk verlegen. Ändert nur das Aussehen. Manche bekommst du nur durch Erfolge.',
     stress: 'Stress',
+    lessStress: 'Weniger Stress',
+    moreStress: 'Mehr Stress',
     stressHint:
       'Jede Stufe behält die Nachteile der vorigen. Ein Sieg öffnet die nächste, in jedem Stockwerk einzeln.',
     goalTitle: 'Zielvereinbarung',
@@ -189,11 +191,31 @@ export default {
         'Verbrüht Gegner. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
       confused: (names) =>
         'Verwirrt Gegner. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
+      dazzled: (names) => 'Geblendete Gegner nehmen 25\u00a0% mehr Schaden von: ' + names + '.',
+      wet: (names) =>
+        'Macht Gegner nass. Sie rutschen dann bei Stößen weiter und nehmen 25\u00a0% mehr Schaden von: ' +
+        names +
+        '.',
+      stunned: (names) =>
+        'Betäubt Gegner kurz. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
+      marked: (names) =>
+        'Markiert Gegner. Kritische Treffer sind dann wahrscheinlicher, und sie nehmen 25\u00a0% mehr Schaden von: ' +
+        names +
+        '.',
+      drowsy: (names) =>
+        'Macht Gegner schläfrig. Sie schaden dir dann weniger und nehmen 25\u00a0% mehr Schaden von: ' +
+        names +
+        '.',
     },
     benefits: {
       stuck: (names) => '25\u00a0% mehr Schaden an Festgeklebten (' + names + ').',
       scalded: (names) => '25\u00a0% mehr Schaden an Verbrühten (' + names + ').',
       confused: (names) => '25\u00a0% mehr Schaden an Verwirrten (' + names + ').',
+      dazzled: (names) => '25\u00a0% mehr Schaden an Geblendeten (' + names + ').',
+      wet: (names) => '25\u00a0% mehr Schaden an Nassen (' + names + ').',
+      stunned: (names) => '25\u00a0% mehr Schaden an Betäubten (' + names + ').',
+      marked: (names) => '25\u00a0% mehr Schaden an Markierten (' + names + ').',
+      drowsy: (names) => '25\u00a0% mehr Schaden an Schläfrigen (' + names + ').',
     },
     reroll: (n) => 'Neu mischen (' + n + ' übrig)',
     veto: (n) => 'Streichen (' + n + ' übrig)',
@@ -228,6 +250,7 @@ export default {
       win: (weapon) => 'Befördere „' + weapon + '“ und überstehe den Tag.',
     },
     surviveDay: (day) => 'Erst „' + day + '“ überstehen.',
+    dayReward: (day, money) => 'Arbeitstag „' + day + '“ und ' + money,
     normalPay: 'Normales Gehalt',
     morePay: (n) => n + ' % mehr Gehalt',
     perLevel: ' pro Stufe',
@@ -259,7 +282,7 @@ export default {
       spill: 'Wer in einer Pfütze besiegt wird, hinterlässt kurz eine kleine.',
       chair: 'Jeder Abpraller bringt 20 % mehr Schaden.',
       mail: 'Auf jede fünfte Welle folgt eine zweite mit halbem Schaden.',
-      laser: 'Alle 5 Sekunden blendet der Strahl: Wen er trifft, der irrt kurz umher.',
+      laser: 'Alle 5 Sekunden verwirrt der Strahl: Wen er trifft, der irrt kurz umher.',
       rubberband: 'Der letzte Sprung macht dreifachen Schaden.',
       plant: 'Jeder zehnte gefressene Gegner heilt 1 Leben.',
       blaster: 'Jede vierte Salve hat doppelt so viele Pfeile.',
@@ -527,7 +550,10 @@ export default {
     result: (done, money) => (done ? 'geschafft, ' : 'verfehlt, ') + money,
   },
   goals: {
-    weapons: { name: 'Leichtes Gepäck', text: (n) => 'Höchstens ' + n + ' verschiedene Waffen.' },
+    weapons: {
+      name: 'Leichtes Gepäck',
+      text: (n) => (n === 1 ? 'Höchstens eine Waffe.' : 'Höchstens ' + n + ' verschiedene Waffen.'),
+    },
     gear: {
       name: 'Sparkurs',
       text: (n) =>
@@ -839,6 +865,8 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     { name: 'Normaler Tag', text: 'Der übliche Wahnsinn.' },
     { name: 'Montag', text: 'Gegner halten mehr aus und schlagen härter zu.' },
     { name: 'Quartalsabschluss', text: 'Mehr, zähere und schnellere Gegner.' },
+    { name: 'Casual Friday', text: 'Nur zwei Waffen, dafür mehr Gehalt.' },
+    { name: 'Tag der offenen Tür', text: 'Doppelt so viele Gegner.' },
   ],
   stress: {
     none: 'Kein Stress',
@@ -1348,7 +1376,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     },
     highlighter: {
       name: 'Textmarker',
-      text: '6 % mehr Chance auf kritische Treffer, die doppelt so viel Schaden machen.',
+      text: '6 % mehr Chance auf kritische Treffer. Auf Stufe 5 auch 25 % mehr kritischer Schaden.',
     },
     cord: {
       name: 'Verlängerungskabel',
@@ -1434,6 +1462,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     v: (n) => n + ' % Geschwindigkeit',
     dmg: (n) => n + ' % Schaden',
     crit: (n) => n + ' % Chance auf kritische Treffer',
+    critDmg: (n) => n + ' % kritischer Schaden',
     cd: (n) => n + ' % Ladezeit',
     range: (n) => n + ' % Flächenreichweite',
     push: (n) => n + ' % Rückstoß',
@@ -1505,6 +1534,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       roll: 'Ladezeit der Ausweichrolle',
       dmg: 'Schaden',
       crit: 'Kritische Treffer',
+      critDmg: 'Kritischer Schaden',
       cd: 'Ladezeit der Waffen',
       range: 'Flächenreichweite',
       duration: 'Wirkdauer',
@@ -1536,7 +1566,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     unchanged: 'Bisher verändert nichts diesen Wert.',
     multiplied: 'Figur, Shop, Ausstattung und Bonus werden miteinander multipliziert.',
     notes: {
-      crit: 'Ein kritischer Treffer macht doppelten Schaden.',
+      critDmg: 'So viel Schaden macht ein kritischer Treffer, verglichen mit einem normalen.',
       hitPause: 'So lange bist du nach einem Treffer unverwundbar.',
       shots: 'Gilt für Tacker und Gummiband.',
     },
@@ -1596,6 +1626,11 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     penny: {
       name: 'Glückspfennig',
       text: '0,3 % mehr Chance auf kritische Treffer',
+      total: (n) => n + ' %',
+    },
+    emphasis: {
+      name: 'Nachdruck',
+      text: '2 % mehr kritischer Schaden',
       total: (n) => n + ' %',
     },
     rhetoric: {

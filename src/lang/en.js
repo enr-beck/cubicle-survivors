@@ -92,6 +92,8 @@ export default {
     floorHint:
       'Buy it once, lay it on any floor. Only changes the look. Some only come with achievements.',
     stress: 'Stress',
+    lessStress: 'Less stress',
+    moreStress: 'More stress',
     stressHint:
       'Each level keeps the drawbacks of the previous ones. A win unlocks the next, separately on each floor.',
     goalTitle: 'Performance target',
@@ -186,11 +188,31 @@ export default {
       stuck: (names) => 'Stuck enemies take 25% more damage from: ' + names + '.',
       scalded: (names) => 'Scalds enemies. They then take 25% more damage from: ' + names + '.',
       confused: (names) => 'Confuses enemies. They then take 25% more damage from: ' + names + '.',
+      dazzled: (names) => 'Dazzled enemies take 25% more damage from: ' + names + '.',
+      wet: (names) =>
+        'Makes enemies wet. They then slide further when pushed and take 25% more damage from: ' +
+        names +
+        '.',
+      stunned: (names) =>
+        'Stuns enemies briefly. They then take 25% more damage from: ' + names + '.',
+      marked: (names) =>
+        'Marks enemies. Critical hits are then more likely, and they take 25% more damage from: ' +
+        names +
+        '.',
+      drowsy: (names) =>
+        'Makes enemies drowsy. They then hurt you less and take 25% more damage from: ' +
+        names +
+        '.',
     },
     benefits: {
       stuck: (names) => '25% more damage to stuck enemies (' + names + ').',
       scalded: (names) => '25% more damage to scalded enemies (' + names + ').',
       confused: (names) => '25% more damage to confused enemies (' + names + ').',
+      dazzled: (names) => '25% more damage to dazzled enemies (' + names + ').',
+      wet: (names) => '25% more damage to wet enemies (' + names + ').',
+      stunned: (names) => '25% more damage to stunned enemies (' + names + ').',
+      marked: (names) => '25% more damage to marked enemies (' + names + ').',
+      drowsy: (names) => '25% more damage to drowsy enemies (' + names + ').',
     },
     reroll: (n) => 'Reshuffle (' + n + ' left)',
     veto: (n) => 'Dismiss (' + n + ' left)',
@@ -225,6 +247,7 @@ export default {
       win: (weapon) => 'Promote “' + weapon + '” and survive the day.',
     },
     surviveDay: (day) => 'Survive “' + day + '” first.',
+    dayReward: (day, money) => 'workday “' + day + '” and ' + money,
     normalPay: 'Normal pay',
     morePay: (n) => n + '% more pay',
     perLevel: ' per level',
@@ -256,7 +279,7 @@ export default {
       spill: 'Whoever is defeated in a puddle briefly leaves a small one.',
       chair: 'Every bounce adds 20% damage.',
       mail: 'Every fifth wave is followed by a second one with half the damage.',
-      laser: 'Every 5 seconds the beam dazzles: whoever it hits wanders around for a moment.',
+      laser: 'Every 5 seconds the beam confuses: whoever it hits wanders around for a moment.',
       rubberband: 'The last jump deals triple damage.',
       plant: 'Every tenth enemy eaten heals 1 health.',
       blaster: 'Every fourth burst has twice as many darts.',
@@ -506,7 +529,10 @@ export default {
     result: (done, money) => (done ? 'hit, ' : 'missed, ') + money,
   },
   goals: {
-    weapons: { name: 'Travel light', text: (n) => 'At most ' + n + ' different weapons.' },
+    weapons: {
+      name: 'Travel light',
+      text: (n) => 'At most ' + n + (n === 1 ? ' weapon.' : ' different weapons.'),
+    },
     gear: {
       name: 'Budget cuts',
       text: (n) => 'At most ' + n + (n === 1 ? ' piece of gear.' : ' different pieces of gear.'),
@@ -811,6 +837,8 @@ ${r.points} points on attempt ${r.attempt}`,
     { name: 'Normal day', text: 'The usual madness.' },
     { name: 'Monday', text: 'Enemies are tougher and hit harder.' },
     { name: 'End of quarter', text: 'More enemies, tougher and faster.' },
+    { name: 'Casual Friday', text: 'Only two weapons, but more pay.' },
+    { name: 'Open day', text: 'Twice as many enemies.' },
   ],
   stress: {
     none: 'No stress',
@@ -1309,7 +1337,7 @@ ${r.points} points on attempt ${r.attempt}`,
     },
     highlighter: {
       name: 'Highlighter',
-      text: '6% more chance of critical hits, which deal double damage.',
+      text: '6% more chance of critical hits. At level 5 also 25% more critical damage.',
     },
     cord: {
       name: 'Extension Cord',
@@ -1395,6 +1423,7 @@ ${r.points} points on attempt ${r.attempt}`,
     v: (n) => n + '% speed',
     dmg: (n) => n + '% damage',
     crit: (n) => n + '% chance of critical hits',
+    critDmg: (n) => n + '% critical damage',
     cd: (n) => n + '% recharge time',
     range: (n) => n + '% area reach',
     push: (n) => n + '% knockback',
@@ -1466,6 +1495,7 @@ ${r.points} points on attempt ${r.attempt}`,
       roll: 'Dodge roll recharge time',
       dmg: 'Damage',
       crit: 'Critical hits',
+      critDmg: 'Critical damage',
       cd: 'Weapon recharge time',
       range: 'Area reach',
       duration: 'Effect duration',
@@ -1497,7 +1527,7 @@ ${r.points} points on attempt ${r.attempt}`,
     unchanged: 'Nothing changes this value yet.',
     multiplied: 'Character, shop, gear and bonus are multiplied with each other.',
     notes: {
-      crit: 'A critical hit deals twice the damage.',
+      critDmg: 'How much damage a critical hit deals compared to a normal one.',
       hitPause: 'You are invulnerable for this long after a hit.',
       shots: 'Applies to the stapler and the rubber band.',
     },
@@ -1553,6 +1583,11 @@ ${r.points} points on attempt ${r.attempt}`,
     penny: {
       name: 'Lucky penny',
       text: '0.3% more chance of critical hits',
+      total: (n) => n + '%',
+    },
+    emphasis: {
+      name: 'Added emphasis',
+      text: '2% more critical damage',
       total: (n) => n + '%',
     },
     rhetoric: {

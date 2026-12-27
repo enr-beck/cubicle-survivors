@@ -56,6 +56,7 @@ const SAVE = {
     protection: 0,
     vouchers: 0,
     penny: 0,
+    emphasis: 0,
     rhetoric: 0,
     extension: 0,
     requisition: 0,
@@ -117,6 +118,7 @@ const {
   BASE,
   bossFactor,
   critChance,
+  critDamage,
   durationFactor,
   game,
   healed,
@@ -246,7 +248,8 @@ const { progress } = await import('../src/game/milestones.js');
 const { foesOf } = await import('../src/game/defeated.js');
 const { foeName, foeText } = await import('../src/ui/foes.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
-const { goalText } = await import('../src/game/goals.js');
+const { goalLimit, goalText } = await import('../src/game/goals.js');
+const { earned: earnedText } = await import('../src/game/messages.js');
 const { PAINT_MEMENTO } = await import('../src/graphics/mementos.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.js');
@@ -892,6 +895,81 @@ const CHECKS = {
       levels,
     );
   },
+  'Workdays: two come with an achievement instead of a win, also after loading'() {
+    const { S } = test,
+      own = DAYS.DAY_TYPES.map((o, i) => [i, o.requires]).filter(([, k]) => k);
+    assert.deepStrictEqual(own, [
+      [3, 'worktorule'],
+      [4, 'triple'],
+    ]);
+    const load = (value) => loadSave({ [SAVE_KEY]: JSON.stringify({ maxDay: 9, ...value }) });
+    for (const [i, k] of own) {
+      assert.strictEqual(load({ day: i }).day, 0);
+      const { day, maxDay } = load({ day: i, achievements: [k] });
+      assert.deepStrictEqual([day, maxDay], [i, 2]);
+    }
+    for (const broken of [-1, 1.5, 5, 'x', null]) assert.strictEqual(load({ day: broken }).day, 0);
+    /* a win on the last regular day unlocks nothing more, one on the new days no regular one */
+    for (const i of [2, 3, 4]) {
+      startAs('hero', { day: i, maxDay: i === 2 ? 2 : 0 });
+      test.finish(true);
+      assert.strictEqual(S.maxDay, i === 2 ? 2 : 0);
+    }
+    /* the result says so, also after a loss */
+    startAs('hero');
+    earn('triple');
+    test.finish(false);
+    const { name } = texts.days[4];
+    assert(document.getElementById('ep').textContent.includes(name));
+    assert(earnedText('triple').includes(name));
+  },
+  'Workdays: on Casual Friday nobody gets a third weapon, and the targets fit'() {
+    const offered = (day, character) => {
+      const p = startAs(character, { day, achievements: Object.keys(CAREER.ACHIEVEMENTS) });
+      p.w = { stapler: 1, mugs: 1 };
+      let fresh = 0;
+      for (let i = 0; i < 40; i++) {
+        p.xp = p.need;
+        step();
+        fresh += test.deal.filter((o) => WEAPONS.WEAP[o.k] && !p.w[o.k]).length;
+        test.decline();
+      }
+      return fresh > 0;
+    };
+    for (const character of ['hero', 'salesrep']) {
+      assert.strictEqual(offered(3, character), false);
+      assert.strictEqual(offered(0, character), true);
+    }
+    const limit = (k, day) => goalLimit(k, CAREER.CHARACTERS.hero, DAYS.DAY_TYPES[day]);
+    assert.deepStrictEqual([limit('weapons', 0), limit('weapons', 3)], [2, 1]);
+    assert.deepStrictEqual([limit('promotions', 0), limit('promotions', 3)], [4, 2]);
+  },
+  'Workdays: on the open day twice as many enemies come, with only a little more experience'() {
+    const { crowd, xp } = DAYS.DAY_TYPES[4];
+    assert.strictEqual(crowd, 2);
+    const measure = (day) => {
+      const p = startAs('hero', { day });
+      Object.assign(p, { w: {}, xp: 0, need: 1e9, hp: 1e9, mh: 1e9 });
+      game.gems.push({ x: p.x, y: p.y, v: 6, k: 'clip2', go: 0, t: 0 });
+      step();
+      const collected = p.xp;
+      /* a wave */
+      game.foes = [];
+      game.rushT = 0;
+      step();
+      const wave = game.foes.length;
+      /* reinforcements within three seconds */
+      game.foes = [];
+      Object.assign(game, { spawnT: 0, rushT: 1e9 });
+      for (let i = 0; i < 90; i++) step();
+      return [collected, wave, game.foes.length];
+    };
+    const normal = measure(0),
+      open = measure(4);
+    assert(Math.abs(open[0] - (normal[0] * xp) / crowd) < 1e-9);
+    assert.strictEqual(open[1], normal[1] * crowd);
+    assert(Math.abs(open[2] - normal[2] * crowd) <= 2, `${normal[2]} and ${open[2]}`);
+  },
   'Training period: enemies take less per locked weapon, except in the daily shift'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
     const health = (achievements, shift) => {
@@ -1118,10 +1196,114 @@ const CHECKS = {
           assert(offers[kind][k]('').includes(Math.round((WEAPONS.WEAK_POINT - 1) * 100)), k);
   },
   'Status effects: every weapon states what it causes and what it benefits from'() {
-    startIdle().w = { spill: 1, stapler: 1, blaster: 1 };
+    startIdle().w = { spill: 1, stapler: 1, mop: 1 };
     assert.match(explain('spill'), /Verbrüht.*Zimmerpflanze, Laserpointer/);
     assert.match(explain('stapler'), /25\s% mehr Schaden an Festgeklebten \(Haftnotizen\)/);
-    assert.doesNotMatch(explain('blaster'), /25\s%/);
+    assert.match(explain('mop'), /nass.*Ventilator/);
+    /* every weapon belongs to exactly one status */
+    const all = Object.values(WEAPONS.STATUS).flatMap(({ by, weapons }) => [by, ...weapons]);
+    assert.deepStrictEqual(all.sort(), Object.keys(WEAPONS.WEAP).sort());
+  },
+  'Status effects: the five weapons cause them, on bosses too'() {
+    for (const [k, { by }] of Object.entries(WEAPONS.STATUS)) {
+      if (!['dazzled', 'wet', 'stunned', 'marked', 'drowsy'].includes(k)) continue;
+      for (const foe of ['binder', 'manager']) {
+        const p = startIdle();
+        p.inv = 1e6;
+        p.w = { [by]: 1 };
+        const e = Object.assign(spawn(foe, 60, 0), { v: 0, act: 1e6, hp: 1e6, mh: 1e6 });
+        for (let i = 0; i < 300 && !(e[k] > 0); i++) {
+          /* the pen needs someone who walks through the enemy */
+          if (by === 'pen') p.x = Math.min(60, p.x + 2);
+          step();
+        }
+        assert(e[k] > 0, `${by} ${foe}`);
+        assert(e.hp < e.mh);
+        p.w = {};
+        Object.assign(game, { bells: [], shots: [], swings: [], beams: [] });
+        run(WEAPONS.STATUS[k].last + 0.1);
+        assert(!(e[k] > 0), k);
+      }
+    }
+  },
+  'Wet: every push shoves twice as far, except that of the mop and for bosses'() {
+    startIdle();
+    const pushed = (foe, src, wet) => {
+      const e = Object.assign(spawn(foe, 300, 0), { hp: 1e6, mh: 1e6, wet });
+      hit(e, 1, src, 100, 0);
+      return e.kx;
+    };
+    for (const [foe, src, factor] of [
+      ['binder', 'fan', WEAPONS.STATUS.wet.slide],
+      ['binder', 'virus', WEAPONS.STATUS.wet.slide],
+      ['binder', 'mop', 1],
+      ['manager', 'fan', 1],
+    ])
+      assert(Math.abs(pushed(foe, src, 1) - pushed(foe, src, 0) * factor) < 1e-6, foe + src);
+  },
+  'Stunned: enemies stand still and hurt nobody, then they are immune for a while, bosses keep going'() {
+    const p = startIdle();
+    const { last, immune } = WEAPONS.STATUS.stunned,
+      e = Object.assign(spawn('binder', 200, 0), { v: 60, hp: 1e6, mh: 1e6 }),
+      boss = Object.assign(spawn('manager', -200, 0), { v: 60, act: 1e6, hp: 1e6, mh: 1e6 });
+    afflict(e, 'stunned');
+    afflict(boss, 'stunned');
+    run(last - 0.1);
+    assert.strictEqual(e.x, 200);
+    assert(boss.x > -195);
+    run(0.2);
+    afflict(e, 'stunned');
+    assert(!(e.stunned > 0));
+    run(immune);
+    afflict(e, 'stunned');
+    assert(e.stunned > 0);
+    game.foes = [e];
+    Object.assign(e, { x: p.x, y: p.y });
+    const { hp } = p;
+    step();
+    assert.strictEqual(p.hp, hp);
+    e.stunned = 0;
+    step();
+    assert(p.hp < hp);
+  },
+  'Marked: critical hits are more likely, against bosses too'() {
+    startIdle();
+    const share = (foe, marked) => {
+      const e = Object.assign(spawn(foe, 300, 0), { hp: 1e9, mh: 1e9, marked });
+      let crits = 0;
+      for (let i = 0; i < 6000; i++) {
+        const { hp } = e;
+        hit(e, 100, 'stapler');
+        if (hp - e.hp > 150) crits++;
+      }
+      return (crits / 6000) * 100;
+    };
+    /* the standard error of the difference is below 0.7 */
+    for (const foe of ['binder', 'manager']) {
+      const more = share(foe, 1) - share(foe, 0);
+      assert(Math.abs(more - WEAPONS.STATUS.marked.crit) < 5, String(more));
+    }
+  },
+  'Drowsy: enemies hurt the player less by contact and with their shots, bosses do not'() {
+    const lost = (foe, drowsy) => {
+      const p = startIdle();
+      game.foes = [];
+      spawn(foe, p.x, p.y).drowsy = drowsy;
+      const { hp } = p;
+      step();
+      return hp - p.hp;
+    };
+    const { dm } = WEAPONS.STATUS.drowsy;
+    assert(Math.abs(lost('binder', 1) - lost('binder', 0) * dm) < 0.01);
+    assert(lost('manager', 0) > 0);
+    assert(Math.abs(lost('manager', 1) - lost('manager', 0)) < 0.01);
+    const shot = (drowsy) => {
+      startIdle();
+      Object.assign(spawn('phone', 300, 0), { act: 0, drowsy });
+      step();
+      return game.bad[0].dm;
+    };
+    assert(Math.abs(shot(1) - shot(0) * dm) < 1e-6);
   },
   'Scalded: enemies keep burning for two seconds after leaving the puddle'() {
     startIdle();
@@ -1481,8 +1663,9 @@ const CHECKS = {
     };
     const [way, wait] = step1('binder', 0),
       [slowWay, noWait] = step1('binder', 1);
-    assert(Math.abs(slowWay - way * WEAPONS.LIGHT.slow) < 1e-6);
+    assert(Math.abs(slowWay - way * WEAPONS.STATUS.dazzled.slow) < 1e-6);
     assert(wait > 0 && noWait === 0);
+    assert.deepStrictEqual(step1('manager', 1), step1('manager', 0));
     p.w = { flashlight: 1 };
     p.cd.flashlight = 0;
     game.foes = [];
@@ -1491,9 +1674,9 @@ const CHECKS = {
       boss = spawn('manager', 100, 0);
     step();
     assert(e.dazzled > 0);
-    assert(boss.hp < boss.mh && !(boss.dazzled > 0));
+    assert(boss.hp < boss.mh);
     p.cd.flashlight = 1e6;
-    run(WEAPONS.LIGHT.dazzle + 0.1);
+    run(WEAPONS.STATUS.dazzled.last + 0.1);
     assert(!(e.dazzled > 0));
   },
   'Gear: the first aid kit heals more per level, the camera only helps against unhurt enemies'() {
@@ -1707,7 +1890,41 @@ const CHECKS = {
     const n = 20000,
       e = Object.assign(spawn('manager', 200, 0), { hp: 1e9 });
     for (let i = 0; i < n; i++) hit(e, 1, 'stapler');
-    assert(Math.abs((1e9 - e.hp) / n - (1 + critChance() / 100)) < 0.03);
+    const extra = critDamage() / 100 - 1;
+    assert(Math.abs((1e9 - e.hp) / n - (1 + (critChance() / 100) * extra)) < 0.03);
+  },
+  'Critical damage: only the highlighter at level 5, the project manager and the shop raise it'() {
+    const { gives, top } = WEAPONS.PASS.highlighter,
+      { projectlead } = CAREER.CHARACTERS,
+      { crit } = BASE;
+    const damage = (character, highlighter, upgrades = {}) => {
+      startAs(character, { upgrades }).p = highlighter ? { highlighter } : {};
+      const e = Object.assign(spawn('binder', 200, 0), { hp: 1e4, mh: 1e4 });
+      hit(e, 100, 'stapler');
+      return 1e4 - e.hp;
+    };
+    const near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a} instead of ${b}`);
+    try {
+      /* every hit is critical, then none */
+      BASE.crit = 100;
+      near(damage('hero', 0), 200);
+      near(damage('hero', WEAPONS.GEAR_TOP - 1), 200);
+      near(damage('hero', WEAPONS.GEAR_TOP), 200 + top.critDmg);
+      near(damage('projectlead', 0), 200 + projectlead.critDmg);
+      near(damage('hero', 0, { emphasis: 10 }), 220);
+      near(damage('projectlead', 5, { emphasis: 10 }), 220 + projectlead.critDmg + top.critDmg);
+      BASE.crit = -100;
+      near(damage('projectlead', 5, { emphasis: 10 }), 100);
+      /* the explanation only shows the bonus once it applies */
+      startAs('hero').p = { highlighter: 4 };
+      assert.doesNotMatch(explain('highlighter'), /good">[^<]*kritischer Schaden/);
+      game.p.p.highlighter = 5;
+      assert.match(explain('highlighter'), new RegExp(`\\+${5 * gives.crit} % Chance`));
+      assert.match(explain('highlighter'), /good">\+25 % kritischer Schaden/);
+    } finally {
+      BASE.crit = crit;
+      Object.assign(test.S, { upgrades: {} });
+    }
   },
   'Weapons: the sticky notes are unlocked by three pieces of gear at level 5, after the first win'() {
     /* Takes the last level of a piece of gear while these are already at level 5 */
@@ -2562,8 +2779,8 @@ const CHECKS = {
             assert.doesNotMatch(text, /undefined|NaN|null/, `${language} ${k} ${level}`);
           }
         /* The texts of the gear state the same percentages that apply */
-        for (const [k, { gives }] of Object.entries(WEAPONS.PASS))
-          for (const n of Object.values(gives))
+        for (const [k, { gives, top }] of Object.entries(WEAPONS.PASS))
+          for (const n of [...Object.values(gives), ...Object.values(top || {})])
             if (Math.abs(n) > 1)
               assert.match(LANGUAGES[language].gear[k].text, new RegExp(`\\b${Math.abs(n)}\\b`), k);
       }
@@ -2678,6 +2895,7 @@ const CHECKS = {
   'Shop: the upgrades for weapons take effect per level, but not in the daily shift'() {
     const EFFECTS = {
       penny: [critChance, (n) => BASE.crit + 0.3 * n],
+      emphasis: [critDamage, (n) => BASE.critDmg + 2 * n],
       rhetoric: [bossFactor, (n) => 1 + 0.01 * n],
       extension: [durationFactor, (n) => 1 + 0.02 * n],
       elbows: [pushFactor, (n) => 1 + 0.03 * n],
@@ -3763,7 +3981,7 @@ const CHECKS = {
   'Leaderboard: the service accepts the conditions of every shift and every suggested name'() {
     for (const character in CAREER.CHARACTERS)
       for (const place in DAYS.PLACES)
-        for (const day in Object.keys(DAYS.DAY_TYPES))
+        for (let day = 0; day < DAYS.REGULAR_DAYS; day++)
           checkConditions(conditions({ character, place, day }));
     for (const { ranking } of Object.values(LANGUAGES))
       assert.strictEqual(checkName(ranking.suggestion(999)), ranking.suggestion(999));
@@ -4888,6 +5106,8 @@ const CHECKS = {
       const [c] = game.chairs,
         first = c.d,
         bounces = c.b;
+      /* straight to the side, in a corner it would bounce off both edges at once */
+      Object.assign(c, { vx: 390, vy: 0 });
       while (c.b === bounces) step();
       assert(Math.abs(c.d / first - 1 - SPECIALS.chair.gain) < 1e-9);
     }

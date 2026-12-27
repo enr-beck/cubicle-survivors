@@ -5,7 +5,7 @@ import { ELITE } from '../data/days.js';
 import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { LIGHT, NEARBY } from '../data/weapons.js';
+import { NEARBY, STATUS } from '../data/weapons.js';
 import { foeSpeedFactor, game } from '../state.js';
 import { solid } from './map.js';
 import { boardMove } from './board.js';
@@ -41,7 +41,7 @@ import { appraisalAttack, coffeeAttack } from './office-bosses.js';
 import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.js';
 import { FADE, frozen } from './fan.js';
 import { heard } from './bell.js';
-import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
+import { near, rim, spawn, hit, hurt, shoot, vigor } from './combat.js';
 import { burst } from './debris.js';
 
 /* Where the thief runs: to the nearest experience on the floor, with loot away from the player.
@@ -123,7 +123,7 @@ function virus(e, d, dt) {
       l = hypot(x, y) || 1;
     if (l < VIRUS.r + o.r) hit(o, VIRUS.foeDm, 'virus', (x / l) * 300, (y / l) * 300);
   });
-  if (d < VIRUS.r + game.p.r) hurt(e.f.dm * (1 + game.T / 600));
+  if (d < VIRUS.r + game.p.r) hurt(e.f.dm * vigor(e) * (1 + game.T / 600));
 }
 
 export function brain(e, dt) {
@@ -142,15 +142,14 @@ export function brain(e, dt) {
   const goal = e.role === 'thief' ? thiefGoal(e, d, dt) : game.p;
   let a = atan2(goal.y - e.y, goal.x - e.x),
     v = e.v;
-  const dazzled = e.dazzled > 0;
-  if (dazzled) e.dazzled -= dt;
-  else e.act -= dt;
+  const dazzled = e.dazzled > 0 && !e.f.boss;
+  if (!dazzled) e.act -= dt;
   e.t += dt;
   if (e.role === 'phone') {
     if (d < 220) v = d < 150 ? -v * 0.7 : 0;
     if (e.act <= 0 && d < 420) {
       e.act = 3.2;
-      shoot(e.f.shot, e.x, e.y - 10, a, 165, 9);
+      shoot(e.f.shot, e.x, e.y - 10, a, 165, 9 * vigor(e));
     }
   }
   if (e.role === 'mail') a += sin(e.t * 4) * 0.5;
@@ -232,7 +231,7 @@ export function brain(e, dt) {
     a = e.stray + sin(e.t * 9) * 0.7;
     v = abs(e.v) * 0.6;
   }
-  if (dazzled) v *= LIGHT.slow;
+  if (dazzled) v *= STATUS.dazzled.slow;
   if (e.role === 'sneezer' && sneeze(e, atan2(dy, dx), d)) v = 0;
   if (e.role === 'racer') [a, v] = race(e, a, v, d, dt);
   if (e.flee > 0) v = min(v * 1.25, game.p.v * THEFT.speed);
@@ -404,7 +403,7 @@ export function brain(e, dt) {
   }
   /* the virus mail only does damage through its explosion */
   if (e.role !== 'virus' && !(e.under > 0) && d < e.r + game.p.r - 2)
-    hurt(e.f.dm * (e.elite ? ELITE.dm : 1) * (1 + game.T / 600));
+    hurt(e.f.dm * (e.elite ? ELITE.dm : 1) * vigor(e) * (1 + game.T / 600));
   if (e.k === 'queue') queueFollow(e);
   const [A, B] = field();
   if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();

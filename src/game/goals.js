@@ -3,7 +3,7 @@ import { GOALS, PAYOUT } from '../data/goals.js';
 import { clock, min } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { S, save } from '../save.js';
-import { game, gearSlots } from '../state.js';
+import { game, gearSlots, weaponLimit } from '../state.js';
 import { say } from './messages.js';
 
 const count = {
@@ -23,12 +23,17 @@ const broken = {
 /* The selected target for the next day, as long as there is enough money for the stake */
 export const agreement = () => (S.goal && S.money >= S.goal.stake ? S.goal : null);
 
-/* Every promotion needs its gear. Whoever carries less of it also has to promote fewer weapons. */
-export const goalLimit = (k, character = game.character) =>
-  k === 'promotions' ? min(GOALS[k].limit, gearSlots(character)) : GOALS[k].limit;
+/* Every promotion needs its gear. Whoever carries less of it also has to promote fewer weapons, and nobody can
+   promote more than fit. Few weapons are only a challenge if there is room for more. */
+export function goalLimit(k, character = game.character, day = game.day) {
+  const { limit } = GOALS[k],
+    weapons = weaponLimit(character, day);
+  if (k === 'promotions') return min(limit, gearSlots(character), weapons);
+  return k === 'weapons' ? min(limit, weapons - 1) : limit;
+}
 
-export function goalText(k, character) {
-  const limit = goalLimit(k, character);
+export function goalText(k, character, day) {
+  const limit = goalLimit(k, character, day);
   return texts.goals[k].text(
     k === 'health' ? texts.percent(limit * 100) : k === 'early' ? clock(limit) : limit,
   );

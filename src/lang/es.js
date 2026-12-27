@@ -92,6 +92,8 @@ export default {
     floorHint:
       'Se compra una vez y vale para cualquier planta. Solo cambia el aspecto. Algunos solo se consiguen con logros.',
     stress: 'Estrés',
+    lessStress: 'Menos estrés',
+    moreStress: 'Más estrés',
     stressHint:
       'Cada nivel conserva las desventajas de los anteriores. Una victoria abre el siguiente, por separado en cada planta.',
     goalTitle: 'Objetivo de rendimiento',
@@ -188,11 +190,34 @@ export default {
         'Escalda a los enemigos. Entonces reciben un 25 % más de daño de: ' + names + '.',
       confused: (names) =>
         'Confunde a los enemigos. Entonces reciben un 25 % más de daño de: ' + names + '.',
+      dazzled: (names) =>
+        'Los enemigos deslumbrados reciben un 25 % más de daño de: ' + names + '.',
+      wet: (names) =>
+        'Moja a los enemigos. Entonces resbalan más lejos al empujarlos y reciben un 25 % más de daño de: ' +
+        names +
+        '.',
+      stunned: (names) =>
+        'Aturde un instante a los enemigos. Entonces reciben un 25 % más de daño de: ' +
+        names +
+        '.',
+      marked: (names) =>
+        'Marca a los enemigos. Entonces los golpes críticos son más probables y reciben un 25 % más de daño de: ' +
+        names +
+        '.',
+      drowsy: (names) =>
+        'Adormece a los enemigos. Entonces te hacen menos daño y reciben un 25 % más de daño de: ' +
+        names +
+        '.',
     },
     benefits: {
       stuck: (names) => '25 % más de daño a enemigos pegados (' + names + ').',
       scalded: (names) => '25 % más de daño a enemigos escaldados (' + names + ').',
       confused: (names) => '25 % más de daño a enemigos confundidos (' + names + ').',
+      dazzled: (names) => '25 % más de daño a enemigos deslumbrados (' + names + ').',
+      wet: (names) => '25 % más de daño a enemigos mojados (' + names + ').',
+      stunned: (names) => '25 % más de daño a enemigos aturdidos (' + names + ').',
+      marked: (names) => '25 % más de daño a enemigos marcados (' + names + ').',
+      drowsy: (names) => '25 % más de daño a enemigos adormilados (' + names + ').',
     },
     reroll: (n) => 'Barajar de nuevo (quedan ' + n + ')',
     veto: (n) => 'Descartar (quedan ' + n + ')',
@@ -227,6 +252,7 @@ export default {
       win: (weapon) => 'Asciende «' + weapon + '» y sobrevive a la jornada.',
     },
     surviveDay: (day) => 'Supera antes «' + day + '».',
+    dayReward: (day, money) => 'jornada «' + day + '» y ' + money,
     normalPay: 'Sueldo normal',
     morePay: (n) => n + ' % más de sueldo',
     perLevel: ' por nivel',
@@ -258,7 +284,7 @@ export default {
       spill: 'Quien cae en un charco deja otro pequeño por un momento.',
       chair: 'Cada rebote suma un 20 % de daño.',
       mail: 'A cada quinta onda le sigue otra con la mitad de daño.',
-      laser: 'Cada 5 segundos el rayo deslumbra: quien lo recibe vaga un momento sin rumbo.',
+      laser: 'Cada 5 segundos el rayo confunde: quien lo recibe vaga un momento sin rumbo.',
       rubberband: 'El último salto hace el triple de daño.',
       plant: 'Cada décimo enemigo devorado cura 1 de vida.',
       blaster: 'Cada cuarta ráfaga tiene el doble de dardos.',
@@ -530,7 +556,10 @@ export default {
     result: (done, money) => (done ? 'cumplido, ' : 'fallido, ') + money,
   },
   goals: {
-    weapons: { name: 'Ligero de equipaje', text: (n) => 'Como máximo ' + n + ' armas distintas.' },
+    weapons: {
+      name: 'Ligero de equipaje',
+      text: (n) => (n === 1 ? 'Como máximo un arma.' : 'Como máximo ' + n + ' armas distintas.'),
+    },
     gear: {
       name: 'Recortes',
       text: (n) =>
@@ -844,6 +873,8 @@ ${r.points} puntos en el intento ${r.attempt}`,
     { name: 'Día normal', text: 'La locura de siempre.' },
     { name: 'Lunes', text: 'Los enemigos aguantan más y pegan más fuerte.' },
     { name: 'Cierre de trimestre', text: 'Más enemigos, más duros y más rápidos.' },
+    { name: 'Viernes informal', text: 'Solo dos armas, pero más sueldo.' },
+    { name: 'Puertas abiertas', text: 'El doble de enemigos.' },
   ],
   stress: {
     none: 'Sin estrés',
@@ -1360,7 +1391,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     },
     highlighter: {
       name: 'Rotulador fluorescente',
-      text: '6 % más de probabilidad de golpe crítico, que hace el doble de daño.',
+      text: '6 % más de probabilidad de golpe crítico. En el nivel 5, también 25 % más de daño crítico.',
     },
     cord: {
       name: 'Alargador',
@@ -1455,6 +1486,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     v: (n) => n + ' % de velocidad',
     dmg: (n) => n + ' % de daño',
     crit: (n) => n + ' % de probabilidad de golpe crítico',
+    critDmg: (n) => n + ' % de daño crítico',
     cd: (n) => n + ' % de tiempo de recarga',
     range: (n) => n + ' % de alcance de área',
     push: (n) => n + ' % de empuje',
@@ -1526,6 +1558,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
       roll: 'Recarga de la voltereta',
       dmg: 'Daño',
       crit: 'Golpes críticos',
+      critDmg: 'Daño crítico',
       cd: 'Recarga de las armas',
       range: 'Alcance de área',
       duration: 'Duración del efecto',
@@ -1557,7 +1590,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     unchanged: 'De momento nada cambia este valor.',
     multiplied: 'Personaje, tienda, equipamiento y extras se multiplican entre sí.',
     notes: {
-      crit: 'Un golpe crítico hace el doble de daño.',
+      critDmg: 'El daño que hace un golpe crítico en comparación con uno normal.',
       hitPause: 'Durante este tiempo nada te hace daño después de un golpe.',
       shots: 'Vale para la grapadora y la goma elástica.',
     },
@@ -1617,6 +1650,11 @@ ${r.points} puntos en el intento ${r.attempt}`,
     penny: {
       name: 'Moneda de la suerte',
       text: '0,3 % más de probabilidad de golpe crítico',
+      total: (n) => n + ' %',
+    },
+    emphasis: {
+      name: 'Énfasis',
+      text: '2 % más de daño crítico',
       total: (n) => n + ' %',
     },
     rhetoric: {

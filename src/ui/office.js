@@ -5,7 +5,7 @@ import { icon, badge, portrait } from '../graphics/sprites.js';
 import { WEAP, PASS } from '../data/weapons.js';
 import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, TEAM, UPGRADES } from '../data/career.js';
-import { S, isUnlocked, upgradeLevel, save } from '../save.js';
+import { S, dayFrom, dayUnlocked, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
 import { show, choiceText } from './screens.js';
 import { startCredits } from './credits.js';
@@ -30,10 +30,12 @@ function weaponReward(k) {
   return PASS[mate].requires ? texts.office.weaponWithGear(name, texts.gear[mate].name) : name;
 }
 
-/* Money, and what the achievement brings for the looks */
+/* Money, and the look or workday the achievement brings */
 function otherReward(k) {
   const [kind, id] = lookFrom(k) || [],
+    day = texts.days[dayFrom(k)],
     money = euro(ACHIEVEMENTS[k].g);
+  if (day) return texts.office.dayReward(day.name, money);
   return kind ? texts.looks.reward[kind](texts.looks[kind][id], money) : money;
 }
 
@@ -46,7 +48,7 @@ function showGoals() {
   $('goals').innerHTML = ['', ...Object.keys(GOALS)]
     .map((k) => {
       const active = k === (goal?.k || '');
-      return `<button id="goal-${k || 'none'}" data-k="${k}" aria-pressed="${active}" ${k && poor ? 'disabled' : ''}><strong>${k ? texts.goals[k].name : t.none}</strong><span>${k ? goalText(k, CHARACTERS[S.character]) : t.noneText}</span></button>`;
+      return `<button id="goal-${k || 'none'}" data-k="${k}" aria-pressed="${active}" ${k && poor ? 'disabled' : ''}><strong>${k ? texts.goals[k].name : t.none}</strong><span>${k ? goalText(k, CHARACTERS[S.character], DAY_TYPES[S.day]) : t.noneText}</span></button>`;
     })
     .join('');
   $('stakes').hidden = !goal;
@@ -82,10 +84,15 @@ export function office() {
         `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}><strong>${texts.places[k].name}</strong><span>${isUnlocked(o) ? texts.places[k].text : texts.places[k].locked}</span><em>${pay(o)}</em></button>`,
     )
     .join('');
-  $('days').innerHTML = DAY_TYPES.map(
-    (o, i) =>
-      `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${i > S.maxDay ? 'disabled' : ''}><strong>${texts.days[i].name}</strong><span>${i > S.maxDay ? t.surviveDay(texts.days[i - 1].name) : texts.days[i].text}</span><em>${pay(o)}</em></button>`,
-  ).join('');
+  $('days').innerHTML = DAY_TYPES.map((o, i) => {
+    const open = dayUnlocked(i),
+      { name, text } = texts.days[i],
+      task = () =>
+        o.requires
+          ? t.needsAchievement(texts.achievements[o.requires].name)
+          : t.surviveDay(texts.days[i - 1].name);
+    return `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${open ? '' : 'disabled'}><strong>${name}</strong><span>${open ? text : task()}</span><em>${pay(o)}</em></button>`;
+  }).join('');
   $('stress').innerHTML = [0, ...STRESS.map((_, i) => i + 1)]
     .map((n) => {
       const s = texts.stress,
@@ -231,7 +238,7 @@ for (const b of document.querySelectorAll('.toshop'))
   };
 /* From the start screen directly to the heading of the selection you want to change */
 $('today').onclick = (e) => {
-  const b = e.target.closest('button');
+  const b = e.target.closest('[data-list]');
   if (!b) return;
   office();
   show('shop');

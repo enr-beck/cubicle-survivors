@@ -1,4 +1,4 @@
-/* Desk bells: they land near the player, ring and lure enemies, then they burst. The gong does so several times. */
+/* Desk bells: they land near the player, ring and lure enemies, then they burst and stun. The gong does so several times. */
 import { cos, hypot, max, min, sin } from '../util.js';
 import { BELL } from '../data/weapons.js';
 import { sfx } from '../sound.js';
@@ -6,6 +6,7 @@ import { game } from '../state.js';
 import { near, hit } from './combat.js';
 import { burst } from './debris.js';
 import { solid } from './map.js';
+import { afflict } from './status.js';
 
 /* A ring stays visible this long, only for the eye */
 export const RING = 0.3;
@@ -53,7 +54,9 @@ function ring(q) {
     const x = e.x - q.x,
       y = e.y - q.y,
       l = hypot(x, y);
-    if (l < q.R + e.r) hit(e, q.d, 'bell', (x / (l || 1)) * 60, (y / (l || 1)) * 60);
+    if (l >= q.R + e.r) return;
+    afflict(e, 'stunned');
+    hit(e, q.d, 'bell', (x / (l || 1)) * 60, (y / (l || 1)) * 60);
   });
 }
 

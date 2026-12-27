@@ -93,6 +93,8 @@ export default {
     floorHint:
       'À acheter une fois, à poser à n’importe quel étage. Ne change que l’apparence. Certains sols s’obtiennent uniquement avec des succès.',
     stress: 'Stress',
+    lessStress: 'Moins de stress',
+    moreStress: 'Plus de stress',
     stressHint:
       'Chaque niveau garde les inconvénients des précédents. Une victoire ouvre le suivant, séparément à chaque étage.',
     goalTitle: 'Objectif de performance',
@@ -191,11 +193,34 @@ export default {
         'Ébouillante les ennemis. Ils subissent alors 25 % de dégâts en plus de : ' + names + '.',
       confused: (names) =>
         'Embrouille les ennemis. Ils subissent alors 25 % de dégâts en plus de : ' + names + '.',
+      dazzled: (names) =>
+        'Les ennemis éblouis subissent 25 % de dégâts en plus de : ' + names + '.',
+      wet: (names) =>
+        'Mouille les ennemis. Ils glissent alors plus loin quand on les pousse et subissent 25 % de dégâts en plus de : ' +
+        names +
+        '.',
+      stunned: (names) =>
+        'Étourdit brièvement les ennemis. Ils subissent alors 25 % de dégâts en plus de : ' +
+        names +
+        '.',
+      marked: (names) =>
+        'Marque les ennemis. Les coups critiques sont alors plus probables et ils subissent 25 % de dégâts en plus de : ' +
+        names +
+        '.',
+      drowsy: (names) =>
+        'Endort à moitié les ennemis. Ils te blessent alors moins et subissent 25 % de dégâts en plus de : ' +
+        names +
+        '.',
     },
     benefits: {
       stuck: (names) => '25 % de dégâts en plus aux ennemis collés (' + names + ').',
       scalded: (names) => '25 % de dégâts en plus aux ennemis ébouillantés (' + names + ').',
       confused: (names) => '25 % de dégâts en plus aux ennemis embrouillés (' + names + ').',
+      dazzled: (names) => '25 % de dégâts en plus aux ennemis éblouis (' + names + ').',
+      wet: (names) => '25 % de dégâts en plus aux ennemis mouillés (' + names + ').',
+      stunned: (names) => '25 % de dégâts en plus aux ennemis étourdis (' + names + ').',
+      marked: (names) => '25 % de dégâts en plus aux ennemis marqués (' + names + ').',
+      drowsy: (names) => '25 % de dégâts en plus aux ennemis somnolents (' + names + ').',
     },
     reroll: (n) => 'Mélanger (reste ' + n + ')',
     veto: (n) => 'Écarter (reste ' + n + ')',
@@ -230,6 +255,7 @@ export default {
       win: (weapon) => 'Obtiens la promotion de « ' + weapon + ' » et survis à la journée.',
     },
     surviveDay: (day) => 'Survis d’abord à « ' + day + ' ».',
+    dayReward: (day, money) => 'journée « ' + day + ' » et ' + money,
     normalPay: 'Salaire normal',
     morePay: (n) => n + ' % de salaire en plus',
     perLevel: ' par niveau',
@@ -261,7 +287,7 @@ export default {
       spill: 'Un ennemi vaincu dans une flaque en laisse brièvement une petite.',
       chair: 'Chaque rebond ajoute 20 % de dégâts.',
       mail: 'Une vague sur cinq est suivie d’une seconde avec la moitié des dégâts.',
-      laser: 'Toutes les 5 secondes, le rayon éblouit : un ennemi touché erre un instant.',
+      laser: 'Toutes les 5 secondes, le rayon embrouille : un ennemi touché erre un instant.',
       rubberband: 'Le dernier saut inflige le triple de dégâts.',
       plant: 'Un ennemi dévoré sur dix rend 1 point de vie.',
       blaster: 'Une rafale sur quatre a deux fois plus de fléchettes.',
@@ -541,7 +567,10 @@ export default {
     result: (done, money) => (done ? 'atteint, ' : 'manqué, ') + money,
   },
   goals: {
-    weapons: { name: 'Voyager léger', text: (n) => 'Au maximum ' + n + ' armes différentes.' },
+    weapons: {
+      name: 'Voyager léger',
+      text: (n) => (n === 1 ? 'Au maximum une arme.' : 'Au maximum ' + n + ' armes différentes.'),
+    },
     gear: {
       name: 'Coupes budgétaires',
       text: (n) =>
@@ -861,6 +890,8 @@ ${r.points} points, tentative ${r.attempt}`,
       name: 'Clôture trimestrielle',
       text: 'Des ennemis plus nombreux, plus coriaces et plus rapides.',
     },
+    { name: 'Vendredi décontracté', text: 'Deux armes seulement, mais un meilleur salaire.' },
+    { name: 'Portes ouvertes', text: 'Deux fois plus d’ennemis.' },
   ],
   stress: {
     none: 'Pas de stress',
@@ -1393,7 +1424,7 @@ ${r.points} points, tentative ${r.attempt}`,
     },
     highlighter: {
       name: 'Surligneur',
-      text: '6 % de chances en plus de coup critique, qui inflige le double de dégâts.',
+      text: '6 % de chances en plus de coup critique. Au niveau 5, aussi 25 % de dégâts critiques en plus.',
     },
     cord: {
       name: 'Rallonge',
@@ -1491,6 +1522,7 @@ ${r.points} points, tentative ${r.attempt}`,
     v: (n) => n + ' % de vitesse',
     dmg: (n) => n + ' % de dégâts',
     crit: (n) => n + ' % de chances de coup critique',
+    critDmg: (n) => n + ' % de dégâts critiques',
     cd: (n) => n + ' % de temps de recharge',
     range: (n) => n + ' % de portée de zone',
     push: (n) => n + ' % de recul',
@@ -1562,6 +1594,7 @@ ${r.points} points, tentative ${r.attempt}`,
       roll: 'Recharge de la roulade',
       dmg: 'Dégâts',
       crit: 'Coups critiques',
+      critDmg: 'Dégâts critiques',
       cd: 'Recharge des armes',
       range: 'Portée de zone',
       duration: 'Durée d’effet',
@@ -1593,7 +1626,7 @@ ${r.points} points, tentative ${r.attempt}`,
     unchanged: 'Rien ne modifie encore cette valeur.',
     multiplied: 'Personnage, boutique, équipement et bonus se multiplient entre eux.',
     notes: {
-      crit: 'Un coup critique inflige le double de dégâts.',
+      critDmg: 'Les dégâts d’un coup critique par rapport à un coup normal.',
       hitPause: 'Pendant ce temps, rien ne te blesse après un coup.',
       shots: 'Vaut pour l’agrafeuse et l’élastique.',
     },
@@ -1657,6 +1690,11 @@ ${r.points} points, tentative ${r.attempt}`,
     penny: {
       name: 'Pièce porte-bonheur',
       text: '0,3 % de chances de coup critique en plus',
+      total: (n) => n + ' %',
+    },
+    emphasis: {
+      name: 'Insistance',
+      text: '2 % de dégâts critiques en plus',
       total: (n) => n + ' %',
     },
     rhetoric: {

@@ -56,10 +56,11 @@ export function updateGusts(dt) {
   game.gusts = game.gusts.filter((w) => w.r < w.R);
 }
 
-/* A frozen enemy does nothing and hurts nobody, it can only be shoved. Returns whether it is still frozen. */
+/* A frozen or stunned enemy does nothing and hurts nobody, it can only be shoved. Bosses don't get stunned.
+   Returns whether it stands still. */
 export function frozen(e, dt) {
-  if (!(e.frozen > 0)) return false;
-  e.frozen -= dt;
+  if (!(e.frozen > 0) && !(e.stunned > 0 && !e.f.boss)) return false;
+  if (e.frozen > 0) e.frozen -= dt;
   e.fl -= dt;
   e.cup -= dt;
   e.x += e.kx * dt;
