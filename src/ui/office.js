@@ -125,7 +125,7 @@ export function office() {
     .map(([k, o]) => {
       const done = S.achievements.includes(k),
         way = !done && progress(k);
-      return `<div class="${done ? 'done' : ''}"><img src="${o.w ? icon(WEAP[o.w].i) : badge(k)}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? weaponReward(o.w) : otherReward(k)}</b>${way ? ' · ' + texts.foeOverview.progress(...way) : ''}</span></div></div>`;
+      return `<div class="${done ? 'done' : ''}"><img src="${o.w ? icon(WEAP[o.w].i) : badge(k)}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? weaponReward(o.w) : otherReward(k)}</b>${way ? ' · ' + texts.foeOverview.progress(...way).replaceAll(' ', '\u00a0') : ''}</span></div></div>`;
     })
     .join('');
 }
