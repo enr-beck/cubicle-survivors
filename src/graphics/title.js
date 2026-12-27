@@ -1,5 +1,6 @@
 /* Who and what stands in the title picture, and the same as a small picture for the start screen. */
 import { TAU, min } from '../util.js';
+import { LOOKS } from '../data/looks.js';
 import { S } from '../save.js';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { ART } from './art.js';
@@ -54,11 +55,15 @@ const TITLE_CAST = [
 ];
 /* Title picture for a floor. The boss and enemies are the counterparts from PLACES, at most as tall
    as the one they stand in for (role). New counterparts therefore appear by themselves. */
-export const titleCast = (place) =>
-  [...TITLE_FURNITURE[place], ...TITLE_CAST].map(([role, x, y, q]) => {
+export const titleCast = (place) => [
+  ...[...TITLE_FURNITURE[place], ...TITLE_CAST].map(([role, x, y, q]) => {
     const k = role === 'hero' ? S.character : bossIn(foeIn(role, place), place);
     return { k, role, x, y, q: role === 'hero' ? q : q * min(1, ART[role][1] / ART[k][1]) };
-  });
+  }),
+  ...(S.looks.companion
+    ? [{ k: LOOKS.companion[S.looks.companion].still, role: 'companion', x: -70, y: 78, q: 1.6 }]
+    : []),
+];
 
 /* The same without the character as a small picture for the start screen. It only changes with the floor covering. */
 const scenes = {};

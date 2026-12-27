@@ -76,8 +76,13 @@ export default {
     whereWork: 'Où travaille-t-on ?',
     whichDay: 'Quel genre de journée ce sera ?',
     outfitTitle: 'Que vas-tu porter ?',
-    looksHint: 'Va à tout le monde et ne change que l’apparence.',
-    floorHint: 'À acheter une fois, à poser à n’importe quel étage. Ne change que l’apparence.',
+    looksHint:
+      'Va à tout le monde et ne change que l’apparence. Certaines tenues s’obtiennent uniquement avec des succès.',
+    companionTitle: 'Qui t’accompagne ?',
+    companionHint:
+      'Te suit partout et ne fait rien d’autre. Les compagnons s’obtiennent uniquement avec des succès.',
+    floorHint:
+      'À acheter une fois, à poser à n’importe quel étage. Ne change que l’apparence. Certains sols s’obtiennent uniquement avec des succès.',
     stress: 'Stress',
     stressHint:
       'Chaque niveau garde les inconvénients des précédents. Une victoire ouvre le suivant, séparément à chaque étage.',
@@ -148,6 +153,7 @@ export default {
       'Matériel à proximité : ' + name + ' ! Place-toi dans le cercle pour le ramasser.',
     achievement: (name, reward) => 'Succès « ' + name + ' » : ' + reward,
     unlocked: (weapon) => 'Nouvelle arme disponible : ' + weapon + ' !',
+    look: (name, money) => 'Nouveau : ' + name + ', et une prime de ' + money + ' !',
     bonus: (money) => 'Prime de ' + money + ' !',
     evolved: (name, evolved) => 'Promotion ! ' + name + ' → ' + evolved,
     sicknote: 'Arrêt maladie déposé. On continue !',
@@ -410,10 +416,17 @@ export default {
     count: (n, number) => 'Vaincu ' + number + ' fois',
     notHere: 'Pas encore vaincu ici',
   },
-  /* Outfits and floor coverings */
+  /* Outfits, floor coverings and companions */
   looks: {
     floorTitle: (place) => 'Quel sol poser ici ? (' + place + ')',
-    active: { outfit: 'Porté', floor: 'Posé' },
+    active: { outfit: 'Porté', floor: 'Posé', companion: 'T’accompagne' },
+    earn: (name) => 'Succès « ' + name + ' »',
+    /* in the list of achievements */
+    reward: {
+      outfit: (name, money) => 'tenue « ' + name + ' » et ' + money,
+      floor: (name, money) => 'sol « ' + name + ' » et ' + money,
+      companion: (name, money) => 'compagnon « ' + name + ' » et ' + money,
+    },
     outfit: {
       none: 'Tenue de travail',
       headband: 'Cravate autour de la tête',
@@ -424,6 +437,11 @@ export default {
       cape: 'Cape de héros',
       wizardhat: 'Chapeau de magicien',
       crown: 'Couronne',
+      mothwings: 'Ailes de mite',
+      hardhat: 'Casque de chantier',
+      cablescarf: 'Écharpe de câbles',
+      golfcap: 'Casquette de golf',
+      peakedcap: 'Casquette de gardien',
     },
     floor: {
       none: 'D’origine',
@@ -432,6 +450,15 @@ export default {
       lawn: 'Gazon',
       playrug: 'Tapis de jeu',
       stars: 'Moquette de cinéma',
+      confetti: 'Sol à confettis',
+      tiles: 'Carrelage de la cantine',
+      asphalt: 'Asphalte',
+      redcarpet: 'Tapis rouge',
+    },
+    companion: {
+      none: 'Personne',
+      cat: 'Chat de bureau',
+      pottedplant: 'Plante en pot à pattes',
     },
   },
   /* Performance target: stake on a target before the workday */

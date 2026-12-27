@@ -2325,16 +2325,16 @@ dd {
   margin-top: 4px;
   flex: 1;
 }
-/* Outfits and floor coverings */
+/* Outfits, floor coverings and companions */
 #shop section > p {
   margin: 0 0 12px;
 }
-:is(#outfits, #floors, #variants) {
+:is(#outfits, #floors, #companions, #variants) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 12px;
 }
-:is(#outfits, #floors, #variants) button {
+:is(#outfits, #floors, #companions, #variants) button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2345,14 +2345,14 @@ dd {
   border: 3px solid var(--ink);
   border-radius: 8px;
 }
-:is(#outfits, #floors, #variants) button:hover:enabled {
+:is(#outfits, #floors, #companions, #variants) button:hover:enabled {
   background: #fff6d2;
 }
-:is(#outfits, #floors, #variants) button:disabled {
+:is(#outfits, #floors, #companions, #variants) button:disabled {
   background: #efe7d3;
   cursor: default;
 }
-:is(#outfits, #floors, #variants) img {
+:is(#outfits, #floors, #companions, #variants) img {
   width: 100%;
   height: 96px;
   object-fit: contain;
@@ -2361,15 +2361,15 @@ dd {
 #floors img {
   object-fit: cover;
 }
-:is(#outfits, #floors, #variants) button:disabled img {
+:is(#outfits, #floors, #companions, #variants) button:disabled img {
   opacity: 0.6;
 }
-:is(#outfits, #floors, #variants) strong {
+:is(#outfits, #floors, #companions, #variants) strong {
   flex: 1;
   margin: 9px 6px 8px;
   font: 700 18px/1.1 var(--head);
 }
-:is(#outfits, #floors, #variants) em {
+:is(#outfits, #floors, #companions, #variants) em {
   padding: 4px 9px;
   font: 700 16px/1.2 var(--head);
   background: #e6dcc4;
