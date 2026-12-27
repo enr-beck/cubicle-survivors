@@ -60,6 +60,8 @@ export const game = {
   surf: [],
   /* Portions of the coffee machine, announced or as hot puddles */
   brews: [],
+  /* Question of the appraisal with its two fields, see src/game/office-bosses.js */
+  question: null,
   /* Arms of the cable tangle, cans of the vending machine and crates of the forklift */
   arms: [],
   cans: [],
@@ -141,8 +143,8 @@ export const game = {
   tier: 0,
   /* counters for the effect of the highest tier, see src/game/specials.js */
   special: {},
-  /* Is it the turn of the second one of two bosses that alternate? See alternates in PLACES. */
-  alternate: false,
+  /* Which of the second ones of two bosses that alternate are due in this run? See alternates in PLACES. */
+  alternate: {},
   /* Stress level, 0 is no stress, see STRESS */
   stress: 0,
   dailyRun: null,
@@ -154,7 +156,7 @@ export const game = {
   rerollCount: 0,
   eventRandom: random,
   rolls: 3,
-  /* Dismissing: how often it is still possible and what is no longer offered today */
+  /* Dismissing: how often it is still possible and what is no longer offered today, including weapons left at home */
   vetoes: 0,
   banned: [],
   lockT: 0,
@@ -222,6 +224,7 @@ export function clearRoom() {
     'swap',
     'scan',
     'deadline',
+    'question',
     'wreck',
     'convoy',
     'gate',
@@ -239,7 +242,7 @@ export function outsideRun() {
   if (state === 'legal') state = game.legalFrom;
   if (state === 'ranking') state = game.rankingFrom;
   if (state === 'settings') state = game.settingsFrom;
-  return ['title', 'changelog', 'controls', 'shop', 'daily', 'marathon'].includes(state);
+  return ['title', 'changelog', 'controls', 'shop', 'packing', 'daily', 'marathon'].includes(state);
 }
 export const pl = (k) => game.p.p[k] || 0;
 /* Sum of a small bonus, see EXTRAS */

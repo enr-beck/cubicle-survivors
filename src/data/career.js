@@ -13,6 +13,7 @@ export const ACHIEVEMENTS = {
   geared: { w: 'sticky', after: 'manager' },
   paperjam: { g: 100, boss: 'printer' },
   coffeemaker: { g: 100, boss: 'coffeemaker' },
+  appraisal: { g: 125, boss: 'appraisal' },
   greenthumb: { g: 200 },
   smokebreak: { g: 120 },
   cake: {
@@ -32,6 +33,7 @@ export const ACHIEVEMENTS = {
   dog: { g: 200, boss: 'dog' },
   mailroom: { w: 'bell' },
   rollshelf: { g: 200, boss: 'rollshelf' },
+  moth: { g: 200, boss: 'moth' },
   privacy: { g: 225, boss: 'privacy' },
   archive: { w: 'briefcase' },
   shredder: { g: 225, boss: 'shredder' },
@@ -229,13 +231,13 @@ export const UPGRADES = {
   course: { i: 'certificate', p: rising(1200, 10), n: 0.6 },
   protection: { i: 'shield', p: rising(700, 10), n: 0.01 },
   vouchers: { i: 'voucher', p: rising(900, 10), n: 5 },
-  penny: { i: 'penny', p: rising(700, 10), n: 0.5 },
-  rhetoric: { i: 'rhetoric', p: rising(700, 10), n: 1.5 },
-  extension: { i: 'extension', p: rising(400, 10), n: 2 },
+  penny: { i: 'penny', p: rising(400, 10), n: 0.3 },
+  rhetoric: { i: 'rhetoric', p: rising(400, 10), n: 1 },
+  extension: { i: 'extension', p: rising(300, 10), n: 2 },
   requisition: { i: 'requisition', p: rising(1500, 2), n: 1 },
-  elbows: { i: 'elbow', p: rising(400, 10), n: 3 },
-  floorplan: { i: 'floorplan', p: rising(800, 10), n: 1 },
-  binder: { i: 'quickfolder', p: rising(900, 10), n: 0.5 },
+  elbows: { i: 'elbow', p: rising(300, 10), n: 3 },
+  floorplan: { i: 'floorplan', p: rising(400, 10), n: 0.5 },
+  binder: { i: 'quickfolder', p: rising(500, 10), n: 0.3 },
 };
 /* Thermos flask: below this share of health it heals twice as much */
 export const LOW_HEALTH = 0.3;

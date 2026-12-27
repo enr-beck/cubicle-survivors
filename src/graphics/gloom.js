@@ -7,9 +7,10 @@ import { ARCHIVIST } from '../data/foes.js';
 import { hiding } from '../game/archive.js';
 
 /* Radius around the player that is fully bright and where the darkness is complete, and how dark it gets there.
-   When the archivist hides, all of it closes in. */
+   When the archivist hides or the giant moth eats the light, all of it closes in. */
 const SIGHT = { clear: 120, end: 270, dark: 0.76 },
-  HIDDEN = { clear: 90, end: 215, dark: 0.9 };
+  HIDDEN = { clear: 90, end: 215, dark: 0.9 },
+  EATEN = { clear: 80, end: 195, dark: 0.95 };
 const LANTERN = 125;
 const SCALE = 0.17;
 
@@ -48,8 +49,9 @@ export function drawGloom(a, b) {
     w = a * 2 + 24,
     h = b * 2 + 24,
     { hide } = hiding() || { hide: 0 },
-    k = min(1, max(0, (ARCHIVIST.hide.last - hide) * 4), hide * 3),
-    now = (q) => SIGHT[q] + (HIDDEN[q] - SIGHT[q]) * k;
+    dusk = max(0, ...game.foes.map((e) => e.dusk || 0)),
+    k = max(dusk, min(1, max(0, (ARCHIVIST.hide.last - hide) * 4), hide * 3)),
+    now = (q) => SIGHT[q] + ((dusk ? EATEN : HIDDEN)[q] - SIGHT[q]) * k;
   map.width = ceil(w * SCALE);
   map.height = ceil(h * SCALE);
   m.setTransform(SCALE, 0, 0, SCALE, -left * SCALE, -top * SCALE);

@@ -8935,6 +8935,187 @@ export const ART = {
       dot(c, 0, -15, 1.1, INK);
     },
   ],
+  /* Appraisal of the open-plan office: a clipboard with an evaluation form, a tie and a red pen */
+  appraisal: [
+    170,
+    168,
+    (c, f) => {
+      legs(c, 24, f, 14);
+      const wave = f * 4;
+      /* arm with the red pen */
+      line(
+        c,
+        [
+          [46, -72],
+          [66, -80 + wave],
+          [70, -98 + wave],
+        ],
+        10,
+      );
+      c.save();
+      c.translate(71, -102 + wave);
+      c.rotate(0.35);
+      box(c, -4, -30, 9, 36, 3, '#dc3a35');
+      box(c, -4, -36, 9, 9, 2, '#28213a');
+      poly(
+        c,
+        [
+          [-4, 6],
+          [5, 6],
+          [0.5, 16],
+        ],
+        '#fbf6e9',
+      );
+      c.restore();
+      /* the other one is on the hip */
+      line(
+        c,
+        [
+          [-46, -76],
+          [-68, -62],
+          [-48, -46],
+        ],
+        10,
+      );
+      box(c, -52, -146, 104, 134, 9, '#a9743f');
+      box(c, 38, -140, 11, 124, 5, '#875a2e', false);
+      box(c, -43, -134, 86, 113, 2, '#fff');
+      /* clip */
+      box(c, -24, -150, 48, 17, 5, '#c7d0dc');
+      dot(c, 0, -152, 9, '#c7d0dc', true);
+      dot(c, 0, -152, 3.4, INK);
+      trace(c, 'M-18-145L6-145', SHINE, 2.6);
+      eyes(c, 0, -106, 18, 12);
+      /* friendly smile that never reaches the eyes */
+      curl(c, INK, 'M-24-82Q0-77 24-82Q18-62 0-62Q-18-62-24-82Z');
+      poly(
+        c,
+        [
+          [-20, -80],
+          [20, -80],
+          [16, -73],
+          [-16, -73],
+        ],
+        '#fff',
+        false,
+      );
+      trace(c, 'M-10-80V-73M0-79V-73M10-80V-73', INK, 1.6);
+      /* two of five stars, that is already generous */
+      for (let i = 0; i < 5; i++) {
+        const x = -30 + i * 15;
+        poly(
+          c,
+          Array.from({ length: 10 }, (_, j) => {
+            const a = (j * PI) / 5 - PI / 2,
+              q = j % 2 ? 3.2 : 7;
+            return [x + Math.cos(a) * q, -47 + Math.sin(a) * q];
+          }),
+          i < 2 ? '#ffd94a' : '#e4e0ea',
+        );
+      }
+      trace(c, 'M-35-33L22-33M-35-27L6-27', 'rgba(42,22,74,.4)', 2.4);
+      trace(c, 'M14-25q5-7 8-1t8-3', '#dc3a35', 2.6);
+      trace(c, 'M-47-134V-30', 'rgba(255,255,255,.4)', 3);
+    },
+  ],
+  /* Star that the appraisal hands out, sharp-edged */
+  mark: [
+    30,
+    30,
+    (c) => {
+      poly(
+        c,
+        Array.from({ length: 10 }, (_, i) => {
+          const a = (i * PI) / 5 - PI / 2,
+            q = i % 2 ? 6 : 13;
+          return [Math.cos(a) * q, -15 + Math.sin(a) * q];
+        }),
+        '#ffd94a',
+      );
+      trace(c, 'M-3-15H3', '#8a5a10', 2.6);
+    },
+  ],
+  /* Giant moth of the archive with eyespots on its wings */
+  moth: [
+    230,
+    160,
+    (c, f) => {
+      const w = f * 11;
+      for (const s of [-1, 1]) {
+        /* hind wing */
+        curl(
+          c,
+          '#b8925c',
+          `M${s * 10}-62Q${s * 52} ${-62 - w * 0.4} ${s * 74} ${-42 - w * 0.6}Q${s * 76} ${-18 - w * 0.5} ${s * 50} ${-14 - w * 0.3}Q${s * 24}-16 ${s * 9}-44Z`,
+        );
+        trace(
+          c,
+          `M${s * 20}-50Q${s * 44} ${-46 - w * 0.4} ${s * 62} ${-32 - w * 0.5}`,
+          'rgba(80,44,16,.45)',
+          2.4,
+        );
+        /* fore wing with a wavy edge */
+        curl(
+          c,
+          '#dcc391',
+          `M${s * 8}-88Q${s * 46} ${-136 - w} ${s * 104} ${-132 - w}Q${s * 110} ${-112 - w} ${s * 101} ${-104 - w}Q${s * 104} ${-90 - w} ${s * 92} ${-84 - w * 0.9}Q${s * 92} ${-70 - w * 0.8} ${s * 78} ${-66 - w * 0.8}Q${s * 44} ${-48 - w * 0.4} ${s * 9}-58Z`,
+        );
+        trace(
+          c,
+          `M${s * 14}-82Q${s * 50} ${-118 - w} ${s * 98} ${-124 - w}M${s * 14}-72Q${s * 52} ${-78 - w * 0.6} ${s * 86} ${-78 - w * 0.9}`,
+          'rgba(110,66,26,.45)',
+          3,
+        );
+        dot(c, s * 66, -97 - w * 0.8, 15, '#8a5a30', true);
+        dot(c, s * 66, -97 - w * 0.8, 9.5, '#ffb52e');
+        dot(c, s * 66, -97 - w * 0.8, 5, INK);
+        /* a piece it has eaten out of itself by mistake */
+        dot(c, s * 34, -76 - w * 0.3, 4, '#8a6a40');
+        /* feathery antennae */
+        const top = [s * 34, -142 + f * 2];
+        trace(c, `M${s * 7}-112Q${s * 14}-136 ${top[0]} ${top[1]}`, INK, 6);
+        trace(c, `M${s * 7}-112Q${s * 14}-136 ${top[0]} ${top[1]}`, '#8a5a30', 2.6);
+        trace(
+          c,
+          `M${s * 11}-124l${s * 9} 3M${s * 15}-131l${s * 9} 5M${s * 21}-137l${s * 8} 6M${s * 11}-124l${s * -1}-8M${s * 16}-132l${s * -1}-8M${s * 23}-138l${s * 0}-7`,
+          INK,
+          2.4,
+        );
+      }
+      /* striped body and a fluffy collar */
+      dot(c, 0, -46, 15, '#a87c48', true, 34);
+      for (const y of [-46, -34, -23]) trace(c, `M-12 ${y}Q0 ${y + 6} 12 ${y}`, '#6b4a26', 4);
+      curl(
+        c,
+        '#f3e6c4',
+        'M-23-84Q-30-74-22-70Q-22-60-12-62Q-6-54 0-61Q6-54 12-62Q22-60 22-70Q30-74 23-84Q0-96-23-84Z',
+      );
+      dot(c, 0, -98, 23, '#c9a56c', true, 19);
+      eyes(c, 0, -100, 14, 11);
+      /* mouth with a bite of a file in it */
+      trace(c, 'M-7-85Q0-81 7-85', INK, 3);
+      poly(
+        c,
+        [
+          [-5, -84],
+          [6, -84],
+          [9, -73],
+          [2, -76],
+          [-3, -72],
+        ],
+        '#fff',
+      );
+    },
+  ],
+  /* Scale from the wings of the giant moth */
+  wingdust: [
+    30,
+    30,
+    (c) => {
+      curl(c, '#e0a94e', 'M-12-6Q-14-20 0-27Q14-20 12-6L6-9L0-3L-6-9Z');
+      trace(c, 'M0-23V-9M-5-19L-6-12M5-19L6-12', 'rgba(110,60,20,.6)', 2);
+    },
+  ],
   /* Cable tangle of the server room, reaching out with loose plugs */
   tangle: [
     170,

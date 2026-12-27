@@ -25,16 +25,16 @@ const ctx = new Proxy(
   },
 );
 
-function element() {
+function element(children = []) {
   const values = {
-    style: {},
+    style: { setProperty: noop },
     dataset: {},
     classList: { add: noop, remove: noop, toggle: noop },
     textContent: '',
     innerHTML: '',
     hidden: false,
     offsetHeight: 400,
-    children: [],
+    children,
     getContext: () => ctx,
   };
   const relatives = ['firstChild', 'firstElementChild', 'lastChild', 'previousElementSibling'];
@@ -42,6 +42,8 @@ function element() {
     get(_, k) {
       if (k in values) return values[k];
       if (relatives.includes(k)) return element();
+      /* the door sign of the boss writes into the two children of its paragraph */
+      if (k === 'querySelector') return () => element([element(), element()]);
       if (k === Symbol.toPrimitive) return () => 0;
       return () => element();
     },
@@ -72,7 +74,7 @@ export default async (
     location: { hash: '#test' },
     document: {
       getElementById: (id) => elements[id] || (elements[id] = element()),
-      createElement: element,
+      createElement: () => element(),
       querySelectorAll: () => [],
       addEventListener: noop,
       documentElement: element(),

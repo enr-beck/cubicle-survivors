@@ -142,6 +142,7 @@ if (location.hash === '#test')
         ladles: game.ladles,
         surf: game.surf,
         brews: game.brews,
+        question: game.question,
         arms: game.arms,
         cans: game.cans,
         crates: game.crates,

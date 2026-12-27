@@ -3,7 +3,7 @@ import { max, floor, clamp } from './util.js';
 import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 import { FOE } from './data/foes.js';
-import { VARIANTS } from './data/weapons.js';
+import { PACKING, VARIANTS, WEAP } from './data/weapons.js';
 import { MATERIALS, TIERS, TIER_MATERIALS } from './data/materials.js';
 import { LOOKS } from './data/looks.js';
 import { GOALS, STAKES } from './data/goals.js';
@@ -60,6 +60,8 @@ export function loadCareer() {
     looks: { owned: [], outfit: '', floors: {} },
     /* variants of the starting weapons bought and the one chosen per weapon, see src/game/variants.js */
     variants: { owned: [], chosen: {} },
+    /* weapons that are not offered, see src/game/packing.js */
+    leftAtHome: [],
     /* materials collected, see src/game/materials.js */
     materials: {},
     /* tier per starting weapon, see src/game/tiers.js */
@@ -73,7 +75,7 @@ export function loadCareer() {
     shift: null,
     /* best marathon: bosses beaten and seconds */
     marathon: null,
-    /* floors where the second one of two alternating bosses comes on the next workday, see src/game/run.js */
+    /* second ones of two alternating bosses that come on the next workday, see src/game/run.js */
     alternate: {},
   };
   try {
@@ -111,6 +113,10 @@ export function loadCareer() {
           S.variants.owned.push(id);
           if (chosen?.[weapon] === id) S.variants.chosen[weapon] = id;
         }
+      if (Array.isArray(o.leftAtHome))
+        S.leftAtHome = Object.keys(WEAP)
+          .filter((k) => o.leftAtHome.includes(k))
+          .slice(0, PACKING.max);
       for (const k in MATERIALS) {
         const n = floor(+o.materials?.[k]);
         /* 0 stays, it means that the material was collected before */
@@ -123,8 +129,9 @@ export function loadCareer() {
       const { beaten, t } = o.marathon || {};
       if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
         S.marathon = { beaten, t };
-      for (const k in PLACES)
-        if (PLACES[k].alternates && o.alternate?.[k] === true) S.alternate[k] = true;
+      for (const { alternates } of Object.values(PLACES))
+        for (const k of Object.values(alternates || {}))
+          if (o.alternate?.[k] === true) S.alternate[k] = true;
       S.winners = Object.keys(CHARACTERS).filter((k) => o.winners?.includes(k));
     }
   } catch (e) {}

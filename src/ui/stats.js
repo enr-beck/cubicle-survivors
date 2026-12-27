@@ -64,13 +64,13 @@ export const STATS = {
   attack: {
     dmg: { factor: mulD, shop: 'glasses', extra: 'praise' },
     crit: { base: BASE.crit, value: critChance, unit: 'percent', shop: 'penny' },
-    /* also with one decimal place, one level of the fast-track folder gives half a percent */
+    /* also with one decimal place, one level of the fast-track folder gives less than 1% */
     cd: { factor: mulC, digits: 1, shop: 'binder', step: -UPGRADES.binder.n },
-    range: { factor: rangeFactor, shop: 'floorplan' },
+    range: { factor: rangeFactor, digits: 1, shop: 'floorplan' },
     duration: { factor: durationFactor, shop: 'extension' },
     size: { factor: sizeFactor },
     push: { factor: pushFactor, shop: 'elbows' },
-    bossDmg: { factor: bossFactor, digits: 1, shop: 'rhetoric' },
+    bossDmg: { factor: bossFactor, shop: 'rhetoric' },
     pierce: { base: 0, value: () => fromGear('pierce') },
     blasterShots: { base: 0, value: () => extraShots('blaster') },
     shots: { base: 0, value: () => extraShots('stapler') },

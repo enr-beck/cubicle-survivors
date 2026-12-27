@@ -49,12 +49,13 @@ Controls:
 - Status effects: enemies can be stuck, scalded or confused, matching weapons then deal more damage
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 21 permanent upgrades, for example more health or a pick right at the start
+- Packing list: leave up to three weapons at home before a workday, they are not offered then
 - Workshop with two variants of every starting weapon that play differently but are about as strong
 - Materials to collect: every floor has its own, from bosses and find spots. They pay for three tiers of every starting weapon, the highest with an effect of its own
 - Outfits and floor coverings to buy, only for looks
 - Eight stress levels per floor, each with one more drawback and more pay, for example half the healing, two bosses at once or elite enemies
 - Performance target: stake money on a target before the workday and get double back
-- Seven floors: open-plan office, server room, canteen, mail room, archive, executive floor and car park. Each has its own enemies and bosses, on the first four floors two of them take turns at 12:00
+- Seven floors: open-plan office, server room, canteen, mail room, archive, executive floor and car park. Each has its own enemies and bosses, on the first five floors two of them take turns at 12:00, in the office also at 15:00
 - Closing credits after a win in the car park, with the drive home and what became of all the bosses
 - Daylight that follows the clock, from the morning sun through the windows to dusk
 - Arrows at the edge of the picture for bosses and fast enemies you cannot see yet
@@ -69,7 +70,7 @@ Controls:
 - Overview of all enemies per floor with their values and how often you defeated them, unknown ones stay a shadow
 - Large portraits of the characters in the HR office, also in the bought outfit, and of each boss when it appears
 - Progress bar that shows when the bosses appear
-- Boss marathon: all twenty-five bosses one after the other, each on its own floor
+- Boss marathon: all twenty-seven bosses one after the other, each on its own floor
 - Daily shift with the same conditions for everyone and a result to copy
 
 Open ideas are in the [backlog](planning/backlog.md), past decisions and measurements in [decisions.md](planning/decisions.md), larger ongoing work in [plan.md](planning/plan.md). The game shows what changed in each version under "What's new?" on the start screen. The complete list is in the [changelog](CHANGELOG.md), the [German version](CHANGELOG.de.md) contains only what players notice.
@@ -116,6 +117,10 @@ Every push is checked. On `main` the build is then published to GitHub Pages, bu
 - `npm run test:browser` builds the game and operates it in a real browser, in desktop and phone size: starting a run, levelling up, reloading, all screens in all languages (does text stick out, is it covered, too small or too pale?) as well as starting offline and updating the app. The browser for this is downloaded once with `npx playwright install chromium`.
 - `node tests/simulation.js` measures the difficulty: a bot plays 40 workdays, and the output gives the share of runs won. `--rounds 100 --place server --bot random` changes the number of runs, the floor and the play style, further options are listed at the top of the file.
 
+- `node tests/endurance.js --rounds 40` lets the bot play 40 randomly chosen combinations of character, floor and stress level and looks for crashes, invalid values and runs that never end. Without `--rounds` it plays all of them, which takes about half an hour.
+
 The commands with `node` also work without `npm install`.
+
+Every night, [a workflow](.github/workflows/nightly.yml) plays all of these combinations, measures the difficulty of every floor, runs the browser tests in Firefox and WebKit (the engine of Safari) and opens the published game. The results are under [Actions](https://github.com/enr-beck/cubicle-survivors/actions/workflows/nightly.yml).
 
 Individual simulation results vary a lot. To compare before and after a change, use at least 100 runs for each. The bot does not avoid the cables in the server room, so it does worse there than a human.
