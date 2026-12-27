@@ -1,10 +1,11 @@
 /* Lets the bot play everything once and looks for errors: every character on every floor at every stress level,
    and the boss marathon with every character. Workday, upgrades, variant, tier, target, language and play style are
    drawn at random. For the nightly run, see .github/workflows/nightly.yml.
-   node tests/endurance.js [--seed 2026-12-27] [--rounds 40] [--only carpark/hero/5]
+   node tests/endurance.js [--seed 2026-12-27] [--rounds 40] [--only carpark/hero/5] [--part 1/3]
    --seed decides everything that is random, by default it is today's date.
    --rounds plays only so many of the runs, spread over all of them.
    --only plays one run, or all that start like this. With the same seed it goes exactly as before.
+   --part splits all runs between several machines, 1/3 is the first of three.
    Reported are crashes, invalid numbers and texts, and runs that do not end. */
 import { execFile } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
@@ -177,7 +178,7 @@ async function playAll(names, seed) {
 }
 
 function parseOptions(args) {
-  const o = { seed: new Date().toISOString().slice(0, 10), rounds: '', only: '' };
+  const o = { seed: new Date().toISOString().slice(0, 10), rounds: '', only: '', part: '1/1' };
   for (let i = 0; i < args.length; i += 2) {
     const k = args[i].replace(/^--/, '');
     if (!(k in o) || !args[i + 1]) throw new Error('Unknown or empty option: ' + args[i]);
@@ -185,10 +186,12 @@ function parseOptions(args) {
   }
   if (o.rounds && !/^[1-9]\d*$/.test(o.rounds))
     throw new Error('--rounds must be a whole number of at least 1');
+  const [part, parts] = o.part.split('/').map(Number);
+  if (!(part >= 1 && part <= parts)) throw new Error('--part must look like 1/3');
   return o;
 }
 
-function choose({ seed, rounds, only }) {
+function choose({ seed, rounds, only, part }) {
   let names = ALL.filter((name) => name === only || name.startsWith(only && only + '/'));
   if (!names.length) throw new Error('No run is called ' + only);
   if (rounds && +rounds < names.length) {
@@ -196,7 +199,8 @@ function choose({ seed, rounds, only }) {
       order = new Map(names.map((name) => [name, next()]));
     names = names.sort((a, b) => order.get(a) - order.get(b)).slice(0, +rounds);
   }
-  return names;
+  const [mine, parts] = part.split('/').map(Number);
+  return names.filter((_, i) => i % parts === mine - 1);
 }
 
 /* Message without its numbers, and the place in the code */
