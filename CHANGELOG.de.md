@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.136] - 2026-12-27 05:11 UTC - Mitarbeitergespräch und Riesenmotte
+## [0.1.137] - 2026-12-27 05:13 UTC - Mitarbeitergespräch und Riesenmotte
 
 ### Neu
 - Großraumbüro: Um 15:00 wechselt sich das Mitarbeitergespräch jetzt mit dem Meeting ab. Es stellt Fragen, und du musst rechtzeitig in das Feld mit der richtigen Antwort laufen. Dann ist es sprachlos.
@@ -12,6 +12,11 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Boss-Marathon: Mit den beiden neuen warten jetzt siebenundzwanzig Bosse.
 - Bosse, die sich abwechseln, tun das jetzt je Paar statt je Stockwerk. Wer an der Reihe ist, beginnt dabei einmal von vorn.
+
+## [0.1.136] - 2026-12-27 05:06 UTC - Verlorene Erfahrung behoben
+
+### Behoben
+- Wenn sehr viele Büroklammern auf dem Boden lagen, ging manchmal Erfahrung verloren.
 
 ## [0.1.135] - 2026-12-27 04:53 UTC - Bessere Karten beim Levelaufstieg
 

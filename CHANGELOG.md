@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.136] - 2026-12-27 05:11 UTC - Appraisal and giant moth
+## [0.1.137] - 2026-12-27 05:13 UTC - Appraisal and giant moth
 <!-- pictures: boss appraisal, boss moth -->
 
 ### Added
@@ -16,6 +16,14 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Changed
 - Boss marathon: with the two new ones, twenty-seven bosses are waiting now. ([#137](https://github.com/enr-beck/cubicle-survivors/pull/137))
 - Bosses that take turns now do so per pair instead of per floor. Whose turn it is starts over once. ([#137](https://github.com/enr-beck/cubicle-survivors/pull/137))
+
+## [0.1.136] - 2026-12-27 05:06 UTC - Lost experience and nightly checks
+
+### Added
+- A nightly run on GitHub: the bot plays every character on every floor at every stress level, the difficulty of all floors is compared with the targets, the browser tests also run in Firefox and WebKit, and the published game is opened (for development). ([#131](https://github.com/enr-beck/cubicle-survivors/pull/131))
+
+### Fixed
+- With very many paper clips on the floor, some experience was lost. ([#131](https://github.com/enr-beck/cubicle-survivors/pull/131))
 
 ## [0.1.135] - 2026-12-27 04:53 UTC - Better cards when levelling up
 
