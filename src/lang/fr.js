@@ -124,6 +124,8 @@ export default {
     perLevel: (text) => 'Par niveau : ' + text,
   },
   messages: {
+    find: (name) =>
+      'Matériel à proximité : ' + name + ' ! Place-toi dans le cercle pour le ramasser.',
     achievement: (name, reward) => 'Succès « ' + name + ' » : ' + reward,
     unlocked: (weapon) => 'Nouvelle arme disponible : ' + weapon + ' !',
     bonus: (money) => 'Prime de ' + money + ' !',
@@ -205,6 +207,21 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' avec ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  storage: {
+    title: 'Matériel',
+    hint: 'Les boss en laissent derrière eux et, trois fois par jour, il en traîne quelque part : reste un instant dans le cercle. Tu le gardes même si tu perds. Bientôt, il te servira à renforcer tes armes de départ. Pas dans le service du jour ni dans le marathon des boss.',
+    stamp: (stress) => 'Boss finaux à partir de ' + stress,
+  },
+  materials: {
+    clips: 'Trombones',
+    cable: 'Câble en cuivre',
+    steel: 'Acier inoxydable',
+    tape: 'Ruban adhésif',
+    wax: 'Cire à cacheter',
+    goldleaf: 'Feuilles d’or',
+    oil: 'Huile moteur',
+    goldstamp: 'Tampons en or',
+  },
   workshop: {
     title: (weapon) => 'Atelier : ' + weapon,
     hint: 'Chaque variante se joue autrement, mais reste à peu près aussi forte. Elle ne vaut que pour ta propre arme de départ, pas dans le service du jour.',
@@ -463,6 +480,7 @@ export default {
     ],
     pay: 'Salaire',
     unused: 'Dont offres non utilisées',
+    material: 'Matériel',
     day: 'Journée',
     time: 'Heure',
     clock: (clock) => clock,

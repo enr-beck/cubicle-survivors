@@ -122,6 +122,7 @@ export default {
     perLevel: (text) => 'Por nivel: ' + text,
   },
   messages: {
+    find: (name) => '¡Material cerca: ' + name + '! Colócate en el círculo para recogerlo.',
     achievement: (name, reward) => 'Logro «' + name + '»: ' + reward,
     unlocked: (weapon) => '¡Nueva arma disponible: ' + weapon + '!',
     bonus: (money) => '¡Prima de ' + money + '!',
@@ -203,6 +204,21 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' con ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  storage: {
+    title: 'Material',
+    hint: 'Los jefes dejan un poco y tres veces al día aparece más por el suelo: quédate un momento en el círculo. Lo conservas aunque pierdas. Pronto podrás reforzar con él tus armas iniciales. No cuenta en el turno diario ni en el maratón de jefes.',
+    stamp: (stress) => 'Jefes finales desde ' + stress,
+  },
+  materials: {
+    clips: 'Clips',
+    cable: 'Cable de cobre',
+    steel: 'Acero inoxidable',
+    tape: 'Cinta de embalar',
+    wax: 'Lacre',
+    goldleaf: 'Pan de oro',
+    oil: 'Aceite de motor',
+    goldstamp: 'Sellos de oro',
+  },
   workshop: {
     title: (weapon) => 'Taller: ' + weapon,
     hint: 'Cada variante se juega de otra forma, pero es más o menos igual de fuerte. Solo vale para tu propia arma inicial, no en el turno diario.',
@@ -453,6 +469,7 @@ export default {
     ],
     pay: 'Sueldo',
     unused: 'De ello, por ofertas sin usar',
+    material: 'Material',
     day: 'Jornada',
     time: 'Hora',
     clock: (clock) => clock,

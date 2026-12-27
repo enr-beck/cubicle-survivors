@@ -279,6 +279,25 @@ export function furnitureAt(x, y) {
   return false;
 }
 
+/* Is there room for a circle of radius r where you can stay safely? Nothing stands in its middle, and there are
+   no cables, puddles, tray lanes, belts, revolving doors or cars in it. Shelves may reach in, the aisles are narrow. */
+export function clearSpot(x, y, r) {
+  const cx = floor(x / CS + 0.5),
+    cy = floor(y / CS + 0.5),
+    inside = (q, more = 0) => hypot(x - q.x, y - q.y) < r + more;
+  if (solid({ x, y, r: 20 })) return false;
+  if (game.place === 'mailroom' && beltRow(cy) && abs(y - cy * CS) < BELT.half + r) return false;
+  if (game.place === 'carpark' && onLane(y, r)) return false;
+  for (let i = -2; i < 3; i++)
+    for (let j = -1; j < 2; j++) {
+      const { cables = [], soup = [], trays = [], doors = [] } = props(cx + i, cy + j);
+      if (soup.some((q) => inside(q, q.r)) || doors.some((q) => inside(q, 80))) return false;
+      if (cables.some((q) => inside({ x: q.x1, y: clamp(y, q.y1, q.y2) }, 10))) return false;
+      if (trays.some((q) => inside({ x: clamp(x, q.x1, q.x2), y: q.y }, 25))) return false;
+    }
+  return true;
+}
+
 /* Furniture and whatever else stands in the way right now, see blocks in src/state.js */
 export function solid(o) {
   const cx = floor(o.x / CS + 0.5),

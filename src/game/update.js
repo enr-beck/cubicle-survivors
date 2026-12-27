@@ -40,6 +40,7 @@ import { updateNotes } from './sticky.js';
 import { updateGusts } from './fan.js';
 import { brain } from './behavior.js';
 import { events } from './events.js';
+import { updateFinds } from './materials.js';
 import { updateBoards } from './board.js';
 import { glide, updateCanteen } from './canteen.js';
 import { updateClouds, updateTapes, updateTreats } from './colleagues.js';
@@ -261,6 +262,7 @@ export function update(dt) {
   checkGoal();
   regrid();
   if (!game.marathon) events(dt);
+  updateFinds(dt);
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);

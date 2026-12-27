@@ -23,6 +23,7 @@ export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
 export const PLACES = {
   office: {
     money: 1,
+    material: 'clips',
     dm: 1.08,
     count: 1.2,
     achievement: 'manager',
@@ -30,6 +31,7 @@ export const PLACES = {
   },
   server: {
     money: 1.25,
+    material: 'cable',
     dm: 1.08,
     count: 1.2,
     achievement: 'update',
@@ -51,6 +53,7 @@ export const PLACES = {
   },
   canteen: {
     money: 1.5,
+    material: 'steel',
     dm: 1.15,
     count: 1.25,
     achievement: 'canteen',
@@ -72,6 +75,7 @@ export const PLACES = {
   },
   mailroom: {
     money: 1.75,
+    material: 'tape',
     dm: 1.37,
     count: 1.32,
     achievement: 'mailroom',
@@ -92,6 +96,7 @@ export const PLACES = {
   },
   archive: {
     money: 2,
+    material: 'wax',
     dm: 1.37,
     count: 1.32,
     achievement: 'archive',
@@ -112,6 +117,7 @@ export const PLACES = {
   },
   executive: {
     money: 2.25,
+    material: 'goldleaf',
     dm: 1.52,
     count: 1.4,
     achievement: 'executive',
@@ -133,6 +139,7 @@ export const PLACES = {
   },
   carpark: {
     money: 2.5,
+    material: 'oil',
     dm: 1.66,
     count: 1.4,
     achievement: 'carpark',

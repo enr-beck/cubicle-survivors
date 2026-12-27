@@ -141,6 +141,16 @@ export function finish(win) {
   $('es').innerHTML = [
     [t.pay, '+' + euro(plus)],
     ...(win && game.saved ? [[t.unused, '+' + euro(game.saved)]] : []),
+    ...(Object.keys(game.collected).length
+      ? [
+          [
+            t.material,
+            Object.entries(game.collected)
+              .map(([k, n]) => n + ' × ' + texts.materials[k])
+              .join(', '),
+          ],
+        ]
+      : []),
     ...(goal
       ? [[texts.goals[goal.k].name, texts.goal.result(goal.status === 'done', goalMoney(goal))]]
       : []),

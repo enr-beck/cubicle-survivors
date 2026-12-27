@@ -1,6 +1,6 @@
 # Phase 008: Materials and tiers for starting weapons
 
-**Status:** plan, nothing is built. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). Building it has not been commissioned yet. All names and values are suggestions by Claude and not measured.
+**Status:** commissioned by Enrico on 2026-12-27. Step 1 is built, tiers and stress levels follow. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, the tiers and stress levels are not measured yet.
 
 The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials make it **stronger**. Both work together: a tier applies to the original and to both variants.
 
@@ -31,7 +31,7 @@ A won day brings 10 of the floor's material:
 
 - **Find spot:** a marked circle 400 to 700 pixels away, with an arrow at the edge of the screen. Standing in it for 2.5 seconds in total collects the material, leaving it keeps the progress. It disappears after 45 seconds, at the latest at 17:00. It must be reachable and never lie in furniture, on a lane or on a belt.
 - **Rising amounts:** so that quitting after the first find spot is not the fastest way.
-- **Golden stamps:** 1 from the final boss at stress 3 to 5, 2 from stress 6.
+- **Golden stamps:** 1 from the final boss at stress 3 to 5, 2 from stress 6 (with step 4).
 - **Second boss at stress 4 and up:** brings nothing extra.
 - **Not in the boss marathon and in overtime.** Tiers count in the marathon, like shop purchases.
 
@@ -89,8 +89,8 @@ The ring is one shared attack for all bosses, so none of them needs its own.
 - **Checks:** prices payable from reachable floors, nothing in the daily shift, no tier for other characters, find spots reachable on every floor, a run with every tier III, all texts in four languages. Browser tests in desktop and phone size and with the controller.
 
 ## Pull requests
-They start once the second step of the workshop is merged, because both change the same places.
-1. **Materials:** find spots, bosses, display, saving, bot.
+Steps 2 to 4 start once the second step of the workshop is merged, because both change the same places.
+1. **Materials (done):** find spots, bosses, display, saving, bot.
 2. **Tiers I and II** for all weapons, with the selection in the HR office.
 3. **Tier III,** the 13 effects, measured one by one. Split in two if it gets too large.
 4. **Stress 6 to 8,** measured with everything before.

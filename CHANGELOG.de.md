@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.111] - 2026-12-27
+
+### Neu
+- Material: Jedes Stockwerk hat sein eigenes, von Büroklammern bis Motoröl. Bosse lassen welches zurück, und dreimal am Tag erscheint eine Fundstelle: Stell dich kurz in den Kreis, um es einzusammeln. Endbosse ab Stress 3 hinterlassen außerdem goldene Stempel. Du behältst alles, auch wenn du verlierst, und siehst es im Personalbüro unter „Team“. Bald verstärkst du damit deine Startwaffen. Nicht in der täglichen Schicht und im Boss-Marathon.
+
 ## [0.1.110] - 2026-12-27
 
 ### Geändert
