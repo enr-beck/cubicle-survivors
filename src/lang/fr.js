@@ -8,11 +8,21 @@ export default {
   percent: (n) => n + ' %',
   thousands: (n) => n + ' k',
 
+  changelog: {
+    today: 'Aujourd’hui',
+    yesterday: 'Hier',
+    unread: 'Non lu',
+    page: (n, all) => `Page ${n}\u00a0sur\u00a0${all}`,
+    count: (n) => `${n} non lues`,
+  },
+
   ui: {
     back: 'Retour',
     clockIn: 'Pointer',
     dailyShift: 'Service du jour',
     changelog: 'Quoi de neuf ?',
+    newerVersions: 'Versions plus récentes',
+    olderVersions: 'Versions plus anciennes',
     newVersion: 'Nouvelle version disponible',
     reload: 'Recharger',
     settings: 'Paramètres',

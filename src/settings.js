@@ -21,6 +21,8 @@ export function loadSettings() {
     camera: 'far',
     shake: null,
     effects: null,
+    /* newest version when "What's new?" was last open */
+    seenVersion: '',
   };
   try {
     const o = JSON.parse(localStorage.getItem(KEY)) || {};
@@ -31,6 +33,7 @@ export function loadSettings() {
     if (CAMERAS.includes(o.camera)) settings.camera = o.camera;
     if (typeof o.shake === 'boolean') settings.shake = o.shake;
     if (EFFECT_LEVELS.includes(o.effects)) settings.effects = o.effects;
+    if (/^\d+\.\d+\.\d+$/.test(o.seenVersion)) settings.seenVersion = o.seenVersion;
   } catch (e) {}
   return settings;
 }
