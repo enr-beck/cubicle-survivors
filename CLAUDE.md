@@ -31,6 +31,7 @@
 - `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.js`
 - `src/game/variants.js`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.js`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
 - `src/game/materials.js`: find spots and what bosses leave behind, values in `src/data/materials.js`, the list in the HR office is `src/ui/materials.js`
+- `src/game/tiers.js`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.js`, the screen for it is `src/ui/tiers.js`. Pauses that are the same at every level are read through `weaponPause`
 - `src/game/status.js`: status effects of the enemies, values in `STATUS` in `src/data/weapons.js`
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`

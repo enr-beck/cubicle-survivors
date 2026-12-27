@@ -50,7 +50,7 @@ Controls:
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
 - Workshop with variants of the starting weapons that play differently but are about as strong
-- Materials to collect: every floor has its own, from bosses and find spots. They will strengthen the starting weapons
+- Materials to collect: every floor has its own, from bosses and find spots. They pay for two tiers of every starting weapon
 - Outfits and floor coverings to buy, only for looks
 - Five stress levels per floor, each with one more drawback and more pay, for example half the healing or two bosses at once
 - Performance target: stake money on a target before the workday and get double back

@@ -2,12 +2,13 @@
    node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|mailroom|archive|executive|carpark]
                             [--day 0|1|2] [--stress 0-5] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
-                            [--variant heavyduty|plier|...] [--mode day|marathon]
+                            [--variant heavyduty|plier|...] [--tier 0|1|2] [--mode day|marathon]
                             [--file src/main.js]
    --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
    --variant rebuilds the starting weapon of the character in the workshop, see VARIANTS in src/data/weapons.js.
+   --tier strengthens the starting weapon of the character, see TIERS in src/data/materials.js.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
    how much more often the bot won with it. This way every run measures all upgrades at once.
    All characters and upgrades are in src/data/career.js, all targets in src/data/goals.js. */
@@ -17,6 +18,7 @@ import path from 'node:path';
 import load from './environment.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.js';
 import { PLACES } from '../src/data/days.js';
+import { TIERS } from '../src/data/materials.js';
 import { VARIANTS } from '../src/data/weapons.js';
 import { GOALS, STAKES } from '../src/data/goals.js';
 
@@ -31,6 +33,7 @@ const DEFAULTS = {
   upgrades: 'none',
   goal: 'none',
   variant: 'none',
+  tier: '0',
   mode: 'day',
   file: path.join(import.meta.dirname, '..', 'src', 'main.js'),
 };
@@ -42,6 +45,7 @@ const ALLOWED = {
   character: Object.keys(CHARACTERS),
   weapons: ['all', 'start'],
   goal: ['none', ...Object.keys(GOALS)],
+  tier: ['0', ...TIERS.map((_, i) => String(i + 1))],
   mode: ['day', 'marathon'],
 };
 
@@ -105,6 +109,7 @@ async function runPart(o) {
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
     test.S.materials = {};
+    test.S.tiers = { [CHARACTERS[o.character].w]: +o.tier };
     const { won, seconds, goal, beaten } =
       o.mode === 'marathon' ? playDay(o.bot === 'smart', 1800, true) : playDay(o.bot === 'smart');
     results.push({
@@ -147,7 +152,7 @@ async function distribute(o) {
   const times = all.map((e) => e.seconds).sort((a, b) => a - b),
     wins = all.filter((e) => e.won).length;
   console.log(
-    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}`,
+    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}, tier ${o.tier}`,
   );
   console.log(
     `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,
