@@ -4938,6 +4938,8 @@ const CHECKS = {
       const [c] = game.chairs,
         first = c.d,
         bounces = c.b;
+      /* straight to the side, in a corner it would bounce off both edges at once */
+      Object.assign(c, { vx: 390, vy: 0 });
       while (c.b === bounces) step();
       assert(Math.abs(c.d / first - 1 - SPECIALS.chair.gain) < 1e-9);
     }

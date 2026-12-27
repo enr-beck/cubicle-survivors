@@ -13,6 +13,9 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Changed
 - The two achievements give half as much money. If you already have one of them, you can choose its workday right away. ([#151](https://github.com/enr-beck/cubicle-survivors/pull/151))
 
+### Fixed
+- The check for the office chair at the highest tier no longer fails now and then, when the chair flew into a corner and bounced off two edges at once. (for development) ([#151](https://github.com/enr-beck/cubicle-survivors/pull/151))
+
 ## [0.1.151] - 2026-12-27 06:52 UTC - A shopping cart and golden weapons
 <!-- pictures: icon rollcart, icon rollflames -->
 
