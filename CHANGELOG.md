@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.123] - 2026-12-27
+
+### Changed
+- Finer graphics on every floor: figures and furniture look rounder and cast soft shadows in their own shape, the floors have more structure, from carpet pile to glazed tiles and veined marble, and soup, water and coffee have depth and shine. On large, sharp screens the floors are drawn twice as fine. "Effects: off" leaves out the cast shadows.
+
 ## [0.1.122] - 2026-12-27
 
 ### Added
