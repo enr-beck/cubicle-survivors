@@ -73,7 +73,14 @@ export async function findTextProblems(selector) {
     parent.scrollIntoView({ block: 'center', behavior: 'instant' });
     const range = document.createRange();
     range.selectNodeContents(node);
-    const r = range.getBoundingClientRect();
+    let r = range.getBoundingClientRect();
+    /* WebKit does not notice that text in several columns lies further up, there it has to be scrolled by hand */
+    if (r.top < 0 || r.bottom > innerHeight) {
+      let box = parent;
+      while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+      box?.scrollBy({ top: r.top - innerHeight / 2, behavior: 'instant' });
+      r = range.getBoundingClientRect();
+    }
     if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) {
       report('sticks out of the screen');
       continue;
