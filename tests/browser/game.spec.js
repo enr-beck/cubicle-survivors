@@ -268,6 +268,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     });
     await press(page.locator('#buyTier'));
     await readable('#tier', texts.tiers.now(1));
+    await readable('#tier p', texts.achievements.upgraded.name);
     await press(page.locator('#buyTier'));
     await readable('#tier', texts.tiers.now(2));
     await readable('#tier', texts.tiers.effects.stapler);

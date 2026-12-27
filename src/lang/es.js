@@ -426,7 +426,7 @@ export default {
       },
       {
         title: 'Durante cuánto tiempo',
-        text: 'Los resultados se borran a los 90 días, y también los nombres sin resultados. Con «Borrar mis datos» en la clasificación lo borras todo al instante y retiras tu consentimiento. De las copias de seguridad diarias desaparece en una semana, más o menos.',
+        text: 'Los resultados se borran a los 90 días, y también los nombres sin resultados. Con «Borrar mis datos» en la clasificación lo borras todo al instante y retiras tu consentimiento. De las copias de seguridad diarias del servidor desaparece en una semana, más o menos, y de sus copias cifradas en un ordenador del responsable, a los 14 días.',
       },
       {
         title: 'Tus derechos',
@@ -1355,6 +1355,12 @@ ${r.points} puntos en el intento ${r.attempt}`,
       text: 'Derrota al Jefazo con el administrativo, la becaria, el conserje y la compañera de informática.',
     },
     allstaff: { name: 'Excursión de empresa', text: 'Derrota al Jefazo con todos los personajes.' },
+    finder: { name: 'Objetos perdidos', text: 'Recoge material en un punto de hallazgo.' },
+    inventory: { name: 'Inventario', text: 'Recoge material en todas las plantas.' },
+    sealed: { name: 'Con sello oficial', text: 'Consigue tu primer sello dorado.' },
+    upgraded: { name: 'Mejorada', text: 'Mejora un arma inicial al rango 1.' },
+    masterpiece: { name: 'Obra maestra', text: 'Mejora un arma inicial al rango 3.' },
+    armoury: { name: 'Arsenal de oficina', text: 'Mejora las trece armas iniciales al rango 3.' },
     marathon: {
       name: 'Limpieza en la cúpula',
       text: 'Derrota a los veintidós jefes en la maratón de jefes.',

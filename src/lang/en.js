@@ -408,7 +408,7 @@ export default {
       },
       {
         title: 'For how long',
-        text: 'Results are deleted after 90 days, and so are names without results. With “Delete me” in the leaderboard you delete everything at once and withdraw your consent. It disappears from the daily backups after about a week.',
+        text: 'Results are deleted after 90 days, and so are names without results. With “Delete me” in the leaderboard you delete everything at once and withdraw your consent. It disappears from the daily backups on the server after about a week, and from their encrypted copies on a computer of the operator after 14 days.',
       },
       {
         title: 'Your rights',
@@ -1281,6 +1281,12 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Defeat the boss with the office clerk, intern, janitor and IT colleague.',
     },
     allstaff: { name: 'Company outing', text: 'Defeat the boss with every character.' },
+    finder: { name: 'Lost and found', text: 'Collect material at a find spot.' },
+    inventory: { name: 'Stocktaking', text: 'Collect material on every floor.' },
+    sealed: { name: 'Signed and sealed', text: 'Get your first golden stamp.' },
+    upgraded: { name: 'Upgraded', text: 'Improve a starting weapon to tier 1.' },
+    masterpiece: { name: 'Masterpiece', text: 'Improve a starting weapon to tier 3.' },
+    armoury: { name: 'Office armoury', text: 'Improve all thirteen starting weapons to tier 3.' },
     marathon: { name: 'Clean sweep', text: 'Defeat all twenty-two bosses in the boss marathon.' },
   },
 };

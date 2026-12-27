@@ -436,7 +436,7 @@ export default {
       },
       {
         title: 'Pendant combien de temps',
-        text: 'Les résultats sont supprimés après 90 jours, les noms sans résultats aussi. Avec « Me supprimer » dans le classement, tu supprimes tout immédiatement et retires ton consentement. Les données disparaissent des sauvegardes quotidiennes au bout d’une semaine environ.',
+        text: 'Les résultats sont supprimés après 90 jours, les noms sans résultats aussi. Avec « Me supprimer » dans le classement, tu supprimes tout immédiatement et retires ton consentement. Les données disparaissent des sauvegardes quotidiennes du serveur au bout d’une semaine environ, et de leurs copies chiffrées sur un ordinateur de l’exploitant après 14 jours.',
       },
       {
         title: 'Tes droits',
@@ -1369,6 +1369,12 @@ ${r.points} points, tentative ${r.attempt}`,
       text: 'Bats le Patron avec l’employé de bureau, la stagiaire, le concierge et l’informaticienne.',
     },
     allstaff: { name: 'Sortie d’entreprise', text: 'Bats le Patron avec tous les personnages.' },
+    finder: { name: 'Objets trouvés', text: 'Ramasse du matériel à un point de collecte.' },
+    inventory: { name: 'Inventaire', text: 'Ramasse du matériel à chaque étage.' },
+    sealed: { name: 'Cachet officiel', text: 'Obtiens ton premier tampon en or.' },
+    upgraded: { name: 'Améliorée', text: 'Améliore une arme de départ au rang 1.' },
+    masterpiece: { name: 'Chef-d’œuvre', text: 'Améliore une arme de départ au rang 3.' },
+    armoury: { name: 'Arsenal de bureau', text: 'Améliore les treize armes de départ au rang 3.' },
     marathon: {
       name: 'Coup de balai',
       text: 'Bats les vingt-deux boss du marathon des boss.',

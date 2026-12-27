@@ -425,7 +425,7 @@ export default {
       },
       {
         title: 'Wie lange',
-        text: 'Ergebnisse werden nach 90 Tagen gelöscht, Namen ohne Ergebnisse ebenfalls. Mit „Mich löschen“ in der Rangliste löschst du alles sofort und widerrufst damit deine Einwilligung. Aus den täglichen Sicherungen verschwindet es nach etwa einer Woche.',
+        text: 'Ergebnisse werden nach 90 Tagen gelöscht, Namen ohne Ergebnisse ebenfalls. Mit „Mich löschen“ in der Rangliste löschst du alles sofort und widerrufst damit deine Einwilligung. Aus den täglichen Sicherungen auf dem Server verschwindet es nach etwa einer Woche, aus deren verschlüsselten Kopien auf einem Rechner des Betreibers nach 14 Tagen.',
       },
       {
         title: 'Deine Rechte',
@@ -1311,6 +1311,12 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Besiege den Chef mit Sachbearbeiter, Praktikantin, Hausmeister und IT-Kollegin.',
     },
     allstaff: { name: 'Betriebsausflug', text: 'Besiege den Chef mit allen Figuren.' },
+    finder: { name: 'Fundbüro', text: 'Sammle Material an einer Fundstelle ein.' },
+    inventory: { name: 'Inventur', text: 'Sammle auf jedem Stockwerk Material.' },
+    sealed: { name: 'Mit Brief und Siegel', text: 'Erhalte deinen ersten goldenen Stempel.' },
+    upgraded: { name: 'Aufgewertet', text: 'Verbessere eine Startwaffe auf Stufe 1.' },
+    masterpiece: { name: 'Meisterstück', text: 'Verbessere eine Startwaffe auf Stufe 3.' },
+    armoury: { name: 'Waffenkammer', text: 'Verbessere alle dreizehn Startwaffen auf Stufe 3.' },
     marathon: {
       name: 'Kahlschlag in der Führung',
       text: 'Besiege im Boss-Marathon alle zweiundzwanzig Bosse.',

@@ -3184,6 +3184,46 @@ const CHECKS = {
     }
     S.tiers = {};
   },
+  'Achievements: six for materials and tiers, also if everything has been used up'() {
+    startIdle();
+    const { S } = test,
+      earned = () => S.achievements.splice(0).join();
+    const materials = Object.values(DAYS.PLACES).map((o) => o.material);
+    const boss = (stress) => {
+      startAs('hero');
+      Object.assign(game, { stress, fallen: [{ role: 'manager', x: 0, y: 0 }] });
+      step();
+      return earned();
+    };
+    S.materials = {};
+    assert.strictEqual(boss(0), '');
+    assert.strictEqual(boss(3), 'sealed');
+    /* used up materials count, also after loading */
+    S.materials = Object.fromEntries(materials.map((k) => [k, 0]));
+    assert.deepStrictEqual(
+      loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, materials: S.materials }) }).materials,
+      S.materials,
+    );
+    assert.strictEqual(boss(0), 'inventory');
+    game.find = { x: 0, y: 0, k: 'clips', n: 1, held: 99, t: 9 };
+    game.T = 100;
+    game.findCount = 3;
+    step();
+    assert(earned().includes('finder'));
+    const rich = () => Object.fromEntries(Object.keys(MATERIALS).map((k) => [k, 999]));
+    S.tiers = {};
+    S.materials = rich();
+    const list = [];
+    for (const w in TIER_MATERIALS)
+      for (const _ of TIERS) {
+        assert(buyTier(w));
+        list.push(S.achievements.length);
+      }
+    assert.deepStrictEqual(list.slice(0, 4), [1, 1, 2, 2]);
+    assert.deepStrictEqual(list.slice(-2), [2, 3]);
+    assert.strictEqual(earned(), 'upgraded,masterpiece,armoury');
+    Object.assign(S, { tiers: {}, materials: {} });
+  },
   'Highest tier: every weapon has its own effect, but only as the starting weapon with that tier'() {
     const { S } = test;
     assert.deepStrictEqual(Object.keys(SPECIALS), Object.keys(WEAPONS.WEAP));

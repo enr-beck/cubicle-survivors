@@ -1,9 +1,9 @@
 /* Tier of the selected character's starting weapon in the HR office. */
 import { $ } from '../util.js';
-import { texts } from '../i18n.js';
+import { euro, texts } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';
 import { TIERS } from '../data/materials.js';
-import { CHARACTERS } from '../data/career.js';
+import { ACHIEVEMENTS, CHARACTERS } from '../data/career.js';
 import { VARIANTS, WEAP } from '../data/weapons.js';
 import { S } from '../save.js';
 import { boughtTier, buyTier, tierPrice } from '../game/tiers.js';
@@ -41,9 +41,21 @@ export function showTier() {
 export function connectTier(redo) {
   $('tier').onclick = (e) => {
     const b = e.target.closest('button');
+    const before = S.achievements.length;
     if (!b || b.disabled || !buyTier(CHARACTERS[S.character].w)) return;
     audio();
     sfx('lvl');
     redo(b.id);
+    /* messages of a run are not visible here */
+    $('tier').insertAdjacentHTML(
+      'beforeend',
+      S.achievements
+        .slice(before)
+        .map((k) => {
+          const m = texts.messages;
+          return `<p>${m.achievement(texts.achievements[k].name, m.bonus(euro(ACHIEVEMENTS[k].g)))}</p>`;
+        })
+        .join(''),
+    );
   };
 }
