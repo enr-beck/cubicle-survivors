@@ -92,7 +92,7 @@ const SAVE_KEY = 'cubicle-survivors-career';
 
 const storage = {};
 const test = await load(undefined, storage);
-const { NEAR, field, resize, vis } = await import('../src/canvas.js');
+const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.js');
 const { loadCareer } = await import('../src/save.js');
 const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.js');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
@@ -196,6 +196,7 @@ const { ART } = await import('../src/graphics/art.js');
 const { PORTRAITS, paintPortrait } = await import('../src/graphics/portraits.js');
 const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.js');
 const { draw } = await import('../src/graphics/render.js');
+const { FAST, arrows } = await import('../src/graphics/arrows.js');
 const { titleCast } = await import('../src/graphics/title.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.js');
@@ -3841,7 +3842,7 @@ const CHECKS = {
       setLanguage('de');
     }
   },
-  'Camera: the near view changes what is visible, but no rule'() {
+  'Camera: the closer views change what is visible, but no rule'() {
     const { innerWidth, innerHeight } = globalThis;
     const view = (camera) => {
       settings.camera = camera;
@@ -3853,17 +3854,22 @@ const CHECKS = {
       for (const [w, h, zoom] of [
         [1920, 1080, 1.3],
         [1280, 720, 1.3],
-        [360, 740, 1.22],
-        [740, 360, 1.22],
-        [320, 480, 1.1],
-        [280, 280, 1],
+        [390, 844, 1.3],
+        [844, 390, 1.3],
+        [360, 740, 1.3],
+        [320, 480, 1.3],
       ]) {
         const size = `${w} × ${h}`;
         Object.assign(globalThis, { innerWidth: w, innerHeight: h });
         const far = view('far');
         assert.deepStrictEqual(field(), far, size);
+        /* a phone shows as much towards its narrow sides as a desktop */
+        if (Math.min(w, h) < PHONE.below) assert.ok(Math.min(...far) >= PHONE.view - 1e-9, size);
+        const medium = view('medium');
+        assert.deepStrictEqual(field(), far, size);
         const near = view('near');
         assert.deepStrictEqual(field(), far, size);
+        assert.ok(far[0] > medium[0] && medium[0] > near[0], size);
         assert.strictEqual(+(far[0] / near[0]).toFixed(2), zoom, size);
         /* foes that keep their distance stay in the picture */
         assert.ok(Math.min(...near) >= Math.min(NEAR.view, ...far) - 1e-9, size);
@@ -3884,6 +3890,47 @@ const CHECKS = {
       Object.assign(globalThis, { innerWidth, innerHeight });
       view('far');
     }
+  },
+  'Arrows: bosses, racers and swarms of emails outside the picture get one, single emails do not'() {
+    test.reset();
+    const { p } = game,
+      [A, B] = vis(),
+      kinds = () => arrows().map((o) => o.k),
+      place = (k, x, y) => spawn(k, p.x + x, p.y + y);
+    game.foes = [];
+    game.find = null;
+    assert.deepStrictEqual(kinds(), []);
+    for (let i = 0; i < FAST.enough - 1; i++) place('mail', A + 60, i * 5);
+    assert.deepStrictEqual(kinds(), []);
+    place('mail', A + 60, 25);
+    assert.deepStrictEqual(kinds(), ['fast']);
+    /* the same number spread out in all directions is nothing special */
+    game.foes.forEach((e, i) => {
+      const q = (i / FAST.enough) * 2 * Math.PI;
+      e.x = p.x + Math.cos(q) * (A + B);
+      e.y = p.y + Math.sin(q) * (A + B);
+    });
+    assert.deepStrictEqual(kinds(), []);
+    game.foes = [];
+    const racer = place('racer', -A - 60, 0);
+    const [arrow] = arrows();
+    assert.strictEqual(arrow.k, 'fast');
+    assert(arrow.x < 0 && Math.abs(arrow.y) < 1);
+    racer.x = p.x - A - FAST.reach - 10;
+    assert.deepStrictEqual(kinds(), [], 'too far away');
+    racer.x = p.x - A / 2;
+    assert.deepStrictEqual(kinds(), [], 'in the picture');
+    racer.x = p.x - A - 60;
+    /* every boss, but only one arrow in the same place */
+    for (const k of Object.keys(FOE).filter((k) => FOE[k].boss && !FOE[k].part)) {
+      game.foes = [racer, place(k, -A - 60, 0)];
+      assert.deepStrictEqual(kinds(), ['boss'], k);
+      draw(1);
+    }
+    const [, boss] = game.foes;
+    boss.hide = 1;
+    assert.deepStrictEqual(kinds(), ['fast'], 'nothing gives away the archivist');
+    test.reset();
   },
   'Settings: invalid values are discarded, valid ones are kept'() {
     const KEY = 'cubicle-survivors-settings',

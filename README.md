@@ -57,6 +57,7 @@ Controls:
 - Seven floors: open-plan office, server room, canteen, mail room, archive, executive floor and car park. Each has its own enemies and bosses
 - Closing credits after a win in the car park, with the drive home and what became of all the bosses
 - Daylight that follows the clock, from the morning sun through the windows to dusk
+- Arrows at the edge of the picture for bosses and fast enemies you cannot see yet
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
 - 36 music tracks: five per floor, shuffled anew in every run, and one for the credits
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, a micromanager under whose gaze weapons reload more slowly, and a tax auditor who can only be hit from behind

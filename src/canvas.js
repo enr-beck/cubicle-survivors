@@ -13,6 +13,9 @@ export let W = 0,
   D = 1;
 /* Scale of the standard view. The rules use it, whatever the camera shows. */
 let standard = 1;
+/* On phones, meaning screens that are narrower than below pixels in one direction, the standard view shows view towards
+   the narrow sides, about as much as on a desktop. */
+export const PHONE = { below: 500, view: 320 };
 /* The near camera enlarges by zoom, but always shows at least view in every direction from the character.
    Some foes stop up to 230 away and attack from there, they must stay visible on phones. */
 export const NEAR = { zoom: 1.3, view: 235 };
@@ -24,10 +27,10 @@ export function resize() {
   cv.width = W * D;
   cv.height = H * D;
   standard = clamp(sqrt((W * H) / 680000), 0.62, 1.5);
-  Z =
-    settings.camera === 'near'
-      ? clamp(min(W, H) / 2 / NEAR.view, standard, standard * NEAR.zoom)
-      : standard;
+  if (min(W, H) < PHONE.below) standard = min(standard, min(W, H) / 2 / PHONE.view);
+  /* The other cameras only ever enlarge. Whoever saw more than the standard view would see enemies pop up. */
+  const near = clamp(min(W, H) / 2 / NEAR.view, standard, standard * NEAR.zoom);
+  Z = { far: standard, medium: sqrt(standard * near), near }[settings.camera];
 }
 addEventListener('resize', resize);
 resize();

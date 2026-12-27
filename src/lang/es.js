@@ -25,9 +25,11 @@ export default {
     fullscreen: 'Pantalla completa',
     resolution: 'Resolución',
     camera: 'Cámara',
-    cameraFar: 'Normal',
+    cameraFar: 'Lejos',
+    cameraMedium: 'Media',
     cameraNear: 'Cerca',
-    cameraHint: 'Cerca: ves más detalles, pero descubres más tarde a los enemigos.',
+    cameraHint:
+      'Lejos: ves la mayor parte de la oficina. Cerca: todo es más grande, pero descubres más tarde a los enemigos.',
     effects: 'Efectos',
     effectsLow: 'Pocos',
     effectsFull: 'Todos',

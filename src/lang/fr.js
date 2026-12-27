@@ -26,9 +26,11 @@ export default {
     fullscreen: 'Plein écran',
     resolution: 'Résolution',
     camera: 'Caméra',
-    cameraFar: 'Normale',
+    cameraFar: 'Loin',
+    cameraMedium: 'Moyenne',
     cameraNear: 'Proche',
-    cameraHint: 'Proche : tu vois plus de détails, mais tu repères les ennemis plus tard.',
+    cameraHint:
+      'Loin : tu vois la plus grande partie du bureau. Proche : tout est plus grand, mais tu repères les ennemis plus tard.',
     effects: 'Effets',
     effectsLow: 'Réduits',
     effectsFull: 'Complets',
