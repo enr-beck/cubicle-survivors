@@ -255,7 +255,7 @@ export const VARIANTS = {
     confetti: { c: '#e58ac0', times: { count: 1.2, cd: 1.5 }, circle: true },
   },
   spill: {
-    ristretto: { c: '#d0584a', times: { reach: 0.8, dmg: 2.1 } },
+    ristretto: { c: '#d0584a', times: { reach: 0.8, dmg: 2.6 } },
     filter: { c: '#d9b26a', times: { reach: 1.35, dmg: 0.65, duration: 1.2 } },
   },
 };

@@ -4,6 +4,13 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.107] - 2026-12-27
+
+### Added
+- Workshop in the HR office, under Team: once you survive a day with a character, you can rebuild their starting weapon there for €300 per variant and switch for free afterwards. Variants play differently but are about as strong. They don't count in the daily shift. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
+- The first four weapons have two variants each: Heavy-Duty Stapler and Plier Stapler, Espresso Cups and Jumbo Mugs, Single-Hole Punch and Confetti Cannon, Ristretto and Filter Coffee. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
+- `--variant` in the simulation measures a variant (for development). ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
+
 ## [0.1.106] - 2026-12-26
 
 ### Changed

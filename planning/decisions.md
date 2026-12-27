@@ -393,6 +393,27 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Only as filler:** They only come when fewer than two normal offers are left. The sandwich always stays as the last card.
 - **Difficulty:** stayed the same. The smart bot won 59 of 100 runs in the open-plan office before and 55 after. On a normal day it collects at most seven bonuses and usually none at all, there are only more in overtime.
 
+## Workshop
+Two variants of every starting weapon that play differently but are about as strong (Enrico, 2026-12-26). The full plan with all values is in [phase 006](phase-006-workshop.md), the values stand in `VARIANTS` in `src/data/weapons.js`.
+
+- **Opening:** per character, by surviving a day with them. Each variant costs €300 once, switching is free.
+- **Where it counts:** only for the own starting weapon, on workdays and in the boss marathon. The daily shift always uses the original.
+- **All levels:** The factors also apply to the promotion. The promoted single-hole punch therefore still shreds in all directions.
+- **Aim:** at most 8 percentage points more or less wins than the original with the same character.
+
+Measured on 2026-12-26 with the smart bot on the normal day in the open-plan office, without purchases and with version 0.1.102. The standard error of a difference is 6 to 8 percentage points:
+
+| Weapon | Original | First variant | Second variant |
+|---|---|---|---|
+| Stapler | 82 of 160 (51%) | Heavy-Duty Stapler 34 of 60 (57%) | Plier Stapler 51 of 100 (51%) |
+| Coffee Mugs | 61 of 160 (38%) | Espresso Cups 36 of 100 (36%) | Jumbo Mugs 34 of 100 (34%) |
+| Hole Punch | 49 of 160 (31%) | Single-Hole Punch 21 of 60 (35%) | Confetti Cannon 36 of 100 (36%) |
+| Spilled Coffee | 80 of 160 (50%) | Ristretto 51 of 120 (43%) | Filter Coffee 45 of 100 (45%) |
+
+- **What makes a variant strong:** reach and hitting all around count much more for the bot than damage. The first Jumbo Mugs (35% more radius, 60% more damage) won 35 of 60, the first Confetti Cannon (60% more confetti, 20% longer pause) 34 of 60.
+- **The bot does not aim.** In human hands the Single-Hole Punch is probably stronger than measured and the Confetti Cannon weaker.
+- **Repeat** with `node tests/simulation.js --rounds 100 --character intern --variant jumbo`.
+
 ## Floors
 - **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.
 - **Winning in the server room:** It brings the achievement "Update postponed", which unlocks the [fan](#fan) and the canteen.

@@ -26,7 +26,7 @@ The values are factors on every level, "+" and "−" are added. For the first fo
 | | Jumbo Mugs (Literbecher) | wide, slow ring with heavy hits | cups −1, radius ×1.25, speed ×0.6, damage ×1.2 |
 | Hole Punch | Single-Hole Punch (Einzellocher) | narrow, far jet, needs aiming | confetti ×0.6, damage ×1.5, spread ×0.3, range ×1.5 |
 | | Confetti Cannon (Konfettikanone) | fires all around, no aiming | confetti ×1.2 in a circle, pause ×1.5 |
-| Spilled Coffee | Ristretto (Ristretto) | small puddles that burn hard | radius ×0.8, damage ×2.1 |
+| Spilled Coffee | Ristretto (Ristretto) | small puddles that burn hard | radius ×0.8, damage ×2.6 |
 | | Filter Coffee (Filterkaffee) | large, weak puddles that stay longer | radius ×1.35, damage ×0.65, duration ×1.2 |
 | Office Chair | Rolling Stool (Rollhocker) | small, fast, bounces often | size ×0.7, speed ×1.4, bounces +2, damage ×0.8 |
 | | Wing Chair (Ohrensessel) | large and slow, clears a lane | size ×1.5, speed ×0.65, bounces −1, damage ×1.4 |
