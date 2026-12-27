@@ -160,7 +160,6 @@ export default {
       scalded: (names) => '25 % de dégâts en plus aux ennemis ébouillantés (' + names + ').',
       confused: (names) => '25 % de dégâts en plus aux ennemis embrouillés (' + names + ').',
     },
-    evolvesWith: (gear) => 'Ensuite, promotion possible avec « ' + gear + ' ».',
     reroll: (n) => 'Mélanger (reste ' + n + ')',
     veto: (n) => 'Écarter (reste ' + n + ')',
     cancelVeto: 'Ne rien écarter',
