@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.116] - 2026-12-27
+
+### Added
+- Weapon tiers: use your materials to strengthen a character's starting weapon in the HR office under “Team”. Tier 1 brings 15% more damage, tier 2 30% more damage and shorter pauses, for mugs a faster spin. It works with every variant from the workshop and in the boss marathon, but not in the daily shift. ([#117](https://github.com/enr-beck/cubicle-survivors/pull/117))
+
 ## [0.1.115] - 2026-12-27
 
 ### Added
