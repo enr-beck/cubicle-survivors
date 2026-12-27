@@ -4,7 +4,7 @@
 
 An office nightmare as a survivors game for your browser. Hold out from 9 to 5 against living binders, emails and meetings, then the boss just wants a quick word. It is free and needs no account. The game is available in German, English, Spanish and French and starts in the preferred language of your browser, or in English if there is no translation. Switch in the list at the top of the start screen or in the settings.
 
-![Open-plan office: the accountant with a laser pointer against emails, phones and the printer](docs/images/office.webp)
+![Open-plan office: the accountant between emails, phones and the printer, which throws paper in all directions](docs/images/office.webp)
 
 | Server room | Canteen |
 |---|---|
@@ -16,7 +16,7 @@ An office nightmare as a survivors game for your browser. Hold out from 9 to 5 a
 
 | Executive floor | Car park |
 |---|---|
-| ![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp) | ![Car park: the apprentice among parking tickets, satnavs and tyres while the boss's company car calls its motorcade](docs/images/car-park.webp) |
+| ![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp) | ![Car park: the apprentice among satnavs and tyres has to get out of the headlights of the boss's company car](docs/images/car-park.webp) |
 
 Each of the thirteen characters starts with a weapon of their own:
 
