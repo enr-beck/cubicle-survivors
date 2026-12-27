@@ -64,10 +64,11 @@ import {
   TUBE,
   VIRUS,
 } from '../data/foes.js';
-import { ROLL } from '../data/days.js';
+import { RING, ROLL } from '../data/days.js';
 import { FAN } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
+import { RING_HALF, ringGaps } from '../game/overload.js';
 import { isDazzling, mugReach } from '../game/specials.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
@@ -1281,6 +1282,40 @@ function drawCharge(o) {
   g.restore();
 }
 
+/* Golden rim of an elite enemy, see src/game/overload.js */
+function drawRim(o, [f, x, y, ...rest]) {
+  light(x, y - o.r, o.r * 2.6, '#ffd94a', 0.5);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU;
+    put(o.k, f, x + cos(a) * 4.5, y + sin(a) * 4.5, ...rest, 'gold');
+  }
+}
+
+/* Announcement of a ring of letters: red arcs where they will fly, open where the gaps are */
+function drawRingMark(e) {
+  const q = e.ring;
+  if (!q?.warned || e.dead) return;
+  const w = 1 - clamp(q.t / RING.warn, 0, 1),
+    r = e.r + 28 + w * 16;
+  g.lineCap = 'round';
+  for (const [color, width] of [
+    [INK, 11],
+    ['#dc3a35', 6],
+  ]) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.globalAlpha = 0.45 + 0.55 * w;
+    const gaps = ringGaps(q.turn),
+      step = TAU / gaps.length;
+    for (const a of gaps) {
+      g.beginPath();
+      g.arc(e.x, e.y, r, a + RING_HALF, a + step - RING_HALF);
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+}
+
 /* Where the colleague with a cold is about to sneeze */
 function drawSneezeMark(e) {
   const { x, y } = cloudSpot(e);
@@ -2115,6 +2150,7 @@ export function draw(t) {
       }
       if (o.k === 'dog') o.look = o.tired > 0 ? 'tireddog' : '';
       if (o.shield !== undefined && sin(o.shield) < 0) drawShield(o, y);
+      if (o.elite) drawRim(o, pose);
       put(o.look || o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
       if (o.shield !== undefined && sin(o.shield) >= 0) drawShield(o, y);
       g.globalAlpha = 1;
@@ -2245,6 +2281,7 @@ export function draw(t) {
     putMid(k, c.x, c.y, c.rot, c.size * 0.9, tint);
     if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
+  for (const e of game.foes) if (e.ring) drawRingMark(e);
   for (const w of game.gusts) drawGust(w);
   drawNotes();
   drawMuzzles();
@@ -2331,6 +2368,7 @@ export function draw(t) {
     for (const q of game.fragile) drawFragileMark(q);
     for (const e of game.foes) {
       if (e.inhale) drawSneezeMark(e);
+      if (e.ring) drawRingMark(e);
       if (e.tele > 0) drawCharge(e);
       drawCompanyCarMarks(e);
       if (e.gaze !== undefined && !game.ev) drawGaze(e);

@@ -3,7 +3,7 @@ import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.js';
 import { EVENT } from '../data/days.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, healed, mealFactor } from '../state.js';
+import { game, healed, mealFactor, stressFactor } from '../state.js';
 import { solid } from './map.js';
 import { bossAt } from './schedule.js';
 import { say, earn } from './messages.js';
@@ -37,7 +37,7 @@ export function event(k) {
     k = game.bag.splice(i, 1)[0];
   }
   const o = EVENT[k];
-  game.evT = 55 + 20 * game.eventRandom();
+  game.evT = (55 + 20 * game.eventRandom()) * stressFactor('events');
   say(texts.events[k].text);
   if (k === 'cake') {
     const q = { r: 60 };

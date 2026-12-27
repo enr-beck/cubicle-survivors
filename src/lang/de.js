@@ -241,7 +241,7 @@ export default {
   storage: {
     title: 'Material',
     hint: 'Bosse lassen welches zurück, und dreimal am Tag liegt etwas herum: Stell dich kurz in den Kreis. Du behältst es auch, wenn du verlierst. Damit verstärkst du deine Startwaffen. Nicht in der täglichen Schicht und im Boss-Marathon.',
-    stamp: (stress) => 'Endbosse ab ' + stress,
+    stamp: (one, two) => 'Endbosse ab ' + one + ', zwei ab ' + two,
   },
   materials: {
     clips: 'Büroklammern',
@@ -699,6 +699,21 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       crunch: {
         name: 'Hochsaison',
         text: (n) => 'Gegner halten ' + n + ' % mehr aus, Bosse nicht.',
+      },
+      overachiever: {
+        name: 'Streber',
+        text: (n) =>
+          'Alle ' +
+          n +
+          ' Sekunden kommt ein zäher Gegner mit goldenem Rand. Er hinterlässt Material.',
+      },
+      hectic: {
+        name: 'So ein Tag',
+        text: (n) => (n === 2 ? 'Doppelt' : n + '-mal') + ' so viele Ereignisse.',
+      },
+      warning: {
+        name: 'Letzte Abmahnung',
+        text: (n) => 'Unter ' + n + ' % Leben verschicken Bosse Kündigungen in alle Richtungen.',
       },
     },
   },

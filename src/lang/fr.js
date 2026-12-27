@@ -242,7 +242,7 @@ export default {
   storage: {
     title: 'Matériel',
     hint: 'Les boss en laissent derrière eux et, trois fois par jour, il en traîne quelque part : reste un instant dans le cercle. Tu le gardes même si tu perds. Il sert à renforcer tes armes de départ. Pas dans le service du jour ni dans le marathon des boss.',
-    stamp: (stress) => 'Boss finaux à partir de ' + stress,
+    stamp: (one, two) => 'Boss finaux à partir de ' + one + ', deux à partir de ' + two,
   },
   materials: {
     clips: 'Trombones',
@@ -720,6 +720,24 @@ ${r.points} points, tentative ${r.attempt}`,
       crunch: {
         name: 'Haute saison',
         text: (n) => 'Les ennemis encaissent ' + n + ' % de plus, pas les boss.',
+      },
+      overachiever: {
+        name: 'Fayots',
+        text: (n) =>
+          'Toutes les ' +
+          n +
+          ' secondes arrive un ennemi coriace au contour doré. Il laisse du matériel.',
+      },
+      hectic: {
+        name: 'Quelle journée',
+        text: (n) => (n === 2 ? 'Deux' : n) + ' fois plus d’événements.',
+      },
+      warning: {
+        name: 'Dernier avertissement',
+        text: (n) =>
+          'Sous ' +
+          n +
+          ' % de vie, les boss envoient des licenciements dans toutes les directions.',
       },
     },
   },

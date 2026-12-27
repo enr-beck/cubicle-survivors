@@ -57,6 +57,7 @@ import { updateBits } from './debris.js';
 import { checkGoal } from './goals.js';
 import { updateMarathon } from './marathon.js';
 import { bossAt, bossIn } from './schedule.js';
+import { updateOverload } from './overload.js';
 import { updateCoffee } from './office-bosses.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
@@ -308,6 +309,7 @@ export function update(dt) {
   regrid();
   if (!game.marathon) events(dt);
   updateFinds(dt);
+  updateOverload(dt);
   updateCables();
   if (game.state !== 'play') return;
   updateCanteen(dt);

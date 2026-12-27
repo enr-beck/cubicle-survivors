@@ -187,14 +187,25 @@ export const DAY_TYPES = [
 /* Stress levels: each adds a drawback and keeps all previous ones, but pays more.
    A win unlocks the next level on the same floor. The daily shift has no stress.
    heal: share of healing left, dm: enemy damage, roll: recharge time of the dodge roll,
-   hp: enemy health except bosses, extra: who joins the boss at which hour. */
+   hp: enemy health except bosses, extra: who joins the boss at which hour,
+   elite: seconds between two elite enemies, see ELITE, events: factor for the pause between two events,
+   ring: share of their health below which bosses send out rings of letters, see RING. */
 export const STRESS = [
   { k: 'coffee', heal: 0.5 },
   { k: 'pressure', dm: 1.4 },
   { k: 'chair', roll: 1.5 },
   { k: 'double', extra: { 3: 'printer', 6: 'meeting', 8: 'meeting' } },
   { k: 'crunch', hp: 1.5 },
+  { k: 'overachiever', elite: 90 },
+  { k: 'hectic', events: 0.5 },
+  { k: 'warning', ring: 0.5 },
 ];
+/* Elite enemies: hp and dm: factors for health and damage, size: factor for how big they are,
+   never: whose behaviour does not suit it */
+export const ELITE = { hp: 5, dm: 1.5, size: 1.35, never: ['thief', 'copier'] };
+/* Ring of dismissal letters: every so many seconds, warn: announcement before, n: letters if there were no gaps,
+   gaps: how many, wide: letters missing in each, v: speed, dm: damage */
+export const RING = { every: 7, warn: 1, n: 30, gaps: 3, wide: 4, v: 160, dm: 10 };
 /* Extra pay per stress level */
 export const STRESS_PAY = 0.1;
 /* Dodge roll: distance in pixels, duration and recharge time in seconds, recharging runs from the start of the roll.

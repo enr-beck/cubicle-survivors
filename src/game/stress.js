@@ -24,6 +24,9 @@ const VALUES = {
   dm: (n) => Math.round((n - 1) * 100),
   hp: (n) => Math.round((n - 1) * 100),
   roll: (n) => Math.round((n - 1) * 100),
+  elite: (n) => n,
+  events: (n) => 1 / n,
+  ring: (n) => n * 100,
   extra: (hours) =>
     Object.keys(hours)
       .map((m) => clock(m * 60))

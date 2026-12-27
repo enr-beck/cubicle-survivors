@@ -240,7 +240,7 @@ export default {
   storage: {
     title: 'Material',
     hint: 'Los jefes dejan un poco y tres veces al día aparece más por el suelo: quédate un momento en el círculo. Lo conservas aunque pierdas. Con él refuerzas tus armas iniciales. No cuenta en el turno diario ni en el maratón de jefes.',
-    stamp: (stress) => 'Jefes finales desde ' + stress,
+    stamp: (one, two) => 'Jefes finales desde ' + one + ', dos desde ' + two,
   },
   materials: {
     clips: 'Clips',
@@ -707,6 +707,20 @@ ${r.points} puntos en el intento ${r.attempt}`,
       crunch: {
         name: 'Temporada alta',
         text: (n) => 'Los enemigos aguantan un ' + n + ' % más, los jefes no.',
+      },
+      overachiever: {
+        name: 'Empollones',
+        text: (n) =>
+          'Cada ' + n + ' segundos llega un enemigo duro con borde dorado. Deja material.',
+      },
+      hectic: {
+        name: 'Vaya día',
+        text: (n) => (n === 2 ? 'El doble de' : n + ' veces más') + ' eventos.',
+      },
+      warning: {
+        name: 'Último aviso',
+        text: (n) =>
+          'Por debajo del ' + n + ' % de vida, los jefes envían despidos en todas direcciones.',
       },
     },
   },

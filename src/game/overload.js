@@ -1,0 +1,64 @@
+/* What the highest stress levels bring besides factors: elite enemies and rings of dismissal letters around bosses.
+   Values in ELITE and RING in src/data/days.js. */
+import { PI, TAU, pick, rnd } from '../util.js';
+import { DAY, ELITE, RING } from '../data/days.js';
+import { game, stressValue } from '../state.js';
+import { sfx } from '../sound.js';
+import { shoot, spawn } from './combat.js';
+
+/* An ordinary enemy of this hour, only bigger and tougher. What it leaves behind is in src/game/materials.js. */
+export function spawnElite() {
+  const kinds = DAY[Math.min(Math.floor(game.T / 60), DAY.length - 1)].filter(
+      (k) => !ELITE.never.includes(k),
+    ),
+    e = spawn(pick(kinds));
+  e.elite = true;
+  e.hp = e.mh *= ELITE.hp;
+  e.size = ELITE.size;
+  e.r *= ELITE.size;
+  return e;
+}
+
+/* Angles of the letters: evenly around, apart from the gaps to slip through */
+export function ringAngles(turn) {
+  const { n, gaps, wide } = RING,
+    part = n / gaps;
+  return Array.from({ length: n }, (_, i) => i)
+    .filter((i) => i % part >= wide)
+    .map((i) => turn + (i / n) * TAU);
+}
+/* Middle of the gaps, for the announcement */
+export const ringGaps = (turn) =>
+  Array.from({ length: RING.gaps }, (_, i) => {
+    const step = TAU / RING.n;
+    return turn + (i / RING.gaps) * TAU + ((RING.wide - 1) / 2) * step;
+  });
+/* Half the angle of a gap */
+export const RING_HALF = ((RING.wide + 1) / 2 / RING.n) * TAU;
+
+/* Every boss below the given share of its health sends out rings. Members of the board who don't have the floor wait. */
+function updateRing(e, share, dt) {
+  if (!e.f.boss || e.f.part || e.dead || e.guarded || e.under > 0 || e.hp > e.mh * share) return;
+  if (!e.ring) e.ring = { t: RING.warn + 1, turn: 0, warned: false };
+  const q = e.ring;
+  q.t -= dt;
+  if (q.t <= RING.warn && !q.warned) {
+    q.warned = true;
+    q.turn = rnd(-PI, PI);
+    sfx('fuse');
+  }
+  if (q.t > 0) return;
+  for (const a of ringAngles(q.turn)) shoot('notice', e.x, e.y, a, RING.v, RING.dm);
+  sfx('cards');
+  Object.assign(q, { t: RING.every, warned: false });
+}
+
+export function updateOverload(dt) {
+  const every = stressValue('elite'),
+    share = stressValue('ring');
+  if (every && !game.won && (game.eliteT -= dt) <= 0) {
+    game.eliteT = every;
+    spawnElite();
+  }
+  if (share) for (const e of game.foes) updateRing(e, share, dt);
+}

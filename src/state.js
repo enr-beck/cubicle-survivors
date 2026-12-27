@@ -238,6 +238,9 @@ const gearFactor = (field) => 1 + fromGear(field) / 100;
 export const stressFactor = (field) =>
   STRESS.slice(0, game.stress).reduce((n, o) => n * (o[field] ?? 1), 1);
 /* What is left of n points of healing. Bonuses in the sidebar don't include it. */
+/* The value of a drawback that is not a factor, undefined if the stress is too low for it */
+export const stressValue = (field) =>
+  STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
 export const healed = (n) => n * stressFactor('heal');
 
 /* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
