@@ -1472,13 +1472,13 @@ const CHECKS = {
     p.w = { flashlight: 1 };
     p.cd.flashlight = 0;
     game.foes = [];
-    const e = spawn('binder', 90, 0),
+    /* enough health to survive a critical hit, whoever is dealt with stays dazzled */
+    const e = Object.assign(spawn('binder', 90, 0), { hp: 1e6, mh: 1e6 }),
       boss = spawn('manager', 100, 0);
     step();
     assert(e.dazzled > 0);
     assert(boss.hp < boss.mh && !(boss.dazzled > 0));
     p.cd.flashlight = 1e6;
-    e.hp = 1e6;
     run(WEAPONS.LIGHT.dazzle + 0.1);
     assert(!(e.dazzled > 0));
   },

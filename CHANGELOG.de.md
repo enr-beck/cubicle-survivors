@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.148] - 2026-12-27 06:31 UTC - Taschenlampe nennt ihren Schaden
+
+### Geändert
+- Die Beschreibung der Taschenlampe sagt jetzt, dass sie Gegnern schadet und sie nicht nur blendet. Die Waffe selbst bleibt gleich.
+
 ## [0.1.147] - 2026-12-27 06:17 UTC - Stockwerke wieder schwerer
 
 ### Geändert
