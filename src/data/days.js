@@ -199,7 +199,7 @@ export const ROLL = {
   every: 6,
   foeHp: {
     office: 1.08,
-    server: 1.08,
+    server: 1,
     canteen: 1.18,
     mailroom: 1.18,
     archive: 1.18,
