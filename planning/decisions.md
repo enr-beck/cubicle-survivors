@@ -279,7 +279,15 @@ The server room, canteen and mail room have a second boss at 12:00 as well (Enri
 - **Cable tangle, in turn with the server cabinet:** Four arms lash out one after the other, in turn at the player and ahead of them, then two stars of eight arms, the second one into the gaps of the first. Whoever is hit is tied up for 0.9 seconds. A dodge roll gets free at once, and no other arm hits in the meantime.
 - **Vending machine, in turn with the dishwasher:** Twice in a row it sends five cans across the floor. They bounce off furniture and the edge of the screen up to three times and also hurt enemies. Then it topples over onto the strip shown and loses six more cans.
 - **Forklift, in turn with the pneumatic tube:** Five crates land around the player on the side away from it, with gaps to slip through. Then it charges twice and smashes every crate on its way into splinters. Crates stand for 8 seconds and also stop enemies.
-- **Difficulty:** RESULT
+- **Difficulty:** about the same with either boss, smart bot without upgrades:
+
+  | Floor | Target | First boss | Second boss |
+  |---|---|---|---|
+  | Server room, 13 weapons | 40% | 96 of 240 (40%) | 47 of 120 (39%) |
+  | Canteen, 17 weapons | 30% | 44 of 160 (28%) | 55 of 160 (34%) |
+  | Mail room, 17 weapons | 25% | 37 of 160 (23%) | 47 of 160 (29%) |
+
+  The first version of the vending machine was too hard with 35 of 160 (22%). Its cans now deal 11 instead of 13 damage and vanish after 5 instead of 6 seconds, the fall deals 17 instead of 20, and the breaks are longer. The boss marathon has not been measured with twenty-five bosses.
 - **Measuring:** `node tests/simulation.js --boss first` or `--boss second` always brings the same boss, without it they take turns.
 
 ## Achievements of the bosses
