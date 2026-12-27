@@ -366,11 +366,11 @@ export const VARIANTS = {
   },
   duck: {
     ducklings: { c: '#f0a040', times: { count: 2, dmg: 0.55, reach: 0.8 }, size: 0.7 },
-    giantduck: { c: '#5b8bd0', times: { dmg: 1.6, cd: 1.5, reach: 1.3 }, size: 1.45 },
+    giantduck: { c: '#5b8bd0', times: { dmg: 1.4, cd: 1.5, reach: 1.3 }, size: 1.45 },
   },
   pen: {
-    fineliner: { c: '#3d8ac4', times: { dmg: 1.45, reach: 0.65 } },
-    broadbrush: { c: '#e0604a', times: { dmg: 0.8, reach: 1.45, duration: 0.85 } },
+    fineliner: { c: '#3d8ac4', times: { dmg: 1.6, reach: 0.75 } },
+    broadbrush: { c: '#e0604a', times: { dmg: 0.86, reach: 1.45, duration: 0.85 } },
   },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),

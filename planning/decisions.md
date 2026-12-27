@@ -536,7 +536,6 @@ Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The c
 - **Not a status effect:** Only the super weapon freezes, so the card of the fan would promise something it cannot do yet. That is why no weapon deals more damage to frozen enemies.
 - **Unlocking:** winning in the server room, with the existing achievement "Update postponed". It now brings the weapon instead of €250, as with the other weapons. Whoever already has the achievement gets the fan right away.
 - **Building engineer:** 40% more knockback and 5 more health.
-- **More weapons, fewer matches:** With 13 weapons the matching gear turns up less often. Measure that before adding a fourteenth.
 
 Measured with the smart bot, all weapons, without purchases. The differences are within chance, so the floors stay as they are:
 
@@ -546,6 +545,31 @@ Measured with the smart bot, all weapons, without purchases. The differences are
 | Open-plan office | Building engineer | | 39 of 80 (49%) |
 | Server room | Office clerk | 74 of 160 (46%) | 60 of 160 (38%) |
 | Executive floor | Office clerk | 37 of 160 (23%), earlier measurement | 35 of 160 (22%) |
+
+## Rubber duck and graphics pen
+Commissioned by Enrico on 2026-12-27 together with the developer and the graphic designer, values and details chosen by Claude. The constants are in `DUCK` and `PAINT` in `src/data/weapons.js`.
+
+- **Rubber Duck:** the first companion. Each duck picks an enemy near the player, preferably one no other duck is after, and squeaks when it gets there. The squeak hurts everyone around. Ducks hop over furniture, otherwise they would get stuck in the aisles of the archive. If they fall too far behind, they are brought back.
+- **Graphics Pen:** the way you walk decides about the damage. The whole trail hurts at the same moment and everyone in it once, so overlapping paint is not stronger. It also slows down, because without that the bot died early (13 of 80 wins).
+- **Fill Tool:** a loop closes when the trail comes back to an older part of itself. It hits everyone inside with four times the damage. Walking back and forth fills nothing. The bot does not walk loops on purpose, so in human hands the pen is probably stronger than measured.
+- **Energy Drink and Print Approval:** new effects, so that both are useful without their weapon: the dodge roll recharges 7% faster and all weapons deal 9% more damage to bosses, per level.
+- **Unlocking:** with the existing achievements "Password changed" and "Clean plate". They now bring the weapons instead of €150 and €300, as with the fan.
+- **More weapons, fewer matches?** With 15 instead of 13 weapons, promotions stay as frequent: 1.67 instead of 1.73 per run (160 and 120 runs), at least one in 58% instead of 56% of the runs.
+
+Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, all weapons, without purchases:
+
+| Character | Won |
+|---|---|
+| Office clerk, 13 weapons | 141 of 280 (50%) |
+| Office clerk, 15 weapons | 72 of 160 (45%) |
+| Developer | 41 of 80 (51%) |
+| Developer, Ducklings | 30 of 60 (50%) |
+| Developer, Giant Duck | 45 of 80 (56%) |
+| Graphic designer | @D |
+| Graphic designer, Fineliner | @F |
+| Graphic designer, Broad Brush | @B |
+
+The difference for the office clerk is within chance, so the floors stay as they are. The other floors have not been measured again.
 
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.

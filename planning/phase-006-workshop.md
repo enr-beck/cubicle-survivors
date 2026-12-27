@@ -47,9 +47,9 @@ The values are factors on every level, "+" and "−" are added. They are measure
 | Fan | Handheld Fan (Handventilator) | constant weak breeze | pause ×0.5, damage ×0.48, push ×0.5, reach ×0.8 |
 | | Wind Machine (Windmaschine) | rare gusts that sweep the room clear | push ×1.6, reach ×1.15, damage ×1.1, pause ×1.6 |
 | Rubber Duck | Ducklings (Entenküken) | twice as many, small and weak | ducks ×2, damage ×0.55, radius ×0.8 |
-| | Giant Duck (Riesenente) | squeaks rarely, but mightily | damage ×1.6, pause ×1.5, radius ×1.3 |
-| Graphics Pen | Fineliner (Fineliner) | thin line that really hurts | damage ×1.45, width ×0.65 |
-| | Broad Brush (Breitpinsel) | wide trail that dries sooner | damage ×0.8, width ×1.45, duration ×0.85 |
+| | Giant Duck (Riesenente) | squeaks rarely, but mightily | damage ×1.4, pause ×1.5, radius ×1.3 |
+| Graphics Pen | Fineliner (Fineliner) | thin line that really hurts | damage ×1.6, width ×0.75 |
+| | Broad Brush (Breitpinsel) | wide trail that dries sooner | damage ×0.86, width ×1.45, duration ×0.85 |
 
 Counts are rounded and never drop below one, bounces not below zero.
 
