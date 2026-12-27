@@ -262,13 +262,13 @@ export const TANGLE = {
    fall: it topples over onto a strip in front of it, half is half its width, lies there for last seconds and
    loses more cans. */
 export const VENDING = {
-  can: { n: 5, spread: 0.3, v: 200, r: 12, bounces: 3, last: 6, dm: 13, foeDm: 25, rest: 2 },
+  can: { n: 5, spread: 0.3, v: 200, r: 12, bounces: 3, last: 5, dm: 11, foeDm: 25, rest: 2.3 },
   fall: {
     warn: 1,
     last: 1.2,
     length: 190,
     half: 48,
-    dm: 20,
+    dm: 17,
     foeDm: 70,
     cans: 6,
     wide: 0.42,
