@@ -7,8 +7,8 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.111] - 2026-12-27
 
 ### Added
-- Materials: every floor has its own, from paper clips to motor oil. Bosses leave some behind, and three times a day a find spot appears: stand in the circle for a moment to collect it. Final bosses from stress 3 on also drop golden stamps. You keep everything even if you lose, and the HR office shows it under Team. Soon it will strengthen your starting weapons. Not in the daily shift and the boss marathon. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- The simulation shows how much material the bot collects per run (for development). ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
+- Materials: every floor has its own, from paper clips to motor oil. Bosses leave some behind, and three times a day a find spot appears: stand in the circle for a moment to collect it. Final bosses from stress 3 on also drop golden stamps. You keep everything even if you lose, and the HR office shows it under Team. Soon it will strengthen your starting weapons. Not in the daily shift and the boss marathon. ([#110](https://github.com/enr-beck/cubicle-survivors/pull/110))
+- The simulation shows how much material the bot collects per run (for development). ([#110](https://github.com/enr-beck/cubicle-survivors/pull/110))
 
 ## [0.1.110] - 2026-12-27
 
