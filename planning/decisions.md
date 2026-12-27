@@ -846,6 +846,12 @@ Until a language is chosen in the game, it starts in the first preferred languag
 ## Changelog in the game
 "What's new?" on the start screen shows all versions in which something changed for players. The English texts come unchanged from `CHANGELOG.md`, the German ones from `CHANGELOG.de.md`. This way there is no third version to maintain, and `tests/check.js` notices a forgotten translation.
 
+- **Title and time** (Enrico, 2026-12-27): every version has both, in the heading of the changelogs. Older times are those of the merges. Dates follow UTC in the files and the player's time zone in the game.
+- **Display** (Enrico, 2026-12-27): added, changed, fixed and removed have a colour and an icon each. Only the newest version is open, there are ten per page, grouped by day.
+- **Unread versions** (Enrico, 2026-12-27): the button on the start screen counts them, the list highlights them until it is closed. The newest version seen is kept in the settings of the device. On the first visit nothing counts as unread.
+- **Pictures** (Enrico, 2026-12-27): big new things show characters, bosses, floors or drawings from the game. They are named in `CHANGELOG.md`, so that they move along when an entry gets a new number.
+- **No filter by kind:** suggested, not wanted (Enrico, 2026-12-27).
+
 ## Installable app
 - The page comes from the network first, so that new versions arrive immediately. The stored copy only steps in without a network or if it takes longer than four seconds.
 - **Notice about a new version:** An open game checks every five minutes and on every return. If there is a new version, "New version available" appears at the top with the button "Reload". It no longer reloads by itself.

@@ -7,11 +7,21 @@ export default {
   percent: (n) => n + '%',
   thousands: (n) => n + 'k',
 
+  changelog: {
+    today: 'Today',
+    yesterday: 'Yesterday',
+    unread: 'Unread',
+    page: (n, all) => `Page ${n}\u00a0of\u00a0${all}`,
+    count: (n) => `${n} unread`,
+  },
+
   ui: {
     back: 'Back',
     clockIn: 'Clock in',
     dailyShift: 'Daily shift',
     changelog: "What's new?",
+    newerVersions: 'Newer versions',
+    olderVersions: 'Older versions',
     newVersion: 'New version available',
     reload: 'Reload',
     settings: 'Settings',
