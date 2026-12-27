@@ -795,6 +795,8 @@ test('Settings apply immediately and are kept after reloading', async ({ page, s
   expect(await width()).toBe(Math.floor(full / 2));
   await expect(page.locator('#resolutionHint')).toContainText(`${await width()} × `);
   await expect(button('camera', 'far')).toHaveAttribute('aria-pressed', 'true');
+  await press(button('camera', 'medium'));
+  await expect(button('camera', 'medium')).toHaveAttribute('aria-pressed', 'true');
   await press(button('camera', 'near'));
   await press(button('music', -1));
   await press(button('music', -1));

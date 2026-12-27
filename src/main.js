@@ -103,6 +103,12 @@ if (location.hash === '#test')
     get fills() {
       return game.fills;
     },
+    get swings() {
+      return game.swings;
+    },
+    get bells() {
+      return game.bells;
+    },
     get notes() {
       return game.notes;
     },

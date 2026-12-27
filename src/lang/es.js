@@ -25,9 +25,11 @@ export default {
     fullscreen: 'Pantalla completa',
     resolution: 'Resolución',
     camera: 'Cámara',
-    cameraFar: 'Normal',
+    cameraFar: 'Lejos',
+    cameraMedium: 'Media',
     cameraNear: 'Cerca',
-    cameraHint: 'Cerca: ves más detalles, pero descubres más tarde a los enemigos.',
+    cameraHint:
+      'Lejos: ves la mayor parte de la oficina. Cerca: todo es más grande, pero descubres más tarde a los enemigos.',
     effects: 'Efectos',
     effectsLow: 'Pocos',
     effectsFull: 'Todos',
@@ -237,6 +239,8 @@ export default {
       fan: 'Cada cuarta ráfaga congela brevemente a los enemigos. El aire acondicionado los congela más tiempo.',
       duck: 'Cada quinto graznido llega casi el doble de lejos.',
       pen: 'Cada décimo golpe del rastro hace el triple de daño.',
+      mop: 'Cada cuarta pasada da la vuelta completa. El suelo mojado de la pulidora dura más.',
+      bell: 'Cada tercer lanzamiento suena y revienta una vez más.',
     },
   },
   storage: {
@@ -311,6 +315,13 @@ export default {
     giantduck: { name: 'Pato gigante', text: 'Se acerca y chilla pocas veces, pero a lo grande.' },
     fineliner: { name: 'Rotulador fino', text: 'Un trazo delgado que duele de verdad.' },
     broadbrush: { name: 'Brocha ancha', text: 'Un rastro ancho que se seca un poco antes.' },
+    broom: { name: 'Escoba', text: 'Llega más lejos y aparta a los enemigos con fuerza.' },
+    duster: {
+      name: 'Plumero',
+      text: 'Se mueve el doble de rápido, pero casi solo hace cosquillas.',
+    },
+    cowbell: { name: 'Cencerro', text: 'Suena menos, pero lo oye toda la planta.' },
+    bikebell: { name: 'Timbre de bicicleta', text: 'Suena un momento y revienta antes.' },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1083,6 +1094,19 @@ ${r.points} puntos en el intento ${r.attempt}`,
       evolvedText:
         'Camina en círculo: si el rastro se cierra, la zona se rellena y golpea a todos los de dentro.',
     },
+    mop: {
+      name: 'Fregona',
+      evolved: 'Pulidora de suelos',
+      text: 'Barre en semicírculo a quien tengas justo delante.',
+      evolvedText: 'Da la vuelta entera. Sobre el suelo mojado nadie avanza deprisa.',
+    },
+    bell: {
+      name: 'Timbre de recepción',
+      evolved: 'Gong de recepción',
+      units: ['timbre', 'timbres'],
+      text: 'Suena, atrae a los enemigos y luego revienta.',
+      evolvedText: 'Suena tres veces y se oye aún más lejos. ¡El siguiente, por favor!',
+    },
   },
   gear: {
     caffeine: { name: 'Pastillas de cafeína', text: 'Las armas recargan un 8 % más rápido.' },
@@ -1101,7 +1125,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     },
     wateringcan: {
       name: 'Regadera',
-      text: 'Láseres, charcos, plantas, notas adhesivas, ventiladores, patos, pintura y correos masivos llegan un 8 % más lejos.',
+      text: 'Las armas de área llegan un 8 % más lejos, por ejemplo láseres, charcos y correos masivos.',
     },
     magazine: {
       name: 'Cargador de repuesto',
@@ -1126,6 +1150,14 @@ ${r.points} puntos en el intento ${r.attempt}`,
     approval: {
       name: 'Visto bueno',
       text: 'Todas las armas hacen un 9 % más de daño a los jefes.',
+    },
+    wetsign: {
+      name: 'Cartel de suelo mojado',
+      text: 'Los enemigos cercanos son un 5 % más lentos.',
+    },
+    badge: {
+      name: 'Pase de visitante',
+      text: 'Tras un golpe eres invulnerable 0,05 segundos más.',
     },
   },
 
@@ -1175,6 +1207,14 @@ ${r.points} puntos en el intento ${r.attempt}`,
       name: 'Diseñadora gráfica',
       text: 'Empieza con el lápiz gráfico. El logo no va a ser más grande.',
     },
+    cleaner: {
+      name: 'Personal de limpieza',
+      text: 'Empieza con la fregona. ¡Que está recién fregado!',
+    },
+    receptionist: {
+      name: 'Recepcionista',
+      text: 'Empieza con el timbre de recepción. Sin cita no pasa nadie.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1204,6 +1244,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     size: (n) => n + ' % de tamaño de proyectil',
     meal: (n) => n + ' % de curación con comida',
     hitPause: (n) => n + ' s de invulnerabilidad tras un golpe',
+    foeSlow: (n) => n + ' % de velocidad de enemigos cercanos',
     roll: (n) => n + ' % de recarga de la voltereta',
     vetoes: (n) => n + (n === '+1' ? ' descarte' : ' descartes'),
     weapons: (n) => n + ' hueco de arma',
@@ -1239,6 +1280,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
       meal: 'Curación con comida',
       armor: 'Daño recibido',
       hitPause: 'Protección tras un golpe',
+      foeSlow: 'Enemigos cercanos',
       v: 'Velocidad',
       roll: 'Recarga de la voltereta',
       dmg: 'Daño',

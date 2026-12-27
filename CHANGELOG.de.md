@@ -2,10 +2,34 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.128] - 2026-12-27
+## [0.1.130] - 2026-12-27
 
 ### Behoben
 - Wenn sehr viele Büroklammern auf dem Boden lagen, ging manchmal Erfahrung verloren.
+
+## [0.1.129] - 2026-12-27
+
+### Neu
+- Rote Doppelpfeile am Bildrand kündigen Drehstuhl-Raser, Vordrängler und E-Mail-Schwärme an, bevor du sie siehst.
+- Kamera in den Einstellungen mit drei Größen: Weit, Mittel und Nah.
+
+### Geändert
+- Am Handy siehst du zu den schmalen Seiten weiter, etwa so weit wie am Desktop. Die Figuren sind dafür etwas kleiner. Die bisherige Größe heißt in den Einstellungen „Mittel“.
+- Der Pfeil zum Boss zeigt sein Bild und wird nicht mehr von den Anzeigen verdeckt.
+
+### Behoben
+- Der Pfeil verrät nicht mehr, welche Laterne der Archivar ist und wo die Rohrpost auftaucht.
+
+## [0.1.128] - 2026-12-27
+
+### Neu
+- Reinigungskraft: neue Figur mit dem Wischmopp, einer Nahkampfwaffe, die Gegner im Halbkreis wegwischt. Befördert wird er zur Bohnermaschine, die rundherum wischt und einen nassen Boden hinterlässt, der Gegner bremst. Die Waffe bekommst du, wenn du die Spülmaschine besiegst.
+- Empfangsdame: neue Figur mit der Tischklingel, die Gegner anlockt und dann platzt. Befördert wird sie zum Empfangsgong und schlägt dreimal. Die Empfangsdame darf pro Tag einmal mehr streichen. Die Waffe bekommst du für einen Sieg in der Poststelle.
+- Zwei neue Ausstattungen: Das Warnschild „Rutschgefahr“ bremst Gegner in deiner Nähe, der Besucherausweis schützt dich nach einem Treffer länger.
+- Werkstatt-Varianten für beide Waffen: Besen und Staubwedel, Kuhglocke und Fahrradklingel. Mit Stufe 3 geht jeder vierte Wischer ganz herum, und jeder dritte Wurf mit der Klingel platzt einmal öfter.
+
+### Geändert
+- „Blitzblank“ und „Zurück an Absender“ bringen jetzt die neuen Waffen statt 150 € und 350 €.
 
 ## [0.1.127] - 2026-12-27
 

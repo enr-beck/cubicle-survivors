@@ -26,9 +26,11 @@ export default {
     fullscreen: 'Vollbild',
     resolution: 'Auflösung',
     camera: 'Kamera',
-    cameraFar: 'Normal',
+    cameraFar: 'Weit',
+    cameraMedium: 'Mittel',
     cameraNear: 'Nah',
-    cameraHint: 'Nah: Du siehst mehr Details, Gegner aber erst später.',
+    cameraHint:
+      'Weit: Du siehst am meisten vom Büro. Nah: Alles ist größer, Gegner siehst du aber erst später.',
     effects: 'Effekte',
     effectsLow: 'Wenig',
     effectsFull: 'Voll',
@@ -238,6 +240,8 @@ export default {
       fan: 'Jeder vierte Windstoß friert Gegner kurz ein. Die Klimaanlage friert länger ein.',
       duck: 'Jedes fünfte Quietschen reicht fast doppelt so weit.',
       pen: 'Jeder zehnte Treffer der Farbspur macht dreifachen Schaden.',
+      mop: 'Jeder vierte Wischer geht ganz herum. Der nasse Boden der Bohnermaschine bleibt länger liegen.',
+      bell: 'Jeder dritte Wurf klingelt und platzt einmal öfter.',
     },
   },
   storage: {
@@ -310,6 +314,10 @@ export default {
     giantduck: { name: 'Riesenente', text: 'Watschelt ran und quietscht selten, aber gewaltig.' },
     fineliner: { name: 'Fineliner', text: 'Dünner Strich, der kräftig wehtut.' },
     broadbrush: { name: 'Breitpinsel', text: 'Breite Spur, die etwas schneller trocknet.' },
+    broom: { name: 'Besen', text: 'Kehrt weiter und fegt Gegner kräftig zur Seite.' },
+    duster: { name: 'Staubwedel', text: 'Wedelt doppelt so oft, kitzelt aber eher.' },
+    cowbell: { name: 'Kuhglocke', text: 'Seltener, dafür im ganzen Stockwerk zu hören.' },
+    bikebell: { name: 'Fahrradklingel', text: 'Klingelt kurz und platzt schneller.' },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1063,6 +1071,19 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       evolvedText:
         'Lauf im Kreis: Schließt sich die Spur, füllt sich die Fläche und trifft alle darin.',
     },
+    mop: {
+      name: 'Wischmopp',
+      evolved: 'Bohnermaschine',
+      text: 'Wischt im Halbkreis alles weg, was direkt vor dir steht.',
+      evolvedText: 'Dreht sich einmal rundherum. Auf dem nassen Boden kommt niemand schnell voran.',
+    },
+    bell: {
+      name: 'Tischklingel',
+      evolved: 'Empfangsgong',
+      units: ['Klingel', 'Klingeln'],
+      text: 'Klingelt, lockt Gegner an und platzt dann.',
+      evolvedText: 'Schlägt dreimal und ist noch weiter zu hören. Der Nächste, bitte!',
+    },
   },
   gear: {
     caffeine: { name: 'Koffeintabletten', text: 'Waffen laden 8 % schneller.' },
@@ -1081,7 +1102,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     },
     wateringcan: {
       name: 'Gießkanne',
-      text: 'Laser, Pfützen, Pflanzen, Haftnotizen, Ventilatoren, Enten, Farbspuren und Rundmails reichen 8 % weiter.',
+      text: 'Waffen mit Flächenwirkung reichen 8 % weiter, zum Beispiel Laser, Pfützen und Rundmails.',
     },
     magazine: {
       name: 'Ersatzmagazin',
@@ -1106,6 +1127,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     approval: {
       name: 'Druckfreigabe',
       text: 'Alle Waffen machen 9 % mehr Schaden an Bossen.',
+    },
+    wetsign: {
+      name: 'Warnschild „Rutschgefahr“',
+      text: 'Gegner in deiner Nähe sind 5 % langsamer.',
+    },
+    badge: {
+      name: 'Besucherausweis',
+      text: 'Nach einem Treffer bist du 0,05 Sekunden länger unverwundbar.',
     },
   },
 
@@ -1146,6 +1175,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Grafikerin',
       text: 'Startet mit dem Grafikstift. Das Logo wird nicht größer.',
     },
+    cleaner: {
+      name: 'Reinigungskraft',
+      text: 'Startet mit dem Wischmopp. Hier wurde gerade erst gewischt!',
+    },
+    receptionist: {
+      name: 'Empfangsdame',
+      text: 'Startet mit der Tischklingel. Ohne Termin kommt niemand durch.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1175,6 +1212,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     size: (n) => n + ' % Geschossgröße',
     meal: (n) => n + ' % Heilung durch Essen',
     hitPause: (n) => n + ' s unverwundbar nach Treffern',
+    foeSlow: (n) => n + ' % Tempo naher Gegner',
     vetoes: (n) => n + ' Mal streichen',
     roll: (n) => n + ' % Ladezeit der Ausweichrolle',
     weapons: (n) => n + ' Waffenplatz',
@@ -1210,6 +1248,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       meal: 'Heilung durch Essen',
       armor: 'Erlittener Schaden',
       hitPause: 'Schutz nach Treffer',
+      foeSlow: 'Tempo naher Gegner',
       v: 'Geschwindigkeit',
       roll: 'Ladezeit der Ausweichrolle',
       dmg: 'Schaden',

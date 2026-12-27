@@ -4,13 +4,37 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.130] - 2026-12-27
+
+### Added
+- A nightly run on GitHub: the bot plays every character on every floor at every stress level, the difficulty of all floors is compared with the targets, the browser tests also run in Firefox and WebKit, and the published game is opened (for development). ([#131](https://github.com/enr-beck/cubicle-survivors/pull/131))
+
+### Fixed
+- With very many paper clips on the floor, some experience was lost. ([#131](https://github.com/enr-beck/cubicle-survivors/pull/131))
+
+## [0.1.129] - 2026-12-27
+
+### Added
+- Red double arrows at the edge of the picture announce swivel chair racers, queue jumpers and swarms of emails before you can see them. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+- Camera setting with three sizes: Far, Medium and Close. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+
+### Changed
+- On phones you see further to the narrow sides, about as far as on a desktop. The figures are a little smaller for it. The previous size is Medium in the camera setting. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+- The arrow to a boss shows its picture and is no longer covered by the displays. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+
+### Fixed
+- The arrow no longer gives away which lantern is the archivist or where the pneumatic tube comes up. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+
 ## [0.1.128] - 2026-12-27
 
 ### Added
-- A nightly run on GitHub: the bot plays every character on every floor at every stress level, the difficulty of all floors is compared with the targets, the browser tests also run in Firefox and WebKit, and the published game is opened (for development). ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+- Cleaner: a new character with the Mop, a melee weapon that wipes enemies away in a half circle. Promoted, it becomes the Floor Polisher, which goes all the way round and leaves a wet floor that slows enemies down. You unlock the weapon by defeating the dishwasher. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Receptionist: a new character with the Desk Bell, which lures enemies and then bursts. Promoted, it becomes the Reception Gong and strikes three times. She may dismiss one more offer per day. You unlock the weapon by winning in the mail room. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Two new pieces of gear: the Wet Floor Sign slows down enemies near you, the Visitor Badge protects you for longer after a hit. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
+- Workshop variants for both weapons: Broom and Feather Duster, Cowbell and Bicycle Bell. With tier 3 every fourth swing of the mop goes all the way round, and the bells of every third throw burst once more. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
 
-### Fixed
-- With very many paper clips on the floor, some experience was lost. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+### Changed
+- “Squeaky clean” and “Return to sender” now bring the new weapons instead of €150 and €350. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
 
 ## [0.1.127] - 2026-12-27
 

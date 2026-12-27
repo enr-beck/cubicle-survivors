@@ -22,12 +22,12 @@ export const ACHIEVEMENTS = {
   cabinet: { g: 125, boss: 'cabinet' },
   hacker: { w: 'duck', boss: 'hacker' },
   update: { w: 'fan' },
-  dishwasher: { g: 150, boss: 'dishwasher' },
+  dishwasher: { w: 'mop', boss: 'dishwasher' },
   queue: { g: 175, boss: 'queue' },
   canteen: { w: 'pen' },
   tube: { g: 175, boss: 'tube' },
   dog: { g: 200, boss: 'dog' },
-  mailroom: { g: 350 },
+  mailroom: { w: 'bell' },
   rollshelf: { g: 200, boss: 'rollshelf' },
   privacy: { g: 225, boss: 'privacy' },
   archive: { g: 400 },
@@ -54,7 +54,7 @@ export const ACHIEVEMENTS = {
   marathon: { g: 500 },
 };
 /* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,
-   xp: experience, crit: chance of critical hits in percentage points, range: reach, push: knockback, pay: pay, regen: healing per second, rolls: additional reshuffles,
+   xp: experience, crit: chance of critical hits in percentage points, range: reach, push: knockback, pay: pay, regen: healing per second, rolls: additional reshuffles, vetoes: additional dismissals,
    weapons and gear: slots for weapons and gear if they differ from SLOTS.
    unlock: task with the starting weapon, 'promote' promotes it, 'win' defeats the 17:00 boss with it promoted */
 export const SLOTS = 4;
@@ -181,6 +181,22 @@ export const CHARACTERS = {
     hp: 85,
     v: 1.1,
     range: 1.15,
+    unlock: 'win',
+  },
+  cleaner: {
+    c: '#8fd8c8',
+    w: 'mop',
+    hp: 125,
+    v: 1.05,
+    unlock: 'win',
+  },
+  receptionist: {
+    c: '#f0a08a',
+    w: 'bell',
+    hp: 90,
+    v: 1,
+    mag: 1.4,
+    vetoes: 1,
     unlock: 'win',
   },
 };
