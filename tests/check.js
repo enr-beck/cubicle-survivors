@@ -3808,9 +3808,10 @@ const CHECKS = {
       );
     const { limit } = GOALS.early;
     for (const [k, reach, miss] of [
-      ['weapons', (p) => (p.w = many(2, 1)), (p) => (p.w = many(3, 1))],
-      ['gear', (p) => (p.p = { fruit: 5 }), (p) => (p.p = { fruit: 1, magnet: 1 })],
-      ['health', (p) => (p.hp = p.mh * 0.71), (p) => (p.hp = p.mh * 0.69)],
+      ['weapons', (p) => (p.w = many(2, 6)), (p) => (p.w = many(3, 1))],
+      ['weapons', (p) => (p.p = { fruit: 3, magnet: 1 }), (p) => (p.p = { fruit: 5 })],
+      ['gear', (p) => (p.p = { fruit: 1 }), (p) => (p.p = { fruit: 2 })],
+      ['health', (p) => (p.hp = p.mh * 0.76), (p) => (p.hp = p.mh * 0.74)],
       ['early', () => (game.T = limit - 1), () => (game.T = limit)],
       ['promotions', (p) => (p.w = many(4, 6)), (p) => (p.w = many(3, 6))],
     ]) {
@@ -3818,6 +3819,13 @@ const CHECKS = {
       assert.strictEqual(outcome(k, miss), 'failed', k);
     }
     assert.strictEqual(Object.keys(GOALS).length, 5);
+  },
+  'Performance target: a single weapon on Casual Friday leaves gear free'() {
+    startAs('hero', { money: 1000, day: 3, goal: { k: 'weapons', stake: 100 } });
+    game.p.p = { fruit: 1, magnet: 1, caffeine: 1 };
+    test.update(1 / 30);
+    assert.strictEqual(game.goal.status, 'open');
+    assert(!goalText('weapons', CAREER.CHARACTERS.hero, DAYS.DAY_TYPES[3]).includes('2'));
   },
   'Performance target: once missed stays missed, after the final boss nothing can go wrong any more'() {
     const { S } = test;

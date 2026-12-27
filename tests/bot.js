@@ -330,13 +330,15 @@
     return bot;
   }
 
-  /* New weapon or piece of gear that would miss the performance target */
+  /* New weapon or gear of any level that would miss the performance target */
   function overLimit(o, p) {
-    const { goal } = test.s,
-      kind = o.ps ? 'gear' : 'weapons',
-      owned = o.ps ? p.p : p.w;
-    if (o.x || owned[o.k] || goal?.k !== kind || goal.status !== 'open') return false;
-    return Object.keys(owned).length >= goal.limit;
+    const { goal } = test.s;
+    if (o.x || o.evo || goal?.status !== 'open') return false;
+    if (o.ps) {
+      const limit = { gear: goal.limit, weapons: goal.gear }[goal.k] ?? Infinity;
+      return Object.values(p.p).reduce((sum, level) => sum + level, 0) >= limit;
+    }
+    return goal.k === 'weapons' && !p.w[o.k] && Object.keys(p.w).length >= goal.limit;
   }
 
   /* Rates a sticky note when levelling up. */

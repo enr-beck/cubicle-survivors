@@ -558,14 +558,14 @@ export default {
   goals: {
     weapons: {
       name: 'Ligero de equipaje',
-      text: (n) => (n === 1 ? 'Como máximo un arma.' : 'Como máximo ' + n + ' armas distintas.'),
+      text: (n, gear) =>
+        n === 1
+          ? 'Como máximo un arma.'
+          : 'Como máximo ' + n + ' armas, elegir equipamiento como máximo ' + gear + ' veces.',
     },
     gear: {
       name: 'Recortes',
-      text: (n) =>
-        n === 1
-          ? 'Como máximo una pieza de equipamiento.'
-          : 'Como máximo ' + n + ' piezas de equipamiento distintas.',
+      text: (n) => 'Elegir equipamiento como máximo ' + (n === 1 ? 'una vez.' : n + ' veces.'),
     },
     health: { name: 'Salud ante todo', text: (n) => 'No bajar nunca de ' + n + ' de vida.' },
     early: {
