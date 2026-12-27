@@ -693,7 +693,17 @@ Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The c
 - **Company doctor:** heals 0.3 health per second and gets 10% more experience, but has 10 less health. **Security guard:** 20 more health and 5 percentage points more critical hits, but 5% slower.
 - **Not a status effect:** being dazzled does not make other weapons deal more damage.
 
-MEASURE
+Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, without purchases, all 19 weapons and the new [cards when levelling up](#cards-when-levelling-up):
+
+| Weapon | Original | First variant | Second variant |
+|---|---|---|---|
+| Syringe | 73 of 100 (73%) | Insulin Pen 41 of 60 (68%) | Horse Syringe 44 of 60 (73%) |
+| Flashlight | 59 of 100 (59%) | Headlamp 38 of 60 (63%) | Long Torch 46 of 60 (77%) |
+
+- **For comparison:** the office clerk won 66 of 100.
+- **Adjusted while measuring:** the first flashlight (reach 150, angle 55, damage 13 at level 1) won only 46 of 100. The bot runs away from enemies and so shines past them, people can aim the cone better.
+- **Executive floor:** the office clerk won 36 of 100 with 19 weapons, compared with 34% with 17. More weapons no longer make this floor harder.
+- **Not measured:** tier III of both weapons, the other floors, and all floors with the appraisal and the giant moth. No floor was adjusted, all of them will be in a separate step.
 
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.

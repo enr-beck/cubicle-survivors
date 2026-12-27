@@ -4,6 +4,18 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.138] - 2026-12-27 05:20 UTC - Company doctor and security guard
+<!-- pictures: character doctor, character guard -->
+
+### Added
+- Company doctor: a new character with the Syringe, which hits the nearest enemies and heals you a little. Promoted, it becomes the Jet Injector, whose vaccine splashes onto the neighbours. You unlock the weapon by defeating the queue in the canteen. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+- Security guard: a new character with the Flashlight, which shines the way you walk. Dazzled enemies are slower and attack less often. Promoted, it becomes the Floodlight and also shines behind you. You unlock the weapon by defeating the guard dog in the mail room. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+- Two new pieces of gear: the First Aid Kit heals more with every new level, the Security Camera brings more damage to unhurt enemies. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+- Workshop variants for both weapons: Insulin Pen and Horse Syringe, Headlamp and Long Torch. With tier 3 every sixth throw of the syringe is a booster, and every eighth hit of the flashlight is the high beam. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+
+### Changed
+- “Next, please” and “Good dog” now bring the new weapons instead of €175 and €200. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+
 ## [0.1.137] - 2026-12-27 05:13 UTC - Appraisal and giant moth
 <!-- pictures: boss appraisal, boss moth -->
 
