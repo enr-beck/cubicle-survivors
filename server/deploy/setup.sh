@@ -125,10 +125,17 @@ TRUST_PROXY=true
 ALLOWED_ORIGINS=$ORIGIN
 DATABASE_FILE=$DATA_DIR/leaderboard.db
 BACKUP_DIR=$DATA_DIR/backups
+IMPRINT_FILE=$CONF_DIR/imprint.json
 EOF
 fi
 chown root:"$SERVICE_USER" "$CONF_DIR/env"
 chmod 640 "$CONF_DIR/env"
+
+# Name and address of the operator stay out of the repository, Quadrant Reign already has them on this server
+if [ ! -f "$CONF_DIR/imprint.json" ] && [ -f /etc/quadrant-reign/public/imprint.json ]; then
+  install -o root -g root -m 644 /etc/quadrant-reign/public/imprint.json "$CONF_DIR/imprint.json"
+fi
+[ -f "$CONF_DIR/imprint.json" ] || echo "NOTE: $CONF_DIR/imprint.json is missing, the game shows no imprint without it"
 
 step "Service and administration command"
 unit > "/etc/systemd/system/$APP.service"

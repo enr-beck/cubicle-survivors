@@ -25,6 +25,8 @@ export function show(s) {
     'pause',
     'credits',
     'end',
+    'ranking',
+    'legal',
   ])
     $(k).hidden = k !== s;
   $('hud').hidden = outsideRun() || s === 'credits';

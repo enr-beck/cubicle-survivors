@@ -37,6 +37,8 @@ const FIRST = {
   marathon: '#mstart',
   pause: '#resume',
   end: '#again',
+  ranking: '#rankingBack',
+  legal: '#legalBack',
 };
 
 /* Was the controller used last? Then the selection has a clear outline and the mouse pointer is hidden. */

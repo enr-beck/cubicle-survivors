@@ -26,6 +26,9 @@ import { office } from './ui/office.js';
 import { hud } from './ui/hud.js';
 import './ui/marathon.js';
 import './ui/changelog.js';
+import './ui/legal.js';
+import { service } from './leaderboard.js';
+import { showRankingButtons } from './ui/ranking.js';
 import { startServiceWorker } from './pwa.js';
 import { pollGamepad } from './gamepad.js';
 
@@ -58,6 +61,7 @@ function loop(ms) {
 }
 applyLanguage();
 requestAnimationFrame(loop);
+showRankingButtons();
 /* Only in the build: during development the cache would hide changes */
 if (import.meta.env?.PROD) startServiceWorker();
 /* Only for tests: open the address with #test */
@@ -65,6 +69,10 @@ if (location.hash === '#test')
   window.test = {
     S,
     settings,
+    set leaderboard(url) {
+      service.url = url;
+      showRankingButtons();
+    },
     office,
     dailyShift,
     daily,
@@ -172,6 +180,9 @@ if (location.hash === '#test')
     at(t) {
       game.T = t;
       game.hour = floor(t / 60) - 1;
+    },
+    setCountedKills(n) {
+      game.countedKills = n;
     },
     setKills(n) {
       game.kills = n;

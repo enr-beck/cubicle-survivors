@@ -76,6 +76,13 @@ export default {
     marathon: 'Boss marathon',
     marathonIntro:
       'Twenty-two bosses, one after the other, and nobody else. The lift takes you from floor to floor. Your purchases count. Workday, stress and performance target do not apply here.',
+    ranking: 'Leaderboard',
+    rankingHint:
+      'Choose a name, then every daily shift you start from now on counts. Everyone can see your name and your best result of the day.',
+    playerName: 'Your name',
+    rename: 'Change name',
+    legal: 'Privacy and imprint',
+    imprint: 'Imprint',
     dailyIntro:
       "Today's shift is the same for everyone. Purchases don't count, but every weapon is available. From 17:00, only bosses and a quick win bring points.",
     decline: 'Decline',
@@ -286,6 +293,57 @@ export default {
     retry: 'Try again',
     copied: 'Copied',
     copyFailed: 'Text is selected, please copy it yourself',
+  },
+  /* Leaderboard of the daily shift */
+  ranking: {
+    join: 'Join in',
+    save: 'Save name',
+    playingAs: (name) => 'You are playing as ' + name + '.',
+    leave: 'Delete me',
+    leaveSure: 'Really delete everything?',
+    loading: 'Loading …',
+    sending: 'being sent …',
+    notCounted: 'not counted',
+    notSent: 'not counted, no connection',
+    place: (rank, total) => 'Place ' + rank + ' of ' + total,
+    total: (n, total) => total + (n === 1 ? ' player' : ' players') + ' so far.',
+    empty: 'Nobody has joined in today yet.',
+    suggestion: (n) => 'Colleague ' + n,
+    errors: {
+      name: '2 to 16 characters, please: letters, digits, spaces, dots and dashes.',
+      limit: 'Those were too many requests just now. Try again in a few minutes.',
+      offline: 'The leaderboard cannot be reached right now.',
+    },
+  },
+  /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  legal: {
+    missing: 'The details cannot be reached right now.',
+    privacy: [
+      {
+        title: 'In short',
+        text: 'Your save stays in your browser. Only if you join the leaderboard are your name and results stored on a server. There are no cookies, no ads and no tracking. The person named in the imprint is responsible.',
+      },
+      {
+        title: 'Opening the game',
+        text: 'The page is hosted on GitHub Pages, a service of GitHub Inc. in the USA. GitHub processes technical data such as your IP address to deliver and protect the page. The basis is the legitimate interest in secure operation (Art. 6(1)(f) GDPR).',
+      },
+      {
+        title: 'In your browser',
+        text: 'Your save, settings, language and the key for the leaderboard are in the storage of your browser. The game needs them to work. If you delete the data of this page in your browser, they are gone.',
+      },
+      {
+        title: 'Leaderboard',
+        text: 'Joining is voluntary and based on your consent (Art. 6(1)(a) GDPR). Stored are your name, an irreversible fingerprint of your key and, for every shift, time, enemies, win, points and when it was. Name, points, time, enemies and win are public. The server is run by Hetzner Online GmbH in Finland. Your IP address is only kept in memory for a short time, to fend off too many requests.',
+      },
+      {
+        title: 'For how long',
+        text: 'Results are deleted after 90 days, and so are names without results. With “Delete me” in the leaderboard you delete everything at once and withdraw your consent. It disappears from the daily backups after about a week.',
+      },
+      {
+        title: 'Your rights',
+        text: 'You can ask for access to your data, for its correction, deletion, restriction and transfer, and object to the processing. Write to the address in the imprint. You can also complain to a data protection authority.',
+      },
+    ],
   },
   /* Boss marathon */
   marathon: {

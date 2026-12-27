@@ -76,6 +76,13 @@ export default {
     marathon: 'Maratón de jefes',
     marathonIntro:
       'Veintidós jefes, uno detrás de otro, y nadie más. El ascensor te lleva de planta en planta. Tus compras cuentan. La jornada, el estrés y el objetivo de rendimiento no se aplican aquí.',
+    ranking: 'Clasificación',
+    rankingHint:
+      'Elige un nombre y contará cada turno diario que empieces a partir de ahora. Todo el mundo puede ver tu nombre y tu mejor resultado del día.',
+    playerName: 'Tu nombre',
+    rename: 'Cambiar nombre',
+    legal: 'Privacidad y aviso legal',
+    imprint: 'Aviso legal',
     dailyIntro:
       'Hoy el turno es igual para todo el mundo. Las compras no cuentan, pero tienes todas las armas a tu disposición. A partir de las 17:00 solo dan puntos los jefes y una victoria rápida.',
     decline: 'Rechazar',
@@ -303,6 +310,57 @@ export default {
     retry: 'Otro intento',
     copied: 'Copiado',
     copyFailed: 'El texto está seleccionado, cópialo a mano',
+  },
+  /* Leaderboard of the daily shift */
+  ranking: {
+    join: 'Participar',
+    save: 'Guardar nombre',
+    playingAs: (name) => 'Juegas como ' + name + '.',
+    leave: 'Borrar mis datos',
+    leaveSure: '¿Borrarlo todo?',
+    loading: 'Cargando…',
+    sending: 'enviando…',
+    notCounted: 'no cuenta',
+    notSent: 'no cuenta, sin conexión',
+    place: (rank, total) => 'Puesto ' + rank + ' de ' + total,
+    total: (n, total) => total + (n === 1 ? ' participante' : ' participantes') + ' hasta ahora.',
+    empty: 'Hoy todavía no participa nadie.',
+    suggestion: (n) => 'Colega ' + n,
+    errors: {
+      name: 'De 2 a 16 caracteres, por favor: letras, cifras, espacios, puntos y guiones.',
+      limit: 'Han sido demasiadas solicitudes seguidas. Inténtalo de nuevo en unos minutos.',
+      offline: 'No se puede acceder a la clasificación en este momento.',
+    },
+  },
+  /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  legal: {
+    missing: 'No se puede acceder a los datos en este momento.',
+    privacy: [
+      {
+        title: 'En pocas palabras',
+        text: 'Tu partida se queda en tu navegador. Tu nombre y tus resultados solo se guardan en un servidor si participas en la clasificación. No hay cookies, publicidad ni seguimiento. La persona responsable figura en el aviso legal.',
+      },
+      {
+        title: 'Al abrir el juego',
+        text: 'La página está alojada en GitHub Pages, un servicio de GitHub Inc. en Estados Unidos. GitHub trata datos técnicos como tu dirección IP para mostrar y proteger la página. La base es el interés legítimo en un funcionamiento seguro (art. 6.1.f del RGPD).',
+      },
+      {
+        title: 'En tu navegador',
+        text: 'La partida, los ajustes, el idioma y la clave de la clasificación están en el almacenamiento de tu navegador. El juego los necesita para funcionar. Si borras los datos de esta página en el navegador, desaparecen.',
+      },
+      {
+        title: 'Clasificación',
+        text: 'Participar es voluntario y se basa en tu consentimiento (art. 6.1.a del RGPD). Se guardan tu nombre, una huella irreversible de tu clave y, por cada turno, el tiempo, los enemigos, la victoria, los puntos y el momento. El nombre, los puntos, el tiempo, los enemigos y la victoria son públicos. El servidor es de Hetzner Online GmbH y está en Finlandia. Tu dirección IP solo está un momento en la memoria, para frenar el exceso de solicitudes.',
+      },
+      {
+        title: 'Durante cuánto tiempo',
+        text: 'Los resultados se borran a los 90 días, y también los nombres sin resultados. Con «Borrar mis datos» en la clasificación lo borras todo al instante y retiras tu consentimiento. De las copias de seguridad diarias desaparece en una semana, más o menos.',
+      },
+      {
+        title: 'Tus derechos',
+        text: 'Puedes pedir el acceso a tus datos, su rectificación, supresión, limitación y portabilidad, y oponerte al tratamiento. Escribe a la dirección del aviso legal. También puedes reclamar ante una autoridad de protección de datos.',
+      },
+    ],
   },
   /* Boss marathon */
   marathon: {

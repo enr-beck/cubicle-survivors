@@ -9,6 +9,7 @@ import { dailyShift, shiftDate } from '../game/shift.js';
 import { reset } from '../game/run.js';
 import { show } from './screens.js';
 import { traits } from './traits.js';
+import { showRankingButtons } from './ranking.js';
 import { updateShare } from './result.js';
 
 let today = null;
@@ -35,6 +36,7 @@ export function daily() {
     .join('');
   $('dstart').textContent = played ? t.retry : t.start;
   updateShare(played);
+  showRankingButtons();
   show('daily');
   $('daily').scrollTop = 0;
 }
