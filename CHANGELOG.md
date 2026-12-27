@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.139] - 2026-12-27 05:21 UTC - Company doctor and security guard
+## [0.1.140] - 2026-12-27 05:28 UTC - Company doctor and security guard
 <!-- pictures: character doctor, character guard -->
 
 ### Added
@@ -17,7 +17,12 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - “Next, please” and “Good dog” now bring the new weapons instead of €175 and €200. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
 
 ### Fixed
-- “What's new?”: long titles next to two pictures no longer stick out on narrow phones. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+- Long names no longer stick out of the level-up cards on narrow phones. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+
+## [0.1.139] - 2026-12-27 05:26 UTC - Long titles on phones
+
+### Fixed
+- “What's new?”: long titles no longer run into the pictures next to them on narrow phones. ([#139](https://github.com/enr-beck/cubicle-survivors/pull/139))
 
 ## [0.1.138] - 2026-12-27 05:17 UTC - Packing list for your weapons
 

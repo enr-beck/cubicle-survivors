@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.139] - 2026-12-27 05:21 UTC - Betriebsarzt und Wachmann
+## [0.1.140] - 2026-12-27 05:28 UTC - Betriebsarzt und Wachmann
 
 ### Neu
 - Betriebsarzt: neue Figur mit der Spritze, die die nächsten Gegner trifft und dich ein wenig heilt. Befördert wird sie zur Impfpistole, deren Impfstoff auch auf alle daneben spritzt. Die Waffe bekommst du, wenn du die Warteschlange in der Kantine besiegst.
@@ -14,7 +14,12 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - „Der Nächste, bitte“ und „Braver Hund“ bringen jetzt die neuen Waffen statt 175 € und 200 €.
 
 ### Behoben
-- „Was ist neu?“: Lange Titel neben zwei Bildern ragen auf schmalen Handys nicht mehr heraus.
+- Lange Namen ragen auf schmalen Handys nicht mehr aus den Karten beim Levelaufstieg heraus.
+
+## [0.1.139] - 2026-12-27 05:26 UTC - Lange Titel am Handy
+
+### Behoben
+- „Was ist neu?“: Lange Titel ragen auf schmalen Handys nicht mehr in die Bilder daneben.
 
 ## [0.1.138] - 2026-12-27 05:17 UTC - Packliste für deine Waffen
 
