@@ -85,6 +85,21 @@ On the other floors, 160 runs each. "After" already includes the finer graphics 
 In the canteen the roll helps the bot the most, presumably against the ladle strikes. Together with earlier measurements it won 175 of 360 runs there before (49%), so 18% comes closest.
 
 
+## Cards when levelling up
+Enrico asked what can be done about the many weapons and gear making upgrades for what you already carry less likely (2026-12-27), and chose to act on Claude's suggestions. Both apply in the daily shift too.
+
+- **Safe card:** One of the cards always improves something you carry, or promotes a weapon, as long as that is possible. The cards are drawn as before. Only if none of them improves anything, the last one is replaced. So cards that already had an upgrade among them stay as they were. It also applies after reshuffling and dismissing.
+- **Matching gear:** New gear that promotes one of your weapons is three times as likely as other new gear (`MATCHING_GEAR` in `src/ui/offers.js`). It takes that share from the other gear, so gear as a whole does not become more likely.
+
+How often three cards contain it, from 4,000 offers each with 17 weapons, everything unlocked:
+
+| You carry | An upgrade, before | after | Matching gear, before | after |
+|---|---|---|---|---|
+| only the starting weapon | 23% | 100% | 7% | 11% |
+| two weapons, one piece of gear | 64% | 100% | 15% | 28% |
+| three weapons, two pieces of gear | 86% | 100% | 17% | 34% |
+
+Measurements are still running.
 ## Dismissing
 - **For everyone:** Once per run, everyone may dismiss one weapon or piece of gear from the offers, also in the daily shift. The "Veto" upgrade adds further uses, which like all purchases does not count there.
 - **What happens:** The dismissed item does not come back that day, only its card is replaced. The remaining new weapons or gear move up, otherwise something new would come less often overall. What you already carry stays, but is no longer improved. Promotions, small bonuses and the sandwich cannot be dismissed.

@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.132] - 2026-12-27
+
+### Geändert
+- Beim Levelaufstieg verbessert jetzt immer eine der Karten etwas, das du schon hast, solange das möglich ist.
+- Ausstattung, die eine deiner Waffen befördert, wird etwa dreimal so oft angeboten wie andere neue Ausstattung.
+
 ## [0.1.131] - 2026-12-27
 
 ### Geändert

@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.132] - 2026-12-27
+
+### Changed
+- When you level up, one of the cards now always improves something you already carry, as long as that is possible. (PRLINK)
+- Gear that promotes one of your weapons is offered about three times as often as other new gear. (PRLINK)
+
 ## [0.1.131] - 2026-12-27
 
 ### Changed
