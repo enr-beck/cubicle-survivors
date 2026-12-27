@@ -83,27 +83,41 @@ function showMementos() {
 /* Name of the memento under the pointer and the achievement it comes with, centred above it. Not on tap,
    that leads to the achievements. */
 const mementoAt = (e) => e.pointerType === 'mouse' && e.target.closest('[data-id]'),
-  hideMemento = () => ($('tip').hidden = true);
-$('mementos').addEventListener('pointerover', (e) => {
-  const place = mementoAt(e);
-  if (!place) return;
-  const { id } = place.dataset,
-    tip = $('tip'),
+  hideMemento = () => {
+    $('tip').hidden = true;
+    explained = null;
+  };
+/* the memento whose name is showing */
+let explained = null;
+
+function placeMementoTip() {
+  if (!explained) return;
+  const tip = $('tip'),
     gap = 10;
-  tip.innerHTML = `<strong>${texts.looks.memento[id]}</strong><p>${texts.looks.earn(texts.achievements[MEMENTOS[id]].name)}</p>`;
-  tip.hidden = false;
   /* measured at the edge, otherwise the last position limits the width */
   tip.style.left = tip.style.top = '0px';
-  const at = place.getBoundingClientRect(),
+  const at = explained.getBoundingClientRect(),
     { width, height } = tip.getBoundingClientRect(),
     above = at.top - gap - height;
   tip.style.left = clamp(at.left + (at.width - width) / 2, gap, innerWidth - width - gap) + 'px';
   tip.style.top = (above < gap ? at.bottom + gap : above) + 'px';
+}
+$('mementos').addEventListener('pointerover', (e) => {
+  const place = mementoAt(e);
+  if (!place) return;
+  const { id } = place.dataset,
+    tip = $('tip');
+  tip.innerHTML = `<strong>${texts.looks.memento[id]}</strong><p>${texts.looks.earn(texts.achievements[MEMENTOS[id]].name)}</p>`;
+  tip.hidden = false;
+  explained = place;
+  placeMementoTip();
 });
 $('mementos').addEventListener('pointerout', (e) => {
   if (mementoAt(e)) hideMemento();
 });
-$('title').addEventListener('scroll', hideMemento);
+/* It stays with its memento. The event of a scroll may come only after the pointer has reached the memento,
+   and once the memento scrolls away from the pointer, pointerout hides the name. */
+$('title').addEventListener('scroll', placeMementoTip);
 
 export function showTiles() {
   const goal = agreement(),
