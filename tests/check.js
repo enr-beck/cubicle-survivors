@@ -1933,6 +1933,24 @@ const CHECKS = {
     );
     assert.deepStrictEqual(tasks, [...tasks].sort());
   },
+  'Characters: the HR office shows all of them, in the order in which their weapons are unlocked'() {
+    assert.deepStrictEqual([...CAREER.TEAM].sort(), Object.keys(CAREER.CHARACTERS).sort());
+    test.office();
+    const shown = document
+      .getElementById('people')
+      .innerHTML.matchAll(/<button id="character-(\w+)"/g);
+    assert.deepStrictEqual(
+      Array.from(shown, (m) => m[1]),
+      CAREER.TEAM,
+    );
+    /* whoever needs no achievement comes first, the last floor that brings a weapon comes last */
+    const locked = CAREER.TEAM.map((k) => !!WEAPONS.WEAP[CAREER.CHARACTERS[k].w].requires);
+    assert.deepStrictEqual(
+      locked,
+      [...locked].sort((a, b) => a - b),
+    );
+    assert.strictEqual(CAREER.CHARACTERS[CAREER.TEAM.at(-1)].w, CAREER.ACHIEVEMENTS.executive.w);
+  },
   'Characters: locked ones cannot be selected in the HR office, not even with a lot of money'() {
     const people = document.getElementById('people'),
       disabled = (k) =>

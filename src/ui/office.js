@@ -4,7 +4,7 @@ import { texts, euro, formatNumber } from '../i18n.js';
 import { icon, badge, portrait } from '../graphics/sprites.js';
 import { WEAP, PASS } from '../data/weapons.js';
 import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.js';
-import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.js';
+import { ACHIEVEMENTS, CHARACTERS, TEAM, UPGRADES } from '../data/career.js';
 import { S, isUnlocked, upgradeLevel, save } from '../save.js';
 import { audio, sfx } from '../sound.js';
 import { show, choiceText } from './screens.js';
@@ -54,20 +54,19 @@ export function office() {
     pay = (o) => (o.money === 1 ? t.normalPay : t.morePay(Math.round(o.money * 100 - 100)));
   $('balance').textContent = euro(S.money);
   $('choice').textContent = t.today(choiceText());
-  $('people').innerHTML = Object.entries(CHARACTERS)
-    .map(([k, o]) => {
-      const owned = S.owned.includes(k),
-        active = S.character === k,
-        weapon = texts.weapons[o.w].name,
-        task = isUnlocked(WEAP[o.w])
-          ? t.tasks[o.unlock]?.(weapon)
-          : t.needsAchievement(texts.achievements[WEAP[o.w].requires].name),
-        list = traits(k)
-          .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
-          .join('');
-      return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${portrait(k, S.looks.outfit)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
-    })
-    .join('');
+  $('people').innerHTML = TEAM.map((k) => {
+    const o = CHARACTERS[k],
+      owned = S.owned.includes(k),
+      active = S.character === k,
+      weapon = texts.weapons[o.w].name,
+      task = isUnlocked(WEAP[o.w])
+        ? t.tasks[o.unlock]?.(weapon)
+        : t.needsAchievement(texts.achievements[WEAP[o.w].requires].name),
+      list = traits(k)
+        .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
+        .join('');
+    return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${portrait(k, S.looks.outfit)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
+  }).join('');
   $('places').innerHTML = Object.entries(PLACES)
     .map(
       ([k, o]) =>
