@@ -8262,6 +8262,17 @@ export const ART = {
       trace(c, 'M-15-41Q-9-47-2-47.5', SHINE, 3);
     },
   ],
+  emphasis: [
+    58,
+    60,
+    (c) => {
+      box(c, -24, -56, 48, 50, 3, '#fff');
+      trace(c, 'M-16-48H16M-16-41H4', '#c7d0dc', 3);
+      /* one word in bold, underlined twice */
+      trace(c, 'M-15-31H15', INK, 7);
+      trace(c, 'M-17-21Q0-25 17-22M-15-14Q2-18 15-15', '#dc3a35', 3.6);
+    },
+  ],
   rhetoric: [
     64,
     58,

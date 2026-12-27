@@ -475,10 +475,13 @@ export const VARIANTS = {
   },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
-   push (knockback of all weapons), roll (recharging the dodge roll), bossDmg (damage to bosses), crit (chance)
+   push (knockback of all weapons), roll (recharging the dodge roll), bossDmg (damage to bosses), crit (chance),
+   critDmg (damage of critical hits)
    foeSlow (speed of enemies within NEARBY) and fresh (damage to enemies with full health), hitPause in seconds,
    levelHeal as health for every level reached,
-   otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
+   otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band.
+   top: effect that only comes with the last level, GEAR_TOP, on top of gives */
+export const GEAR_TOP = 5;
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
   tiepin: { i: 'pin', gives: { dmg: 12 } },
@@ -514,6 +517,7 @@ export const PASS = {
   highlighter: {
     i: 'highlighter',
     gives: { crit: 6 },
+    top: { critDmg: 25 },
     requires: 'geared',
   },
   cord: {

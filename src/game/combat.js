@@ -22,6 +22,7 @@ import {
   game,
   mulD,
   critChance,
+  critDamage,
   armorFactor,
   bossFactor,
   freshFactor,
@@ -229,7 +230,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   const weak = weakTo(e, src);
   if (weak) d *= WEAK_POINT;
   const cr = random() * 100 < critChance();
-  if (cr) d *= 2;
+  if (cr) d *= critDamage() / 100;
   /* The boss gets out of the company car before anyone can defeat him, and the consultants part first */
   const keep =
     e.k === 'companycar' && !e.foot

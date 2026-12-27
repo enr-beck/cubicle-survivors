@@ -8,6 +8,7 @@ import {
   mulD,
   mulC,
   critChance,
+  critDamage,
   speedFactor,
   armorFactor,
   sizeFactor,
@@ -67,6 +68,7 @@ export const STATS = {
   attack: {
     dmg: { factor: mulD, shop: 'glasses', extra: 'praise' },
     crit: { base: BASE.crit, value: critChance, unit: 'percent', shop: 'penny' },
+    critDmg: { base: BASE.critDmg, value: critDamage, unit: 'percent', shop: 'emphasis' },
     /* also with one decimal place, one level of the fast-track folder gives less than 1% */
     cd: { factor: mulC, digits: 1, shop: 'binder', step: -UPGRADES.binder.n },
     range: { factor: rangeFactor, digits: 1, shop: 'floorplan' },
