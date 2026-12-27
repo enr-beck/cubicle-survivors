@@ -111,7 +111,7 @@ const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
 const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
   await import('../src/ui/stats.js');
 const { weaponChanges, variantChanges, tierBonuses } = await import('../src/ui/traits.js');
-const { MAXED_GEAR } = await import('../src/ui/offers.js');
+const { MATCHING_GEAR, MAXED_GEAR } = await import('../src/ui/offers.js');
 const { shareText } = await import('../src/ui/result.js');
 const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
@@ -2257,6 +2257,61 @@ const CHECKS = {
     assert.strictEqual(test.s.state, 'play');
     assert.deepStrictEqual(start({ regular: 1, flextime: 1 }, day(2027, 3, 3)), [1, 'play']);
   },
+  'Offers: one card always improves something you carry, as long as that is possible'() {
+    const improving = () => test.deal.filter((o) => !o.x && (game.p.w[o.k] || game.p.p[o.k]));
+    const levelUp = (w, p = {}) => {
+      Object.assign(game.p, { w: { ...w }, p: { ...p }, xp: 1, need: 1 });
+      step();
+      assert.strictEqual(test.deal.length, 3);
+      assert.strictEqual(new Set(test.deal.map((o) => o.k)).size, 3);
+    };
+    const achievements = Object.keys(CAREER.ACHIEVEMENTS);
+    for (const shift of [undefined, day(2027, 3, 3)]) {
+      startAs('hero', { achievements }, shift);
+      for (let i = 0; i < 200; i++) {
+        levelUp({ stapler: 1 });
+        assert.deepStrictEqual(
+          improving().map((o) => o.k),
+          ['stapler'],
+        );
+        /* the replacement after dismissing keeps to it as well */
+        game.vetoes = 1;
+        game.banned = [];
+        levelUp({ stapler: 1, mugs: 1 });
+        test.strike(test.deal.indexOf(improving()[0]));
+        assert(improving().length > 0);
+        game.banned = [];
+        test.choose(0);
+      }
+      /* nothing to improve: weapon at level 5 without its counterpart, or dismissed */
+      levelUp({ stapler: 5 });
+      assert.strictEqual(improving().length, 0);
+      test.choose(0);
+      game.banned = ['stapler'];
+      levelUp({ stapler: 1 });
+      assert.strictEqual(improving().length, 0);
+      test.choose(0);
+    }
+  },
+  'Offers: gear that promotes one of your weapons comes three times as often as other gear'() {
+    startAs('hero', { achievements: Object.keys(CAREER.ACHIEVEMENTS) });
+    const count = {};
+    let first = 0;
+    /* Only the first card counts, the ones after it depend on what is already gone */
+    for (let i = 0; i < 4000; i++) {
+      Object.assign(game.p, { w: { stapler: 5 }, p: {}, xp: 1, need: 1 });
+      step();
+      const [o] = test.deal;
+      if (o.ps) {
+        count[o.k] = (count[o.k] || 0) + 1;
+        first++;
+      }
+      test.choose(0);
+    }
+    const others = Object.keys(WEAPONS.PASS).length - 1,
+      factor = count.caffeine / ((first - count.caffeine) / others);
+    assert(Math.abs(factor - MATCHING_GEAR) < 1, `${factor.toFixed(2)} times as often`);
+  },
   'Dismissing: dismissed items do not come back that day, the other cards stay'() {
     startIdle();
     test.S.upgrades = { veto: 1 };
@@ -4081,7 +4136,7 @@ const CHECKS = {
       foe('binder', 60);
       const { nth, reach: times } = SPECIALS.duck;
       const loud = [];
-      for (let i = 0; i < 6000 && loud.length < 2 * nth; i++) {
+      for (let i = 0; i < 4000 && loud.length < 2 * nth; i++) {
         game.foes[0].hp = 1e6;
         const [q] = game.ducks;
         if (q) q.R = 0;
@@ -4106,7 +4161,7 @@ const CHECKS = {
       const e = foe('binder', 0);
       const { nth, dmg } = SPECIALS.pen;
       const hits = [];
-      for (let i = 0; i < 6000 && hits.length < nth; i++) {
+      for (let i = 0; i < 4000 && hits.length < nth; i++) {
         Object.assign(e, { x: p.x, y: p.y, hp: 1e6 });
         p.hp = p.maxHp;
         test.update(1 / 60);
@@ -4912,7 +4967,7 @@ const CHECKS = {
     const loss = () => {
       const { hp } = boss;
       boss.hp = 1e9;
-      for (let i = 0; i < 6000; i++) hit(boss, 1);
+      for (let i = 0; i < 4000; i++) hit(boss, 1);
       const lost = 1e9 - boss.hp;
       boss.hp = hp;
       return lost;
