@@ -19,12 +19,17 @@ import { show } from './screens.js';
 const SANDWICH = 40;
 /* This many pieces of gear at level 5 unlock the sticky notes */
 export const MAXED_GEAR = 3;
+/* New gear that promotes one of your weapons is this many times as likely as other new gear */
+export const MATCHING_GEAR = 3;
 export let deal = [];
 let heading = '',
   /* How many cards there are to pick from */
   hand = 3,
   /* Is the player choosing what to dismiss right now? */
   striking = false;
+
+/* Improves something the player already carries, promotions included */
+const improves = (o) => !o.x && !!(game.p.w[o.k] || pl(o.k));
 
 /* shown: what is already on the other cards when only one is replaced */
 function options(shown = []) {
@@ -40,9 +45,19 @@ function options(shown = []) {
   const o = [];
   const nw = Object.keys(game.p.w).length,
     np = Object.keys(game.p.p).length,
+    /* Matching gear takes its share from the other gear, so gear does not come more often overall */
+    mates = Object.keys(game.p.w).map((k) => WEAP[k].mate),
+    share = (k) => (mates.includes(k) ? MATCHING_GEAR : 1),
     qw =
       max(1, 6 - nw) / max(1, Object.keys(WEAP).filter((k) => !game.p.w[k] && available(k)).length),
-    qp = max(1, 6 - np) / max(1, Object.keys(PASS).filter((k) => !pl(k) && available(k)).length);
+    qp =
+      max(1, 6 - np) /
+      max(
+        1,
+        Object.keys(PASS)
+          .filter((k) => !pl(k) && available(k))
+          .reduce((sum, k) => sum + share(k), 0),
+      );
   for (const k in WEAP) {
     const l = game.p.w[k] || 0,
       w = WEAP[k];
@@ -58,7 +73,7 @@ function options(shown = []) {
       o.push({
         k,
         ps: 1,
-        w: l ? 0.9 : qp,
+        w: l ? 0.9 : qp * share(k),
         t: l ? texts.offers.level(l + 1) : texts.offers.newGear,
       });
   }
@@ -73,7 +88,14 @@ function options(shown = []) {
       r.push(o.splice(i, 1)[0]);
     }
   };
-  draw(o.filter(fresh), missing);
+  const pool = o.filter(fresh),
+    safe = pool.filter(improves);
+  draw(pool, missing);
+  /* Safe card: if none of the cards improves anything, the last one drawn makes room for one that does */
+  if (safe.length && ![...shown, ...r].some(improves)) {
+    r.pop();
+    draw(safe, r.length + 1);
+  }
   /* If that is not enough, the sandwich is added, preceded by small bonuses */
   if (r.length < missing) {
     const bread = { k: 'bread', x: 1, t: texts.offers.instant },
