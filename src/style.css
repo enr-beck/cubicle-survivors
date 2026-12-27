@@ -1199,6 +1199,12 @@ dd {
   line-height: 1.35;
   pointer-events: none;
 }
+/* names of the mementos are short */
+#title:not([hidden]) ~ #tip {
+  width: max-content;
+  max-width: min(290px, calc(100% - 20px));
+  text-align: center;
+}
 #tip strong {
   display: block;
   font: 700 20px/1.1 var(--head);

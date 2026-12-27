@@ -1,6 +1,6 @@
 /* Start screen: the four pictures on the desk that show what clocking in starts with, the shelf with mementos
    and the buttons around them. */
-import { $ } from '../util.js';
+import { $, clamp } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { S } from '../save.js';
 import { CHARACTERS } from '../data/career.js';
@@ -70,11 +70,36 @@ function showMementos() {
   $('mementos').innerHTML = all
     .map((id) =>
       owned.includes(id)
-        ? `<span title="${t.memento[id]}"><img src="${memento(id)}" alt=""></span>`
+        ? `<span data-id="${id}"><img src="${memento(id)}" alt=""></span>`
         : '<span></span>',
     )
     .join('');
 }
+
+/* Name of the memento under the pointer and the achievement it comes with, centred above it. Not on tap,
+   that leads to the achievements. */
+const mementoAt = (e) => e.pointerType === 'mouse' && e.target.closest('[data-id]'),
+  hideMemento = () => ($('tip').hidden = true);
+$('mementos').addEventListener('pointerover', (e) => {
+  const place = mementoAt(e);
+  if (!place) return;
+  const { id } = place.dataset,
+    tip = $('tip'),
+    gap = 10;
+  tip.innerHTML = `<strong>${texts.looks.memento[id]}</strong><p>${texts.looks.earn(texts.achievements[MEMENTOS[id]].name)}</p>`;
+  tip.hidden = false;
+  /* measured at the edge, otherwise the last position limits the width */
+  tip.style.left = tip.style.top = '0px';
+  const at = place.getBoundingClientRect(),
+    { width, height } = tip.getBoundingClientRect(),
+    above = at.top - gap - height;
+  tip.style.left = clamp(at.left + (at.width - width) / 2, gap, innerWidth - width - gap) + 'px';
+  tip.style.top = (above < gap ? at.bottom + gap : above) + 'px';
+});
+$('mementos').addEventListener('pointerout', (e) => {
+  if (mementoAt(e)) hideMemento();
+});
+$('title').addEventListener('scroll', hideMemento);
 
 export function showTiles() {
   const goal = agreement(),

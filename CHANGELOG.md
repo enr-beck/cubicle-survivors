@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.150] - 2026-12-27 06:50 UTC - A shopping cart and golden weapons
+## [0.1.151] - 2026-12-27 06:52 UTC - A shopping cart and golden weapons
 <!-- pictures: icon rollcart, icon rollflames -->
 
 ### Added
@@ -13,6 +13,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 
 ### Changed
 - The six achievements that now bring one of these give half as much money. If you already have one of them, its reward is waiting in the HR office. ([#150](https://github.com/enr-beck/cubicle-survivors/pull/150))
+
+## [0.1.150] - 2026-12-27 06:47 UTC - Better labels for mementos
+
+### Changed
+- Pointing at a memento on the start screen shows its name and achievement in the style of the game instead of the plain label of the browser. ([#149](https://github.com/enr-beck/cubicle-survivors/pull/149))
 
 ## [0.1.149] - 2026-12-27 06:39 UTC - Mementos and titles
 

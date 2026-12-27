@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.150] - 2026-12-27 06:50 UTC - Einkaufswagen und goldene Waffen
+## [0.1.151] - 2026-12-27 06:52 UTC - Einkaufswagen und goldene Waffen
 
 ### Neu
 - Vier Sitze für die Ausweichrolle: ein Bürohocker für „Nicht mit mir“, ein Chefsessel für „Stundenkonto“, ein Einkaufswagen für „Ziel erreicht“ und ein Schreibtischstuhl mit Flammen für „Bastler“. Du wählst sie im Personalbüro unter Team.
@@ -10,6 +10,11 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Geändert
 - Die sechs Erfolge, die jetzt etwas davon freischalten, bringen halb so viel Geld. Hast du einen davon schon, liegt die Belohnung im Personalbüro bereit.
+
+## [0.1.150] - 2026-12-27 06:47 UTC - Schönere Hinweise bei Andenken
+
+### Geändert
+- Zeigst du auf ein Andenken auf dem Startbildschirm, erscheinen Name und Erfolg im Stil des Spiels statt im schlichten Hinweis des Browsers.
 
 ## [0.1.149] - 2026-12-27 06:39 UTC - Andenken und Titel
 

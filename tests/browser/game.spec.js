@@ -177,6 +177,15 @@ test('Mementos fill the shelf on the start screen, a title stands below the name
   await expect(shelf).toHaveAccessibleName(new RegExp(de.looks.memento.towhook));
   await expect(page.locator('#today [data-list=people]')).toContainText(de.looks.title.healthy);
   expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
+  /* The names have the same look as the other explanations in the game */
+  const tip = page.locator('#tip');
+  await expect(shelf.locator('[title]')).toHaveCount(0);
+  await shelf.locator('img').last().hover();
+  await expect(tip).toContainText(de.looks.memento.towhook);
+  await expect(tip).toContainText(de.achievements.wrecker.name);
+  await expect(tip).toBeInViewport({ ratio: 1 });
+  await page.mouse.move(0, 0);
+  await expect(tip).toBeHidden();
   await press(shelf);
   await expect(page.locator('#panel-achievements')).toBeVisible();
   await press(page.locator('#back'));
