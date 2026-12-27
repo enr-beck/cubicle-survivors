@@ -92,6 +92,8 @@ export default {
     floorHint:
       'Se compra una vez y vale para cualquier planta. Solo cambia el aspecto. Algunos solo se consiguen con logros.',
     stress: 'Estrés',
+    lessStress: 'Menos estrés',
+    moreStress: 'Más estrés',
     stressHint:
       'Cada nivel conserva las desventajas de los anteriores. Una victoria abre el siguiente, por separado en cada planta.',
     goalTitle: 'Objetivo de rendimiento',

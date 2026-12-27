@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.153] - 2026-12-27 07:16 UTC - Fünf neue Statuseffekte
+## [0.1.155] - 2026-12-27 07:21 UTC - Fünf neue Statuseffekte
 
 ### Neu
 - Fünf neue Statuseffekte. Damit verursacht jede Waffe einen oder macht durch einen 25 % mehr Schaden. Welche zusammenpassen, steht beim Levelaufstieg auf den Karten.
@@ -14,6 +14,19 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Kaffeetassen machen mehr Schaden an Gegnern, die von der Taschenlampe geblendet sind.
 - Bosse nehmen den Zusatzschaden und die kritischen Treffer auch, werden aber weder betäubt noch geschwächt.
+
+## [0.1.154] - 2026-12-27 07:19 UTC - Stress auf einen Blick
+
+### Neu
+- Nach deinem ersten Sieg hat der Startbildschirm eine Leiste für die Stressstufe: Du änderst sie mit Minus und Plus, per Maus, Finger, Tastatur oder Controller. Sie zeigt den neuesten Nachteil, das zusätzliche Gehalt und wie viele Stufen in diesem Stockwerk offen sind. Ein Tipp auf die Mitte führt zu allen Stufen im Personalbüro.
+
+### Geändert
+- Am Handy macht die Einleitung auf dem Startbildschirm Platz für diese Leiste.
+
+## [0.1.153] - 2026-12-27 07:15 UTC - Namen der Andenken bleiben stehen
+
+### Behoben
+- Der Name eines Andenkens verschwindet nicht mehr sofort wieder, wenn der Startbildschirm noch scrollt.
 
 ## [0.1.152] - 2026-12-27 07:04 UTC - Casual Friday und Tag der offenen Tür
 

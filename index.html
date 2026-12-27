@@ -84,6 +84,18 @@
           ><button data-tab="day" data-list="places"></button
           ><button data-tab="day" data-list="days"></button
           ><button data-tab="day" data-list="goals"></button>
+          <div id="stressBar" role="group" data-label="stress" hidden>
+            <button id="stressLess" data-label="lessStress">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v4H4z" /></svg></button
+            ><button id="stressInfo" data-tab="day" data-list="stress">
+              <strong id="stressLevel" aria-live="polite"></strong
+              ><i id="stressPips" aria-hidden="true"></i><em id="stressEffect"></em></button
+            ><button id="stressMore" data-label="moreStress">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" />
+              </svg>
+            </button>
+          </div>
         </div>
         <button class="go" id="start" data-text="clockIn"></button>
         <div class="pair">

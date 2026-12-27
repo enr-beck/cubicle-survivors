@@ -93,6 +93,8 @@ export default {
     floorHint:
       'À acheter une fois, à poser à n’importe quel étage. Ne change que l’apparence. Certains sols s’obtiennent uniquement avec des succès.',
     stress: 'Stress',
+    lessStress: 'Moins de stress',
+    moreStress: 'Plus de stress',
     stressHint:
       'Chaque niveau garde les inconvénients des précédents. Une victoire ouvre le suivant, séparément à chaque étage.',
     goalTitle: 'Objectif de performance',
