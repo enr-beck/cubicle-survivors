@@ -43,6 +43,7 @@
 - `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.js`
 - `src/game/packing.js`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.js`, the screen for it is `src/ui/packing.js`
 - `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.js`. `src/game/overload.js`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
+- `src/game/milestones.js`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.js`
 - `src/game/marathon.js`: boss marathon, values in `MARATHON` in `src/data/days.js`
 - `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), pictures for achievements and events (`badges.js`), floor coverings to buy (`floors.js`), grounds of the workplaces (`ground.js`), structure shared by both (`texture.js`), puddles (`puddles.js`), title picture (`title.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), daylight that follows the clock (`daylight.js`), entrance of a super weapon (`promotion.js`), arrows at the edge of the picture (`arrows.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
 - `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures

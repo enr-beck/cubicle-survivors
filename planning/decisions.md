@@ -387,6 +387,31 @@ Every boss has an achievement of its own (Enrico, 2026-12-26). Names and rewards
 - **"Paperless"** still counts for every boss at 12:00.
 - **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200, the appraisal €125, the management consultants €225 and the tow truck €250. Since 2026-12-27, five of them bring about half as much and an outfit instead, see [looks from achievements](#looks-from-achievements).
 
+## Achievements for skill and long-term goals
+Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-27). Conditions, names, rewards and drawings are suggestions by Claude. Together they bring €3,950.
+
+| Achievement | Condition | Brings |
+|---|---|---|
+| Standing your ground | Final boss without a dodge roll from its arrival on | €150 |
+| By the skin of your teeth | At most 10 health when the final boss falls | €200 |
+| Under your own steam | Win without a promoted weapon | €250 |
+| Minimalist | Win without gear | €500 |
+| Works well under pressure | Win with stress 5 or higher | €400 |
+| Burnout? Never heard of it | Win with stress 8 | €500, flaming hair |
+| Impressive résumé | Promote every weapon once | €500, mortarboard |
+| Met everyone | Defeat everyone in the enemy overview | €500, office ghost |
+| Tinkerer | Win with both variants of the same starting weapon | €300 |
+| Regular | Daily shift on 7 different days | €200 |
+| Target reached | Hit a performance target with the highest stake | €250 |
+| Time in lieu | 5 hours of overtime, which are five minutes of play | €200 |
+
+- **On every floor:** wins count on any floor and workday, unlike the older ones for the open-plan office.
+- **Marathon:** only "Standing your ground" counts there, for every final boss. The others need a won workday or daily shift.
+- **Met everyone:** once is enough, no matter on which floor. The overview counts per floor and therefore shows higher numbers.
+- **Daily shift:** seven different days, not in a row. Quitting within the first minute does not count, as in the statistics.
+- **Earlier progress:** defeated enemies count, because the overview already stored them. Promotions, variants and daily shifts were not stored and count from this version on.
+- **Measured with few runs** in the open-plan office, smart bot, clerk, before the seven newer upgrades: without gear it won 3 of 22 with all upgrades and 0 of 4 without, without promotions 6 of 7 and 0 of 8. Five hours of overtime worked in 4 of 5. Only a rough check that they are possible.
+
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.
 - **Achievement pictures:** Those that unlock a weapon show the weapon. All others have a picture of their own matching the name (`src/graphics/badges.js`) instead of a banknote, the reward is in the text (Enrico, 2026-12-25).
