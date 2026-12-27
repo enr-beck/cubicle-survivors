@@ -21,8 +21,11 @@ export const FAST = {
 const scale = () => clamp(Z, 0.8, 1.3);
 
 /* Room in pixels for the displays: badge and clock at the top, weapons at the bottom */
-const insets = () =>
-  H <= 480 ? { x: 36 * scale(), top: 126, bottom: 36 } : { x: 36 * scale(), top: 172, bottom: 104 };
+const insets = () => {
+  const x = 36 * scale();
+  if (H <= 480) return { x, top: 92, bottom: 36 };
+  return W <= 700 ? { x, top: 124, bottom: 76 } : { x, top: 172, bottom: 104 };
+};
 
 const seen = (o) => {
   const [a, b] = vis();

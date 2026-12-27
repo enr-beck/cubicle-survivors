@@ -758,6 +758,7 @@ test('Phone in landscape: start screen and displays are readable and do not over
     event('cake');
   });
   await expect(page.locator('#boss')).toBeVisible();
+  const hint = Object.values(de.foeIntros).reduce((a, b) => (b.length > a.length ? b : a));
   for (const size of [
     { width: 932, height: 430 },
     { width: 844, height: 390 },
@@ -765,9 +766,10 @@ test('Phone in landscape: start screen and displays are readable and do not over
     { width: 568, height: 320 },
   ]) {
     await page.setViewportSize(size);
+    await page.evaluate((text) => (document.getElementById('msg').textContent = text), hint);
     expect(await page.evaluate(findTextProblems, '#hud')).toEqual([]);
     const boxes = await page.evaluate(() =>
-      ['badge', 'clock', 'btns', 'boss', 'slots', 'roll']
+      ['badge', 'clock', 'pau', 'progress', 'msg', 'boss', 'slots', 'roll']
         .map((id) => [id, document.getElementById(id).getBoundingClientRect()])
         .filter(([, r]) => r.width)
         .map(([id, { left, top, right, bottom }]) => ({ id, left, top, right, bottom })),
@@ -779,7 +781,44 @@ test('Phone in landscape: start screen and displays are readable and do not over
             a.right > b.left && b.right > a.left && a.bottom > b.top && b.bottom > a.top,
             `${size.width}: ${a.id} on top of ${b.id}`,
           ).toBe(false);
+    /* The player stands in the middle and is about 50 pixels tall. Even the longest hint stays above. */
+    expect(boxes.find((o) => o.id === 'msg').bottom).toBeLessThan(size.height / 2 - 40);
   }
+});
+
+test('Sound is next to the clock on large screens and in the pause menu on phones', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  const button = page.locator('#snd'),
+    pick = (value) => page.locator(`#pauseSound [data-value=${value}]`),
+    stored = () => page.evaluate(() => localStorage.getItem('cubicle-survivors-sound'));
+  if (!hasTouch) {
+    await button.click();
+    expect(await stored()).toBe('0');
+    await press(page.locator('#pau'));
+    await expect(page.locator('#pauseSound')).toBeHidden();
+    return;
+  }
+  await expect(button).toBeHidden();
+  await press(page.locator('#pau'));
+  await expect(pick('on')).toHaveAttribute('aria-pressed', 'true');
+  await press(pick('off'));
+  await expect(pick('off')).toHaveAttribute('aria-pressed', 'true');
+  expect(await stored()).toBe('0');
+  /* the settings show the same */
+  await press(page.locator('#pauseSettings'));
+  await expect(page.locator('#soundSwitch [data-value=off]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await press(page.locator('#settingsBack'));
+  await press(pick('on'));
+  expect(await stored()).toBe('1');
 });
 
 test('Picking shows the current bonuses, pausing all values, with explanations', async ({
@@ -929,7 +968,11 @@ test('Post-processing on the graphics card belongs to full effects and shows a p
   await expect(page.locator('#gl')).toBeHidden();
 });
 
-test('Controller operates menus, selection, walking and pause', async ({ page, server }) => {
+test('Controller operates menus, selection, walking and pause', async ({
+  page,
+  server,
+  hasTouch,
+}) => {
   /* Playwright has no controllers, hence a stand-in with the standard mapping */
   await page.addInitScript(() => {
     const pad = {
@@ -1048,6 +1091,8 @@ test('Controller operates menus, selection, walking and pause', async ({ page, s
   await push(START);
   await expect(page.locator('#resume')).toBeFocused();
   /* Settings: turn the volume down, B leads back to the pause menu */
+  /* on phones the sound comes first */
+  if (hasTouch) await push(DOWN);
   await push(DOWN, A);
   await expect(page.locator('#settings')).toBeVisible();
   await push(DOWN, LEFT);

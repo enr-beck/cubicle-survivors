@@ -15,8 +15,12 @@ const press = (id, value) => {
   for (const b of $(id).querySelectorAll('button'))
     b.setAttribute('aria-pressed', b.dataset.value === String(value));
 };
+/* On phones the pause menu has the switch too */
+function refreshSound() {
+  for (const id of ['soundSwitch', 'pauseSound']) press(id, isMuted() ? 'off' : 'on');
+}
 function refresh() {
-  press('soundSwitch', isMuted() ? 'off' : 'on');
+  refreshSound();
   for (const k of ['music', 'sounds'])
     $(k).querySelector('output').textContent = texts.percent(settings[k]);
   press('fullscreen', document.fullscreenElement ? 'on' : 'off');
@@ -88,6 +92,12 @@ $('settings').onclick = (e) => {
   refresh();
 };
 addEventListener('resize', refresh);
+$('pauseSound').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (b) actions.soundSwitch(b.dataset.value);
+  refreshSound();
+};
+refreshSound();
 
 function open(from) {
   game.settingsFrom = from;
