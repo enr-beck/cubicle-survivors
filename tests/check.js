@@ -3282,13 +3282,39 @@ const CHECKS = {
     for (let n = 1; n <= 5; n++) {
       const now = at(n);
       close(now.heal, base.heal * coffee.heal);
-      close(now.damage, base.damage * (n >= 2 ? pressure.dm : 1));
+      close(now.damage, base.damage * (n >= 2 ? pressure.dm.office : 1));
       close(now.wait, base.wait * (n >= 3 ? chair.roll : 1));
       close(now.note, base.note * (n >= 5 ? crunch.hp : 1));
       close(now.boss, base.boss);
       assert(Math.abs(now.money - base.money * (1 + n * DAYS.STRESS_PAY)) <= 1, 'pay ' + n);
       assert(drawback(n));
     }
+  },
+  'Stress: Damage differs from floor to floor, and the text names the value of the floor'() {
+    const places = Object.keys(DAYS.PLACES);
+    for (const [i, { dm }] of DAYS.STRESS.entries()) {
+      if (typeof dm !== 'object') continue;
+      assert.deepStrictEqual(Object.keys(dm), places);
+      for (const place of places) {
+        assert(dm[place] > 1, place);
+        const numbers = drawback(i + 1, place).match(/\d+/g);
+        assert(numbers.includes(String(Math.round((dm[place] - 1) * 100))), place);
+      }
+    }
+    const factor = (place, stress) => {
+      const p = startAs('hero', { place, stress, maxStress: { [place]: 8 } });
+      p.hp = p.mh = 1e4;
+      p.inv = 0;
+      hurt(10);
+      return (1e4 - p.hp) / 10 / DAYS.PLACES[place].dm;
+    };
+    const [, pressure, , , , , hectic, warning] = DAYS.STRESS;
+    for (const place of places) {
+      assert(Math.abs(factor(place, 5) - pressure.dm[place]) < 1e-9, place);
+      const all = pressure.dm[place] * hectic.dm[place] * warning.dm;
+      assert(Math.abs(factor(place, 8) - all) < 1e-9, place);
+    }
+    Object.assign(test.S, { stress: 0, maxStress: {}, place: 'office' });
   },
   'Stress: From level 4 on, a second boss comes along, and only the final boss ends the day'() {
     for (const place of Object.keys(DAYS.PLACES))
@@ -7541,7 +7567,8 @@ const CHECKS = {
     assert(game.gems.slice(1).every((q) => q.v === undefined));
   },
   'Nightly report: every floor has a target, chance alone is no deviation'() {
-    assert.deepStrictEqual(Object.keys(TARGETS), Object.keys(DAYS.PLACES));
+    for (const { places } of TARGETS)
+      assert.deepStrictEqual(Object.keys(places), Object.keys(DAYS.PLACES));
     const verdict = (wins, target) => judge({ wins, rounds: 640 }, target).verdict;
     assert.strictEqual(verdict(340, [50, 50]), 'fits');
     assert.strictEqual(verdict(280, [50, 50]), 'too hard');

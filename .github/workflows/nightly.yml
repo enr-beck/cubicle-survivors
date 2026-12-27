@@ -47,18 +47,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      places: ${{ steps.places.outputs.places }}
+      runs: ${{ steps.runs.outputs.runs }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      # New floors join by themselves
-      - id: places
+      # Every floor at every stress level that has a target, new floors join by themselves
+      - id: runs
         run: |
           node --input-type=module -e "
-            import { PLACES } from './src/data/days.js';
-            console.log('places=' + JSON.stringify(Object.keys(PLACES)));
+            import { TARGETS } from './tests/targets.js';
+            const runs = TARGETS.flatMap(({ stress, options, places }) =>
+              Object.keys(places).map((place) => ({ place, stress, options })));
+            console.log('runs=' + JSON.stringify(runs));
           " >> "$GITHUB_OUTPUT"
 
   measure:
@@ -66,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        place: ${{ fromJSON(needs.floors.outputs.places) }}
+        include: ${{ fromJSON(needs.floors.outputs.runs) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -75,12 +77,12 @@ jobs:
         with:
           node-version: '22'
       - name: Measure the difficulty
-        run: node tests/simulation.js --place ${{ matrix.place }} --rounds 640 --processes 4 --output json | tee ${{ matrix.place }}.json
+        run: node tests/simulation.js --place ${{ matrix.place }} ${{ matrix.options }} --rounds 640 --processes 4 --output json | tee ${{ matrix.place }}-${{ matrix.stress }}.json
         shell: bash
       - uses: actions/upload-artifact@v7
         with:
-          name: difficulty-${{ matrix.place }}
-          path: ${{ matrix.place }}.json
+          name: difficulty-${{ matrix.place }}-${{ matrix.stress }}
+          path: ${{ matrix.place }}-${{ matrix.stress }}.json
           retention-days: 30
 
   difficulty:

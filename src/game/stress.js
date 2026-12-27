@@ -2,7 +2,7 @@
 import { max, min, clock } from '../util.js';
 import { PLACES, STRESS } from '../data/days.js';
 import { S } from '../save.js';
-import { game } from '../state.js';
+import { game, onFloor } from '../state.js';
 import { texts } from '../i18n.js';
 
 /* Highest unlocked level on a floor. The first win there, which brings its achievement, unlocks level 1. */
@@ -32,9 +32,9 @@ const VALUES = {
       .map((m) => clock(m * 60))
       .join(', '),
 };
-export function drawback(level) {
+export function drawback(level, place = S.place) {
   const { k, ...values } = STRESS[level - 1],
-    numbers = Object.entries(values).map(([field, n]) => VALUES[field](n));
+    numbers = Object.entries(values).map(([field, n]) => VALUES[field](onFloor(n, place)));
   return texts.stress.levels[k].text(...numbers);
 }
 
@@ -43,6 +43,6 @@ export const stressStatus = () =>
   game.stress
     ? texts.stress.status(
         game.stress,
-        STRESS.slice(0, game.stress).map((_, i) => drawback(i + 1)),
+        STRESS.slice(0, game.stress).map((_, i) => drawback(i + 1, game.place)),
       )
     : '';
