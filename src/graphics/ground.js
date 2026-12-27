@@ -1,86 +1,6 @@
 /* Floor covering that comes with each floor. The ones to buy are in floors.js. */
 import { TAU, PI, cos, random, sin } from '../util.js';
-import { D, Z, g } from '../canvas.js';
-
-const SIZE = 512;
-
-/* Pixels per unit. Large and sharp screens show more than one pixel per unit, there the floor is drawn
-   twice as fine. Phones and small windows would only pay for it with memory. */
-const fineness = () => (D * Z > 1.25 ? 2 : 1);
-
-/* Soft patch of a color without alpha, for example '20,30,40' */
-function patch(x, u, v, r, color, a, ry = r) {
-  x.save();
-  x.translate(u, v);
-  x.scale(1, ry / r);
-  const fade = x.createRadialGradient(0, 0, 0, 0, 0, r);
-  fade.addColorStop(0, `rgba(${color},${a})`);
-  fade.addColorStop(1, `rgba(${color},0)`);
-  x.fillStyle = fade;
-  x.fillRect(-r, -r, r * 2, r * 2);
-  x.restore();
-}
-/* Patches all over the tile. Those at the edge continue on the other side, so that no seam shows. */
-function patches(x, n, colors, a, r) {
-  for (let i = 0; i < n; i++) {
-    const u = random() * SIZE,
-      v = random() * SIZE,
-      q = r * (0.5 + random() * 0.5);
-    for (const s of [-SIZE, 0, SIZE])
-      for (const t of [-SIZE, 0, SIZE])
-        if (u + s > -q && u + s < SIZE + q && v + t > -q && v + t < SIZE + q)
-          patch(x, u + s, v + t, q, colors[i % colors.length], a, q * 0.7);
-  }
-}
-/* Many small strokes w × h in alternating colours, l: how much longer they can be in both directions */
-function grain(x, u, v, size, n, colors, w, h, l = [0, 0]) {
-  for (let i = 0; i < n; i++) {
-    const a = w + random() * l[0],
-      b = h + random() * l[1];
-    x.fillStyle = colors[i % colors.length];
-    x.fillRect(u + random() * (size - a), v + random() * (size - b), a, b);
-  }
-}
-/* Edge of a slab: light at the top left, dark at the bottom right, then the joint */
-function bevel(x, u, v, size, light, dark, joint, w = 2) {
-  x.fillStyle = light;
-  x.fillRect(u + w, v + w, size - w, 1.5);
-  x.fillRect(u + w, v + w, 1.5, size - w);
-  x.fillStyle = dark;
-  x.fillRect(u + w, v + size - 2, size - w, 2);
-  x.fillRect(u + size - 2, v + w, 2, size - w);
-  x.fillStyle = joint;
-  x.fillRect(u, v, size, w);
-  x.fillRect(u, v, w, size);
-}
-/* Light falls across a slab from the top left */
-function slope(x, u, v, size, a, b) {
-  const fade = x.createLinearGradient(u, v, u + size, v + size);
-  fade.addColorStop(0, `rgba(255,255,255,${a})`);
-  fade.addColorStop(0.5, 'rgba(255,255,255,0)');
-  fade.addColorStop(0.5, 'rgba(20,10,30,0)');
-  fade.addColorStop(1, `rgba(20,10,30,${b})`);
-  x.fillStyle = fade;
-  x.fillRect(u, v, size, size);
-}
-/* Hairline crack with a light edge that ends before it leaves the slab */
-function crack(x, u, v, angle, length, color) {
-  const points = [[u, v]];
-  for (let l = 0; l < length; l += 9) {
-    angle += (random() - 0.5) * 1.1;
-    points.push([(u += cos(angle) * 9), (v += sin(angle) * 9)]);
-  }
-  for (const [d, c, w] of [
-    [1.2, 'rgba(255,255,255,.12)', 1.2],
-    [0, color, 1.3],
-  ]) {
-    x.strokeStyle = c;
-    x.lineWidth = w;
-    x.beginPath();
-    for (const [a, b] of points) x.lineTo(a + d, b + d);
-    x.stroke();
-  }
-}
+import { SIZE, bevel, crack, grain, patch, patches, patterns, slope } from './texture.js';
 
 /* paint: slabs of 512 / count each, receives corner, column and row. after: the whole tile */
 const slabs = (count, paint, after) => (x) => {
@@ -399,18 +319,4 @@ const PAINT = {
   }),
 };
 
-/* Drawn the first time it is needed, and again when the window moves to a much sharper or coarser screen */
-const patterns = {};
-export function ground(k) {
-  const q = fineness();
-  if (patterns[k]?.q === q) return patterns[k].pattern;
-  const c = document.createElement('canvas');
-  c.width = c.height = SIZE * q;
-  const x = c.getContext('2d');
-  x.scale(q, q);
-  PAINT[k](x);
-  const pattern = g.createPattern(c, 'repeat');
-  pattern.setTransform({ a: 1 / q, d: 1 / q });
-  patterns[k] = { q, pattern };
-  return pattern;
-}
+export const ground = patterns((x, k) => PAINT[k](x));
