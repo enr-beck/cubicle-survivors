@@ -11,3 +11,4 @@ Overview of work that needs several pull requests. Individual ideas are in the [
 | [005](phase-005-car-park.md) | Underground car park as the seventh and last floor, with closing credits | Done |
 | [006](phase-006-workshop.md) | Workshop with variants of the starting weapons | In progress, first four weapons done |
 | [007](phase-007-leaderboard.md) | Shared leaderboard for the daily shift, on the server of Quadrant Reign | In progress |
+| [008](phase-008-materials.md) | Materials from the floors, tiers for starting weapons and stress 6 to 8 | Planned, not commissioned yet |

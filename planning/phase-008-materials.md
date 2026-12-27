@@ -1,0 +1,96 @@
+# Phase 008: Materials and tiers for starting weapons
+
+**Status:** plan, nothing is built. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). Building it has not been commissioned yet. All names and values are suggestions by Claude and not measured.
+
+The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials make it **stronger**. Both work together: a tier applies to the original and to both variants.
+
+## Confirmed direction
+- **Only your own starting weapon:** If another character finds the weapon during a run, it has no tier. So every character is worth playing.
+- **Losing keeps the material:** What you have collected is yours at once.
+- **Material comes from bosses and find spots,** not from ordinary enemies.
+- **Daily shift:** no tiers and no materials there, so the leaderboard stays fair.
+
+## Materials
+| Floor | Material (German) | Needed in total |
+|---|---|---|
+| Open-plan office | Paper clips (Büroklammern) | 180 |
+| Server room | Copper cable (Kupferkabel) | 170 |
+| Canteen | Stainless steel (Edelstahl) | 160 |
+| Mail room | Parcel tape (Paketband) | 150 |
+| Archive | Sealing wax (Siegelwachs) | 115 |
+| Executive floor | Gold leaf (Blattgold) | 160 |
+| Car park | Motor oil (Motoröl) | 105 |
+| All floors, final bosses from stress 3 | Golden stamps (Goldene Stempel) | 39 |
+
+A won day brings 10 of the floor's material:
+
+| Source | Amount |
+|---|---|
+| Find spots at 10:30, 13:30 and 16:30 | 1, 2 and 3 |
+| Bosses at 12:00, 15:00 and 17:00 | 1, 1 and 2 |
+
+- **Find spot:** a marked circle 400 to 700 pixels away, with an arrow at the edge of the screen. Standing in it for 2.5 seconds in total collects the material, leaving it keeps the progress. It disappears after 45 seconds, at the latest at 17:00. It must be reachable and never lie in furniture, on a lane or on a belt.
+- **Rising amounts:** so that quitting after the first find spot is not the fastest way.
+- **Golden stamps:** 1 from the final boss at stress 3 to 5, 2 from stress 6.
+- **Second boss at stress 4 and up:** brings nothing extra.
+- **Not in the boss marathon and in overtime.** Tiers count in the marathon, like shop purchases.
+
+## Tiers
+| Tier | Effect | Price |
+|---|---|---|
+| I | 15% more damage | 10 of the first material |
+| II | 30% more damage in total, pauses 10% shorter (coffee mugs: circle 10% faster) | 15 each of both |
+| III | additionally the effect of its own below | 20 each of both, 3 golden stamps |
+
+One weapon needs 80 material, so about 8 wins. All 13 need about 100 and are meant as a long-term goal. The factors apply to all levels including the promotion and are multiplied with those of the variant.
+
+| Weapon | First material | Second material | Effect of tier III |
+|---|---|---|---|
+| Stapler | Paper clips | Copper cable | Every tenth staple pins an enemy down for 1.5 seconds. Bosses take double damage from it instead. |
+| Coffee Mugs | Paper clips | Stainless steel | Every 8 seconds the mugs swing out once, 60% further. |
+| Hole Punch | Paper clips | Parcel tape | Whoever is defeated by confetti bursts into six new scraps, at most three times per second. |
+| Spilled Coffee | Paper clips | Stainless steel | Whoever is defeated in a puddle leaves a small one for 2 seconds, at most six at a time. |
+| Office Chair | Copper cable | Parcel tape | Every bounce adds 20% damage until the chair is gone. |
+| Mass Email | Copper cable | Sealing wax | "Reply all": every third wave is followed by a second one with half the damage. |
+| Laser Pointer | Copper cable | Gold leaf | Dazzles: every 5 seconds, enemies hit by the beam are confused for 1 second. |
+| Rubber Band | Stainless steel | Parcel tape | The last jump deals triple damage. |
+| Potted Plant | Stainless steel | Sealing wax | Every tenth enemy it eats heals 1 health. |
+| Foam Blaster | Gold leaf | Motor oil | Every fourth burst has twice the darts, promoted every fourth shot. |
+| Briefcase | Sealing wax | Gold leaf | Every enemy hit on the way out adds 5% damage on the way back, 60% at most. |
+| Sticky Notes | Gold leaf | Motor oil | A burst that defeats someone sends one new note to a neighbour. Those don't spread again. |
+| Fan | Parcel tape | Motor oil | Every fourth gust freezes for half a second. The air conditioning freezes for 1.5 seconds. |
+
+- **First material early:** The four weapons everyone has from the beginning start with paper clips, so tier I is possible from the first floor.
+- **Bosses** are neither pinned, confused nor frozen, as with the existing status effects.
+
+## Stress 6 to 8
+They follow the existing five levels: the drawbacks add up, a win at the highest open level opens the next one, 10% more pay each. They change what happens instead of only adding health.
+
+| Level | Name (German) | Drawback |
+|---|---|---|
+| 6 | Overachievers (Streber) | Every 90 seconds an elite enemy with a golden rim: a normal one of that hour with 5 times the health and 50% more damage. It drops 1 material. |
+| 7 | One of those days (So ein Tag) | Twice as many events. |
+| 8 | Final warning (Letzte Abmahnung) | Below half its health, every boss has an extra attack: a ring of dismissal letters with gaps, announced a second before. |
+
+The ring is one shared attack for all bosses, so none of them needs its own.
+
+## Difficulty
+- **Without purchases nothing changes.** The targets of the floors stay as they are.
+- **The normal day** is already easy with all shop upgrades, the tiers change little about that. The challenge for them is stress.
+- **A single tier III** should help about equally with every weapon: 10 to 15 percentage points more wins than without a tier, on the normal day in the open-plan office without purchases.
+- **Stress 8** with all upgrades and tier III should be about as hard as stress 5 with all upgrades is today. If the tiers alone make stress 5 only a little easier, the new levels get weaker or fewer.
+- **Bot:** It has to learn to walk to find spots, otherwise it neither collects material nor takes the risk. Effects that need aiming are judged by Enrico.
+
+## Technical side
+- **Data:** `MATERIALS` and `TIERS` in `src/data/`, the material of a floor in `PLACES`, levels 6 to 8 in `STRESS`.
+- **Values:** `weaponLevel` in `src/game/variants.js` also applies the tier, so level-up cards, sidebar and pause screen are right by themselves.
+- **Save:** amount per material and tier per weapon, saved when collecting. Unknown values are discarded.
+- **Place:** Team tab, next to the variants of the workshop. Tiers need no win with the character, unlike variants. Material is shown there and during the run.
+- **Checks:** prices payable from reachable floors, nothing in the daily shift, no tier for other characters, find spots reachable on every floor, a run with every tier III, all texts in four languages. Browser tests in desktop and phone size and with the controller.
+
+## Pull requests
+They start once the second step of the workshop is merged, because both change the same places.
+1. **Materials:** find spots, bosses, display, saving, bot.
+2. **Tiers I and II** for all weapons, with the selection in the HR office.
+3. **Tier III,** the 13 effects, measured one by one. Split in two if it gets too large.
+4. **Stress 6 to 8,** measured with everything before.
