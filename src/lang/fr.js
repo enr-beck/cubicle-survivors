@@ -210,9 +210,19 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' avec ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  tiers: {
+    title: (weapon) => 'Rang de l’arme : ' + weapon,
+    hint: 'Le matériel renforce l’arme de départ de ce personnage, quelle que soit la variante. Cela ne compte pas dans le service du jour.',
+    now: (n) => (n ? 'Maintenant : rang ' + n : 'Maintenant : aucun rang'),
+    none: 'Pas encore renforcée.',
+    next: (n) => 'Ensuite : rang ' + n,
+    have: (have, need) => have + ' sur ' + need,
+    buy: 'Améliorer',
+    full: (n) => 'Rang maximal (' + n + ')',
+  },
   storage: {
     title: 'Matériel',
-    hint: 'Les boss en laissent derrière eux et, trois fois par jour, il en traîne quelque part : reste un instant dans le cercle. Tu le gardes même si tu perds. Bientôt, il te servira à renforcer tes armes de départ. Pas dans le service du jour ni dans le marathon des boss.',
+    hint: 'Les boss en laissent derrière eux et, trois fois par jour, il en traîne quelque part : reste un instant dans le cercle. Tu le gardes même si tu perds. Il sert à renforcer tes armes de départ. Pas dans le service du jour ni dans le marathon des boss.',
     stamp: (stress) => 'Boss finaux à partir de ' + stress,
   },
   materials: {
@@ -439,7 +449,7 @@ export default {
       },
       {
         title: 'Pendant combien de temps',
-        text: 'Les résultats sont supprimés après 90 jours, les noms sans résultats aussi. Avec « Me supprimer » dans le classement, tu supprimes tout immédiatement et retires ton consentement. Les données disparaissent des sauvegardes quotidiennes au bout d’une semaine environ.',
+        text: 'Les résultats sont supprimés après 90 jours, les noms sans résultats aussi. Avec « Me supprimer » dans le classement, tu supprimes tout immédiatement et retires ton consentement. Les données disparaissent des sauvegardes quotidiennes du serveur au bout d’une semaine environ, et de leurs copies chiffrées sur un ordinateur de l’exploitant après 14 jours.',
       },
       {
         title: 'Tes droits',

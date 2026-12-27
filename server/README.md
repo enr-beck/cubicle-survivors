@@ -16,7 +16,7 @@ Only uses what Node.js brings along (22.13 or later), including SQLite. The poin
 | `backup.js` | Daily copies of the database |
 | `admin.js` | Administration by command |
 | `config.js` | Settings and limits |
-| `deploy/` | `setup.sh` once as root, `deploy.sh` for every deployment |
+| `deploy/` | `setup.sh` once as root, `deploy.sh` for every deployment, `monitor.sh` for the check from outside, `*offsite*` for the copies on a PC |
 
 ## Locally
 
@@ -79,6 +79,8 @@ cubicle-survivors-admin rename <id> <name>
 cubicle-survivors-admin backup
 ```
 
+[`monitor-leaderboard.yml`](../.github/workflows/monitor-leaderboard.yml) looks at the service from outside, and GitHub sends an email when the service or its backup has a problem. It is scheduled twice an hour, but GitHub often skips runs, so an outage can go unnoticed for a few hours.
+
 A copy of the database is made every day, seven are kept in `/var/lib/cubicle-survivors/backups`. To restore one:
 
 ```sh
@@ -88,3 +90,26 @@ mv leaderboard.db leaderboard.db.old && rm -f leaderboard.db-wal leaderboard.db-
 install -o cubicle -g cubicle -m 640 backups/<file> leaderboard.db
 systemctl start cubicle-survivors
 ```
+
+## Copies outside the server
+
+A PC fetches the daily backups over SSH and keeps them for 14 days, in the same way as in [quadrant-reign](https://github.com/enr-beck/quadrant-reign/blob/master/docs/offsite-backup.md). The server encrypts them with [age](https://github.com/FiloSottile/age) first. It only has the public key, and the PC does not need the private one to fetch. The privacy notice in the game names these copies and the 14 days.
+
+Create the keys as described there, or use the ones that already exist. Then, once as root on the server:
+
+```sh
+scp server/deploy/setup-offsite.sh server/deploy/offsite-send.sh ssh-key.pub age-key.pub root@<server>:/root/
+ssh root@<server> bash /root/setup-offsite.sh /root/ssh-key.pub /root/age-key.pub
+```
+
+Without `age-key.pub`, the script takes the public key that quadrant-reign uses on the server. Run it again after a change to `offsite-send.sh`, deployments do not update it.
+
+Daily on the PC, for example with the Windows task scheduler. The script needs no other file of this repository:
+
+```sh
+node offsite-pull.mjs --host cubicle-offsite@<server> --key <ssh-key> --dir <folder>
+```
+
+It ends with 1 when something failed or the newest copy is older than two days. To restore a copy, decrypt it with `age -d -i age-key.txt -o leaderboard.db <file>.age`, bring it to the server and continue as above.
+
+A player who deleted themselves is still in older copies. After restoring one, remove them again with `cubicle-survivors-admin remove`.

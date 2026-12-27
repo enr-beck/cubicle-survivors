@@ -2,7 +2,7 @@
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
-import { WEAP, STICKY } from '../data/weapons.js';
+import { STICKY } from '../data/weapons.js';
 import { sfx } from '../sound.js';
 import {
   fromGear,
@@ -13,7 +13,7 @@ import {
   extraShots,
   game,
 } from '../state.js';
-import { variantOf, weaponLevel } from './variants.js';
+import { variantOf, weaponLevel, weaponPause } from './variants.js';
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
 import { throwNote, untagged } from './sticky.js';
@@ -70,7 +70,7 @@ export function fire(dt) {
         }
       } else if (game.p.cd[k] <= 0) {
         game.p.lasT = s[3] * durationFactor();
-        game.p.cd[k] = game.p.lasT + WEAP[k].pause * mulC();
+        game.p.cd[k] = game.p.lasT + weaponPause(k) * mulC();
       }
       continue;
     }
@@ -152,7 +152,7 @@ export function fire(dt) {
           a: rnd(0, 6),
         });
       }
-      game.p.cd[k] = WEAP[k].pause * mulC();
+      game.p.cd[k] = weaponPause(k) * mulC();
     }
     if (k === 'chair') {
       const fast = variant.speed || 1;
@@ -174,7 +174,7 @@ export function fire(dt) {
           h: new Map(),
         });
       }
-      game.p.cd[k] = WEAP[k].pause * mulC();
+      game.p.cd[k] = weaponPause(k) * mulC();
     }
     if (k === 'rubberband') {
       const c = game.foes
@@ -227,7 +227,7 @@ export function fire(dt) {
         solid(q);
         game.plants.push(q);
       }
-      game.p.cd[k] = s[3] * WEAP[k].pauseShare * mulC();
+      game.p.cd[k] = weaponPause(k, s[3]) * mulC();
     }
     if (k === 'blaster') {
       const dart = (a) =>

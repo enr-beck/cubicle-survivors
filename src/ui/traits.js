@@ -1,6 +1,7 @@
 /* Bonuses and penalties as text: in general and for the characters, calculated from the game data. */
 import { texts, formatNumber } from '../i18n.js';
 import { STATUS, VARIANTS, WEAP } from '../data/weapons.js';
+import { TIERS } from '../data/materials.js';
 import { weaponLevel } from '../game/variants.js';
 import { CHARACTERS, SLOTS } from '../data/career.js';
 
@@ -70,6 +71,16 @@ export function variantChanges(k, id) {
       ...(size && { size: percent(size) }),
     }),
   ];
+}
+
+/* What a tier brings compared to none. Mugs circle faster instead of pausing. */
+export function tierBonuses(k, tier) {
+  const { dmg, cd = 1, spin = 1 } = TIERS[tier - 1],
+    turns = WEAP[k].fields.includes('spin');
+  return bonusList({
+    dmg: percent(dmg),
+    ...(turns ? { spin: percent(spin) } : { cd: percent(cd) }),
+  });
 }
 
 /* Which status effects a weapon causes or benefits from, one sentence each */

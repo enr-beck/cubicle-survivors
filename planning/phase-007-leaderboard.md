@@ -1,6 +1,6 @@
 # Phase 007: Shared leaderboard for the daily shift
 
-**Status:** in progress. Enrico confirmed the approach on 2026-12-27: the leaderboard runs on the server of [Quadrant Reign](https://github.com/enr-beck/quadrant-reign). Limits, retention times and names below are suggestions by Claude.
+**Status:** done, live since 2026-12-27. Enrico confirmed the approach on 2026-12-27: the leaderboard runs on the server of [Quadrant Reign](https://github.com/enr-beck/quadrant-reign). Limits, retention times and names below are suggestions by Claude.
 
 ## Approach
 - **A service of its own** next to the game worlds, with its own address, database, users and deployment. It shares nothing with Quadrant Reign except the machine and Caddy.
@@ -37,9 +37,9 @@ All three are merged (2026-12-27): #105, #107 and quadrant-reign#57. #112 announ
 3. **quadrant-reign:** `setup-server.sh` writes the whole Caddyfile, so it needs `import /etc/caddy/sites/*.caddy`. Otherwise the next run removes the leaderboard.
 
 ## Going live
-Planned for after the opening of Vega and Altair. Enrico moved it forward on 2026-12-27. The service has been running since then: about 17 MB of memory, 448 MB still available, all three worlds unaffected. Steps 1 to 3 are done, players see the leaderboard since #112. Step 4 is open.
+Planned for after the opening of Vega and Altair. Enrico moved it forward on 2026-12-27. The service has been running since then: about 17 MB of memory, 448 MB still available, all three worlds unaffected. Steps 1 to 3 are done, players see the leaderboard since #112. Step 4 is done as well: the monitoring runs, and since 2026-12-27 Enrico's PC fetches the copies daily at 19:15. A copy was decrypted as a test.
 
 1. Check the available memory with all worlds running.
 2. Enrico runs `server/deploy/setup.sh` once as root and stores the settings in GitHub, see [server/README.md](../server/README.md).
 3. First deployment, then the build of the game gets the address through the variable `LEADERBOARD_URL`. The changelog announces the leaderboard to players at that point.
-4. Afterwards: a check of `/health` every few minutes, and the backups in the encrypted copies on Enrico's PC.
+4. Afterwards: `monitor-leaderboard.yml` checks `/health`, and Enrico's PC keeps encrypted copies of the backups for 14 days, both in [server/README.md](../server/README.md). The copies start only after the privacy notice names them.

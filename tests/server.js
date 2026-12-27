@@ -462,6 +462,131 @@ const CHECKS = {
       }
     });
   },
+
+  async 'The monitoring reports a missing service and a missing or old backup'() {
+    const hour = 60 * 60 * 1000;
+    let answer;
+    const health = createServer((_, response) => {
+      response.statusCode = answer.code || 200;
+      response.end(answer.text ?? JSON.stringify({ status: 'ok', version: 'v', ...answer }));
+    });
+    await new Promise((ok) => health.listen(0, '127.0.0.1', ok));
+    const { execFile } = await import('node:child_process'),
+      url = 'http://127.0.0.1:' + health.address().port;
+    const monitor = (next, address = url) => {
+      answer = next;
+      const script = path.join(import.meta.dirname, '../server/deploy/monitor.sh'),
+        env = { ...process.env, MONITOR_WAIT: '0', no_proxy: '127.0.0.1' };
+      return new Promise((ok) => execFile('bash', [script, address], { env }, (e) => ok(!e)));
+    };
+    const copy = (hours, ok = true) => ({ lastBackup: { ok, at: Date.now() - hours * hour } });
+    try {
+      assert(await monitor(copy(25)), 'a backup from yesterday is fine');
+      assert(!(await monitor(copy(31))), 'old backup');
+      assert(!(await monitor(copy(1, false))), 'failed backup');
+      assert(!(await monitor({ lastBackup: null })), 'no backup');
+      assert(!(await monitor({ code: 503, ...copy(1) })), 'database');
+      assert(!(await monitor({ text: '<html>' })), 'another page');
+    } finally {
+      await new Promise((ok) => health.close(ok));
+    }
+    assert(!(await monitor({}, url)), 'unreachable');
+  },
+
+  async 'Copies outside the server: encrypted, complete, old ones go, nothing else is handed out'() {
+    await folder(async (dir) => {
+      const { execFile } = await import('node:child_process'),
+        bin = path.join(dir, 'bin'),
+        root = path.join(dir, 'root'),
+        copies = path.join(dir, 'pc'),
+        conf = path.join(root, 'etc/cubicle-survivors'),
+        backups = path.join(root, 'var/lib/cubicle-survivors/backups'),
+        send = path.join(import.meta.dirname, '../server/deploy/offsite-send.sh'),
+        pullScript = path.join(import.meta.dirname, '../server/deploy/offsite-pull.mjs');
+      for (const d of [bin, conf, backups, copies]) mkdirSync(d, { recursive: true });
+      const stub = (name, code) => {
+        writeFileSync(path.join(bin, name), code);
+        chmodSync(path.join(bin, name), 0o755);
+      };
+      /* ssh passes the words after the host on, sudo only allows the one command, age marks what it would encrypt */
+      stub(
+        'ssh',
+        `#!/bin/bash\nwhile [[ "$1" != *@* ]]; do shift; done; shift\nif [ -f "${root}/cut" ] && [ "$1" = get ]; then echo half; exit 255; fi\nSSH_ORIGINAL_COMMAND="$*" exec bash "${send}"\n`,
+      );
+      stub(
+        'sudo',
+        `#!/bin/bash\n[ "$1 $2 $3 $4" = "-n -u cubicle /usr/local/bin/cubicle-survivors-offsite" ] || exit 1\nshift 4; exec bash "${send}" "$@"\n`,
+      );
+      stub(
+        'age',
+        '#!/bin/sh\n[ "$1 $2" = "--encrypt --recipients-file" ] || exit 1\necho age-encryption.org/v1; base64 "$4"\n',
+      );
+      const env = {
+          ...process.env,
+          PATH: bin + ':' + process.env.PATH,
+          OFFSITE_TEST_ROOT: root,
+          OFFSITE_TEST_SSH: path.join(bin, 'ssh'),
+        },
+        run = (command, args, more) =>
+          new Promise((ok) =>
+            execFile(command, args, { env: { ...env, ...more } }, (e, out, err) =>
+              ok({ failed: !!e, output: out + err }),
+            ),
+          ),
+        pull = () =>
+          run('node', [
+            pullScript,
+            '--host',
+            'cubicle-offsite@test',
+            '--key',
+            'k',
+            '--dir',
+            copies,
+          ]),
+        name = (days) =>
+          `leaderboard-${new Date(Date.now() - days * DAY).toISOString().slice(0, 19).replaceAll(':', '-')}Z.db`,
+        today = name(0),
+        yesterday = name(1);
+      writeFileSync(path.join(backups, today), 'secret today');
+      writeFileSync(path.join(backups, yesterday), 'secret yesterday');
+      writeFileSync(path.join(backups, today + '.tmp'), 'half');
+
+      assert((await pull()).failed, 'no public key on the server');
+      writeFileSync(path.join(conf, 'offsite-recipients.txt'), 'age1test\n');
+      writeFileSync(path.join(root, 'cut'), '');
+      assert((await pull()).failed, 'connection breaks off');
+      assert.deepStrictEqual(readdirSync(copies), [], 'no half copy stays behind');
+      rmSync(path.join(root, 'cut'));
+
+      const old = name(15) + '.age',
+        recent = name(13) + '.age';
+      for (const f of [old, recent, 'notes.txt']) writeFileSync(path.join(copies, f), 'x');
+      const good = await pull();
+      assert(!good.failed, good.output);
+      assert.deepStrictEqual(
+        readdirSync(copies).sort(),
+        [recent, today + '.age', yesterday + '.age', 'notes.txt'].sort(),
+      );
+      const [mark, content] = readFileSync(path.join(copies, today + '.age'), 'utf8').split('\n');
+      assert.strictEqual(mark, 'age-encryption.org/v1');
+      assert.strictEqual(Buffer.from(content, 'base64').toString(), 'secret today');
+      assert(!(await pull()).output.includes('fetched'), 'nothing twice');
+
+      for (const bad of [
+        '',
+        'get',
+        'get ../../env',
+        `get ${today}.tmp`,
+        'list; id',
+        'get $(id)',
+        'sh',
+      ])
+        assert(
+          (await run('bash', [send], { SSH_CONNECTION: 'x', SSH_ORIGINAL_COMMAND: bad })).failed,
+          'refused: ' + bad,
+        );
+    });
+  },
 };
 
 let failures = 0;

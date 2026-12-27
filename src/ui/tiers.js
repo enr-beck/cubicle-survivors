@@ -1,0 +1,47 @@
+/* Tier of the selected character's starting weapon in the HR office. */
+import { $ } from '../util.js';
+import { texts } from '../i18n.js';
+import { icon } from '../graphics/sprites.js';
+import { TIERS } from '../data/materials.js';
+import { CHARACTERS } from '../data/career.js';
+import { VARIANTS, WEAP } from '../data/weapons.js';
+import { S } from '../save.js';
+import { boughtTier, buyTier, tierPrice } from '../game/tiers.js';
+import { chosenVariant } from '../game/variants.js';
+import { audio, sfx } from '../sound.js';
+import { tierBonuses, traitList } from './traits.js';
+
+export function showTier() {
+  const t = texts.tiers,
+    { w } = CHARACTERS[S.character],
+    now = boughtTier(w),
+    price = tierPrice(w),
+    column = (title, tier) =>
+      `<div><strong>${title}</strong>${tier ? traitList(tierBonuses(w, tier)) : `<span>${t.none}</span>`}</div>`;
+  $('tierTitle').textContent = t.title(texts.weapons[w].name);
+  $('tierHint').textContent = t.hint;
+  $('tier').innerHTML =
+    `<img src="${icon(WEAP[w].i, undefined, VARIANTS[w]?.[chosenVariant(w)]?.c)}" alt="">` +
+    column(t.now(now), now) +
+    (price
+      ? column(t.next(now + 1), now + 1) +
+        `<ul class="price">${price
+          .map(
+            ({ k, n, enough }) =>
+              `<li class="${enough ? '' : 'missing'}"><img src="${icon(k)}" alt=""><span>${texts.materials[k]}: ${t.have(S.materials[k] || 0, n)}</span></li>`,
+          )
+          .join('')}</ul>` +
+        `<button id="buyTier" ${price.every((o) => o.enough) ? '' : 'disabled'}>${t.buy}</button>`
+      : `<em>${t.full(TIERS.length)}</em>`);
+}
+
+/* redo saves and redraws the HR office */
+export function connectTier(redo) {
+  $('tier').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled || !buyTier(CHARACTERS[S.character].w)) return;
+    audio();
+    sfx('lvl');
+    redo(b.id);
+  };
+}

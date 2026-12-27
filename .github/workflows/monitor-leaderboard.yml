@@ -1,0 +1,33 @@
+name: Monitor leaderboard
+
+# Looks at /health of the leaderboard. The run fails, and GitHub sends an email about it, when the service cannot be
+# reached, its database does not answer, or the daily backup failed or is too old.
+# Schedules are best effort: GitHub delays and drops runs, often there are hours between two of them. The minutes are off
+# the full hour because that is when most runs are dropped. After 60 days without activity in the repository, GitHub
+# switches the schedule off, it can be switched on again under Actions.
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-leaderboard
+  cancel-in-progress: false
+
+jobs:
+  health:
+    if: vars.LEADERBOARD_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: server/deploy/monitor.sh
+          sparse-checkout-cone-mode: false
+      - name: Check the service and its backup
+        env:
+          LEADERBOARD_URL: ${{ vars.LEADERBOARD_URL }}
+        run: bash server/deploy/monitor.sh "$LEADERBOARD_URL"

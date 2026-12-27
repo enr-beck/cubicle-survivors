@@ -4,7 +4,7 @@ import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 import { FOE } from './data/foes.js';
 import { VARIANTS } from './data/weapons.js';
-import { MATERIALS } from './data/materials.js';
+import { MATERIALS, TIERS, TIER_MATERIALS } from './data/materials.js';
 import { LOOKS } from './data/looks.js';
 import { GOALS, STAKES } from './data/goals.js';
 import { ROUND_LIMIT } from './data/statistics.js';
@@ -62,6 +62,8 @@ export function loadCareer() {
     variants: { owned: [], chosen: {} },
     /* materials collected, see src/game/materials.js */
     materials: {},
+    /* tier per starting weapon, see src/game/tiers.js */
+    tiers: {},
     /* Performance target for the next day: target k and stake */
     goal: null,
     /* runs played for the statistics, see src/game/statistics.js */
@@ -112,6 +114,10 @@ export function loadCareer() {
       for (const k in MATERIALS) {
         const n = floor(+o.materials?.[k]);
         if (n > 0 && n < Infinity) S.materials[k] = n;
+      }
+      for (const weapon in TIER_MATERIALS) {
+        const n = clamp(floor(+o.tiers?.[weapon]) || 0, 0, TIERS.length);
+        if (n) S.tiers[weapon] = n;
       }
       const { beaten, t } = o.marathon || {};
       if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)

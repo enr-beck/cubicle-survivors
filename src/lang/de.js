@@ -208,9 +208,19 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' mit ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  tiers: {
+    title: (weapon) => 'Waffenstufe: ' + weapon,
+    hint: 'Mit Material wird die Startwaffe dieser Figur stärker, mit jeder Variante. In der täglichen Schicht zählt das nicht.',
+    now: (n) => (n ? 'Jetzt: Stufe ' + n : 'Jetzt: ohne Stufe'),
+    none: 'Noch keine Verstärkung.',
+    next: (n) => 'Danach: Stufe ' + n,
+    have: (have, need) => have + ' von ' + need,
+    buy: 'Aufwerten',
+    full: (n) => 'Höchste Stufe (' + n + ')',
+  },
   storage: {
     title: 'Material',
-    hint: 'Bosse lassen welches zurück, und dreimal am Tag liegt etwas herum: Stell dich kurz in den Kreis. Du behältst es auch, wenn du verlierst. Bald kannst du damit deine Startwaffen verstärken. Nicht in der täglichen Schicht und im Boss-Marathon.',
+    hint: 'Bosse lassen welches zurück, und dreimal am Tag liegt etwas herum: Stell dich kurz in den Kreis. Du behältst es auch, wenn du verlierst. Damit verstärkst du deine Startwaffen. Nicht in der täglichen Schicht und im Boss-Marathon.',
     stamp: (stress) => 'Endbosse ab ' + stress,
   },
   materials: {
@@ -424,7 +434,7 @@ export default {
       },
       {
         title: 'Wie lange',
-        text: 'Ergebnisse werden nach 90 Tagen gelöscht, Namen ohne Ergebnisse ebenfalls. Mit „Mich löschen“ in der Rangliste löschst du alles sofort und widerrufst damit deine Einwilligung. Aus den täglichen Sicherungen verschwindet es nach etwa einer Woche.',
+        text: 'Ergebnisse werden nach 90 Tagen gelöscht, Namen ohne Ergebnisse ebenfalls. Mit „Mich löschen“ in der Rangliste löschst du alles sofort und widerrufst damit deine Einwilligung. Aus den täglichen Sicherungen auf dem Server verschwindet es nach etwa einer Woche, aus deren verschlüsselten Kopien auf einem Rechner des Betreibers nach 14 Tagen.',
       },
       {
         title: 'Deine Rechte',

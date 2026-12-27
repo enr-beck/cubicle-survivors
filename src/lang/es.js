@@ -207,9 +207,19 @@ export default {
     weaponWithGear: (weapon, gear) => weapon + ' con ' + gear,
   },
   /* Workshop: variants of the starting weapon */
+  tiers: {
+    title: (weapon) => 'Rango del arma: ' + weapon,
+    hint: 'El material refuerza el arma inicial de este personaje, con cualquier variante. No cuenta en el turno diario.',
+    now: (n) => (n ? 'Ahora: rango ' + n : 'Ahora: sin rango'),
+    none: 'Aún sin reforzar.',
+    next: (n) => 'Después: rango ' + n,
+    have: (have, need) => have + ' de ' + need,
+    buy: 'Mejorar',
+    full: (n) => 'Rango máximo (' + n + ')',
+  },
   storage: {
     title: 'Material',
-    hint: 'Los jefes dejan un poco y tres veces al día aparece más por el suelo: quédate un momento en el círculo. Lo conservas aunque pierdas. Pronto podrás reforzar con él tus armas iniciales. No cuenta en el turno diario ni en el maratón de jefes.',
+    hint: 'Los jefes dejan un poco y tres veces al día aparece más por el suelo: quédate un momento en el círculo. Lo conservas aunque pierdas. Con él refuerzas tus armas iniciales. No cuenta en el turno diario ni en el maratón de jefes.',
     stamp: (stress) => 'Jefes finales desde ' + stress,
   },
   materials: {
@@ -428,7 +438,7 @@ export default {
       },
       {
         title: 'Durante cuánto tiempo',
-        text: 'Los resultados se borran a los 90 días, y también los nombres sin resultados. Con «Borrar mis datos» en la clasificación lo borras todo al instante y retiras tu consentimiento. De las copias de seguridad diarias desaparece en una semana, más o menos.',
+        text: 'Los resultados se borran a los 90 días, y también los nombres sin resultados. Con «Borrar mis datos» en la clasificación lo borras todo al instante y retiras tu consentimiento. De las copias de seguridad diarias del servidor desaparece en una semana, más o menos, y de sus copias cifradas en un ordenador del responsable, a los 14 días.',
       },
       {
         title: 'Tus derechos',
