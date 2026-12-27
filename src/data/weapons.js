@@ -296,14 +296,14 @@ export const VARIANTS = {
   },
   briefcase: {
     hardshell: { c: '#5b8bd0', times: { size: 1.3, reach: 0.7, dmg: 1.5, cd: 1.2 } },
-    laptop: { c: '#8a8fa0', times: { size: 0.85, reach: 1.3, dmg: 0.6, cd: 0.7 } },
+    laptop: { c: '#8a8fa0', times: { size: 0.85, reach: 1.3, dmg: 0.57, cd: 0.7 } },
   },
   sticky: {
-    flipchart: { c: '#6fb0e8', times: { reach: 1.4, dmg: 1.2, cd: 1.7 } },
-    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.65 }, fuse: 0.6 },
+    flipchart: { c: '#6fb0e8', times: { reach: 1.4, dmg: 1.25, cd: 1.7 } },
+    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.68 }, fuse: 0.6 },
   },
   fan: {
-    handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.55, reach: 0.8, push: 0.5 } },
+    handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.48, reach: 0.8, push: 0.5 } },
     windmachine: { c: '#d9a04a', times: { cd: 1.6, dmg: 1.1, reach: 1.15, push: 1.6 } },
   },
 };
