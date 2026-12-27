@@ -48,6 +48,9 @@ export function earn(k) {
   if (o.after && !S.achievements.includes(o.after)) return;
   S.achievements.push(k);
   S.money += o.g || 0;
+  /* gold is worn right away, everything else is chosen in the HR office */
+  const [kind, id] = lookFrom(k) || [];
+  if (kind === 'gilding') S.looks.gilding = id;
   save();
   game.newAchievements.push(k);
   sfx('lvl');

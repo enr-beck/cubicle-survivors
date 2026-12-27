@@ -8,7 +8,7 @@ import { putMid } from './sprites.js';
 import { someEffects } from './level.js';
 import { EI, WEAP } from '../data/weapons.js';
 import { PROMOTION, burst } from '../game/debris.js';
-import { variantOf } from '../game/variants.js';
+import { weaponTint } from '../game/looks.js';
 import { sfx } from '../sound.js';
 import { texts } from '../i18n.js';
 import { game } from '../state.js';
@@ -127,7 +127,7 @@ export function drawPromotion() {
   g.lineWidth = 6;
   if (evolved) seal();
   else plain();
-  putMid(k, 0, 0, 0, PICTURE / max(w, h), variantOf(weapon).c);
+  putMid(k, 0, 0, 0, PICTURE / max(w, h), weaponTint(weapon));
   g.restore();
   if (t > stamped - 0.1) stamp(part(t, stamped - 0.1, stamped));
   g.restore();

@@ -4,6 +4,7 @@ import { texts } from '../i18n.js';
 import { GOALS } from '../data/goals.js';
 import { game } from '../state.js';
 import { rollPause } from '../game/roll.js';
+import { rollingChair } from '../game/looks.js';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.js';
 import { S } from '../save.js';
 import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.js';
@@ -54,7 +55,7 @@ function progress() {
 
 /* Button for the dodge roll, only visible on devices with touch */
 function rollButton() {
-  set('i', icon('rollchair'), (v) => ($('roll').firstElementChild.src = v));
+  set('i', icon(rollingChair()), (v) => ($('roll').firstElementChild.src = v));
   set('u', Math.ceil((game.p.rollWait / rollPause()) * 100), (v) => {
     $('roll').style.setProperty('--left', v + '%');
     $('roll').className = v ? 'loading' : '';

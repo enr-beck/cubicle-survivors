@@ -7,7 +7,8 @@ import { texts, formatNumber } from '../i18n.js';
 import { isUnlocked } from '../save.js';
 import { game, pl, fromGear, mulD, extraShots } from '../state.js';
 import { bonusList, statusHints, traitList } from './traits.js';
-import { variantId, variantOf, weaponLevel } from '../game/variants.js';
+import { variantId, weaponLevel } from '../game/variants.js';
+import { weaponTint } from '../game/looks.js';
 import { currentBonuses, explainStat, statTable } from './stats.js';
 import { weaponName, weaponRows } from './weapon-stats.js';
 
@@ -25,7 +26,7 @@ function groups(tag) {
       ? `<section class="${id}"><h3>${title}</h3><div class="row">${items.join('')}</div></section>`
       : '';
   const weapons = Object.entries(game.p.w).map(([k, level]) =>
-    slot(k, weaponImage(k), currentName(k), level, isEvolved(k), variantOf(k).c),
+    slot(k, weaponImage(k), currentName(k), level, isEvolved(k), weaponTint(k)),
   );
   const gear = Object.entries(game.p.p).map(([k, level]) =>
     slot(k, PASS[k].i, texts.gear[k].name, level),
@@ -71,7 +72,7 @@ function cards() {
           currentName(k),
           isEvolved(k) ? texts.equipment.promoted : level(n),
           weaponRows(k),
-          variantOf(k).c,
+          weaponTint(k),
         ),
       ),
     ) +

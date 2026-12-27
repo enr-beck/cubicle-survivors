@@ -87,7 +87,7 @@ const SAVE = {
   ],
   winners: ['hero', 'intern'],
   place: 'server',
-  looks: { owned: [], outfit: '', floors: {}, companion: '' },
+  looks: { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '' },
   variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
   materials: { clips: 12, goldstamp: 1 },
   tiers: { stapler: 2 },
@@ -213,8 +213,20 @@ const {
   TUBE,
   DOG,
 } = await import('../src/data/foes.js');
-const { LOOKS } = await import('../src/data/looks.js');
-const { pickLook, currentLook, ownsLook, lookFrom } = await import('../src/game/looks.js');
+const { earn } = await import('../src/game/messages.js');
+const { GOLD, LOOKS } = await import('../src/data/looks.js');
+const {
+  pickLook,
+  currentLook,
+  ownsLook,
+  lookFrom,
+  rollingChair,
+  isGolden,
+  hasGoldenShots,
+  weaponTint,
+  shotTint,
+  shotColor,
+} = await import('../src/game/looks.js');
 const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.js');
 const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
   await import('../src/data/materials.js');
@@ -4148,7 +4160,7 @@ const CHECKS = {
     Object.assign(S, {
       money: 400,
       place: 'office',
-      looks: { owned: [], outfit: '', floors: {}, companion: '' },
+      looks: { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '' },
     });
     assert.strictEqual(pickLook('outfit', 'crown'), null);
     assert.strictEqual(currentLook('outfit'), '');
@@ -4161,7 +4173,13 @@ const CHECKS = {
     assert.strictEqual(currentLook('floor'), '');
     assert.strictEqual(pickLook('floor', 'chess'), 'chosen');
     assert.strictEqual(S.money, 0);
-    const looks = { owned: ['headband', 'chess'], outfit: 'headband', companion: '' };
+    const looks = {
+      owned: ['headband', 'chess'],
+      outfit: 'headband',
+      companion: '',
+      chair: '',
+      gilding: '',
+    };
     looks.floors = { office: 'chess', server: 'chess' };
     assert.deepStrictEqual(S.looks, looks);
     S.place = 'office';
@@ -4175,17 +4193,24 @@ const CHECKS = {
         outfit: 'crown',
         floors: { office: 'lawn', server: 'cape', gone: 'chess' },
       }),
-      { owned: ['cape'], outfit: '', floors: {}, companion: '' },
+      { owned: ['cape'], outfit: '', floors: {}, companion: '', chair: '', gilding: '' },
     );
-    S.looks = { owned: [], outfit: '', floors: {}, companion: '' };
+    S.looks = { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '' };
   },
   'Looks from achievements: not for sale, also for an earlier achievement, gone without it'() {
     const { S } = test,
       before = S.achievements,
       load = (achievements, looks) =>
         loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, achievements, looks }) }).looks,
-      chosen = { owned: [], outfit: 'mothwings', floors: { office: 'tiles' }, companion: 'cat' };
-    const none = { owned: [], outfit: '', floors: {}, companion: '' };
+      chosen = {
+        owned: [],
+        outfit: 'mothwings',
+        floors: { office: 'tiles' },
+        companion: 'cat',
+        chair: 'shoppingcart',
+        gilding: 'goldweapon',
+      };
+    const none = { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '' };
     const items = Object.entries(LOOKS).flatMap(([kind, o]) =>
       Object.entries(o).map(([id, data]) => ({ kind, id, ...data })),
     );
@@ -4202,6 +4227,7 @@ const CHECKS = {
       assert(CAREER.ACHIEVEMENTS[by].g > 0 && !CAREER.ACHIEVEMENTS[by].w, by);
       assert.deepStrictEqual(lookFrom(by), [kind, id]);
       if (kind === 'companion') assert(ART[k] && ART[still], id);
+      if (kind === 'chair') assert(ART[k], id);
       S.achievements = [];
       assert(!ownsLook(id), id);
       assert.strictEqual(pickLook(kind, id), null);
@@ -4211,11 +4237,50 @@ const CHECKS = {
     }
     assert.strictEqual(S.money, 1e6);
     assert.deepStrictEqual(S.looks.owned, []);
-    assert.deepStrictEqual(load(['moth', 'canteen', 'allstaff'], chosen), chosen);
+    assert.deepStrictEqual(
+      load(['moth', 'canteen', 'allstaff', 'ambitious', 'masterpiece'], chosen),
+      chosen,
+    );
     assert.deepStrictEqual(load([], chosen), none);
     /* nobody owns them through the list of purchases */
     assert.deepStrictEqual(load([], { ...chosen, owned: ['mothwings', 'tiles', 'cat'] }), none);
     Object.assign(S, { achievements: before, looks: none, money: 0 });
+  },
+  'Dodge roll: every chair from an achievement has a drawing, none is the chair of the weapon'() {
+    const { S } = test;
+    assert.strictEqual(rollingChair(), 'rollchair');
+    for (const [id, { k }] of Object.entries(LOOKS.chair)) {
+      S.looks.chair = id;
+      assert.strictEqual(rollingChair(), k);
+      assert(ART[k] && !['chair', 'throne', 'rollchair'].includes(k), k);
+    }
+    S.looks.chair = '';
+  },
+  'Gold: only on the starting weapon at the highest tier, its shots need the second achievement'() {
+    const { S } = test,
+      before = S.achievements;
+    startIdle();
+    S.achievements = [];
+    const w = game.character.w,
+      other = Object.keys(WEAPONS.WEAP).find((k) => k !== w);
+    game.tier = TIERS.length;
+    assert(!isGolden(w) && weaponTint(w) === undefined);
+    /* put on right away */
+    earn('masterpiece');
+    assert.strictEqual(S.looks.gilding, 'goldweapon');
+    assert(isGolden(w) && !hasGoldenShots(w) && !isGolden(other));
+    assert.strictEqual(weaponTint(w), GOLD.tint);
+    assert.strictEqual(shotTint(w), undefined);
+    earn('armoury');
+    assert(hasGoldenShots(w) && !hasGoldenShots(other));
+    assert.strictEqual(shotColor(w, '#fff'), GOLD.color);
+    assert.strictEqual(shotColor(other, '#fff'), '#fff');
+    for (game.tier = 0; game.tier < TIERS.length; game.tier++)
+      assert(!isGolden(w) && !hasGoldenShots(w));
+    /* the same weapons as before in the daily shift */
+    game.tier = 0;
+    S.looks.gilding = '';
+    S.achievements = before;
   },
   'Companions: they walk where the player walked, sit down later and change nothing in the run'() {
     const { S } = test,
@@ -4270,7 +4335,7 @@ const CHECKS = {
       companion: 'cat',
     };
     assert.strictEqual(start(), plain);
-    S.looks = { owned: [], outfit: '', floors: {}, companion: '' };
+    S.looks = { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '' };
   },
   'Floor coverings: they are as light as the built-in ones, so that dangers stay recognisable'() {
     const brightness = (hex) =>
@@ -5018,6 +5083,8 @@ const CHECKS = {
     same(de.looks.outfit, { none: 0, ...LOOKS.outfit });
     same(de.looks.floor, { none: 0, ...LOOKS.floor });
     same(de.looks.companion, { none: 0, ...LOOKS.companion });
+    same(de.looks.chair, { none: 0, ...LOOKS.chair });
+    same(de.looks.gilding, { none: 0, ...LOOKS.gilding });
     same(de.looks.reward, LOOKS);
     same(de.looks.active, LOOKS);
     same(OUTFITS, LOOKS.outfit);

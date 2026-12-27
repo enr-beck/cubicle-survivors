@@ -9,6 +9,8 @@ import { S } from '../save.js';
 import { boughtTier, buyTier, tierPrice } from '../game/tiers.js';
 import { earned } from '../game/messages.js';
 import { chosenVariant } from '../game/variants.js';
+import { isGolden } from '../game/looks.js';
+import { GOLD } from '../data/looks.js';
 import { audio, sfx } from '../sound.js';
 import { tierBonuses, traitList } from './traits.js';
 
@@ -24,7 +26,7 @@ export function showTier() {
   $('tierTitle').textContent = t.title(texts.weapons[w].name);
   $('tierHint').textContent = t.hint;
   $('tier').innerHTML =
-    `<img src="${icon(WEAP[w].i, undefined, VARIANTS[w]?.[chosenVariant(w)]?.c)}" alt="">` +
+    `<img src="${icon(WEAP[w].i, undefined, isGolden(w, now) ? GOLD.tint : VARIANTS[w]?.[chosenVariant(w)]?.c)}" alt="">` +
     column(t.now(now), now) +
     (price
       ? column(t.next(now + 1), now + 1) +

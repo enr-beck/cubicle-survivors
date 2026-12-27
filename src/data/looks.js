@@ -1,4 +1,4 @@
-/* Outfits, floor coverings and companions from the HR office. They only change the looks.
+/* Outfits, floor coverings, companions, chairs and gilding from the HR office. They only change the looks.
    p: price, by: comes with this achievement instead and cannot be bought.
    Names are in src/lang/, drawing happens in src/graphics/outfits.js, src/graphics/floors.js and src/graphics/art.js. */
 
@@ -39,4 +39,21 @@ export const LOOKS = {
     pottedplant: { by: 'greenthumb', k: 'walkingplant', still: 'walkingplant' },
     ghost: { by: 'everyone', k: 'officeghost', still: 'officeghost' },
   },
+  /* What the player sits on during the dodge roll, k: drawing. All of them are orange and upright, so that nobody takes
+     them for the blue chairs of the weapon. */
+  chair: {
+    officestool: { by: 'noroll', k: 'rollstool' },
+    executivechair: { by: 'overtime', k: 'rollexecutive' },
+    shoppingcart: { by: 'ambitious', k: 'rollcart' },
+    flamechair: { by: 'tinkerer', k: 'rollflames' },
+  },
+  /* Only shows on the starting weapon at the highest tier, see isGolden in src/game/looks.js.
+     shots: also what the weapon shoots or leaves behind */
+  gilding: {
+    goldweapon: { by: 'masterpiece' },
+    goldshots: { by: 'armoury', shots: true },
+  },
 };
+
+/* tint: gives a drawing a coat of gold instead of a plain colour, see src/graphics/sprites.js, color: for lines and areas */
+export const GOLD = { tint: 'gilded', color: '#ffc629' };

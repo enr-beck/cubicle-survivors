@@ -80,6 +80,12 @@ export default {
     companionTitle: 'Who is tagging along?',
     companionHint:
       'Follows you around and does nothing else. Companions only come with achievements.',
+    chairTitle: 'What do you roll on?',
+    chairHint:
+      'Your seat for the dodge roll. Only changes the look. Special ones only come with achievements.',
+    gildingTitle: 'Should your weapon shine?',
+    gildingHint:
+      'Only shows on the starting weapon at tier 3, so not in the daily shift. Gold only comes with achievements.',
     floorHint:
       'Buy it once, lay it on any floor. Only changes the look. Some only come with achievements.',
     stress: 'Stress',
@@ -381,16 +387,24 @@ export default {
     count: (n, number) => (n === 1 ? 'Defeated once' : 'Defeated ' + number + ' times'),
     notHere: 'Not defeated here yet',
   },
-  /* Outfits, floor coverings and companions */
+  /* Outfits, floor coverings, companions, chairs and gilding */
   looks: {
     floorTitle: (place) => 'What is on the floor? (' + place + ')',
-    active: { outfit: 'Wearing it', floor: 'Laid here', companion: 'Tagging along' },
+    active: {
+      outfit: 'Wearing it',
+      floor: 'Laid here',
+      companion: 'Tagging along',
+      chair: 'Sitting on it',
+      gilding: 'In use',
+    },
     earn: (name) => 'Achievement “' + name + '”',
     /* in the list of achievements */
     reward: {
       outfit: (name, money) => 'outfit “' + name + '” and ' + money,
       floor: (name, money) => 'floor “' + name + '” and ' + money,
       companion: (name, money) => 'companion “' + name + '” and ' + money,
+      chair: (name, money) => 'seat “' + name + '” and ' + money,
+      gilding: (name, money) => '“' + name + '” and ' + money,
     },
     outfit: {
       none: 'Work clothes',
@@ -427,6 +441,18 @@ export default {
       cat: 'Office cat',
       pottedplant: 'Potted plant on legs',
       ghost: 'Office ghost',
+    },
+    chair: {
+      none: 'Swivel chair',
+      officestool: 'Office stool',
+      executivechair: 'Executive chair',
+      shoppingcart: 'Shopping cart',
+      flamechair: 'Swivel chair with flames',
+    },
+    gilding: {
+      none: 'No gold',
+      goldweapon: 'Golden weapon',
+      goldshots: 'Golden weapon and shots',
     },
   },
   /* Performance target: stake on a target before the workday */

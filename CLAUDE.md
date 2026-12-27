@@ -32,6 +32,7 @@
 - `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.js`
 - `src/game/duck.js`: rubber ducks that hunt on their own, values in `DUCK` in `src/data/weapons.js`
 - `src/game/paint.js`: trail of the graphics pen and the loops of the fill tool, values in `PAINT` in `src/data/weapons.js`
+- `src/game/looks.js`: buying, earning and choosing looks. Draw a weapon only in the colour from `weaponTint`, its shots in that from `shotTint` or `shotColor`, so that gold works for it
 - `src/game/companion.js`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.js`
 - `src/game/mop.js`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.js`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.js`
 - `src/game/syringe.js`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.js`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.js`

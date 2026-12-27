@@ -57,11 +57,11 @@ export const ACHIEVEMENTS = {
   inventory: { g: 400 },
   sealed: { g: 300 },
   upgraded: { g: 100 },
-  masterpiece: { g: 500 },
-  armoury: { g: 1000 },
+  masterpiece: { g: 250 },
+  armoury: { g: 500 },
   marathon: { g: 250 },
   /* skill, long-term goals and things on the side, see src/game/milestones.js */
-  noroll: { g: 150 },
+  noroll: { g: 75 },
   closecall: { g: 200 },
   ownsteam: { g: 250 },
   minimalist: { g: 500 },
@@ -69,10 +69,10 @@ export const ACHIEVEMENTS = {
   burnout: { g: 500, stress: 8 },
   resume: { g: 500 },
   everyone: { g: 500 },
-  tinkerer: { g: 300 },
+  tinkerer: { g: 150 },
   dailyregular: { g: 200 },
-  ambitious: { g: 250 },
-  overtime: { g: 200 },
+  ambitious: { g: 125 },
+  overtime: { g: 100 },
 };
 /* "By the skin of your teeth": at most this much health left when the final boss falls */
 export const CLOSE_CALL = 10;
