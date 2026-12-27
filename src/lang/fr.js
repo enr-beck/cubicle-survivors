@@ -239,6 +239,8 @@ export default {
       fan: 'Une bourrasque sur quatre gèle brièvement les ennemis. La climatisation les gèle plus longtemps.',
       duck: 'Un couinement sur cinq porte presque deux fois plus loin.',
       pen: 'Une fois sur dix, la traînée inflige le triple de dégâts.',
+      mop: 'Un coup sur quatre fait le tour complet. Le sol mouillé de la cireuse dure plus longtemps.',
+      bell: 'Un lancer sur trois sonne et éclate une fois de plus.',
     },
   },
   storage: {
@@ -317,6 +319,10 @@ export default {
     giantduck: { name: 'Canard géant', text: 'S’approche et couine rarement, mais très fort.' },
     fineliner: { name: 'Feutre fin', text: 'Un trait mince qui fait vraiment mal.' },
     broadbrush: { name: 'Pinceau large', text: 'Une large traînée qui sèche un peu plus vite.' },
+    broom: { name: 'Balai', text: 'Porte plus loin et écarte les ennemis avec force.' },
+    duster: { name: 'Plumeau', text: 'Deux fois plus rapide, mais il chatouille surtout.' },
+    cowbell: { name: 'Cloche de vache', text: 'Sonne moins souvent, mais tout l’étage l’entend.' },
+    bikebell: { name: 'Sonnette de vélo', text: 'Sonne brièvement et éclate plus tôt.' },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1099,6 +1105,19 @@ ${r.points} points, tentative ${r.attempt}`,
       evolvedText:
         'Marche en cercle : si la traînée se referme, la zone se remplit et touche tous ceux qui s’y trouvent.',
     },
+    mop: {
+      name: 'Serpillière',
+      evolved: 'Monobrosse',
+      text: 'Balaie en demi-cercle tout ce qui se trouve juste devant toi.',
+      evolvedText: 'Fait un tour complet. Sur le sol mouillé, personne n’avance vite.',
+    },
+    bell: {
+      name: 'Sonnette de comptoir',
+      evolved: 'Gong d’accueil',
+      units: ['sonnette', 'sonnettes'],
+      text: 'Sonne, attire les ennemis, puis éclate.',
+      evolvedText: 'Sonne trois fois et s’entend encore plus loin. Au suivant !',
+    },
   },
   gear: {
     caffeine: { name: 'Comprimés de caféine', text: 'Les armes rechargent 8 % plus vite.' },
@@ -1123,7 +1142,7 @@ ${r.points} points, tentative ${r.attempt}`,
     },
     wateringcan: {
       name: 'Arrosoir',
-      text: 'Lasers, flaques, plantes, pense-bêtes, ventilateurs, canards, peinture et e-mails groupés portent 8 % plus loin.',
+      text: 'Les armes de zone portent 8 % plus loin, par exemple lasers, flaques et e-mails groupés.',
     },
     magazine: {
       name: 'Chargeur de rechange',
@@ -1148,6 +1167,14 @@ ${r.points} points, tentative ${r.attempt}`,
     approval: {
       name: 'Bon à tirer',
       text: 'Toutes les armes infligent 9 % de dégâts en plus aux boss.',
+    },
+    wetsign: {
+      name: 'Panneau « Sol glissant »',
+      text: 'Les ennemis proches sont 5 % plus lents.',
+    },
+    badge: {
+      name: 'Badge visiteur',
+      text: 'Après un coup, tu restes invulnérable 0,05 seconde de plus.',
     },
   },
 
@@ -1197,6 +1224,14 @@ ${r.points} points, tentative ${r.attempt}`,
       name: 'Graphiste',
       text: 'Commence avec le stylet graphique. Non, le logo ne sera pas plus gros.',
     },
+    cleaner: {
+      name: 'Agent d’entretien',
+      text: 'Commence avec la serpillière. C’est encore mouillé, là !',
+    },
+    receptionist: {
+      name: 'Hôtesse d’accueil',
+      text: 'Commence avec la sonnette de comptoir. Personne ne passe sans rendez-vous.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1226,6 +1261,7 @@ ${r.points} points, tentative ${r.attempt}`,
     size: (n) => n + ' % de taille des projectiles',
     meal: (n) => n + ' % de soins par la nourriture',
     hitPause: (n) => n + ' s d’invulnérabilité après un coup',
+    foeSlow: (n) => n + ' % de vitesse des ennemis proches',
     roll: (n) => n + ' % de recharge de la roulade',
     vetoes: (n) => n + (n === '+1' ? ' mise à l’écart' : ' mises à l’écart'),
     weapons: (n) => n + ' emplacement d’arme',
@@ -1261,6 +1297,7 @@ ${r.points} points, tentative ${r.attempt}`,
       meal: 'Soins par nourriture',
       armor: 'Dégâts subis',
       hitPause: 'Protection après un coup',
+      foeSlow: 'Ennemis proches',
       v: 'Vitesse',
       roll: 'Recharge de la roulade',
       dmg: 'Dégâts',

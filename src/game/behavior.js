@@ -4,7 +4,8 @@ import { field } from '../canvas.js';
 import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { NEARBY } from '../data/weapons.js';
+import { foeSpeedFactor, game } from '../state.js';
 import { solid } from './map.js';
 import { boardMove } from './board.js';
 import { cookAttack, slip } from './canteen.js';
@@ -32,6 +33,7 @@ import { golfMove, shredderAttack } from './executive-bosses.js';
 import { coffeeAttack } from './office-bosses.js';
 import { cabinetAttack, hackerAttack } from './server-bosses.js';
 import { FADE, frozen } from './fan.js';
+import { heard } from './bell.js';
 import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
 import { burst } from './debris.js';
 
@@ -187,6 +189,7 @@ export function brain(e, dt) {
   if (e.role === 'queuejumper') jumpQueue(e, a, d);
   if (e.covered > 0) e.covered -= dt;
   if (e.blocked > 0) e.blocked -= dt;
+  if (d < NEARBY && !e.f.boss) v *= foeSpeedFactor();
   if (e.haste > 0) {
     e.haste -= dt;
     v *= 1.35;
@@ -209,6 +212,11 @@ export function brain(e, dt) {
         a = atan2(y, x);
         v = q < 50 ? 0 : e.v;
       }
+    }
+    const bell = heard(e);
+    if (bell) {
+      a = atan2(bell.y - e.y, bell.x - e.x);
+      v = hypot(bell.x - e.x, bell.y - e.y) < e.r + 12 ? 0 : e.v;
     }
   }
   if (e.confused > 0 && !e.f.boss) {

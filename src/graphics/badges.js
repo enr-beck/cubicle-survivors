@@ -228,23 +228,6 @@ export const BADGES = {
       '#ffd94a',
     );
   },
-  /* Glass without a single spot */
-  dishwasher: (c) => {
-    curl(c, '#bfe6fb', 'M-16-52L12-52L7-5L-11-5Z');
-    line(
-      c,
-      [
-        [-9, -44],
-        [-6, -17],
-      ],
-      4,
-      '#fff',
-    );
-    sparkle(c, 15, -40, 12);
-    sparkle(c, -19, -16, 7);
-    dot(c, 18, -12, 5, '#fff', true);
-    dot(c, 10, -6, 3.5, '#fff', true);
-  },
   /* Ticket with a number */
   queue: (c) => {
     c.save();
@@ -308,12 +291,6 @@ export const BADGES = {
       '#fff',
     );
     c.restore();
-  },
-  /* Parcel that is going back, with an arrow */
-  mailroom: (c) => {
-    box(c, -21, -42, 42, 38, 3, '#d9a066');
-    box(c, -4, -42, 8, 38, 0, '#f0d5a0', false);
-    curl(c, '#dc3a35', 'M-24-33L-7-49L-7-40Q22-42 22-20Q14-29-7-27L-7-18Z');
   },
   /* Tidy shelf */
   rollshelf: (c) => {

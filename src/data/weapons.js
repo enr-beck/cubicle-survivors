@@ -227,6 +227,36 @@ export const WEAP = {
       [68, 0.3, 48, 6],
     ],
   },
+  /* A swing in a half circle, the super weapon goes all the way round and leaves a wet floor, see MOP. */
+  mop: {
+    i: 'mop',
+    mate: 'wetsign',
+    requires: 'dishwasher',
+    fields: ['dmg', 'cd', 'reach', 'push'],
+    s: [
+      [21, 1, 108, 40],
+      [28, 0.96, 114, 43],
+      [36, 0.92, 120, 46],
+      [47, 0.86, 128, 50],
+      [58, 0.8, 137, 55],
+      [66, 0.53, 170, 60],
+    ],
+  },
+  /* reach: radius of the burst, it is heard further away. The super weapon rings several times, see BELL. */
+  bell: {
+    i: 'bell',
+    mate: 'badge',
+    requires: 'mailroom',
+    fields: ['count', 'dmg', 'cd', 'reach'],
+    s: [
+      [1, 28, 2.4, 85],
+      [1, 38, 2.3, 92],
+      [2, 36, 2.2, 95],
+      [2, 48, 2, 104],
+      [3, 52, 1.9, 112],
+      [3, 46, 1.6, 140],
+    ],
+  },
 };
 export const EI = {
   mugs: 'thermo',
@@ -238,6 +268,8 @@ export const EI = {
   fan: 'aircon',
   duck: 'duckswarm',
   pen: 'filltool',
+  mop: 'polisher',
+  bell: 'gong',
 };
 /* Flight of the briefcase: out seconds to the turning point, on the way back it gets faster by pull per second, at most speed.
    drag: share of its speed at which the wheeled suitcase drags enemies along. */
@@ -274,6 +306,12 @@ export const PAINT = {
   show: 0.7,
   slow: 0.45,
 };
+/* Swing of the mop: seconds it takes and half its angle in radians. The floor polisher leaves a wet spot with this share
+   of its reach as radius for wet seconds, whoever walks through it is slower. */
+export const MOP = { sweep: 0.2, half: 1.6, wetSize: 0.8, wet: 2.2 };
+/* Desk bells: they land up to throw pixels away after fly seconds, ring for last seconds and burst. Enemies within
+   lure times their reach walk to them, bosses don't. The gong bursts rings times, again seconds apart. */
+export const BELL = { throw: 150, fly: 0.3, last: 1.5, lure: 2.2, rings: 3, again: 0.45 };
 /* Status effects: by causes the status for last seconds, weapons then deal WEAK_POINT times the damage.
    Bosses take the extra damage too, but are neither slowed down nor confused.
    burn: share of the puddle's damage that keeps burning, a hit every so many seconds. */
@@ -372,9 +410,18 @@ export const VARIANTS = {
     fineliner: { c: '#3d8ac4', times: { dmg: 1.6, reach: 0.75 } },
     broadbrush: { c: '#e0604a', times: { dmg: 0.86, reach: 1.45, duration: 0.85 } },
   },
+  mop: {
+    broom: { c: '#d9a04a', times: { reach: 1.25, push: 1.8, dmg: 0.85, cd: 1.15 } },
+    duster: { c: '#a06ac8', times: { cd: 0.5, dmg: 0.56, reach: 0.9, push: 0.5 } },
+  },
+  bell: {
+    cowbell: { c: '#b9825a', times: { reach: 1.3, dmg: 1.3, cd: 1.6 } },
+    bikebell: { c: '#6fb0e8', times: { cd: 0.7, dmg: 0.85, reach: 0.8 }, fuse: 0.6 },
+  },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
-   push (knockback of all weapons), roll (recharging the dodge roll), bossDmg (damage to bosses) and crit (chance),
+   push (knockback of all weapons), roll (recharging the dodge roll), bossDmg (damage to bosses), crit (chance)
+   and foeSlow (speed of enemies within NEARBY), hitPause in seconds,
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
@@ -428,7 +475,19 @@ export const PASS = {
     gives: { bossDmg: 9 },
     requires: 'canteen',
   },
+  wetsign: {
+    i: 'wetsign',
+    gives: { foeSlow: -5 },
+    requires: 'dishwasher',
+  },
+  badge: {
+    i: 'badge',
+    gives: { hitPause: 0.05 },
+    requires: 'mailroom',
+  },
 };
+/* Wet floor sign: enemies this close to the player are slower, bosses are not */
+export const NEARBY = 170;
 
 /* Small bonuses without a limit for when weapons and gear have nothing left to offer.
    n: effect of each one, in percent or as health */

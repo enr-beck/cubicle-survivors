@@ -66,6 +66,10 @@ export const SPECIALS = {
   duck: { nth: 5, reach: 1.8 },
   /* every tenth hit of the trail deals dmg times the damage, it flashes for show seconds */
   pen: { nth: 10, dmg: 3, show: 0.25 },
+  /* every fourth swing goes all the way round, the floor polisher always does and wets the floor for wet seconds */
+  mop: { nth: 4, wet: 4 },
+  /* the bells of every third throw strike more times more */
+  bell: { nth: 3, more: 1 },
 };
 /* First and second material of every weapon */
 export const TIER_MATERIALS = {
@@ -84,4 +88,6 @@ export const TIER_MATERIALS = {
   fan: ['tape', 'oil'],
   duck: ['steel', 'oil'],
   pen: ['tape', 'wax'],
+  mop: ['clips', 'wax'],
+  bell: ['steel', 'goldleaf'],
 };

@@ -117,6 +117,7 @@ const DAYS = await import('../src/data/days.js');
 const { MARATHON } = DAYS;
 const { spawn, hit, hurt, rim, shielded, target, RUSH_KILLS } =
   await import('../src/game/combat.js');
+const { heard } = await import('../src/game/bell.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
 const { liftDoors } = await import('../src/game/marathon.js');
 const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPause } =
@@ -977,6 +978,137 @@ const CHECKS = {
     blow();
     assert(e.frozen > 0);
   },
+  'Mop: a swing hits everyone in the half circle once and shoves them away, nobody behind the player'() {
+    const p = startAs('hero'),
+      foes = [
+        [60, 0],
+        [0, 70],
+        [0, -70],
+        [-80, 0],
+        [300, 0],
+      ].map((o) => Object.assign(spawn('binder', ...o), { v: 0, hp: 1e6, mh: 1e6 }));
+    p.w = { mop: 1 };
+    p.inv = 1e6;
+    while (!test.swings.length) step();
+    p.cd.mop = 1e6;
+    run(1.5);
+    assert.deepStrictEqual(
+      foes.map((e) => e.hp < e.mh),
+      [true, true, true, false, false],
+    );
+    /* a critical hit deals twice the damage */
+    assert(foes[0].hp >= 1e6 - 2 * WEAPONS.WEAP.mop.s[0][0] - 1e-6);
+    const { push } = Object.fromEntries(weaponValues('mop').map((o) => [o.field, o.value]));
+    assert(Math.abs(foes[0].x - 60 - push) < 15, foes[0].x);
+    assert.strictEqual(test.swings.length, 0);
+    assert.strictEqual(game.wet.length, 0);
+  },
+  'Floor polisher: it hits all around and leaves a wet floor that slows enemies, but not bosses'() {
+    const p = startAs('cleaner');
+    p.w = { mop: 6 };
+    p.inv = 1e6;
+    const foes = [
+        ['binder', 60],
+        ['binder', -60],
+        ['manager', 90],
+      ].map(([k, x]) =>
+        Object.assign(spawn(k, x, 0), { v: 0, hp: 1e6, mh: 1e6, act: 1e6, slow: 0 }),
+      ),
+      [e, , boss] = foes;
+    while (!test.swings.length) step();
+    p.cd.mop = 1e6;
+    run(0.4);
+    assert(foes.every((o) => o.hp < o.mh));
+    assert(e.slow > 0);
+    assert(!(boss.slow > 0));
+    run(WEAPONS.MOP.wet);
+    assert.strictEqual(game.wet.length, 0);
+    assert(!(e.slow > 0));
+  },
+  'Desk bell: it lures enemies within earshot, not bosses, and then bursts once'() {
+    const p = startAs('hero'),
+      { last, fly, lure } = WEAPONS.BELL,
+      R = WEAPONS.WEAP.bell.s[0][3];
+    p.w = { bell: 1 };
+    p.inv = 1e6;
+    /* the first one decides where the bell lands */
+    const e = spawn('binder', 100, 0),
+      [near, far, boss] = [
+        ['binder', 100, R * lure - 20],
+        ['binder', 100, R * lure + 60],
+        ['manager', 100, -R * lure + 30],
+      ].map((o) => spawn(...o));
+    for (const o of [e, near, far, boss]) Object.assign(o, { hp: 1e6, mh: 1e6, act: 1e6 });
+    e.v = 0;
+    while (!test.bells.length) step();
+    p.cd.bell = 1e6;
+    const [q] = test.bells;
+    assert(Math.abs(q.x - 100) < 1e-6);
+    run(fly + 0.05);
+    assert.strictEqual(heard(near), q);
+    assert.strictEqual(heard(far), null);
+    const x = [near.x, boss.x];
+    run(0.5);
+    /* back to the bell instead of on to the player */
+    assert(near.x > x[0], near.x);
+    assert(boss.x < x[1] - 1);
+    assert.strictEqual(e.hp, e.mh);
+    run(last);
+    assert(e.hp < e.mh);
+    assert(e.hp >= 1e6 - 2 * q.d - 1e-6);
+    assert.strictEqual(far.hp, far.mh);
+    assert.strictEqual(test.bells.length, 0);
+  },
+  'Reception gong: it bursts three times'() {
+    const p = startAs('receptionist');
+    p.w = { bell: 6 };
+    p.inv = 1e6;
+    const e = Object.assign(spawn('binder', 80, 0), { v: 0, hp: 1e6, mh: 1e6 });
+    let hits = 0,
+      { hp } = e;
+    while (!test.bells.length) step();
+    p.cd.bell = 1e6;
+    test.bells.splice(1);
+    for (let i = 0; i < 120; i++) {
+      /* the bursts shove it away */
+      Object.assign(e, { x: 80, y: 0, kx: 0, ky: 0 });
+      step();
+      if (e.hp < hp) hits++;
+      hp = e.hp;
+    }
+    assert.strictEqual(hits, WEAPONS.BELL.rings);
+    assert.strictEqual(test.bells.length, 0);
+  },
+  'Gear: the wet floor sign slows enemies nearby but not bosses, the visitor badge protects for longer'() {
+    const walked = (k, x, level) => {
+      const p = startAs('hero');
+      p.w = {};
+      p.p = level ? { wetsign: level } : {};
+      const e = Object.assign(spawn(k, x, 0), { v: 50, act: 1e6 });
+      step();
+      return x - e.x;
+    };
+    const share = 1 + (5 * WEAPONS.PASS.wetsign.gives.foeSlow) / 100,
+      close = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a}, expected ${b}`);
+    close(walked('binder', 120, 5), walked('binder', 120, 0) * share);
+    close(walked('binder', 250, 5), walked('binder', 250, 0));
+    close(walked('manager', 120, 5), walked('manager', 120, 0));
+    const p = startAs('hero');
+    p.p = { badge: 4 };
+    hurt(1);
+    close(p.inv, BASE.hitPause + 4 * WEAPONS.PASS.badge.gives.hitPause);
+  },
+  'Weapons: the dishwasher unlocks the mop and a win in the mail room the desk bell, each with its gear'() {
+    assert.strictEqual(CAREER.ACHIEVEMENTS.dishwasher.boss, 'dishwasher');
+    for (const [achievement, weapon] of [
+      ['dishwasher', 'mop'],
+      [DAYS.PLACES.mailroom.achievement, 'bell'],
+    ]) {
+      assert.strictEqual(CAREER.ACHIEVEMENTS[achievement].w, weapon);
+      const { requires, mate } = WEAPONS.WEAP[weapon];
+      assert.deepStrictEqual([requires, WEAPONS.PASS[mate].requires], [achievement, achievement]);
+    }
+  },
   'Weapons: the fan and its gear are unlocked by winning in the server room'() {
     const { achievement } = DAYS.PLACES.server;
     startAs('hero', { place: 'server' });
@@ -1538,6 +1670,8 @@ const CHECKS = {
       mail: ['waves', { dmg: 'd', reach: 'R' }],
       sticky: ['notes', { dmg: 'd', reach: 'R' }],
       fan: ['gusts', { dmg: 'd', reach: 'R', push: 'push' }],
+      mop: ['swings', { dmg: 'd', reach: 'R', push: 'push' }],
+      bell: ['bells', { dmg: 'd', reach: 'R' }],
     };
     Object.assign(test.S, { day: 0, place: 'office', character: 'gardener', upgrades: {} });
     try {
@@ -1746,6 +1880,8 @@ const CHECKS = {
                 'notes',
                 'ducks',
                 'ink',
+                'swings',
+                'bells',
               ],
               made = lists.reduce((n, list) => n + game[list].length, game.gusts.length);
             assert(k === 'mugs' ? game.p.spin > 0 : k === 'laser' ? game.p.las > 0 : made > 0, id);
@@ -1835,6 +1971,10 @@ const CHECKS = {
     assert(measure('lead').damage > hero.damage);
     assert(measure('gardener').range > hero.range);
     assert.strictEqual(measure('apprentice').rolls, hero.rolls + 1);
+    startAs('receptionist');
+    assert.strictEqual(game.vetoes, 2);
+    startAs('hero');
+    assert.strictEqual(game.vetoes, 1);
     assert.strictEqual(measure('accountant').pay, hero.pay * 1.25);
   },
   'Achievements: "Team spirit" needs the first four characters, "Company outing" all of them'() {
@@ -3400,6 +3540,66 @@ const CHECKS = {
     startAs('hero', {}, { ...day(2026, 12, 25), character: 'hero' });
     assert.strictEqual(special('stapler'), null, 'daily shift');
     S.tiers = {};
+  },
+  'Highest tier: every fourth swing of the mop goes all the way round, wet floor lasts longer'() {
+    const { master, foe } = mastery(),
+      p = master('mop'),
+      { nth, wet } = SPECIALS.mop;
+    const front = foe('binder', 50),
+      behind = foe('binder', -70);
+    const hits = [];
+    for (let i = 0; i < nth * 2; i++) {
+      for (const [e, x] of [
+        [front, 50],
+        [behind, -70],
+      ])
+        Object.assign(e, { x, y: 0, kx: 0, ky: 0, hp: 1e6 });
+      p.cd.mop = 0;
+      step();
+      p.cd.mop = 1e6;
+      run(WEAPONS.MOP.sweep + 0.05);
+      assert(front.hp < 1e6);
+      hits.push(behind.hp < 1e6);
+    }
+    assert.deepStrictEqual(
+      hits,
+      hits.map((_, i) => i % nth === nth - 1),
+    );
+    p.w.mop = 6;
+    p.cd.mop = 0;
+    step();
+    assert(wet > WEAPONS.MOP.wet);
+    assert.strictEqual(game.wet[0].n, wet);
+    test.S.tiers = {};
+  },
+  'Highest tier: every third throw of the desk bell bursts once more, the gong too'() {
+    const { master, foe } = mastery(),
+      { nth, more } = SPECIALS.bell;
+    for (const [level, rings] of [
+      [1, 1],
+      [6, WEAPONS.BELL.rings],
+    ]) {
+      const p = master('bell');
+      p.w.bell = level;
+      foe('binder', 80);
+      const left = [];
+      for (let i = 0; i < nth * 2; i++) {
+        test.bells.length = 0;
+        p.cd.bell = 0;
+        step();
+        p.cd.bell = 1e6;
+        assert(test.bells.every((q) => q.left === test.bells[0].left));
+        left.push(test.bells[0].left);
+      }
+      assert.deepStrictEqual(
+        left,
+        left.map((_, i) => rings + (i % nth === nth - 1 ? more : 0)),
+      );
+      /* the last throw had one more, all bells are gone in the end */
+      run(WEAPONS.BELL.fly + WEAPONS.BELL.last + (rings + more) * WEAPONS.BELL.again + 0.5);
+      assert.strictEqual(test.bells.length, 0);
+    }
+    test.S.tiers = {};
   },
   'Highest tier: runs with every weapon and variant, normal and promoted'() {
     const { S } = test,
