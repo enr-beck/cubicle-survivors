@@ -232,6 +232,8 @@ export default {
       briefcase: 'Every enemy hit on the way out adds 5% damage on the way back, 60% at most.',
       sticky: 'When a note defeats somebody, a new one flies on to a neighbour.',
       fan: 'Every fourth gust briefly freezes enemies. The air conditioning freezes them for longer.',
+      duck: 'Every fifth squeak reaches almost twice as far.',
+      pen: 'Every tenth hit of the trail deals triple damage.',
       mop: 'Every fourth swing goes all the way round. The wet floor of the Floor Polisher lasts longer.',
       bell: 'Every third throw rings and bursts one more time.',
     },

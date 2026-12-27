@@ -237,6 +237,8 @@ export default {
       briefcase: 'Chaque ennemi touché à l’aller ajoute 5 % de dégâts au retour, 60 % au maximum.',
       sticky: 'Quand un pense-bête élimine un ennemi, un nouveau s’envole vers un voisin.',
       fan: 'Une bourrasque sur quatre gèle brièvement les ennemis. La climatisation les gèle plus longtemps.',
+      duck: 'Un couinement sur cinq porte presque deux fois plus loin.',
+      pen: 'Une fois sur dix, la traînée inflige le triple de dégâts.',
       mop: 'Un coup sur quatre fait le tour complet. Le sol mouillé de la cireuse dure plus longtemps.',
       bell: 'Un lancer sur trois sonne et éclate une fois de plus.',
     },

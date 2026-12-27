@@ -235,6 +235,8 @@ export default {
         'Cada enemigo alcanzado a la ida suma un 5 % de daño a la vuelta, como máximo un 60 %.',
       sticky: 'Si una nota derrota a alguien, otra nueva vuela hacia un vecino.',
       fan: 'Cada cuarta ráfaga congela brevemente a los enemigos. El aire acondicionado los congela más tiempo.',
+      duck: 'Cada quinto graznido llega casi el doble de lejos.',
+      pen: 'Cada décimo golpe del rastro hace el triple de daño.',
       mop: 'Cada cuarta pasada da la vuelta completa. El suelo mojado de la pulidora dura más.',
       bell: 'Cada tercer lanzamiento suena y revienta una vez más.',
     },

@@ -5,6 +5,7 @@ import { PAINT } from '../data/weapons.js';
 import { durationFactor, game, mulC, rangeFactor } from '../state.js';
 import { sfx } from '../sound.js';
 import { hit, near } from './combat.js';
+import { nthUse, special } from './specials.js';
 
 /* Area of a closed line in square pixels */
 const area = (points) =>
@@ -68,6 +69,7 @@ function draw(d, r, t, evo) {
 /* The whole trail hurts at the same moment, everyone in it once */
 export function paintTrail(dt, [d, cd, reach, duration], evo) {
   for (const o of game.ink) o.t -= dt;
+  if (game.special.flash > 0) game.special.flash -= dt;
   for (const o of game.fills) o.t -= dt;
   game.ink = game.ink.filter((o) => o.t > 0);
   game.fills = game.fills.filter((o) => o.t > 0);
@@ -79,6 +81,12 @@ export function paintTrail(dt, [d, cd, reach, duration], evo) {
     near(o.x, o.y, o.r, (e) => {
       if (!(e.under > 0) && hypot(e.x - o.x, e.y - o.y) < o.r + e.r * 0.6) soaked.add(e);
     });
+  /* pulses that hit nobody don't count */
+  const strong = soaked.size > 0 && nthUse('pen');
+  if (strong) {
+    d *= special('pen').dmg;
+    game.special.flash = special('pen').show;
+  }
   for (const e of soaked) {
     /* wet paint is sticky, bosses are too heavy for that */
     if (!e.f.boss) e.slow = max(e.slow, PAINT.slow);

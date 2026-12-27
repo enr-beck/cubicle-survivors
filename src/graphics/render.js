@@ -2622,6 +2622,12 @@ function drawPaint() {
       0,
     );
   });
+  /* the strong hit of the highest tier */
+  if (game.special.flash > 0) {
+    g.globalAlpha = 0.7;
+    g.fillStyle = '#fff';
+    blob(ink, 0);
+  }
   /* wet shine */
   g.globalAlpha = 0.35;
   g.fillStyle = '#fff';

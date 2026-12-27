@@ -3863,6 +3863,48 @@ const CHECKS = {
         }
       }
     }
+    /* duck: the fifth squeak also reaches whoever stands too far away for the others */
+    {
+      const p = master('duck');
+      const [, , , reach] = weaponLevel('duck', 1);
+      foe('binder', 60);
+      const { nth, reach: times } = SPECIALS.duck;
+      const loud = [];
+      for (let i = 0; i < 6000 && loud.length < 2 * nth; i++) {
+        game.foes[0].hp = 1e6;
+        const [q] = game.ducks;
+        if (q) q.R = 0;
+        test.update(1 / 60);
+        if (game.ducks[0]?.R) loud.push(game.ducks[0].R / (reach * rangeFactor()));
+      }
+      loud.forEach((x, i) =>
+        assert(Math.abs(x - ((i + 1) % nth ? 1 : times)) < 1e-9, `squeak ${i}`),
+      );
+      assert.strictEqual(loud.length, 2 * nth);
+    }
+    /* pen: the tenth hit of the trail is stronger, pulses without an enemy don't count */
+    {
+      const p = master('pen');
+      p.cd.pen = 0;
+      run(2);
+      assert(game.ink.length);
+      assert(!game.special.pen);
+      const { crit } = BASE;
+      /* no critical hits, they would double the damage by chance */
+      BASE.crit = -100;
+      const e = foe('binder', 0);
+      const { nth, dmg } = SPECIALS.pen;
+      const hits = [];
+      for (let i = 0; i < 6000 && hits.length < nth; i++) {
+        Object.assign(e, { x: p.x, y: p.y, hp: 1e6 });
+        p.hp = p.maxHp;
+        test.update(1 / 60);
+        if (e.hp < 1e6) hits.push(1e6 - e.hp);
+      }
+      BASE.crit = crit;
+      assert.strictEqual(hits.length, nth);
+      hits.forEach((d, i) => assert(Math.abs(d / hits[0] - (i === nth - 1 ? dmg : 1)) < 1e-6));
+    }
     test.S.tiers = {};
   },
   'Languages: all have the same texts'() {

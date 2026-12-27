@@ -4,6 +4,7 @@ import { DUCK } from '../data/weapons.js';
 import { game, mulC, rangeFactor } from '../state.js';
 import { sfx } from '../sound.js';
 import { hit, near, shielded } from './combat.js';
+import { nthUse, special } from './specials.js';
 
 /* Nearest enemy to the duck that is close enough to the player. Those another duck is after and those who would only
    be hit on the shield come last. */
@@ -72,7 +73,7 @@ export function huntDucks(dt, load, [count, d, cd, reach], { evo, fast = 1, size
       if (abs(x) > 4) q.fx = x < 0 ? -1 : 1;
     } else if (!q.e) q.walk = 0;
     if (!q.e || q.cd > 0 || hypot(q.e.x - q.x, q.e.y - q.y) > gap + 6) return;
-    squeak(q, d, reach * rangeFactor());
+    squeak(q, d, reach * rangeFactor() * (nthUse('duck') ? special('duck').reach : 1));
     q.cd = cd * mulC();
     q.e = null;
     loud = true;

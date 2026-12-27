@@ -59,6 +59,8 @@ One weapon needs 80 material, so about 8 wins. All 15 need about 120 and are mea
 | Briefcase | Sealing wax | Gold leaf | Every enemy hit on the way out adds 5% damage on the way back, 60% at most. |
 | Sticky Notes | Gold leaf | Motor oil | A burst that defeats someone sends one new note to a neighbour. Those don't spread again. |
 | Fan | Parcel tape | Motor oil | Every fourth gust freezes for half a second. The air conditioning freezes for 1.5 seconds. |
+| Rubber Duck | Stainless steel | Motor oil | Every fifth squeak has 1.8 times the radius. |
+| Graphics Pen | Parcel tape | Sealing wax | Every tenth hit of the trail deals triple damage and the trail flashes white. |
 
 - **First material early:** The four weapons everyone has from the beginning start with paper clips, so tier I is possible from the first floor.
 - **Bosses** are neither pinned, confused nor frozen, as with the existing status effects.
@@ -91,5 +93,5 @@ The ring is one shared attack for all bosses, so none of them needs its own.
 ## Pull requests
 1. **Materials (done):** find spots, bosses, display, saving, bot.
 2. **Tiers I and II (done)** for all weapons, with the selection in the HR office.
-3. **Tier III (done),** the 13 effects, measured one by one.
+3. **Tier III (done),** the effects, measured one by one.
 4. **Stress 6 to 8,** measured with everything before.

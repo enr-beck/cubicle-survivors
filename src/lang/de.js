@@ -236,6 +236,8 @@ export default {
         'Jeder Gegner auf dem Hinweg bringt 5 % mehr Schaden auf dem Rückweg, höchstens 60 %.',
       sticky: 'Besiegt ein Zettel jemanden, fliegt ein neuer zum Nachbarn weiter.',
       fan: 'Jeder vierte Windstoß friert Gegner kurz ein. Die Klimaanlage friert länger ein.',
+      duck: 'Jedes fünfte Quietschen reicht fast doppelt so weit.',
+      pen: 'Jeder zehnte Treffer der Farbspur macht dreifachen Schaden.',
       mop: 'Jeder vierte Wischer geht ganz herum. Der nasse Boden der Bohnermaschine bleibt länger liegen.',
       bell: 'Jeder dritte Wurf klingelt und platzt einmal öfter.',
     },
