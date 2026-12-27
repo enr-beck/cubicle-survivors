@@ -18,6 +18,8 @@ import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
 import { throwNote, untagged } from './sticky.js';
 import { blow } from './fan.js';
+import { huntDucks } from './duck.js';
+import { paintTrail } from './paint.js';
 import { swing } from './mop.js';
 import { throwBell } from './bell.js';
 import { muzzleFlash } from './debris.js';
@@ -74,6 +76,14 @@ export function fire(dt) {
         game.p.lasT = s[3] * durationFactor();
         game.p.cd[k] = game.p.lasT + weaponPause(k) * mulC();
       }
+      continue;
+    }
+    if (k === 'duck') {
+      huntDucks(dt, load, s, { ...variant, evo });
+      continue;
+    }
+    if (k === 'pen') {
+      paintTrail(dt, s, evo);
       continue;
     }
     if (game.p.cd[k] > 0) continue;

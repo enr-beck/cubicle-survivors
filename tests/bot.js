@@ -17,6 +17,8 @@
     briefcase: 'filecart',
     sticky: 'highlighter',
     fan: 'cord',
+    duck: 'energydrink',
+    pen: 'approval',
     mop: 'wetsign',
     bell: 'badge',
   };

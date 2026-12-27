@@ -228,22 +228,6 @@ export const BADGES = {
       '#ffd94a',
     );
   },
-  /* Padlock with a new password */
-  hacker: (c) => {
-    for (const [w, color] of [
-      [10, INK],
-      [5, '#c9d3e0'],
-    ]) {
-      c.save();
-      c.lineWidth = w;
-      c.strokeStyle = color;
-      c.stroke(new Path2D('M-11-30L-11-40Q-11-50 0-50Q11-50 11-40L11-30'));
-      c.restore();
-    }
-    box(c, -23, -33, 46, 29, 5, '#ffd94a');
-    box(c, -18, -24, 36, 12, 2, '#fff');
-    for (const x of [-11, -3.7, 3.7, 11]) dot(c, x, -18, 2.5, INK);
-  },
   /* Ticket with a number */
   queue: (c) => {
     c.save();
@@ -255,38 +239,6 @@ export const BADGES = {
     c.lineWidth = 5;
     c.stroke(new Path2D('M-9-2L-4-6L-4 14M5-6L13-6L6 14'));
     c.restore();
-  },
-  /* empty plate with cutlery */
-  canteen: (c) => {
-    dot(c, 0, -28, 17, '#fff', true);
-    dot(c, 0, -28, 10, '#e4e9f2');
-    for (const [x, y] of [
-      [-4, -25],
-      [3, -31],
-      [4, -23],
-    ])
-      dot(c, x, y, 1.6, '#a8672f');
-    for (const [w, color] of [
-      [6.5, INK],
-      [2.5, '#c9d3e0'],
-    ]) {
-      line(
-        c,
-        [
-          [-23, -40],
-          [-23, -8],
-        ],
-        w,
-        color,
-      );
-      c.save();
-      c.lineWidth = w;
-      c.strokeStyle = color;
-      c.stroke(new Path2D('M-26.5-50L-26.5-42Q-23-37-19.5-42L-19.5-50'));
-      c.restore();
-    }
-    curl(c, '#c9d3e0', 'M21-52Q28-44 26-27L21-27Z');
-    box(c, 20.5, -27, 5, 20, 2, '#4b4562');
   },
   /* Plunger */
   tube: (c) => {

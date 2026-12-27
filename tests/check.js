@@ -100,7 +100,9 @@ const { conditions } = await import('../src/leaderboard.js');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
 const { parseChangelog, entryHtml } = await import('../src/changelog.js');
-const { BASE, critChance, game, mulD, pushFactor, rangeFactor } = await import('../src/state.js');
+const { BASE, bossFactor, critChance, game, mulD, pushFactor, rangeFactor } =
+  await import('../src/state.js');
+const { rollPause } = await import('../src/game/roll.js');
 const { traits } = await import('../src/ui/traits.js');
 const { explain, promotionHint } = await import('../src/ui/equipment.js');
 const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
@@ -122,7 +124,9 @@ const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPau
   await import('../src/game/variants.js');
 const { afflict } = await import('../src/game/status.js');
 const { fire } = await import('../src/game/attacks.js');
-const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
+const { PROMOTION, SLOW, promote, shatter, slowed, updateBits } =
+  await import('../src/game/debris.js');
+const { daylight, WINDOWLESS } = await import('../src/graphics/daylight.js');
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
@@ -1094,6 +1098,152 @@ const CHECKS = {
     for (const o of [WEAPONS.WEAP.fan, WEAPONS.PASS.cord])
       assert.strictEqual(o.requires, achievement);
   },
+  'Rubber duck: it waddles to enemies on its own and squeaks, everyone around is hurt'() {
+    const p = startAs('developer');
+    p.inv = 1e6;
+    const foe = (x, y) => Object.assign(spawn('binder', x, y), { v: 0, hp: 1e6, mh: 1e6 }),
+      [near1, near2, far] = [foe(200, 0), foe(200, 40), foe(-900, 0)];
+    p.w = { duck: 1 };
+    step();
+    assert.strictEqual(test.ducks.length, 1);
+    /* it takes a moment to get there */
+    assert.strictEqual(near1.hp, 1e6);
+    run(1.2);
+    assert(near1.hp < 1e6 && near2.hp < 1e6);
+    assert.strictEqual(far.hp, 1e6);
+    /* without enemies nearby it comes back */
+    near1.dead = near2.dead = 1;
+    run(3);
+    const [q] = test.ducks;
+    assert(Math.hypot(q.x - p.x, q.y - p.y) < WEAPONS.DUCK.home + 10);
+    /* and it is there again after a lift or a revolving door */
+    p.x += 3000;
+    step();
+    assert(Math.hypot(q.x - p.x, q.y - p.y) < WEAPONS.DUCK.home + 10);
+  },
+  'Rubber duck: several ducks go for different enemies, the squad has more of them'() {
+    const p = startAs('developer');
+    p.inv = 1e6;
+    for (const [x, y] of [
+      [250, 0],
+      [-250, 0],
+      [0, 250],
+    ])
+      Object.assign(spawn('binder', x, y), { v: 0, hp: 1e6, mh: 1e6 });
+    p.w = { duck: 5 };
+    step();
+    assert.strictEqual(new Set(test.ducks.map((q) => q.e)).size, 3);
+    p.w = { duck: 6 };
+    step();
+    assert.strictEqual(test.ducks.length, WEAPONS.WEAP.duck.s[5][0]);
+    draw(1);
+    test.reset();
+    assert.strictEqual(test.ducks.length, 0);
+  },
+  'Graphics pen: only walking leaves a trail, it hurts enemies at once and dries up'() {
+    const p = startAs('designer');
+    p.inv = 1e6;
+    p.w = { pen: 1 };
+    run(1);
+    /* only the spot under the player */
+    assert.strictEqual(test.ink.length, 1);
+    /* a dab every few pixels, also along long steps */
+    step();
+    for (let i = 0; i < 10; i++) {
+      p.x += 30;
+      step();
+    }
+    const { duration, reach, dmg } = Object.fromEntries(
+      weaponValues('pen').map((o) => [o.field, o.value]),
+    );
+    assert(test.ink.length >= 24, test.ink.length);
+    assert.strictEqual(test.ink[0].r, reach);
+    p.cd.pen = 1e6;
+    const e = Object.assign(spawn('binder', p.x - 100, p.y), { v: 0, hp: 1e6, mh: 1e6 }),
+      beside = Object.assign(spawn('binder', p.x - 200, p.y + 100), { v: 0, hp: 1e6, mh: 1e6 });
+    step();
+    p.cd.pen = 0;
+    step();
+    /* once, no matter how many dabs it stands in */
+    assert(e.hp < 1e6 && e.hp >= 1e6 - 2 * dmg - 1e-6, e.hp);
+    assert.strictEqual(beside.hp, 1e6);
+    run(duration + 0.1);
+    assert(test.ink.length <= 1);
+  },
+  'Fill tool: a closed loop hits everyone inside once, walking back and forth fills nothing'() {
+    const p = startAs('designer');
+    p.inv = 1e6;
+    const walkTo = (x, y) => {
+        const n = Math.ceil(Math.hypot(x - p.x, y - p.y) / 10),
+          [dx, dy] = [(x - p.x) / n, (y - p.y) / n];
+        for (let i = 0; i < n; i++) {
+          p.x += dx;
+          p.y += dy;
+          p.cd.pen = 1e6;
+          fire(1 / 60);
+        }
+      },
+      square = () => {
+        for (const o of [
+          [200, 0],
+          [200, 200],
+          [0, 200],
+          [0, 0],
+        ])
+          walkTo(...o);
+      };
+    const [inside, outside] = [
+      [100, 100],
+      [300, 100],
+    ].map((o) => Object.assign(spawn('binder', ...o), { hp: 1e6, mh: 1e6 }));
+    p.w = { pen: 5 };
+    Object.assign(p, { x: 0, y: 0 });
+    square();
+    assert.strictEqual(test.fills.length, 0);
+    p.w = { pen: 6 };
+    game.ink = [];
+    walkTo(200, 0);
+    walkTo(0, 0);
+    assert.strictEqual(test.fills.length, 0);
+    game.ink = [];
+    square();
+    assert.strictEqual(test.fills.length, 1);
+    const hits = (1e6 - inside.hp) / (weaponLevel('pen', 6)[0] * WEAPONS.PAINT.fill);
+    assert(Math.abs(hits - 1) < 0.01 || Math.abs(hits - 2) < 0.01, hits);
+    assert.strictEqual(outside.hp, 1e6);
+    draw(1);
+  },
+  'Energy drink and print approval: the roll recharges sooner, bosses take more damage'() {
+    const p = startAs('hero'),
+      before = rollPause();
+    p.p = { energydrink: 5, approval: 5 };
+    const { roll } = WEAPONS.PASS.energydrink.gives,
+      { bossDmg } = WEAPONS.PASS.approval.gives;
+    assert(Math.abs(rollPause() / before - (1 + (5 * roll) / 100)) < 1e-9);
+    assert(Math.abs(bossFactor() - (1 + (5 * bossDmg) / 100)) < 1e-9);
+    /* the weakest of many hits is none that is critical */
+    const lost = (k, src) => {
+      const e = spawn(k, 300, 0);
+      return Math.min(
+        ...Array.from({ length: 60 }, () => {
+          e.hp = e.mh = 1e6;
+          hit(e, 100, src);
+          return 1e6 - e.hp;
+        }),
+      );
+    };
+    assert(Math.abs(lost('manager', 'stapler') - 100 * bossFactor()) < 1e-6);
+    assert(Math.abs(lost('binder', 'stapler') - 100) < 1e-6);
+    /* only weapons, not what enemies do to each other */
+    assert(Math.abs(lost('manager', 'virus') - 100) < 1e-6);
+  },
+  'Weapons: hacker and head cook unlock the rubber duck and the graphics pen with their gear'() {
+    assert.strictEqual(CAREER.ACHIEVEMENTS.hacker.w, 'duck');
+    assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.canteen.achievement].w, 'pen');
+    for (const k of ['duck', 'pen'])
+      for (const o of [WEAPONS.WEAP[k], WEAPONS.PASS[WEAPONS.WEAP[k].mate]])
+        assert.strictEqual(CAREER.ACHIEVEMENTS[o.requires].w, k);
+  },
   'Critical hits: highlighter and project manager make them more frequent'() {
     const chance = (character, highlighter) => {
       startAs(character).p = highlighter ? { highlighter } : {};
@@ -1708,6 +1858,8 @@ const CHECKS = {
                 'plants',
                 'cases',
                 'notes',
+                'ducks',
+                'ink',
                 'swings',
                 'bells',
               ],
@@ -3632,6 +3784,29 @@ const CHECKS = {
     assert(Math.abs(real - SLOW.last) < 0.03, real);
     assert.strictEqual(slowed(1 / 60), 1 / 60);
   },
+  'Effects: the promotion of every weapon can be drawn, one at a time, and then goes away'() {
+    try {
+      for (const level of EFFECT_LEVELS) {
+        settings.effects = level;
+        for (const k in WEAPONS.WEAP) {
+          startIdle();
+          promote('mugs');
+          promote(k);
+          assert.deepStrictEqual(
+            game.flares.map((o) => o.weapon),
+            [k],
+          );
+          for (let t = 0; t < PROMOTION.last + 0.1; t += 0.1) {
+            draw(1);
+            updateBits(0.1);
+          }
+          assert.strictEqual(game.flares.length, 0, level + '/' + k);
+        }
+      }
+    } finally {
+      settings.effects = null;
+    }
+  },
   'Languages: the result of the daily shift appears in the selected language'() {
     const shift = { d: '2027-03-03', p: 6543, n: 3, run: { t: 490, k: 1234, won: true, n: 2 } };
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: JSON.stringify({ shift }) }).shift, shift);
@@ -5265,6 +5440,28 @@ const CHECKS = {
       assert(starts.size > 1, place);
       const last = tracks[0];
       for (let i = 0; i < 60; i++) assert.notStrictEqual(shuffle(tracks, last)[0], last);
+    }
+  },
+  'Daylight: it moves smoothly with the clock on every floor, the sun only shines through windows'() {
+    for (const place of Object.keys(DAYS.PLACES)) {
+      let before = daylight(place, 0);
+      for (let t = 0; t <= 1200; t++) {
+        const now = daylight(place, t),
+          { tint, dim, evening, sun } = now;
+        assert(tint.length === 3 && tint.every((v) => v >= 130 && v <= 255), `${place} ${t}`);
+        assert(dim >= 0 && dim <= 1 && evening >= 0 && evening <= 1, `${place} ${t}`);
+        assert(
+          tint.every((v, i) => Math.abs(v - before.tint[i]) <= 3),
+          `${place}: jump at ${t}`,
+        );
+        assert.strictEqual(!!sun, !WINDOWLESS.includes(place) && t < 540, `${place} ${t}`);
+        if (sun && before.sun) {
+          assert(sun.strength >= 0 && sun.strength <= 1 && sun.length > 0, `${place} ${t}`);
+          assert(Math.abs(sun.slant - before.sun.slant) < 0.02, `${place}: sun jumps at ${t}`);
+          assert(sun.slant <= before.sun.slant, `${place}: the sun moves back at ${t}`);
+        }
+        before = now;
+      }
     }
   },
   async 'The bot plays a day to the end on all floors and in all languages without crashing'() {

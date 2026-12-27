@@ -114,6 +114,8 @@ export default {
     kills: (kills) => kills + ' erledigt',
     weapons: 'Waffen',
     gear: 'Ausstattung',
+    /* Stamp on a super weapon, short */
+    promoted: 'Befördert',
   },
   /* Sidebar when picking and pausing */
   equipment: {
@@ -284,6 +286,10 @@ export default {
     flags: { name: 'Seitenmarker', text: 'Viele kleine Zettel, die schneller platzen.' },
     handheld: { name: 'Handventilator', text: 'Pustet schwach, dafür fast ununterbrochen.' },
     windmachine: { name: 'Windmaschine', text: 'Seltene Böen, die den ganzen Raum leerfegen.' },
+    ducklings: { name: 'Entenküken', text: 'Doppelt so viele, dafür noch ganz klein.' },
+    giantduck: { name: 'Riesenente', text: 'Watschelt ran und quietscht selten, aber gewaltig.' },
+    fineliner: { name: 'Fineliner', text: 'Dünner Strich, der kräftig wehtut.' },
+    broadbrush: { name: 'Breitpinsel', text: 'Breite Spur, die etwas schneller trocknet.' },
     broom: { name: 'Besen', text: 'Kehrt weiter und fegt Gegner kräftig zur Seite.' },
     duster: { name: 'Staubwedel', text: 'Wedelt doppelt so oft, kitzelt aber eher.' },
     cowbell: { name: 'Kuhglocke', text: 'Seltener, dafür im ganzen Stockwerk zu hören.' },
@@ -1027,6 +1033,20 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       evolvedText:
         'Eisige Windstöße, die Gegner kurz einfrieren. Wer hat hier 16 Grad eingestellt?',
     },
+    duck: {
+      name: 'Gummiente',
+      evolved: 'Entenschwarm',
+      units: ['Ente', 'Enten'],
+      text: 'Watschelt selbst zu den Gegnern und quietscht sie an.',
+      evolvedText: 'Ein ganzer Schwarm auf Fehlersuche. Jede Ente findet ihren Bug.',
+    },
+    pen: {
+      name: 'Grafikstift',
+      evolved: 'Füllwerkzeug',
+      text: 'Zieht beim Laufen eine klebrige Farbspur, die Gegner bremst und ihnen schadet.',
+      evolvedText:
+        'Lauf im Kreis: Schließt sich die Spur, füllt sich die Fläche und trifft alle darin.',
+    },
     mop: {
       name: 'Wischmopp',
       evolved: 'Bohnermaschine',
@@ -1058,7 +1078,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     },
     wateringcan: {
       name: 'Gießkanne',
-      text: 'Laser, Pfützen, Pflanzen, Haftnotizen, Ventilatoren, Wischmopps, Klingeln und Rundmails reichen 8 % weiter.',
+      text: 'Waffen mit Flächenwirkung reichen 8 % weiter, zum Beispiel Laser, Pfützen und Rundmails.',
     },
     magazine: {
       name: 'Ersatzmagazin',
@@ -1075,6 +1095,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     cord: {
       name: 'Verlängerungskabel',
       text: 'Alle Waffen stoßen Gegner 15 % weiter zurück.',
+    },
+    energydrink: {
+      name: 'Energydrink',
+      text: 'Die Ausweichrolle lädt 7 % schneller.',
+    },
+    approval: {
+      name: 'Druckfreigabe',
+      text: 'Alle Waffen machen 9 % mehr Schaden an Bossen.',
     },
     wetsign: {
       name: 'Warnschild „Rutschgefahr“',
@@ -1115,6 +1143,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Haustechnikerin',
       text: 'Startet mit dem Ventilator. Ans Thermostat darf sonst niemand.',
     },
+    developer: {
+      name: 'Entwickler',
+      text: 'Startet mit der Gummiente. Auf seinem Rechner läuft es.',
+    },
+    designer: {
+      name: 'Grafikerin',
+      text: 'Startet mit dem Grafikstift. Das Logo wird nicht größer.',
+    },
     cleaner: {
       name: 'Reinigungskraft',
       text: 'Startet mit dem Wischmopp. Hier wurde gerade erst gewischt!',
@@ -1133,6 +1169,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     cd: (n) => n + ' % Ladezeit',
     range: (n) => n + ' % Flächenreichweite',
     push: (n) => n + ' % Rückstoß',
+    bossDmg: (n) => n + ' % Schaden an Bossen',
     mag: (n) => n + ' % Sammelweite',
     xp: (n) => n + ' % Erfahrung',
     pay: (n) => n + ' % Gehalt',
@@ -1197,6 +1234,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       duration: 'Wirkdauer',
       size: 'Geschossgröße',
       push: 'Rückstoß',
+      bossDmg: 'Schaden an Bossen',
       pierce: 'Extratreffer je Geschoss',
       blasterShots: 'Extraschüsse Blaster',
       shots: 'Extraschüsse Tacker, Gummi',

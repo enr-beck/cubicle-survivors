@@ -196,6 +196,37 @@ export const WEAP = {
       [4, 40, 0.8, 290, 95],
     ],
   },
+  /* cd: seconds between two squeaks of the same duck, reach: radius of the squeak, see DUCK */
+  duck: {
+    i: 'duck',
+    mate: 'energydrink',
+    requires: 'hacker',
+    fields: ['count', 'dmg', 'cd', 'reach'],
+    s: [
+      [1, 24, 0.8, 58],
+      [1, 33, 0.75, 64],
+      [2, 33, 0.72, 66],
+      [2, 44, 0.7, 72],
+      [3, 50, 0.66, 78],
+      [8, 56, 0.6, 86],
+    ],
+  },
+  /* cd: seconds between two hits of the whole trail, reach: half its width, duration: until the paint is dry.
+     The super weapon fills closed loops, see PAINT. */
+  pen: {
+    i: 'pen',
+    mate: 'approval',
+    requires: 'canteen',
+    fields: ['dmg', 'cd', 'reach', 'duration'],
+    s: [
+      [17, 0.4, 28, 3],
+      [24, 0.4, 31, 3.4],
+      [32, 0.38, 34, 3.8],
+      [43, 0.36, 38, 4.2],
+      [55, 0.34, 42, 4.6],
+      [68, 0.3, 48, 6],
+    ],
+  },
   /* A swing in a half circle, the super weapon goes all the way round and leaves a wet floor, see MOP. */
   mop: {
     i: 'mop',
@@ -235,6 +266,8 @@ export const EI = {
   briefcase: 'trolley',
   sticky: 'paperchaos',
   fan: 'aircon',
+  duck: 'duckswarm',
+  pen: 'filltool',
   mop: 'polisher',
   bell: 'gong',
 };
@@ -248,6 +281,31 @@ export const STICKY = { range: 460, speed: 520, fuse: 1.2, spread: 2, far: 170, 
 /* Gusts of the fan: how fast they blow outwards and half the angle of the cone in radians. The air conditioning
    freezes for freeze seconds, after thawing an enemy cannot be frozen again for immune seconds. */
 export const FAN = { speed: 620, half: 0.5, freeze: 1, immune: 2 };
+/* Rubber ducks: they hunt within range of the player at speed, those of the swarm faster by the factor hurry.
+   r: their radius, home: distance from the player at which they wait, lost: from here on they are brought back,
+   quack: seconds for which the squeak is visible */
+export const DUCK = {
+  range: 330,
+  speed: 270,
+  hurry: 1.35,
+  r: 12,
+  home: 46,
+  lost: 750,
+  quack: 0.25,
+};
+/* Trail of the graphics pen: a dab every step pixels, a jump starts a new trail. Fill tool: a loop of at least so many
+   dabs is closed when both ends are closer than snap and it encloses at least area square pixels. Everyone inside takes
+   fill times the damage, show: seconds for which the filled area is visible. slow: seconds for which a hit slows down. */
+export const PAINT = {
+  step: 12,
+  jump: 130,
+  least: 14,
+  snap: 30,
+  area: 9000,
+  fill: 4,
+  show: 0.7,
+  slow: 0.45,
+};
 /* Swing of the mop: seconds it takes and half its angle in radians. The floor polisher leaves a wet spot with this share
    of its reach as radius for wet seconds, whoever walks through it is slower. */
 export const MOP = { sweep: 0.2, half: 1.6, wetSize: 0.8, wet: 2.2 };
@@ -269,7 +327,7 @@ export const STATUS = {
    The rest is independent of the level. size: factor for how big the weapon is drawn and how far it hits,
    spread and flight: factors for the angle and the range of the confetti, circle: confetti in all directions,
    speed: factor for how fast the chair rolls, aims: the bursts go to the nearest enemy instead of the way you walk,
-   fuse: factor for the seconds until a note bursts. */
+   fuse: factor for the seconds until a note bursts, fast: factor for the speed of the ducks. */
 export const VARIANT_PRICE = 300;
 export const VARIANTS = {
   stapler: {
@@ -344,6 +402,14 @@ export const VARIANTS = {
     handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.48, reach: 0.8, push: 0.5 } },
     windmachine: { c: '#d9a04a', times: { cd: 1.6, dmg: 1.1, reach: 1.15, push: 1.6 } },
   },
+  duck: {
+    ducklings: { c: '#f0a040', times: { count: 2, dmg: 0.55, reach: 0.8 }, size: 0.7 },
+    giantduck: { c: '#5b8bd0', times: { dmg: 1.6, cd: 1.5, reach: 1.3 }, size: 1.45 },
+  },
+  pen: {
+    fineliner: { c: '#3d8ac4', times: { dmg: 1.45, reach: 0.65 } },
+    broadbrush: { c: '#e0604a', times: { dmg: 0.8, reach: 1.45, duration: 0.85 } },
+  },
   mop: {
     broom: { c: '#d9a04a', times: { reach: 1.25, push: 1.8, dmg: 0.85, cd: 1.15 } },
     duster: { c: '#a06ac8', times: { cd: 0.5, dmg: 0.56, reach: 0.9, push: 0.5 } },
@@ -354,8 +420,8 @@ export const VARIANTS = {
   },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
-   push (knockback of all weapons), crit (chance) and foeSlow (speed of enemies within NEARBY),
-   hitPause in seconds,
+   push (knockback of all weapons), roll (recharging the dodge roll), bossDmg (damage to bosses), crit (chance)
+   and foeSlow (speed of enemies within NEARBY), hitPause in seconds,
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
@@ -398,6 +464,16 @@ export const PASS = {
     i: 'cord',
     gives: { push: 15 },
     requires: 'update',
+  },
+  energydrink: {
+    i: 'energydrink',
+    gives: { roll: -7 },
+    requires: 'hacker',
+  },
+  approval: {
+    i: 'approval',
+    gives: { bossDmg: 9 },
+    requires: 'canteen',
   },
   wetsign: {
     i: 'wetsign',
