@@ -164,7 +164,7 @@ export function ask(e) {
 /* Only whoever is in the field with the right answer when time is up gets away with it */
 export function updateQuestion(dt) {
   const q = game.question,
-    { last, w, dm, foeDm } = APPRAISAL.question,
+    { last, w, dm, foeDm, r, push } = APPRAISAL.question,
     { p } = game;
   if (!q) return;
   const before = q.t;
@@ -178,6 +178,11 @@ export function updateQuestion(dt) {
     if (!e.f.boss && inField(wrong, e)) hit(e, foeDm, 'appraisal');
   });
   if (q.passed) {
+    near(p.x, p.y, r, (e) => {
+      const l = hypot(e.x - p.x, e.y - p.y) || 1;
+      if (!e.f.boss && l < r)
+        hit(e, foeDm, 'appraisal', ((e.x - p.x) / l) * push, ((e.y - p.y) / l) * push);
+    });
     q.by.tired = APPRAISAL.speechless;
     q.by.act += APPRAISAL.speechless;
     talk(q.by, texts.appraisalTalk.speechless);

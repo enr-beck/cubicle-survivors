@@ -487,7 +487,9 @@ const CHECKS = {
       run(0.15);
       assert.strictEqual(boss.tired > 0, place === 'right');
       assert.strictEqual(p.hp <= 1e6 - question.dm, place !== 'right', place);
-      assert(foes[0].hp === health[0] && foes[1].hp < health[1]);
+      /* the right answer also gets rid of whoever is close */
+      assert.strictEqual(foes[0].hp < health[0], place === 'right');
+      assert(foes[1].hp < health[1]);
       run(question.last);
       assert.strictEqual(game.question, null);
       if (place !== 'right') continue;
