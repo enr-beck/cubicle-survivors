@@ -19,6 +19,7 @@ import { show } from '../ui/screens.js';
 import { offer } from '../ui/offers.js';
 import { slots } from '../ui/equipment.js';
 import { chosenVariant } from './variants.js';
+import { leftAtHome } from './packing.js';
 import { boughtTier } from './tiers.js';
 import { currentStress } from './stress.js';
 import { startGoal } from './goals.js';
@@ -76,7 +77,8 @@ export function reset(d, marathon = false) {
   game.rolls = 3 + extraRolls();
   /* Everyone may dismiss once, also in the daily shift */
   game.vetoes = 1 + extraVetoes();
-  game.banned = [];
+  /* Weapons left at home count as dismissed, the daily shift is the same for everyone */
+  game.banned = d ? [] : leftAtHome();
   const mh = game.character.hp + fromShop('cushion');
   game.p = {
     k: h.character,

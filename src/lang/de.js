@@ -82,6 +82,8 @@ export default {
     stressHint:
       'Jede Stufe behält die Nachteile der vorigen. Ein Sieg öffnet die nächste, in jedem Stockwerk einzeln.',
     goalTitle: 'Zielvereinbarung',
+    packing: 'Packliste',
+    choosePacking: 'Waffen auswählen',
     stakeLabel: 'Einsatz',
     shop: 'Büro-Shop',
     statistics: 'Statistik',
@@ -268,6 +270,22 @@ export default {
     goldleaf: 'Blattgold',
     oil: 'Motoröl',
     goldstamp: 'Goldene Stempel',
+  },
+  packing: {
+    hint: (n) =>
+      (n === 1
+        ? 'Eine Waffe darf zu Hause bleiben. Sie wird dir dann den ganzen Tag nicht angeboten.'
+        : 'Bis zu ' +
+          n +
+          ' Waffen dürfen zu Hause bleiben. Sie werden dir dann den ganzen Tag nicht angeboten.') +
+      ' Gilt nicht in der täglichen Schicht.',
+    locked: (n) => 'Öffnet, sobald du ' + n + ' Waffen freigeschaltet hast.',
+    atHome: (names) => 'Bleibt zu Hause: ' + names,
+    none: 'Alles kommt mit.',
+    count: (n, max) => n + ' von ' + max + ' zu Hause',
+    packed: 'Eingepackt',
+    home: 'Bleibt zu Hause',
+    own: 'Deine Startwaffe',
   },
   workshop: {
     title: (weapon) => 'Werkstatt: ' + weapon,

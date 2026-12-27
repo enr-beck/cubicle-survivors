@@ -3,7 +3,7 @@ import { max, floor, clamp } from './util.js';
 import { DAY_TYPES, PLACES, STRESS } from './data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
 import { FOE } from './data/foes.js';
-import { VARIANTS } from './data/weapons.js';
+import { PACKING, VARIANTS, WEAP } from './data/weapons.js';
 import { MATERIALS, TIERS, TIER_MATERIALS } from './data/materials.js';
 import { LOOKS } from './data/looks.js';
 import { GOALS, STAKES } from './data/goals.js';
@@ -60,6 +60,8 @@ export function loadCareer() {
     looks: { owned: [], outfit: '', floors: {} },
     /* variants of the starting weapons bought and the one chosen per weapon, see src/game/variants.js */
     variants: { owned: [], chosen: {} },
+    /* weapons that are not offered, see src/game/packing.js */
+    leftAtHome: [],
     /* materials collected, see src/game/materials.js */
     materials: {},
     /* tier per starting weapon, see src/game/tiers.js */
@@ -111,6 +113,10 @@ export function loadCareer() {
           S.variants.owned.push(id);
           if (chosen?.[weapon] === id) S.variants.chosen[weapon] = id;
         }
+      if (Array.isArray(o.leftAtHome))
+        S.leftAtHome = Object.keys(WEAP)
+          .filter((k) => o.leftAtHome.includes(k))
+          .slice(0, PACKING.max);
       for (const k in MATERIALS) {
         const n = floor(+o.materials?.[k]);
         /* 0 stays, it means that the material was collected before */

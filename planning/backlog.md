@@ -21,9 +21,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-## Packing list
-Before the shift, you deselect a few weapons that should not be offered. This is Claude's idea, left over from the better [cards when levelling up](decisions.md#cards-when-levelling-up), and it has not been commissioned. It needs another screen, so it comes later if at all.
-
 ## More alternating bosses
 In four floors two bosses take turns at 12:00, see [alternating bosses](decisions.md#alternating-bosses). Enrico wanted these four further ideas by Claude in the backlog (2026-12-27). None of them has been commissioned, names and attacks are suggestions. The final bosses stay as they are.
 

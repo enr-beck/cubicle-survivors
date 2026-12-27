@@ -154,7 +154,7 @@ export const game = {
   rerollCount: 0,
   eventRandom: random,
   rolls: 3,
-  /* Dismissing: how often it is still possible and what is no longer offered today */
+  /* Dismissing: how often it is still possible and what is no longer offered today, including weapons left at home */
   vetoes: 0,
   banned: [],
   lockT: 0,
@@ -239,7 +239,7 @@ export function outsideRun() {
   if (state === 'legal') state = game.legalFrom;
   if (state === 'ranking') state = game.rankingFrom;
   if (state === 'settings') state = game.settingsFrom;
-  return ['title', 'changelog', 'controls', 'shop', 'daily', 'marathon'].includes(state);
+  return ['title', 'changelog', 'controls', 'shop', 'packing', 'daily', 'marathon'].includes(state);
 }
 export const pl = (k) => game.p.p[k] || 0;
 /* Sum of a small bonus, see EXTRAS */
