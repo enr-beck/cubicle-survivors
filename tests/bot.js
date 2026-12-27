@@ -27,7 +27,8 @@
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.
      It sees the hot puddles and the steam jet of the coffee machine, the arms of the cable tangle, the cans of the
-     vending machine and where it falls, and the forklift.
+     vending machine and where it falls, the forklift, the chart of the consultants and everything the tow truck does.
+     It walks through the line between the consultants to end their healing.
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
      In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
@@ -57,6 +58,9 @@
       ),
     ...(s.arms || []).map((q) => ray(q, q.a, 350)),
     ...(s.foes || []).filter((e) => e.fall > 0).map((e) => ray(e, e.ang, 190)),
+    ...(s.foes || [])
+      .filter((e) => e.hook && !e.hook.back)
+      .map((e) => ray(e, e.hook.a, e.hook.len)),
     ...(s.scan
       ? [
           ray(
@@ -87,6 +91,9 @@
     ...(s.coins || []).filter((q) => q.t > 0),
     ...(s.clamps || []),
     ...(s.crates || []).filter((q) => q.t > 0),
+    ...(s.charts || []).filter((q) => q.t > 0),
+    ...(s.towed || []).filter((q) => q.t > 0),
+    ...s.foes.filter((e) => e.slam > 0),
     ...s.foes.flatMap((e) => (e.under > 0 ? e.holes : [])),
   ];
 
@@ -115,6 +122,14 @@
     if (convoy) {
       const y = convoy.y + convoy.free * 112 - p.y;
       return Math.abs(y) > 20 ? [0, Math.sign(y)] : null;
+    }
+    const { firm } = foes.find((e) => e.firm?.link) || {};
+    if (firm) {
+      const [one, two] = firm.members,
+        x = (one.x + two.x) / 2 - p.x,
+        y = (one.y + two.y) / 2 - p.y,
+        d = Math.hypot(x, y) || 1;
+      return d < 400 ? [x / d, y / d] : null;
     }
     const car = foes.find((e) => e.beams);
     if (car) {

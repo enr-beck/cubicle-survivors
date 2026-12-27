@@ -61,9 +61,9 @@ function rollButton() {
   });
 }
 
-/* Share of health left, for the board of all members together */
+/* Share of health left, for the board and the two consultants of all members together */
 const bossHealth = (e) => {
-  const all = e.board?.members || [e],
+  const all = (e.board || e.firm)?.members || [e],
     sum = (k) => all.reduce((n, o) => n + max(0, o[k]), 0);
   return sum('hp') / sum('mh');
 };

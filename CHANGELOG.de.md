@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.142] - 2026-12-27 05:37 UTC - Berater und Abschleppwagen
+
+### Neu
+- Chefetage: Um 12:00 wechselt sich die Unternehmensberatung jetzt mit dem Aktenvernichter ab. Bei halbem Leben teilt sie sich in zwei, die sich gegenseitig heilen, bis du durch die Linie zwischen ihnen läufst.
+- Tiefgarage: Um 12:00 wechselt sich der Abschleppwagen jetzt mit dem Kassenautomaten ab. Er wirft seinen Haken und zieht dich heran, eine Ausweichrolle befreit dich. Hinter Säulen und geparkten Autos erwischt er dich nicht.
+- Zwei Erfolge: „Mandat beendet“ und „Vom Haken gelassen“ bringen 225 € und 250 €.
+
+### Geändert
+- Boss-Marathon: Mit den beiden neuen warten jetzt neunundzwanzig Bosse.
+
 ## [0.1.141] - 2026-12-27 05:33 UTC - Betriebsarzt und Wachmann
 
 ### Neu
