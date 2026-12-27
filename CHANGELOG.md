@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
-## [0.1.127] - 2026-12-27
+## [0.1.128] - 2026-12-27
 
 ### Added
 - Cleaner: a new character with the Mop, a melee weapon that wipes enemies away in a half circle. Promoted, it becomes the Floor Polisher, which goes all the way round and leaves a wet floor that slows enemies down. You unlock the weapon by defeating the dishwasher. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
@@ -15,16 +15,21 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ### Changed
 - “Squeaky clean” and “Return to sender” now bring the new weapons instead of €150 and €350. ([#127](https://github.com/enr-beck/cubicle-survivors/pull/127))
 
-## [0.1.126] - 2026-12-27
+## [0.1.127] - 2026-12-27
 
 ### Added
 - Developer: a new character with the Rubber Duck, a companion that waddles to the enemies on its own and squeaks at them. Promoted, it becomes the Duck Squad with eight ducks. You unlock the weapon by defeating the hacker. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
 - Graphic designer: a new character with the Graphics Pen, which leaves a sticky trail of paint as you walk. With its promotion, the Fill Tool, a closed loop fills up and hits everyone inside. You unlock the weapon by winning in the canteen. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
 - Two pieces of gear: with the Energy Drink the dodge roll recharges sooner, with the Print Approval all weapons deal more damage to bosses. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
-- Workshop: Ducklings and Giant Duck for the Rubber Duck, Fineliner and Broad Brush for the Graphics Pen. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+- Workshop: Ducklings and Giant Duck for the Rubber Duck, Fineliner and Broad Brush for the Graphics Pen. At tier 3, every fifth squeak reaches almost twice as far and every tenth hit of the trail deals triple damage. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
 
 ### Changed
 - "Password changed" and "Clean plate" now unlock the two new weapons instead of bringing €150 and €300. ([#123](https://github.com/enr-beck/cubicle-survivors/pull/123))
+
+## [0.1.126] - 2026-12-27
+
+### Changed
+- Weapons, gear and projectiles are drawn in more detail, from the seams of the office chair to the grooves of the foam blaster, and look as rounded as the figures. Flying projectiles have a small shadow on the floor. ([#126](https://github.com/enr-beck/cubicle-survivors/pull/126))
 
 ## [0.1.125] - 2026-12-27
 

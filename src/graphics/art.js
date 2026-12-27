@@ -251,6 +251,8 @@ const stickyNote = (color, dark) => [
       '#fff',
     );
     trace(c, 'M-5-13.5l9 0M-5-9.5l5 0', 'rgba(42,22,74,.55)', 1.8);
+    trace(c, 'M-7-15.8H7', 'rgba(255,255,255,.55)', 1.2);
+    trace(c, 'M8-9.5L3.5-9.5V-4.5', 'rgba(42,22,74,.35)', 1.2);
   },
 ];
 
@@ -2336,6 +2338,7 @@ export const ART = {
       c.lineTo(6, -9);
       c.stroke();
       c.restore();
+      trace(c, 'M-9-21H6', 'rgba(143,240,168,.45)', 1.4);
     },
   ],
   report: [
@@ -3549,6 +3552,8 @@ export const ART = {
       dot(c, 0, -14, 13, '#fff', true);
       dot(c, 0, -14, 8, '#dfe8f0');
       dot(c, 3, -11, 3, '#a9c653');
+      trace(c, 'M-9-18A10.5 10.5 0 0 1-3-23.5', 'rgba(140,160,186,.8)', 1.5);
+      dot(c, 2, -12, 1, '#eaf6c4');
     },
   ],
   cook: [
@@ -4533,6 +4538,7 @@ export const ART = {
       box(c, -14, -20, 9, 14, 5, '#dc3a35');
       box(c, 5, -20, 9, 14, 5, '#dc3a35');
       trace(c, 'M-4-16h7M-4-12h5', '#5b6488', 1.8);
+      trace(c, 'M-10-17.5H10', 'rgba(255,255,255,.75)', 1.6);
     },
   ],
   /* Guard dog, then out of breath and finally happy with its bone */
@@ -5785,6 +5791,7 @@ export const ART = {
       c.stroke();
       c.restore();
       dot(c, -3.5, -16.5, 1.7, '#fff');
+      trace(c, 'M0-16v6M-2-15h3.5M-1.5-10.5H2', '#a8751a', 1.4);
     },
   ],
   /* Notice of dismissal in an envelope */
@@ -6485,6 +6492,9 @@ export const ART = {
       box(c, -14, -33, 26, 28, 5, '#fff');
       dot(c, -1, -32, 12, '#6b3d22', true, 4.5);
       box(c, -14, -21, 26, 7, 0, '#dc3a35', false);
+      trace(c, 'M-10.5-27V-11', 'rgba(255,255,255,.6)', 2.4);
+      trace(c, 'M-12-21.5H10M-12-13.5H10', 'rgba(42,22,74,.28)', 1);
+      trace(c, 'M-8-32.5Q-4-35 2-34.5', 'rgba(255,226,190,.75)', 1.8);
     },
   ],
   thermo: [
@@ -6494,6 +6504,10 @@ export const ART = {
       box(c, -11, -42, 22, 38, 5, '#ffd94a');
       box(c, -8, -52, 16, 12, 4, '#dc3a35');
       box(c, 3, -40, 6, 34, 2, '#d9a92a', false);
+      trace(c, 'M-7.5-37V-10', 'rgba(255,255,255,.6)', 2.6);
+      trace(c, 'M-10-13H10', INK, 1.8);
+      trace(c, 'M-4-51v9M0-51v9M4-51v9', 'rgba(60,8,20,.38)', 1.3);
+      trace(c, 'M-4-29l5-5-1.5 6h5l-6 8 1.5-6.5h-5z', '#dc3a35', 1.8);
     },
   ],
   chair: [
@@ -6522,6 +6536,10 @@ export const ART = {
       box(c, -20, -36, 40, 13, 6, '#3d8ac4');
       box(c, -17, -66, 34, 32, 9, '#3d8ac4');
       box(c, 7, -63, 7, 26, 4, '#2a6796', false);
+      trace(c, 'M-11-60Q-10-63-5-63H1M-14-32H10', 'rgba(255,255,255,.45)', 2);
+      trace(c, 'M-12-40Q0-37 12-40M0-60V-42', 'rgba(16,40,74,.35)', 1.4);
+      trace(c, 'M-17-26H17', 'rgba(16,40,74,.4)', 1.3);
+      for (const x of [-16, 0, 16]) dot(c, x, -5, 1.5, '#c9c4cf');
     },
   ],
   /* Chair of the dodge roll, from the side and in a different colour than the weapon */
@@ -6587,6 +6605,10 @@ export const ART = {
       box(c, -25, -94, 50, 54, 13, '#7b3b2c');
       for (const x of [-10, 10]) for (const y of [-78, -60]) dot(c, x, y, 3, '#ffd94a');
       box(c, -32, -46, 64, 17, 8, '#97503c');
+      trace(c, 'M-21-80Q-21-90-11-90H11Q21-90 21-80V-48', '#ffd94a', 1.8);
+      trace(c, 'M-10-75L10-63M10-75L-10-63M0-88V-74', 'rgba(30,8,14,.4)', 1.5);
+      trace(c, 'M-26-42H14', 'rgba(255,220,200,.45)', 2.2);
+      trace(c, 'M-28-33H28', '#ffd94a', 1.6);
     },
   ],
   student: [
@@ -6973,11 +6995,16 @@ export const ART = {
     44,
     (c) => {
       box(c, -24, -14, 48, 9, 3, '#4b4562');
+      trace(c, 'M-20-11H10', 'rgba(255,255,255,.4)', 1.6);
+      box(c, -23, -16, 9, 3, 1, '#c9c4cf', false);
       c.save();
       c.translate(20, -16);
       c.rotate(0.24);
       box(c, -46, -13, 48, 14, 6, '#dc3a35');
       box(c, -40, -10, 24, 4, 2, '#ff8d80', false);
+      trace(c, 'M-43-1.5H-4', 'rgba(60,8,14,.45)', 1.5);
+      dot(c, -3, -6, 1.9, '#c9c4cf');
+      trace(c, 'M-43-10.5h3', '#fff', 1.8);
       c.restore();
     },
   ],
@@ -6997,6 +7024,11 @@ export const ART = {
         ],
         '#3d8ac4',
       );
+      trace(c, 'M-12-35.5H9', 'rgba(255,255,255,.6)', 1.8);
+      trace(c, 'M-15-28H15', 'rgba(16,40,74,.4)', 1.4);
+      trace(c, 'M-13-20.5H12', 'rgba(255,255,255,.4)', 1.4);
+      trace(c, 'M-19-11.5H15', 'rgba(255,255,255,.32)', 1.4);
+      trace(c, 'M-12-8v2M-6-8v2M0-8v2M6-8v2M12-8v2', '#c9c4cf', 1.2);
       for (const q of [
         [-22, -4, '#ffd94a'],
         [-10, -1, '#ff9dae'],
@@ -7011,6 +7043,9 @@ export const ART = {
     48,
     (c) => {
       dot(c, 2, -11, 25, '#6b3d22', true, 9);
+      dot(c, 5, -11, 17, '#7d4a2b', false, 5.5);
+      trace(c, 'M10-8.5Q17-9 20-11.5', 'rgba(255,226,190,.6)', 1.8);
+      trace(c, 'M-17-8Q-10-5 0-4.8', 'rgba(255,226,190,.35)', 1.6);
       c.save();
       c.translate(-4, -14);
       c.rotate(-1.1);
@@ -7041,6 +7076,10 @@ export const ART = {
         ],
         3,
       );
+      trace(c, 'M-15-13L-5-23M15-13L5-23', 'rgba(42,22,74,.4)', 1.6);
+      trace(c, 'M-11-31.2H11', 'rgba(61,138,196,.6)', 1.6);
+      dot(c, 0, -21, 3.4, '#dc3a35');
+      dot(c, -1, -22, 1, '#ffb0a8');
     },
   ],
   pills: [
@@ -7115,6 +7154,9 @@ export const ART = {
         3,
         '#fff',
       );
+      trace(c, 'M-20-25H-9', 'rgba(210,236,255,.6)', 2);
+      trace(c, 'M-20-14Q-6-16 4-14T22-13', 'rgba(12,40,80,.4)', 1.5);
+      trace(c, 'M-20-5.5v2M-12-5.5v2M-4-5.5v2M4-5.5v2M12-5.5v2M20-5.5v2', 'rgba(42,22,74,.4)', 1.3);
     },
   ],
   skin: [
@@ -7140,6 +7182,8 @@ export const ART = {
         5,
         '#fff',
       );
+      trace(c, 'M-16-38Q-8-40 0-45', 'rgba(255,234,206,.6)', 2);
+      trace(c, 'M16-36V-26Q14-15 2-8', 'rgba(70,36,16,.35)', 2.4);
     },
   ],
   fruit: [
@@ -7195,6 +7239,8 @@ export const ART = {
       c.stroke();
       c.restore();
       for (const x of [-14, 14]) box(c, x - 5.5, -15, 11, 10, 0, '#fff', false);
+      trace(c, 'M-14.5-20V-30Q-13-42-3-45', 'rgba(255,214,208,.75)', 2.4);
+      trace(c, 'M14.5-12V-29', 'rgba(96,10,24,.38)', 2.6);
     },
   ],
   bread: [
@@ -7298,6 +7344,10 @@ export const ART = {
       box(c, -19, -6, 34, 12, 4, '#8c8494');
       box(c, 11, -7, 7, 14, 2, '#4b4562');
       box(c, -6, -9, 9, 5, 2, '#dc3a35');
+      trace(c, 'M-15-3.2H8', 'rgba(255,255,255,.65)', 1.7);
+      trace(c, 'M-15 2.8H8', 'rgba(42,22,74,.4)', 1.7);
+      trace(c, 'M-15-5.5V5M-12-5.5V5', INK, 1.2);
+      trace(c, 'M14-5V5', '#ff7a6e', 1.6);
       c.restore();
     },
   ],
@@ -7334,6 +7384,12 @@ export const ART = {
         ],
         4,
       );
+      trace(c, 'M-21-31H4', '#fff', 1.6);
+      trace(c, 'M-22-28v5M-19-28v5M-16-28v5M-13-28v5', 'rgba(42,22,74,.38)', 1.4);
+      dot(c, -7, -28, 1.7, '#5cae5a');
+      dot(c, 9, -24, 3.6, '#8fd0f5');
+      dot(c, 7.2, -26, 1.6, '#fff');
+      trace(c, 'M17-26L27-34M17-22L27-15', 'rgba(255,255,255,.7)', 1.4);
     },
   ],
   rubberband: [
@@ -7352,6 +7408,18 @@ export const ART = {
         c.stroke();
         c.restore();
       }
+      c.save();
+      c.lineWidth = 1.5;
+      for (const [q, color] of [
+        [-1.3, 'rgba(255,255,255,.75)'],
+        [1.4, 'rgba(170,50,86,.55)'],
+      ]) {
+        c.strokeStyle = color;
+        c.beginPath();
+        c.ellipse(0, -20 + q, 17, 11, -0.35, q < 0 ? 2.9 : -0.3, q < 0 ? 5.6 : 2.6);
+        c.stroke();
+      }
+      c.restore();
     },
   ],
   snap: [
@@ -7415,6 +7483,11 @@ export const ART = {
         '#d5cbb2',
         false,
       );
+      trace(c, 'M-13-66Q-11-75-2-76.5', 'rgba(255,255,255,.6)', 2.2);
+      trace(c, 'M-13-52Q-2-46 12-49', 'rgba(255,170,160,.4)', 1.6);
+      for (const q of [-1, 1])
+        trace(c, `M${q * 4}-29.5Q${q * 13}-37 ${q * 21}-32.5`, 'rgba(20,70,30,.5)', 1.4);
+      trace(c, 'M-14-21.5H13.5', 'rgba(120,92,60,.5)', 1.6);
     },
   ],
   battery: [
@@ -7518,6 +7591,8 @@ export const ART = {
         3,
         '#fbd0ae',
       );
+      trace(c, 'M-22-36Q0-41 20-36.5', 'rgba(255,232,206,.65)', 2);
+      trace(c, 'M-20-10Q0-6 21-10', 'rgba(120,40,8,.4)', 2.2);
     },
   ],
   glasses: [
@@ -7900,6 +7975,12 @@ export const ART = {
       box(c, -22, -33, 22, 4, 2, '#8fd0f5', false);
       box(c, 14, -34, 14, 12, 3, '#ff8a3c');
       box(c, -14, -42, 14, 7, 2, '#ffd94a');
+      trace(c, 'M-25-23.5H9', 'rgba(12,40,80,.45)', 1.6);
+      for (const x of [-18, -13, -8]) trace(c, `M${x}-27.5v3`, 'rgba(12,40,80,.55)', 1.7);
+      dot(c, 8, -28, 2, '#ffd94a');
+      trace(c, 'M17-31.5H25', '#ffd2a8', 1.7);
+      trace(c, 'M-20-18l-2 9M-16-18l-2 9', 'rgba(12,40,80,.4)', 1.4);
+      trace(c, 'M1-16h4M1-12h4M1-8h4', '#6fd0ff', 1.8);
     },
   ],
   minigun: [
@@ -7913,6 +7994,12 @@ export const ART = {
       box(c, -26, -38, 18, 4, 2, '#8fd0f5', false);
       for (const y of [-44, -36, -28]) box(c, -2, y, 32, 8, 3, '#ff8a3c');
       box(c, 10, -46, 7, 28, 2, '#4b4562');
+      trace(c, 'M-27-26H-7', 'rgba(12,40,80,.45)', 1.6);
+      for (const y of [-42, -34, -26]) trace(c, `M0 ${y}H8M19 ${y}H26`, '#ffd2a8', 1.6);
+      for (const y of [-40, -32, -24]) dot(c, 28, y, 1.5, INK);
+      for (let i = 0; i < 6; i++)
+        dot(c, -4 + cos(i * 1.047) * 7.4, -14 + sin(i * 1.047) * 7.4, 1.5, '#a8751a');
+      trace(c, 'M12-44V-20', 'rgba(255,255,255,.35)', 1.5);
     },
   ],
   magazine: [
@@ -7945,6 +8032,16 @@ export const ART = {
         3,
       );
       for (const x of [-11, 11]) box(c, x - 4, -24, 8, 8, 2, '#ffd94a');
+      trace(c, 'M-18-16H18M-18-8.5H18', 'rgba(8,50,46,.38)', 1.4);
+      trace(c, 'M-18-22.5H-15M-7-22.5H7M15-22.5H18', 'rgba(220,255,246,.5)', 1.4);
+      for (const x of [-11, 11]) dot(c, x, -20, 1.1, INK);
+      for (const [x, y] of [
+        [-18, -30],
+        [18, -30],
+        [-18, -8],
+        [18, -8],
+      ])
+        dot(c, x, y, 1.4, '#ffd94a');
     },
   ],
   trolley: [
@@ -7975,6 +8072,10 @@ export const ART = {
         );
       dot(c, 11, -39, 7, '#ffd94a', true);
       box(c, -17, -26, 14, 9, 2, '#ff8a3c');
+      trace(c, 'M-17-51H13', 'rgba(230,255,248,.65)', 2);
+      trace(c, 'M8-39l2 2 4-5', '#7a5210', 1.8);
+      trace(c, 'M-14-22h8', '#ffe3c8', 1.5);
+      for (const x of [-15, 15]) dot(c, x, -6, 1.7, '#c9c4cf');
     },
   ],
   filecart: [
@@ -8162,6 +8263,8 @@ export const ART = {
         ],
         3.5,
       );
+      trace(c, 'M-20-11L17-7M-19.5-13L17.5-9', 'rgba(110,20,70,.45)', 1.1);
+      trace(c, 'M-14-43L18-39.5', 'rgba(255,255,255,.55)', 2);
     },
   ],
   paperchaos: [
@@ -8233,6 +8336,18 @@ export const ART = {
       }
       trace(c, 'M-20-37h7M13-37h7M0-57v5M0-22v5', 'rgba(42,22,74,.5)', 2);
       dot(c, 0, -37, 5, '#dc3a35', true);
+      trace(c, 'M-15-48A18 18 0 0 1-3-54.5', '#fff', 2.4);
+      c.save();
+      c.strokeStyle = 'rgba(42,22,74,.24)';
+      c.lineWidth = 1.2;
+      for (const r of [9, 14]) {
+        c.beginPath();
+        c.arc(0, -37, r, 0, TAU);
+        c.stroke();
+      }
+      c.restore();
+      dot(c, -1.5, -38.5, 1.5, '#ffb0a8');
+      trace(c, 'M-10-7H4', 'rgba(255,255,255,.4)', 1.4);
     },
   ],
   aircon: [
@@ -8243,6 +8358,10 @@ export const ART = {
       box(c, -22, -35, 44, 5, 2, '#4b4562');
       box(c, 10, -46, 12, 6, 1.5, '#8ff0a8', false);
       dot(c, -20, -43, 2.5, '#3d8ac4');
+      trace(c, 'M-24-47.5H6', '#fff', 1.8);
+      trace(c, 'M-24-38.5H8', 'rgba(42,22,74,.25)', 1.3);
+      trace(c, 'M12.5-43h6', '#1f6a42', 1.6);
+      trace(c, 'M-20-32.5H20', '#8c98a6', 1.2);
       for (const x of [-16, 0, 16])
         for (const [w, color] of [
           [6.5, INK],
@@ -8539,6 +8658,9 @@ export const ART = {
     (c) => {
       box(c, -4, -18, 8, 16, 2, '#6fd0ff');
       box(c, -5, -26, 10, 9, 4, '#ff8a3c');
+      trace(c, 'M-2-15V-5', 'rgba(255,255,255,.75)', 1.6);
+      trace(c, 'M-2.5-23.5Q-1-25 1-25', '#ffe0c2', 1.6);
+      trace(c, 'M-3-17H3', 'rgba(20,60,110,.55)', 1.4);
     },
   ],
   staple: [
@@ -8600,6 +8722,8 @@ export const ART = {
         2,
         '#dc3a35',
       );
+      trace(c, 'M-6.5-24.5L5-26', 'rgba(255,255,255,.9)', 1.5);
+      trace(c, 'M5-26.5L8-22.5', 'rgba(150,60,60,.4)', 1.4);
     },
   ],
   ring: [
@@ -8617,6 +8741,13 @@ export const ART = {
         c.stroke();
         c.restore();
       }
+      c.save();
+      c.lineWidth = 1.3;
+      c.strokeStyle = 'rgba(255,255,255,.75)';
+      c.beginPath();
+      c.arc(0, -15, 10, 3.4, 4.8);
+      c.stroke();
+      c.restore();
     },
   ],
   popup: [
@@ -8634,6 +8765,9 @@ export const ART = {
         2.5,
         '#8c8494',
       );
+      trace(c, 'M7.5-23.2l3 3M10.5-23.2l-3 3', '#fff', 1.4);
+      trace(c, 'M-10-21.5H1', 'rgba(255,255,255,.6)', 1.5);
+      trace(c, 'M-7-8H2', '#c3bcc9', 1.8);
     },
   ],
   cell: [
@@ -8658,6 +8792,8 @@ export const ART = {
         2.5,
         '#8ff0a8',
       );
+      trace(c, 'M9-10h2', '#ffd94a', 2.4);
+      trace(c, 'M-10-13.2H9', 'rgba(255,255,255,.28)', 1.2);
     },
   ],
   price: [
@@ -8702,28 +8838,12 @@ export const ART = {
         2.5,
       );
       box(c, -3, -18, 6, 5, 1, '#ffd94a');
+      trace(c, 'M-11-23H10', 'rgba(255,226,200,.65)', 1.6);
+      trace(c, 'M-12-8.5H12', 'rgba(70,24,12,.45)', 1.3);
+      dot(c, 0, -15, 1.1, INK);
     },
   ],
 };
 
-/* Figures and furniture in the light. Weapons, projectiles and icons stay flat. */
-for (const k of [
-  'hero intern janitor it accountant barista lead apprentice gardener student salesrep projectlead technician developer designer cleaner receptionist',
-  'duck coolduck',
-  'note mail binder phone cal mini xls consultant chatterbox thief copier sneezer micromanager',
-  'report racer auditor council birthday sysadmin queuejumper fileshield cakeplate',
-  'rollchair printer coffeemaker meeting manager desk desk2 desk3 plant cooler',
-  'error packet drive router ad miniad log octopus backup virus cabinet hacker update rack',
-  'pea fly tureen microwave gateau slice menu cutlery waffle dishwasher cook',
-  'queue guest guest2 guest3 table traycart tray',
-  'card share safe spider orgchart orgbox slides piggybank autopen',
-  'stamp airmail crate doorbell mailbag letter customs pigeon franker',
-  'tube dog tireddog bonedog sorter fragile pigeonholes parcels mailcart packingtable',
-  'indexcard bat archivebox microfilm bundle leaf inventory mouse fax',
-  'rollshelf privacy archivist shelf cardcabinet readingtable stepstool',
-  'car car2 car3 convoycar longcar parkedcar parkedcar2 parkedcar3 companycar wreck pillar cones',
-  'paystation attendant clamp towtruck',
-  'ticket exhaust jerrycan caralarm tyrestack tyre satnav marten charger',
-  'shredder golfcart ceo cfo chro longtable armchair column goldplant',
-].flatMap((o) => o.split(' ')))
-  ART[k][2] = lit(ART[k][2]);
+/* Everything is drawn in the light, from the boss to the paper clip */
+for (const k in ART) ART[k][2] = lit(ART[k][2]);
