@@ -33,14 +33,6 @@ On five floors two bosses take turns at 12:00, in the office also at 15:00, see 
 - The parking attendant already calls a tow truck, the boss would need a look of its own or replace that attack.
 - Each one needs an achievement, a portrait and texts in four languages, and the boss marathon grows with it.
 
-## More characters
-There are 17 characters, each with a starting weapon of their own. Two more ideas from Claude are open, Enrico wanted them in the backlog (2026-12-27). They have not been commissioned:
-
-- **Company doctor:** The syringe harms enemies and heals you a little.
-- **Security guard:** The flashlight dazzles enemies in a cone in front of you.
-
-**Keep in mind:** Every new weapon makes the selection larger, so measure the executive floor too. There the bot won only 15% instead of 26% with 17 instead of 13 weapons, until the [cards when levelling up](decisions.md#cards-when-levelling-up) changed.
-
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
 

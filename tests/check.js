@@ -110,8 +110,19 @@ const { conditions } = await import('../src/leaderboard.js');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
 const { KINDS, entryHtml, newer, parseChangelog } = await import('../src/changelog.js');
-const { BASE, bossFactor, critChance, durationFactor, game, mulC, mulD, pushFactor, rangeFactor } =
-  await import('../src/state.js');
+const {
+  BASE,
+  bossFactor,
+  critChance,
+  durationFactor,
+  game,
+  healed,
+  healing,
+  mulC,
+  mulD,
+  pushFactor,
+  rangeFactor,
+} = await import('../src/state.js');
 const { rollPause } = await import('../src/game/roll.js');
 const { traits } = await import('../src/ui/traits.js');
 const { explain, promotionHint } = await import('../src/ui/equipment.js');
@@ -1335,6 +1346,164 @@ const CHECKS = {
       assert.deepStrictEqual([requires, WEAPONS.PASS[mate].requires], [achievement, achievement]);
     }
   },
+  'Syringe: every one flies to another enemy and heals once, less with stress and never above full health'() {
+    const p = startAs('hero');
+    p.w = { syringe: 3 };
+    p.inv = 1e6;
+    const [count, dmg, , , heal] = WEAPONS.WEAP.syringe.s[2],
+      foes = [
+        [120, 0],
+        [0, 150],
+        [-200, 0],
+      ].map((o) => Object.assign(spawn('binder', ...o), { v: 0, hp: 1e6, mh: 1e6 }));
+    const treat = () => {
+      p.cd.syringe = 0;
+      step();
+      p.cd.syringe = 1e6;
+      assert.strictEqual(game.shots.length, count);
+      const before = p.hp;
+      let own = 0;
+      while (game.shots.length) {
+        own += healed(healing() * 0.05);
+        test.update(0.05);
+      }
+      return p.hp - before - own;
+    };
+    p.hp = 50;
+    assert(Math.abs(treat() - count * heal) < 1e-6);
+    assert.deepStrictEqual(
+      foes.map((e) => e.hp < e.mh),
+      [true, true, false],
+    );
+    /* a critical hit deals twice the damage */
+    assert(foes[0].hp >= 1e6 - 2 * dmg - 1e-6);
+    game.stress = DAYS.STRESS.findIndex((o) => o.heal) + 1;
+    assert(game.stress > 0);
+    assert(Math.abs(treat() - healed(count * heal)) < 1e-6);
+    assert(healed(1) < 1);
+    game.stress = 0;
+    p.hp = p.mh;
+    treat();
+    assert.strictEqual(p.hp, p.mh);
+  },
+  'Jet injector: the vaccine splashes onto the neighbours, the syringe does not'() {
+    for (const [level, splashes] of [
+      [1, false],
+      [6, true],
+    ]) {
+      const p = startAs('doctor');
+      p.w = { syringe: level };
+      const [e, near, far] = [
+        [100, 0],
+        [100, 60],
+        [100, 200],
+      ].map((o) => Object.assign(spawn('note', ...o), { v: 0, hp: 1e6, mh: 1e6, act: 1e6 }));
+      p.cd.syringe = 0;
+      step();
+      p.cd.syringe = 1e6;
+      /* only the one that flies at the first enemy */
+      game.shots.splice(1);
+      game.shots[0].pc = 0;
+      run(0.6);
+      assert(e.hp < e.mh);
+      assert.strictEqual(near.hp < near.mh, splashes);
+      assert.strictEqual(far.hp, far.mh);
+      assert.strictEqual(game.splashes.length, 0);
+    }
+  },
+  'Flashlight: it hits everyone in the cone ahead and turns with the way you walk, the floodlight also shines back'() {
+    for (const [level, back] of [
+      [1, false],
+      [6, true],
+    ]) {
+      const p = startAs('hero');
+      p.w = { flashlight: level };
+      p.inv = 1e6;
+      const foes = [
+        [90, 0],
+        [-90, 0],
+        [0, 110],
+        [400, 0],
+      ].map((o) => Object.assign(spawn('binder', ...o), { v: 0, hp: 1e6, mh: 1e6, act: 1e6 }));
+      const seen = () => {
+        for (const e of foes) Object.assign(e, { hp: 1e6, kx: 0, ky: 0 });
+        p.cd.flashlight = 0;
+        step();
+        p.cd.flashlight = 1e6;
+        return foes.map((e) => e.hp < e.mh);
+      };
+      assert.deepStrictEqual(seen(), [true, back, false, false]);
+      Object.assign(p, { dx: 0, dy: 1 });
+      run(1);
+      assert.deepStrictEqual(seen(), [false, false, true, false]);
+    }
+  },
+  'Flashlight: dazzled enemies are slower and their attacks wait, bosses do not care'() {
+    const p = startAs('hero');
+    p.w = {};
+    p.inv = 1e6;
+    const step1 = (k, dazzled) => {
+      game.foes = [];
+      const e = Object.assign(spawn(k, 200, 0), { v: 50, act: 5, dazzled });
+      step();
+      return [200 - e.x, 5 - e.act];
+    };
+    const [way, wait] = step1('binder', 0),
+      [slowWay, noWait] = step1('binder', 1);
+    assert(Math.abs(slowWay - way * WEAPONS.LIGHT.slow) < 1e-6);
+    assert(wait > 0 && noWait === 0);
+    p.w = { flashlight: 1 };
+    p.cd.flashlight = 0;
+    game.foes = [];
+    const e = spawn('binder', 90, 0),
+      boss = spawn('manager', 100, 0);
+    step();
+    assert(e.dazzled > 0);
+    assert(boss.hp < boss.mh && !(boss.dazzled > 0));
+    p.cd.flashlight = 1e6;
+    e.hp = 1e6;
+    run(WEAPONS.LIGHT.dazzle + 0.1);
+    assert(!(e.dazzled > 0));
+  },
+  'Gear: the first aid kit heals more per level, the camera only helps against unhurt enemies'() {
+    const p = startAs('hero');
+    p.w = {};
+    p.p = { firstaid: 5 };
+    p.hp = 10;
+    p.xp = p.need;
+    step();
+    const wanted = 10 + BASE.levelHeal + 5 * WEAPONS.PASS.firstaid.gives.levelHeal;
+    assert(Math.abs(p.hp - wanted) < 0.1, String(p.hp));
+    const hurtBy = (e, src) => {
+      const before = e.hp;
+      hit(e, 10, src);
+      return before - e.hp;
+    };
+    startAs('hero').p = { camera: 5 };
+    const { crit } = BASE;
+    BASE.crit = 0;
+    try {
+      const e = Object.assign(spawn('binder', 200, 0), { hp: 1e4, mh: 1e4 });
+      const first = hurtBy(e, 'stapler'),
+        second = hurtBy(e, 'stapler');
+      assert(Math.abs(first / second - 2) < 1e-6, `${first} ${second}`);
+      const other = Object.assign(spawn('binder', 200, 0), { hp: 1e4, mh: 1e4 });
+      assert(Math.abs(hurtBy(other, 'virus') - second) < 1e-6, 'not a weapon');
+    } finally {
+      BASE.crit = crit;
+    }
+  },
+  'Weapons: the queue unlocks the syringe and the guard dog the flashlight, each with its gear'() {
+    for (const [achievement, weapon] of [
+      ['queue', 'syringe'],
+      ['dog', 'flashlight'],
+    ]) {
+      const { w, boss } = CAREER.ACHIEVEMENTS[achievement];
+      assert.deepStrictEqual([w, boss], [weapon, achievement]);
+      const { requires, mate } = WEAPONS.WEAP[weapon];
+      assert.deepStrictEqual([requires, WEAPONS.PASS[mate].requires], [achievement, achievement]);
+    }
+  },
   'Weapons: the fan and its gear are unlocked by winning in the server room'() {
     const { achievement } = DAYS.PLACES.server;
     startAs('hero', { place: 'server' });
@@ -1900,6 +2069,8 @@ const CHECKS = {
       fan: ['gusts', { dmg: 'd', reach: 'R', push: 'push' }],
       mop: ['swings', { dmg: 'd', reach: 'R', push: 'push' }],
       bell: ['bells', { dmg: 'd', reach: 'R' }],
+      syringe: ['shots', { dmg: 'd', pierce: 'pc', heal: 'heal' }],
+      flashlight: ['beams', { dmg: 'd', reach: 'R', width: 'width' }],
     };
     Object.assign(test.S, { day: 0, place: 'office', character: 'gardener', upgrades: {} });
     try {
@@ -2110,6 +2281,7 @@ const CHECKS = {
                 'ink',
                 'swings',
                 'bells',
+                'beams',
               ],
               made = lists.reduce((n, list) => n + game[list].length, game.gusts.length);
             assert(k === 'mugs' ? game.p.spin > 0 : k === 'laser' ? game.p.las > 0 : made > 0, id);
@@ -4126,6 +4298,43 @@ const CHECKS = {
       run(WEAPONS.BELL.fly + WEAPONS.BELL.last + (rings + more) * WEAPONS.BELL.again + 0.5);
       assert.strictEqual(test.bells.length, 0);
     }
+    test.S.tiers = {};
+  },
+  'Highest tier: every sixth throw of the syringe is a booster, every eighth hit of the flashlight the high beam'() {
+    const { master, foe } = mastery();
+    let p = master('syringe');
+    foe('binder', 100);
+    const boosted = [];
+    for (let i = 0; i < SPECIALS.syringe.nth * 2; i++) {
+      game.shots = [];
+      p.cd.syringe = 0;
+      fire(0);
+      boosted.push(game.shots[0].booster);
+      const [, dmg, , , heal] = weaponLevel('syringe', 1),
+        o = SPECIALS.syringe,
+        [s] = game.shots;
+      assert.strictEqual(s.d, dmg * (s.booster ? o.dmg : 1));
+      assert.strictEqual(s.heal, heal * (s.booster ? o.heal : 1));
+    }
+    assert.deepStrictEqual(
+      boosted,
+      boosted.map((_, i) => i % SPECIALS.syringe.nth === SPECIALS.syringe.nth - 1),
+    );
+    p = master('flashlight');
+    const reach = weaponLevel('flashlight', 1)[3],
+      far = foe('binder', reach * 1.4),
+      hits = [];
+    for (let i = 0; i < SPECIALS.flashlight.nth * 2; i++) {
+      far.hp = 1e6;
+      p.cd.flashlight = 0;
+      p.highBeam = 0;
+      step();
+      hits.push(far.hp < 1e6);
+    }
+    assert.deepStrictEqual(
+      hits,
+      hits.map((_, i) => i % SPECIALS.flashlight.nth === SPECIALS.flashlight.nth - 1),
+    );
     test.S.tiers = {};
   },
   'Highest tier: runs with every weapon and variant, normal and promoted'() {

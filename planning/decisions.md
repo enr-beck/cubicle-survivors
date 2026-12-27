@@ -204,8 +204,8 @@ Clerk, end of quarter, stress 8, tier III, open-plan office, 100 runs each, all 
 
 | | Without the seven | With the seven |
 |---|---|---|
-| First values, version 0.1.135 | 48 | 76 |
-| Built in, version 0.1.138 | 43 | 62 |
+| First values, on version 0.1.135 | 48 | 76 |
+| Built in, on version 0.1.138 | 43 | 62 |
 
 So fully developed saves have it noticeably easier at stress 8, but still lose more than a third of the runs. If that is too easy for Enrico, stress 8 is the place to adjust.
 
@@ -560,7 +560,7 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Tier II at stress 5:** End of quarter with all upgrades, stapler, open-plan office: 70 of 100 wins with tier II, 43 of 100 without. So fully developed saves need stress levels 6 to 8 (step 4 of phase 008).
 - **Tier III:** 20 pieces of both materials and 3 golden stamps. Same damage and pauses as tier II, because that one is already strong, plus an effect of its own per weapon (`SPECIALS`). It lasts for all levels including the promotion and works with every variant.
 - **Strength of tier III:** Smart bot, normal day in the open-plan office, no purchases, originals from the workshop, 100 runs each on 2026-12-27, wins without a tier and with tier III: hole punch 34 and 51, spilled coffee 33 and 52, office chair 52 and 72, laser 44 and 58, rubber band 36 and 59. With the stapler 56 (68 of 160 without), with the mugs 47 (32 without). The standard error of a difference is about 7 percentage points. The mass email first had a second wave after every third one and won 63 instead of 34, with every fifth one 59. So most of it comes from the damage and pauses of tier II, not from the effect. Potted plant 38 and 60, foam blaster 47 and 68, briefcase 46 and 54, sticky notes 52 and 74, fan 39 and 56.
-- **Needed by floor:** The first floor's material is needed most and the last floor's least over all weapons (Enrico, 2026-12-27): 270, 250, 230, 195, 160, 150 and 105 pieces from the open-plan office to the car park. The prices are the same for every weapon, only the materials of the weapons are chosen for it (`TIER_MATERIALS`). `tests/check.js` reports a new weapon that breaks the order.
+- **Needed by floor:** The first floor's material is needed most and the last floor's least over all weapons (Enrico, 2026-12-27): 315, 295, 265, 195, 160, 150 and 140 pieces with 19 weapons from the open-plan office to the car park. The prices are the same for every weapon, only the materials of the weapons are chosen for it (`TIER_MATERIALS`). `tests/check.js` reports a new weapon that breaks the order.
 - **Achievements:** six for materials and tiers (idea by Enrico, 2026-12-27, names, conditions and rewards are suggestions by Claude): first find spot €100, material from every floor €400, first golden stamp €300, first tier I €100, first tier III €500, all weapons at tier III €1,000. Used up materials stay in the save with 0, so they still count for "Stocktaking".
 
 ## Floors
@@ -719,6 +719,31 @@ Measured on 2026-12-27 with the smart bot in the open-plan office on the normal 
 - **17 weapons, executive floor:** now below its target of 20 to 25%. It won 41 of 160 (26%) with the 13 weapons before, 29 of 160 (18%) with the rubber duck and the graphics pen, and 40 of 260 (15%) with all 17. Each step alone can be chance, from 13 to 17 it hardly is. Damage 1.45 instead of 1.52 did not help (25 of 160, 16%), so nothing was adjusted. The cause is not known. The other floors have not been measured with 17 weapons.
 - **Tier III of both weapons** has not been measured.
 
+## Syringe and flashlight
+Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The constants are in `SYRINGE` and `LIGHT` in `src/data/weapons.js`.
+
+- **Syringe:** every one flies to another enemy, the nearest first, and goes through one or two more. It heals 0.2 to 0.3 health on its first hit, so more enemies in its way don't heal more. Stress reduces it like all healing. The player sees a green number once 2 health have added up.
+- **Jet Injector:** four syringes in quick succession, and the vaccine hits everyone within 62 pixels of an enemy hit for half the damage.
+- **Flashlight:** always on, shines the way you walk and turns along quickly. Whoever is in the cone takes damage several times a second and is dazzled: they walk at 55% speed, and their next attack does not get any closer. Bosses take the damage but are not dazzled.
+- **Floodlight:** a second cone behind you, wider and further.
+- **In the dark:** during the power cut and in the archive the cone lights up the floor. That only changes what you see, like the lamps there.
+- **First Aid Kit:** every new level heals 3 more health per level of the gear, on top of the 4 everyone gets. **Security Camera:** 20% more damage per level to enemies with full health, bosses included, so only on the first hit.
+- **Unlocking:** defeating the queue in the canteen brings the syringe instead of €175, defeating the guard dog in the mail room the flashlight instead of €200. The first win therefore brings no more weapons than before. Whoever already has the achievement gets the weapon right away.
+- **Company doctor:** heals 0.3 health per second and gets 10% more experience, but has 10 less health. **Security guard:** 20 more health and 5 percentage points more critical hits, but 5% slower.
+- **Not a status effect:** being dazzled does not make other weapons deal more damage.
+
+Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, without purchases, all 19 weapons and the new [cards when levelling up](#cards-when-levelling-up):
+
+| Weapon | Original | First variant | Second variant |
+|---|---|---|---|
+| Syringe | 73 of 100 (73%) | Insulin Pen 41 of 60 (68%) | Horse Syringe 44 of 60 (73%) |
+| Flashlight | 59 of 100 (59%) | Headlamp 38 of 60 (63%) | Long Torch 46 of 60 (77%) |
+
+- **For comparison:** the office clerk won 66 of 100.
+- **Adjusted while measuring:** the first flashlight (reach 150, angle 55, damage 13 at level 1) won only 46 of 100. The bot runs away from enemies and so shines past them, people can aim the cone better.
+- **Executive floor:** the office clerk won 36 of 100 with 19 weapons, compared with 34% with 17. More weapons no longer make this floor harder.
+- **Not measured:** tier III of both weapons, the other floors, and all floors with the appraisal and the giant moth. No floor was adjusted, all of them will be in a separate step.
+
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.
 
@@ -795,10 +820,11 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 ## Display in the game
 - **Office things instead of bars:** Enrico chose this together with the desk (2026-12-27). Health, level and kills are on a staff badge with the portrait, experience is a ruler along the top edge, bosses and events have a door sign with a picture. A new event needs a picture in `SIGNS` or `BADGES` in `src/graphics/badges.js`, a new performance target one in `GOAL_ICONS` in `src/ui/tiles.js`, `tests/check.js` checks both.
 - **Small screens:** the badge drops name and kills so that it fits next to the clock. In landscape from 640 pixels the door sign is beside the weapons, because above them it would come too close to the player. Checked from 568 × 320 to 932 × 430 pixels.
+- **More floor on phones** (Enrico, 2026-12-27, sizes chosen by Claude): below 700 pixels in width or 480 in height the displays are smaller instead of the camera showing more. Hints are a narrow strip right below the bar of the bosses, weapons and gear have no headings and are slightly transparent, the times of the bosses are gone, and in landscape badge, clock and bar share one row. The sound button moved to the pause menu. The button for the dodge roll keeps its size. The longest hint must stay above the player in landscape, the browser tests check that.
 
 - **Arrows at the edge** (Enrico, 2026-12-27, details chosen by Claude): `src/graphics/arrows.js`. Bosses outside the picture have an arrow with their picture, new bosses get it by themselves. Red double arrows announce racers, queue jumpers and swarms of at least five emails from the same direction, bigger the closer they are. Single emails get none, there are always some around. The arrows keep clear of the displays, and none gives away the archivist between his lanterns or where the pneumatic tube comes up.
 
-Weapons and gear are at the bottom left in two labelled groups: weapons square and light, gear round and turquoise. Both fit side by side even on a width of 360 pixels, as long as there are at most eight in total.
+Weapons and gear are at the bottom left in two labelled groups (without labels on phones): weapons square and light, gear round and turquoise. Both fit side by side even on a width of 360 pixels, as long as there are at most eight in total.
 
 - **Values when pausing:** Enrico wanted to see the actual values of the character, weapons and gear instead of only the differences (2026-12-26). The table comes from `STATS` in `src/ui/stats.js`, a new value there also appears among the bonuses when picking. Explanations list character, shop, gear and small bonuses separately. The cards of the weapons are in `src/ui/weapon-stats.js`, `tests/check.js` compares them with the real attacks. Green and red compare with the values without bonuses. Drawbacks from stress, workday and events are not included.
 - **Sidebar when picking:** It shows the same icons and below them the sum of all bonuses from character, shop, gear and small bonuses. The comparison is with the office clerk without purchases. Workday and events are not included. Below a width of 1000 pixels it is placed under the cards, the values when pausing under the buttons.
