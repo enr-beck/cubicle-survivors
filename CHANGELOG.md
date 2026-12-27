@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.153] - 2026-12-27 07:15 UTC - Names of mementos stay
+
+### Fixed
+- The name of a memento no longer disappears right away when the start screen is still scrolling. ([#152](https://github.com/enr-beck/cubicle-survivors/pull/152))
+
 ## [0.1.152] - 2026-12-27 07:04 UTC - Casual Friday and open day
 
 ### Added
