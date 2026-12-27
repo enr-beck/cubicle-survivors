@@ -2,6 +2,26 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.140] - 2026-12-27 05:31 UTC - Berater und Abschleppwagen
+
+### Neu
+- Chefetage: Um 12:00 wechselt sich die Unternehmensberatung jetzt mit dem Aktenvernichter ab. Bei halbem Leben teilt sie sich in zwei, die sich gegenseitig heilen, bis du durch die Linie zwischen ihnen läufst.
+- Tiefgarage: Um 12:00 wechselt sich der Abschleppwagen jetzt mit dem Kassenautomaten ab. Er wirft seinen Haken und zieht dich heran, eine Ausweichrolle befreit dich. Hinter Säulen und geparkten Autos erwischt er dich nicht.
+- Zwei Erfolge: „Mandat beendet“ und „Vom Haken gelassen“ bringen 225 € und 250 €.
+
+### Geändert
+- Boss-Marathon: Mit den beiden neuen warten jetzt neunundzwanzig Bosse.
+
+## [0.1.139] - 2026-12-27 05:26 UTC - Lange Titel am Handy
+
+### Behoben
+- „Was ist neu?“: Lange Titel ragen auf schmalen Handys nicht mehr in die Bilder daneben.
+
+## [0.1.138] - 2026-12-27 05:17 UTC - Packliste für deine Waffen
+
+### Neu
+- Packliste: Lass vor einem Arbeitstag bis zu drei Waffen zu Hause, dann werden sie dir nicht angeboten. Du findest sie im Personalbüro unter „Arbeitstag“, sobald du sieben Waffen freigeschaltet hast. In der täglichen Schicht gilt sie nicht.
+
 ## [0.1.137] - 2026-12-27 05:13 UTC - Mitarbeitergespräch und Riesenmotte
 
 ### Neu

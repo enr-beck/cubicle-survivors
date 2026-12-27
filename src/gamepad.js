@@ -34,6 +34,7 @@ const FIRST = {
   changelog: '#newsBack',
   controls: '#controlsBack',
   shop: '#tabs [aria-selected=true]',
+  packing: '#packingList button:enabled',
   daily: '#dstart',
   marathon: '#mstart',
   pause: '#resume',

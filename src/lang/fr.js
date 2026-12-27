@@ -82,6 +82,8 @@ export default {
     stressHint:
       'Chaque niveau garde les inconvénients des précédents. Une victoire ouvre le suivant, séparément à chaque étage.',
     goalTitle: 'Objectif de performance',
+    packing: 'Liste de bagages',
+    choosePacking: 'Choisir les armes',
     stakeLabel: 'Mise',
     shop: 'Boutique du bureau',
     statistics: 'Statistiques',
@@ -269,6 +271,22 @@ export default {
     goldleaf: 'Feuilles d’or',
     oil: 'Huile moteur',
     goldstamp: 'Tampons en or',
+  },
+  packing: {
+    hint: (n) =>
+      (n === 1
+        ? 'Une arme peut rester à la maison. Elle ne te sera pas proposée de la journée.'
+        : 'Jusqu’à ' +
+          n +
+          ' armes peuvent rester à la maison. Elles ne te seront pas proposées de la journée.') +
+      ' Ne compte pas dans le service du jour.',
+    locked: (n) => 'S’ouvre dès que tu as débloqué ' + n + ' armes.',
+    atHome: (names) => 'Reste à la maison : ' + names,
+    none: 'Tout vient avec toi.',
+    count: (n, max) => n + ' sur ' + max + ' à la maison',
+    packed: 'Dans le sac',
+    home: 'Reste à la maison',
+    own: 'Ton arme de départ',
   },
   workshop: {
     title: (weapon) => 'Atelier : ' + weapon,

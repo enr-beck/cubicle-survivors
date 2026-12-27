@@ -21,9 +21,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-## Packing list
-Before the shift, you deselect a few weapons that should not be offered. This is Claude's idea, left over from the better [cards when levelling up](decisions.md#cards-when-levelling-up). Enrico commissioned it on 2026-12-27.
-
 ## More characters
 There are 17 characters, each with a starting weapon of their own. Two more ideas from Claude are open, Enrico wanted them in the backlog (2026-12-27). They have not been commissioned:
 

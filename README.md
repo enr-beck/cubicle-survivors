@@ -49,6 +49,7 @@ Controls:
 - Status effects: enemies can be stuck, scalded or confused, matching weapons then deal more damage
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
+- Packing list: leave up to three weapons at home before a workday, they are not offered then
 - Workshop with two variants of every starting weapon that play differently but are about as strong
 - Materials to collect: every floor has its own, from bosses and find spots. They pay for three tiers of every starting weapon, the highest with an effect of its own
 - Outfits and floor coverings to buy, only for looks

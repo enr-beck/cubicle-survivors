@@ -113,6 +113,16 @@ Measured on 2026-12-27 with the smart bot and the office clerk on the normal day
 
 - **Easier everywhere:** by 11 to 22 percentage points. The executive floor no longer suffers from the 17 weapons, and all floors except for the archive are now above their target, the server room only within chance.
 - **Not adjusted yet:** Enrico agreed to adjust all floors in a separate step once the cards and later unlocks are merged. The measurements are from before stress 6 to 8 and the alternating bosses cable tangle, vending machine and forklift, so measure again before adjusting.
+## Packing list
+Enrico commissioned it on 2026-12-27. The number of weapons, where it counts and the wording are suggestions by Claude.
+
+- **What it does:** Weapons left at home are not offered during the run, as if they had been dismissed right at the start. It costs no dismissal. The list stays until it is changed, and the other new weapons move up, so new weapons don't come less often overall. Gear is not affected, the counterparts of these weapons are still offered.
+- **How many:** three at most, and at least six unlocked weapons always come along (`PACKING` in `src/data/weapons.js`). So the list opens with the seventh weapon and allows all three from the ninth on. The sales rep can carry five weapons and still has a choice.
+- **Starting weapon:** always comes along. If it is on the list of another character, the entry is only ignored, until a new one needs its place.
+- **Where it counts:** on workdays and in the boss marathon. Not in the daily shift, where everyone has the same conditions, so the leaderboard is not affected.
+- **Where it is:** a screen of its own, opened from the tab Workday in the HR office.
+- **Difficulty:** no difference beyond chance. The smart bot won 62 of 100 runs in the open-plan office without the list and 63 without desk bell, mop and graphics pen. On the executive floor it won 38 and 35 of 100. These three are an example, not the best possible choice, and a player who picks to suit their style may gain more. Measured with the [safe card](#cards-when-levelling-up).
+
 ## Dismissing
 - **For everyone:** Once per run, everyone may dismiss one weapon or piece of gear from the offers, also in the daily shift. The "Veto" upgrade adds further uses, which like all purchases does not count there.
 - **What happens:** The dismissed item does not come back that day, only its card is replaced. The remaining new weapons or gear move up, otherwise something new would come less often overall. What you already carry stays, but is no longer improved. Promotions, small bonuses and the sandwich cannot be dismissed.
@@ -329,10 +339,12 @@ Every floor has a second boss at 12:00, the open-plan office also at 15:00 (Enri
   | Mail room, 17 weapons | 25% | 37 of 160 (23%) | 47 of 160 (29%) |
   | Open-plan office at 15:00, 17 weapons | 50% | 87 of 180 (48%) | 47 of 100 (47%) |
   | Archive, 17 weapons | 24% | 11 of 80 (14%) | 13 of 80 (16%) |
+  | Executive floor, 17 weapons | 20 to 25% | 41 of 120 (34%) | 31 of 120 (26%) |
+  | Car park, 17 weapons | 18% | 30 of 120 (25%) | 36 of 120 (30%) |
 
   The first version of the vending machine was too hard with 35 of 160 (22%). Its cans now deal 11 instead of 13 damage and vanish after 5 instead of 6 seconds, the fall deals 17 instead of 20, and the breaks are longer. The boss marathon has not been measured with twenty-nine bosses.
 
-@@M@@
+  The last two floors were measured with the better cards when levelling up from version 0.1.135, so both are above their target with either boss. The difference between the bosses is within what chance explains (standard error about 6 percentage points). The first version of the tow truck was too easy: 32 of 120 (27%) against 16 of 120 (13%) with the pay station, both still with the old cards. It now also throws nuts, hits harder and takes shorter breaks. The bot walks through the line of the consultants as soon as it sees it.
 
   The first version of the appraisal was too hard with 28 of 80 (35%). Its stars, the wrong answer and touching it now hurt less, the breaks are longer, and the right answer pushes enemies away. The bot always knows the right answer, but only sets off after 0.9 seconds. It does not notice the darkness of the moth. The archive is below its target with both bosses, that is for the next adjustment of all floors.
 - **Measuring:** `node tests/simulation.js --boss first` or `--boss second` always brings the same boss, without it they take turns. The office has two pairs, there `--boss appraisal` changes only the one at 15:00.
