@@ -17,6 +17,8 @@
     briefcase: 'filecart',
     sticky: 'highlighter',
     fan: 'cord',
+    mop: 'wetsign',
+    bell: 'badge',
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.

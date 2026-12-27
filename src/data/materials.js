@@ -47,4 +47,6 @@ export const TIER_MATERIALS = {
   briefcase: ['wax', 'goldleaf'],
   sticky: ['goldleaf', 'oil'],
   fan: ['tape', 'oil'],
+  mop: ['clips', 'wax'],
+  bell: ['steel', 'goldleaf'],
 };

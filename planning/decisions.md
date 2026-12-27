@@ -547,6 +547,20 @@ Measured with the smart bot, all weapons, without purchases. The differences are
 | Server room | Office clerk | 74 of 160 (46%) | 60 of 160 (38%) |
 | Executive floor | Office clerk | 37 of 160 (23%), earlier measurement | 35 of 160 (22%) |
 
+## Mop and desk bell
+Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The constants are in `MOP` and `BELL` in `src/data/weapons.js`.
+
+- **Mop:** the first real melee weapon. It swings in a half circle towards the nearest enemy, hits everyone in it once and shoves them away. Its reach is short, so it deals more damage per hit than the fan.
+- **Floor Polisher:** goes all the way round and leaves a wet spot that slows down whoever walks through it, except for bosses and flying enemies.
+- **Desk Bell:** lands towards the nearest enemy, at most 150 pixels away, rings for 1.5 seconds and then bursts. Enemies within 2.2 times the reach of the burst walk to it instead of to the player, even during the fire alarm. Bosses, guests of the queue and frozen enemies don't listen. Enemies on their way still hurt on contact.
+- **Reception Gong:** bursts three times and keeps luring until the last one.
+- **Wet Floor Sign:** enemies within 170 pixels are 5% slower per level, bosses are not. **Visitor Badge:** 0.05 seconds longer invulnerable after a hit per level, on top of "Dismissal protection". Both help with every weapon.
+- **Unlocking:** defeating the dishwasher in the canteen brings the mop instead of €150, winning in the mail room the desk bell instead of €350. Whoever already has the achievement gets the weapon right away.
+- **Cleaner:** 25 more health and 5% more speed, because the mop only works up close. **Receptionist:** 40% more pickup range and one more dismissal, but 10 less health. The dismissal counts in the daily shift too, as it belongs to the character, but like the free one it brings no pay when it is left over.
+- **Not a status effect:** neither the wet floor nor the ringing, so no weapon deals more damage because of them.
+
+RESULTS
+
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.
 

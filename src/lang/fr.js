@@ -292,6 +292,10 @@ export default {
       text: 'Souffle faiblement, mais presque sans arrêt.',
     },
     windmachine: { name: 'Machine à vent', text: 'De rares rafales qui balaient toute la pièce.' },
+    broom: { name: 'Balai', text: 'Porte plus loin et écarte les ennemis avec force.' },
+    duster: { name: 'Plumeau', text: 'Deux fois plus rapide, mais il chatouille surtout.' },
+    cowbell: { name: 'Cloche de vache', text: 'Sonne moins souvent, mais tout l’étage l’entend.' },
+    bikebell: { name: 'Sonnette de vélo', text: 'Sonne brièvement et éclate plus tôt.' },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1060,6 +1064,19 @@ ${r.points} points, tentative ${r.attempt}`,
       evolvedText:
         'Des rafales glaciales qui gèlent brièvement les ennemis. Qui a réglé ça sur 16 degrés ?',
     },
+    mop: {
+      name: 'Serpillière',
+      evolved: 'Monobrosse',
+      text: 'Balaie en demi-cercle tout ce qui se trouve juste devant toi.',
+      evolvedText: 'Fait un tour complet. Sur le sol mouillé, personne n’avance vite.',
+    },
+    bell: {
+      name: 'Sonnette de comptoir',
+      evolved: 'Gong d’accueil',
+      units: ['sonnette', 'sonnettes'],
+      text: 'Sonne, attire les ennemis, puis éclate.',
+      evolvedText: 'Sonne trois fois et s’entend encore plus loin. Au suivant !',
+    },
   },
   gear: {
     caffeine: { name: 'Comprimés de caféine', text: 'Les armes rechargent 8 % plus vite.' },
@@ -1084,7 +1101,7 @@ ${r.points} points, tentative ${r.attempt}`,
     },
     wateringcan: {
       name: 'Arrosoir',
-      text: 'Lasers, flaques, plantes, pense-bêtes, ventilateurs et e-mails groupés portent 8 % plus loin.',
+      text: 'Lasers, flaques, plantes, pense-bêtes, ventilateurs, serpillières, sonnettes et e-mails groupés portent 8 % plus loin.',
     },
     magazine: {
       name: 'Chargeur de rechange',
@@ -1101,6 +1118,14 @@ ${r.points} points, tentative ${r.attempt}`,
     cord: {
       name: 'Rallonge',
       text: 'Toutes les armes repoussent les ennemis 15 % plus loin.',
+    },
+    wetsign: {
+      name: 'Panneau « Sol glissant »',
+      text: 'Les ennemis proches sont 5 % plus lents.',
+    },
+    badge: {
+      name: 'Badge visiteur',
+      text: 'Après un coup, tu restes invulnérable 0,05 seconde de plus.',
     },
   },
 
@@ -1142,6 +1167,14 @@ ${r.points} points, tentative ${r.attempt}`,
       name: 'Technicienne du bâtiment',
       text: 'Commence avec le ventilateur. Personne d’autre ne touche au thermostat.',
     },
+    cleaner: {
+      name: 'Agent d’entretien',
+      text: 'Commence avec la serpillière. C’est encore mouillé, là !',
+    },
+    receptionist: {
+      name: 'Hôtesse d’accueil',
+      text: 'Commence avec la sonnette de comptoir. Personne ne passe sans rendez-vous.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1170,6 +1203,7 @@ ${r.points} points, tentative ${r.attempt}`,
     size: (n) => n + ' % de taille des projectiles',
     meal: (n) => n + ' % de soins par la nourriture',
     hitPause: (n) => n + ' s d’invulnérabilité après un coup',
+    foeSlow: (n) => n + ' % de vitesse des ennemis proches',
     roll: (n) => n + ' % de recharge de la roulade',
     vetoes: (n) => n + (n === '+1' ? ' mise à l’écart' : ' mises à l’écart'),
     weapons: (n) => n + ' emplacement d’arme',
@@ -1205,6 +1239,7 @@ ${r.points} points, tentative ${r.attempt}`,
       meal: 'Soins par nourriture',
       armor: 'Dégâts subis',
       hitPause: 'Protection après un coup',
+      foeSlow: 'Ennemis proches',
       v: 'Vitesse',
       roll: 'Recharge de la roulade',
       dmg: 'Dégâts',

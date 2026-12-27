@@ -29,6 +29,7 @@
 - `src/game/colleagues.js`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.js`
 - `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.js`
 - `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.js`
+- `src/game/mop.js`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.js`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.js`
 - `src/game/variants.js`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.js`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
 - `src/game/materials.js`: find spots and what bosses leave behind, values in `src/data/materials.js`, the list in the HR office is `src/ui/materials.js`
 - `src/game/tiers.js`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.js`, the screen for it is `src/ui/tiers.js`. Pauses that are the same at every level are read through `weaponPause`

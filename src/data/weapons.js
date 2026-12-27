@@ -196,6 +196,36 @@ export const WEAP = {
       [4, 40, 0.8, 290, 95],
     ],
   },
+  /* A swing in a half circle, the super weapon goes all the way round and leaves a wet floor, see MOP. */
+  mop: {
+    i: 'mop',
+    mate: 'wetsign',
+    requires: 'dishwasher',
+    fields: ['dmg', 'cd', 'reach', 'push'],
+    s: [
+      [22, 0.95, 115, 45],
+      [30, 0.9, 121, 48],
+      [39, 0.86, 128, 51],
+      [50, 0.8, 136, 55],
+      [62, 0.74, 145, 60],
+      [68, 0.5, 175, 65],
+    ],
+  },
+  /* reach: radius of the burst, it is heard further away. The super weapon rings several times, see BELL. */
+  bell: {
+    i: 'bell',
+    mate: 'badge',
+    requires: 'mailroom',
+    fields: ['count', 'dmg', 'cd', 'reach'],
+    s: [
+      [1, 28, 2.4, 85],
+      [1, 38, 2.3, 92],
+      [2, 36, 2.2, 95],
+      [2, 48, 2, 104],
+      [3, 52, 1.9, 112],
+      [3, 46, 1.6, 140],
+    ],
+  },
 };
 export const EI = {
   mugs: 'thermo',
@@ -205,6 +235,8 @@ export const EI = {
   briefcase: 'trolley',
   sticky: 'paperchaos',
   fan: 'aircon',
+  mop: 'polisher',
+  bell: 'gong',
 };
 /* Flight of the briefcase: out seconds to the turning point, on the way back it gets faster by pull per second, at most speed.
    drag: share of its speed at which the wheeled suitcase drags enemies along. */
@@ -216,6 +248,12 @@ export const STICKY = { range: 460, speed: 520, fuse: 1.2, spread: 2, far: 170, 
 /* Gusts of the fan: how fast they blow outwards and half the angle of the cone in radians. The air conditioning
    freezes for freeze seconds, after thawing an enemy cannot be frozen again for immune seconds. */
 export const FAN = { speed: 620, half: 0.5, freeze: 1, immune: 2 };
+/* Swing of the mop: seconds it takes and half its angle in radians. The floor polisher leaves a wet spot with this share
+   of its reach as radius for wet seconds, whoever walks through it is slower. */
+export const MOP = { sweep: 0.2, half: 1.6, wetSize: 0.8, wet: 2.2 };
+/* Desk bells: they land up to throw pixels away after fly seconds, ring for last seconds and burst. Enemies within
+   lure times their reach walk to them, bosses don't. The gong bursts rings times, again seconds apart. */
+export const BELL = { throw: 150, fly: 0.3, last: 1.5, lure: 2.2, rings: 3, again: 0.45 };
 /* Status effects: by causes the status for last seconds, weapons then deal WEAK_POINT times the damage.
    Bosses take the extra damage too, but are neither slowed down nor confused.
    burn: share of the puddle's damage that keeps burning, a hit every so many seconds. */
@@ -306,9 +344,18 @@ export const VARIANTS = {
     handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.48, reach: 0.8, push: 0.5 } },
     windmachine: { c: '#d9a04a', times: { cd: 1.6, dmg: 1.1, reach: 1.15, push: 1.6 } },
   },
+  mop: {
+    broom: { c: '#d9a04a', times: { reach: 1.25, push: 1.8, dmg: 0.85, cd: 1.15 } },
+    duster: { c: '#a06ac8', times: { cd: 0.5, dmg: 0.56, reach: 0.9, push: 0.5 } },
+  },
+  bell: {
+    cowbell: { c: '#b9825a', times: { reach: 1.3, dmg: 1.3, cd: 1.6 } },
+    bikebell: { c: '#6fb0e8', times: { cd: 0.7, dmg: 0.85, reach: 0.8 }, fuse: 0.6 },
+  },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
-   push (knockback of all weapons) and crit (chance),
+   push (knockback of all weapons), crit (chance) and foeSlow (speed of enemies within NEARBY),
+   hitPause in seconds,
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band. */
 export const PASS = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
@@ -352,7 +399,19 @@ export const PASS = {
     gives: { push: 15 },
     requires: 'update',
   },
+  wetsign: {
+    i: 'wetsign',
+    gives: { foeSlow: -5 },
+    requires: 'dishwasher',
+  },
+  badge: {
+    i: 'badge',
+    gives: { hitPause: 0.05 },
+    requires: 'mailroom',
+  },
 };
+/* Wet floor sign: enemies this close to the player are slower, bosses are not */
+export const NEARBY = 170;
 
 /* Small bonuses without a limit for when weapons and gear have nothing left to offer.
    n: effect of each one, in percent or as health */

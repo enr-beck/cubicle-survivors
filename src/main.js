@@ -94,6 +94,12 @@ if (location.hash === '#test')
     get gusts() {
       return game.gusts;
     },
+    get swings() {
+      return game.swings;
+    },
+    get bells() {
+      return game.bells;
+    },
     get notes() {
       return game.notes;
     },

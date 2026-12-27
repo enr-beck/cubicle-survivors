@@ -2,7 +2,7 @@
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
 import { field } from '../canvas.js';
 import { GAZE } from '../data/foes.js';
-import { STICKY } from '../data/weapons.js';
+import { BELL, STICKY } from '../data/weapons.js';
 import { sfx } from '../sound.js';
 import {
   fromGear,
@@ -18,6 +18,8 @@ import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
 import { throwNote, untagged } from './sticky.js';
 import { blow } from './fan.js';
+import { swing } from './mop.js';
+import { throwBell } from './bell.js';
 import { muzzleFlash } from './debris.js';
 
 export function fire(dt) {
@@ -325,6 +327,34 @@ export function fire(dt) {
         { d: s[1], R, push: s[4], evo },
       );
       sfx('gust');
+      game.p.cd[k] = s[2] * mulC();
+    }
+    if (k === 'mop') {
+      const R = s[2] * rangeFactor(),
+        e = target(R + 40);
+      if (!e) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      swing(atan2(e.y - game.p.y, e.x - game.p.x), { d: s[0], R, push: s[3], evo });
+      sfx('swish');
+      game.p.cd[k] = s[1] * mulC();
+    }
+    if (k === 'bell') {
+      const e = target();
+      if (!e) {
+        game.p.cd[k] = 0.1;
+        continue;
+      }
+      /* The first one lands towards the nearest enemy, the others are spread evenly in a circle */
+      const a = atan2(e.y - game.p.y, e.x - game.p.x);
+      for (let i = 0; i < s[0]; i++)
+        throwBell(a + (i / s[0]) * TAU, i ? BELL.throw : hypot(e.x - game.p.x, e.y - game.p.y), {
+          d: s[1],
+          R: s[3] * rangeFactor(),
+          evo,
+          fuse: variant.fuse,
+        });
       game.p.cd[k] = s[2] * mulC();
     }
     if (k === 'mail') {

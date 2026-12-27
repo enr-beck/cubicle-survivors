@@ -285,6 +285,13 @@ export default {
       name: 'Máquina de viento',
       text: 'Ráfagas poco frecuentes que barren toda la sala.',
     },
+    broom: { name: 'Escoba', text: 'Llega más lejos y aparta a los enemigos con fuerza.' },
+    duster: {
+      name: 'Plumero',
+      text: 'Se mueve el doble de rápido, pero casi solo hace cosquillas.',
+    },
+    cowbell: { name: 'Cencerro', text: 'Suena menos, pero lo oye toda la planta.' },
+    bikebell: { name: 'Timbre de bicicleta', text: 'Suena un momento y revienta antes.' },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1043,6 +1050,19 @@ ${r.points} puntos en el intento ${r.attempt}`,
       evolvedText:
         'Ráfagas heladas que congelan un instante a los enemigos. ¿Quién lo ha puesto a 16 grados?',
     },
+    mop: {
+      name: 'Fregona',
+      evolved: 'Pulidora de suelos',
+      text: 'Barre en semicírculo a quien tengas justo delante.',
+      evolvedText: 'Da la vuelta entera. Sobre el suelo mojado nadie avanza deprisa.',
+    },
+    bell: {
+      name: 'Timbre de recepción',
+      evolved: 'Gong de recepción',
+      units: ['timbre', 'timbres'],
+      text: 'Suena, atrae a los enemigos y luego revienta.',
+      evolvedText: 'Suena tres veces y se oye aún más lejos. ¡El siguiente, por favor!',
+    },
   },
   gear: {
     caffeine: { name: 'Pastillas de cafeína', text: 'Las armas recargan un 8 % más rápido.' },
@@ -1061,7 +1081,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     },
     wateringcan: {
       name: 'Regadera',
-      text: 'Láseres, charcos, plantas, notas adhesivas, ventiladores y correos masivos llegan un 8 % más lejos.',
+      text: 'Láseres, charcos, plantas, notas adhesivas, ventiladores, fregonas, timbres y correos masivos llegan un 8 % más lejos.',
     },
     magazine: {
       name: 'Cargador de repuesto',
@@ -1078,6 +1098,14 @@ ${r.points} puntos en el intento ${r.attempt}`,
     cord: {
       name: 'Alargador',
       text: 'Todas las armas empujan a los enemigos un 15 % más lejos.',
+    },
+    wetsign: {
+      name: 'Cartel de suelo mojado',
+      text: 'Los enemigos cercanos son un 5 % más lentos.',
+    },
+    badge: {
+      name: 'Pase de visitante',
+      text: 'Tras un golpe eres invulnerable 0,05 segundos más.',
     },
   },
 
@@ -1119,6 +1147,14 @@ ${r.points} puntos en el intento ${r.attempt}`,
       name: 'Técnica de mantenimiento',
       text: 'Empieza con el ventilador. El termostato no lo toca nadie más.',
     },
+    cleaner: {
+      name: 'Personal de limpieza',
+      text: 'Empieza con la fregona. ¡Que está recién fregado!',
+    },
+    receptionist: {
+      name: 'Recepcionista',
+      text: 'Empieza con el timbre de recepción. Sin cita no pasa nadie.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1147,6 +1183,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     size: (n) => n + ' % de tamaño de proyectil',
     meal: (n) => n + ' % de curación con comida',
     hitPause: (n) => n + ' s de invulnerabilidad tras un golpe',
+    foeSlow: (n) => n + ' % de velocidad de enemigos cercanos',
     roll: (n) => n + ' % de recarga de la voltereta',
     vetoes: (n) => n + (n === '+1' ? ' descarte' : ' descartes'),
     weapons: (n) => n + ' hueco de arma',
@@ -1182,6 +1219,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
       meal: 'Curación con comida',
       armor: 'Daño recibido',
       hitPause: 'Protección tras un golpe',
+      foeSlow: 'Enemigos cercanos',
       v: 'Velocidad',
       roll: 'Recarga de la voltereta',
       dmg: 'Daño',

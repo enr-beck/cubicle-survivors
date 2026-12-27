@@ -8,7 +8,7 @@ import { CHARACTERS, SLOTS } from '../data/career.js';
 export const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));
 export const percent = (f) => Math.round((f - 1) * 100);
 /* Fields where a smaller value is better */
-const LESS_IS_BETTER = ['cd', 'armor', 'roll'];
+const LESS_IS_BETTER = ['cd', 'armor', 'roll', 'foeSlow'];
 export const isGood = (field, n) => n > 0 !== LESS_IS_BETTER.includes(field);
 
 /* Turns { field: value } into texts with signs. Whatever has no effect is left out. */
@@ -109,6 +109,7 @@ export function traits(k) {
     pay: factor('pay'),
     regen: o.regen,
     rolls: o.rolls,
+    vetoes: o.vetoes,
     weapons: (o.weapons || SLOTS) - SLOTS,
     gear: (o.gear || SLOTS) - SLOTS,
   });

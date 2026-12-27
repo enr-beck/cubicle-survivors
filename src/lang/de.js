@@ -284,6 +284,10 @@ export default {
     flags: { name: 'Seitenmarker', text: 'Viele kleine Zettel, die schneller platzen.' },
     handheld: { name: 'Handventilator', text: 'Pustet schwach, dafür fast ununterbrochen.' },
     windmachine: { name: 'Windmaschine', text: 'Seltene Böen, die den ganzen Raum leerfegen.' },
+    broom: { name: 'Besen', text: 'Kehrt weiter und fegt Gegner kräftig zur Seite.' },
+    duster: { name: 'Staubwedel', text: 'Wedelt doppelt so oft, kitzelt aber eher.' },
+    cowbell: { name: 'Kuhglocke', text: 'Seltener, dafür im ganzen Stockwerk zu hören.' },
+    bikebell: { name: 'Fahrradklingel', text: 'Klingelt kurz und platzt schneller.' },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1023,6 +1027,19 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       evolvedText:
         'Eisige Windstöße, die Gegner kurz einfrieren. Wer hat hier 16 Grad eingestellt?',
     },
+    mop: {
+      name: 'Wischmopp',
+      evolved: 'Bohnermaschine',
+      text: 'Wischt im Halbkreis alles weg, was direkt vor dir steht.',
+      evolvedText: 'Dreht sich einmal rundherum. Auf dem nassen Boden kommt niemand schnell voran.',
+    },
+    bell: {
+      name: 'Tischklingel',
+      evolved: 'Empfangsgong',
+      units: ['Klingel', 'Klingeln'],
+      text: 'Klingelt, lockt Gegner an und platzt dann.',
+      evolvedText: 'Schlägt dreimal und ist noch weiter zu hören. Der Nächste, bitte!',
+    },
   },
   gear: {
     caffeine: { name: 'Koffeintabletten', text: 'Waffen laden 8 % schneller.' },
@@ -1041,7 +1058,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     },
     wateringcan: {
       name: 'Gießkanne',
-      text: 'Laser, Pfützen, Pflanzen, Haftnotizen, Ventilatoren und Rundmails reichen 8 % weiter.',
+      text: 'Laser, Pfützen, Pflanzen, Haftnotizen, Ventilatoren, Wischmopps, Klingeln und Rundmails reichen 8 % weiter.',
     },
     magazine: {
       name: 'Ersatzmagazin',
@@ -1058,6 +1075,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     cord: {
       name: 'Verlängerungskabel',
       text: 'Alle Waffen stoßen Gegner 15 % weiter zurück.',
+    },
+    wetsign: {
+      name: 'Warnschild „Rutschgefahr“',
+      text: 'Gegner in deiner Nähe sind 5 % langsamer.',
+    },
+    badge: {
+      name: 'Besucherausweis',
+      text: 'Nach einem Treffer bist du 0,05 Sekunden länger unverwundbar.',
     },
   },
 
@@ -1090,6 +1115,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Haustechnikerin',
       text: 'Startet mit dem Ventilator. Ans Thermostat darf sonst niemand.',
     },
+    cleaner: {
+      name: 'Reinigungskraft',
+      text: 'Startet mit dem Wischmopp. Hier wurde gerade erst gewischt!',
+    },
+    receptionist: {
+      name: 'Empfangsdame',
+      text: 'Startet mit der Tischklingel. Ohne Termin kommt niemand durch.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1118,6 +1151,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     size: (n) => n + ' % Geschossgröße',
     meal: (n) => n + ' % Heilung durch Essen',
     hitPause: (n) => n + ' s unverwundbar nach Treffern',
+    foeSlow: (n) => n + ' % Tempo naher Gegner',
     vetoes: (n) => n + ' Mal streichen',
     roll: (n) => n + ' % Ladezeit der Ausweichrolle',
     weapons: (n) => n + ' Waffenplatz',
@@ -1153,6 +1187,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       meal: 'Heilung durch Essen',
       armor: 'Erlittener Schaden',
       hitPause: 'Schutz nach Treffer',
+      foeSlow: 'Tempo naher Gegner',
       v: 'Geschwindigkeit',
       roll: 'Ladezeit der Ausweichrolle',
       dmg: 'Schaden',
