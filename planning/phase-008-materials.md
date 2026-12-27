@@ -1,6 +1,6 @@
 # Phase 008: Materials and tiers for starting weapons
 
-**Status:** commissioned by Enrico on 2026-12-27. Steps 1 and 2 are built, tier III and the stress levels follow. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, tier III and the stress levels are not measured yet.
+**Status:** commissioned by Enrico on 2026-12-27. Steps 1 to 3 are built, the stress levels follow. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, the stress levels are not measured yet.
 
 The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials make it **stronger**. Both work together: a tier applies to the original and to both variants.
 
@@ -51,7 +51,7 @@ One weapon needs 80 material, so about 8 wins. All 15 need about 120 and are mea
 | Hole Punch | Paper clips | Parcel tape | Whoever is defeated by confetti bursts into six new scraps, at most three times per second. |
 | Spilled Coffee | Paper clips | Stainless steel | Whoever is defeated in a puddle leaves a small one for 2 seconds, at most six at a time. |
 | Office Chair | Copper cable | Parcel tape | Every bounce adds 20% damage until the chair is gone. |
-| Mass Email | Copper cable | Sealing wax | "Reply all": every third wave is followed by a second one with half the damage. |
+| Mass Email | Copper cable | Sealing wax | "Reply all": every fifth wave is followed by a second one with half the damage. |
 | Laser Pointer | Copper cable | Gold leaf | Dazzles: every 5 seconds, enemies hit by the beam are confused for 1 second. |
 | Rubber Band | Stainless steel | Parcel tape | The last jump deals triple damage. |
 | Potted Plant | Stainless steel | Sealing wax | Every tenth enemy it eats heals 1 health. |
@@ -59,6 +59,8 @@ One weapon needs 80 material, so about 8 wins. All 15 need about 120 and are mea
 | Briefcase | Sealing wax | Gold leaf | Every enemy hit on the way out adds 5% damage on the way back, 60% at most. |
 | Sticky Notes | Gold leaf | Motor oil | A burst that defeats someone sends one new note to a neighbour. Those don't spread again. |
 | Fan | Parcel tape | Motor oil | Every fourth gust freezes for half a second. The air conditioning freezes for 1.5 seconds. |
+| Rubber Duck | Stainless steel | Motor oil | Every fifth squeak has 1.8 times the radius. |
+| Graphics Pen | Parcel tape | Sealing wax | Every tenth hit of the trail deals triple damage and the trail flashes white. |
 
 - **First material early:** The four weapons everyone has from the beginning start with paper clips, so tier I is possible from the first floor.
 - **Bosses** are neither pinned, confused nor frozen, as with the existing status effects.
@@ -91,5 +93,5 @@ The ring is one shared attack for all bosses, so none of them needs its own.
 ## Pull requests
 1. **Materials (done):** find spots, bosses, display, saving, bot.
 2. **Tiers I and II (done)** for all weapons, with the selection in the HR office.
-3. **Tier III,** the 13 effects, measured one by one. Split in two if it gets too large.
+3. **Tier III (done),** the effects, measured one by one.
 4. **Stress 6 to 8,** measured with everything before.

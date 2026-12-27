@@ -174,7 +174,9 @@ const {
 } = await import('../src/data/foes.js');
 const { LOOKS } = await import('../src/data/looks.js');
 const { pickLook, currentLook } = await import('../src/game/looks.js');
-const { MATERIALS, FIND, FINDS, TIERS, TIER_MATERIALS } = await import('../src/data/materials.js');
+const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
+  await import('../src/data/materials.js');
+const { isDazzling, mugReach, special } = await import('../src/game/specials.js');
 const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.js');
 const { findPlace } = await import('../src/game/materials.js');
 const { GOALS, STAKES } = await import('../src/data/goals.js');
@@ -274,6 +276,24 @@ const run = (seconds) => {
     test.update(1 / 30);
   }
 };
+
+/* For the effects of the highest tier: starts with the character of a weapon, which only shoots when told to */
+const mastery = () => ({
+  master(weapon) {
+    const [character] = Object.entries(CAREER.CHARACTERS).find(([, o]) => o.w === weapon);
+    test.S.tiers = { [weapon]: TIERS.length };
+    const p = startAs(character);
+    Object.assign(p, { inv: 1e9, need: 1e9 });
+    p.cd[weapon] = ['briefcase', 'rubberband'].includes(weapon) ? 0 : 1e6;
+    return p;
+  },
+  foe: (k, x, y = 0) => Object.assign(spawn(k, x, y), { hp: 1e6, mh: 1e6, act: 1e6, v: 0 }),
+  damage(e, action) {
+    const before = e.hp;
+    action();
+    return before - e.hp;
+  },
+});
 
 const CHECKS = {
   'Save: a stored save is loaded unchanged'() {
@@ -3261,10 +3281,15 @@ const CHECKS = {
     assert.deepStrictEqual(S.materials, { clips: 20, cable: 50 });
     assert(buyTier('stapler'));
     assert.deepStrictEqual(S.materials, { clips: 5, cable: 35 });
-    S.materials = { clips: 999, cable: 999 };
+    S.materials = { clips: 20, cable: 20, goldstamp: 2 };
+    assert.strictEqual(buyTier('stapler'), false, 'one golden stamp short');
+    S.materials.goldstamp = 3;
+    assert(buyTier('stapler'));
+    assert.deepStrictEqual(S.materials, { clips: 0, cable: 0, goldstamp: 0 });
+    S.materials = { clips: 999, cable: 999, goldstamp: 999 };
     assert.strictEqual(tierPrice('stapler'), null);
     assert.strictEqual(buyTier('stapler'), false, 'highest tier');
-    assert.deepStrictEqual(S.tiers, { stapler: 2 });
+    assert.deepStrictEqual(S.tiers, { stapler: 3 });
     const load = (tiers) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, tiers }) }).tiers;
     assert.deepStrictEqual(load({ stapler: 99, mugs: -1, punch: 'x', sword: 1 }), {
       stapler: TIERS.length,
@@ -3316,12 +3341,371 @@ const CHECKS = {
           assert(
             Math.abs(weaponPause(w) / weaponPause(w, 0, 0) - (TIERS[tier - 1].cd ?? 1)) < 1e-9,
           );
-        assert.strictEqual(tierBonuses(w, tier).length, tier, w);
+        assert.strictEqual(tierBonuses(w, tier).length, Math.min(tier, 2), w);
         assert(tierBonuses(w, tier).every((o) => o.good));
         run(3);
       }
     }
     S.tiers = {};
+  },
+  'Achievements: six for materials and tiers, also if everything has been used up'() {
+    startIdle();
+    const { S } = test,
+      earned = () => S.achievements.splice(0).join();
+    const materials = Object.values(DAYS.PLACES).map((o) => o.material);
+    const boss = (stress) => {
+      startAs('hero');
+      Object.assign(game, { stress, fallen: [{ role: 'manager', x: 0, y: 0 }] });
+      step();
+      return earned();
+    };
+    S.materials = {};
+    assert.strictEqual(boss(0), '');
+    assert.strictEqual(boss(3), 'sealed');
+    /* used up materials count, also after loading */
+    S.materials = Object.fromEntries(materials.map((k) => [k, 0]));
+    assert.deepStrictEqual(
+      loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, materials: S.materials }) }).materials,
+      S.materials,
+    );
+    assert.strictEqual(boss(0), 'inventory');
+    game.find = { x: 0, y: 0, k: 'clips', n: 1, held: 99, t: 9 };
+    game.T = 100;
+    game.findCount = 3;
+    step();
+    assert(earned().includes('finder'));
+    const rich = () => Object.fromEntries(Object.keys(MATERIALS).map((k) => [k, 999]));
+    S.tiers = {};
+    S.materials = rich();
+    const list = [];
+    for (const w in TIER_MATERIALS)
+      for (const _ of TIERS) {
+        assert(buyTier(w));
+        list.push(S.achievements.length);
+      }
+    assert.deepStrictEqual(list.slice(0, 4), [1, 1, 2, 2]);
+    assert.deepStrictEqual(list.slice(-2), [2, 3]);
+    assert.strictEqual(earned(), 'upgraded,masterpiece,armoury');
+    Object.assign(S, { tiers: {}, materials: {} });
+  },
+  'Highest tier: every weapon has its own effect, but only as the starting weapon with that tier'() {
+    const { S } = test;
+    assert.deepStrictEqual(Object.keys(SPECIALS), Object.keys(WEAPONS.WEAP));
+    for (const texts of Object.values(LANGUAGES))
+      assert.deepStrictEqual(Object.keys(texts.tiers.effects), Object.keys(WEAPONS.WEAP));
+    S.tiers = { stapler: 3, mugs: 2 };
+    startAs('hero');
+    assert.strictEqual(special('stapler'), SPECIALS.stapler);
+    assert.strictEqual(special('mugs'), null);
+    startAs('hero', {}, { ...day(2026, 12, 25), character: 'hero' });
+    assert.strictEqual(special('stapler'), null, 'daily shift');
+    S.tiers = {};
+  },
+  'Highest tier: runs with every weapon and variant, normal and promoted'() {
+    const { S } = test,
+      { master } = mastery();
+    for (const [w, variants] of Object.entries(WEAPONS.VARIANTS))
+      for (const id of ['', ...Object.keys(variants)])
+        for (const level of [2, 6]) {
+          S.variants = { owned: [id], chosen: id ? { [w]: id } : {} };
+          const p = master(w);
+          assert.strictEqual(game.variant, id);
+          p.w[w] = level;
+          p.cd[w] = 0;
+          for (let i = 0; i < 12; i++) spawn('note', 60 + i * 12, 40 - i * 8).hp = 12;
+          for (let i = 0; i < 20; i++) spawn('binder', -60 - i * 10, 40 - i * 8);
+          run(6);
+          assert(game.dealt[w] > 0, w + id);
+        }
+    Object.assign(S, { tiers: {}, variants: { owned: [], chosen: {} } });
+  },
+  'Highest tier: stapler, briefcase, rubber band and chair hit harder at the right moment'() {
+    const { foe, damage, master } = mastery(),
+      { crit } = BASE;
+    /* no critical hits, they would double the damage by chance */
+    BASE.crit = -100;
+    /* stapler: the tenth staple pins, a boss takes double damage */
+    for (const k of ['binder', 'manager']) {
+      const p = master('stapler'),
+        e = foe(k, 100);
+      const hits = [];
+      for (let i = 0; i < 20; i++) {
+        p.cd.stapler = 0;
+        hits.push(damage(e, () => run(0.3)));
+        assert.strictEqual(e.frozen > 0, k === 'binder' && i % 10 === 9, k + i);
+        assert(!(e.frozen > SPECIALS.stapler.hold));
+        e.frozen = 0;
+        Object.assign(e, { x: p.x + 100, y: p.y, kx: 0, ky: 0 });
+      }
+      const factor = k === 'binder' ? 1 : SPECIALS.stapler.boss;
+      assert(Math.abs(hits[9] / hits[8] - factor) < 1e-6);
+      assert(Math.abs(hits[19] / hits[18] - factor) < 1e-6);
+    }
+    /* briefcase: two enemies on the way out add 10% on the way back */
+    {
+      const p = master('briefcase');
+      const [e] = [foe('binder', 80), foe('binder', 130)],
+        hits = [];
+      e.v = 0;
+      for (let i = 0; i < 45; i++) {
+        const d = damage(e, () => run(1 / 30));
+        if (d) hits.push(d);
+        p.cd.briefcase = 1e6;
+      }
+      assert.strictEqual(hits.length, 2);
+      assert(Math.abs(hits[1] / hits[0] - 1 - 2 * SPECIALS.briefcase.gain) < 1e-6);
+    }
+    /* rubber band: three jumps between two enemies, the last with triple damage */
+    {
+      const p = master('rubberband');
+      const e = foe('binder', 60),
+        hits = [];
+      for (let i = 0; i < 30; i++) {
+        const d = damage(e, () => run(1 / 30));
+        if (d) hits.push(d);
+        p.cd.rubberband = 1e6;
+      }
+      assert.strictEqual(hits.length, 1);
+      game.bands.push({ x: 0, y: 0, e, d: 10, j: 1, h: [], t: 4, rot: 0 });
+      assert.strictEqual(
+        damage(e, () => run(0.3)),
+        10 * mulD() * SPECIALS.rubberband.dmg,
+      );
+    }
+    /* chair: 20% more with every bounce */
+    {
+      const p = master('chair');
+      p.w.chair = 3;
+      p.cd.chair = 0;
+      step();
+      p.cd.chair = 1e6;
+      const [c] = game.chairs,
+        first = c.d,
+        bounces = c.b;
+      while (c.b === bounces) step();
+      assert(Math.abs(c.d / first - 1 - SPECIALS.chair.gain) < 1e-9);
+    }
+    BASE.crit = crit;
+    test.S.tiers = {};
+  },
+  'Highest tier: hole punch, coffee, plant and sticky notes make use of whoever they defeat'() {
+    const { foe, master } = mastery();
+    const weak = (x, y = 0) => Object.assign(foe('note', x, y), { hp: 0.1 });
+    /* hole punch: six scraps, and only one burst at a time */
+    {
+      master('punch');
+      for (const y of [0, 1]) weak(100, y);
+      for (const y of [0, 1])
+        game.shots.push({
+          k: 'dot',
+          src: 'punch',
+          x: 100,
+          y,
+          vx: 1,
+          vy: 0,
+          d: 9,
+          pc: 0,
+          t: 1,
+          r: 1,
+          size: 1,
+          rot: 0,
+          h: [],
+        });
+      step();
+      assert.strictEqual(game.shots.length, SPECIALS.punch.count);
+    }
+    /* coffee: small puddles, at most six of them */
+    {
+      master('spill');
+      for (let i = 0; i < 9; i++) weak(300 + i, 300);
+      game.pools.push({ x: 304, y: 300, r: 60, R: 60, d: 90, t: 9, n: 9, tick: 0, a: 0 });
+      step();
+      const small = game.pools.filter((o) => o.small);
+      assert.strictEqual(small.length, SPECIALS.spill.limit);
+      assert.strictEqual(small[0].r, 60 * SPECIALS.spill.size);
+      run(SPECIALS.spill.last + 0.1);
+      assert.strictEqual(game.pools.filter((o) => o.small).length, 0);
+    }
+    /* plant: the tenth enemy eaten heals 1 health */
+    {
+      const p = master('plant');
+      p.hp = 10;
+      const eat = (n) => {
+        for (let i = 0; i < n; i++) weak(300, 300);
+        game.plants.push({ x: 300, y: 300, R: 90, d: 90, t: 0.1, tick: 0, targets: 99 });
+        step();
+        game.plants.length = 0;
+      };
+      eat(9);
+      assert(p.hp < 10.1);
+      eat(1);
+      assert(Math.abs(p.hp - 10 - SPECIALS.plant.heal) < 0.1);
+    }
+    /* sticky notes: one new note after a defeat, none after that and none without a defeat */
+    for (const [hp, notes] of [
+      [0.1, 1],
+      [1e6, 0],
+    ]) {
+      master('sticky');
+      const e = Object.assign(foe('note', 200), { hp });
+      for (const x of [340, 345]) foe('binder', x);
+      game.notes.push({
+        x: 200,
+        y: 0,
+        d: 50,
+        R: 30,
+        e,
+        t: 0.01,
+        u: 0,
+        v: 0,
+        k: 'pinknote',
+        rot: 0,
+        pop: 0,
+      });
+      step();
+      const flying = game.notes.filter((q) => !q.pop);
+      assert.strictEqual(flying.length, notes);
+      if (!notes) continue;
+      const [q] = flying;
+      while (!q.e) step();
+      q.e.hp = 0.1;
+      run(WEAPONS.STICKY.fuse + 0.1);
+      assert.strictEqual(game.notes.filter((o) => !o.pop).length, 0, 'does not spread again');
+    }
+    test.S.tiers = {};
+  },
+  'Highest tier: mugs, email, laser, blaster and fan add something every few uses or seconds'() {
+    const { foe, master } = mastery();
+    /* mugs: out and back again */
+    {
+      master('mugs');
+      const { every, last, further } = SPECIALS.mugs;
+      run(every - last - 0.1);
+      assert.strictEqual(mugReach(100), 100);
+      let most = 0;
+      for (let i = 0; i < last * 30; i++) {
+        run(1 / 30);
+        most = Math.max(most, mugReach(100));
+      }
+      assert(Math.abs(most - 100 * (1 + further)) < 1);
+      run(0.2);
+      assert.strictEqual(mugReach(100), 100);
+    }
+    const use = (p, w) => {
+      p.cd[w] = 0;
+      step();
+      p.cd[w] = 1e6;
+    };
+    /* email: the fifth wave has a weaker one behind it */
+    {
+      const p = master('mail');
+      for (const n of [1, 1, 1, 1, 2]) {
+        game.waves.length = 0;
+        use(p, 'mail');
+        assert.strictEqual(game.waves.length, n);
+      }
+      const [first, second] = game.waves;
+      assert.strictEqual(second.d, first.d * SPECIALS.mail.dmg);
+      const e = foe('binder', 40);
+      run(0.3);
+      assert(!second.h.has(e));
+      run(0.6);
+      assert(second.h.has(e));
+    }
+    /* laser: confuses for a second, then only again after five */
+    {
+      const p = master('laser');
+      p.w.laser = 6;
+      const start = game.T,
+        dazzling = [];
+      for (let i = 0; i < 70; i++) {
+        game.T = start + i / 10;
+        step();
+        dazzling.push(isDazzling());
+      }
+      assert.strictEqual(dazzling.filter((o) => o).length, 20);
+      assert(dazzling[5] && !dazzling[15] && !dazzling[45] && dazzling[55]);
+    }
+    /* blaster: the fourth burst has twice the darts, promoted the fourth shot */
+    {
+      const p = master('blaster');
+      const bursts = [];
+      for (let i = 0; i < 4; i++) {
+        p.salvo = 0;
+        use(p, 'blaster');
+        bursts.push(p.salvo + 1);
+      }
+      assert.deepStrictEqual(bursts, [3, 3, 3, 6]);
+      p.w.blaster = 6;
+      const shots = [];
+      for (let i = 0; i < 4; i++) {
+        game.shots.length = 0;
+        use(p, 'blaster');
+        shots.push(game.shots.length);
+      }
+      assert.deepStrictEqual(shots, [5, 5, 5, 10]);
+    }
+    /* fan: the fourth gust freezes briefly, those of the air conditioning longer than usual */
+    {
+      const p = master('fan');
+      foe('binder', 60);
+      const { freeze, evo } = SPECIALS.fan;
+      for (const [level, wanted] of [
+        [1, [0, 0, 0, freeze]],
+        [6, [evo, evo]],
+      ]) {
+        p.w.fan = level;
+        for (const seconds of wanted) {
+          game.gusts.length = 0;
+          use(p, 'fan');
+          assert(game.gusts.length);
+          assert(game.gusts.every((w) => w.freeze === seconds));
+        }
+      }
+    }
+    /* duck: the fifth squeak also reaches whoever stands too far away for the others */
+    {
+      const p = master('duck');
+      const [, , , reach] = weaponLevel('duck', 1);
+      foe('binder', 60);
+      const { nth, reach: times } = SPECIALS.duck;
+      const loud = [];
+      for (let i = 0; i < 6000 && loud.length < 2 * nth; i++) {
+        game.foes[0].hp = 1e6;
+        const [q] = game.ducks;
+        if (q) q.R = 0;
+        test.update(1 / 60);
+        if (game.ducks[0]?.R) loud.push(game.ducks[0].R / (reach * rangeFactor()));
+      }
+      loud.forEach((x, i) =>
+        assert(Math.abs(x - ((i + 1) % nth ? 1 : times)) < 1e-9, `squeak ${i}`),
+      );
+      assert.strictEqual(loud.length, 2 * nth);
+    }
+    /* pen: the tenth hit of the trail is stronger, pulses without an enemy don't count */
+    {
+      const p = master('pen');
+      p.cd.pen = 0;
+      run(2);
+      assert(game.ink.length);
+      assert(!game.special.pen);
+      const { crit } = BASE;
+      /* no critical hits, they would double the damage by chance */
+      BASE.crit = -100;
+      const e = foe('binder', 0);
+      const { nth, dmg } = SPECIALS.pen;
+      const hits = [];
+      for (let i = 0; i < 6000 && hits.length < nth; i++) {
+        Object.assign(e, { x: p.x, y: p.y, hp: 1e6 });
+        p.hp = p.maxHp;
+        test.update(1 / 60);
+        if (e.hp < 1e6) hits.push(1e6 - e.hp);
+      }
+      BASE.crit = crit;
+      assert.strictEqual(hits.length, nth);
+      hits.forEach((d, i) => assert(Math.abs(d / hits[0] - (i === nth - 1 ? dmg : 1)) < 1e-6));
+    }
+    test.S.tiers = {};
   },
   'Languages: all have the same texts'() {
     const de = outline(LANGUAGES.de);

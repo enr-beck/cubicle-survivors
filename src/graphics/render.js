@@ -20,11 +20,12 @@ import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { floorPattern } from './floors.js';
-import { FLOORS } from './ground.js';
+import { ground } from './ground.js';
 import { titleCast } from './title.js';
 import { simpleTint } from './daylight.js';
 import { drawDecor } from './decor.js';
-import { put, putEyes, putMid, clearSprites } from './sprites.js';
+import { drawPuddle } from './puddles.js';
+import { put, putEyes, putMid, putShadow, clearSprites } from './sprites.js';
 import { blinks, frameAt, poseAt, posed } from './motion.js';
 import {
   beam,
@@ -67,6 +68,7 @@ import { ROLL } from '../data/days.js';
 import { DUCK, FAN, PAINT } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
+import { isDazzling, mugReach } from '../game/specials.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
@@ -109,46 +111,6 @@ import { POP } from '../game/sticky.js';
 import { dabRadius } from '../game/paint.js';
 import { SWAP } from '../game/server-bosses.js';
 
-/* Polished slabs with veins. They also cover a bought floor, because you are faster on them. */
-const marble = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const x = c.getContext('2d');
-  for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 4; j++) {
-      const u = i * 128,
-        v = j * 128;
-      x.save();
-      x.beginPath();
-      x.rect(u, v, 128, 128);
-      x.clip();
-      x.fillStyle = (i + j) % 2 ? '#b8b1ad' : '#aea7a5';
-      x.fillRect(u, v, 128, 128);
-      for (let n = 0; n < 4; n++) {
-        let a = u + random() * 128,
-          b = v;
-        x.strokeStyle = n % 2 ? 'rgba(92,84,104,.24)' : 'rgba(255,255,255,.3)';
-        x.lineWidth = 1 + random() * 2;
-        x.beginPath();
-        x.moveTo(a, b);
-        while (b < v + 128) x.lineTo((a += (random() - 0.35) * 34), (b += 12 + random() * 16));
-        x.stroke();
-      }
-      /* Shine and joint */
-      x.fillStyle = 'rgba(255,255,255,.1)';
-      x.beginPath();
-      x.moveTo(u + 18, v);
-      x.lineTo(u + 52, v);
-      x.lineTo(u + 8, v + 128);
-      x.lineTo(u - 26, v + 128);
-      x.fill();
-      x.restore();
-      x.strokeStyle = 'rgba(70,60,82,.35)';
-      x.lineWidth = 2;
-      x.strokeRect(u, v, 128, 128);
-    }
-  return g.createPattern(c, 'repeat');
-})();
 /* Conveyor belt running to the right: rubber with arrows between two rails, as high as the belt */
 const beltImage = (half, rail) => {
   const c = document.createElement('canvas'),
@@ -379,11 +341,11 @@ function drawMarble(a, b) {
     if (marbleRow(j)) rows.push(j * CS);
   for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
     if (marbleColumn(i)) columns.push(i * CS);
-  /* all trims first, then all slabs, so the crossings stay open */
+  /* The marble also covers a bought floor, because you are faster on it. All trims first, then all slabs, so the crossings stay open */
   for (const [extra, fill] of [
     [7, 'rgba(40,14,28,.5)'],
     [4, '#b58d45'],
-    [0, marble],
+    [0, ground('marble')],
   ]) {
     g.fillStyle = fill;
     for (const y of rows) g.fillRect(cam.x - a, y - w - extra, a * 2, (w + extra) * 2);
@@ -744,7 +706,7 @@ export function placePreview(place) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const x = c.getContext('2d');
-  x.fillStyle = FLOORS[place];
+  x.fillStyle = ground(place);
   x.fillRect(0, 0, 256, 256);
   return c.toDataURL();
 }
@@ -760,10 +722,10 @@ const lamp = (() => {
   return c;
 })();
 
-function ground(a, b, t) {
+function drawFloor(a, b, t) {
   const place = outsideRun() ? S.place : game.place,
     bought = S.looks.floors[place];
-  g.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
+  g.fillStyle = bought ? floorPattern(bought) : ground(place);
   g.fillRect(cam.x - a, cam.y - b, a * 2, b * 2);
   if (!outsideRun() && place === 'executive') drawMarble(a, b);
   if (!outsideRun() && place === 'mailroom') drawBelts(a, b);
@@ -788,17 +750,29 @@ function ground(a, b, t) {
 const deskAt = ({ x, y }) => ['desk', 'desk2', 'desk3'][floor(abs(x * 3 + y * 7)) % 3];
 const parkedAt = ({ x, y }) =>
   ['parkedcar', 'parkedcar2', 'parkedcar3'][floor(abs(x * 3 + y * 7) / 9) % 3];
+const furnitureAt = (o) => (o.k === 'desk' ? deskAt(o) : o.k === 'parkedcar' ? parkedAt(o) : o.k);
+/* Soft shadow right under a figure */
+const contact = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d'),
+    r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(10,20,32,.52)');
+  r.addColorStop(0.55, 'rgba(10,20,32,.4)');
+  r.addColorStop(1, 'rgba(10,20,32,0)');
+  x.fillStyle = r;
+  x.fillRect(0, 0, 64, 64);
+  return c;
+})();
 const shade = (x, y, r) => {
-  g.fillStyle = 'rgba(12,26,36,.33)';
-  g.beginPath();
-  g.ellipse(x, y, r, r * 0.36, 0, 0, TAU);
-  g.fill();
+  const q = r * 1.25;
+  g.drawImage(contact, x - q, y - q * 0.38, q * 2, q * 0.76);
 };
 
 export function drawTitle(t) {
   g.setTransform(D * Z, 0, 0, D * Z, (W * D) / 2, (H * D) / 2);
   cam.x = cam.y = 0;
-  ground(W / 2 / Z, H / 2 / Z, t);
+  drawFloor(W / 2 / Z, H / 2 / Z, t);
   const wide = W > 700,
     /* On large screens the figures stand behind the desk, otherwise next to the clipboard or above it */
     desk = $('desk').offsetHeight,
@@ -869,23 +843,7 @@ function drawSoup(q) {
   const s = q.n ? min(1, (q.n - q.t) * 6) : 1,
     r = q.r * s;
   g.globalAlpha = q.n ? min(1, q.t * 2) : 1;
-  /* light border, otherwise it gets lost on the bought lawn */
-  dotE(q.x, q.y, r + 7, r * 0.68 + 7, 'rgba(251,246,233,.75)');
-  const [rim, base, light] = q.water
-    ? ['#2f6f8f', '#7fc4dd', '#b5e3f0']
-    : ['#4f6420', '#8fae3c', '#a9c653'];
-  dotE(q.x, q.y, r + 3, r * 0.68 + 3, rim);
-  dotE(q.x, q.y, r, r * 0.68, base);
-  dotE(q.x - r * 0.08, q.y - r * 0.05, r * 0.8, r * 0.52, light);
-  g.strokeStyle = 'rgba(255,255,255,.6)';
-  g.lineWidth = 4;
-  g.lineCap = 'round';
-  g.beginPath();
-  g.ellipse(q.x, q.y, r * 0.68, r * 0.42, 0, 3.5, 4.5);
-  g.stroke();
-  const bits = q.water ? ['#fff', '#fff'] : ['#ff8a3c', '#6d8a2a', '#ff8a3c', '#6d8a2a'];
-  for (const [i, c] of bits.entries())
-    dotE(q.x + cos(i * 2.1 + q.x) * r * 0.5, q.y + sin(i * 2.1 + q.x) * r * 0.32, 5, 4, c);
+  drawPuddle(q.water ? 'water' : floor(abs(q.x)) % 2 ? 'soup' : 'soup2', q.x, q.y, r, r * 0.68);
   g.globalAlpha = 1;
 }
 
@@ -1747,6 +1705,15 @@ function drawLift() {
   }
 }
 
+/* -1 if an enemy looks to the left */
+function facing(o) {
+  if (o.leap) return cos(o.leap.a ?? 0) < 0 ? -1 : 1;
+  /* the golf cart faces where it drives */
+  if (o.heading !== undefined) return cos(o.heading) < 0 ? -1 : 1;
+  /* facing the player, only the fleeing thief turns their back */
+  return o.x > game.p.x !== o.flee > 0 ? -1 : 1;
+}
+
 export function draw(t) {
   /* If a frame stops with an error, the next one should still start normally. If 'lighter', for example,
      stayed set, the playing field would get brighter with every frame until it is completely white. */
@@ -1772,7 +1739,7 @@ export function draw(t) {
     (W / 2 - (cam.x + sx) * Z) * D,
     (H / 2 - (cam.y + sy) * Z) * D,
   );
-  ground(a + 12, b + 12, t);
+  drawFloor(a + 12, b + 12, t);
   /* warnings are then drawn on top of the darkness */
   const gloomy = game.ev?.k === 'dark' || game.place === 'archive';
   if (game.cake) {
@@ -1875,8 +1842,7 @@ export function draw(t) {
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
-    dotE(o.x, o.y, o.r * q, o.r * 0.68 * q, '#4d2a17');
-    dotE(o.x - o.r * 0.1, o.y - o.r * 0.06, o.r * 0.82 * q, o.r * 0.52 * q, '#6b3d22');
+    drawPuddle('coffee', o.x, o.y, o.r * q, o.r * 0.68 * q);
     if (someEffects()) steam(o.x, o.y, t, o.r / 45, min(1, o.t));
     else
       for (let i = 0; i < 3; i++) {
@@ -1893,6 +1859,7 @@ export function draw(t) {
   }
   g.globalAlpha = 1;
   for (const w of game.waves) {
+    if (w.wait > 0) continue;
     g.globalAlpha = 1 - (w.r / w.R) * 0.75;
     g.strokeStyle = '#dff3ff';
     g.lineWidth = 9;
@@ -1952,12 +1919,21 @@ export function draw(t) {
   for (const o of trays) L.push([o.y + 18, 6, o]);
   for (const q of game.plants) L.push([q.y + 14, 5, q]);
   L.sort((m, n) => m[0] - n[0]);
+  /* All shadows first, so that none falls on a figure next to it */
+  if (someEffects())
+    for (const [y, k, o] of L)
+      if (k === 1) putShadow(furnitureAt(o), o.x, o.y - 3);
+      else if (k === 3 && !o.roll) putShadow(game.p.k, o.x, y, o.fx, 1, S.looks.outfit);
+      else if (k === 2 && !o.f.fly && !(o.under > 0) && !(o.hide > 0))
+        putShadow(o.look || o.k, o.x, y - 2, facing(o) * (o.size || 1), o.size || 1);
   for (const [y, k, o] of L) {
     if (k === 1) {
-      g.fillStyle = 'rgba(12,26,36,.3)';
-      g.beginPath();
-      g.roundRect(o.x - o.w + 6, o.y - o.h + 8, o.w * 2 + 4, o.h + 2, 8);
-      g.fill();
+      if (!someEffects()) {
+        g.fillStyle = 'rgba(12,26,36,.3)';
+        g.beginPath();
+        g.roundRect(o.x - o.w + 6, o.y - o.h + 8, o.w * 2 + 4, o.h + 2, 8);
+        g.fill();
+      }
       const hides =
         abs(game.p.x - o.x) < o.w + 10 && game.p.y < o.y - o.h && game.p.y > o.y - o.h - 50;
       if (o.k === 'rack') {
@@ -1973,7 +1949,7 @@ export function draw(t) {
             light(x, y, 17, c, 0.6);
           }
       } else {
-        const k = o.k === 'desk' ? deskAt(o) : o.k === 'parkedcar' ? parkedAt(o) : o.k;
+        const k = furnitureAt(o);
         /* the player stays visible behind the tall column */
         if (
           (k === 'column' || k === 'pillar') &&
@@ -2084,17 +2060,12 @@ export function draw(t) {
       if (o.race > 0 || (o.dash > 0 && !o.f.boss)) trail(o, '#fff', () => {});
       const j = o.tele > 0 ? rnd(-3, 3) : 0,
         size = o.size || 1;
-      /* facing the player, only the fleeing thief turns their back */
-      let left = o.x > game.p.x !== o.flee > 0;
-      /* the golf cart faces where it drives */
-      if (o.heading !== undefined) left = cos(o.heading) < 0;
-      if (o.leap) left = cos(o.leap.a ?? 0) < 0;
       const pose = [
         f,
         o.x + j,
         y - up,
         w * 0.05,
-        (left ? -1 : 1) * size,
+        facing(o) * size,
         (1 + abs(w) * 0.03) * rise * size,
       ];
       if (o.steam > 0 || o.puff > 0) drawSteam(o, t);
@@ -2205,11 +2176,12 @@ export function draw(t) {
   if (game.p.w.mugs) {
     const l = game.p.w.mugs - 1,
       s = weaponLevel('mugs', l + 1),
+      reach = mugReach(s[2]),
       { size: big = 1, c: tint } = variantOf('mugs');
     for (let i = 0; i < s[0]; i++) {
       const q = game.p.spin + (i / s[0]) * TAU,
-        x = game.p.x + cos(q) * s[2],
-        y = game.p.y + sin(q) * s[2];
+        x = game.p.x + cos(q) * reach,
+        y = game.p.y + sin(q) * reach;
       shade(x, y + 17, 11);
       putMid(
         l === 5 ? 'thermo' : 'mug',
@@ -2227,19 +2199,21 @@ export function draw(t) {
     const l = game.p.w.laser - 1,
       q = weaponLevel('laser', l + 1),
       R = q[2] * rangeFactor(),
-      { c: tint } = variantOf('laser');
+      { c: tint } = variantOf('laser'),
+      /* violet like the stars above whoever is confused */
+      dazzling = isDazzling();
     for (let i = 0; i < q[0]; i++) {
       const c = game.p.las + (i / q[0]) * TAU,
         m = [
           [game.p.x + cos(c) * 14, game.p.y - 6 + sin(c) * 14],
           [game.p.x + cos(c) * R, game.p.y + sin(c) * R],
         ];
-      beam(...m, l > 4 ? 13 : 9, l > 4 ? '#3d9aff' : tint || '#ff3a30');
+      beam(...m, l > 4 ? 13 : 9, dazzling ? '#b07aff' : l > 4 ? '#3d9aff' : tint || '#ff3a30');
       g.lineCap = 'round';
       g.globalAlpha = 0.4;
-      line(g, m, l > 4 ? 17 : 12, l > 4 ? '#6fd0ff' : tint || '#ff4a40');
+      line(g, m, l > 4 ? 17 : 12, dazzling ? '#c9a2ff' : l > 4 ? '#6fd0ff' : tint || '#ff4a40');
       g.globalAlpha = 1;
-      line(g, m, l > 4 ? 6 : 4, l > 4 ? '#3d8ac4' : tint || '#dc3a35');
+      line(g, m, l > 4 ? 6 : 4, dazzling ? '#8a4fe0' : l > 4 ? '#3d8ac4' : tint || '#dc3a35');
       line(g, m, 1.8, '#fff');
       dotE(m[1][0], m[1][1], 6, 6, '#fff');
     }
@@ -2283,8 +2257,11 @@ export function draw(t) {
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
       dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, s.c);
-    } else
-      putMid(s.k, s.x, s.y, s.rot, s.size, s.k === 'dart' ? variantOf('blaster').c : undefined);
+    } else {
+      if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
+      const tint = s.k === 'dart' ? variantOf('blaster').c : undefined;
+      putMid(s.k, s.x, s.y, s.rot, s.size * (s.pins ? 1.4 : 1), tint);
+    }
   for (const s of game.bad)
     putMid(s.k, s.x, s.y, s.k === 'ring' ? 0 : s.rot, s.k === 'ring' ? 1 + sin(t * 12) * 0.12 : 1);
   drawBits();
@@ -2441,12 +2418,30 @@ function drawStatus(e, y, t) {
       const w = calm ? 0.4 : (t * 1.4 + s * 0.25 + 1) % 1;
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
-  if (e.frozen > 0) drawIce(e, y);
+  if (e.frozen > 0) e.pinned ? drawPin(e, y) : drawIce(e, y);
   if (e.confused > 0 || e.dizzy > 0)
     for (let i = 0; i < 3; i++) {
       const q = (calm ? 0 : t * 5) + (i / 3) * TAU;
       star(e.x + cos(q) * e.r * 0.8, top + sin(q) * 5);
     }
+}
+/* Two big staples across an enemy that is pinned down, they fade at the end */
+function drawPin(e, y) {
+  const w = e.r + 6,
+    h = min(ART[e.k][1], e.r * 3);
+  g.globalAlpha = min(1, e.frozen * 4);
+  g.lineCap = g.lineJoin = 'round';
+  for (const v of [0.3, 0.68]) {
+    const staple = [
+      [e.x - w, y - h * v + 9],
+      [e.x - w, y - h * v],
+      [e.x + w, y - h * v],
+      [e.x + w, y - h * v + 9],
+    ];
+    line(g, staple, 8);
+    line(g, staple, 4, '#ffd94a');
+  }
+  g.globalAlpha = 1;
 }
 /* Block of ice around a frozen enemy, it melts at the end */
 function drawIce(e, y) {
@@ -2516,7 +2511,7 @@ function star(x, y) {
 /* Gust of the fan: curved lines run outwards in the cone, see src/game/fan.js */
 function drawGust(w) {
   const q = w.r / w.R,
-    cold = w.evo;
+    cold = w.freeze > 0;
   g.lineCap = 'round';
   g.globalAlpha = (1 - q * q) * 0.22;
   g.fillStyle = cold ? '#6fd0ff' : '#dff3ff';
@@ -2548,7 +2543,7 @@ function drawGust(w) {
   g.globalAlpha = 1;
   /* The device is only drawn once per volley: the fan in the hand, the air conditioning above the head */
   if (!w.first) return;
-  if (cold) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
+  if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
   else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, variantOf('fan').c);
 }
 
@@ -2621,6 +2616,12 @@ function drawPaint() {
       0,
     );
   });
+  /* the strong hit of the highest tier */
+  if (game.special.flash > 0) {
+    g.globalAlpha = 0.7;
+    g.fillStyle = '#fff';
+    blob(ink, 0);
+  }
   /* wet shine */
   g.globalAlpha = 0.35;
   g.fillStyle = '#fff';

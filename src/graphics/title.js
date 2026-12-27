@@ -4,7 +4,7 @@ import { S } from '../save.js';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { ART } from './art.js';
 import { floorPattern } from './floors.js';
-import { FLOORS } from './ground.js';
+import { ground } from './ground.js';
 import { pen } from './primitives.js';
 
 /* Furniture in the title picture: image, x, y, size */
@@ -71,7 +71,7 @@ export function placeScene(place) {
     h = (c.height = 380),
     x = c.getContext('2d');
   x.scale(0.8, 0.8);
-  x.fillStyle = bought ? floorPattern(bought) : FLOORS[place];
+  x.fillStyle = bought ? floorPattern(bought) : ground(place);
   x.fillRect(0, 0, w / 0.8, h / 0.8);
   x.setTransform(1, 0, 0, 1, 0, 0);
   const glow = x.createRadialGradient(w / 2, h * 0.35, 20, w / 2, h * 0.4, w * 0.6);

@@ -1,5 +1,5 @@
 /* Pre-drawn images of the figures and icons for the interface. */
-import { ceil, clamp, max, min } from '../util.js';
+import { ceil, clamp, cos, max, min, sin } from '../util.js';
 import { g, calm, D, Z } from '../canvas.js';
 import { pen, dot, findEyes } from './primitives.js';
 import { framePose, posed } from './motion.js';
@@ -28,6 +28,21 @@ function canvas(w, h) {
   return [c, c.getContext('2d')];
 }
 
+/* Light over the whole figure: a little brighter at the top left, darker towards the floor */
+function overall(c, w, h) {
+  const lean = min(w * 0.3, (h * h) / w / 4),
+    fade = c.createLinearGradient(-lean, -h, lean, 0);
+  fade.addColorStop(0, 'rgba(255,246,224,.12)');
+  fade.addColorStop(0.45, 'rgba(255,246,224,0)');
+  fade.addColorStop(0.45, 'rgba(36,18,72,0)');
+  fade.addColorStop(1, 'rgba(36,18,72,.26)');
+  c.save();
+  c.globalCompositeOperation = 'source-atop';
+  c.fillStyle = fade;
+  c.fillRect(-w, -h * 2, w * 2, h * 3);
+  c.restore();
+}
+
 /* frame: see frameAt in motion.js */
 function sprite(k, frame = 0, outfit = '') {
   if (scale !== sharpness()) {
@@ -44,6 +59,7 @@ function sprite(k, frame = 0, outfit = '') {
   c.translate(w / 2 + P, h + P);
   pen(c);
   const eyes = findEyes(() => posed(framePose(frame, !calm), (f) => fn(c, f, OUTFITS[outfit])));
+  if (fn.lit) overall(c, w, h);
   return (sprites[id] = {
     a,
     eyes,
@@ -53,6 +69,43 @@ function sprite(k, frame = 0, outfit = '') {
     w: a.width / scale,
     h: a.height / scale,
   });
+}
+
+/* The shadow a figure casts: its silhouette in the colour of a shadow, blurred and fading towards the head.
+   Coarse, because it is blurred anyway, and the same for every step. */
+const BLUR = 5;
+function castShadow(k, outfit) {
+  const s = sprite(k, 0, outfit);
+  if (s.shadow) return s.shadow;
+  const [shape, d] = canvas(s.w, s.h),
+    [a, c] = canvas(s.w + BLUR * 2, s.h + BLUR * 2);
+  d.drawImage(s.a, 0, 0, s.w, s.h);
+  d.globalCompositeOperation = 'source-in';
+  const fade = d.createLinearGradient(0, 0, 0, s.h);
+  fade.addColorStop(0, 'rgba(12,20,40,.3)');
+  fade.addColorStop(1, 'rgba(12,20,40,1)');
+  d.fillStyle = fade;
+  d.fillRect(0, 0, shape.width, shape.height);
+  /* average of copies all around, Safari has no blur filter for the canvas */
+  for (let i = 0; i < 16; i++) {
+    const r = BLUR * (i % 2 ? 0.95 : 0.5);
+    c.globalAlpha = 1 / 9;
+    c.drawImage(shape, BLUR + r * cos(i * 0.785), BLUR + r * sin(i * 0.785));
+  }
+  return (s.shadow = a);
+}
+
+/* On the floor from the feet at x, y to the bottom right, because the light comes from the top left */
+export function putShadow(k, x, y, sx = 1, sy = 1, outfit = '') {
+  const a = castShadow(k, outfit),
+    s = sprite(k, 0, outfit);
+  g.save();
+  g.translate(x, y);
+  g.transform(1, 0, -0.5, -0.3, 0, 0);
+  g.scale(sx, sy);
+  g.globalAlpha = 0.42;
+  g.drawImage(a, s.x - BLUR, s.y - BLUR);
+  g.restore();
 }
 
 /* White shape for the moment of a hit. It is that short that a coarse one is enough. */

@@ -7,18 +7,21 @@ export const INK = '#1f1a24';
 /* Light from the top left. Only drawings in lit() get it, all others stay flat. */
 let light = false;
 
-export const lit =
-  (paint) =>
-  (...a) => {
+export function lit(paint) {
+  const drawing = (...a) => {
     const before = light;
     light = true;
     paint(...a);
     light = before;
   };
+  drawing.lit = true;
+  return drawing;
+}
 
 /* Fills a shape. With an outline and in the light it gets a shadow edge at the bottom right and
-   a light edge at the top left, as wide as suits its size. */
-function shape(c, path, size, f, line) {
+   a light edge at the top left, as wide as suits its size. frame: left, top, width and height,
+   across it the light fades into shadow, so that the shape looks rounded instead of flat. */
+function shape(c, path, size, f, line, frame) {
   if (f) {
     c.fillStyle = f;
     c.fill(path);
@@ -28,6 +31,18 @@ function shape(c, path, size, f, line) {
     const d = 1.4 + min(5, size * 0.07);
     c.save();
     c.clip(path);
+    if (frame && size > 7) {
+      const [x, y, w, h] = frame,
+        /* on wide shapes the light still comes from above, not from the side */
+        lean = min(w * 0.3, (h * h) / w / 4),
+        fade = c.createLinearGradient(x + w / 2 - lean, y, x + w / 2 + lean, y + h);
+      fade.addColorStop(0, 'rgba(255,255,255,.2)');
+      fade.addColorStop(0.42, 'rgba(255,255,255,0)');
+      fade.addColorStop(0.5, 'rgba(48,20,84,0)');
+      fade.addColorStop(1, 'rgba(48,20,84,.2)');
+      c.fillStyle = fade;
+      c.fillRect(x, y, w, h);
+    }
     for (const [q, col] of [
       [d * 0.8, 'rgba(255,255,255,.38)'],
       [-d, 'rgba(42,22,74,.24)'],
@@ -46,21 +61,22 @@ function shape(c, path, size, f, line) {
 export function box(c, x, y, w, h, r, f, line = true) {
   const q = new Path2D();
   q.roundRect(x, y, w, h, r);
-  shape(c, q, min(w, h), f, line);
+  shape(c, q, min(w, h), f, line, [x, y, w, h]);
 }
 
 export function poly(c, p, f, line = true) {
   const q = new Path2D(),
-    size = (i) => max(...p.map((o) => o[i])) - min(...p.map((o) => o[i]));
+    from = (i) => min(...p.map((o) => o[i])),
+    size = (i) => max(...p.map((o) => o[i])) - from(i);
   p.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)));
   q.closePath();
-  shape(c, q, min(size(0), size(1)), f, line);
+  shape(c, q, min(size(0), size(1)), f, line, [from(0), from(1), size(0), size(1)]);
 }
 
 export function dot(c, x, y, r, f, line = false, ry = r) {
   const q = new Path2D();
   q.ellipse(x, y, r, ry, 0, 0, TAU);
-  shape(c, q, min(r, ry) * 2, f, line);
+  shape(c, q, min(r, ry) * 2, f, line, [x - r, y - ry, r * 2, ry * 2]);
 }
 
 /* Fine inner lines such as folds, joints and shine, d is an SVG path */
