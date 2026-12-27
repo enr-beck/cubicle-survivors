@@ -854,6 +854,8 @@ Measured with the smart bot and the office clerk, all weapons, without purchases
 | Executive floor | 31 of 120 | 84 of 280 |
 | Executive floor, damage 1.52 instead of 1.45, built in | | 48 of 200 |
 
+With the last five, the office clerk won 84 of 160 (53%) in the open-plan office, before 74 of 160 (46%). The other floors have not been measured yet, that follows once after the critical damage value.
+
 The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after, now about as often as the office clerk. The bot does not pick matching weapons on purpose. Players who do will probably gain more, which is not measured. Stress levels, the boss marathon and the performance targets have not been measured again either.
 
 ## Characters
