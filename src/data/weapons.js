@@ -203,12 +203,12 @@ export const WEAP = {
     requires: 'dishwasher',
     fields: ['dmg', 'cd', 'reach', 'push'],
     s: [
-      [22, 0.95, 115, 45],
-      [30, 0.9, 121, 48],
-      [39, 0.86, 128, 51],
-      [50, 0.8, 136, 55],
-      [62, 0.74, 145, 60],
-      [68, 0.5, 175, 65],
+      [21, 1, 108, 40],
+      [28, 0.96, 114, 43],
+      [36, 0.92, 120, 46],
+      [47, 0.86, 128, 50],
+      [58, 0.8, 137, 55],
+      [66, 0.53, 170, 60],
     ],
   },
   /* reach: radius of the burst, it is heard further away. The super weapon rings several times, see BELL. */
