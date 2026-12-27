@@ -242,6 +242,9 @@ The smart bot does not win more often because of it, open-plan office, normal da
 |---|---|---|
 | Project manager, nothing bought | 98 of 200 | 98 of 200 |
 | Clerk, stress 8, all upgrades | 76 of 100 | 75 of 100 |
+| Clerk, nothing bought | 44 of 100 | 49 of 100 |
+
+The standard error of the differences is 5 to 7 percentage points. Measured on version 0.1.151, before the five new [status effects](#status-effects), one of which adds to the chance of critical hits. The other floors were not measured.
 
 ### Earlier measurements
 From before the ten levels, the eight newer upgrades came with version 0.1.44. The first draft was stronger:
