@@ -405,7 +405,7 @@ export default {
       },
       {
         title: 'Pendant combien de temps',
-        text: 'Les résultats sont supprimés après 90 jours, les noms sans résultats aussi. Avec « Me supprimer » dans le classement, tu supprimes tout immédiatement et retires ton consentement. Les données disparaissent des sauvegardes quotidiennes au bout d’une semaine environ.',
+        text: 'Les résultats sont supprimés après 90 jours, les noms sans résultats aussi. Avec « Me supprimer » dans le classement, tu supprimes tout immédiatement et retires ton consentement. Les données disparaissent des sauvegardes quotidiennes du serveur au bout d’une semaine environ, et de leurs copies chiffrées sur un ordinateur de l’exploitant après 14 jours.',
       },
       {
         title: 'Tes droits',

@@ -394,7 +394,7 @@ export default {
       },
       {
         title: 'Durante cuánto tiempo',
-        text: 'Los resultados se borran a los 90 días, y también los nombres sin resultados. Con «Borrar mis datos» en la clasificación lo borras todo al instante y retiras tu consentimiento. De las copias de seguridad diarias desaparece en una semana, más o menos.',
+        text: 'Los resultados se borran a los 90 días, y también los nombres sin resultados. Con «Borrar mis datos» en la clasificación lo borras todo al instante y retiras tu consentimiento. De las copias de seguridad diarias del servidor desaparece en una semana, más o menos, y de sus copias cifradas en un ordenador del responsable, a los 14 días.',
       },
       {
         title: 'Tus derechos',

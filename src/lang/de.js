@@ -393,7 +393,7 @@ export default {
       },
       {
         title: 'Wie lange',
-        text: 'Ergebnisse werden nach 90 Tagen gelöscht, Namen ohne Ergebnisse ebenfalls. Mit „Mich löschen“ in der Rangliste löschst du alles sofort und widerrufst damit deine Einwilligung. Aus den täglichen Sicherungen verschwindet es nach etwa einer Woche.',
+        text: 'Ergebnisse werden nach 90 Tagen gelöscht, Namen ohne Ergebnisse ebenfalls. Mit „Mich löschen“ in der Rangliste löschst du alles sofort und widerrufst damit deine Einwilligung. Aus den täglichen Sicherungen auf dem Server verschwindet es nach etwa einer Woche, aus deren verschlüsselten Kopien auf einem Rechner des Betreibers nach 14 Tagen.',
       },
       {
         title: 'Deine Rechte',
