@@ -173,6 +173,11 @@ export const EVENT = {
     t: 26,
   },
 };
+/* Workdays. hp, dm, count, v: factors for the enemies, count is how many are around at the same time, money: pay.
+   A win on one unlocks the next. Those with requires come last and need an achievement instead, the daily shift
+   never draws them. weapons: slots for weapons, at most those of the character,
+   crowd: how many enemies come, in reinforcements and waves. Like count in PLACES it does not change the experience
+   they bring together, only xp does. */
 export const DAY_TYPES = [
   { hp: 1, dm: 1, count: 1, v: 1, money: 1 },
   {
@@ -189,7 +194,11 @@ export const DAY_TYPES = [
     v: 1.05,
     money: 2,
   },
+  { hp: 1, dm: 1, count: 1, v: 1, money: 1.25, weapons: 2, requires: 'worktorule' },
+  { hp: 1, dm: 1, count: 1, v: 1, money: 1.4, crowd: 2, xp: 1.2, requires: 'triple' },
 ];
+/* The ones that are unlocked one after the other by winning */
+export const REGULAR_DAYS = DAY_TYPES.filter((o) => !o.requires).length;
 /* Stress levels: each adds a drawback and keeps all previous ones, but pays more.
    A win unlocks the next level on the same floor. The daily shift has no stress.
    heal: share of healing left, dm: enemy damage, roll: recharge time of the dodge roll,

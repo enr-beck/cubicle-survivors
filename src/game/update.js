@@ -269,7 +269,8 @@ function schedule(dt) {
   }
   /* Reinforcements */
   const kinds = DAY[min(m, 8)],
-    { count } = PLACES[game.place],
+    { crowd = 1 } = game.day,
+    count = PLACES[game.place].count * crowd,
     want = min(200, 15 + game.T * 0.3) * game.day.count * count;
   game.spawnT -= dt;
   if (game.spawnT <= 0) {
@@ -282,7 +283,7 @@ function schedule(dt) {
   if (game.rushT <= 0) {
     game.rushT = max(22, 40 - m * 2) * stressFactor('rush');
     const [a, b] = field(),
-      n = 12 + m * 4;
+      n = (12 + m * 4) * crowd;
     if (random() < 0.5 || m < 1)
       for (let i = 0; i < n; i++) {
         const w = (i / n) * TAU,
@@ -546,8 +547,9 @@ export function update(dt) {
     }
   }
   const pr = pickupRange(),
-    /* more enemies, same experience, see PLACES. In the marathon there are no reinforcements. */
-    count = game.marathon ? 1 : PLACES[game.place].count;
+    /* more enemies, same experience, see PLACES and DAY_TYPES. In the marathon there are no reinforcements. */
+    { crowd = 1, xp = 1 } = game.day,
+    count = game.marathon ? 1 : (PLACES[game.place].count * crowd) / xp;
   let lvl = false,
     mail = false;
   for (const q of game.gems) {

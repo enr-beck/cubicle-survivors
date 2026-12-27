@@ -6,9 +6,9 @@ import { dailyPoints } from '../game/points.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
 import { PAYOUT } from '../data/goals.js';
 import { WEAP } from '../data/weapons.js';
-import { MARATHON, PLACES, DAY_TYPES, STRESS_PAY } from '../data/days.js';
+import { MARATHON, PLACES, DAY_TYPES, REGULAR_DAYS, STRESS_PAY } from '../data/days.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
-import { stored, save, S } from '../save.js';
+import { dayFrom, stored, save, S } from '../save.js';
 import { sfx } from '../sound.js';
 import { payFactor, unusedPay, shop, game } from '../state.js';
 import { earn } from '../game/messages.js';
@@ -51,7 +51,7 @@ const goalMoney = ({ status, stake }) =>
 function unlockByWin() {
   const t = texts.result,
     ti = DAY_TYPES.indexOf(game.day),
-    unlocksDay = ti === S.maxDay && ti < DAY_TYPES.length - 1,
+    unlocksDay = ti === S.maxDay && ti < REGULAR_DAYS - 1,
     stressBefore = maxStress(game.place);
   if (unlocksDay) S.maxDay++;
   raiseStress();
@@ -72,6 +72,13 @@ function unlockByWin() {
     (stress > stressBefore ? t.stressUnlocked(texts.stress.level(stress)) : '')
   );
 }
+
+/* Hints for workdays that came with an achievement of this run, also after a loss */
+const newDays = () =>
+  game.newAchievements
+    .map((k) => texts.days[dayFrom(k)])
+    .map((day) => (day ? texts.result.dayUnlocked(day.name) : ''))
+    .join('');
 
 /* Best workday for the start screen */
 function recordBest(win) {
@@ -141,7 +148,7 @@ export function finish(win) {
   $('edge').className = '';
   const t = texts.result;
   $('eh').textContent = result.heading;
-  $('ep').textContent = result.text;
+  $('ep').textContent = result.text + newDays();
   $('es').innerHTML = [
     [t.pay, '+' + euro(plus)],
     ...(win && game.saved ? [[t.unused, '+' + euro(game.saved)]] : []),
