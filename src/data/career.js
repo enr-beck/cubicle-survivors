@@ -37,9 +37,11 @@ export const ACHIEVEMENTS = {
   privacy: { g: 225, boss: 'privacy' },
   archive: { w: 'briefcase' },
   shredder: { g: 225, boss: 'shredder' },
+  consultancy: { g: 225, boss: 'consultancy' },
   golfcart: { g: 250, boss: 'golfcart' },
   executive: { w: 'pen' },
   paystation: { g: 250, boss: 'paystation' },
+  wrecker: { g: 250, boss: 'wrecker' },
   attendant: { g: 275, boss: 'attendant' },
   carpark: { g: 500 },
   triple: { g: 250 },
@@ -63,6 +65,7 @@ export const ACHIEVEMENTS = {
    weapons and gear: slots for weapons and gear if they differ from SLOTS.
    unlock: task with the starting weapon, 'promote' promotes it, 'win' defeats the 17:00 boss with it promoted */
 export const SLOTS = 4;
+/* The order here decides who is on duty in the daily shift, so add new ones at the end. The HR office uses TEAM instead. */
 export const CHARACTERS = {
   hero: {
     c: '#ffd94a',
@@ -222,6 +225,36 @@ export const CHARACTERS = {
     unlock: 'win',
   },
 };
+/* Order in the HR office: roughly when their starting weapons are unlocked, floor by floor */
+export const TEAM = [
+  /* from the beginning */
+  'hero',
+  'intern',
+  'accountant',
+  'barista',
+  /* open-plan office */
+  'lead',
+  'janitor',
+  'it',
+  'apprentice',
+  'gardener',
+  /* after the first win */
+  'student',
+  'projectlead',
+  /* server room */
+  'developer',
+  'technician',
+  /* canteen */
+  'cleaner',
+  'doctor',
+  /* mail room */
+  'guard',
+  'receptionist',
+  /* archive */
+  'salesrep',
+  /* executive floor */
+  'designer',
+];
 /* The characters of the first version. The achievement "Team spirit" only requires these. */
 export const FIRST_TEAM = ['hero', 'intern', 'janitor', 'it'];
 /* Prices of the levels: each costs the same amount more than the previous one, about total together. Rounded to €5. */

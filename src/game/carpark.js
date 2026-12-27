@@ -82,7 +82,7 @@ const rowsAround = (y) => {
 export const carsAround = ({ x, y }, reach = 1100) =>
   game.place === 'carpark' ? rowsAround(y).flatMap((cy) => carsOn(cy, x - reach, x + reach)) : [];
 
-const touches = (q, o) =>
+export const touches = (q, o) =>
   hypot(max(0, abs(o.x - q.x) - TRAFFIC.w), max(0, abs(o.y - q.y) - TRAFFIC.h)) < o.r * 0.8;
 
 /* Cars below this speed only stand in the way */

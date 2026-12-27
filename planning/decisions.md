@@ -282,7 +282,7 @@ Smart bot, clerk, all upgrades, end of quarter, open-plan office, stapler at tie
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
 
-- **Order:** first the twelve bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "twenty-seven", `tests/check.js` reports that.
+- **Order:** first the fourteen bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "twenty-nine", `tests/check.js` reports that.
 - **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change. Only two bosses that take turns come one after the other, without a ride.
 - **Only bosses:** no reinforcements and no events. Helpers that a boss calls still come, but bring no experience, otherwise farming them would be worthwhile. They leave with the boss.
 - **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
@@ -290,7 +290,7 @@ A mode of its own in which only bosses come, one after the other (Enrico, 2026-1
 - **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
 - **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €500 once.
 - **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
-- **Best marathon:** the number of bosses, with all twenty-seven the time.
+- **Best marathon:** the number of bosses, with all twenty-nine the time.
 
 Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 
@@ -348,7 +348,7 @@ At 12:00 in the open-plan office, the coffee machine takes turns with the printe
 - **Difficulty:** the same as with the printer. In 320 runs each, the smart bot won 183 with the printer (57%) and 182 with the coffee machine (57%). Its first version was too easy with 223 of 320 (70%), so its puddles and jet hit harder, the puddles grew and the breaks became shorter. The printer figure is above the target of 50% for the office, probably because of the status effects from version 0.1.90.
 
 ## Alternating bosses
-The server room, canteen, mail room and archive have a second boss at 12:00 as well, the open-plan office also at 15:00 (Enrico, 2026-12-27). Names, attacks and values are suggestions by Claude, the values stand in `TANGLE`, `VENDING`, `FORKLIFT`, `MOTH` and `APPRAISAL` in `src/data/foes.js`. They take turns like the [coffee machine](#coffee-machine) and the printer.
+Every floor has a second boss at 12:00, the open-plan office also at 15:00 (Enrico, 2026-12-27). Names, attacks and values are suggestions by Claude, the values stand in `TANGLE`, `VENDING`, `FORKLIFT`, `MOTH`, `APPRAISAL`, `CONSULTANCY` and `WRECKER` in `src/data/foes.js`. They take turns like the [coffee machine](#coffee-machine) and the printer.
 
 - **One turn per pair:** `alternate` in the save lists the second bosses whose turn it is, so no pair changes another, not even the two in the office. In the daily shift the date draws every pair on its own. Saves from before start with the first boss again.
 - **Cable tangle, in turn with the server cabinet:** Four arms lash out one after the other, in turn at the player and ahead of them, then two stars of eight arms, the second one into the gaps of the first. Whoever is hit is tied up for 0.9 seconds. A dodge roll gets free at once, and no other arm hits in the meantime.
@@ -357,6 +357,8 @@ The server room, canteen, mail room and archive have a second boss at 12:00 as w
 - **Appraisal, in turn with the meeting:** It asks a question, and two fields with answers appear left and right of the player. After 3.6 seconds, whoever is not in the field with the answer the company wants to hear takes damage. The right answer leaves it speechless for 2.5 seconds, in which it takes 50% more damage, and pushes away the enemies nearby. In between it throws stars in fans and rings. There are eight questions per language, both fields look the same until time is up, and an answer must not take longer than a glance to read.
 - **Mass email unlocks later at times:** It still needs the meeting itself. Whoever loses to it on the first try meets the appraisal the next time, and the meeting again after that.
 - **Giant moth, in turn with the rolling shelf:** It eats the light: the lamps go out, the light around the player shrinks, and only its eyes and the strips on the floor are left to see. Then it swoops three times along the lines shown. In between it throws two fans of scales. As with the lamps, the darkness never changes a rule.
+- **Management consultants, in turn with the paper shredder:** Two people in one coat. A chart with five growing bars rises along a marked line, in between they throw a fan of percent signs. At half health the coat falls and two smaller ones go on, each with shorter charts and fans. Every few seconds they link up with a green line and heal each other. Whoever runs through the line ends the healing and leaves both dizzy for 1.8 seconds. The health bar shows both together, and the boss counts as defeated when both are gone.
+- **Tow truck, in turn with the pay station:** It throws its hook twice along the strip shown and pulls in whoever it catches. Then it slams the hook down around itself. A dodge roll gets free, pillars and parked cars stop the hook. In between it drops three cars onto marked spots, which stand as obstacles for 7 seconds, and throws nuts. The parking attendant still calls their orange tow truck, the boss is a green vintage one with a crane.
 - **Difficulty:** about the same with either boss, smart bot without upgrades:
 
   | Floor | Target | First boss | Second boss |
@@ -366,8 +368,12 @@ The server room, canteen, mail room and archive have a second boss at 12:00 as w
   | Mail room, 17 weapons | 25% | 37 of 160 (23%) | 47 of 160 (29%) |
   | Open-plan office at 15:00, 17 weapons | 50% | 87 of 180 (48%) | 47 of 100 (47%) |
   | Archive, 17 weapons | 24% | 11 of 80 (14%) | 13 of 80 (16%) |
+  | Executive floor, 17 weapons | 20 to 25% | 41 of 120 (34%) | 31 of 120 (26%) |
+  | Car park, 17 weapons | 18% | 30 of 120 (25%) | 36 of 120 (30%) |
 
-  The first version of the vending machine was too hard with 35 of 160 (22%). Its cans now deal 11 instead of 13 damage and vanish after 5 instead of 6 seconds, the fall deals 17 instead of 20, and the breaks are longer. The boss marathon has not been measured with twenty-seven bosses.
+  The first version of the vending machine was too hard with 35 of 160 (22%). Its cans now deal 11 instead of 13 damage and vanish after 5 instead of 6 seconds, the fall deals 17 instead of 20, and the breaks are longer. The boss marathon has not been measured with twenty-nine bosses.
+
+  The last two floors were measured with the better cards when levelling up from version 0.1.135, so both are above their target with either boss. The difference between the bosses is within what chance explains (standard error about 6 percentage points). The first version of the tow truck was too easy: 32 of 120 (27%) against 16 of 120 (13%) with the pay station, both still with the old cards. It now also throws nuts, hits harder and takes shorter breaks. The bot walks through the line of the consultants as soon as it sees it.
 
   The first version of the appraisal was too hard with 28 of 80 (35%). Its stars, the wrong answer and touching it now hurt less, the breaks are longer, and the right answer pushes enemies away. The bot always knows the right answer, but only sets off after 0.9 seconds. It does not notice the darkness of the moth. The archive is below its target with both bosses, that is for the next adjustment of all floors.
 - **Measuring:** `node tests/simulation.js --boss first` or `--boss second` always brings the same boss, without it they take turns. The office has two pairs, there `--boss appraisal` changes only the one at 15:00.
@@ -379,7 +385,7 @@ Every boss has an achievement of its own (Enrico, 2026-12-26). Names and rewards
 - **Bosses at 12:00 and 15:00** have an entry with `boss` in `ACHIEVEMENTS` (`src/data/career.js`) and earn it wherever they are defeated, also in the boss marathon and the daily shift.
 - **Only their own:** "Paper jam cleared" now needs the printer and "Meeting adjourned" the meeting. Before, the bosses of the other floors counted too. The mass email therefore only unlocks with the meeting, which everyone meets on the first floor.
 - **"Paperless"** still counts for every boss at 12:00.
-- **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200 and the appraisal €125.
+- **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200, the appraisal €125, the management consultants €225 and the tow truck €250.
 
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.
@@ -775,6 +781,7 @@ The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after,
 - **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.js`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
 - **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
 - **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the eleven others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
+- **Order in the HR office** (Enrico, 2026-12-27): roughly as their starting weapons are unlocked, floor by floor, in the cards and in the statistics. It is `TEAM` in `src/data/career.js`, a new character has to be put in there. The order of `CHARACTERS` stays the one in which they were added, because it decides who is on duty in the daily shift.
 - **Bonuses and penalties:** The displayed values are calculated from `src/data/career.js`, compared with the office clerk.
 - **Achievements:** "Team spirit" still only requires the first four characters, "Company outing" all of them. If a character is added, anyone who already has it keeps it, everyone else needs the new one too.
 
@@ -933,6 +940,8 @@ This is how often the smart bot managed the target and the day, measured with th
 | Never below 70% health | 7 of 60 | 43 of 60 |
 | Final boss before 17:45 | 14 of 60 | 40 of 60 |
 | Promote 4 weapons | 22 of 60 | 27 of 60 |
+
+With all 21 upgrades on version 0.1.138 (2026-12-27, 40 runs each, in the order of the table): 35, 36, 33, 28 and 30 of 40, so 70 to 90%. That is above the 50 to 70% aimed for. How much of it comes from the seven newer upgrades was not measured, the cards when levelling up changed in between too. The limits are unchanged, stricter ones are still to be measured.
 
 Apart from "Never below 70% health", the "Without upgrades" column dates from before dismissing, which makes all runs a little easier. The right column applies with the ten levels, but except for "Never below 70% health" still with the weaker Thermos flask (there it was 33 of 60 with it). Before, it was 42, 31, 46, 38 and 35 of 60, the limits stay. With the eight newer upgrades, two targets became stricter: at most 2 pieces of gear succeeded in 55 of 60 runs, never below 50% health in 53 of 60. Rejected: at most one weapon (8 of 60 with the first six upgrades). Measure again with `node tests/simulation.js --goal weapons --upgrades all`.
 

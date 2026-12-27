@@ -2,7 +2,7 @@
 import { S } from '../save.js';
 import { game, shop } from '../state.js';
 import { DAY_TYPES, PLACES, STRESS } from '../data/days.js';
-import { CHARACTERS, UPGRADES } from '../data/career.js';
+import { TEAM, UPGRADES } from '../data/career.js';
 import { MARATHON_BOSSES } from './schedule.js';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';
 
@@ -40,7 +40,7 @@ export function statistics() {
     places: countBy(normal, Object.keys(PLACES), (r) => r.place),
     days: countBy(normal, [...DAY_TYPES.keys()], (r) => r.day),
     stress: countBy(normal, [0, ...STRESS.map((_, i) => i + 1)], (r) => r.stress),
-    characters: countBy(normal, Object.keys(CHARACTERS), (r) => r.character),
+    characters: countBy(normal, TEAM, (r) => r.character),
     upgrades: countBy(normal, UPGRADE_GROUPS, (r) =>
       UPGRADE_GROUPS.findLast((from) => r.upgrades >= from),
     ),

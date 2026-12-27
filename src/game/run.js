@@ -105,6 +105,7 @@ export function reset(d, marathon = false) {
     slow: 0,
     clamped: 0,
     tied: 0,
+    hooked: null,
     door: null,
     watched: 0,
     /* Dodge roll: direction and time left, seconds until the next one */

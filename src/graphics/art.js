@@ -20,7 +20,7 @@ import {
   DIM,
   SHINE,
 } from './primitives.js';
-import { stride } from './motion.js';
+import { bounce, stride } from './motion.js';
 
 /* Tray with a plate, as carried by the guests in the queue */
 const servingTray = (c) => {
@@ -9645,6 +9645,393 @@ export const ART = {
         '#d9a066',
       );
       trace(c, 'M-7-8L6-9', 'rgba(90,50,20,.6)', 1.6);
+    },
+  ],
+  /* Management consultants: one on the shoulders of the other, in a single coat that is much too long */
+  consultancy: [
+    136,
+    190,
+    (c, f) => {
+      const y = f * 1.4;
+      for (const s of [-1, 1]) {
+        const [u, v] = stride(s, f, 7, 5);
+        line(
+          c,
+          [
+            [s * 13, -24],
+            [s * 13 + u, -5 + v],
+          ],
+          13,
+          '#2c3a5c',
+        );
+        box(c, s * 13 - 9 + u, -10 + v, 21, 9, 4, INK);
+      }
+      /* sleeves, one hand points at the chart, the other one holds a case */
+      line(
+        c,
+        [
+          [-28, -108 + y],
+          [-46, -74 - f * 3],
+        ],
+        19,
+      );
+      line(
+        c,
+        [
+          [-28, -108 + y],
+          [-46, -74 - f * 3],
+        ],
+        13,
+        '#c9a878',
+      );
+      box(c, -64, -68 - f * 3, 36, 27, 4, '#4b3a35');
+      box(c, -53, -74 - f * 3, 14, 8, 3, 'transparent');
+      box(c, -49, -59 - f * 3, 7, 6, 1, '#ffd94a');
+      dot(c, -46, -72 - f * 3, 6, '#f0c3a0', true);
+      /* coat */
+      curl(
+        c,
+        '#c9a878',
+        `M-24 ${-120 + y}Q0 ${-128 + y} 24 ${-120 + y}Q34 ${-112 + y} 34 ${-92 + y}L42-22Q0-10-42-22L-34 ${-92 + y}Q-34 ${-112 + y}-24 ${-120 + y}Z`,
+      );
+      trace(c, `M2 ${-92 + y}L4-17M-20 ${-44 + y}L-23-20M25 ${-44 + y}L28-20`, undefined, 2);
+      /* the one below peeks out between the buttons */
+      box(c, -20, -80 + y, 42, 29, 9, '#28202f');
+      moved(c, 0, y, () => {
+        box(c, -15, -78, 32, 25, 8, '#e0a987');
+        curl(c, '#e2b13c', 'M-17-64Q-20-80 0-80Q22-80 19-64Q13-73 1-73Q-11-73-17-64Z');
+        eye(c, -6, -65, 5, -5, -64.5, 2.3);
+        eye(c, 8, -65, 5, 9, -64.5, 2.3);
+        trace(c, 'M-4-57q5 2 9 0', INK, 2);
+      });
+      /* belt and buttons */
+      box(c, -37, -46 + y, 75, 9, 2, '#a8865a');
+      box(c, -6, -49 + y, 15, 15, 3, '#ffd94a');
+      box(c, -2, -45 + y, 7, 7, 1, '#a8865a', false);
+      for (const [u, v] of [
+        [-8, -90],
+        [-10, -27],
+      ])
+        dot(c, u, v + y, 2.8, '#6b4c2a', true);
+      /* collar, shirt and tie of the one on top */
+      poly(
+        c,
+        [
+          [-12, -124 + y],
+          [14, -124 + y],
+          [1, -95 + y],
+        ],
+        '#fff',
+      );
+      poly(
+        c,
+        [
+          [-3, -121 + y],
+          [5, -121 + y],
+          [6, -106 + y],
+          [1, -98 + y],
+          [-4, -106 + y],
+        ],
+        '#2f9e5b',
+      );
+      poly(
+        c,
+        [
+          [-24, -122 + y],
+          [-9, -126 + y],
+          [-1, -96 + y],
+          [-20, -102 + y],
+        ],
+        '#dcbd8f',
+      );
+      poly(
+        c,
+        [
+          [26, -122 + y],
+          [11, -126 + y],
+          [3, -96 + y],
+          [22, -102 + y],
+        ],
+        '#dcbd8f',
+      );
+      line(
+        c,
+        [
+          [28, -108 + y],
+          [47, -92 + f * 3],
+          [52, -116 + f * 3],
+        ],
+        18,
+      );
+      line(
+        c,
+        [
+          [28, -108 + y],
+          [47, -92 + f * 3],
+          [52, -116 + f * 3],
+        ],
+        12,
+        '#c9a878',
+      );
+      line(
+        c,
+        [
+          [53, -120 + f * 3],
+          [60, -150 + f * 3],
+        ],
+        4,
+      );
+      dot(c, 60, -152 + f * 3, 4, '#dc3a35', true);
+      dot(c, 53, -120 + f * 3, 6.5, '#f0c3a0', true);
+      /* head: slicked back hair, headset and a smile that costs extra */
+      moved(c, 0, y + bounce(), () => {
+        box(c, -22, -166, 45, 43, 16, '#f0c3a0');
+        curl(c, '#3a2430', 'M-24-146Q-29-176 2-177Q31-176 25-148Q21-160 9-163Q-14-163-24-146Z');
+        trace(c, 'M-15-166Q-6-173 6-172M-9-161Q2-168 16-167', 'rgba(255,255,255,.35)', 2);
+        eyes(c, 3, -146, 10, 7);
+        box(c, -7, -135, 20, 8, 3, '#fff');
+        trace(c, 'M-6-131H12M-1-134V-128M4-134V-128M9-134V-128', '#a79fae', 1.2);
+        dot(c, -23, -144, 5.5, '#28202f', true);
+        trace(c, 'M-22-139Q-20-130-10-129', INK, 2.6);
+        dot(c, -9, -129, 2.4, INK);
+      });
+    },
+  ],
+  /* The two on their own: the one from the top and the one from below */
+  partner: [
+    92,
+    116,
+    scaled(
+      1.48,
+      person({
+        shirt: '#2c3a5c',
+        dim: '#1f2a45',
+        legs: '#2c3a5c',
+        skin: '#f0c3a0',
+        front: (c) => {
+          poly(
+            c,
+            [
+              [-6, -37],
+              [6, -37],
+              [0, -23],
+            ],
+            '#fff',
+          );
+          line(
+            c,
+            [
+              [0, -35],
+              [0, -25],
+            ],
+            3.4,
+            '#2f9e5b',
+          );
+          line(
+            c,
+            [
+              [19, -22],
+              [27, -40],
+            ],
+            2.6,
+          );
+          dot(c, 27, -41, 2.4, '#dc3a35', true);
+        },
+        detail: (c) => {
+          for (const x of [-9, -5, 6, 10]) trace(c, `M${x}-34V-16`, 'rgba(255,255,255,.28)', 1);
+        },
+        hair: (c) => curl(c, '#3a2430', 'M-16-52Q-20-72 1-72Q21-72 17-53Q13-61 5-62Q-9-62-16-52Z'),
+        top: (c) => {
+          dot(c, -15, -49, 3.8, '#28202f', true);
+          trace(c, 'M-14-46Q-12-40-5-39.5', INK, 2);
+        },
+      }),
+    ),
+  ],
+  junior: [
+    92,
+    116,
+    scaled(
+      1.48,
+      person({
+        shirt: '#5a6f9c',
+        dim: '#465a84',
+        legs: '#2c3a5c',
+        skin: '#e0a987',
+        front: (c) => {
+          poly(
+            c,
+            [
+              [-6, -37],
+              [6, -37],
+              [0, -24],
+            ],
+            '#fff',
+          );
+          /* calculator full of green numbers */
+          box(c, 12, -33, 14, 18, 2, '#28202f');
+          box(c, 14, -31, 10, 5, 1, '#8ff0a8', false);
+          for (const [x, y] of [
+            [16, -22.5],
+            [19, -22.5],
+            [22, -22.5],
+            [16, -19],
+            [19, -19],
+            [22, -19],
+          ])
+            dot(c, x, y, 1, '#fff');
+        },
+        detail: (c) => trace(c, 'M-10-36L-2-22M10-36L2-22', 'rgba(255,255,255,.3)', 1.5),
+        hair: (c) =>
+          curl(c, '#e2b13c', 'M-17-42Q-24-72 1-72Q26-72 19-42L14-46Q15-58 7-61Q-9-61-13-45Z'),
+        top: (c) => {
+          for (const x of [-4, 8]) {
+            c.save();
+            c.lineWidth = 2;
+            c.beginPath();
+            c.arc(x, -48, 6, 0, TAU);
+            c.stroke();
+            c.restore();
+          }
+        },
+      }),
+    ),
+  ],
+  /* What the consultants throw around: a percentage that sounds good */
+  percent: [
+    30,
+    30,
+    (c) => {
+      dot(c, 0, -14, 11.5, '#2f9e5b', true);
+      trace(c, 'M4-20L-4-8', '#fff', 2.8);
+      dot(c, -4.4, -17.5, 2.7, '#fff');
+      dot(c, 4.6, -10.5, 2.7, '#fff');
+    },
+  ],
+  /* Tow truck as a boss: a heavy old-timer, driving to the right, with a crane as high as itself */
+  wrecker: [
+    226,
+    184,
+    (c, f) => {
+      const y = f * 1.3,
+        tyre = (x) => {
+          dot(c, x, -18, 18.5, INK);
+          dot(c, x, -18, 10, '#fbf6e9', true);
+          dot(c, x, -18, 4, '#dc3a35', true);
+          c.save();
+          c.translate(x, -18);
+          c.rotate(f * 0.8);
+          trace(c, 'M-15 0h4M11 0h4M0-15v4M0 11v4', '#8c8494', 2.6);
+          c.restore();
+        };
+      /* crane */
+      for (const [w, q] of [
+        [17, INK],
+        [11, '#fbf6e9'],
+      ])
+        line(
+          c,
+          [
+            [-20, -46 + y],
+            [-84, -152 + y],
+          ],
+          w,
+          q,
+        );
+      for (const k of [0.2, 0.42, 0.64, 0.86])
+        line(
+          c,
+          [
+            [-20 - 64 * k, -46 - 106 * k + y],
+            [-20 - 64 * (k + 0.1), -46 - 106 * (k + 0.1) + y],
+          ],
+          9,
+          '#dc3a35',
+        );
+      line(
+        c,
+        [
+          [-64, -48 + y],
+          [-56, -104 + y],
+        ],
+        7,
+      );
+      dot(c, -84, -152 + y, 10, '#4b4562', true);
+      dot(c, -84, -152 + y, 3.6, '#ffd94a', true);
+      trace(c, `M-20 ${-64 + y}L-78 ${-158 + y}`, INK, 2.6);
+      /* flat bed with a winch */
+      box(c, -100, -58 + y, 104, 34, 6, '#3fae8a');
+      box(c, -100, -58 + y, 104, 10, 4, '#fbf6e9');
+      dot(c, -26, -62 + y, 13, '#4b4562', true);
+      trace(c, `M-33 ${-68 + y}q7 6 14 0M-36 ${-62 + y}q10 7 20 0`, '#c7d0dc', 2.4);
+      /* cab */
+      curl(
+        c,
+        '#3fae8a',
+        `M-4 ${-22 + y}V${-100 + y}Q-3 ${-118 + y} 16 ${-119 + y}H44Q58 ${-118 + y} 63 ${-104 + y}L72 ${-72 + y}Q102 ${-71 + y} 104 ${-54 + y}V${-22 + y}Z`,
+      );
+      curl(
+        c,
+        '#fbf6e9',
+        `M-2 ${-104 + y}Q-2 ${-119 + y} 16 ${-119 + y}H44Q58 ${-118 + y} 62 ${-104 + y}Z`,
+      );
+      /* light on the roof */
+      box(c, 14, -134 + y, 26, 14, 6, f > 0 ? '#ffd94a' : '#ff9a3c');
+      box(c, 9, -122 + y, 36, 6, 2, '#4b4562');
+      /* windscreen with the eyes */
+      curl(c, '#bfe3f2', `M8 ${-68 + y}V${-98 + y}H56L66 ${-68 + y}Z`);
+      moved(c, 0, y, () => eyes(c, 37, -83, 13, 10));
+      trace(c, `M-2 ${-62 + y}H70M2 ${-54 + y}V${-28 + y}`, 'rgba(20,70,60,.5)', 2.4);
+      trace(c, `M8 ${-56 + y}h9`, INK, 3);
+      /* grille as a mouth, bumper and headlight */
+      curl(
+        c,
+        '#17131d',
+        `M58 ${-54 + y}Q80 ${-62 + y} 100 ${-54 + y}L98 ${-38 + y}Q80 ${-43 + y} 60 ${-37 + y}Z`,
+      );
+      for (const x of [68, 78, 88]) box(c, x - 3, -55 + y, 6, 14, 1, '#fff');
+      dot(c, 98, -62 + y, 8, '#fff3b0', true);
+      box(c, -102, -30 + y, 210, 10, 4, '#c7d0dc');
+      box(c, -102, -48 + y, 8, 12, 2, '#dc3a35');
+      trace(c, `M-90 ${-40 + y}H-10`, 'rgba(255,255,255,.55)', 3);
+      tyre(-62);
+      tyre(56);
+    },
+  ],
+  /* Wheel nut that comes loose when something heavy lands */
+  nut: [
+    26,
+    26,
+    (c) => {
+      poly(
+        c,
+        Array.from({ length: 6 }, (_, i) => [cos((i * PI) / 3) * 10, -12 + sin((i * PI) / 3) * 10]),
+        '#ffb52e',
+      );
+      dot(c, 0, -12, 4, '#4b4562', true);
+    },
+  ],
+  /* The heavy hook on its chain, hanging from the top */
+  towhook: [
+    40,
+    46,
+    (c) => {
+      box(c, -7, -43, 14, 13, 4, '#ffd94a');
+      dot(c, 0, -37, 2.6, INK);
+      for (const [w, q] of [
+        [12, INK],
+        [6.5, '#c7d0dc'],
+      ]) {
+        c.save();
+        c.lineWidth = w;
+        c.strokeStyle = q;
+        c.beginPath();
+        c.moveTo(0, -30);
+        c.lineTo(0, -25);
+        c.arc(-1, -15, 9.5, -PI / 2 + 0.3, PI * 0.95);
+        c.stroke();
+        c.restore();
+      }
     },
   ],
 };

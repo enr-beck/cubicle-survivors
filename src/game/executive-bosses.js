@@ -1,12 +1,13 @@
-/* Bosses of the executive floor at 12:00 and 15:00: the paper shredder and the supervisory board in its
-   golf cart. The executive board is in board.js. */
+/* Bosses of the executive floor at 12:00 and 15:00: the paper shredder, the management consultants and the
+   supervisory board in its golf cart. The executive board is in board.js. */
 import { TAU, PI, abs, atan2, cos, hypot, max, min, rnd, sin } from '../util.js';
-import { GOLF, SHRED } from '../data/foes.js';
+import { CONSULTANCY, GOLF, SHRED } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
-import { gem, hit, near, shoot } from './combat.js';
+import { gem, hit, hurt, near, shoot, spawn, txt } from './combat.js';
 import { burst } from './debris.js';
+import { toSegment } from './executive.js';
 import { solid } from './map.js';
 
 const talk = (e, text) => {
@@ -89,6 +90,155 @@ export function shredderAttack(e, a, dt) {
     sfx('rattle');
   }
   return true;
+}
+
+/* Is o inside a bar of the chart? r is how much of o counts */
+export const inBar = (q, o, r) => hypot(o.x - q.x, (o.y - q.y) / CONSULTANCY.chart.flat) < q.r + r;
+
+/* Growth, as everyone knows, only points in one direction */
+function presentChart(e, a, n) {
+  const { first, gap, r, grow, every, warn } = CONSULTANCY.chart;
+  for (let i = 0; i < n; i++) {
+    const d = first + i * gap;
+    game.charts.push({
+      x: e.x + cos(a) * d,
+      y: e.y + sin(a) * d,
+      r: r + i * grow,
+      i,
+      t: warn + i * every,
+      n: warn + i * every,
+    });
+  }
+  sfx('rattle');
+}
+
+function updateCharts(dt) {
+  const { last, dm, foeDm } = CONSULTANCY.chart,
+    { p } = game;
+  for (const q of game.charts) {
+    const before = q.t;
+    q.t -= dt;
+    if (before <= 0 || q.t > 0) continue;
+    sfx('chart');
+    near(q.x, q.y, q.r, (e) => {
+      if (!e.f.boss && !e.f.fly && inBar(q, e, e.r * 0.5)) hit(e, foeDm, 'chart');
+    });
+    if (!p.roll && inBar(q, p, p.r * 0.5)) hurt(dm);
+    if (game.state !== 'play') return;
+  }
+  game.charts = game.charts.filter((q) => q.t > -last);
+}
+
+const partners = (firm) => firm.members.filter((e) => !e.dead);
+
+/* While t is above 0 they announce it, after that they heal each other until someone crosses the line */
+function updateLink(firm, dt) {
+  const { every, last, heal, stun } = CONSULTANCY.link,
+    { p } = game,
+    { link } = firm,
+    before = link.t,
+    [one, two] = firm.members;
+  link.t -= dt;
+  if (link.t > 0) return;
+  if (before > 0) sfx('scan');
+  if (toSegment(p, [one.x, one.y], [two.x, two.y]) < p.r + 5) {
+    for (const e of firm.members) {
+      e.dizzy = stun;
+      e.sayT = 0;
+    }
+    burst(p.x, p.y, 16, ['#8ff0a8', '#fff', '#5cae5a']);
+    sfx('power');
+    talk(one, texts.consultancyTalk.cut);
+  } else {
+    for (const e of firm.members) e.hp = min(e.full, e.hp + e.mh * heal * dt);
+    if ((link.tick -= dt) <= 0) {
+      link.tick = 0.5;
+      for (const e of firm.members)
+        if (e.hp < e.full) txt(e.x, e.y - e.r - 40, '+' + Math.round(e.mh * heal * 0.5), '#8ff0a8');
+    }
+    if (link.t > -last) return;
+  }
+  firm.link = null;
+  firm.t = every;
+}
+
+export function updateConsultants(dt) {
+  updateCharts(dt);
+  if (game.state !== 'play') return;
+  for (const firm of new Set(game.foes.filter((e) => e.firm).map((e) => e.firm))) {
+    if (partners(firm).length < 2) firm.link = null;
+    else if (firm.link) updateLink(firm, dt);
+    else if ((firm.t -= dt) <= 0) {
+      firm.link = { t: CONSULTANCY.link.warn, tick: 0.5 };
+      talk(firm.members[0], texts.consultancyTalk.link);
+      sfx('fuse');
+    }
+  }
+}
+
+/* The coat falls, and there were two of them all along. Together they keep the health that was left. */
+function part(e) {
+  const { split, small, link } = CONSULTANCY,
+    o = spawn(e.k, e.x, e.y),
+    firm = { members: [e, o], link: null, t: link.every * 0.6 },
+    /* half the health each, so that the bar on the door sign goes on where it was */
+    mh = e.mh / 2;
+  for (const [i, m] of firm.members.entries())
+    Object.assign(m, {
+      firm,
+      look: ['partner', 'junior'][i],
+      side: i ? 1 : -1,
+      r: small.r,
+      v: small.v * game.day.v,
+      hp: mh * split,
+      full: mh * split,
+      mh,
+      x: e.x + (i ? 70 : -70),
+      act: 1 + i * 0.8,
+      n: i,
+    });
+  /* for the achievement for not getting hit */
+  Object.assign(o, { hits: e.hits, born: e.born });
+  burst(e.x, e.y - 20, 34, ['#c9a878', '#a8865a', '#fff', '#ffd94a']);
+  sfx('boom');
+  game.shake = max(game.shake, 7);
+  talk(o, texts.consultancyTalk.split);
+}
+
+/* a is the direction to the player, d the distance. Returns direction and speed. */
+export function consultancyMove(e, a, v, d, dt) {
+  const { split, chart, fan, small, link } = CONSULTANCY,
+    { firm } = e;
+  if (!firm) {
+    if (e.hp <= e.mh * split + 0.01) {
+      part(e);
+      return [a, 0];
+    }
+  } else if (e.dizzy > 0) {
+    e.dizzy -= dt;
+    return [a, 0];
+  } else if (firm.link) {
+    /* step aside far enough for someone to fit in between */
+    const o = firm.members.find((m) => m !== e),
+      close = hypot(e.x - o.x, e.y - o.y) < link.apart;
+    return [atan2(e.y - o.y, e.x - o.x || -e.side), close && firm.link.t > 0 ? link.v : 0];
+  }
+  if (e.act <= 0) {
+    const pace = !firm ? 1 : partners(firm).length < 2 ? CONSULTANCY.alone : CONSULTANCY.pace;
+    if (++e.n % 2) {
+      const n = firm ? small.fan : fan.n;
+      for (let i = 0; i < n; i++)
+        shoot('percent', e.x, e.y, a + (i - (n - 1) / 2) * fan.spread, fan.v, fan.dm);
+      sfx('cards');
+      e.act = fan.rest * pace;
+    } else {
+      presentChart(e, a, firm ? small.bars : chart.n);
+      if (!firm) talk(e, texts.consultancyTalk.chart);
+      e.act = chart.warn + chart.rest * pace;
+    }
+  }
+  /* the two come from different sides */
+  return [firm && d > 110 ? a + e.side * small.side : a, v];
 }
 
 /* Directions of the balls for the next stroke, fixed as soon as the cart stops */
