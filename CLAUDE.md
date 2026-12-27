@@ -23,8 +23,8 @@
 - `src/game/`: game logic, `update.js` is one time step
 - `src/game/mailroom.js`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.js`: pneumatic tube, forklift (`FORKLIFT`) and guard dog
 - `src/game/archive.js`: lamps with motion detectors and the forgotten archivist, `src/game/archive-bosses.js`: rolling shelf and data protection officer, `src/graphics/gloom.js`: darkness of the archive
-- `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder and golf cart, the executive board
-- `src/game/carpark.js`: car park with moving cars, barriers and the boss's company car, values in `TRAFFIC` there and `COMPANY_CAR` in `src/data/foes.js`, `src/game/carpark-bosses.js`: pay station and parking attendant
+- `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder, management consultants (`CONSULTANCY` in `src/data/foes.js`) and golf cart, the executive board
+- `src/game/carpark.js`: car park with moving cars, barriers and the boss's company car, values in `TRAFFIC` there and `COMPANY_CAR` in `src/data/foes.js`, `src/game/carpark-bosses.js`: pay station, tow truck (`WRECKER`) and parking attendant
 - `src/game/office-bosses.js`: coffee machine, values in `COFFEE` in `src/data/foes.js`
 - `src/game/server-bosses.js`: server cabinet, cable tangle (`TANGLE`) and hacker, `src/game/canteen-bosses.js`: dishwasher, vending machine (`VENDING`) and queue
 - `src/game/colleagues.js`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.js`
