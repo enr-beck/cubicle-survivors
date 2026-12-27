@@ -44,6 +44,13 @@ export const ACHIEVEMENTS = {
   quarter: { g: 500 },
   team: { g: 600 },
   allstaff: { g: 1000 },
+  /* materials and tiers, see src/game/materials.js and src/game/tiers.js */
+  finder: { g: 100 },
+  inventory: { g: 400 },
+  sealed: { g: 300 },
+  upgraded: { g: 100 },
+  masterpiece: { g: 500 },
+  armoury: { g: 1000 },
   marathon: { g: 500 },
 };
 /* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,

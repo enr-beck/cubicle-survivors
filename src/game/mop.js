@@ -6,17 +6,18 @@ import { game } from '../state.js';
 import { near, hit } from './combat.js';
 import { FADE } from './fan.js';
 
-const halfOf = (w) => (w.evo ? PI : MOP.half);
 /* Where the mop is right now, dir: 1 or -1 */
-export const mopAngle = (w) => w.a + w.dir * halfOf(w) * (2 * (w.t / MOP.sweep) - 1);
+export const mopAngle = (w) => w.a + w.dir * w.half * (2 * (w.t / MOP.sweep) - 1);
 
-/* a: direction of the middle of the swing. d: damage, R: reach, push: how far it shoves in pixels, evo: floor polisher */
-export function swing(a, { d, R, push, evo }) {
+/* a: direction of the middle of the swing. d: damage, R: reach, push: how far it shoves in pixels, evo: floor polisher,
+   round: does it go all the way round? wet: seconds for which the floor stays wet */
+export function swingMop(a, { d, R, push, evo, round = evo, wet = MOP.wet }) {
   /* from left to right and back again */
   game.p.mopSide = game.p.mopSide === 1 ? -1 : 1;
   const { x, y } = game.p;
-  game.swings.push({ x, y, a, d, R, push, evo, dir: game.p.mopSide, t: 0, h: new Set() });
-  if (evo) game.wet.push({ x, y, r: R * MOP.wetSize, t: MOP.wet, n: MOP.wet });
+  const half = round ? PI : MOP.half;
+  game.swings.push({ x, y, a, d, R, push, evo, half, dir: game.p.mopSide, t: 0, h: new Set() });
+  if (evo) game.wet.push({ x, y, r: R * MOP.wetSize, t: wet, n: wet });
 }
 
 export function updateSwings(dt) {
@@ -24,7 +25,7 @@ export function updateSwings(dt) {
     w.t += dt;
     w.x = game.p.x;
     w.y = game.p.y;
-    const half = halfOf(w),
+    const { half } = w,
       /* how far the mop has come, seen from where it started */
       swept = 2 * half * (w.t / MOP.sweep);
     near(w.x, w.y, w.R, (e) => {

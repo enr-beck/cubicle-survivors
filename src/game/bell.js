@@ -11,8 +11,8 @@ import { solid } from './map.js';
 export const RING = 0.3;
 
 /* a: direction, far: distance, at most BELL.throw. d: damage, R: radius of the burst, evo: gong,
-   fuse: factor for the time until it bursts */
-export function throwBell(a, far, { d, R, evo, fuse = 1 }) {
+   fuse: factor for the time until it bursts, more: how many times more it strikes */
+export function throwBell(a, far, { d, R, evo, fuse = 1, more = 0 }) {
   const { x, y } = game.p,
     w = min(far, BELL.throw),
     q = { x: x + cos(a) * w, y: y + sin(a) * w, r: 12 };
@@ -26,7 +26,7 @@ export function throwBell(a, far, { d, R, evo, fuse = 1 }) {
     /* seconds in the air, then until it bursts */
     fly: BELL.fly,
     t: BELL.last * fuse,
-    left: evo ? BELL.rings : 1,
+    left: (evo ? BELL.rings : 1) + more,
     pop: 0,
   });
 }

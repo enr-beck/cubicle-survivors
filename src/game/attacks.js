@@ -14,13 +14,15 @@ import {
   game,
 } from '../state.js';
 import { variantOf, weaponLevel, weaponPause } from './variants.js';
+import { dazzles, mugReach, nthUse, special, swing } from './specials.js';
 import { solid } from './map.js';
 import { near, target, hit } from './combat.js';
+import { afflict } from './status.js';
 import { throwNote, untagged } from './sticky.js';
 import { blow } from './fan.js';
 import { huntDucks } from './duck.js';
 import { paintTrail } from './paint.js';
-import { swing } from './mop.js';
+import { swingMop } from './mop.js';
 import { throwBell } from './bell.js';
 import { muzzleFlash } from './debris.js';
 
@@ -37,11 +39,13 @@ export function fire(dt) {
     game.p.cd[k] = (game.p.cd[k] ?? 0.3) - load;
     if (k === 'mugs') {
       const big = variant.size || 1;
+      swing(dt);
+      const reach = mugReach(s[2]);
       game.p.spin += dt * s[3];
       for (let i = 0; i < s[0]; i++) {
         const a = game.p.spin + (i / s[0]) * TAU,
-          x = game.p.x + cos(a) * s[2],
-          y = game.p.y + sin(a) * s[2];
+          x = game.p.x + cos(a) * reach,
+          y = game.p.y + sin(a) * reach;
         near(x, y, 16 * big, (e) => {
           if (e.cup <= 0 && hypot(e.x - x, e.y - y) < e.r + 15 * big) {
             e.cup = 0.42;
@@ -56,7 +60,8 @@ export function fire(dt) {
       if (evo) game.p.lasT = 1;
       if (game.p.lasT > 0) {
         game.p.lasT -= dt;
-        const R = s[2] * rangeFactor();
+        const R = s[2] * rangeFactor(),
+          dazzling = dazzles();
         for (let i = 0; i < s[0]; i++) {
           const a = game.p.las + (i / s[0]) * TAU,
             c = cos(a),
@@ -68,6 +73,7 @@ export function fire(dt) {
               l = x * c + y * q;
             if (l > 0 && l < R + e.r && abs(y * c - x * q) < e.r + 6) {
               e.las = game.T + 0.25;
+              if (dazzling) afflict(e, 'confused');
               hit(e, s[1], k, c * 45, q * 45);
             }
           });
@@ -106,6 +112,7 @@ export function fire(dt) {
           vy: sin(b) * 540,
           d: s[1],
           pc: s[3] + fromGear('pierce'),
+          pins: nthUse(k),
           t: 1.1,
           r: 7 * size * (variant.size || 1),
           size: size * (variant.size || 1),
@@ -161,6 +168,7 @@ export function fire(dt) {
           n: s[3] * durationFactor(),
           tick: 0,
           slow: evo,
+          R: s[1] * rangeFactor(),
           a: rnd(0, 6),
         });
       }
@@ -178,6 +186,7 @@ export function fire(dt) {
           vy: sin(a) * 390 * fast,
           d: s[1],
           b: s[2] + fromGear('pierce'),
+          gain: s[1] * (special(k)?.gain || 0),
           evo,
           r: s[3] * size,
           size: size * drawn,
@@ -261,7 +270,7 @@ export function fire(dt) {
           h: [],
         });
       if (evo) {
-        const n = s[0] + extraShots(k);
+        const n = (s[0] + extraShots(k)) * (nthUse(k) ? special(k).times : 1);
         game.p.salvo += 0.37;
         const angles = Array.from({ length: n }, (_, i) => game.p.salvo + (i / n) * TAU);
         angles.forEach(dart);
@@ -269,7 +278,8 @@ export function fire(dt) {
         game.p.cd[k] = s[2] * mulC();
       } else {
         /* The darts of a burst follow each other quickly, each in the current walking direction */
-        if (game.p.salvo <= 0) game.p.salvo = s[0] + extraShots(k);
+        if (game.p.salvo <= 0)
+          game.p.salvo = (s[0] + extraShots(k)) * (nthUse(k) ? special(k).times : 1);
         const e = variant.aims && target(),
           a =
             (e ? atan2(e.y - game.p.y, e.x - game.p.x) : atan2(game.p.dy, game.p.dx)) +
@@ -334,7 +344,13 @@ export function fire(dt) {
       const a = atan2(e.y - game.p.y, e.x - game.p.x);
       blow(
         Array.from({ length: s[0] }, (_, i) => a + (i / s[0]) * TAU),
-        { d: s[1], R, push: s[4], evo },
+        {
+          d: s[1],
+          R,
+          push: s[4],
+          evo,
+          freeze: evo ? special(k)?.evo : nthUse(k) ? special(k).freeze : 0,
+        },
       );
       sfx('gust');
       game.p.cd[k] = s[2] * mulC();
@@ -346,7 +362,14 @@ export function fire(dt) {
         game.p.cd[k] = 0.1;
         continue;
       }
-      swing(atan2(e.y - game.p.y, e.x - game.p.x), { d: s[0], R, push: s[3], evo });
+      swingMop(atan2(e.y - game.p.y, e.x - game.p.x), {
+        d: s[0],
+        R,
+        push: s[3],
+        evo,
+        round: evo || nthUse(k),
+        wet: special(k)?.wet,
+      });
       sfx('swish');
       game.p.cd[k] = s[1] * mulC();
     }
@@ -357,25 +380,31 @@ export function fire(dt) {
         continue;
       }
       /* The first one lands towards the nearest enemy, the others are spread evenly in a circle */
-      const a = atan2(e.y - game.p.y, e.x - game.p.x);
+      const a = atan2(e.y - game.p.y, e.x - game.p.x),
+        more = nthUse(k) ? special(k).more : 0;
       for (let i = 0; i < s[0]; i++)
         throwBell(a + (i / s[0]) * TAU, i ? BELL.throw : hypot(e.x - game.p.x, e.y - game.p.y), {
           d: s[1],
           R: s[3] * rangeFactor(),
           evo,
           fuse: variant.fuse,
+          more,
         });
       game.p.cd[k] = s[2] * mulC();
     }
     if (k === 'mail') {
-      game.waves.push({
-        x: game.p.x,
-        y: game.p.y,
-        R: s[0] * rangeFactor(),
-        r: 10,
-        d: s[1],
-        h: new Set(),
-      });
+      const wave = (d, wait = 0) =>
+        game.waves.push({
+          x: game.p.x,
+          y: game.p.y,
+          R: s[0] * rangeFactor(),
+          r: 10,
+          d,
+          wait,
+          h: new Set(),
+        });
+      wave(s[1]);
+      if (nthUse(k)) wave(s[1] * special(k).dmg, special(k).wait);
       game.p.cd[k] = s[2] * mulC();
     }
   }

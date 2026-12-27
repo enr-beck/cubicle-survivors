@@ -2,6 +2,7 @@
    see tierOf in src/game/variants.js. */
 import { TIERS, TIER_MATERIALS } from '../data/materials.js';
 import { S } from '../save.js';
+import { earn } from './messages.js';
 
 export const boughtTier = (weapon) => S.tiers[weapon] || 0;
 
@@ -9,7 +10,7 @@ export const boughtTier = (weapon) => S.tiers[weapon] || 0;
 export function tierPrice(weapon) {
   const next = TIERS[boughtTier(weapon)];
   if (!next) return null;
-  return TIER_MATERIALS[weapon]
+  return [...TIER_MATERIALS[weapon], 'goldstamp']
     .map((k, i) => ({ k, n: next.price[i], enough: (S.materials[k] || 0) >= next.price[i] }))
     .filter(({ n }) => n);
 }
@@ -20,5 +21,8 @@ export function buyTier(weapon) {
   if (!price?.every((o) => o.enough)) return false;
   for (const { k, n } of price) S.materials[k] -= n;
   S.tiers[weapon] = boughtTier(weapon) + 1;
+  earn('upgraded');
+  if (!tierPrice(weapon)) earn('masterpiece');
+  if (!Object.keys(TIER_MATERIALS).some(tierPrice)) earn('armoury');
   return true;
 }
