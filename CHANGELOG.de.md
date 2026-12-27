@@ -2,6 +2,19 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.153] - 2026-12-27 07:16 UTC - Fünf neue Statuseffekte
+
+### Neu
+- Fünf neue Statuseffekte. Damit verursacht jede Waffe einen oder macht durch einen 25 % mehr Schaden. Welche zusammenpassen, steht beim Levelaufstieg auf den Karten.
+- Nass: Wen der Wischmopp trifft, der rutscht bei Stößen doppelt so weit. Der Ventilator macht dann mehr Schaden.
+- Betäubt: Wen eine platzende Tischklingel trifft, der steht eine halbe Sekunde still. Der Aktenkoffer macht dann mehr Schaden.
+- Markiert: Wer in die Farbe des Grafikstifts gerät, wird öfter kritisch getroffen. Der Schaumstoffblaster macht dann mehr Schaden.
+- Schläfrig: Wen die Spritze trifft, der schadet dir 30 % weniger. Die Gummiente macht dann mehr Schaden.
+
+### Geändert
+- Kaffeetassen machen mehr Schaden an Gegnern, die von der Taschenlampe geblendet sind.
+- Bosse nehmen den Zusatzschaden und die kritischen Treffer auch, werden aber weder betäubt noch geschwächt.
+
 ## [0.1.152] - 2026-12-27 07:04 UTC - Casual Friday und Tag der offenen Tür
 
 ### Neu
