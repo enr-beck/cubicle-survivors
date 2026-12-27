@@ -121,7 +121,8 @@ const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPau
   await import('../src/game/variants.js');
 const { afflict } = await import('../src/game/status.js');
 const { fire } = await import('../src/game/attacks.js');
-const { SLOW, shatter, slowed, updateBits } = await import('../src/game/debris.js');
+const { PROMOTION, SLOW, promote, shatter, slowed, updateBits } =
+  await import('../src/game/debris.js');
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
@@ -3491,6 +3492,29 @@ const CHECKS = {
     }
     assert(Math.abs(real - SLOW.last) < 0.03, real);
     assert.strictEqual(slowed(1 / 60), 1 / 60);
+  },
+  'Effects: the promotion of every weapon can be drawn, one at a time, and then goes away'() {
+    try {
+      for (const level of EFFECT_LEVELS) {
+        settings.effects = level;
+        for (const k in WEAPONS.WEAP) {
+          startIdle();
+          promote('mugs');
+          promote(k);
+          assert.deepStrictEqual(
+            game.flares.map((o) => o.weapon),
+            [k],
+          );
+          for (let t = 0; t < PROMOTION.last + 0.1; t += 0.1) {
+            draw(1);
+            updateBits(0.1);
+          }
+          assert.strictEqual(game.flares.length, 0, level + '/' + k);
+        }
+      }
+    } finally {
+      settings.effects = null;
+    }
   },
   'Languages: the result of the daily shift appears in the selected language'() {
     const shift = { d: '2027-03-03', p: 6543, n: 3, run: { t: 490, k: 1234, won: true, n: 2 } };

@@ -113,6 +113,8 @@ export default {
     kills: (kills) => kills + ' resueltos',
     weapons: 'Armas',
     gear: 'Equipamiento',
+    /* Stamp on a super weapon, short */
+    promoted: 'Ascendida',
   },
   /* Sidebar when picking and pausing */
   equipment: {

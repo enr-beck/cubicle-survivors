@@ -2,6 +2,7 @@
 import { TAU, sin, cos, max, min, rnd, pick } from '../util.js';
 import { DEBRIS } from '../data/debris.js';
 import { effectLevel, someEffects } from '../graphics/level.js';
+import { sfx } from '../sound.js';
 import { game } from '../state.js';
 
 const LIMIT = { off: 260, low: 260, full: 360 };
@@ -113,8 +114,19 @@ export function updateBits(dt) {
   game.muzzles = game.muzzles.filter((o) => o.t < o.n);
 }
 
-/* Light effect lasting n seconds: 'boss' when one appears, 'bang' when one is defeated, 'promotion' for a promotion */
-export const flare = (k, x, y, n) => game.flares.push({ k, x, y, t: 0, n });
+/* Entrance of a super weapon, see src/graphics/promotion.js. In seconds: how long it lasts, from when to when the
+   weapon turns over, when the stamp comes down and when it flies back to the player. */
+export const PROMOTION = { last: 1.9, flip: [0.15, 0.55], stamped: 0.75, leave: 1.6 };
+export function promote(weapon) {
+  /* Only one at a time, two on top of each other could not be read */
+  game.flares = game.flares.filter((o) => o.k !== 'promotion');
+  flare('promotion', game.p.x, game.p.y, PROMOTION.last, weapon);
+  game.slowT = SLOW.last;
+  sfx('promotion');
+}
+
+/* Light effect lasting n seconds: 'boss' when one appears, 'bang' when one is defeated, 'promotion' for the promotion of a weapon */
+export const flare = (k, x, y, n, weapon) => game.flares.push({ k, x, y, t: 0, n, weapon });
 
 /* Muzzle flash of weapon k in every direction it fires. The next shot replaces it, so that a burst glows
    instead of flickering. It moves along with the player. */
@@ -124,7 +136,7 @@ export function muzzleFlash(k, angles) {
   game.muzzles.push({ k, angles, t: 0, n: 0.1 });
 }
 
-/* Slow motion when a boss appears, in real seconds. It only stretches the time on the screen:
+/* Slow motion when a boss appears or a weapon is promoted, in real seconds. It only stretches the time on the screen:
    the game loop takes smaller steps, the clock and rules stay the same, and the bot does not notice. */
 export const SLOW = { last: 0.9, speed: 0.3, ease: 0.35 };
 export function slowed(dt) {
