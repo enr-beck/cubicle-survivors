@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.113] - 2026-12-27
+
+### Neu
+- Gemeinsame Rangliste für die tägliche Schicht: Wähle einen Namen und vergleiche deinen besten Lauf des Tages mit allen anderen. Mitmachen ist freiwillig und braucht kein Konto, und du kannst jederzeit alles löschen. Auf der Startseite gibt es dazu Datenschutzhinweise und ein Impressum.
+
 ## [0.1.112] - 2026-12-27
 
 ### Geändert
