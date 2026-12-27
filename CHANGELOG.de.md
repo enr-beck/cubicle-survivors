@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.140] - 2026-12-27 05:28 UTC - Betriebsarzt und Wachmann
+## [0.1.141] - 2026-12-27 05:33 UTC - Betriebsarzt und Wachmann
 
 ### Neu
 - Betriebsarzt: neue Figur mit der Spritze, die die nächsten Gegner trifft und dich ein wenig heilt. Befördert wird sie zur Impfpistole, deren Impfstoff auch auf alle daneben spritzt. Die Waffe bekommst du, wenn du die Warteschlange in der Kantine besiegst.
@@ -15,6 +15,13 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Behoben
 - Lange Namen ragen auf schmalen Handys nicht mehr aus den Karten beim Levelaufstieg heraus.
+
+## [0.1.140] - 2026-12-27 05:29 UTC - Mehr Spielfeld am Handy
+
+### Geändert
+- Handy: Hinweise sind ein schmaler Streifen am oberen Rand und verdecken nicht mehr die Mitte des Bildes.
+- Handy: Gesundheit, Uhr, der Balken mit den Bossen, Waffen und Ausstattung brauchen weniger Platz. Im Querformat passt oben alles in eine Zeile.
+- Handy: Den Ton schaltest du jetzt in der Pause an und aus.
 
 ## [0.1.139] - 2026-12-27 05:26 UTC - Lange Titel am Handy
 
