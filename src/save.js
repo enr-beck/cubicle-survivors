@@ -73,7 +73,7 @@ export function loadCareer() {
     shift: null,
     /* best marathon: bosses beaten and seconds */
     marathon: null,
-    /* floors where the second one of two alternating bosses comes on the next workday, see src/game/run.js */
+    /* second ones of two alternating bosses that come on the next workday, see src/game/run.js */
     alternate: {},
   };
   try {
@@ -123,8 +123,9 @@ export function loadCareer() {
       const { beaten, t } = o.marathon || {};
       if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
         S.marathon = { beaten, t };
-      for (const k in PLACES)
-        if (PLACES[k].alternates && o.alternate?.[k] === true) S.alternate[k] = true;
+      for (const { alternates } of Object.values(PLACES))
+        for (const k of Object.values(alternates || {}))
+          if (o.alternate?.[k] === true) S.alternate[k] = true;
       S.winners = Object.keys(CHARACTERS).filter((k) => o.winners?.includes(k));
     }
   } catch (e) {}

@@ -120,6 +120,16 @@ export const BADGES = {
     sparkle(c, 17, -45, 10);
     sparkle(c, -17, -48, 6);
   },
+  /* Form with five stars and a tick */
+  appraisal: (c) => {
+    box(c, -21, -54, 42, 50, 3, '#a9743f');
+    box(c, -16, -48, 32, 40, 1, '#fff');
+    box(c, -8, -56, 16, 7, 2, '#c9d3e0');
+    trace(c, 'M-11-39H11M-11-33H5', 'rgba(42,22,74,.45)', 2.4);
+    for (const i of [-1, 0, 1]) star(c, i * 10, -22, 6);
+    dot(c, 15, -11, 9, '#5cae5a', true);
+    trace(c, 'M10.5-11l3.4 3.6 6-7', '#fff', 3);
+  },
   /* Thumbs up, in green and with a leaf */
   greenthumb: (c) => {
     curl(c, '#4fa65b', 'M4-42Q6-55 23-54Q23-39 8-38Z');
@@ -421,6 +431,18 @@ export const BADGES = {
       ['#dc3a35', 0, -26],
       ['#ffd94a', 10, -26],
     ].forEach(([color, x, y]) => box(c, x, y, 9.5, 17, 1, color));
+  },
+  /* Light bulb with a small moth that got its light back */
+  moth: (c) => {
+    dot(c, 0, -34, 19, '#ffd94a', true);
+    dot(c, -7, -41, 4.5, '#fff3b0');
+    box(c, -8, -17, 16, 11, 2, '#c9d3e0');
+    trace(c, 'M-7-13H7M-7-9.5H7', INK, 1.8);
+    for (const s of [-1, 1]) {
+      curl(c, '#dcc391', `M0-32Q${s * 7}-43 ${s * 15}-40Q${s * 15}-29 0-28Z`);
+      curl(c, '#b8925c', `M0-29Q${s * 9}-29 ${s * 10}-22Q${s * 5}-18 0-25Z`);
+    }
+    dot(c, 0, -30, 2.6, '#6b4a26', true, 7);
   },
   /* Blacked-out form with a cross */
   privacy: (c) => {

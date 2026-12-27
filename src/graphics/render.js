@@ -47,6 +47,7 @@ import {
   COPY,
   COUNCIL,
   FOE,
+  APPRAISAL,
   COFFEE,
   DOG,
   FORKLIFT,
@@ -239,10 +240,10 @@ function drawHoles(e, t) {
     light(q.x, q.y, 80, '#8fdcff', 0.5 * k);
   }
 }
-/* Where the guard dog is about to leap or the forklift to charge, with an arrow at the end */
-function drawLeap({ k: kind, x, y, r, leap: q }) {
+/* Where the guard dog is about to leap, the forklift to charge or the giant moth to swoop, with an arrow at the end */
+function drawLeap({ x, y, r, leap: q }) {
   if (q.a === null) return;
-  const k = 1 - max(0, q.t) / (kind === 'forklift' ? FORKLIFT.ram : DOG.leap).warn;
+  const k = 1 - max(0, q.t) / q.warn;
   g.save();
   g.translate(x, y);
   g.rotate(q.a);
@@ -1289,6 +1290,110 @@ function drawDeadline(q, a, b) {
   }
   g.restore();
 }
+/* Splits a text into lines that are at most width wide, in the current font */
+function wrapped(text, width) {
+  const lines = [''];
+  for (const word of text.split(' ')) {
+    const longer = (lines.at(-1) + ' ' + word).trim();
+    if (g.measureText(longer).width <= width || !lines.at(-1)) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  return lines;
+}
+/* The two fields of the appraisal, both look the same until time is up */
+function drawFields(q) {
+  const { w, h, warn, last } = APPRAISAL.question,
+    k = clamp(q.t / warn, 0, 1),
+    over = q.t <= 0;
+  g.save();
+  g.globalAlpha = over ? clamp((last + q.t) * 4, 0, 1) : 1;
+  for (const [i, f] of q.fields.entries()) {
+    const color = over ? (i === q.right ? '#5cae5a' : '#dc3a35') : '#3d6fd0',
+      x = f.x - w,
+      y = f.y - h;
+    g.fillStyle = color;
+    g.save();
+    g.globalAlpha *= over ? 0.75 : 0.55;
+    g.beginPath();
+    g.roundRect(x, y, w * 2, h * 2, 14);
+    g.fill();
+    g.restore();
+    g.lineWidth = 9;
+    g.strokeStyle = INK;
+    g.stroke();
+    g.lineWidth = 4;
+    g.strokeStyle = '#fff';
+    g.stroke();
+    /* time left */
+    if (!over) {
+      g.fillStyle = INK;
+      g.fillRect(x + 14, f.y + h - 17, w * 2 - 28, 8);
+      g.fillStyle = k < 0.3 ? '#ff6a5c' : '#ffd94a';
+      g.fillRect(x + 15.5, f.y + h - 15.5, (w * 2 - 31) * k, 5);
+    }
+  }
+  g.restore();
+}
+/* The question above the fields and the answers in them, on top of everything so that the crowd covers no text.
+   a and b: half the width and height of the visible section */
+function drawQuestion(q, a, b) {
+  const { w, h, last } = APPRAISAL.question,
+    [question, right, wrong] = texts.appraisal[q.i],
+    over = q.t <= 0;
+  g.save();
+  g.globalAlpha = over ? clamp((last + q.t) * 4, 0, 1) : 1;
+  g.textAlign = 'center';
+  g.lineJoin = 'round';
+  for (const [i, f] of q.fields.entries()) {
+    g.font = '700 25px "Barlow Condensed",sans-serif';
+    const text = wrapped(i === q.right ? right : wrong, w * 2 - 14);
+    text.forEach((s, n) => {
+      const y = f.y + 5 + (n - (text.length - 1) / 2) * 25;
+      g.lineWidth = 6;
+      g.strokeStyle = INK;
+      g.strokeText(s, f.x, y);
+      g.fillStyle = '#fff';
+      g.fillText(s, f.x, y);
+    });
+    if (over) {
+      const y = f.y - h;
+      g.lineCap = 'round';
+      const sign =
+        i === q.right
+          ? [
+              [f.x - 15, y],
+              [f.x - 4, y + 11],
+              [f.x + 17, y - 13],
+            ]
+          : [
+              [f.x - 12, y - 12],
+              [f.x + 12, y + 12],
+              [f.x, y],
+              [f.x + 12, y - 12],
+              [f.x - 12, y + 12],
+            ];
+      line(g, sign, 15);
+      line(g, sign, 8, i === q.right ? '#8ff0a8' : '#ff6a5c');
+    }
+  }
+  if (!over) {
+    g.font = '700 26px "Barlow Condensed",sans-serif';
+    const text = wrapped(question, min(420, a * 2 - 60)),
+      half = max(...text.map((s) => g.measureText(s).width)) / 2 + 18,
+      high = text.length * 28 + 16,
+      [f, o] = q.fields,
+      above = min(f.y, o.y) - h - high - 14,
+      x = clamp((f.x + o.x) / 2, cam.x - a + half + 8, cam.x + a - half - 8),
+      /* below the fields if there is no room above them because of the clock and the messages. It is measured from where
+         the player was at the start, so that the question does not jump while they run. */
+      y = above > q.y - b + 215 / Z ? above : max(f.y, o.y) + h + 14;
+    pen(g);
+    box(g, x - half, y, half * 2, high, 10, '#fff');
+    g.fillStyle = INK;
+    text.forEach((s, n) => g.fillText(s, x, y + 31 + n * 28));
+  }
+  g.restore();
+}
 /* Strip on the floor that fills up until the impact, k runs from 0 to 1 */
 function drawStrip(x, y, a, length, half, k) {
   g.save();
@@ -1973,6 +2078,7 @@ export function draw(t) {
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const q of game.brews) drawBrew(q, t);
+  if (game.question) drawFields(game.question);
   for (const q of game.arms) if (q.t > 0) drawArm(q, t);
   for (const q of game.crates) drawCrateMark(q);
   if (!gloomy) for (const q of game.treats) drawTreat(q, t);
@@ -2536,6 +2642,7 @@ export function draw(t) {
     if (game.scan) drawScan(game.scan);
     for (const q of game.fragile) drawFragileMark(q);
     for (const q of game.crates) drawCrateMark(q);
+    if (game.question) drawFields(game.question);
     for (const q of game.arms) drawArm(q, t);
     for (const q of game.cans) drawCan(q, t);
     for (const e of game.foes) {
@@ -2551,6 +2658,7 @@ export function draw(t) {
     g.globalAlpha = 1;
   }
   if (game.noStopping) drawNoStopping(game.noStopping);
+  if (game.question) drawQuestion(game.question, a, b);
   g.textAlign = 'center';
   g.lineJoin = 'round';
   for (const q of game.texts) {
