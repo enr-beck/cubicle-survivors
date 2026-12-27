@@ -4,6 +4,13 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.157] - 2026-12-27 08:16 UTC - Stricter performance targets
+
+### Changed
+- “Travel light” now also limits gear: at most 2 weapons, and choose gear at most 4 times. On Casual Friday it stays at one weapon with any gear. ([#156](https://github.com/enr-beck/cubicle-survivors/pull/156))
+- “Budget cuts” lets you choose gear only once, so a higher level counts too. ([#156](https://github.com/enr-beck/cubicle-survivors/pull/156))
+- “Stay healthy” needs 75 instead of 70% health, and “Out on time” ends at 17:30 instead of 17:45. ([#156](https://github.com/enr-beck/cubicle-survivors/pull/156))
+
 ## [0.1.156] - 2026-12-27 07:31 UTC - Critical damage
 
 ### Added
