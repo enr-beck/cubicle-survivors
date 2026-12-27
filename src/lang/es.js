@@ -81,6 +81,8 @@ export default {
     stressHint:
       'Cada nivel conserva las desventajas de los anteriores. Una victoria abre el siguiente, por separado en cada planta.',
     goalTitle: 'Objetivo de rendimiento',
+    packing: 'Lista de equipaje',
+    choosePacking: 'Elegir armas',
     stakeLabel: 'Apuesta',
     shop: 'Tienda de la oficina',
     statistics: 'Estadísticas',
@@ -270,6 +272,20 @@ export default {
     goldleaf: 'Pan de oro',
     oil: 'Aceite de motor',
     goldstamp: 'Sellos de oro',
+  },
+  packing: {
+    hint: (n) =>
+      (n === 1
+        ? 'Un arma puede quedarse en casa. No te la ofrecerán en todo el día.'
+        : 'Hasta ' + n + ' armas pueden quedarse en casa. No te las ofrecerán en todo el día.') +
+      ' No cuenta en el turno diario.',
+    locked: (n) => 'Se abre cuando hayas desbloqueado ' + n + ' armas.',
+    atHome: (names) => 'Se queda en casa: ' + names,
+    none: 'Todo viene contigo.',
+    count: (n, max) => n + ' de ' + max + ' en casa',
+    packed: 'En la bolsa',
+    home: 'Se queda en casa',
+    own: 'Tu arma inicial',
   },
   workshop: {
     title: (weapon) => 'Taller: ' + weapon,

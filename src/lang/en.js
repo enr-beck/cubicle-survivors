@@ -81,6 +81,8 @@ export default {
     stressHint:
       'Each level keeps the drawbacks of the previous ones. A win unlocks the next, separately on each floor.',
     goalTitle: 'Performance target',
+    packing: 'Packing list',
+    choosePacking: 'Choose weapons',
     stakeLabel: 'Stake',
     shop: 'Office shop',
     statistics: 'Statistics',
@@ -267,6 +269,20 @@ export default {
     goldleaf: 'Gold leaf',
     oil: 'Motor oil',
     goldstamp: 'Golden stamps',
+  },
+  packing: {
+    hint: (n) =>
+      (n === 1
+        ? 'One weapon may stay at home. It will not be offered to you all day.'
+        : 'Up to ' + n + ' weapons may stay at home. They will not be offered to you all day.') +
+      ' Does not apply in the daily shift.',
+    locked: (n) => 'Opens once you have unlocked ' + n + ' weapons.',
+    atHome: (names) => 'Staying at home: ' + names,
+    none: 'Everything is coming along.',
+    count: (n, max) => n + ' of ' + max + ' at home',
+    packed: 'Packed',
+    home: 'Stays at home',
+    own: 'Your starting weapon',
   },
   workshop: {
     title: (weapon) => 'Workshop: ' + weapon,

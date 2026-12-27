@@ -320,6 +320,22 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await readable('#daily', texts.ui.dailyIntro);
     await press(page.locator('#dback'));
 
+    /* Packing list, at first with nothing left at home, then as much as possible */
+    await press(page.locator('#title .toshop'));
+    await press(page.locator('#tab-day'));
+    await readable('#panel-day', texts.packing.none);
+    await press(page.locator('#toPacking'));
+    await readable('#packing', texts.packing.own);
+    for (const k of ['mugs', 'briefcase', 'pen']) await press(page.locator('#pack-' + k));
+    await readable('#packing', texts.packing.count(3, 3));
+    await expect(page.locator('#packingList button:enabled')).toHaveCount(3);
+    await press(page.locator('#packingBack'));
+    await readable('#panel-day', texts.weapons.briefcase.name);
+    await press(page.locator('#toPacking'));
+    for (const k of ['mugs', 'briefcase', 'pen']) await press(page.locator('#pack-' + k));
+    await press(page.locator('#packingBack'));
+    await press(page.locator('#back'));
+
     /* with a performance target, it is also shown when picking, pausing and in the result */
     await press(page.locator('#title .toshop'));
     await press(page.locator('#tab-day'));
@@ -765,6 +781,25 @@ test('Phone in landscape: start screen and displays are readable and do not over
   await expect(page.locator('#controlsBack')).toBeInViewport({ ratio: 1 });
   await press(page.locator('#controlsBack'));
 
+  /* Packing list: the count and the way back stay in view */
+  await page.evaluate((all) => {
+    window.test.S.achievements = all;
+    window.test.office();
+  }, Object.keys(en.achievements));
+  await press(page.locator('#title .toshop'));
+  await press(page.locator('#tab-day'));
+  await press(page.locator('#toPacking'));
+  for (const size of [
+    { width: 932, height: 430 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    expect(await page.evaluate(findTextProblems, '#packing')).toEqual([]);
+    await expect(page.locator('#packingBack')).toBeInViewport({ ratio: 1 });
+  }
+  await press(page.locator('#packingBack'));
+  await press(page.locator('#back'));
+
   await press(page.locator('#start'));
   await page.evaluate(() => {
     const { s, slots, event } = window.test;
@@ -1019,6 +1054,25 @@ test('Controller operates menus, selection, walking and pause', async ({ page, s
   for (let i = 0; i < 40 && !(await page.locator('.foot :focus').count()); i++) await push(DOWN);
   await expect(page.locator('#achievements > div').last()).toBeInViewport();
   await expect(page.locator('#shop .foot button:focus')).toBeVisible();
+
+  /* Packing list: A leaves a weapon at home and keeps the selection, B goes back to its button */
+  await page.evaluate((all) => {
+    window.test.S.achievements = all;
+    window.test.office();
+  }, Object.keys(de.achievements));
+  await page.locator('#tab-day').focus();
+  await push(A);
+  await page.locator('#toPacking').focus();
+  await push(A);
+  await expect(page.locator('#pack-mugs')).toBeFocused();
+  await push(DOWN, A);
+  const away = page.locator('#packingList [aria-pressed=true]');
+  await expect(away).toBeFocused();
+  const weapon = await away.locator('strong').textContent();
+  await push(B);
+  await expect(page.locator('#toPacking')).toBeFocused();
+  await expect(page.locator('#toPacking')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#packingToday')).toContainText(weapon);
 
   /* B goes back to the same button */
   await push(B);

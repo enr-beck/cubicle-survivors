@@ -2054,9 +2054,13 @@ dd {
 }
 #versions summary > div {
   flex: 1;
+  min-width: 0;
 }
 #versions h3 {
   margin: 0;
+  /* A long German word next to two pictures is wider than a phone allows */
+  hyphens: auto;
+  overflow-wrap: anywhere;
   font: 700 21px/1.15 var(--head);
 }
 #versions summary p {
@@ -2127,7 +2131,7 @@ dd {
   margin-bottom: 5px;
   overflow-wrap: anywhere;
 }
-:is(#shop, #changelog) {
+:is(#shop, #changelog, #packing) {
   place-items: start center;
   padding-block: 0;
 }
@@ -2390,6 +2394,67 @@ dd {
 #variants em {
   margin-top: 9px;
   font-style: normal;
+}
+/* Packing list */
+#packing .card {
+  width: min(900px, 100%);
+  margin-top: 20px;
+  padding-bottom: 0;
+}
+#packingList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 14px;
+  margin: 16px 0 22px;
+}
+#packingList button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  text-align: center;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+#packingList button:hover:enabled {
+  background: #fff6d2;
+}
+#packingList button:disabled {
+  background: #efe7d3;
+  cursor: default;
+}
+#packingList img {
+  width: 56px;
+  height: 56px;
+}
+#packingList [aria-pressed='true'] img {
+  opacity: 0.4;
+}
+#packingList strong {
+  flex: 1;
+  font: 700 18px/1.1 var(--head);
+}
+#packingList em {
+  padding: 4px 9px;
+  font: 700 15px/1.2 var(--head);
+  font-style: normal;
+  background: #e6dcc4;
+  border-radius: 6px;
+}
+#packing .foot {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+#packingCount {
+  margin: 0;
+  font: 700 20px/1.1 var(--head);
+}
+#toPacking {
+  width: auto;
+  margin-top: 0;
+  padding-inline: 24px;
 }
 /* Tier of the starting weapon */
 #tier {
@@ -2807,7 +2872,7 @@ dd {
   .share textarea {
     min-height: 184px;
   }
-  :is(#shop, #changelog) .card {
+  :is(#shop, #changelog, #packing) .card {
     padding: 20px 16px 0;
   }
   #tabs {

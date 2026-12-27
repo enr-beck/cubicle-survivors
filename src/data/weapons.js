@@ -361,6 +361,8 @@ export const STATUS = {
   scalded: { by: 'spill', weapons: ['plant', 'laser'], last: 2, burn: 0.3, every: 0.5 },
   confused: { by: 'mail', weapons: ['rubberband', 'chair'], last: 1 },
 };
+/* Packing list: at most max weapons stay at home, and at least keep unlocked ones come along, see src/game/packing.js */
+export const PACKING = { max: 3, keep: 6 };
 /* Workshop: variants of the starting weapons, see src/game/variants.js. They play differently but are meant to be
    as strong as the original. Every id exists only once.
    c: colour of the picture. times: factors for the fields of the weapon, plus: what is added to them.

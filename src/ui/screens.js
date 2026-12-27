@@ -21,6 +21,7 @@ export function show(s) {
     'controls',
     'settings',
     'shop',
+    'packing',
     'daily',
     'marathon',
     'level',
