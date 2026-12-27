@@ -102,7 +102,8 @@
         </div>
         <div class="links">
           <button id="titleSettings" data-text="settings"></button
-          ><button id="news" data-text="changelog"></button>
+          ><button id="news" data-text="changelog"></button
+          ><button class="tolegal" hidden data-text="legal"></button>
         </div>
       </div>
     </div>
@@ -276,6 +277,7 @@
           ><button class="alt" data-text="copyResult"></button>
         </div>
         <button class="go" id="dstart"></button>
+        <button class="alt toranking" hidden data-text="ranking"></button>
         <button class="alt" id="dback" data-text="back"></button>
       </div>
     </div>
@@ -331,10 +333,54 @@
         </div>
         <button class="go" id="again"></button>
         <button class="alt" id="more" hidden data-text="overtime"></button>
+        <button class="alt toranking" hidden data-text="ranking"></button>
         <div class="pair">
           <button class="alt todaily" data-text="dailyShift"></button
           ><button class="alt toshop"></button>
         </div>
+      </div>
+    </div>
+
+    <div class="over" id="ranking" hidden>
+      <div class="card">
+        <h2 data-text="ranking"></h2>
+        <p id="rankingShift"></p>
+        <p id="rankingStatus" role="status"></p>
+        <ol id="rankingList"></ol>
+        <form id="joinForm">
+          <p id="joinHint" data-text="rankingHint"></p>
+          <label for="playerName" data-text="playerName"></label>
+          <input
+            id="playerName"
+            maxlength="16"
+            autocomplete="off"
+            autocapitalize="words"
+            spellcheck="false"
+          />
+          <p id="joinError" role="alert"></p>
+          <button class="go" id="join"></button>
+        </form>
+        <div id="member" hidden>
+          <p id="memberName"></p>
+          <div class="pair">
+            <button class="alt" id="rename" data-text="rename"></button
+            ><button class="alt" id="leave"></button>
+          </div>
+        </div>
+        <button class="alt" id="rankingBack" data-text="back"></button>
+        <div class="links">
+          <button class="tolegal" data-text="legal"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="over" id="legal" hidden>
+      <div class="card">
+        <h2 data-text="legal"></h2>
+        <h3 data-text="imprint"></h3>
+        <div id="imprint"></div>
+        <div id="privacy"></div>
+        <button class="alt" id="legalBack" data-text="back"></button>
       </div>
     </div>
 

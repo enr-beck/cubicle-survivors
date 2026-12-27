@@ -37,6 +37,7 @@
 - `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), achievement pictures (`badges.js`), floor coverings to buy (`floors.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
 - `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
 - `src/ui/`: screens and displays
+- `src/leaderboard.js`: connection to the leaderboard, `src/ui/ranking.js`: its screen, `src/ui/legal.js`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
 - `src/ui/credits.js`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.js`: the drive home behind them
 - `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build
 - `public/`: manifest and app icons, copied into the build unchanged
@@ -67,7 +68,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **After every change to the game or the tests:** `node tests/check.js` (a few seconds) and `npm run format`. After changes to `server/`, `node tests/server.js` as well, `npm test` runs both. CI then checks the formatting, the game rules and the build in the browser.
 - **After changes to enemies, weapons, upgrades or events:** measure the difficulty before and after, for example with `node tests/simulation.js --rounds 100`, and compare it with the reference values in `planning/decisions.md`. Every floor has a target there that it should keep. 40 runs take about a minute, small differences are chance.
 - **After changes to visuals or controls:** look at it in the browser with `npm run dev`, also in phone size with touch. Then run `npm run test:browser` (about 20 seconds), once preceded by `npx playwright install chromium`.
-- **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.js`.
+- **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.js`. The leaderboard and the privacy notice need the service and have `tests/browser/ranking.spec.js` for it.
 - **After changes to the service worker:** run `npm run test:browser` and look at it with `npm run build` and `npm run preview`, it is off during development.
 
 ## Planning
@@ -78,7 +79,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 
 ## Way of working
 - Fetch the current `main` before starting, people also push there directly.
-- **Branches always have a descriptive name** (Enrico, 2026-12-27), for example `leaderboard-service`, no generated ones.
+- **Branches always have a descriptive name under `claude/`, `feature/` or `fix/`** (Enrico, 2026-12-27), for example `feature/leaderboard-service`, no generated ones.
 - Make changes as a pull request with one topic. Set at least one fitting, existing label. If none fits, ask instead of creating one.
 - **Changes to Markdown files only** go directly to `main`, without a pull request and without a changelog entry (Enrico, 2026-12-26).
 - **Version and changelog:** Every pull request gets its own entry at the top of `CHANGELOG.md` with the next patch version (`0.1.26` → `0.1.27`) and the date, as in forge-table and quadrant-reign. Anything players don't notice ends with "(for development)". A new minor version only if Enrico asks for it. The number appears only in the changelogs, not in `package.json`.

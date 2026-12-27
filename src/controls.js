@@ -9,6 +9,8 @@ import { show } from './ui/screens.js';
 import { choose, cancelVeto } from './ui/offers.js';
 import { finish } from './ui/result.js';
 import { skipCredits } from './ui/credits.js';
+import { closeRanking } from './ui/ranking.js';
+import { closeLegal } from './ui/legal.js';
 import { closeSettings, toggleSound } from './ui/settings.js';
 import { keys } from './input.js';
 
@@ -22,12 +24,19 @@ export const toggle = () => {
 export const back = () => {
   if (game.state === 'level') cancelVeto();
   else if (game.state === 'settings') closeSettings();
+  else if (game.state === 'ranking') closeRanking();
+  else if (game.state === 'legal') closeLegal();
   else if (outsideRun()) show('title');
   else toggle();
 };
 /* Space bar still held down from the dodge roll */
 let rollKey = false;
 addEventListener('keydown', (e) => {
+  /* While typing a name, letters are only letters */
+  if (e.target.matches?.('input')) {
+    if (e.code === 'Escape') back();
+    return;
+  }
   keys[e.code] = true;
   if (/^Arrow|Space/.test(e.code) && game.state === 'play') e.preventDefault();
   if (e.repeat) {

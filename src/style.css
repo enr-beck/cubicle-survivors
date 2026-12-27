@@ -1213,6 +1213,7 @@ dd {
 /* less prominent than the buttons for playing */
 .links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   margin: 8px 0 -14px;
 }
@@ -1227,6 +1228,89 @@ dd {
 .links button:focus-visible {
   outline-color: var(--ink);
   outline-offset: -5px;
+}
+/* Leaderboard: place, name, points */
+#rankingStatus,
+#memberName {
+  font-weight: 600;
+}
+#rankingList {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+#rankingList:empty {
+  display: none;
+}
+#rankingList li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 6px;
+  border-bottom: 1px solid #cfc5ae;
+}
+#rankingList span {
+  overflow-wrap: anywhere;
+}
+#rankingList span:last-child {
+  font-weight: 600;
+}
+#rankingList .own {
+  background: #ffe38a;
+}
+#joinForm label {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 20px/1.1 var(--head);
+}
+#playerName {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 12px;
+  padding: 6px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font:
+    500 18px/1.3 Barlow,
+    sans-serif;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#playerName:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+}
+#joinForm #joinError {
+  font-weight: 600;
+}
+#joinError:empty {
+  display: none;
+}
+#member .alt {
+  margin-top: 0;
+}
+#ranking button:focus-visible,
+#legal button:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 1px;
+}
+#legal .card {
+  width: min(680px, 100%);
+}
+#legal h3 {
+  margin: 18px 0 4px;
+  font: 700 22px/1.2 var(--head);
+}
+#legal p {
+  margin-bottom: 8px;
+}
+#imprint p {
+  margin: 0;
+  -webkit-user-select: text;
+  user-select: text;
 }
 /* Settings: what on the left, the switch on the right */
 .setting {

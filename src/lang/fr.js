@@ -77,6 +77,13 @@ export default {
     marathon: 'Marathon des boss',
     marathonIntro:
       'Vingt-deux boss à la suite, et personne d’autre. L’ascenseur t’emmène d’étage en étage. Tes achats comptent. Journée, stress et objectif de performance ne s’appliquent pas ici.',
+    ranking: 'Classement',
+    rankingHint:
+      'Choisis un nom, et chaque service du jour que tu commences à partir de maintenant compte. Tout le monde peut voir ton nom et ton meilleur résultat du jour.',
+    playerName: 'Ton nom',
+    rename: 'Changer de nom',
+    legal: 'Confidentialité et mentions légales',
+    imprint: 'Mentions légales',
     dailyIntro:
       'Aujourd’hui, le service est le même pour tout le monde. Les achats ne comptent pas, mais toutes les armes sont disponibles. À partir de 17:00, seuls les boss et une victoire rapide rapportent des points.',
     decline: 'Refuser',
@@ -338,6 +345,57 @@ export default {
     retry: 'Réessayer',
     copied: 'Copié',
     copyFailed: 'Le texte est sélectionné, copie-le toi-même',
+  },
+  /* Leaderboard of the daily shift */
+  ranking: {
+    join: 'Participer',
+    save: 'Enregistrer',
+    playingAs: (name) => 'Tu joues sous le nom de ' + name + '.',
+    leave: 'Me supprimer',
+    leaveSure: 'Vraiment tout supprimer ?',
+    loading: 'Chargement…',
+    sending: 'envoi en cours…',
+    notCounted: 'non compté',
+    notSent: 'non compté, pas de connexion',
+    place: (rank, total) => 'Place ' + rank + ' sur ' + total,
+    total: (n, total) => total + (n === 1 ? ' participant' : ' participants') + ' pour l’instant.',
+    empty: 'Personne ne participe encore aujourd’hui.',
+    suggestion: (n) => 'Collègue ' + n,
+    errors: {
+      name: 'De 2 à 16 caractères, s’il te plaît : lettres, chiffres, espaces, points et tirets.',
+      limit: 'Trop de demandes d’un coup. Réessaie dans quelques minutes.',
+      offline: 'Le classement est injoignable pour le moment.',
+    },
+  },
+  /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  legal: {
+    missing: 'Les informations sont injoignables pour le moment.',
+    privacy: [
+      {
+        title: 'En bref',
+        text: 'Ta sauvegarde reste dans ton navigateur. Ton nom et tes résultats ne sont enregistrés sur un serveur que si tu participes au classement. Il n’y a ni cookies, ni publicité, ni suivi. La personne responsable figure dans les mentions légales.',
+      },
+      {
+        title: 'À l’ouverture du jeu',
+        text: 'La page est hébergée par GitHub Pages, un service de GitHub Inc. aux États-Unis. GitHub traite des données techniques comme ton adresse IP pour afficher et protéger la page. La base est l’intérêt légitime à un fonctionnement sûr (art. 6, par. 1, point f du RGPD).',
+      },
+      {
+        title: 'Dans ton navigateur',
+        text: 'La sauvegarde, les réglages, la langue et la clé du classement se trouvent dans le stockage de ton navigateur. Le jeu en a besoin pour fonctionner. Si tu effaces les données de cette page dans le navigateur, elles disparaissent.',
+      },
+      {
+        title: 'Classement',
+        text: 'La participation est volontaire et repose sur ton consentement (art. 6, par. 1, point a du RGPD). Sont enregistrés ton nom, une empreinte irréversible de ta clé et, pour chaque service, le temps, les ennemis, la victoire, les points et le moment. Le nom, les points, le temps, les ennemis et la victoire sont publics. Le serveur est exploité par Hetzner Online GmbH en Finlande. Ton adresse IP ne reste que peu de temps en mémoire, pour bloquer les demandes trop nombreuses.',
+      },
+      {
+        title: 'Pendant combien de temps',
+        text: 'Les résultats sont supprimés après 90 jours, les noms sans résultats aussi. Avec « Me supprimer » dans le classement, tu supprimes tout immédiatement et retires ton consentement. Les données disparaissent des sauvegardes quotidiennes au bout d’une semaine environ.',
+      },
+      {
+        title: 'Tes droits',
+        text: 'Tu peux demander l’accès à tes données, leur rectification, leur suppression, leur limitation et leur transfert, et t’opposer au traitement. Écris à l’adresse des mentions légales. Tu peux aussi déposer une réclamation auprès d’une autorité de protection des données.',
+      },
+    ],
   },
   /* Boss marathon */
   marathon: {

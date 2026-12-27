@@ -30,8 +30,10 @@ The game runs in the browser, so a skilled cheater cannot be stopped. The servic
 - **Before going live** the game needs a privacy notice and an imprint. As with Quadrant Reign, name and address of the operator stay out of the repository and are read from the server.
 
 ## Pull requests
+All three are merged (2026-12-27): #105, #107 and quadrant-reign#57. Only going live is left.
+
 1. **Service:** `server/` with database, checks, backup, administration, setup script and deployment. Without the settings in GitHub, nothing is deployed.
-2. **Game:** choosing a name, board on the screen of the daily shift, own rank after the run, privacy notice and imprint, in all four languages. Hidden as long as the build has no server address.
+2. **Game:** choosing a name, board on the screen of the daily shift, own rank after the run, privacy notice and imprint, in all four languages. Hidden as long as the build has no server address (`VITE_LEADERBOARD_URL`). The service hands out the imprint, so the operator's details stay on the server.
 3. **quadrant-reign:** `setup-server.sh` writes the whole Caddyfile, so it needs `import /etc/caddy/sites/*.caddy`. Otherwise the next run removes the leaderboard.
 
 ## Going live
@@ -39,5 +41,5 @@ After the opening of Vega and Altair on 2027-01-01 at 18:00, so that nothing tou
 
 1. Check the available memory with all worlds running.
 2. Enrico runs `server/deploy/setup.sh` once as root and stores the settings in GitHub, see [server/README.md](../server/README.md).
-3. First deployment, then the build of the game gets the address.
+3. First deployment, then the build of the game gets the address through the variable `LEADERBOARD_URL`. The changelog announces the leaderboard to players at that point.
 4. Afterwards: a check of `/health` every few minutes, and the backups in the encrypted copies on Enrico's PC.

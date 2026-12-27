@@ -77,6 +77,13 @@ export default {
     marathon: 'Boss-Marathon',
     marathonIntro:
       'Zweiundzwanzig Bosse, einer nach dem anderen, und sonst niemand. Der Aufzug bringt dich von Stockwerk zu Stockwerk. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
+    ranking: 'Rangliste',
+    rankingHint:
+      'Wähle einen Namen, dann zählt jede tägliche Schicht, die du ab jetzt antrittst. Dein Name und dein bestes Ergebnis des Tages sind für alle sichtbar.',
+    playerName: 'Dein Name',
+    rename: 'Name ändern',
+    legal: 'Datenschutz und Impressum',
+    imprint: 'Impressum',
     dailyIntro:
       'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit. Ab 17:00 Uhr bringen nur noch Bosse und ein schneller Sieg Punkte.',
     decline: 'Ablehnen',
@@ -327,6 +334,57 @@ export default {
     retry: 'Noch ein Versuch',
     copied: 'Kopiert',
     copyFailed: 'Text ist markiert, bitte selbst kopieren',
+  },
+  /* Leaderboard of the daily shift */
+  ranking: {
+    join: 'Mitmachen',
+    save: 'Name speichern',
+    playingAs: (name) => 'Du spielst mit als ' + name + '.',
+    leave: 'Mich löschen',
+    leaveSure: 'Wirklich alles löschen?',
+    loading: 'Wird geladen …',
+    sending: 'wird übertragen …',
+    notCounted: 'nicht gewertet',
+    notSent: 'nicht gewertet, keine Verbindung',
+    place: (rank, total) => 'Platz ' + rank + ' von ' + total,
+    total: (n, total) => (n === 1 ? 'Bisher ist ' : 'Bisher sind ') + total + ' dabei.',
+    empty: 'Heute ist noch niemand dabei.',
+    suggestion: (n) => 'Kollege ' + n,
+    errors: {
+      name: '2 bis 16 Zeichen, bitte: Buchstaben, Ziffern, Leerzeichen, Punkt, Strich.',
+      limit: 'Das waren gerade zu viele Anfragen. Versuch es in ein paar Minuten noch einmal.',
+      offline: 'Die Rangliste ist gerade nicht erreichbar.',
+    },
+  },
+  /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  legal: {
+    missing: 'Die Angaben sind gerade nicht erreichbar.',
+    privacy: [
+      {
+        title: 'Kurz gesagt',
+        text: 'Dein Spielstand bleibt in deinem Browser. Nur wenn du bei der Rangliste mitmachst, werden dein Name und deine Ergebnisse auf einem Server gespeichert. Es gibt keine Cookies, keine Werbung und keine Auswertung deines Verhaltens. Verantwortlich ist, wer im Impressum steht.',
+      },
+      {
+        title: 'Aufruf des Spiels',
+        text: 'Die Seite liegt bei GitHub Pages, einem Dienst der GitHub Inc. in den USA. GitHub verarbeitet dabei technische Daten wie deine IP-Adresse, um die Seite auszuliefern und zu schützen. Grundlage ist das berechtigte Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).',
+      },
+      {
+        title: 'In deinem Browser',
+        text: 'Spielstand, Einstellungen, Sprache und der Schlüssel für die Rangliste liegen im Speicher deines Browsers. Sie sind nötig, damit das Spiel funktioniert. Löschst du die Daten der Seite im Browser, sind sie weg.',
+      },
+      {
+        title: 'Rangliste',
+        text: 'Das Mitmachen ist freiwillig und beruht auf deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Gespeichert werden dein Name, ein nicht umkehrbarer Abdruck deines Schlüssels und je Schicht Zeit, Gegner, Sieg, Punkte und Zeitpunkt. Name, Punkte, Zeit, Gegner und Sieg sind öffentlich. Der Server steht bei der Hetzner Online GmbH in Finnland. Deine IP-Adresse steht nur kurz im Arbeitsspeicher, um zu viele Anfragen abzuwehren.',
+      },
+      {
+        title: 'Wie lange',
+        text: 'Ergebnisse werden nach 90 Tagen gelöscht, Namen ohne Ergebnisse ebenfalls. Mit „Mich löschen“ in der Rangliste löschst du alles sofort und widerrufst damit deine Einwilligung. Aus den täglichen Sicherungen verschwindet es nach etwa einer Woche.',
+      },
+      {
+        title: 'Deine Rechte',
+        text: 'Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und Übertragung deiner Daten verlangen und der Verarbeitung widersprechen. Schreib dafür an die Adresse im Impressum. Außerdem kannst du dich bei einer Datenschutzbehörde beschweren.',
+      },
+    ],
   },
   /* Boss marathon */
   marathon: {

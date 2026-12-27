@@ -60,6 +60,9 @@ jobs:
         run: npx playwright install --only-shell chromium
       - name: Build and check in the browser
         run: npm run test:browser -- --project=${{ matrix.size }}
+        env:
+          # Address of the leaderboard (server/README.md). Without it, the game does not show one.
+          VITE_LEADERBOARD_URL: ${{ vars.LEADERBOARD_URL }}
       - name: Save screenshots and traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v7

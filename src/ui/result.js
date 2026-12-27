@@ -1,6 +1,7 @@
 /* End of a run: pay, best values and result to share. */
 import { $, clock, duration, max, pick } from '../util.js';
 import { texts, euro, formatNumber, formatDate } from '../i18n.js';
+import { finishRun } from '../leaderboard.js';
 import { dailyPoints } from '../game/points.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
 import { PAYOUT } from '../data/goals.js';
@@ -17,6 +18,7 @@ import { MARATHON_BOSSES } from '../game/schedule.js';
 import { recordMarathon, recordRound } from '../game/statistics.js';
 import { unlockCharacters } from '../game/unlocks.js';
 import { weaponName } from './weapon-stats.js';
+import { showRankingButtons } from './ranking.js';
 import { show } from './screens.js';
 import { startCredits } from './credits.js';
 
@@ -169,6 +171,7 @@ export function finish(win) {
   $('again').textContent = game.dailyRun || game.marathon ? texts.daily.retry : t.newDay;
   if (game.dailyRun) recordDaily(win);
   updateShare(!!game.dailyRun);
+  showRankingButtons();
   const showResult = () => {
     show('end');
     sfx(win ? 'win' : 'boom');
@@ -187,7 +190,8 @@ export function finish(win) {
 
 function recordDaily(win) {
   const q = game.dailyRun,
-    points = dailyPoints({ time: game.T, kills: game.countedKills, bonus: game.bonus, won: win }),
+    run = { time: game.T, kills: game.countedKills, bonus: game.bonus, won: win },
+    points = dailyPoints(run),
     previous = S.shift?.d === q.d ? S.shift : null,
     n = (previous?.n || 0) + 1;
   /* only the values are stored, the text for them is created when displayed in the selected language */
@@ -207,6 +211,23 @@ function recordDaily(win) {
       '</dt><dd>' +
       formatNumber(S.shift.p) +
       '</dd></div>',
+  );
+  submit(run);
+}
+
+/* The place arrives a moment later. If the next run has started by then, its row no longer exists. */
+function submit(run) {
+  const answer = finishRun(run);
+  if (!answer) return;
+  const t = texts.ranking,
+    row = document.createElement('div'),
+    [label, value] = ['dt', 'dd'].map((tag) => row.appendChild(document.createElement(tag)));
+  label.textContent = texts.ui.ranking;
+  value.textContent = t.sending;
+  $('es').append(row);
+  answer.then(
+    ({ own, total }) => (value.textContent = t.place(formatNumber(own.rank), formatNumber(total))),
+    (e) => (value.textContent = e.code === 'offline' ? t.notSent : t.notCounted),
   );
 }
 
