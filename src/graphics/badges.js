@@ -249,6 +249,64 @@ export const BADGES = {
       '#ffd94a',
     );
   },
+  /* Cable neatly rolled up, with its plug */
+  tangle: (c) => {
+    for (const [w, color] of [
+      [10, INK],
+      [5, '#3d6fd0'],
+    ])
+      for (const r of [18, 9]) {
+        c.save();
+        c.lineWidth = w;
+        c.strokeStyle = color;
+        c.beginPath();
+        c.arc(-4, -30, r, 0, TAU);
+        if (r === 18) {
+          c.moveTo(-4, -12);
+          c.quadraticCurveTo(8, -10, 13, -12);
+        }
+        c.stroke();
+        c.restore();
+      }
+    box(c, -9, -52, 10, 44, 2, '#ffd94a');
+    box(c, 12, -18, 10, 13, 3, '#c9d3e0');
+    for (const y of [-16, -10]) box(c, 21, y, 7, 3, 1, '#c9d3e0');
+  },
+  /* Can on its way back, with an arrow around it */
+  vending: (c) => {
+    for (const [w, color] of [
+      [9, INK],
+      [4.5, '#5cae5a'],
+    ]) {
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.beginPath();
+      c.arc(0, -28, 22, -0.5, PI + 0.9);
+      c.stroke();
+      c.restore();
+    }
+    poly(
+      c,
+      [
+        [11, -35],
+        [26, -33],
+        [20, -48],
+      ],
+      '#5cae5a',
+    );
+    box(c, -10, -45, 20, 33, 4, '#c9d3e0');
+    box(c, -10, -39, 20, 21, 1, '#dc3a35');
+    curl(c, '#fff', 'M-10-26Q-4-34 1-29T10-32V-26Q4-22-1-26T-10-20Z');
+    line(
+      c,
+      [
+        [-3, -45],
+        [4, -48],
+      ],
+      3,
+    );
+  },
   /* Ticket with a number */
   queue: (c) => {
     c.save();
@@ -325,6 +383,42 @@ export const BADGES = {
     );
   },
   /* Bone as a reward */
+  /* Licence with a small forklift on it */
+  forklift: (c) => {
+    box(c, -26, -46, 52, 38, 5, '#fff');
+    box(c, -26, -46, 52, 10, 4, '#f57c1f');
+    box(c, -19, -25, 17, 9, 2, '#f57c1f');
+    line(
+      c,
+      [
+        [-15, -25],
+        [-15, -32],
+        [-5, -32],
+        [-3, -25],
+      ],
+      2.5,
+    );
+    line(
+      c,
+      [
+        [2, -32],
+        [2, -15],
+        [9, -15],
+      ],
+      3,
+    );
+    for (const x of [-15, -5]) dot(c, x, -14, 3.2, INK);
+    line(
+      c,
+      [
+        [12, -29],
+        [20, -29],
+      ],
+      2.5,
+    );
+    dot(c, 18, -12, 8, '#dc3a35', true);
+    trace(c, 'M14-12l3 3 5-6', '#fff', 2.6);
+  },
   dog: (c) => {
     c.save();
     c.translate(0, -28);

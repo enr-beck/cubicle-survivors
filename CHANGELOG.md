@@ -4,6 +4,20 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.133] - 2026-12-27 04:31 UTC - Three new bosses at noon
+<!-- pictures: boss tangle, boss forklift -->
+
+### Added
+- Server room: the cable tangle now takes turns with the server cabinet at 12:00. Its arms lash out across the floor and tie you up, a dodge roll sets you free. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
+- Canteen: the vending machine now takes turns with the dishwasher. It sends cans bouncing across the room and topples over on you. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
+- Mail room: the forklift now takes turns with the pneumatic tube. It blocks your way with crates and then charges through them. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
+- Three achievements: “Untangled”, “Deposit returned” and “Forklift licence” bring €125, €150 and €175. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
+- Simulation: `--boss first` or `--boss second` always brings the same one of two bosses that take turns. (for development) ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
+
+### Changed
+- Boss marathon: with the three new ones, twenty-five bosses are waiting now. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
+- Bosses that take turns do so separately on each floor. Whose turn it is starts over once. ([#130](https://github.com/enr-beck/cubicle-survivors/pull/130))
+
 ## [0.1.132] - 2026-12-27 04:26 UTC - A clearer “What's new?”
 
 ### Added
