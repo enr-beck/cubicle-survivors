@@ -1338,9 +1338,6 @@ dd {
   font-weight: 700;
   text-anchor: middle;
 }
-#today .hand {
-  font-family: var(--hand);
-}
 #today .picture + div {
   display: grid;
   flex: 1;
@@ -3044,7 +3041,7 @@ dd {
   #goals {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  #stress {
+  :is(#days, #stress) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   :is(#achievements, #foes) {

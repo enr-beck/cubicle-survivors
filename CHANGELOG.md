@@ -4,6 +4,26 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.153] - 2026-12-27 07:15 UTC - Stress at a glance
+
+### Added
+- After your first win, the start screen has a bar for the stress level: change it with minus and plus, by mouse, touch, keyboard or controller. It shows the newest drawback, the extra pay and how many levels are open on this floor. Tap the middle for all levels in the HR office. ([#152](https://github.com/enr-beck/cubicle-survivors/pull/152))
+
+### Changed
+- On phones, the introduction on the start screen makes room for this bar. ([#152](https://github.com/enr-beck/cubicle-survivors/pull/152))
+
+## [0.1.152] - 2026-12-27 07:04 UTC - Casual Friday and open day
+
+### Added
+- Two new workdays that come with achievements. “Work to rule” unlocks Casual Friday, with only two weapons and 25% more pay. ([#151](https://github.com/enr-beck/cubicle-survivors/pull/151))
+- “Nepotism” unlocks the open day, with twice as many enemies and 40% more pay. ([#151](https://github.com/enr-beck/cubicle-survivors/pull/151))
+
+### Changed
+- The two achievements give half as much money. If you already have one of them, you can choose its workday right away. ([#151](https://github.com/enr-beck/cubicle-survivors/pull/151))
+
+### Fixed
+- The check for the office chair at the highest tier no longer fails now and then, when the chair flew into a corner and bounced off two edges at once. (for development) ([#151](https://github.com/enr-beck/cubicle-survivors/pull/151))
+
 ## [0.1.151] - 2026-12-27 06:52 UTC - A shopping cart and golden weapons
 <!-- pictures: icon rollcart, icon rollflames -->
 

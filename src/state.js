@@ -359,6 +359,9 @@ export const bossFactor = () => gearFactor('bossDmg') * (1 + fromShop('rhetoric'
 /* Requisition slip: additional pieces of material from the 12:00 boss */
 export const extraMaterial = () => fromShop('requisition');
 export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
+/* Slots for weapons in this run, some workdays have fewer. The values when pausing show those of the character. */
+export const weaponLimit = (character = game.character, day = game.day) =>
+  min(weaponSlots(character), day.weapons ?? Infinity);
 export const gearSlots = (character = game.character) => character.gear || SLOTS;
 export const rangeFactor = () =>
   gearFactor('range') * (1 + fromShop('floorplan') / 100) * (game.character.range || 1);

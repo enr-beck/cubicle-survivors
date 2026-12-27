@@ -227,6 +227,7 @@ export default {
       win: (weapon) => 'Promote “' + weapon + '” and survive the day.',
     },
     surviveDay: (day) => 'Survive “' + day + '” first.',
+    dayReward: (day, money) => 'workday “' + day + '” and ' + money,
     normalPay: 'Normal pay',
     morePay: (n) => n + '% more pay',
     perLevel: ' per level',
@@ -508,7 +509,10 @@ export default {
     result: (done, money) => (done ? 'hit, ' : 'missed, ') + money,
   },
   goals: {
-    weapons: { name: 'Travel light', text: (n) => 'At most ' + n + ' different weapons.' },
+    weapons: {
+      name: 'Travel light',
+      text: (n) => 'At most ' + n + (n === 1 ? ' weapon.' : ' different weapons.'),
+    },
     gear: {
       name: 'Budget cuts',
       text: (n) => 'At most ' + n + (n === 1 ? ' piece of gear.' : ' different pieces of gear.'),
@@ -813,6 +817,8 @@ ${r.points} points on attempt ${r.attempt}`,
     { name: 'Normal day', text: 'The usual madness.' },
     { name: 'Monday', text: 'Enemies are tougher and hit harder.' },
     { name: 'End of quarter', text: 'More enemies, tougher and faster.' },
+    { name: 'Casual Friday', text: 'Only two weapons, but more pay.' },
+    { name: 'Open day', text: 'Twice as many enemies.' },
   ],
   stress: {
     none: 'No stress',

@@ -229,6 +229,7 @@ export default {
       win: (weapon) => 'Asciende «' + weapon + '» y sobrevive a la jornada.',
     },
     surviveDay: (day) => 'Supera antes «' + day + '».',
+    dayReward: (day, money) => 'jornada «' + day + '» y ' + money,
     normalPay: 'Sueldo normal',
     morePay: (n) => n + ' % más de sueldo',
     perLevel: ' por nivel',
@@ -532,7 +533,10 @@ export default {
     result: (done, money) => (done ? 'cumplido, ' : 'fallido, ') + money,
   },
   goals: {
-    weapons: { name: 'Ligero de equipaje', text: (n) => 'Como máximo ' + n + ' armas distintas.' },
+    weapons: {
+      name: 'Ligero de equipaje',
+      text: (n) => (n === 1 ? 'Como máximo un arma.' : 'Como máximo ' + n + ' armas distintas.'),
+    },
     gear: {
       name: 'Recortes',
       text: (n) =>
@@ -846,6 +850,8 @@ ${r.points} puntos en el intento ${r.attempt}`,
     { name: 'Día normal', text: 'La locura de siempre.' },
     { name: 'Lunes', text: 'Los enemigos aguantan más y pegan más fuerte.' },
     { name: 'Cierre de trimestre', text: 'Más enemigos, más duros y más rápidos.' },
+    { name: 'Viernes informal', text: 'Solo dos armas, pero más sueldo.' },
+    { name: 'Puertas abiertas', text: 'El doble de enemigos.' },
   ],
   stress: {
     none: 'Sin estrés',

@@ -14,9 +14,10 @@ import { unread } from '../changelog.js';
 import { showStress } from './stress.js';
 
 const INK = '#1f1a24';
-/* Two days that fit "normal day" and "Monday". The end of the quarter shows the date instead. */
-const WEEKDAYS = [new Date(2026, 0, 7), new Date(2026, 0, 5)];
-const HEADERS = ['#3d8f86', '#d93833', '#4a3f63'];
+/* Days that fit "normal day", "Monday" and "Casual Friday". The end of the quarter shows the date instead,
+   the open day a door. */
+const WEEKDAYS = { 0: new Date(2026, 0, 7), 1: new Date(2026, 0, 5), 3: new Date(2026, 0, 9) };
+const HEADERS = ['#3d8f86', '#d93833', '#4a3f63', '#3d6fd1', '#e08a2b'];
 
 const weekday = (date) =>
   date.toLocaleDateString(texts.locale, { weekday: 'short' }).replace('.', '').toUpperCase();
@@ -24,10 +25,13 @@ const weekday = (date) =>
 /* The tear-off calendar */
 function calendar(day) {
   const quarter = day === 2,
-    name = quarter ? '31' : weekday(WEEKDAYS[day]),
+    name = quarter ? '31' : day in WEEKDAYS ? weekday(WEEKDAYS[day]) : '',
     size = quarter ? 24 : name.length > 2 ? 40 : 46,
-    chart = `<path d="M66 84h48" stroke="${INK}" stroke-width="2.5"/><path d="M69 82v-8h8v8zM80 82V66h8v16zM91 82V70h8v12zM102 82V58h8v24z" fill="#d93833" stroke="${INK}" stroke-width="2"/>`;
-  return `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M52 20l78-3 3 76-78 3z" fill="#e6dcc4"/><path d="M50 14h80v80H50z" fill="#fff"/><path d="M50 14h80v20H50z" fill="${HEADERS[day]}"/><path d="M68 7v13M112 7v13" stroke-width="7" stroke-linecap="round"/><path d="M68 7v13M112 7v13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g><text x="90" y="${quarter ? 56 : 80}" font-size="${size}">${name}</text>${quarter ? chart : ''}`;
+    chart = `<path d="M66 84h48" stroke="${INK}" stroke-width="2.5"/><path d="M69 82v-8h8v8zM80 82V66h8v16zM91 82V70h8v12zM102 82V58h8v24z" fill="#d93833" stroke="${INK}" stroke-width="2"/>`,
+    visitor = (x, c) =>
+      `<g transform="translate(${x} 0)" fill="${c}" stroke="${INK}" stroke-width="2"><path d="M-6 88v-7a6 6 0 0 1 12 0v7z"/><circle cy="70" r="5"/></g>`,
+    door = `<path d="M75 88V42h30v46z" fill="#ffd94a" stroke="${INK}" stroke-width="2.5"/><path d="M75 88V42l-14 5v46z" fill="#b5713c" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="65" cy="69" r="1.8" fill="${INK}"/>${visitor(84, '#3d8f86')}${visitor(98, '#d93833')}${visitor(114, '#a9cdf0')}`;
+  return `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M52 20l78-3 3 76-78 3z" fill="#e6dcc4"/><path d="M50 14h80v80H50z" fill="#fff"/><path d="M50 14h80v20H50z" fill="${HEADERS[day]}"/><path d="M68 7v13M112 7v13" stroke-width="7" stroke-linecap="round"/><path d="M68 7v13M112 7v13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g><text x="90" y="${quarter ? 56 : 80}" font-size="${size}">${name}</text>${quarter ? chart : ''}${day === 4 ? door : ''}`;
 }
 
 export const GOAL_ICONS = {
