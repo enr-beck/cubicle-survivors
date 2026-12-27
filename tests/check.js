@@ -3444,10 +3444,10 @@ const CHECKS = {
       step();
       p.cd[w] = 1e6;
     };
-    /* email: the third wave has a weaker one behind it */
+    /* email: the fifth wave has a weaker one behind it */
     {
       const p = master('mail');
-      for (const n of [1, 1, 2]) {
+      for (const n of [1, 1, 1, 1, 2]) {
         game.waves.length = 0;
         use(p, 'mail');
         assert.strictEqual(game.waves.length, n);

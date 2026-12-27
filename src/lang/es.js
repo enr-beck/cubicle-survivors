@@ -224,7 +224,7 @@ export default {
       punch: 'Quien cae por el confeti estalla en seis recortes nuevos.',
       spill: 'Quien cae en un charco deja otro pequeño por un momento.',
       chair: 'Cada rebote suma un 20 % de daño.',
-      mail: 'A cada tercera onda le sigue otra con la mitad de daño.',
+      mail: 'A cada quinta onda le sigue otra con la mitad de daño.',
       laser: 'Cada 5 segundos el rayo deslumbra: quien lo recibe vaga un momento sin rumbo.',
       rubberband: 'El último salto hace el triple de daño.',
       plant: 'Cada décimo enemigo devorado cura 1 de vida.',

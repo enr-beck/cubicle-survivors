@@ -46,8 +46,8 @@ export const SPECIALS = {
   spill: { size: 0.6, last: 2, limit: 6 },
   /* share of the damage that every bounce adds */
   chair: { gain: 0.2 },
-  /* every third wave is followed by a second one, wait: seconds in between, dmg: share of the damage */
-  mail: { nth: 3, wait: 0.5, dmg: 0.5 },
+  /* every fifth wave is followed by a second one, wait: seconds in between, dmg: share of the damage */
+  mail: { nth: 5, wait: 0.5, dmg: 0.5 },
   /* for last seconds the beam confuses whoever it hits */
   laser: { every: 5, last: 1 },
   /* factor for the damage of the last jump */

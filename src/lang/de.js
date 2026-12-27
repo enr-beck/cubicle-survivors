@@ -225,7 +225,7 @@ export default {
       punch: 'Wer am Konfetti scheitert, zerplatzt in sechs neue Schnipsel.',
       spill: 'Wer in einer Pfütze besiegt wird, hinterlässt kurz eine kleine.',
       chair: 'Jeder Abpraller bringt 20 % mehr Schaden.',
-      mail: 'Auf jede dritte Welle folgt eine zweite mit halbem Schaden.',
+      mail: 'Auf jede fünfte Welle folgt eine zweite mit halbem Schaden.',
       laser: 'Alle 5 Sekunden blendet der Strahl: Wen er trifft, der irrt kurz umher.',
       rubberband: 'Der letzte Sprung macht dreifachen Schaden.',
       plant: 'Jeder zehnte gefressene Gegner heilt 1 Leben.',

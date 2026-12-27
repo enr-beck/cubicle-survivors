@@ -222,7 +222,7 @@ export default {
       punch: 'Whoever is defeated by confetti bursts into six new scraps.',
       spill: 'Whoever is defeated in a puddle briefly leaves a small one.',
       chair: 'Every bounce adds 20% damage.',
-      mail: 'Every third wave is followed by a second one with half the damage.',
+      mail: 'Every fifth wave is followed by a second one with half the damage.',
       laser: 'Every 5 seconds the beam dazzles: whoever it hits wanders around for a moment.',
       rubberband: 'The last jump deals triple damage.',
       plant: 'Every tenth enemy eaten heals 1 health.',

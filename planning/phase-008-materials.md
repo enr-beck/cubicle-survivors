@@ -51,7 +51,7 @@ One weapon needs 80 material, so about 8 wins. All 13 need about 100 and are mea
 | Hole Punch | Paper clips | Parcel tape | Whoever is defeated by confetti bursts into six new scraps, at most three times per second. |
 | Spilled Coffee | Paper clips | Stainless steel | Whoever is defeated in a puddle leaves a small one for 2 seconds, at most six at a time. |
 | Office Chair | Copper cable | Parcel tape | Every bounce adds 20% damage until the chair is gone. |
-| Mass Email | Copper cable | Sealing wax | "Reply all": every third wave is followed by a second one with half the damage. |
+| Mass Email | Copper cable | Sealing wax | "Reply all": every fifth wave is followed by a second one with half the damage. |
 | Laser Pointer | Copper cable | Gold leaf | Dazzles: every 5 seconds, enemies hit by the beam are confused for 1 second. |
 | Rubber Band | Stainless steel | Parcel tape | The last jump deals triple damage. |
 | Potted Plant | Stainless steel | Sealing wax | Every tenth enemy it eats heals 1 health. |
