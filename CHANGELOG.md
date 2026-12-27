@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.144] - 2026-12-27 05:45 UTC - Seven new shop upgrades
+<!-- pictures: icon penny, icon requisition -->
+
+### Added
+- Six new upgrades in the shop make your weapons better at things money could not buy before: critical hits, damage to bosses, effect duration, knockback, area reach and recharge time. ([#143](https://github.com/enr-beck/cubicle-survivors/pull/143))
+- The requisition slip, also in the shop: the 12:00 boss leaves up to two more pieces of material. ([#143](https://github.com/enr-beck/cubicle-survivors/pull/143))
+
+### Changed
+- The pause screen shows recharge time and area reach with one decimal place. ([#143](https://github.com/enr-beck/cubicle-survivors/pull/143))
+
 ## [0.1.143] - 2026-12-27 05:42 UTC - Characters in the order of unlocking
 
 ### Changed

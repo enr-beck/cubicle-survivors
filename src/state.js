@@ -302,13 +302,15 @@ export const mulD = () =>
   (1 + extra('praise') / 100) *
   (game.character.dmg || 1);
 /* Chance of a critical hit in percent, it deals twice the damage */
-export const critChance = () => BASE.crit + fromGear('crit') + (game.character.crit || 0);
-export const mulC = () => gearFactor('cd') * (game.character.cd || 1);
+export const critChance = () =>
+  BASE.crit + fromGear('crit') + fromShop('penny') + (game.character.crit || 0);
+export const mulC = () =>
+  gearFactor('cd') * (1 - fromShop('binder') / 100) * (game.character.cd || 1);
 export const speedFactor = () => gearFactor('v') * (1 + extra('shortcut') / 100);
 export const armorFactor = () => gearFactor('armor');
 export const payFactor = () => (game.character.pay || 1) * (1 + fromShop('raise') / 100);
 export const extraRolls = () => fromShop('council') + (game.character.rolls || 0);
-export const durationFactor = () => gearFactor('duration');
+export const durationFactor = () => gearFactor('duration') * (1 + fromShop('extension') / 100);
 /* additional shots per burst, 0 for other weapons */
 export const extraShots = (k) =>
   k === 'blaster'
@@ -350,9 +352,13 @@ export const unusedPay = () =>
 /* File cart: bigger projectiles */
 export const sizeFactor = () => gearFactor('size');
 /* Extension cord: all weapons shove enemies further away */
-export const pushFactor = () => gearFactor('push') * (game.character.push || 1);
+export const pushFactor = () =>
+  gearFactor('push') * (1 + fromShop('elbows') / 100) * (game.character.push || 1);
 /* Print approval: more damage to bosses */
-export const bossFactor = () => gearFactor('bossDmg');
+export const bossFactor = () => gearFactor('bossDmg') * (1 + fromShop('rhetoric') / 100);
+/* Requisition slip: additional pieces of material from the 12:00 boss */
+export const extraMaterial = () => fromShop('requisition');
 export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
 export const gearSlots = (character = game.character) => character.gear || SLOTS;
-export const rangeFactor = () => gearFactor('range') * (game.character.range || 1);
+export const rangeFactor = () =>
+  gearFactor('range') * (1 + fromShop('floorplan') / 100) * (game.character.range || 1);

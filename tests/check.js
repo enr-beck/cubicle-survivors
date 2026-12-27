@@ -55,6 +55,13 @@ const SAVE = {
     course: 0,
     protection: 0,
     vouchers: 0,
+    penny: 0,
+    rhetoric: 0,
+    extension: 0,
+    requisition: 0,
+    elbows: 0,
+    floorplan: 0,
+    binder: 0,
   },
   owned: ['hero', 'intern', 'janitor', 'it'],
   character: 'janitor',
@@ -106,8 +113,19 @@ const { conditions } = await import('../src/leaderboard.js');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
 const { KINDS, entryHtml, newer, parseChangelog } = await import('../src/changelog.js');
-const { BASE, bossFactor, critChance, game, healed, healing, mulD, pushFactor, rangeFactor } =
-  await import('../src/state.js');
+const {
+  BASE,
+  bossFactor,
+  critChance,
+  durationFactor,
+  game,
+  healed,
+  healing,
+  mulC,
+  mulD,
+  pushFactor,
+  rangeFactor,
+} = await import('../src/state.js');
 const { rollPause } = await import('../src/game/roll.js');
 const { traits } = await import('../src/ui/traits.js');
 const { explain, promotionHint } = await import('../src/ui/equipment.js');
@@ -2200,7 +2218,7 @@ const CHECKS = {
     assert.deepStrictEqual(list(), [
       'bad −15 Leben',
       'good +19 % Schaden',
-      'good −21 % Ladezeit',
+      'good −20,9 % Ladezeit',
       'good +3 Schuss (Blaster)',
       'good +2 Schuss (Tacker, Gummiband)',
       'good +2 Mal neu mischen',
@@ -2253,7 +2271,7 @@ const CHECKS = {
       test.reset();
       game.p.p = { caffeine: 1 };
       assert.match(statTable(), /stat bad" data-stat="hp".*?85</);
-      assert.match(statTable(), /stat good" data-stat="cd".*?79\u00a0%</);
+      assert.match(statTable(), /stat good" data-stat="cd".*?79,1\u00a0%</);
       assert.match(statTable(), /Krankenschein/);
       assert.match(
         explainStat('cd'),
@@ -2642,6 +2660,46 @@ const CHECKS = {
       near(measure({ nametag: n }).reach, without.reach * (1 + 0.05 * n), 1.5);
       near(measure({ protection: n }).pause, without.pause + 0.01 * n, 0.001);
     }
+  },
+  'Shop: the upgrades for weapons take effect per level, but not in the daily shift'() {
+    const EFFECTS = {
+      penny: [critChance, (n) => BASE.crit + 0.3 * n],
+      rhetoric: [bossFactor, (n) => 1 + 0.01 * n],
+      extension: [durationFactor, (n) => 1 + 0.02 * n],
+      elbows: [pushFactor, (n) => 1 + 0.03 * n],
+      floorplan: [rangeFactor, (n) => 1 + 0.005 * n],
+      binder: [mulC, (n) => 1 - 0.003 * n],
+    };
+    for (const [k, [value, expected]] of Object.entries(EFFECTS))
+      for (const n of [0, 1, 10]) {
+        startAs('hero', { upgrades: { [k]: n } });
+        assert(Math.abs(value() - expected(n)) < 1e-9, `${k} ${n}: ${value()}`);
+        startAs('hero', { upgrades: { [k]: n } }, day(2027, 3, 3));
+        assert.strictEqual(value(), expected(0), k + ' daily shift');
+      }
+    Object.assign(test.S, { upgrades: {} });
+  },
+  'Shop: with the requisition slip only the 12:00 boss leaves more material, once per day'() {
+    const { S } = test,
+      bosses = { printer: 'printer', meeting: 'meeting' };
+    const found = (requisition, keys, shift, marathon) => {
+      startAs('hero', { upgrades: { requisition } }, shift);
+      if (marathon) test.reset(null, true);
+      S.materials = {};
+      game.p.w = {};
+      for (const k of keys) hit(spawn(bosses[k], 300, 0), 1e6, 'mail');
+      step();
+      return S.materials.clips || 0;
+    };
+    assert.deepStrictEqual(
+      [0, 1, 2].map((n) => found(n, ['printer'])),
+      [1, 2, 3],
+    );
+    assert.strictEqual(found(2, ['printer', 'printer']), 3);
+    assert.strictEqual(found(2, ['meeting']), 1);
+    assert.strictEqual(found(2, ['printer'], day(2027, 3, 3)), 0);
+    assert.strictEqual(found(2, ['printer'], undefined, true), 0);
+    Object.assign(S, { materials: {}, upgrades: {} });
   },
   'Shop: below 30% health the thermos flask heals twice as much'() {
     const heal = (thermos, hp) => {

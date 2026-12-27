@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.144] - 2026-12-27 05:45 UTC - Sieben neue Shop-Upgrades
+
+### Neu
+- Sechs neue Upgrades im Shop verbessern an deinen Waffen, was es bisher nicht zu kaufen gab: kritische Treffer, Schaden an Bossen, Wirkdauer, Rückstoß, Flächenreichweite und Ladezeit.
+- Der Materialschein, ebenfalls im Shop: Der Boss um 12 Uhr lässt bis zu zwei Stück Material mehr zurück.
+
+### Geändert
+- Die Pause zeigt Ladezeit und Flächenreichweite mit einer Nachkommastelle.
+
 ## [0.1.143] - 2026-12-27 05:42 UTC - Figuren nach Freischaltung sortiert
 
 ### Geändert
