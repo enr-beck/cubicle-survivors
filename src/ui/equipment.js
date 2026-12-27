@@ -44,7 +44,10 @@ const gearBonuses = (k) =>
   traitList(
     bonusList(
       Object.fromEntries(
-        Object.keys(PASS[k].gives).map((field) => [field, fromGear(field, { [k]: pl(k) })]),
+        Object.keys({ ...PASS[k].gives, ...PASS[k].top }).map((field) => [
+          field,
+          fromGear(field, { [k]: pl(k) }),
+        ]),
       ),
     ),
   );

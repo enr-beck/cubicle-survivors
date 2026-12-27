@@ -2,7 +2,7 @@
 import { random, ceil, min } from './util.js';
 import { DAY_TYPES, STRESS } from './data/days.js';
 import { CHARACTERS, SLOTS, UPGRADES, LOW_HEALTH, EXTRA_CARD, UNUSED_PAY } from './data/career.js';
-import { EXTRAS, PASS } from './data/weapons.js';
+import { EXTRAS, PASS, GEAR_TOP } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
 
 /* Everything that changes during the running game. The modules share this one object. */
@@ -270,7 +270,12 @@ export const fromShop = (k) => shop(k) * UPGRADES[k].n;
    only get one at levels 1, 3 and 5, otherwise the day gets too easy. */
 export const fromGear = (field, gear = game.p.p) =>
   Object.entries(gear).reduce(
-    (sum, [k, level]) => sum + roundUp(field, (PASS[k].gives?.[field] || 0) * level),
+    (sum, [k, level]) =>
+      sum +
+      roundUp(
+        field,
+        (PASS[k].gives?.[field] || 0) * level + ((level >= GEAR_TOP && PASS[k].top?.[field]) || 0),
+      ),
     0,
   );
 const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
@@ -287,13 +292,14 @@ export const healed = (n) => n * stressFactor('heal');
 
 /* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
 /* Values without any bonus: speed, healing per second, pickup range, seconds without damage after a hit
-   chance of a critical hit in percent and health for reaching a level */
+   chance of a critical hit and its damage in percent, health for reaching a level */
 export const BASE = {
   speed: 158,
   healing: 0.15,
   pickup: 62,
   hitPause: 0.45,
   crit: 8,
+  critDmg: 200,
   levelHeal: 4,
 };
 export const mulD = () =>
@@ -301,9 +307,12 @@ export const mulD = () =>
   (1 + fromShop('glasses') / 100) *
   (1 + extra('praise') / 100) *
   (game.character.dmg || 1);
-/* Chance of a critical hit in percent, it deals twice the damage */
+/* Chance of a critical hit in percent */
 export const critChance = () =>
   BASE.crit + fromGear('crit') + fromShop('penny') + (game.character.crit || 0);
+/* Damage of a critical hit in percent of a normal one */
+export const critDamage = () =>
+  BASE.critDmg + fromGear('critDmg') + fromShop('emphasis') + (game.character.critDmg || 0);
 export const mulC = () =>
   gearFactor('cd') * (1 - fromShop('binder') / 100) * (game.character.cd || 1);
 export const speedFactor = () => gearFactor('v') * (1 + extra('shortcut') / 100);

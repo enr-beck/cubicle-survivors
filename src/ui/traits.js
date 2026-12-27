@@ -101,6 +101,7 @@ export function traits(k) {
     v: factor('v'),
     dmg: factor('dmg'),
     crit: o.crit,
+    critDmg: o.critDmg,
     cd: factor('cd'),
     range: factor('range'),
     push: factor('push'),

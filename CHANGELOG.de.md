@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.156] - 2026-12-27 07:31 UTC - Kritischer Schaden
+
+### Neu
+- Kritischer Schaden ist jetzt ein eigener Wert. Ein kritischer Treffer macht weiter doppelten Schaden, das kannst du aber steigern. Der Wert steht in der Pause und bei deinen Boni.
+- „Nachdruck“, ein neues Upgrade im Büro-Shop: 2 % mehr kritischer Schaden je Stufe, bis zu 20 %.
+
+### Geändert
+- Auf Stufe 5 gibt der Textmarker auch 25 % mehr kritischen Schaden.
+- Die Projektleiterin hat 25 % mehr kritischen Schaden, dafür nur noch 4 statt 8 % mehr Chance auf kritische Treffer.
+
 ## [0.1.155] - 2026-12-27 07:21 UTC - Fünf neue Statuseffekte
 
 ### Neu

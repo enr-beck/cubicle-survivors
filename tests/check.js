@@ -56,6 +56,7 @@ const SAVE = {
     protection: 0,
     vouchers: 0,
     penny: 0,
+    emphasis: 0,
     rhetoric: 0,
     extension: 0,
     requisition: 0,
@@ -117,6 +118,7 @@ const {
   BASE,
   bossFactor,
   critChance,
+  critDamage,
   durationFactor,
   game,
   healed,
@@ -1888,7 +1890,41 @@ const CHECKS = {
     const n = 20000,
       e = Object.assign(spawn('manager', 200, 0), { hp: 1e9 });
     for (let i = 0; i < n; i++) hit(e, 1, 'stapler');
-    assert(Math.abs((1e9 - e.hp) / n - (1 + critChance() / 100)) < 0.03);
+    const extra = critDamage() / 100 - 1;
+    assert(Math.abs((1e9 - e.hp) / n - (1 + (critChance() / 100) * extra)) < 0.03);
+  },
+  'Critical damage: only the highlighter at level 5, the project manager and the shop raise it'() {
+    const { gives, top } = WEAPONS.PASS.highlighter,
+      { projectlead } = CAREER.CHARACTERS,
+      { crit } = BASE;
+    const damage = (character, highlighter, upgrades = {}) => {
+      startAs(character, { upgrades }).p = highlighter ? { highlighter } : {};
+      const e = Object.assign(spawn('binder', 200, 0), { hp: 1e4, mh: 1e4 });
+      hit(e, 100, 'stapler');
+      return 1e4 - e.hp;
+    };
+    const near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a} instead of ${b}`);
+    try {
+      /* every hit is critical, then none */
+      BASE.crit = 100;
+      near(damage('hero', 0), 200);
+      near(damage('hero', WEAPONS.GEAR_TOP - 1), 200);
+      near(damage('hero', WEAPONS.GEAR_TOP), 200 + top.critDmg);
+      near(damage('projectlead', 0), 200 + projectlead.critDmg);
+      near(damage('hero', 0, { emphasis: 10 }), 220);
+      near(damage('projectlead', 5, { emphasis: 10 }), 220 + projectlead.critDmg + top.critDmg);
+      BASE.crit = -100;
+      near(damage('projectlead', 5, { emphasis: 10 }), 100);
+      /* the explanation only shows the bonus once it applies */
+      startAs('hero').p = { highlighter: 4 };
+      assert.doesNotMatch(explain('highlighter'), /good">[^<]*kritischer Schaden/);
+      game.p.p.highlighter = 5;
+      assert.match(explain('highlighter'), new RegExp(`\\+${5 * gives.crit} % Chance`));
+      assert.match(explain('highlighter'), /good">\+25 % kritischer Schaden/);
+    } finally {
+      BASE.crit = crit;
+      Object.assign(test.S, { upgrades: {} });
+    }
   },
   'Weapons: the sticky notes are unlocked by three pieces of gear at level 5, after the first win'() {
     /* Takes the last level of a piece of gear while these are already at level 5 */
@@ -2743,8 +2779,8 @@ const CHECKS = {
             assert.doesNotMatch(text, /undefined|NaN|null/, `${language} ${k} ${level}`);
           }
         /* The texts of the gear state the same percentages that apply */
-        for (const [k, { gives }] of Object.entries(WEAPONS.PASS))
-          for (const n of Object.values(gives))
+        for (const [k, { gives, top }] of Object.entries(WEAPONS.PASS))
+          for (const n of [...Object.values(gives), ...Object.values(top || {})])
             if (Math.abs(n) > 1)
               assert.match(LANGUAGES[language].gear[k].text, new RegExp(`\\b${Math.abs(n)}\\b`), k);
       }
@@ -2859,6 +2895,7 @@ const CHECKS = {
   'Shop: the upgrades for weapons take effect per level, but not in the daily shift'() {
     const EFFECTS = {
       penny: [critChance, (n) => BASE.crit + 0.3 * n],
+      emphasis: [critDamage, (n) => BASE.critDmg + 2 * n],
       rhetoric: [bossFactor, (n) => 1 + 0.01 * n],
       extension: [durationFactor, (n) => 1 + 0.02 * n],
       elbows: [pushFactor, (n) => 1 + 0.03 * n],

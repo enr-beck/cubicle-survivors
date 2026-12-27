@@ -81,7 +81,7 @@ export const DAILY_SHIFTS = 7;
 /* "Time in lieu": hours of overtime after the win, one hour is one minute of play */
 export const OVERTIME = 5;
 /* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,
-   xp: experience, crit: chance of critical hits in percentage points, range: reach, push: knockback, pay: pay, regen: healing per second, rolls: additional reshuffles, vetoes: additional dismissals,
+   xp: experience, crit: chance of critical hits and critDmg: their damage, both in percentage points, range: reach, push: knockback, pay: pay, regen: healing per second, rolls: additional reshuffles, vetoes: additional dismissals,
    weapons and gear: slots for weapons and gear if they differ from SLOTS.
    unlock: task with the starting weapon, 'promote' promotes it, 'win' defeats the 17:00 boss with it promoted */
 export const SLOTS = 4;
@@ -183,7 +183,8 @@ export const CHARACTERS = {
     w: 'sticky',
     hp: 85,
     v: 1,
-    crit: 8,
+    crit: 4,
+    critDmg: 25,
     unlock: 'win',
   },
   technician: {
@@ -302,6 +303,7 @@ export const UPGRADES = {
   protection: { i: 'shield', p: rising(700, 10), n: 0.01 },
   vouchers: { i: 'voucher', p: rising(900, 10), n: 5 },
   penny: { i: 'penny', p: rising(400, 10), n: 0.3 },
+  emphasis: { i: 'emphasis', p: rising(300, 10), n: 2 },
   rhetoric: { i: 'rhetoric', p: rising(400, 10), n: 1 },
   extension: { i: 'extension', p: rising(300, 10), n: 2 },
   requisition: { i: 'requisition', p: rising(1500, 2), n: 1 },

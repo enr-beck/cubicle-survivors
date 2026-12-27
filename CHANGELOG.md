@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.156] - 2026-12-27 07:31 UTC - Critical damage
+
+### Added
+- Critical damage is now a value of its own. A critical hit still deals twice the damage, but you can raise that. The value is in the pause menu and among your bonuses. ([#155](https://github.com/enr-beck/cubicle-survivors/pull/155))
+- “Added emphasis”, a new upgrade in the office shop: 2% more critical damage per level, up to 20%. ([#155](https://github.com/enr-beck/cubicle-survivors/pull/155))
+
+### Changed
+- At level 5 the highlighter also gives 25% more critical damage. ([#155](https://github.com/enr-beck/cubicle-survivors/pull/155))
+- The project manager has 25% more critical damage, but only 4 instead of 8% more chance of critical hits. ([#155](https://github.com/enr-beck/cubicle-survivors/pull/155))
+
 ## [0.1.155] - 2026-12-27 07:21 UTC - Five new status effects
 <!-- pictures: icon mop, icon pen -->
 

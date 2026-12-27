@@ -143,7 +143,7 @@ Enrico commissioned it on 2026-12-27. The number of weapons, where it counts and
 - **Ten levels where it fits** (Enrico, 2026-12-26): nine of the first 14 upgrades, and six of the [seven for weapon values and material](#seven-upgrades-for-weapon-values-and-material). For Works council, Veto, Sick note, Reserved desk and Flexitime the effect cannot be divided further, and more of it would make the game much easier.
 - **Smaller steps, same maximum:** Seat cushion 40 health, Reading glasses 20% damage, Training course 6% experience, Dismissal protection 0.1 seconds. Soft insoles now give 10 instead of 9% speed.
 - **Higher maximum:** Pay rise 60 instead of 30%, Magnetic name tag 50 instead of 20%, Meal vouchers 50 instead of 30%, Thermos flask 0.5 instead of 0.2 health per second (Enrico, 2026-12-26: 0.2 was too weak).
-- **Prices by benefit** (Enrico, 2026-12-26): around €180 per percentage point that the bot wins more often with the upgrade maxed, €25,400 in total for the first 14, €29,200 with the seven newer ones. Every level costs more than the previous one.
+- **Prices by benefit** (Enrico, 2026-12-26): around €180 per percentage point that the bot wins more often with the upgrade maxed, €25,400 in total for the first 14, €29,200 with the seven newer ones, €29,500 with [Added emphasis](#critical-damage). Every level costs more than the previous one.
 - **Time to the maximum:** Enrico wants more than 15 wins. With €680 per win on the normal day and the pay rise along the way, it is around 29 there. Anyone who wins all floors and workdays in turn needs around 17. Losses, achievements and performance targets are not included.
 
 Measured in 1,200 runs with the smart bot and the office clerk at the end of quarter in the open-plan office. In each run, every upgrade was maxed with a probability of one half, the bot won 65%. The standard error is 2.7 percentage points, so the order of close values is chance. The Thermos flask was measured in 600 further runs after it was strengthened, with a standard error of 3.9. All values date from before the dodge roll. Measure again with `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
@@ -219,6 +219,29 @@ Clerk, end of quarter, stress 8, tier III, open-plan office, 100 runs each, all 
 | Built in, on version 0.1.138 | 43 | 62 |
 
 So fully developed saves have it noticeably easier at stress 8, but still lose more than a third of the runs. If that is too easy for Enrico, stress 8 is the place to adjust.
+
+### Critical damage
+Enrico asked for it as a value of its own and accepted Claude's suggestion (2026-12-27). A critical hit deals 200% damage (`BASE.critDmg`), all bonuses are added to that in percentage points. Together with the chance it makes a play style of its own: first the chance, then the damage.
+
+- **Highlighter:** 25 points at level 5 only (`top` in `PASS`), so that no further card joins the full selection.
+- **Added emphasis:** a shop upgrade with 2 points per level, 20 at level 10. The price of €300 is an estimate: 2 to 6% more damage on average, depending on the highlighter, compared with 20% for the Reading glasses at €3,000.
+- **Project manager:** 25 points, but only 4 instead of 8 percentage points more chance. Without the highlighter that is about the same damage as before, with it at level 5 about 12% more.
+- **Daily shift:** character and highlighter count, the shop upgrade does not, as always.
+
+Average damage of all hits compared to before, calculated from chance and damage:
+
+| | Without the highlighter | Highlighter at level 5 |
+|---|---|---|
+| Clerk, nothing bought | same | +7% |
+| Clerk, all upgrades | +2% | +13% |
+| Project manager, nothing bought | -1% | +12% |
+
+The smart bot does not win more often because of it, open-plan office, normal day (2026-12-27):
+
+| | Before | After |
+|---|---|---|
+| Project manager, nothing bought | 98 of 200 | 98 of 200 |
+| Clerk, stress 8, all upgrades | 76 of 100 | 75 of 100 |
 
 ### Earlier measurements
 From before the ten levels, the eight newer upgrades came with version 0.1.44. The first draft was stronger:
@@ -707,7 +730,7 @@ Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The c
 - **What they do:** Each note flies to another enemy, preferably one without a note, slows it down and bursts after 1.2 seconds. The burst also hits everyone nearby. If the enemy is defeated beforehand, the note bursts right away, so no shot is wasted.
 - **Bosses:** are hurt but not slowed down, otherwise they would be slow all the time. Several notes can stick to one.
 - **Paper Chaos:** every burst sends two notes on to neighbours. Those do not spread again, and there are never more than 90 notes.
-- **Highlighter:** 6 percentage points more chance of critical hits per level, on top of the 8% everyone has. It helps every weapon, at level 5 by about 28% more damage on average, about half as much as the Tie Pin.
+- **Highlighter:** 6 percentage points more chance of critical hits per level, on top of the 8% everyone has, and at level 5 also [critical damage](#critical-damage). It helps every weapon, at level 5 by about 28% more damage on average, about half as much as the Tie Pin. With the critical damage it is about 37%.
 - **Colour:** pink, so that nobody takes them for the yellow sticky notes among the enemies.
 - **Unlocking:** three pieces of gear at level 5 in one run, with the achievement "Fully equipped", since 2026-12-27 only after the first win, see [unlocking weapons](#unlocking-weapons). The smart bot managed it in 12 of 30 runs in the open-plan office, the random one in 3.
 - **Status effects:** Being stuck is one of the eight [status effects](#status-effects).
