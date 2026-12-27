@@ -5,7 +5,8 @@ import { GOALS } from '../data/goals.js';
 import { game } from '../state.js';
 import { rollPause } from '../game/roll.js';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.js';
-import { icon } from '../graphics/sprites.js';
+import { S } from '../save.js';
+import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.js';
 import { showEntrance } from './entrance.js';
 
 const last = {};
@@ -67,6 +68,31 @@ const bossHealth = (e) => {
   return sum('hp') / sum('mh');
 };
 
+/* Staff badge with the portrait of the character */
+function badge() {
+  const k = game.characterId;
+  set('o', texts.characters[k].name, (v) => ($('owner').textContent = v));
+  set('f', k + '/' + S.looks.outfit, () => {
+    $('badge').style.setProperty('--c', game.character.c);
+    $('badge').querySelector('img').src = portrait(k, S.looks.outfit);
+  });
+}
+
+/* Door sign of the boss, or of an event. What is in brackets in a name goes behind it in small type. */
+function sign(title) {
+  const box = $('boss');
+  box.hidden = !title;
+  if (!title) return;
+  const [, name, detail = ''] = title.match(/^(.*?)(?: \((.*)\))?$/),
+    [strong, span] = box.querySelector('p').children;
+  strong.textContent = name;
+  span.textContent = detail;
+  box.className = game.boss ? '' : 'event';
+  box.firstElementChild.src = game.boss
+    ? bossPortrait(game.boss.k)
+    : eventSign(game.ev ? game.ev.k : 'cake');
+}
+
 export function hud() {
   showEntrance();
   rollButton();
@@ -88,8 +114,13 @@ export function hud() {
     $('hp').className = v ? 'goal' : '';
     $('hp').style.setProperty('--limit', GOALS.health.limit * 100 + '%');
   });
-  set('l', texts.hud.level(game.p.lv, game.kills), (v) => ($('lvl').textContent = v));
-  set('w', game.p.hp < game.p.mh * 0.3, (v) => ($('edge').className = v ? 'low' : ''));
+  set('l', texts.hud.level(game.p.lv), (v) => ($('lvl').textContent = v));
+  set('k', texts.hud.kills(game.kills), (v) => ($('kills').textContent = v));
+  badge();
+  set('w', game.p.hp < game.p.mh * 0.3, (v) => {
+    $('edge').className = v ? 'low' : '';
+    $('badge').className = v ? 'low' : '';
+  });
   set(
     'b',
     game.boss
@@ -99,10 +130,7 @@ export function hud() {
         : game.cake
           ? texts.events.cake.name
           : '',
-    (v) => {
-      $('boss').hidden = !v;
-      $('boss').firstElementChild.textContent = v;
-    },
+    sign,
   );
   if (game.boss || game.ev || game.cake)
     $('boss').querySelector('i').style.width =

@@ -182,11 +182,13 @@ const { foeName, foeText } = await import('../src/ui/foes.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
 const { goalText } = await import('../src/game/goals.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
-const { BADGES } = await import('../src/graphics/badges.js');
+const { BADGES, SIGNS } = await import('../src/graphics/badges.js');
+const { GOAL_ICONS } = await import('../src/ui/tiles.js');
 const { ART } = await import('../src/graphics/art.js');
 const { PORTRAITS, paintPortrait } = await import('../src/graphics/portraits.js');
 const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.js');
-const { draw, titleCast } = await import('../src/graphics/render.js');
+const { draw } = await import('../src/graphics/render.js');
+const { titleCast } = await import('../src/graphics/title.js');
 const { findEyes } = await import('../src/graphics/primitives.js');
 const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.js');
 
@@ -2887,6 +2889,12 @@ const CHECKS = {
     );
     const canvas = document.createElement('canvas').getContext('2d');
     for (const k in BADGES) BADGES[k](canvas);
+  },
+  'Door sign and contract: every event and every performance target has a picture'() {
+    const canvas = document.createElement('canvas').getContext('2d');
+    for (const k in texts.events) (SIGNS[k] || BADGES[k])(canvas);
+    assert.deepStrictEqual(Object.keys(GOAL_ICONS), Object.keys(GOALS));
+    for (const k in GOAL_ICONS) assert(ART[GOAL_ICONS[k]], k);
   },
   'Outfits and floor coverings: paid once, then freely selectable, floor coverings per floor'() {
     const { S } = test;
