@@ -8,11 +8,21 @@ export default {
   thousands: (n) => n + ' Tsd.',
 
   /* Fixed labels, assigned in index.html via data-text and data-label */
+  changelog: {
+    today: 'Heute',
+    yesterday: 'Gestern',
+    unread: 'Ungelesen',
+    page: (n, all) => `Seite ${n}\u00a0von\u00a0${all}`,
+    count: (n) => `${n} ungelesen`,
+  },
+
   ui: {
     back: 'Zurück',
     clockIn: 'Einstempeln',
     dailyShift: 'Tägliche Schicht',
     changelog: 'Was ist neu?',
+    newerVersions: 'Neuere Versionen',
+    olderVersions: 'Ältere Versionen',
     newVersion: 'Neue Version verfügbar',
     reload: 'Neu laden',
     settings: 'Einstellungen',
