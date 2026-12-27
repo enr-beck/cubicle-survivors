@@ -1003,16 +1003,17 @@ export function drawTitle(t) {
   ground(W / 2 / Z, H / 2 / Z, t);
   const wide = W > 700,
     ch = wide ? 0 : $('title').firstElementChild.offsetHeight,
-    aw = wide ? W - min(410, W * 0.5) - W * 0.06 : W,
-    ah = wide ? H : H - ch - 16,
-    s = min(aw / 430, ah / 440);
+    v = window.draftVariant,
+    aw = !wide ? W : v === 'B' ? W - 500 : W - min(v ? 660 : 410, W * 0.5) - W * 0.06,
+    ah = wide ? (v === 'B' ? H - 236 : H) : H - ch - 16,
+    s = min(aw / 430, ah / 440) * (v === 'B' ? 0.98 : 1);
   g.setTransform(
     D * s,
     0,
     0,
     D * s,
-    (wide ? W - aw / 2 : W / 2) * D,
-    (wide ? H * 0.6 : ah * 0.64) * D,
+    (wide ? (v === 'B' ? W * 0.54 : W - aw / 2) : W / 2) * D,
+    (wide ? (v === 'B' ? ah * 0.62 : H * 0.6) : ah * 0.64) * D,
   );
   pen(g);
   for (const [i, { k, role, x, y, q }] of titleCast(S.place).entries()) {
