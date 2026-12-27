@@ -275,36 +275,36 @@ export const VARIANTS = {
     },
   },
   mail: {
-    urgent: { c: '#e0604a', times: { reach: 0.75, dmg: 0.7, cd: 0.55 } },
+    urgent: { c: '#e0604a', times: { reach: 0.8, dmg: 0.85, cd: 0.55 } },
     newsletter: { c: '#5b8bd0', times: { reach: 1.3, dmg: 1.4, cd: 1.7 } },
   },
   laser: {
     pointer: { c: '#d9a04a', times: { reach: 0.65, dmg: 1.7 } },
-    crossline: { c: '#4fc06a', times: { count: 2, dmg: 0.55 } },
+    crossline: { c: '#4fc06a', times: { count: 2, dmg: 0.48 } },
   },
   rubberband: {
-    canning: { c: '#d0584a', times: { dmg: 1.6 }, plus: { jumps: -1 } },
+    canning: { c: '#d0584a', times: { dmg: 1.65 }, plus: { jumps: -1 } },
     hairtie: { c: '#a06ac8', times: { dmg: 0.7 }, plus: { jumps: 3 } },
   },
   plant: {
-    cactus: { c: '#d9b23a', times: { reach: 0.75, dmg: 0.9 }, plus: { targets: 3 } },
+    cactus: { c: '#d9b23a', times: { reach: 0.75, dmg: 0.8 }, plus: { targets: 3 } },
     ivy: { c: '#4fa0a8', times: { reach: 1.3, dmg: 1.1 }, plus: { targets: -1 } },
   },
   blaster: {
-    precision: { c: '#5b8bd0', times: { count: 0.6, dmg: 1.5 }, aims: true },
-    bouncy: { c: '#e58ac0', times: { dmg: 0.75 }, plus: { bounces: 2 } },
+    precision: { c: '#5b8bd0', times: { count: 0.6, dmg: 1.15 }, aims: true },
+    bouncy: { c: '#e58ac0', times: { dmg: 0.7 }, plus: { bounces: 2 } },
   },
   briefcase: {
     hardshell: { c: '#5b8bd0', times: { size: 1.3, reach: 0.7, dmg: 1.5, cd: 1.2 } },
-    laptop: { c: '#8a8fa0', times: { size: 0.85, reach: 1.3, dmg: 0.7, cd: 0.7 } },
+    laptop: { c: '#8a8fa0', times: { size: 0.85, reach: 1.3, dmg: 0.6, cd: 0.7 } },
   },
   sticky: {
     flipchart: { c: '#6fb0e8', times: { reach: 1.4, dmg: 1.2, cd: 1.7 } },
-    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.7 }, fuse: 0.6 },
+    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.65 }, fuse: 0.6 },
   },
   fan: {
-    handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.6, reach: 0.8, push: 0.5 } },
-    windmachine: { c: '#d9a04a', times: { cd: 1.5, dmg: 1.2, reach: 1.2, push: 1.6 } },
+    handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.55, reach: 0.8, push: 0.5 } },
+    windmachine: { c: '#d9a04a', times: { cd: 1.6, dmg: 1.1, reach: 1.15, push: 1.6 } },
   },
 };
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
