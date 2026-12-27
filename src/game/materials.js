@@ -10,7 +10,7 @@ import { texts } from '../i18n.js';
 import { txt } from './combat.js';
 import { burst } from './debris.js';
 import { clearSpot } from './map.js';
-import { say } from './messages.js';
+import { earn, say } from './messages.js';
 
 const collecting = () => !game.dailyRun && !game.marathon;
 
@@ -18,6 +18,9 @@ function collect(k, n, x, y) {
   S.materials[k] = (S.materials[k] || 0) + n;
   game.collected[k] = (game.collected[k] || 0) + n;
   save();
+  if (k === 'goldstamp') earn('sealed');
+  /* materials that are used up are still in the list with 0 */
+  if (Object.values(PLACES).every((o) => o.material in S.materials)) earn('inventory');
   txt(x, y, texts.materials[k] + ' +' + n, '#ffd94a', 22);
 }
 
@@ -55,6 +58,7 @@ export function updateFinds(dt) {
   if (q.held >= FIND.hold) {
     game.find = null;
     collect(q.k, q.n, q.x, q.y - 44);
+    earn('finder');
     burst(q.x, q.y, 16, ['#ffd94a', '#fff']);
     sfx('lvl');
   } else if ((q.t -= dt) <= 0 || game.T >= FIND.end) game.find = null;

@@ -8,20 +8,29 @@ import { solid } from './map.js';
 /* Knockback fades by this factor per second in brain(), so this speed carries an enemy one pixel far */
 export const FADE = 7;
 
-/* Gusts in these directions. d: damage, R: reach, push: how far they shove in pixels, evo: do they freeze?
+/* Gusts in these directions. d: damage, R: reach, push: how far they shove in pixels, evo: are they from
+   the air conditioning? freeze: seconds for which they freeze.
+  
    They share whom they have hit, otherwise somebody right in front of the player would get all of them. */
-export function blow(directions, { d, R, push, evo }) {
+export function blow(directions, { d, R, push, evo, freeze = evo ? FAN.freeze : 0 }) {
   const h = new Set();
   directions.forEach((a, i) =>
-    game.gusts.push({ x: game.p.x, y: game.p.y, a, d, R, push, evo, r: 14, h, first: !i }),
+    game.gusts.push({ x: game.p.x, y: game.p.y, a, d, R, push, evo, freeze, r: 14, h, first: !i }),
   );
 }
 
-/* Bosses are too big to freeze. Whoever has just thawed stays warm for a while. */
-function freeze(e) {
-  if (e.f.boss || e.head || game.T < (e.warmUntil || 0)) return;
-  e.frozen = FAN.freeze;
-  e.warmUntil = game.T + FAN.freeze + FAN.immune;
+/* Holds an enemy in place for some seconds, pinned by a staple instead of frozen. Returns false for bosses, they are too big. */
+export function hold(e, seconds, pinned = false) {
+  if (e.f.boss || e.head) return false;
+  e.pinned = pinned;
+  e.frozen = max(e.frozen || 0, seconds);
+  return true;
+}
+
+/* Whoever has just thawed stays warm for a while. */
+function freeze(e, seconds) {
+  if (game.T < (e.warmUntil || 0) || !hold(e, seconds)) return;
+  e.warmUntil = game.T + seconds + FAN.immune;
 }
 
 export function updateGusts(dt) {
@@ -40,7 +49,7 @@ export function updateGusts(dt) {
         off = abs(atan2(sin(turn), cos(turn)));
       if (off > FAN.half + (l > e.r ? asin(e.r / l) : PI)) return;
       w.h.add(e);
-      if (w.evo) freeze(e);
+      if (w.freeze) freeze(e, w.freeze);
       hit(e, w.d, 'fan', (x / l) * w.push * FADE, (y / l) * w.push * FADE);
     });
   }

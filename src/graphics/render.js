@@ -68,6 +68,7 @@ import { ROLL } from '../data/days.js';
 import { FAN } from '../data/weapons.js';
 import { FIND, MATERIALS } from '../data/materials.js';
 import { variantOf, weaponLevel } from '../game/variants.js';
+import { isDazzling, mugReach } from '../game/specials.js';
 import { texts } from '../i18n.js';
 import { S } from '../save.js';
 import { game, outsideRun, rangeFactor } from '../state.js';
@@ -1856,6 +1857,7 @@ export function draw(t) {
   }
   g.globalAlpha = 1;
   for (const w of game.waves) {
+    if (w.wait > 0) continue;
     g.globalAlpha = 1 - (w.r / w.R) * 0.75;
     g.strokeStyle = '#dff3ff';
     g.lineWidth = 9;
@@ -2177,11 +2179,12 @@ export function draw(t) {
   if (game.p.w.mugs) {
     const l = game.p.w.mugs - 1,
       s = weaponLevel('mugs', l + 1),
+      reach = mugReach(s[2]),
       { size: big = 1, c: tint } = variantOf('mugs');
     for (let i = 0; i < s[0]; i++) {
       const q = game.p.spin + (i / s[0]) * TAU,
-        x = game.p.x + cos(q) * s[2],
-        y = game.p.y + sin(q) * s[2];
+        x = game.p.x + cos(q) * reach,
+        y = game.p.y + sin(q) * reach;
       shade(x, y + 17, 11);
       putMid(
         l === 5 ? 'thermo' : 'mug',
@@ -2199,19 +2202,21 @@ export function draw(t) {
     const l = game.p.w.laser - 1,
       q = weaponLevel('laser', l + 1),
       R = q[2] * rangeFactor(),
-      { c: tint } = variantOf('laser');
+      { c: tint } = variantOf('laser'),
+      /* violet like the stars above whoever is confused */
+      dazzling = isDazzling();
     for (let i = 0; i < q[0]; i++) {
       const c = game.p.las + (i / q[0]) * TAU,
         m = [
           [game.p.x + cos(c) * 14, game.p.y - 6 + sin(c) * 14],
           [game.p.x + cos(c) * R, game.p.y + sin(c) * R],
         ];
-      beam(...m, l > 4 ? 13 : 9, l > 4 ? '#3d9aff' : tint || '#ff3a30');
+      beam(...m, l > 4 ? 13 : 9, dazzling ? '#b07aff' : l > 4 ? '#3d9aff' : tint || '#ff3a30');
       g.lineCap = 'round';
       g.globalAlpha = 0.4;
-      line(g, m, l > 4 ? 17 : 12, l > 4 ? '#6fd0ff' : tint || '#ff4a40');
+      line(g, m, l > 4 ? 17 : 12, dazzling ? '#c9a2ff' : l > 4 ? '#6fd0ff' : tint || '#ff4a40');
       g.globalAlpha = 1;
-      line(g, m, l > 4 ? 6 : 4, l > 4 ? '#3d8ac4' : tint || '#dc3a35');
+      line(g, m, l > 4 ? 6 : 4, dazzling ? '#8a4fe0' : l > 4 ? '#3d8ac4' : tint || '#dc3a35');
       line(g, m, 1.8, '#fff');
       dotE(m[1][0], m[1][1], 6, 6, '#fff');
     }
@@ -2255,8 +2260,11 @@ export function draw(t) {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
       dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, s.c);
       dotE(s.x - s.size, s.y - 1.2 * s.size, 1.2 * s.size, 1.2 * s.size, 'rgba(255,255,255,.75)');
-    } else
-      putMid(s.k, s.x, s.y, s.rot, s.size, s.k === 'dart' ? variantOf('blaster').c : undefined);
+    } else {
+      if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
+      const tint = s.k === 'dart' ? variantOf('blaster').c : undefined;
+      putMid(s.k, s.x, s.y, s.rot, s.size * (s.pins ? 1.4 : 1), tint);
+    }
   for (const s of game.bad)
     putMid(s.k, s.x, s.y, s.k === 'ring' ? 0 : s.rot, s.k === 'ring' ? 1 + sin(t * 12) * 0.12 : 1);
   drawBits();
@@ -2413,12 +2421,30 @@ function drawStatus(e, y, t) {
       const w = calm ? 0.4 : (t * 1.4 + s * 0.25 + 1) % 1;
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
-  if (e.frozen > 0) drawIce(e, y);
+  if (e.frozen > 0) e.pinned ? drawPin(e, y) : drawIce(e, y);
   if (e.confused > 0 || e.dizzy > 0)
     for (let i = 0; i < 3; i++) {
       const q = (calm ? 0 : t * 5) + (i / 3) * TAU;
       star(e.x + cos(q) * e.r * 0.8, top + sin(q) * 5);
     }
+}
+/* Two big staples across an enemy that is pinned down, they fade at the end */
+function drawPin(e, y) {
+  const w = e.r + 6,
+    h = min(ART[e.k][1], e.r * 3);
+  g.globalAlpha = min(1, e.frozen * 4);
+  g.lineCap = g.lineJoin = 'round';
+  for (const v of [0.3, 0.68]) {
+    const staple = [
+      [e.x - w, y - h * v + 9],
+      [e.x - w, y - h * v],
+      [e.x + w, y - h * v],
+      [e.x + w, y - h * v + 9],
+    ];
+    line(g, staple, 8);
+    line(g, staple, 4, '#ffd94a');
+  }
+  g.globalAlpha = 1;
 }
 /* Block of ice around a frozen enemy, it melts at the end */
 function drawIce(e, y) {
@@ -2488,7 +2514,7 @@ function star(x, y) {
 /* Gust of the fan: curved lines run outwards in the cone, see src/game/fan.js */
 function drawGust(w) {
   const q = w.r / w.R,
-    cold = w.evo;
+    cold = w.freeze > 0;
   g.lineCap = 'round';
   g.globalAlpha = (1 - q * q) * 0.22;
   g.fillStyle = cold ? '#6fd0ff' : '#dff3ff';
@@ -2520,7 +2546,7 @@ function drawGust(w) {
   g.globalAlpha = 1;
   /* The device is only drawn once per volley: the fan in the hand, the air conditioning above the head */
   if (!w.first) return;
-  if (cold) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
+  if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
   else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, variantOf('fan').c);
 }
 
