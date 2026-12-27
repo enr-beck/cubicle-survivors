@@ -8,11 +8,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 <!-- pictures: icon officeghost -->
 
 ### Added
-- Four achievements for skill: defeat a final boss without a dodge roll, win with no more than 10 health, without promoting a weapon or without any gear. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
-- Five long-term goals: win with stress 5 and with stress 8, promote every weapon, defeat everyone in the enemy overview, and win with both workshop variants of a starting weapon. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
-- Three on the side: play the daily shift on seven days, hit a performance target with the highest stake, and hold out for five hours of overtime. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
-- The hardest three also bring something to show off: flaming hair for “Burnout? Never heard of it”, the mortarboard for “Impressive résumé” and the office ghost as a companion for “Met everyone”. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
-- The list of achievements shows how far you are with weapons, enemies and daily shifts. Enemies you have already defeated count, promotions and daily shifts count from now on. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
+- Four achievements for skill: defeat a final boss without a dodge roll, win with no more than 10 health, without promoting a weapon or without any gear. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+- Five long-term goals: win with stress 5 and with stress 8, promote every weapon, defeat everyone in the enemy overview, and win with both workshop variants of a starting weapon. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+- Three on the side: play the daily shift on seven days, hit a performance target with the highest stake, and hold out for five hours of overtime. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+- The hardest three also bring something to show off: flaming hair for “Burnout? Never heard of it”, the mortarboard for “Impressive résumé” and the office ghost as a companion for “Met everyone”. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
+- The list of achievements shows how far you are with weapons, enemies and daily shifts. Enemies you have already defeated count, promotions and daily shifts count from now on. ([#145](https://github.com/enr-beck/cubicle-survivors/pull/145))
 
 ## [0.1.145] - 2026-12-27 06:01 UTC - Trophies and an office cat
 <!-- pictures: icon sittingcat, icon walkingplant -->
