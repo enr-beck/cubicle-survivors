@@ -8,12 +8,12 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 <!-- pictures: icon sittingcat, icon walkingplant -->
 
 ### Added
-- Trophies of bosses as outfits: moth wings, hard hat, cable scarf, golf cap and the parking attendant's cap. They are not for sale, you only get them with the achievement of the boss. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- Four floor coverings for difficult tasks: confetti floor, canteen tiles, asphalt and red carpet. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
-- Companions that follow you around and do nothing else: the office cat for “Company outing” and a potted plant on legs for “Green thumb”. Choose one in the HR office under Team. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
+- Trophies of bosses as outfits: moth wings, hard hat, cable scarf, golf cap and the parking attendant's cap. They are not for sale, you only get them with the achievement of the boss. ([#144](https://github.com/enr-beck/cubicle-survivors/pull/144))
+- Four floor coverings for difficult tasks: confetti floor, canteen tiles, asphalt and red carpet. ([#144](https://github.com/enr-beck/cubicle-survivors/pull/144))
+- Companions that follow you around and do nothing else: the office cat for “Company outing” and a potted plant on legs for “Green thumb”. Choose one in the HR office under Team. ([#144](https://github.com/enr-beck/cubicle-survivors/pull/144))
 
 ### Changed
-- The eleven achievements that now unlock one of these bring about half as much money. If you already have one of them, you get its reward right away. ([#PR](https://github.com/enr-beck/cubicle-survivors/pull/PR))
+- The eleven achievements that now unlock one of these bring about half as much money. If you already have one of them, you get its reward right away. ([#144](https://github.com/enr-beck/cubicle-survivors/pull/144))
 
 ## [0.1.144] - 2026-12-27 05:45 UTC - Seven new shop upgrades
 <!-- pictures: icon penny, icon requisition -->
