@@ -642,8 +642,10 @@ Enrico wanted more "cool" effects that can be turned off in the settings (2026-1
 - **Breaking apart:** Things break into pieces of their own drawing, people and animals never do. They lose paper, drops or crumbs. New enemies need an entry in `src/data/debris.js`.
 - **Muzzle flashes:** Stapler and foam blaster only, including their super weapons, from "Low" on. Small, without an outline and gone after 0.1 seconds, so that nobody takes them for a projectile. The next shot replaces the flash, so a burst glows instead of flickering.
 - **Avoiding confusion:** The shockwave is pale and wide, so that nobody takes it for an attack.
-- **Evening light:** A small, blurred light map tints the finished picture, lamps, screens and lasers brighten it. With "Full" it replaces the simple dusk.
+- **Light map:** A small, blurred light map tints the finished picture, lamps, screens and lasers brighten it. With "Low" and "Off" there is only a simple tint, bluish in the morning and dusk in the evening.
+- **Daylight:** The light follows the clock (Enrico, 2026-12-27), values in `src/graphics/daylight.js`. The morning is cool with long patches of sun from the windows, at noon they are short and pale, from 15:00 on they fall the other way in orange, and at 18:00 it is dusk. The patches are fixed in the room, only their slant, length and colour move. Suggestions by Claude: the server room, archive and car park have no windows, so no sun gets in there. Their ceiling light only starts a little cooler and is turned down in the evening. The boss marathon uses the same times, counted from its start.
 - **Performance:** Without a graphics card, a frame with 220 enemies takes 26.9 (off), 26.8 (low) and 31.3 milliseconds (full) in the office in the morning, and 27.8, 27.7 and 37.7 in the evening. In the server room it is 36.4 and 41.7 at full.
+- **Performance of the daylight:** Measured the same way on another computer (2026-12-27), a frame with 220 enemies at full effects takes around 20 instead of 12 milliseconds in the office at 9:00, 19 instead of 12 at 12:30 and 19 instead of 16 at 15:30. The light map is now needed all day, not only in the evening.
 
 ## WebGL
 No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `src/graphics/post.js` additionally sends the finished picture through the graphics card (2026-12-26).
