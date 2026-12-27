@@ -559,7 +559,15 @@ Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The c
 - **Cleaner:** 25 more health and 5% more speed, because the mop only works up close. **Receptionist:** 40% more pickup range and one more dismissal, but 10 less health. The dismissal counts in the daily shift too, as it belongs to the character, but like the free one it brings no pay when it is left over.
 - **Not a status effect:** neither the wet floor nor the ringing, so no weapon deals more damage because of them.
 
-RESULTS
+Measured on 2026-12-27 with the smart bot in the open-plan office on the normal day, without purchases, with 13 to 15 weapons in the game:
+
+| Weapon | Original | First variant | Second variant |
+|---|---|---|---|
+| Mop | 45 of 100 (45%) | Broom 32 of 60 (53%) | Feather Duster 30 of 60 (50%) |
+| Desk Bell | 71 of 160 (44%) | Cowbell 23 of 60 (38%) | Bicycle Bell 25 of 60 (42%) |
+
+- **Adjusted while measuring:** the first mop (reach 100, damage 20, pause 1.1 at level 1) won 22 of 60 (37%) and often lost before noon, one with reach 115, damage 22 and pause 0.95 won 65 of 100. The values built in lie in between.
+- **17 weapons:** FLOORS
 
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.

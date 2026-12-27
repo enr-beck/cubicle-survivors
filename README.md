@@ -18,9 +18,9 @@ An office nightmare as a survivors game for your browser. Hold out from 9 to 5 a
 |---|---|
 | ![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp) | ![Car park: the apprentice among satnavs and tyres has to get out of the headlights of the boss's company car](docs/images/car-park.webp) |
 
-Each of the fifteen characters starts with a weapon of their own:
+Each of the seventeen characters starts with a weapon of their own:
 
-![All fifteen characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student, sales rep, project manager, building engineer, developer and graphic designer](docs/images/characters.webp)
+![All seventeen characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student, sales rep, project manager, building engineer, developer, graphic designer, cleaner and receptionist](docs/images/characters.webp)
 
 ## Playing
 
@@ -44,8 +44,8 @@ Controls:
 
 ## Content
 
-- Fifteen characters, one for each weapon, unlocked by tasks with that weapon
-- Eleven of the fifteen weapons are unlocked by achievements
+- Seventeen characters, one for each weapon, unlocked by tasks with that weapon
+- Thirteen of the seventeen weapons are unlocked by achievements
 - Status effects: enemies can be stuck, scalded or confused, matching weapons then deal more damage
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 14 permanent upgrades, for example more health or a pick right at the start
