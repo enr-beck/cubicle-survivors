@@ -13,14 +13,14 @@ The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials 
 ## Materials
 | Floor | Material (German) | Needed in total |
 |---|---|---|
-| Open-plan office | Paper clips (Büroklammern) | 270 |
-| Server room | Copper cable (Kupferkabel) | 250 |
-| Canteen | Stainless steel (Edelstahl) | 230 |
+| Open-plan office | Paper clips (Büroklammern) | 315 |
+| Server room | Copper cable (Kupferkabel) | 295 |
+| Canteen | Stainless steel (Edelstahl) | 265 |
 | Mail room | Parcel tape (Paketband) | 195 |
 | Archive | Sealing wax (Siegelwachs) | 160 |
 | Executive floor | Gold leaf (Blattgold) | 150 |
-| Car park | Motor oil (Motoröl) | 105 |
-| All floors, final bosses from stress 3 | Golden stamps (Goldene Stempel) | 51 |
+| Car park | Motor oil (Motoröl) | 140 |
+| All floors, final bosses from stress 3 | Golden stamps (Goldene Stempel) | 57 |
 
 A won day brings 10 of the floor's material:
 
@@ -42,7 +42,7 @@ A won day brings 10 of the floor's material:
 | II | 30% more damage in total, pauses 10% shorter (coffee mugs: circle 10% faster) | 15 each of both |
 | III | additionally the effect of its own below | 20 each of both, 3 golden stamps |
 
-One weapon needs 80 material, so about 8 wins. All 17 need about 136 and are meant as a long-term goal. The factors apply to all levels including the promotion and are multiplied with those of the variant.
+One weapon needs 80 material, so about 8 wins. All 19 need about 152 and are meant as a long-term goal. The factors apply to all levels including the promotion and are multiplied with those of the variant.
 
 | Weapon | First material | Second material | Effect of tier III |
 |---|---|---|---|
@@ -63,6 +63,8 @@ One weapon needs 80 material, so about 8 wins. All 17 need about 136 and are mea
 | Graphics Pen | Parcel tape | Sealing wax | Every tenth hit of the trail deals triple damage and the trail flashes white. |
 | Mop | Paper clips | Stainless steel | Every fourth swing goes all the way round. The floor polisher always does, its wet floor lasts 4 seconds. |
 | Desk Bell | Stainless steel | Gold leaf | The bells of every third throw strike once more. |
+| Syringe | Paper clips | Stainless steel | Every sixth throw is a booster with double the damage and four times the healing. |
+| Flashlight | Copper cable | Motor oil | Every eighth hit is the high beam, which reaches 1.6 times as far and deals double damage. |
 
 - **Needed by floor:** The first floor's material is needed most, the last floor's least (Enrico, 2026-12-27). The first material of a weapon comes from the earlier floor.
 - **First material early:** The four weapons everyone has from the beginning start with paper clips, so tier I is possible from the first floor.

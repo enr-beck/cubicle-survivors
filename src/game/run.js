@@ -121,6 +121,8 @@ export function reset(d, marathon = false) {
     cd: {},
     spin: 0,
     salvo: 0,
+    /* health from syringes that has not been shown yet */
+    dosed: 0,
     hurt: 0,
   };
   if (marathon) startMarathon();

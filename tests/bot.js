@@ -21,6 +21,8 @@
     pen: 'approval',
     mop: 'wetsign',
     bell: 'badge',
+    syringe: 'firstaid',
+    flashlight: 'camera',
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.

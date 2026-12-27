@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.140] - 2026-12-27 05:31 UTC - Berater und Abschleppwagen
+## [0.1.142] - 2026-12-27 05:37 UTC - Berater und Abschleppwagen
 
 ### Neu
 - Chefetage: Um 12:00 wechselt sich die Unternehmensberatung jetzt mit dem Aktenvernichter ab. Bei halbem Leben teilt sie sich in zwei, die sich gegenseitig heilen, bis du durch die Linie zwischen ihnen läufst.
@@ -11,6 +11,27 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Geändert
 - Boss-Marathon: Mit den beiden neuen warten jetzt neunundzwanzig Bosse.
+
+## [0.1.141] - 2026-12-27 05:33 UTC - Betriebsarzt und Wachmann
+
+### Neu
+- Betriebsarzt: neue Figur mit der Spritze, die die nächsten Gegner trifft und dich ein wenig heilt. Befördert wird sie zur Impfpistole, deren Impfstoff auch auf alle daneben spritzt. Die Waffe bekommst du, wenn du die Warteschlange in der Kantine besiegst.
+- Wachmann: neue Figur mit der Taschenlampe, die in Laufrichtung leuchtet. Geblendete Gegner sind langsamer und greifen seltener an. Befördert wird sie zum Flutlicht und leuchtet auch nach hinten. Die Waffe bekommst du, wenn du den Wachhund in der Poststelle besiegst.
+- Zwei neue Ausstattungen: Der Erste-Hilfe-Kasten heilt bei jedem Levelaufstieg mehr, die Überwachungskamera bringt mehr Schaden an unverletzten Gegnern.
+- Werkstatt-Varianten für beide Waffen: Insulinpen und Pferdespritze, Stirnlampe und Stabtaschenlampe. Mit Stufe 3 ist jeder sechste Schub der Spritze eine Auffrischung und jeder achte Treffer der Taschenlampe Fernlicht.
+
+### Geändert
+- „Der Nächste, bitte“ und „Braver Hund“ bringen jetzt die neuen Waffen statt 175 € und 200 €.
+
+### Behoben
+- Lange Namen ragen auf schmalen Handys nicht mehr aus den Karten beim Levelaufstieg heraus.
+
+## [0.1.140] - 2026-12-27 05:29 UTC - Mehr Spielfeld am Handy
+
+### Geändert
+- Handy: Hinweise sind ein schmaler Streifen am oberen Rand und verdecken nicht mehr die Mitte des Bildes.
+- Handy: Gesundheit, Uhr, der Balken mit den Bossen, Waffen und Ausstattung brauchen weniger Platz. Im Querformat passt oben alles in eine Zeile.
+- Handy: Den Ton schaltest du jetzt in der Pause an und aus.
 
 ## [0.1.139] - 2026-12-27 05:26 UTC - Lange Titel am Handy
 

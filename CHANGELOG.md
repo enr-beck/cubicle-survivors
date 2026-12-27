@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.140] - 2026-12-27 05:31 UTC - Consultants and tow truck
+## [0.1.142] - 2026-12-27 05:37 UTC - Consultants and tow truck
 <!-- pictures: boss consultancy, boss wrecker -->
 
 ### Added
@@ -14,6 +14,28 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 
 ### Changed
 - Boss marathon: with the two new ones, twenty-nine bosses are waiting now. ([#141](https://github.com/enr-beck/cubicle-survivors/pull/141))
+
+## [0.1.141] - 2026-12-27 05:33 UTC - Company doctor and security guard
+<!-- pictures: character doctor, character guard -->
+
+### Added
+- Company doctor: a new character with the Syringe, which hits the nearest enemies and heals you a little. Promoted, it becomes the Jet Injector, whose vaccine splashes onto the neighbours. You unlock the weapon by defeating the queue in the canteen. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+- Security guard: a new character with the Flashlight, which shines the way you walk. Dazzled enemies are slower and attack less often. Promoted, it becomes the Floodlight and also shines behind you. You unlock the weapon by defeating the guard dog in the mail room. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+- Two new pieces of gear: the First Aid Kit heals more with every new level, the Security Camera brings more damage to unhurt enemies. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+- Workshop variants for both weapons: Insulin Pen and Horse Syringe, Headlamp and Long Torch. With tier 3 every sixth throw of the syringe is a booster, and every eighth hit of the flashlight is the high beam. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+
+### Changed
+- “Next, please” and “Good dog” now bring the new weapons instead of €175 and €200. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+
+### Fixed
+- Long names no longer stick out of the level-up cards on narrow phones. ([#136](https://github.com/enr-beck/cubicle-survivors/pull/136))
+
+## [0.1.140] - 2026-12-27 05:29 UTC - More of the floor on phones
+
+### Changed
+- Phones: hints are a narrow strip at the top and no longer cover the middle of the picture. ([#140](https://github.com/enr-beck/cubicle-survivors/pull/140))
+- Phones: health, clock, the bar with the bosses, weapons and gear take up less room. In landscape everything at the top fits in one row. ([#140](https://github.com/enr-beck/cubicle-survivors/pull/140))
+- Phones: you now switch the sound on and off in the pause menu. ([#140](https://github.com/enr-beck/cubicle-survivors/pull/140))
 
 ## [0.1.139] - 2026-12-27 05:26 UTC - Long titles on phones
 
