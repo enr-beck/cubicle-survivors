@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.115] - 2026-12-27
 
 ### Added
-- Monitoring for the leaderboard: a scheduled workflow checks the service and its daily backup from outside, GitHub sends an email when something is wrong (for development). ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
+- Monitoring for the leaderboard: a scheduled workflow checks the service and its daily backup from outside, GitHub sends an email when something is wrong (for development). ([#114](https://github.com/enr-beck/cubicle-survivors/pull/114))
 
 ## [0.1.114] - 2026-12-27
 
