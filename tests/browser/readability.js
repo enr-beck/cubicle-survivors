@@ -84,8 +84,8 @@ export async function findTextProblems(selector) {
 
     /* The times of the bosses are centred below their mark and may extend beyond the bar */
     if (parent.closest('#marks')) continue;
-    /* The level sits on the corner of its icon on purpose */
-    if (parent.matches('.slot b')) continue;
+    /* The level sits on the corner of its icon on purpose, so does the money on its button */
+    if (parent.matches('.slot b, #titleMoney')) continue;
     for (let e = parent; e !== screen; e = e.parentElement) {
       const box = e.getBoundingClientRect();
       const outside =

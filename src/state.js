@@ -118,6 +118,7 @@ export const game = {
   /* already in the statistics, see src/game/statistics.js */
   recorded: false,
   character: CHARACTERS.hero,
+  characterId: 'hero',
   day: DAY_TYPES[0],
   place: 'office',
   /* Variant of the starting weapon, empty for the original, see src/game/variants.js */
@@ -213,7 +214,7 @@ export function outsideRun() {
   if (state === 'legal') state = game.legalFrom;
   if (state === 'ranking') state = game.rankingFrom;
   if (state === 'settings') state = game.settingsFrom;
-  return ['title', 'changelog', 'shop', 'daily', 'marathon'].includes(state);
+  return ['title', 'changelog', 'controls', 'shop', 'daily', 'marathon'].includes(state);
 }
 export const pl = (k) => game.p.p[k] || 0;
 /* Sum of a small bonus, see EXTRAS */

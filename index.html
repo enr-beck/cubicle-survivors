@@ -24,8 +24,14 @@
       <div id="xp"><i></i></div>
       <div id="top">
         <div>
-          <div id="hp"><i></i><b></b></div>
-          <div id="lvl"></div>
+          <div id="badge">
+            <div class="strip"><span id="owner"></span></div>
+            <img alt="" />
+            <div>
+              <div id="hp"><i></i><b></b></div>
+              <p><strong id="lvl"></strong> <span id="kills"></span></p>
+            </div>
+          </div>
         </div>
         <div id="clock">09:00</div>
         <div id="btns">
@@ -49,7 +55,8 @@
       </div>
       <div id="msg" role="status"></div>
       <div id="boss" hidden>
-        <span></span>
+        <img alt="" />
+        <p><strong></strong> <span></span></p>
         <div><i></i></div>
       </div>
       <div id="entrance" aria-hidden="true"><canvas width="400" height="400"></canvas></div>
@@ -63,31 +70,15 @@
     </div>
 
     <div class="over" id="title">
+      <div id="desk"></div>
       <div class="card">
-        <h1>Feierabend:<br />Cubicle Survivors</h1>
+        <h1>Feierabend: <br />Cubicle Survivors</h1>
         <details id="language">
           <summary></summary>
           <div></div>
         </details>
-        <p data-text="intro"></p>
-        <dl>
-          <div>
-            <dt data-text="move"></dt>
-            <dd data-text="moveHow"></dd>
-          </div>
-          <div>
-            <dt data-text="attack"></dt>
-            <dd data-text="attackHow"></dd>
-          </div>
-          <div>
-            <dt data-text="dodge"></dt>
-            <dd data-text="dodgeHow"></dd>
-          </div>
-          <div>
-            <dt data-text="bestDay"></dt>
-            <dd id="best"></dd>
-          </div>
-        </dl>
+        <p id="intro" data-text="intro"></p>
+        <p id="bestNote"><span data-text="bestDay"></span> <strong id="best"></strong></p>
         <div id="today" role="group" data-label="today">
           <button data-tab="team" data-list="people"></button
           ><button data-tab="day" data-list="places"></button
@@ -96,15 +87,60 @@
         </div>
         <button class="go" id="start" data-text="clockIn"></button>
         <div class="pair">
-          <button class="alt todaily" data-text="dailyShift"></button
-          ><button class="alt" id="toMarathon" data-text="marathon"></button
-          ><button class="alt toshop"></button>
+          <button class="alt tile todaily">
+            <img data-icon="cal" alt="" /><span data-text="dailyShift"></span></button
+          ><button class="alt tile" id="toMarathon">
+            <img data-icon="manager" alt="" /><span data-text="marathon"></span></button
+          ><button class="alt tile toshop">
+            <img data-icon="money" alt="" /><span data-text="office"></span>
+            <em id="titleMoney"></em>
+          </button>
         </div>
         <div class="links">
-          <button id="titleSettings" data-text="settings"></button
-          ><button id="news" data-text="changelog"></button
+          <button id="toControls">
+            <svg viewBox="0 0 24 24">
+              <path
+                fill-rule="evenodd"
+                d="M7 7h10a5 5 0 0 1 5 5l-.6 4.6a2.4 2.4 0 0 1-4.3 1L15.4 15H8.6l-1.7 2.6a2.4 2.4 0 0 1-4.3-1L2 12a5 5 0 0 1 5-5zm0 2.5V11H5.5v1.6H7V14h1.6v-1.4H10V11H8.6V9.5zm9 .3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm2 2.3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"
+              />
+            </svg>
+            <span data-text="controls"></span></button
+          ><button id="titleSettings">
+            <svg viewBox="0 0 24 24">
+              <path
+                fill-rule="evenodd"
+                d="M10 2h4l.6 2.9 1.9 1 2.8-1 2 3.5-2.2 2v2.2l2.2 2-2 3.5-2.8-1-1.9 1.100L14 22h-4l-.6-2.8-1.9-1.1-2.8 1-2-3.5 2.2-2v-2.2l-2.2-2 2-3.5 2.8 1 1.9-1zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"
+              />
+            </svg>
+            <span data-text="settings"></span></button
+          ><button id="news">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 10v4h3l9 5V5L6 10zm14-1.5v7a4 4 0 0 0 0-7z" />
+            </svg>
+            <span data-text="changelog"></span></button
           ><button class="tolegal" hidden data-text="legal"></button>
         </div>
+      </div>
+    </div>
+
+    <div class="over" id="controls" hidden>
+      <div class="card">
+        <h2 data-text="controls"></h2>
+        <section>
+          <h3 data-text="move"></h3>
+          <div class="keys" id="moveKeys" aria-hidden="true"></div>
+          <p data-text="moveHow"></p>
+        </section>
+        <section>
+          <h3 data-text="attack"></h3>
+          <p data-text="attackHow"></p>
+        </section>
+        <section>
+          <h3 data-text="dodge"></h3>
+          <div class="keys" id="dodgeKeys" aria-hidden="true"></div>
+          <p data-text="dodgeHow"></p>
+        </section>
+        <button class="alt" id="controlsBack" data-text="back"></button>
       </div>
     </div>
 

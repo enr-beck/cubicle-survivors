@@ -26,6 +26,7 @@ import { office } from './ui/office.js';
 import { hud } from './ui/hud.js';
 import './ui/marathon.js';
 import './ui/changelog.js';
+import './ui/controls-help.js';
 import './ui/legal.js';
 import { service } from './leaderboard.js';
 import { showRankingButtons } from './ui/ranking.js';

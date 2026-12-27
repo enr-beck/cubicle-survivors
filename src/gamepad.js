@@ -32,6 +32,7 @@ const DEAD = 0.2,
 const FIRST = {
   title: '#start',
   changelog: '#newsBack',
+  controls: '#controlsBack',
   shop: '#tabs [aria-selected=true]',
   daily: '#dstart',
   marathon: '#mstart',
