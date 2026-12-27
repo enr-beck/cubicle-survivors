@@ -1488,7 +1488,7 @@ ${r.points} points, tentative ${r.attempt}`,
     },
     geared: {
       name: 'Tout équipé',
-      text: 'Amène 3 équipements au niveau 5 en une partie.',
+      text: 'Après ta première victoire contre le Patron, amène 3 équipements au niveau 5 en une partie.',
     },
     paperjam: { name: 'Bourrage réglé', text: 'Bats l’imprimante dans l’open space.' },
     coffeemaker: { name: 'Détartrage', text: 'Bats la machine à café dans l’open space.' },

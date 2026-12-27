@@ -1400,7 +1400,7 @@ ${r.points} points on attempt ${r.attempt}`,
     },
     geared: {
       name: 'Fully equipped',
-      text: 'Bring 3 pieces of gear to level 5 in one run.',
+      text: 'After your first win against the boss, bring 3 pieces of gear to level 5 in one run.',
     },
     paperjam: {
       name: 'Paper jam cleared',
