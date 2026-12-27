@@ -9,8 +9,9 @@ export default defineConfig({
   ...config,
   projects: [
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-    { name: 'iphone', use: { ...devices['iPhone 15'] } },
+    /* sharp screens have up to nine times as many pixels, far too many to draw without a graphics card */
+    { name: 'webkit', use: { ...devices['Desktop Safari'], deviceScaleFactor: 1 } },
+    { name: 'iphone', use: { ...devices['iPhone 15'], deviceScaleFactor: 1 } },
     /* the network can fail for a moment */
     { name: 'live', testDir: 'tests/live', retries: 2, use: { ...devices['Desktop Chrome'] } },
   ],

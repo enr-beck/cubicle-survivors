@@ -91,6 +91,7 @@ This would need rethinking in two cases:
 - **Sounds:** The volume of the sound effects has not been confirmed by ear yet. The music and the siren during the fire alarm are fine (Enrico, 2026-12-26).
 - **Full screen:** Only tested in the automated browser. Check in a real one whether Escape pauses there and what happens when turning it on with the controller.
 - **Phone:** Only the phone view in a desktop browser has been tested, no real device.
+- **Update after starting without a network on the iPhone:** In WebKit under Linux, a page that was started without a network found no new version in about one of five attempts until it was loaded again (2026-12-27). Loading it again always brought the new version, so little is lost. Whether a real iPhone does this too is not known.
 - **Monday and end of quarter:** There are only a few measured runs for these so far (see [difficulty](decisions.md#difficulty)).
 - **Controller:** Playing with a real controller works (Enrico, 2026-12-26). Not tested on a Steam Deck. Also still open is whether the sound already starts after the first button press on the controller.
 - **Speed:** With 300 enemies, computation and draw calls together take a good 2 ms per frame, with 600 about 4 ms (measured on 2026-12-26 in a browser without a graphics card). For 60 frames per second there are 16 ms available. Reinforcements never exceed about 410 enemies, and only in overtime at the end of quarter on the executive floor. How long a real graphics card needs for the output is still open.

@@ -72,6 +72,8 @@ test('Card when levelling up can be picked with keyboard and pointer', async ({
       const { p } = window.test.s;
       p.xp = p.need;
     });
+    /* the cards of the time before are still there until the selection opens */
+    await expect(page.locator('#level')).toBeVisible();
     await expect(cards).toHaveCount(3);
     await expect(cards.first()).toBeFocused();
     const level = () =>
@@ -188,7 +190,10 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     const readable = async (selector, heading) => {
       await expect(page.locator(selector)).toBeVisible();
       if (heading) await expect(page.locator(selector)).toContainText(heading);
-      expect.soft(await page.evaluate(findTextProblems, selector), selector).toEqual([]);
+      await expect
+        .configure({ soft: true })
+        .poll(() => page.evaluate(findTextProblems, selector), { message: selector, timeout: 3000 })
+        .toEqual([]);
     };
 
     /* Only the texts count here. Drawing the game without a graphics card takes most of the time, so as little as possible. */
@@ -691,7 +696,7 @@ test('Phone in landscape: start screen and displays are readable and do not over
     { width: 667, height: 375 },
   ]) {
     await page.setViewportSize(size);
-    expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
+    await expect.poll(() => page.evaluate(findTextProblems, '#title')).toEqual([]);
     await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
   }
   await press(page.locator('#toControls'));
@@ -810,11 +815,14 @@ test('Settings apply immediately and are kept after reloading', async ({ page, s
   await press(button('sounds', 1));
   await expect(button('soundSwitch', 'on')).toHaveAttribute('aria-pressed', 'true');
 
-  await press(button('fullscreen', 'on'));
-  await expect(button('fullscreen', 'on')).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(true);
-  await press(button('fullscreen', 'off'));
-  await expect(button('fullscreen', 'off')).toHaveAttribute('aria-pressed', 'true');
+  /* the iPhone has no full screen, so there is no switch for it */
+  if (await page.evaluate(() => document.fullscreenEnabled)) {
+    await press(button('fullscreen', 'on'));
+    await expect(button('fullscreen', 'on')).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+    await press(button('fullscreen', 'off'));
+    await expect(button('fullscreen', 'off')).toHaveAttribute('aria-pressed', 'true');
+  } else await expect(button('fullscreen', 'on')).toBeHidden();
 
   /* back to the same run, also in the other language */
   await press(page.locator('#settingsLanguage [data-language=en]'));
@@ -850,6 +858,7 @@ test('Post-processing on the graphics card belongs to full effects and shows a p
 }) => {
   /* There is no graphics card here, the processor imitates it. The game normally refuses that. */
   await page.addInitScript(() => {
+    window.graphicsCard?.();
     const { getExtension } = WebGLRenderingContext.prototype;
     WebGLRenderingContext.prototype.getExtension = function (name) {
       return name === 'WEBGL_debug_renderer_info' ? null : getExtension.call(this, name);
@@ -1116,7 +1125,8 @@ test('Boss portrait appears in a free corner, waits during a pause and leaves by
     };
   });
   expect(free).toMatchObject({ inside: true, hits: [false, false, false], input: 'none' });
-  expect(free.player).toBeGreaterThan(80);
+  /* the iPhone leaves less height than other phones, because Safari has bars of its own */
+  expect(free.player).toBeGreaterThan(60);
 
   await press(page.locator('#pau'));
   await expect(portrait).toBeHidden();
