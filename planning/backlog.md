@@ -25,17 +25,14 @@ Seven floors are intended, each with a special feature of its own in the room. M
 Before the shift, you deselect a few weapons that should not be offered. This is Claude's idea, left over from the better [cards when levelling up](decisions.md#cards-when-levelling-up). Enrico commissioned it on 2026-12-27.
 
 ## More alternating bosses
-In four floors two bosses take turns at 12:00, see [alternating bosses](decisions.md#alternating-bosses). Enrico wanted these four further ideas by Claude in the backlog (2026-12-27). None of them has been commissioned, names and attacks are suggestions. The final bosses stay as they are.
+On five floors two bosses take turns at 12:00, in the office also at 15:00, see [alternating bosses](decisions.md#alternating-bosses). Enrico commissioned the two below on 2026-12-27, names and attacks are suggestions by Claude. The final bosses stay as they are.
 
 | Floor | Boss | Takes turns with | Attack |
 |---|---|---|---|
-| Open-plan office | The appraisal | Meeting, 15:00 | Asks questions, and you have to run to the right field in time |
-| Archive | The giant moth | Rolling shelf, 12:00 | Eats the light until you only see its eyes |
 | Executive floor | The management consultants | Paper shredder, 12:00 | Splits into two smaller consultants at half health, who heal each other |
 | Car park | The tow truck | Pay station, 12:00 | Throws out a hook and pulls you in |
 
 **Keep in mind:**
-- `alternate` in the save holds one turn per floor. The open-plan office would have two pairs, so it would need one turn per boss.
 - The parking attendant already calls a tow truck, the boss would need a look of its own or replace that attack.
 - Each one needs an achievement, a portrait and texts in four languages, and the boss marathon grows with it.
 
@@ -85,6 +82,7 @@ This would need rethinking in two cases:
 - **Sounds:** The volume of the sound effects has not been confirmed by ear yet. The music and the siren during the fire alarm are fine (Enrico, 2026-12-26).
 - **Full screen:** Only tested in the automated browser. Check in a real one whether Escape pauses there and what happens when turning it on with the controller.
 - **Phone:** Only the phone view in a desktop browser has been tested, no real device.
+- **Update after starting without a network on the iPhone:** In WebKit under Linux, a page that was started without a network found no new version in about one of five attempts until it was loaded again (2026-12-27). Loading it again always brought the new version, so little is lost. Whether a real iPhone does this too is not known.
 - **Monday and end of quarter:** There are only a few measured runs for these so far (see [difficulty](decisions.md#difficulty)).
 - **Controller:** Playing with a real controller works (Enrico, 2026-12-26). Not tested on a Steam Deck. Also still open is whether the sound already starts after the first button press on the controller.
 - **Speed:** With 300 enemies, computation and draw calls together take a good 2 ms per frame, with 600 about 4 ms (measured on 2026-12-26 in a browser without a graphics card). For 60 frames per second there are 16 ms available. Reinforcements never exceed about 410 enemies, and only in overtime at the end of quarter on the executive floor. How long a real graphics card needs for the output is still open.

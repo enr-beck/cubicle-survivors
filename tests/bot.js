@@ -29,6 +29,7 @@
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
      In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
+     In the office it knows the right answer to the questions of the appraisal.
      In the archive it sees everything the bosses do and walks to the gaps in the shelf walls and into the circle of
      the deletion deadline, but it does not notice how dark it is.
      On the executive floor it sees price line and red pencil, but neither revolving doors nor whom the shield protects.
@@ -90,7 +91,15 @@
   /* Way to the place where it is safe, or null if it is already there: the circle of the deletion deadline or the
      gap of the next shelf wall that has not passed yet, in the car park the free lane, the way out of the
      headlights or the open side of the gate */
-  const shelter = ({ p, deadline, walls = [], convoy, gate, foes }) => {
+  const shelter = ({ p, deadline, question, walls = [], convoy, gate, foes }) => {
+    /* like a human, it needs a moment to read the answers */
+    if (question && question.t > 0 && question.t < 2.7) {
+      const q = question.fields[question.right],
+        x = q.x - p.x,
+        y = q.y - p.y,
+        d = Math.hypot(x, y);
+      return Math.abs(x) > 45 || Math.abs(y) > 25 ? [x / d, y / d] : null;
+    }
     if (gate && gate.open != null) {
       const x = p.x - gate.x,
         y = p.y - gate.y;
@@ -342,13 +351,15 @@
 
   /* Plays one workday with 30 steps per second of play.
      smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies.
-     marathon: only bosses, see src/game/marathon.js */
-  globalThis.playDay = (smart, untilSecond = 800, marathon = false) => {
+     marathon: only bosses, see src/game/marathon.js
+     watch: called before every step, for tests/endurance.js */
+  globalThis.playDay = (smart, untilSecond = 800, marathon = false, watch = null) => {
     test.bot(steering(1.6));
     test.reset(null, marathon);
     const events = [];
     let lastEvent = '';
     for (let i = 0; i < 60000; i++) {
+      watch?.(i);
       const s = test.s;
       if (s.state === 'level') {
         const strike = smart && test.vetoes > 0 ? unwanted(test.deal, s.p) : -1;
@@ -374,9 +385,12 @@
       test.credits.t = 1;
       test.skipCredits();
     }
-    if (test.s.state !== 'end') test.finish(false);
+    /* false if the run was still going at the limit */
+    const ended = test.s.state === 'end';
+    if (!ended) test.finish(false);
     const s = test.s;
     return {
+      ended,
       /* Older versions of the game that simulation.js can compare with only report the win as text */
       won: s.won ?? document.getElementById('eh').textContent.includes('Endlich'),
       seconds: Math.round(s.T),

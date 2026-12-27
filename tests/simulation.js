@@ -3,14 +3,17 @@
                             [--day 0|1|2] [--stress 0-8] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
-                            [--boss turns|first|second]
-                            [--file src/main.js]
-   --boss first or second always brings the same one of two bosses that take turns, see alternates in src/data/days.js.
+                            [--boss turns|first|second|appraisal|...]
+                            [--file src/main.js] [--processes 2] [--output text|json]
+   --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.js.
+   With --boss appraisal only this one comes instead of its counterpart.
    --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
    --variant rebuilds the starting weapon of the character in the workshop, see VARIANTS in src/data/weapons.js.
    --tier strengthens the starting weapon of the character, see TIERS in src/data/materials.js.
+   --processes is how many runs are played at the same time, by default half as many as there are processor cores.
+   --output json only prints floor, runs and wins, for the nightly report in tests/difficulty.js.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
    how much more often the bot won with it. This way every run measures all upgrades at once.
    All characters and upgrades are in src/data/career.js, all targets in src/data/goals.js. */
@@ -39,7 +42,11 @@ const DEFAULTS = {
   boss: 'turns',
   mode: 'day',
   file: path.join(import.meta.dirname, '..', 'src', 'main.js'),
+  processes: String(Math.min(4, Math.max(1, os.cpus().length >> 1))),
+  output: 'text',
 };
+/* everyone who comes in turn with another boss */
+const SECOND = Object.values(PLACES).flatMap((o) => Object.values(o.alternates || {}));
 const ALLOWED = {
   bot: ['smart', 'random'],
   place: Object.keys(PLACES),
@@ -49,8 +56,9 @@ const ALLOWED = {
   weapons: ['all', 'start'],
   goal: ['none', ...Object.keys(GOALS)],
   tier: ['0', ...TIERS.map((_, i) => String(i + 1))],
-  boss: ['turns', 'first', 'second'],
+  boss: ['turns', 'first', 'second', ...SECOND],
   mode: ['day', 'marathon'],
+  output: ['text', 'json'],
 };
 
 /* Turns "cushion:5,veto:3" into the levels for the save */
@@ -82,8 +90,8 @@ function parseOptions(args) {
       throw new Error(`--${k} must be one of these values: ${ALLOWED[k].join(', ')}`);
     o[k] = v;
   }
-  if (!/^[1-9]\d*$/.test(o.rounds))
-    throw new Error('--rounds must be a whole number of at least 1');
+  for (const k of ['rounds', 'processes'])
+    if (!/^[1-9]\d*$/.test(o[k])) throw new Error(`--${k} must be a whole number of at least 1`);
   parseUpgrades(o.upgrades);
   if (o.variant !== 'none' && !VARIANTS[CHARACTERS[o.character].w]?.[o.variant])
     throw new Error(`${o.character} has no variant ${o.variant}`);
@@ -112,7 +120,10 @@ async function runPart(o) {
       achievements:
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
-    if (o.boss !== 'turns') test.S.alternate = { [o.place]: o.boss === 'second' };
+    if (o.boss !== 'turns')
+      test.S.alternate = Object.fromEntries(
+        SECOND.map((k) => [k, o.boss === 'second' || o.boss === k]),
+      );
     test.S.materials = {};
     test.S.tiers = { [CHARACTERS[o.character].w]: +o.tier };
     const { won, seconds, goal, beaten } =
@@ -131,7 +142,7 @@ async function runPart(o) {
 
 async function distribute(o) {
   const n = +o.rounds,
-    processes = Math.min(n, 4, Math.max(1, os.cpus().length >> 1));
+    processes = Math.min(n, +o.processes);
   const parts = Array.from(
     { length: processes },
     (_, i) => Math.floor(n / processes) + (i < n % processes ? 1 : 0),
@@ -156,6 +167,10 @@ async function distribute(o) {
   ).flat();
   const times = all.map((e) => e.seconds).sort((a, b) => a - b),
     wins = all.filter((e) => e.won).length;
+  if (o.output === 'json') {
+    console.log(JSON.stringify({ place: o.place, rounds: n, wins }));
+    return;
+  }
   console.log(
     `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}, tier ${o.tier}, boss ${o.boss}`,
   );

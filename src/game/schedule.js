@@ -3,18 +3,21 @@ import { floor } from '../util.js';
 import { BOSSES, PLACES } from '../data/days.js';
 
 /* Boss at the start of a minute of play. In overtime a random one comes every two minutes. */
-export function bossAt(m, place, alternate) {
+export function bossAt(m, place, turns) {
   if (m > 8) return m % 2 === 0 ? 'random' : null;
-  return bossIn(BOSSES[m], place, alternate) || null;
+  return bossIn(BOSSES[m], place, turns) || null;
 }
 
-/* Some floors have their own bosses or two that take turns, see PLACES. alternate: is it the turn of the second one? */
-export const bossIn = (k, place, alternate = false) =>
-  (alternate && PLACES[place].alternates?.[k]) || PLACES[place].bosses?.[k] || k;
+/* Some floors have their own bosses or two that take turns, see PLACES. turns: which of the second ones are due */
+export function bossIn(k, place, turns = {}) {
+  const { bosses, alternates } = PLACES[place];
+  return turns[alternates?.[k]] ? alternates[k] : bosses?.[k] || k;
+}
 
 /* Everyone who can stand in for a boss on this floor */
 export const bossesIn = (k, place) => [
-  ...new Set([false, true].map((alternate) => bossIn(k, place, alternate))),
+  bossIn(k, place),
+  ...[PLACES[place].alternates?.[k]].filter(Boolean),
 ];
 
 /* The same goes for enemies. If one has several counterparts, this is the most common one. */
@@ -33,13 +36,13 @@ export function bossRole(k) {
 
 /* Section of the progress bar: the whole workday, in overtime
    the two minutes until the next boss each time. Times in seconds. */
-export function daySection(T, place, won, alternate) {
+export function daySection(T, place, won, turns) {
   const overtime = T >= 600 || (won && T >= 480),
     from = overtime ? floor(T / 120) * 120 : 0,
     to = overtime ? from + 120 : 480,
     bosses = [];
   for (let m = from / 60 + 1; m <= to / 60; m++) {
-    const k = bossAt(m, place, alternate);
+    const k = bossAt(m, place, turns);
     if (k) bosses.push({ k, t: m * 60 });
   }
   return { from, to, bosses };
