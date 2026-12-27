@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.147] - 2026-12-27 06:17 UTC - Stockwerke wieder schwerer
+
+### Geändert
+- Gegner und Bosse richten auf jedem Stockwerk mehr Schaden an, und es kommen mehr Gegner. Das gleicht die besseren Karten beim Levelaufstieg und die neuen Waffen aus.
+- Im Archiv halten normale Gegner etwas weniger aus.
+
 ## [0.1.146] - 2026-12-27 06:07 UTC - Zwölf neue Erfolge
 
 ### Neu

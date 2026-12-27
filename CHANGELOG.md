@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.147] - 2026-12-27 06:17 UTC - Harder floors again
+
+### Changed
+- Enemies and bosses deal more damage on every floor, and more enemies come. This makes up for the better cards when levelling up and the new weapons. ([#146](https://github.com/enr-beck/cubicle-survivors/pull/146))
+- In the archive, normal enemies can take a little less. ([#146](https://github.com/enr-beck/cubicle-survivors/pull/146))
+
 ## [0.1.146] - 2026-12-27 06:07 UTC - Twelve new achievements
 <!-- pictures: icon officeghost -->
 

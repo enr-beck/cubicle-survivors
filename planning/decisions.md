@@ -8,17 +8,27 @@ A survivors game, because it runs in the browser without a server, works with ke
 ## Difficulty
 Every floor should be harder than the one before, so that the upper ones really need upgrades (Enrico, 2026-12-26). The targets are for the smart bot on a normal day without shop purchases. After every change to enemies, weapons or events, it is measured again. New weapons are matched to the strength of the existing ones.
 
-Reference values without shop purchases, with all weapons unlocked, measured on 2026-12-26 with the smart bot and the office clerk:
+Reference values without shop purchases, with all 19 weapons unlocked and all alternating bosses, measured on 2026-12-27 with the smart bot and the office clerk, 100 runs each (standard error about 4 to 5 percentage points):
 
-| Place | Target | Won | Before | Damage | Number |
+| Place | Target | Won | Before, 17 weapons | Damage (before) | Number (before) |
 |---|---|---|---|---|---|
-| Open-plan office | 50% | 166 of 320 (52%) | 273 of 480 | 1.08 | 1.2 |
-| Server room | 40% | 130 of 320 (41%) | 214 of 640 | 1.08 | 1.2 |
-| Canteen | 30% | 53 of 160 (33%) | 88 of 160 | 1.15 | 1.25 |
-| Mail room | 25% | 76 of 320 (24%) | 80 of 320 | 1.37 | 1.32 |
-| Archive | 24% | 65 of 320 (20%) | 62 of 320 | 1.37 | 1.32 |
-| Executive floor | 20 to 25% | 64 of 320 (20%) | 48 of 200 | 1.52 | 1.4 |
-| Car park | 18% | 56 of 320 (18%) | 58 of 320 | 1.66 | 1.4 |
+| Open-plan office | 50% | 50% | 60% | 1.3 (1.08) | 1.32 (1.2) |
+| Server room | 40% | 35% | 45% | 1.3 (1.08) | 1.32 (1.2) |
+| Canteen | 30% | 30% | 46% | 1.45 (1.15) | 1.38 (1.25) |
+| Mail room | 25% | 27% | 41% | 1.78 (1.37) | 1.47 (1.32) |
+| Archive | 24% | 22% | 26% | 1.78 (1.37) | 1.47 (1.32) |
+| Executive floor | 20 to 25% | 23% | 34% | 1.85 (1.52) | 1.48 (1.4) |
+| Car park | 18% | 18% | 28% | 2.02 (1.66) | 1.51 (1.4) |
+
+- **Why:** The [cards when levelling up](#cards-when-levelling-up) had made every floor easier. Enrico agreed to adjust all of them (2026-12-27). The win rates before are from that section, without the newer alternating bosses.
+- **Syringe and flashlight made it easier again:** With values that matched the targets for 17 weapons, the bot won more often with 19: canteen 54 instead of 32 of 100, mail room 45 instead of 29, office 58 instead of 48 (96 of 200), server room 48 instead of 40, car park 24 instead of 18, executive floor 28 instead of 25, archive 23 instead of 21. So measure all floors after new weapons.
+- **Archive:** Damage times number must not be lower than on the floor before (`tests/check.js`), so it follows the mail room. To balance that, its enemies no longer have 18% more health (`foeHp` in `ROLL`), as in the server room.
+- **Server room slightly below its target:** 35% is within what chance explains. It has the same values as the open-plan office and cannot get easier through damage and number without that floor getting easier too.
+- **First run gets harder too** (`--weapons start`, office): 19 of 60 (32%), with the values before it was 25 of 60 (42%). Before the new cards it was 31%.
+- **Lost runs end earlier:** From the canteen on, the median length of a run is now 4:15 to 5:00.
+- **Not measured:** Monday, the end of quarter and the stress levels. Their factors come on top, so they got harder as well.
+
+Older measurements, before the new cards:
 
 - **All floors measured again:** 320 runs each on 2026-12-26, the first column before the fan and the new enemies, the second with both (versions 0.1.99 and 0.1.102):
 
@@ -33,7 +43,7 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
   | Car park | 18% | 60 (19%) | 56 (18%) |
 
   Another 160 runs in the open-plan office with both gave 86 wins, together that is 273 of 480 (57%). So only the open-plan office was adjusted: with number 1.2 instead of 1.1 it is 166 of 320 (52%).
-- **No room left in the open-plan office:** damage and number are now the same as in the server room, and no floor may have less of either than the one before (`tests/check.js`). Damage 1.15 with number 1.12 gave 155 of 320 (48%), but would need more damage in the server room too, which may already be slightly too hard. Whoever wants to make the office harder has to change both floors.
+- **No room left in the open-plan office:** damage and number were then the same as in the server room, and no floor may have less of either than the one before (`tests/check.js`). Damage 1.15 with number 1.12 gave 155 of 320 (48%), but would need more damage in the server room too, which may already be slightly too hard. Whoever wants to make the office harder has to change both floors.
 - **First run after that** (`--weapons start`): 50 of 160 (31%), with the values before it was 61 of 160 (38%). The difference can be chance.
 - **Server room easier again:** Another 320 runs gave 102 wins, together that is 214 of 640 (33%) instead of 40%. Damage and number cannot go down, they are already the same as in the open-plan office. So enemies there no longer have the 8% more health that balances the dodge roll (`foeHp` in `ROLL`), with that it is 130 of 320 (41%). Fewer virus mails, none in place of the internship report, gave 117 of 320 (37%). The bot does not see the cables, people may find the floor easier than it does.
 - **Car park, first measurement:** With the values of the executive floor (damage 1.52, number 1.4) the bot won 41 of 160 (26%), the target is 18%. Printer, meeting and the enemies are still those of the office, so nothing is adjusted until its own bosses are in. The bot sees moving cars and all attacks of the company car.
@@ -59,7 +69,7 @@ Reference values without shop purchases, with all weapons unlocked, measured on 
 - **Display:** The yellow ring under the character fills up again and briefly flashes white at the end, on a phone the button fills up too.
 - **Not to be confused with the weapon:** The chair of the roll is orange, stands upright, and the character sits on it. The chairs of the weapon are blue and spin.
 - **No accidental picks:** Space bar and A also confirm the selection in menus. So anyone who rolled in the last second before levelling up or losing cannot pick anything for a short time (0.9 seconds).
-- **Balancing:** Enemies can take 8% more, from the canteen on 18%, in the server room nothing extra since version 0.1.110 (`foeHp` in `ROLL` in `src/data/days.js`), bosses stay at their full thousands. More damage from enemies hardly helped.
+- **Balancing:** Enemies can take 8% more, from the canteen on 18%, in the server room nothing extra since version 0.1.110 and in the archive since 0.1.147 (`foeHp` in `ROLL` in `src/data/days.js`), bosses stay at their full thousands. More damage from enemies hardly helped.
 - **How the bot plays:** After 0.2 seconds of reaction time it rolls to where there is most space, if three enemies are close around it, a boss is very near or it is standing in an announced danger.
 
 Measured on 2026-12-26 with version 0.1.47, office clerk, normal day in the open-plan office, all weapons, without upgrades, smart bot. The upgrades have not been measured again with the roll yet:
@@ -112,7 +122,8 @@ Measured on 2026-12-27 with the smart bot and the office clerk on the normal day
 | Car park | 18% | 6% | 28% |
 
 - **Easier everywhere:** by 11 to 22 percentage points. The executive floor no longer suffers from the 17 weapons, and all floors except for the archive are now above their target, the server room only within chance.
-- **Not adjusted yet:** Enrico agreed to adjust all floors in a separate step once the cards and later unlocks are merged. The measurements are from before stress 6 to 8 and the alternating bosses cable tangle, vending machine and forklift, so measure again before adjusting.
+- **Adjusted afterwards:** All floors got more damage and more enemies, see [Difficulty](#difficulty).
+
 ## Packing list
 Enrico commissioned it on 2026-12-27. The number of weapons, where it counts and the wording are suggestions by Claude.
 
@@ -373,9 +384,9 @@ Every floor has a second boss at 12:00, the open-plan office also at 15:00 (Enri
 
   The first version of the vending machine was too hard with 35 of 160 (22%). Its cans now deal 11 instead of 13 damage and vanish after 5 instead of 6 seconds, the fall deals 17 instead of 20, and the breaks are longer. The boss marathon has not been measured with twenty-nine bosses.
 
-  The last two floors were measured with the better cards when levelling up from version 0.1.135, so both are above their target with either boss. The difference between the bosses is within what chance explains (standard error about 6 percentage points). The first version of the tow truck was too easy: 32 of 120 (27%) against 16 of 120 (13%) with the pay station, both still with the old cards. It now also throws nuts, hits harder and takes shorter breaks. The bot walks through the line of the consultants as soon as it sees it.
+  The last two floors were measured with the better cards when levelling up from version 0.1.135, so both were above their target with either boss until all floors were [adjusted](#difficulty). The difference between the bosses is within what chance explains (standard error about 6 percentage points). The first version of the tow truck was too easy: 32 of 120 (27%) against 16 of 120 (13%) with the pay station, both still with the old cards. It now also throws nuts, hits harder and takes shorter breaks. The bot walks through the line of the consultants as soon as it sees it.
 
-  The first version of the appraisal was too hard with 28 of 80 (35%). Its stars, the wrong answer and touching it now hurt less, the breaks are longer, and the right answer pushes enemies away. The bot always knows the right answer, but only sets off after 0.9 seconds. It does not notice the darkness of the moth. The archive is below its target with both bosses, that is for the next adjustment of all floors.
+  The first version of the appraisal was too hard with 28 of 80 (35%). Its stars, the wrong answer and touching it now hurt less, the breaks are longer, and the right answer pushes enemies away. The bot always knows the right answer, but only sets off after 0.9 seconds. It does not notice the darkness of the moth. The archive was below its target with both bosses, since then all floors were [adjusted](#difficulty).
 - **Measuring:** `node tests/simulation.js --boss first` or `--boss second` always brings the same boss, without it they take turns. The office has two pairs, there `--boss appraisal` changes only the one at 15:00.
 
 ## Achievements of the bosses
