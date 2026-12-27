@@ -72,6 +72,10 @@ const bossHealth = (e) => {
 function badge() {
   const k = game.characterId;
   set('o', texts.characters[k].name, (v) => ($('owner').textContent = v));
+  set('t', S.looks.title && texts.looks.title[S.looks.title], (v) => {
+    $('rank').textContent = v;
+    $('badge').classList.toggle('titled', !!v);
+  });
   set('f', k + '/' + S.looks.outfit, () => {
     $('badge').style.setProperty('--c', game.character.c);
     $('badge').querySelector('img').src = portrait(k, S.looks.outfit);
@@ -119,7 +123,7 @@ export function hud() {
   badge();
   set('w', game.p.hp < game.p.mh * 0.3, (v) => {
     $('edge').className = v ? 'low' : '';
-    $('badge').className = v ? 'low' : '';
+    $('badge').classList.toggle('low', v);
   });
   set(
     'b',

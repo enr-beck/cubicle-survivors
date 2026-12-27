@@ -1,5 +1,5 @@
-/* Buying, earning and selecting outfits, floor coverings and companions. */
-import { LOOKS } from '../data/looks.js';
+/* Buying, earning and selecting outfits, floor coverings, companions and titles, and mementos of bosses. */
+import { LOOKS, MEMENTOS } from '../data/looks.js';
 import { S } from '../save.js';
 
 const ALL = Object.assign({}, ...Object.values(LOOKS));
@@ -11,7 +11,10 @@ export const ownsLook = (id) =>
 export function lookFrom(achievement) {
   for (const kind in LOOKS)
     for (const id in LOOKS[kind]) if (LOOKS[kind][id].by === achievement) return [kind, id];
+  for (const id in MEMENTOS) if (MEMENTOS[id] === achievement) return ['memento', id];
 }
+
+export const ownsMemento = (id) => S.achievements.includes(MEMENTOS[id]);
 
 /* What is being worn or lies at the selected workplace, empty means: nothing special */
 export const currentLook = (kind) =>

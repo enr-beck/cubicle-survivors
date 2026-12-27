@@ -148,6 +148,37 @@ test('Outfits and companions from achievements are locked at first and then kept
     await expect(page.locator(id)).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('Mementos fill the shelf on the start screen, a title stands below the name', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const shelf = page.locator('#mementos');
+  await expect(shelf).toBeHidden();
+  await press(page.locator('#title .toshop'));
+  await expect(page.locator('#title-healthy')).toBeDisabled();
+  await page.evaluate(() => {
+    window.test.S.achievements = ['paperjam', 'wrecker', 'fit'];
+    window.test.office();
+  });
+  await press(page.locator('#title-healthy'));
+  await expect(page.locator('#title-healthy')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  /* every memento has its own place, the others stay empty */
+  await expect(shelf.locator('span')).toHaveCount(12);
+  await expect(shelf.locator('img')).toHaveCount(2);
+  await expect(shelf).toHaveAccessibleName(new RegExp(de.looks.memento.towhook));
+  await expect(page.locator('#today [data-list=people]')).toContainText(de.looks.title.healthy);
+  expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
+  await press(shelf);
+  await expect(page.locator('#panel-achievements')).toBeVisible();
+  await press(page.locator('#back'));
+  await press(page.locator('#start'));
+  await expect(page.locator('#rank')).toHaveText(de.looks.title.healthy);
+  expect(await page.evaluate(findTextProblems, '#hud')).toEqual([]);
+});
+
 test.describe('Browser in a language without a translation', () => {
   test.use({ locale: 'it-IT' });
 

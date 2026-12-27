@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.149] - 2026-12-27 06:39 UTC - Mementos and titles
+
+### Added
+- Mementos of twelve bosses, for example a crumpled page from the printer, a drinks can or a tow hook. They fill a shelf on the start screen one by one, on phones it is at the bottom. ([#148](https://github.com/enr-beck/cubicle-survivors/pull/148))
+- Eight titles for your staff badge, for example “Fireproof” for “Smoke-free break” or “Minimalist”. Choose one in the HR office under Team, it then stands below your name. ([#148](https://github.com/enr-beck/cubicle-survivors/pull/148))
+
+### Changed
+- Sixteen of the twenty achievements that now bring one of these give about half as much money. If you already have one of them, you get its reward right away. ([#148](https://github.com/enr-beck/cubicle-survivors/pull/148))
+
 ## [0.1.148] - 2026-12-27 06:31 UTC - The flashlight says that it hurts
 
 ### Changed

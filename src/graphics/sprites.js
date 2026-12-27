@@ -7,6 +7,7 @@ import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
 import { paintBoss } from './boss-portraits.js';
 import { BADGES, BADGE_SIZE, SIGNS } from './badges.js';
+import { MEMENTO_SIZE, PAINT_MEMENTO } from './mementos.js';
 import { paintPortrait } from './portraits.js';
 
 /* Sprites are drawn once per figure, frame and outfit, the first time they are needed */
@@ -282,4 +283,5 @@ export function bossPortrait(k) {
 }
 
 export const badge = (k) => picture('badge/' + k, BADGE_SIZE, BADGE_SIZE, BADGES[k]);
+export const memento = (k) => picture('memento/' + k, MEMENTO_SIZE, MEMENTO_SIZE, PAINT_MEMENTO[k]);
 export const eventSign = (k) => picture('sign/' + k, BADGE_SIZE, BADGE_SIZE, SIGNS[k] || BADGES[k]);

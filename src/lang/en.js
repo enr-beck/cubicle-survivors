@@ -80,6 +80,9 @@ export default {
     companionTitle: 'Who is tagging along?',
     companionHint:
       'Follows you around and does nothing else. Companions only come with achievements.',
+    titleTitle: 'Which title do you hold?',
+    titleHint:
+      'It is on your staff badge below your name and changes nothing else. Titles only come with achievements.',
     floorHint:
       'Buy it once, lay it on any floor. Only changes the look. Some only come with achievements.',
     stress: 'Stress',
@@ -151,6 +154,8 @@ export default {
     achievement: (name, reward) => 'Achievement “' + name + '”: ' + reward,
     unlocked: (weapon) => weapon + ' unlocked!',
     look: (name, money) => name + ' unlocked, plus ' + money + ' bonus!',
+    title: (name, money) => 'title “' + name + '”, plus ' + money + ' bonus!',
+    memento: (name, money) => 'memento “' + name + '”, plus ' + money + ' bonus!',
     bonus: (money) => money + ' bonus!',
     evolved: (name, evolved) => name + ' got promoted: ' + evolved + '!',
     sicknote: 'Sick note handed in. On we go!',
@@ -384,13 +389,20 @@ export default {
   /* Outfits, floor coverings and companions */
   looks: {
     floorTitle: (place) => 'What is on the floor? (' + place + ')',
-    active: { outfit: 'Wearing it', floor: 'Laid here', companion: 'Tagging along' },
+    active: {
+      outfit: 'Wearing it',
+      floor: 'Laid here',
+      companion: 'Tagging along',
+      title: 'On your badge',
+    },
     earn: (name) => 'Achievement “' + name + '”',
     /* in the list of achievements */
     reward: {
       outfit: (name, money) => 'outfit “' + name + '” and ' + money,
       floor: (name, money) => 'floor “' + name + '” and ' + money,
       companion: (name, money) => 'companion “' + name + '” and ' + money,
+      title: (name, money) => 'title “' + name + '” and ' + money,
+      memento: (name, money) => 'memento “' + name + '” and ' + money,
     },
     outfit: {
       none: 'Work clothes',
@@ -427,6 +439,33 @@ export default {
       cat: 'Office cat',
       pottedplant: 'Potted plant on legs',
       ghost: 'Office ghost',
+    },
+    title: {
+      none: 'No title',
+      healthy: 'In perfect health',
+      fireproof: 'Fireproof',
+      teamplayer: 'Team player',
+      onfumes: 'Running on fumes',
+      selfmade: 'Self-made',
+      frugal: 'Minimalist',
+      unshaken: 'Works well under pressure',
+      fixture: 'Regular',
+    },
+    /* on the shelf of the start screen */
+    mementos: (n, all) => 'Mementos: ' + n + ' of ' + all,
+    memento: {
+      paperball: 'Crumpled page',
+      coffeepot: 'Coffee pot',
+      topmarks: 'Framed top marks',
+      plug: 'Power plug',
+      can: 'Drinks can',
+      capsule: 'Pneumatic tube capsule',
+      handwheel: 'Rolling shelf handwheel',
+      padlock: 'Padlock',
+      shreds: 'Jar of shreds',
+      flipchart: 'Little flip chart',
+      coinstack: 'Stack of coins',
+      towhook: 'Tow hook',
     },
   },
   /* Performance target: stake on a target before the workday */
