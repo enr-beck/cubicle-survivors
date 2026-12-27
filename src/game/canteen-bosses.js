@@ -17,7 +17,7 @@ const talk = (e, text) => {
 
 /* a is the direction to the player. Returns false while the dishwasher stands still for the steam. */
 export function dishwasherAttack(e, a, dt) {
-  e.puff -= dt;
+  e.puff = (e.puff || 0) - dt;
   if (e.steam > 0) {
     if ((e.steam -= dt) > 0) return false;
     e.puff = 0.6;

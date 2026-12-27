@@ -808,7 +808,17 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - **CI run time:** Game rules and browser tests run in two jobs at the same time, publishing only happens after both. More than two browser tests at the same time bring nothing on GitHub's machines, measured twice each: 22 to 23 s with two, 20 to 26 s with three and 22 to 26 s with four.
 - **Desktop and phone size in separate jobs** (2026-12-26): The browser tests had grown from about 50 s to about 160 s, while the game rules took about 40 s. Each size now has a job of its own. A new size in `playwright.config.js` also has to go into the matrix in `ci.yml`.
 - **"All screens are readable" draws the game at 50% resolution without effects:** It made up about 60% of the test time, mostly for drawing without a graphics card, and only looks at texts. Locally it takes 17 instead of 30 s. Turning off the effects alone hardly helps.
-- Testing is done with Chromium only. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
+- Every push is tested with Chromium only, Firefox and WebKit follow at night. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
+
+### Nightly run
+Enrico wanted daily test runs that find mistakes early (2026-12-27). `.github/workflows/nightly.yml` starts at 5:17 German time and does what takes too long for every push. The details are suggestions by Claude.
+
+- **Bot plays everything** (`tests/endurance.js`): every character on every floor at every stress level, and the marathon. Everything else is drawn at random. It reports crashes, invalid numbers and texts, and runs that never end. Every run has a process of its own and depends only on the seed, so the command in the report repeats it exactly on the same version.
+- **First finds:** With more than 300 clips on the floor, new experience could end up in a sandwich, a magnet or a parcel and was lost. The dishwasher counted with an invalid number until its first steam, which had no effect.
+- **Difficulty** (`tests/difficulty.js`): 640 runs per floor against the targets in `tests/targets.js`. A floor stands out from 2.5 standard errors on. That finds the 15% on the executive floor instead of 20%, and chance alone is reported about every twelfth night. It is only a report and never turns the run red.
+- **Other browsers:** the same browser tests in Firefox, WebKit and WebKit in iPhone size. WebKit is the engine of Safari, but not Safari itself.
+- **Published game:** loads completely and starts a run.
+- **Failure:** the run turns red and GitHub sends an email to whoever last changed the schedule.
 
 ## Points of the daily shift
 - **What brings points:** 10 per second until 17:00, 1 per enemy, 10 times the experience of every boss, 2,000 for a win and up to 2,400 more for a fast one.

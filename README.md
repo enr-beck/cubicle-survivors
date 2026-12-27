@@ -115,6 +115,10 @@ Every push is checked. On `main` the build is then published to GitHub Pages, bu
 - `npm run test:browser` builds the game and operates it in a real browser, in desktop and phone size: starting a run, levelling up, reloading, all screens in all languages (does text stick out, is it covered, too small or too pale?) as well as starting offline and updating the app. The browser for this is downloaded once with `npx playwright install chromium`.
 - `node tests/simulation.js` measures the difficulty: a bot plays 40 workdays, and the output gives the share of runs won. `--rounds 100 --place server --bot random` changes the number of runs, the floor and the play style, further options are listed at the top of the file.
 
+- `node tests/endurance.js --rounds 40` lets the bot play 40 randomly chosen combinations of character, floor and stress level and looks for crashes, invalid values and runs that never end. Without `--rounds` it plays all of them, which takes about half an hour.
+
 The commands with `node` also work without `npm install`.
+
+Every night, [a workflow](.github/workflows/nightly.yml) plays all of these combinations, measures the difficulty of every floor, runs the browser tests in Firefox and WebKit (the engine of Safari) and opens the published game. The results are under [Actions](https://github.com/enr-beck/cubicle-survivors/actions/workflows/nightly.yml).
 
 Individual simulation results vary a lot. To compare before and after a change, use at least 100 runs for each. The bot does not avoid the cables in the server room, so it does worse there than a human.

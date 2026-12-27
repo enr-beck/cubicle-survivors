@@ -21,6 +21,7 @@ test('Game starts, the run is going and the player moves', async ({
   server,
   press,
   hasTouch,
+  browserName,
 }) => {
   await page.goto(server.url + '#test');
   await press(page.locator('#start'));
@@ -30,7 +31,17 @@ test('Game starts, the run is going and the player moves', async ({
 
   const x = () => page.evaluate(() => window.test.s.p.x);
   const before = await x();
-  if (hasTouch) {
+  if (hasTouch && browserName !== 'chromium') {
+    /* Playwright can only move a real finger in Chromium, elsewhere the page gets its events */
+    const finger = (type, clientX) =>
+      page
+        .locator('#cv')
+        .dispatchEvent(type, { pointerId: 7, pointerType: 'touch', clientX, clientY: 500 });
+    await finger('pointerdown', 150);
+    await finger('pointermove', 210);
+    await expect.poll(x).toBeGreaterThan(before + 40);
+    await finger('pointerup', 210);
+  } else if (hasTouch) {
     /* a real touch instead of the mouse, so that touch-action is checked too */
     const touch = await page.context().newCDPSession(page);
     const finger = (type, ...touchPoints) =>

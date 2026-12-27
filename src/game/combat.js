@@ -241,7 +241,9 @@ export function hit(e, d, src, kx = 0, ky = 0) {
    safe: given back by a thief, no other thief can steal and double it again */
 export function gem(x, y, v, safe = false) {
   if (game.gems.length > 300) {
-    pick(game.gems).v += v;
+    /* only clips have a value, sandwiches, magnets and parcels don't */
+    const clips = game.gems.filter((q) => q.v && !q.dead);
+    if (clips.length) pick(clips).v += v;
     return;
   }
   const q = {

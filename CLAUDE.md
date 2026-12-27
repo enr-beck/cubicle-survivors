@@ -51,8 +51,9 @@
 - `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `.github/workflows/monitor-leaderboard.yml` watches it, `tests/server.js` checks it
 - `tests/check.js`: fast checks of the game rules. For the bot's full workdays it starts `tests/day.js` in a separate process per floor
 - `tests/simulation.js`: measures difficulty, using the bot from `tests/bot.js`
+- `tests/endurance.js`: the bot plays every character on every floor at every stress level and looks for crashes, invalid values and runs that never end, `tests/difficulty.js`: compares measured win rates with the targets in `tests/targets.js`. Both run every night in `.github/workflows/nightly.yml`
 - `tests/environment.js`: loads the game in Node, with stand-ins for screen, sound and storage
-- `tests/browser/`: Playwright tests for the build in a real browser, in desktop and phone size (`playwright.config.js`)
+- `tests/browser/`: Playwright tests for the build in a real browser, in desktop and phone size (`playwright.config.js`). At night they also run in Firefox and WebKit, and `tests/live/` opens the published game (`playwright.nightly.config.js`)
 
 Vite builds the game into `dist/`. `.github/workflows/ci.yml` checks every push that changes more than Markdown files (the two changelogs count, the game shows them) and, on `main`, publishes exactly the build that was checked. The game itself uses no libraries.
 
@@ -71,7 +72,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 
 ## Checking
 - **After every change to the game or the tests:** `node tests/check.js` (a few seconds) and `npm run format`. After changes to `server/`, `node tests/server.js` as well, `npm test` runs both. CI then checks the formatting, the game rules and the build in the browser.
-- **After changes to enemies, weapons, upgrades or events:** measure the difficulty before and after, for example with `node tests/simulation.js --rounds 100`, and compare it with the reference values in `planning/decisions.md`. Every floor has a target there that it should keep. 40 runs take about a minute, small differences are chance.
+- **After changes to enemies, weapons, upgrades or events:** measure the difficulty before and after, for example with `node tests/simulation.js --rounds 100`, and compare it with the reference values in `planning/decisions.md`. Every floor has a target there that it should keep, a new target also goes into `tests/targets.js`. 40 runs take about a minute, small differences are chance.
 - **After changes to visuals or controls:** look at it in the browser with `npm run dev`, also in phone size with touch. Then run `npm run test:browser` (about 20 seconds), once preceded by `npx playwright install chromium`.
 - **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.js`. The leaderboard and the privacy notice need the service and have `tests/browser/ranking.spec.js` for it.
 - **After changes to the service worker:** run `npm run test:browser` and look at it with `npm run build` and `npm run preview`, it is off during development.

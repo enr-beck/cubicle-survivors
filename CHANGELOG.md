@@ -4,6 +4,14 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.128] - 2026-12-27
+
+### Added
+- A nightly run on GitHub: the bot plays every character on every floor at every stress level, the difficulty of all floors is compared with the targets, the browser tests also run in Firefox and WebKit, and the published game is opened (for development). ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+
+### Fixed
+- With very many paper clips on the floor, some experience was lost. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
+
 ## [0.1.127] - 2026-12-27
 
 ### Added
