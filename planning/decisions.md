@@ -309,6 +309,23 @@ Smart bot, clerk, all upgrades, end of quarter, open-plan office, stapler at tie
 - **Stronger elites and rings, waves instead of events:** level 6 70 of 100, level 8 64 of 100. For the bot elites, waves and rings alone change little, it dodges well. Damage makes the difference, so levels 7 and 8 bring some of it too. Humans will probably find the new attacks harder than the bot does.
 - **Current values:** level 8 87 of 200 (44%). Levels 6 and 7 have not been measured with them, and neither have other floors and weapons.
 
+### All floors at stress 3, 5 and 8
+Smart bot, clerk, stapler, all upgrades of version 0.1.147, end of quarter, on 2026-12-27 after all floors became [harder](#difficulty). 40 runs each at stress 3, 60 at stress 5 and 8 (standard error up to 8 percentage points):
+
+| Place | Stress 3 | Stress 5 | Stress 8 with tier III |
+|---|---|---|---|
+| Open-plan office | 35 of 40 (88%) | 38 of 60 (63%) | 25 of 60 (42%) |
+| Server room | 22 of 40 (55%) | 22 of 60 (37%) | 6 of 60 (10%) |
+| Canteen | 28 of 40 (70%) | 29 of 60 (48%) | 4 of 60 (7%) |
+| Mail room | 22 of 40 (55%) | 25 of 60 (42%) | 9 of 60 (15%) |
+| Archive | 22 of 40 (55%) | 14 of 60 (23%) | 2 of 60 (3%) |
+| Executive floor | 22 of 40 (55%) | 14 of 60 (23%) | 2 of 60 (3%) |
+| Car park | 21 of 40 (53%) | 16 of 60 (27%) | 2 of 60 (3%) |
+
+- **Stress 5** is at least about as easy as a normal day without purchases, as intended, in the canteen and the mail room clearly easier.
+- **Stress 8** was only ever measured in the open-plan office. From the archive on, the bot almost never wins, although it has everything.
+- **No targets yet:** they are up to Enrico, so the nightly run does not compare the stress levels.
+
 ## Boss marathon
 A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
 
