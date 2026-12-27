@@ -4,6 +4,8 @@ import { execFile } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import load from './environment.js';
+import { judge } from './difficulty.js';
+import { TARGETS } from './targets.js';
 
 /* Whole workdays take the longest. They therefore run at the same time in processes of their own,
    while the other checks run here. */
@@ -116,8 +118,16 @@ const WEAPONS = await import('../src/data/weapons.js');
 const CAREER = await import('../src/data/career.js');
 const DAYS = await import('../src/data/days.js');
 const { MARATHON } = DAYS;
-const { spawn, hit, hurt, rim, shielded, target, RUSH_KILLS } =
-  await import('../src/game/combat.js');
+const {
+  gem: dropGem,
+  spawn,
+  hit,
+  hurt,
+  rim,
+  shielded,
+  target,
+  RUSH_KILLS,
+} = await import('../src/game/combat.js');
 const { heard } = await import('../src/game/bell.js');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
 const { liftDoors } = await import('../src/game/marathon.js');
@@ -6470,6 +6480,26 @@ const CHECKS = {
         before = now;
       }
     }
+  },
+  'Clips: when too many lie around, the next one goes into another clip and never into a sandwich'() {
+    startIdle();
+    game.gems = Array.from({ length: 301 }, (_, i) =>
+      i ? { x: 900, y: 900, k: 'bread', go: 0, t: 0 } : { x: 900, y: 900, v: 2, k: 'clip1', go: 0 },
+    );
+    for (let i = 0; i < 20; i++) dropGem(0, 0, 1);
+    assert.strictEqual(game.gems.length, 301);
+    assert.strictEqual(game.gems[0].v, 22);
+    assert(game.gems.slice(1).every((q) => q.v === undefined));
+  },
+  'Nightly report: every floor has a target, chance alone is no deviation'() {
+    assert.deepStrictEqual(Object.keys(TARGETS), Object.keys(DAYS.PLACES));
+    const verdict = (wins, target) => judge({ wins, rounds: 640 }, target).verdict;
+    assert.strictEqual(verdict(340, [50, 50]), 'fits');
+    assert.strictEqual(verdict(280, [50, 50]), 'too hard');
+    assert.strictEqual(verdict(360, [50, 50]), 'too easy');
+    assert.strictEqual(verdict(96, [20, 25]), 'too hard');
+    assert.strictEqual(verdict(160, [20, 25]), 'fits');
+    assert.strictEqual(verdict(0, [18, 18]), 'too hard');
   },
   async 'The bot plays a day to the end on all floors and in all languages without crashing'() {
     for (const { error } of await Promise.all(days)) assert(!error, error);
