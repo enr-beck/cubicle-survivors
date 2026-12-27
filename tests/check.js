@@ -84,6 +84,7 @@ const SAVE = {
   variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
   materials: { clips: 12, goldstamp: 1 },
   tiers: { stapler: 2 },
+  leftAtHome: ['mugs', 'spill'],
   goal: null,
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
@@ -132,6 +133,7 @@ const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedu
 const { liftDoors } = await import('../src/game/marathon.js');
 const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPause } =
   await import('../src/game/variants.js');
+const { homeLimit, leftAtHome, togglePacked } = await import('../src/game/packing.js');
 const { afflict } = await import('../src/game/status.js');
 const { fire } = await import('../src/game/attacks.js');
 const { PROMOTION, SLOW, promote, shatter, slowed, updateBits } =
@@ -2427,6 +2429,102 @@ const CHECKS = {
     const others = Object.keys(WEAPONS.PASS).length - 1,
       factor = count.caffeine / ((first - count.caffeine) / others);
     assert(Math.abs(factor - MATCHING_GEAR) < 1, `${factor.toFixed(2)} times as often`);
+  },
+  'Packing list: weapons left at home are not offered, except in the daily shift'() {
+    const { S } = test,
+      achievements = Object.keys(CAREER.ACHIEVEMENTS),
+      offered = () => {
+        const seen = new Set();
+        for (let i = 0; i < 300; i++) {
+          Object.assign(game.p, { w: { stapler: 1 }, p: {}, xp: 1, need: 1 });
+          step();
+          for (const o of test.deal) seen.add(o.k);
+          test.choose(0);
+        }
+        return seen;
+      };
+    try {
+      startAs('hero', { achievements, leftAtHome: ['mugs', 'pen', 'bell'] });
+      const seen = offered();
+      for (const k in WEAPONS.WEAP)
+        assert.strictEqual(seen.has(k), !['mugs', 'pen', 'bell'].includes(k), k);
+      /* it takes no dismissal, and the list survives the day */
+      assert.strictEqual(test.vetoes, 1);
+      test.strike(0);
+      assert.deepStrictEqual(S.leftAtHome, ['mugs', 'pen', 'bell']);
+      test.reset(null, true);
+      assert.deepStrictEqual(game.banned, ['mugs', 'pen', 'bell'], 'marathon');
+      /* the same offers in the daily shift with and without a list */
+      const shift = day(2027, 3, 3);
+      const offers = (leftAtHome) => {
+        startAs('hero', { achievements, leftAtHome }, shift);
+        assert.deepStrictEqual(game.banned, []);
+        return Array.from({ length: 5 }, () => {
+          game.p.xp = game.p.need = 1;
+          step();
+          const list = test.deal.map((o) => o.k);
+          test.choose(0);
+          return list;
+        });
+      };
+      assert.deepStrictEqual(offers(['mugs', 'pen', 'bell']), offers([]));
+    } finally {
+      S.leftAtHome = [];
+    }
+  },
+  'Packing list: three weapons at most, enough come along and the starting weapon always does'() {
+    const { S } = test,
+      { max, keep } = WEAPONS.PACKING,
+      locked = Object.values(WEAPONS.WEAP).filter((o) => o.requires),
+      open = Object.keys(WEAPONS.WEAP).length - locked.length,
+      unlock = (n) =>
+        Object.assign(S, {
+          character: 'hero',
+          leftAtHome: [],
+          achievements: locked.slice(0, n - open).map((o) => o.requires),
+        });
+    try {
+      for (const [n, limit] of [
+        [open, 0],
+        [keep, 0],
+        [keep + 1, 1],
+        [keep + max, max],
+        [open + locked.length, max],
+      ]) {
+        unlock(n);
+        assert.strictEqual(homeLimit(), limit, n + ' weapons');
+        for (const k in WEAPONS.WEAP) togglePacked(k);
+        assert.strictEqual(leftAtHome().length, limit, n + ' weapons');
+        assert(!leftAtHome().includes('stapler'));
+      }
+      /* locked weapons and the starting weapon cannot be left at home, everything else can be packed again */
+      unlock(keep + 1);
+      assert.strictEqual(togglePacked('stapler'), false);
+      assert.strictEqual(togglePacked('bell'), false);
+      assert(togglePacked('mugs') && togglePacked('mugs'));
+      assert.deepStrictEqual(S.leftAtHome, []);
+      /* another character brings the weapon along, with this one it stays at home again */
+      unlock(open + locked.length);
+      const list = ['mugs', 'pen', 'bell'];
+      list.forEach(togglePacked);
+      const other = Object.keys(CAREER.CHARACTERS).find((c) => CAREER.CHARACTERS[c].w === 'mugs');
+      S.character = other;
+      assert.deepStrictEqual(leftAtHome(), ['pen', 'bell']);
+      S.character = 'hero';
+      assert.deepStrictEqual(leftAtHome(), list);
+      /* unless a new entry needs the place */
+      S.character = other;
+      assert(togglePacked('fan'));
+      assert.deepStrictEqual(S.leftAtHome, ['pen', 'bell', 'fan']);
+
+      const load = (value) =>
+        loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, leftAtHome: value }) }).leftAtHome;
+      assert.deepStrictEqual(load(['pen', 'gone', 7, 'mugs']), ['mugs', 'pen']);
+      assert.strictEqual(load(Object.keys(WEAPONS.WEAP)).length, max);
+      for (const broken of [null, 5, 'mugs', {}]) assert.deepStrictEqual(load(broken), []);
+    } finally {
+      Object.assign(S, { character: 'hero', leftAtHome: [], achievements: [] });
+    }
   },
   'Dismissing: dismissed items do not come back that day, the other cards stay'() {
     startIdle();

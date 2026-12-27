@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.138] - 2026-12-27 05:17 UTC - Packliste für deine Waffen
+
+### Neu
+- Packliste: Lass vor einem Arbeitstag bis zu drei Waffen zu Hause, dann werden sie dir nicht angeboten. Du findest sie im Personalbüro unter „Arbeitstag“, sobald du sieben Waffen freigeschaltet hast. In der täglichen Schicht gilt sie nicht.
+
 ## [0.1.137] - 2026-12-27 05:13 UTC - Mitarbeitergespräch und Riesenmotte
 
 ### Neu
