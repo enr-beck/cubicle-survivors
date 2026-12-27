@@ -2863,7 +2863,7 @@ dd {
   /* above the weapons and boss bar, which need the whole width here */
   #roll {
     right: 14px;
-    bottom: 178px;
+    bottom: 146px;
   }
   #places {
     grid-template-columns: minmax(0, 1fr);
@@ -2892,7 +2892,7 @@ dd {
   /* above the bar of the boss, which needs the whole width here */
   #entrance {
     left: 14px;
-    bottom: 166px;
+    bottom: 138px;
   }
   #people img {
     height: 160px;
@@ -2931,63 +2931,130 @@ dd {
     height: 62px;
     grid-row: 1 / span 5;
   }
-  #clock {
-    font-size: 30px;
-    padding: 5px 10px 6px;
-  }
 }
-@media (max-width: 460px) {
-  #msg {
-    top: 172px;
-  }
-}
-/* Phones: badge without name and number, flatter sign */
+/* Phones: small displays, so that as much of the floor as possible stays visible. The badge has no name and
+   number, weapons and gear have no headings, sound is in the pause menu. */
 @media (max-width: 700px), (max-height: 480px) {
-  #badge {
-    width: 172px;
-    height: 62px;
-    margin-bottom: -12px;
-    border-radius: 10px;
+  #xp {
+    height: 12px;
+    border-width: 2px;
   }
-  #badge .strip {
-    height: 9px;
-    border-width: 0 0 2px;
-    border-radius: 7px 7px 0 0;
+  #top {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 10px;
+  }
+  #badge {
+    width: auto;
+    max-width: 160px;
+    height: 44px;
+    margin-bottom: 0;
+    border-width: 2px;
+    border-radius: 9px;
+    box-shadow: 0 3px 0 rgba(20, 10, 30, 0.35);
   }
   #badge img {
-    left: 4px;
-    top: 4px;
-    width: 46px;
-    height: 48px;
+    left: 2px;
+    top: 2px;
+    width: 36px;
+    height: 36px;
     border-width: 2px;
+    border-radius: 6px;
   }
   #badge > div:last-child {
-    padding: 4px 6px 0 55px;
+    padding: 3px 5px 0 43px;
   }
   #hp {
-    height: 22px;
+    height: 19px;
     border-width: 2px;
+    border-radius: 6px;
   }
   #hp b {
-    font-size: 15px;
+    font-size: 14px;
   }
   #badge p {
-    margin-top: 3px;
+    margin-top: 2px;
   }
   #lvl {
-    font-size: 16px;
+    font-size: 14px;
   }
-  :is(#owner, #kills) {
+  :is(#badge .strip, #kills, #snd, #marks b, #slots h3) {
     display: none;
   }
+  #clock {
+    min-width: 78px;
+    padding: 4px 6px 5px;
+    border-width: 3px;
+    border-radius: 9px;
+    font-size: 24px;
+    text-align: center;
+  }
+  #progress {
+    height: 28px;
+  }
+  #track {
+    top: 9px;
+    height: 10px;
+  }
+  #marks div {
+    width: 28px;
+    margin-left: -14px;
+  }
+  #marks span {
+    height: 28px;
+    border-width: 2px;
+    font-size: 18px;
+  }
+  #marks img {
+    width: 21px;
+    height: 21px;
+  }
+  .lineup #marks div {
+    top: 14px;
+    width: min(28px, 5.4%);
+    margin-left: max(-14px, -2.7%);
+  }
+  #msg {
+    top: 98px;
+    max-width: calc(100% - 20px);
+    padding: 5px 10px 2px;
+    font-size: 15px;
+    line-height: 1.2;
+    box-shadow: 0 3px 0 rgba(20, 10, 30, 0.35);
+  }
+  #slots {
+    --slot: min(30px, (100vw - 72px) / 8);
+    left: 10px;
+    bottom: 10px;
+    gap: 6px;
+    opacity: 0.8;
+  }
+  #slots section {
+    padding: 4px 6px 6px 4px;
+    background: rgba(20, 14, 28, 0.4);
+  }
+  #slots .row {
+    gap: 4px;
+  }
+  #slots .slot {
+    border-radius: 6px;
+  }
+  #slots b {
+    min-width: 14px;
+    font-size: 12px;
+    line-height: 14px;
+    border-radius: 4px;
+  }
   #boss {
-    grid-template-columns: 48px 1fr;
+    bottom: 60px;
+    grid-template-columns: 42px 1fr;
     gap: 2px 10px;
-    padding: 6px 12px 6px 8px;
+    padding: 5px 12px 5px 8px;
   }
   #boss img {
-    width: 48px;
-    height: 48px;
+    width: 42px;
+    height: 42px;
   }
   #boss strong {
     font-size: 19px;
@@ -2996,24 +3063,22 @@ dd {
     font-size: 14px;
   }
   #boss div {
-    height: 18px;
+    height: 16px;
+    border-width: 2px;
   }
 }
-@media (max-width: 700px) {
-  #boss {
-    bottom: 90px;
-  }
-  #top {
-    grid-template-columns: 1fr auto auto;
-    gap: 8px;
-    padding: 9px 10px;
-  }
-  #badge {
-    width: auto;
-    max-width: 172px;
+#pauseSound {
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+}
+/* Sound is only here where the button next to the clock is missing */
+@media (min-width: 701px) and (min-height: 481px) {
+  #pauseSound {
+    display: none;
   }
 }
-/* Phone in landscape: flat bar without times, so that the message does not lie on top of the player */
+/* Phone in landscape: everything at the top in one row, so that the message does not lie on top of the player */
 @media (max-height: 480px) {
   .foot {
     gap: 6px 14px;
@@ -3022,88 +3087,76 @@ dd {
   .foot button {
     min-height: 44px !important;
   }
+  #top {
+    grid-template-columns: 150px auto 1fr;
+    padding-inline: 14px;
+  }
+  /* between the clock and the pause button */
+  #progress {
+    position: absolute;
+    top: 27px;
+    left: 272px;
+    right: 82px;
+    width: auto;
+    max-width: 480px;
+    margin: 0;
+  }
+  #msg {
+    top: 68px;
+  }
+  #slots {
+    left: 14px;
+  }
+  /* above the weapons, next to the button for the dodge roll */
   #boss {
-    grid-template-columns: 38px 1fr;
-    bottom: 92px;
-    width: min(420px, calc(100% - 28px));
+    left: 14px;
+    grid-template-columns: 34px 1fr;
+    width: min(420px, calc(100% - 126px));
     padding-block: 4px;
+    transform: none;
   }
   #boss img {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
   }
   #boss span {
     display: none;
   }
   #boss div {
-    height: 14px;
-    border-width: 2px;
-  }
-  #top {
-    padding: 5px 14px;
-  }
-  #clock {
-    font-size: 28px;
-    padding: 4px 10px 5px;
-  }
-  #progress {
-    height: 26px;
-  }
-  #entrance {
-    bottom: 120px;
-    width: 104px;
-  }
-  #track {
-    top: 7px;
-  }
-  #marks div {
-    width: 26px;
-    margin-left: -13px;
-  }
-  #marks span {
-    height: 26px;
-    font-size: 17px;
-  }
-  #marks img {
-    width: 18px;
-    height: 18px;
-  }
-  .lineup #marks div {
-    width: min(26px, 5.4%);
-    margin-left: max(-13px, -2.7%);
-  }
-  #marks b {
-    display: none;
-  }
-  #msg {
-    top: 104px;
-  }
-}
-/* The button for the dodge roll sits next to the sign or above it */
-@media (max-width: 700px) and (max-height: 480px) {
-  #boss {
-    left: 14px;
-    width: min(420px, calc(100% - 118px));
-    transform: none;
+    height: 12px;
   }
   #roll {
-    bottom: 84px;
+    right: 20px;
+    bottom: 20px;
+  }
+  #entrance {
+    bottom: 118px;
+    width: 104px;
+  }
+}
+/* The bosses of the marathon need a row of their own here */
+@media (max-width: 760px) and (max-height: 480px) {
+  #progress.lineup {
+    position: relative;
+    inset: auto;
+    width: min(480px, calc(100% - 24px));
+    margin: 0 auto;
+  }
+  .lineup ~ #msg {
+    top: 98px;
   }
 }
 /* Next to the weapons there is just enough room for the sign, above them it would be too close to the player */
 @media (min-width: 640px) and (max-height: 480px) {
   #boss {
-    left: 422px;
+    left: 316px;
     right: 112px;
-    bottom: 14px;
+    bottom: 10px;
     width: auto;
     max-width: 420px;
-    transform: none;
   }
-}
-@media (min-width: 640px) and (max-width: 700px) and (max-height: 480px) {
-  #boss {
-    right: 14px;
+  #entrance {
+    bottom: 64px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

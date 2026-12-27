@@ -4,6 +4,13 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.140] - 2026-12-27 05:29 UTC - More of the floor on phones
+
+### Changed
+- Phones: hints are a narrow strip at the top and no longer cover the middle of the picture. ([#140](https://github.com/enr-beck/cubicle-survivors/pull/140))
+- Phones: health, clock, the bar with the bosses, weapons and gear take up less room. In landscape everything at the top fits in one row. ([#140](https://github.com/enr-beck/cubicle-survivors/pull/140))
+- Phones: you now switch the sound on and off in the pause menu. ([#140](https://github.com/enr-beck/cubicle-survivors/pull/140))
+
 ## [0.1.139] - 2026-12-27 05:26 UTC - Long titles on phones
 
 ### Fixed
