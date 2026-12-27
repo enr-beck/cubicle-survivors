@@ -1,11 +1,12 @@
 /* Effects for the mood: particles, glow, light in the room, trails and steam. They never show anything
    you need for playing, and can be reduced or turned off in the settings. */
-import { TAU, sin, cos, min, max, exp, abs, floor, hypot, clamp, ceil } from '../util.js';
+import { TAU, sin, cos, min, max, exp, abs, floor, hypot, ceil } from '../util.js';
 import { g, calm, cam, shaking, W, Z } from '../canvas.js';
 import { game } from '../state.js';
 import { putPiece } from './sprites.js';
 import { allEffects, someEffects } from './level.js';
 import { LAMPS } from '../game/map.js';
+import { daylight, drawSun } from './daylight.js';
 
 const canvas = (w, h) => {
   const c = document.createElement('canvas');
@@ -254,47 +255,6 @@ const LAMP = {
   executive: '#ffe6bc',
   carpark: '#dfeaf0',
 };
-/* Colour that tints the picture towards the evening: afternoon, sunset, dusk */
-const EVENING = {
-  office: [
-    [255, 255, 255],
-    [255, 208, 190],
-    [166, 134, 178],
-  ],
-  server: [
-    [255, 255, 255],
-    [214, 218, 250],
-    [150, 146, 200],
-  ],
-  canteen: [
-    [255, 255, 255],
-    [255, 212, 178],
-    [178, 138, 168],
-  ],
-  mailroom: [
-    [255, 255, 255],
-    [250, 212, 190],
-    [158, 142, 188],
-  ],
-  archive: [
-    [255, 255, 255],
-    [240, 226, 220],
-    [196, 180, 208],
-  ],
-  executive: [
-    [255, 255, 255],
-    [255, 210, 182],
-    [172, 138, 182],
-  ],
-  carpark: [
-    [255, 255, 255],
-    [232, 226, 236],
-    [176, 168, 204],
-  ],
-};
-/* No evening sun reaches these floors */
-const WINDOWLESS = ['server', 'archive', 'carpark'];
-
 /* Lights of this frame: x, y, radius, colour, strength */
 let lights = [];
 export const light = (x, y, r, color, a = 0.4) => {
@@ -362,16 +322,12 @@ function cone(color) {
   return (cones[color] = c);
 }
 
-/* Progress of the evening from 0 to 1 */
-const evening = () => clamp((game.T - 240) / 300, 0, 1);
-const mix = (a, b, q) => a.map((v, i) => v + (b[i] - v) * q);
-
 const map = canvas(1, 1),
   m = map.getContext('2d');
 const SCALE = 0.17;
 
 /* All light at once, after the figures: first darken where no light falls, then make things glow.
-   Returns false if the simple dusk should be drawn instead. */
+   Returns false if the simple tint should be drawn instead. */
 export function drawLight(a, b, t) {
   if (!allEffects()) return false;
   g.save();
@@ -386,7 +342,7 @@ export function drawLight(a, b, t) {
   return true;
 }
 function paintLight(a, b, t) {
-  const n = evening(),
+  const { tint, evening, dim, sun } = daylight(game.place, game.T),
     dark = game.ev?.k === 'dark',
     left = cam.x - a - 12,
     top = cam.y - b - 12,
@@ -402,50 +358,52 @@ function paintLight(a, b, t) {
     for (let i = floor(left / LAMPS.x); i <= (left + w) / LAMPS.x + 1; i++)
       for (let j = floor(top / LAMPS.y); j <= (top + h) / LAMPS.y + 1; j++)
         lamps.push([i * LAMPS.x, j * LAMPS.y]);
-  if (n) {
-    const [day, sunset, dusk] = EVENING[game.place],
-      c = n < 0.45 ? mix(day, sunset, n / 0.45) : mix(sunset, dusk, (n - 0.45) / 0.55);
-    map.width = ceil(w * SCALE);
-    map.height = ceil(h * SCALE);
-    m.setTransform(SCALE, 0, 0, SCALE, -left * SCALE, -top * SCALE);
-    m.fillStyle = `rgb(${c.map(floor)})`;
-    m.fillRect(left, top, w, h);
-    m.globalCompositeOperation = 'lighter';
-    if (!WINDOWLESS.includes(game.place)) sunbeams(left, top, w, h, sin(n * TAU * 0.5));
-    m.globalAlpha = 0.42 * n;
+  map.width = ceil(w * SCALE);
+  map.height = ceil(h * SCALE);
+  m.setTransform(SCALE, 0, 0, SCALE, -left * SCALE, -top * SCALE);
+  m.fillStyle = `rgb(${tint})`;
+  m.fillRect(left, top, w, h);
+  m.globalCompositeOperation = 'lighter';
+  if (sun) drawSun(m, left, top, w, h, sun, 0.2 * sun.strength);
+  if (dim) {
+    m.globalAlpha = 0.42 * dim;
     for (const [x, y] of lamps) m.drawImage(spot(color), x - 290 + swing, y - 220, 580, 440);
-    m.globalAlpha = 0.3 * n;
+    m.globalAlpha = 0.3 * dim;
     m.drawImage(spot('#ffffff'), cam.x - 170, cam.y - 150, 340, 300);
     for (const [x, y, r, c, q] of lights) {
-      m.globalAlpha = min(1, q * 1.5) * n;
+      m.globalAlpha = min(1, q * 1.5) * dim;
       m.drawImage(spot(c), x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
     }
     m.globalAlpha = 1;
-    m.globalCompositeOperation = 'source-over';
-    g.save();
-    g.globalCompositeOperation = 'multiply';
-    g.drawImage(map, left, top, w, h);
-    g.restore();
   }
+  m.globalCompositeOperation = 'source-over';
+  g.save();
+  g.globalCompositeOperation = 'multiply';
+  g.drawImage(map, left, top, w, h);
+  g.restore();
   g.save();
   g.globalCompositeOperation = 'lighter';
-  if (n && n < 1 && !WINDOWLESS.includes(game.place)) {
+  if (sun) {
+    /* the sun also brightens what it falls on, multiplying alone cannot do that */
+    m.clearRect(left, top, w, h);
     /* reddish glow, otherwise the carpet just turns green in the evening light */
-    g.globalAlpha = 0.1 * sin(n * TAU * 0.5);
-    g.fillStyle = '#ff6a3c';
-    g.fillRect(left, top, w, h);
+    m.fillStyle = `rgba(255,106,60,${0.1 * sin(evening * TAU * 0.5)})`;
+    m.fillRect(left, top, w, h);
+    m.globalCompositeOperation = 'lighter';
+    drawSun(m, left, top, w, h, sun, 0.3 * sun.strength);
+    g.drawImage(map, left, top, w, h);
   }
   for (const [x, y] of lamps) {
     g.save();
     g.translate(x, y - 300);
     g.transform(1, 0, swing / 300, 1, 0, 0);
-    g.globalAlpha = 0.2 + 0.2 * n;
+    g.globalAlpha = 0.2 + 0.2 * evening;
     g.drawImage(cone(color), -200, 0, 400, 340);
     g.restore();
     dust(x + swing * 0.7, y, t);
   }
   for (const [x, y, r, c, q] of lights) {
-    g.globalAlpha = q * (0.75 + 0.25 * n);
+    g.globalAlpha = q * (0.75 + 0.25 * evening);
     g.drawImage(spot(c), x - r, y - r, r * 2, r * 2);
   }
   for (const q of game.bits)
@@ -479,23 +437,6 @@ export function drawGlowMap(c, w, h) {
     if (o.k === 'bang') add(o.x, o.y, 190, '#ffd98a', 0.8 * (1 - o.t / o.n));
     else if (o.k === 'promotion')
       add(game.p.x, game.p.y - 14, 130, '#ffd94a', 0.5 * (1 - o.t / o.n));
-}
-
-/* Low sun through the slats of the windows */
-function sunbeams(left, top, w, h, strength) {
-  m.fillStyle = '#ff9a3c';
-  m.globalAlpha = 0.3 * strength;
-  for (let i = floor((left - h) / 620) - 1; i <= (left + w + h) / 620 + 1; i++)
-    for (let k = 0; k < 4; k++) {
-      const x = i * 620 + k * 62;
-      m.beginPath();
-      /* the stripes are fixed in the room, even when the picture moves */
-      m.moveTo(x - top * 0.55, top);
-      m.lineTo(x + 36 - top * 0.55, top);
-      m.lineTo(x + 36 - (top + h) * 0.55, top + h);
-      m.lineTo(x - (top + h) * 0.55, top + h);
-      m.fill();
-    }
 }
 
 /* Dust floating through the cone of light */
