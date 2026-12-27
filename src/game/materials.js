@@ -4,7 +4,7 @@ import { TAU, cos, hypot, rnd, sin } from '../util.js';
 import { BOSS_FINDS, ELITE_FINDS, FIND, FINDS, STAMP_STRESS } from '../data/materials.js';
 import { PLACES } from '../data/days.js';
 import { S, save } from '../save.js';
-import { game } from '../state.js';
+import { extraMaterial, game } from '../state.js';
 import { sfx } from '../sound.js';
 import { texts } from '../i18n.js';
 import { txt } from './combat.js';
@@ -72,7 +72,8 @@ function bossFinds({ role, x, y }) {
   }
   if (!BOSS_FINDS[role] || game.bossFinds.includes(role)) return;
   game.bossFinds.push(role);
-  collect(PLACES[game.place].material, BOSS_FINDS[role], x, y - 60);
+  const more = role === 'printer' ? extraMaterial() : 0;
+  collect(PLACES[game.place].material, BOSS_FINDS[role] + more, x, y - 60);
   const stamps = STAMP_STRESS.filter((n) => game.stress >= n).length;
   if (role === 'manager' && stamps) collect('goldstamp', stamps, x, y - 90);
 }
