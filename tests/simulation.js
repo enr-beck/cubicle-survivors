@@ -3,9 +3,14 @@
                             [--day 0|1|2] [--stress 0-8] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
+<<<<<<< HEAD
                             [--leave pen,bell,mop] [--boss turns|first|second]
+=======
+                            [--boss turns|first|second|appraisal|...]
+>>>>>>> origin/main
                             [--file src/main.js] [--processes 2] [--output text|json]
-   --boss first or second always brings the same one of two bosses that take turns, see alternates in src/data/days.js.
+   --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.js.
+   With --boss appraisal only this one comes instead of its counterpart.
    --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
@@ -46,6 +51,8 @@ const DEFAULTS = {
   processes: String(Math.min(4, Math.max(1, os.cpus().length >> 1))),
   output: 'text',
 };
+/* everyone who comes in turn with another boss */
+const SECOND = Object.values(PLACES).flatMap((o) => Object.values(o.alternates || {}));
 const ALLOWED = {
   bot: ['smart', 'random'],
   place: Object.keys(PLACES),
@@ -55,7 +62,7 @@ const ALLOWED = {
   weapons: ['all', 'start'],
   goal: ['none', ...Object.keys(GOALS)],
   tier: ['0', ...TIERS.map((_, i) => String(i + 1))],
-  boss: ['turns', 'first', 'second'],
+  boss: ['turns', 'first', 'second', ...SECOND],
   mode: ['day', 'marathon'],
   output: ['text', 'json'],
 };
@@ -124,8 +131,15 @@ async function runPart(o) {
       achievements:
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
+<<<<<<< HEAD
     if (o.boss !== 'turns') test.S.alternate = { [o.place]: o.boss === 'second' };
     test.S.leftAtHome = parseLeave(o.leave);
+=======
+    if (o.boss !== 'turns')
+      test.S.alternate = Object.fromEntries(
+        SECOND.map((k) => [k, o.boss === 'second' || o.boss === k]),
+      );
+>>>>>>> origin/main
     test.S.materials = {};
     test.S.tiers = { [CHARACTERS[o.character].w]: +o.tier };
     const { won, seconds, goal, beaten } =

@@ -311,3 +311,12 @@ export function solid(o) {
   if (!o.roll) for (const q of game.tapes) if (q.warn <= 0 && pushOut(o, q)) hit = q;
   return hit;
 }
+
+/* Can the player walk there in a straight line without bumping into anything? */
+export function clearWay(x, y) {
+  const { p } = game,
+    n = max(1, floor(hypot(x - p.x, y - p.y) / 12));
+  for (let i = 1; i <= n; i++)
+    if (solid({ x: p.x + ((x - p.x) * i) / n, y: p.y + ((y - p.y) * i) / n, r: p.r })) return false;
+  return true;
+}
