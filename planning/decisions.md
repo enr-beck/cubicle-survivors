@@ -129,10 +129,10 @@ Enrico commissioned it on 2026-12-27. The number of weapons, where it counts and
 - **Difficulty:** The normal day gets a little easier. Without purchases, the smart bot won 105 of 200 runs before, 125 of 200 with one dismissal.
 
 ## Upgrades in the office shop
-- **Ten levels where it fits** (Enrico, 2026-12-26): nine of the 14 upgrades. For Works council, Veto, Sick note, Reserved desk and Flexitime the effect cannot be divided further, and more of it would make the game much easier.
+- **Ten levels where it fits** (Enrico, 2026-12-26): nine of the first 14 upgrades, and six of the [seven for weapon values and material](#seven-upgrades-for-weapon-values-and-material). For Works council, Veto, Sick note, Reserved desk and Flexitime the effect cannot be divided further, and more of it would make the game much easier.
 - **Smaller steps, same maximum:** Seat cushion 40 health, Reading glasses 20% damage, Training course 6% experience, Dismissal protection 0.1 seconds. Soft insoles now give 10 instead of 9% speed.
 - **Higher maximum:** Pay rise 60 instead of 30%, Magnetic name tag 50 instead of 20%, Meal vouchers 50 instead of 30%, Thermos flask 0.5 instead of 0.2 health per second (Enrico, 2026-12-26: 0.2 was too weak).
-- **Prices by benefit** (Enrico, 2026-12-26): around €180 per percentage point that the bot wins more often with the upgrade maxed, €25,400 in total. Every level costs more than the previous one.
+- **Prices by benefit** (Enrico, 2026-12-26): around €180 per percentage point that the bot wins more often with the upgrade maxed, €25,400 in total for the first 14, €29,200 with the seven newer ones. Every level costs more than the previous one.
 - **Time to the maximum:** Enrico wants more than 15 wins. With €680 per win on the normal day and the pay rise along the way, it is around 29 there. Anyone who wins all floors and workdays in turn needs around 17. Losses, achievements and performance targets are not included.
 
 Measured in 1,200 runs with the smart bot and the office clerk at the end of quarter in the open-plan office. In each run, every upgrade was maxed with a probability of one half, the bot won 65%. The standard error is 2.7 percentage points, so the order of close values is chance. The Thermos flask was measured in 600 further runs after it was strengthened, with a standard error of 3.9. All values date from before the dodge roll. Measure again with `node tests/simulation.js --rounds 600 --day 2 --upgrades random`.
@@ -179,6 +179,35 @@ Smart bot, clerk, all upgrades, end of quarter, stress 5, 60 runs each. Together
 | After | 37 | 23 | 16 | 12 |
 
 Measured with the dodge roll, before the floors became harder and before these effects, in 400 runs at the end of quarter in the open-plan office at stress 2 with `--upgrades random`. The standard error is 4.8 percentage points: Dismissal protection +14.5, Seat cushion +13.4, Sick note +12.6, Reading glasses +12.4, Reserved desk +12.0, Soft insoles +7.7, Magnetic name tag +6.6, Meal vouchers +5.9, Flexitime +5.1, Training course +4.5, Thermos flask +3.0, Veto +0.2.
+
+### Seven upgrades for weapon values and material
+Several values could not be improved in the shop at all. Claude suggested seven upgrades for them, Enrico wanted all of them (2026-12-27). Names, values and prices are suggestions by Claude.
+
+- **First values were too strong:** 0.5% critical hits, 1.5% damage to bosses, 1% area reach and 0.5% recharge time per level. At stress 8 the bot won 76 of 100 runs with the seven upgrades and 48 of 100 without. Stress 8 is meant to challenge fully developed saves, so these four became weaker.
+- **Requisition slip:** two levels, each brings one more piece of material from the 12:00 boss. Ten levels would have meant eight without any effect. It hangs on that boss, because the find spots would make quitting early worthwhile.
+- **Sharp elbows and Deadline extension** hardly help the bot. The knockback protects humans who are cornered, and the duration only counts for laser, puddles, plants and paint. They are therefore the cheapest.
+- **Decimals:** Recharge time and area reach show one decimal place on the pause screen and in the sidebar, otherwise one level would be invisible.
+
+Measured on 2026-12-27 with the clerk, all 14 older upgrades, end of quarter and stress 7, 160 runs each in the open-plan office and the server room. Each of the six was maxed in every second run, at three times its first strength, so that small effects stand out from chance. The measured column is the average of both floors divided by three, with a standard error of about 1.6 percentage points. The next one is scaled to the values built in, assuming that the benefit grows evenly:
+
+| Upgrade | First values, measured | Built in, per level | Benefit, estimated | Total price |
+|---|---|---|---|---|
+| Fast-track folder | +5.0 | 0.3% recharge time | +3.0 | €500 |
+| Floor plan | +4.3 | 0.5% area reach | +2.1 | €400 |
+| Lucky penny | +3.6 | 0.3% critical hits | +2.2 | €400 |
+| Public speaking course | +3.5 | 1% damage to bosses | +2.3 | €400 |
+| Deadline extension | +0.9 | 2% effect duration | +0.9 | €300 |
+| Sharp elbows | -0.8 | 3% knockback | none | €300 |
+| Requisition slip | does not help with winning | 1 piece of material | not measured | €1,500 |
+
+Clerk, end of quarter, stress 8, tier III, open-plan office, 100 runs each, all upgrades. The standard error of the difference is 7 percentage points:
+
+| | Without the seven | With the seven |
+|---|---|---|
+| First values, on version 0.1.135 | 48 | 76 |
+| Built in, on version 0.1.138 | 43 | 62 |
+
+So fully developed saves have it noticeably easier at stress 8, but still lose more than a third of the runs. If that is too easy for Enrico, stress 8 is the place to adjust.
 
 ### Earlier measurements
 From before the ten levels, the eight newer upgrades came with version 0.1.44. The first draft was stronger:
@@ -911,6 +940,8 @@ This is how often the smart bot managed the target and the day, measured with th
 | Never below 70% health | 7 of 60 | 43 of 60 |
 | Final boss before 17:45 | 14 of 60 | 40 of 60 |
 | Promote 4 weapons | 22 of 60 | 27 of 60 |
+
+With all 21 upgrades on version 0.1.138 (2026-12-27, 40 runs each, in the order of the table): 35, 36, 33, 28 and 30 of 40, so 70 to 90%. That is above the 50 to 70% aimed for. How much of it comes from the seven newer upgrades was not measured, the cards when levelling up changed in between too. The limits are unchanged, stricter ones are still to be measured.
 
 Apart from "Never below 70% health", the "Without upgrades" column dates from before dismissing, which makes all runs a little easier. The right column applies with the ten levels, but except for "Never below 70% health" still with the weaker Thermos flask (there it was 33 of 60 with it). Before, it was 42, 31, 46, 38 and 35 of 60, the limits stay. With the eight newer upgrades, two targets became stricter: at most 2 pieces of gear succeeded in 55 of 60 runs, never below 50% health in 53 of 60. Rejected: at most one weapon (8 of 60 with the first six upgrades). Measure again with `node tests/simulation.js --goal weapons --upgrades all`.
 

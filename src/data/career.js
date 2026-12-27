@@ -281,6 +281,13 @@ export const UPGRADES = {
   course: { i: 'certificate', p: rising(1200, 10), n: 0.6 },
   protection: { i: 'shield', p: rising(700, 10), n: 0.01 },
   vouchers: { i: 'voucher', p: rising(900, 10), n: 5 },
+  penny: { i: 'penny', p: rising(400, 10), n: 0.3 },
+  rhetoric: { i: 'rhetoric', p: rising(400, 10), n: 1 },
+  extension: { i: 'extension', p: rising(300, 10), n: 2 },
+  requisition: { i: 'requisition', p: rising(1500, 2), n: 1 },
+  elbows: { i: 'elbow', p: rising(300, 10), n: 3 },
+  floorplan: { i: 'floorplan', p: rising(400, 10), n: 0.5 },
+  binder: { i: 'quickfolder', p: rising(500, 10), n: 0.3 },
 };
 /* Thermos flask: below this share of health it heals twice as much */
 export const LOW_HEALTH = 0.3;
