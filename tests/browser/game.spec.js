@@ -487,11 +487,11 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       s.p.xp = 0;
       if (window.test.s.state === 'level') decline();
     });
-    await expect(page.locator('#marks img')).toHaveCount(22);
+    await expect(page.locator('#marks img')).toHaveCount(25);
     await readable('#hud');
     await page.evaluate(() => {
       const { s, finish } = window.test;
-      s.marathon.beaten = 22;
+      s.marathon.beaten = 25;
       finish(true);
     });
     await readable('#end', texts.marathon.won);
@@ -500,7 +500,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#back'));
     await press(page.locator('#toMarathon'));
     await readable('#marathon', texts.marathon.all('0:0').slice(0, 5));
-    await expect(page.locator('#lineup .done')).toHaveCount(22);
+    await expect(page.locator('#lineup .done')).toHaveCount(25);
   });
 
 test('The changelog screen shows the versions in the selected language', async ({

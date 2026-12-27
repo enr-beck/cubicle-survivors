@@ -48,6 +48,7 @@ import {
   FOE,
   COFFEE,
   DOG,
+  FORKLIFT,
   ARCHIVIST,
   ATTENDANT,
   COMPANY_CAR,
@@ -59,9 +60,11 @@ import {
   SHRED,
   SNEEZE,
   SORTER,
+  TANGLE,
   TAPE,
   TREAT,
   TUBE,
+  VENDING,
   VIRUS,
 } from '../data/foes.js';
 import { ROLL } from '../data/days.js';
@@ -229,10 +232,10 @@ function drawHoles(e, t) {
     light(q.x, q.y, 80, '#8fdcff', 0.5 * k);
   }
 }
-/* Where the guard dog is about to leap, with an arrow at the end */
-function drawLeap({ x, y, r, leap: q }) {
+/* Where the guard dog is about to leap or the forklift to charge, with an arrow at the end */
+function drawLeap({ k: kind, x, y, r, leap: q }) {
   if (q.a === null) return;
-  const k = 1 - max(0, q.t) / DOG.leap.warn;
+  const k = 1 - max(0, q.t) / (kind === 'forklift' ? FORKLIFT.ram : DOG.leap).warn;
   g.save();
   g.translate(x, y);
   g.rotate(q.a);
@@ -284,11 +287,20 @@ function drawBark(e, t) {
     }
   g.restore();
 }
-/* Everything the bosses at 12:00 and 15:00 announce, also visible during a power cut */
+/* What the bosses at 12:00 and 15:00 announce, also visible during a power cut */
 function drawMailroomMarks(e, t) {
   if (e.under > 0) drawHoles(e, t);
   if (e.leap) drawLeap(e);
   if (e.bark > 0) drawBark(e, t);
+  if (e.fall > 0) {
+    const { length, half, warn } = VENDING.fall;
+    drawStrip(e.x, e.y, e.ang, length, half, 1 - e.fall / warn);
+  }
+}
+/* Where a crate of the forklift is about to land */
+function drawCrateMark(q) {
+  const { w, h, warn } = FORKLIFT.crate;
+  if (q.t > 0) drawMark(q.x, q.y - h / 2, w + 6, h * 0.7, 1 - q.t / warn);
 }
 /* Where a fragile parcel is about to land */
 function drawFragileMark(q) {
@@ -1270,6 +1282,111 @@ function drawDeadline(q, a, b) {
   }
   g.restore();
 }
+/* Strip on the floor that fills up until the impact, k runs from 0 to 1 */
+function drawStrip(x, y, a, length, half, k) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  g.fillStyle = '#dc3a35';
+  g.globalAlpha = 0.3;
+  g.fillRect(0, -half, length, half * 2);
+  g.fillRect(0, -half, length * k, half * 2);
+  g.globalAlpha = 0.95;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 3;
+  g.strokeRect(0, -half, length, half * 2);
+  g.restore();
+}
+/* Arm of the cable tangle: lies on its strip until it lashes out. The plug at its end shows how far it reaches. */
+const ARM_COLORS = ['#ffd94a', '#dc3a35', '#5cae5a', '#3d6fd0'];
+function drawArm(q, t) {
+  const { warn, last, length, half } = TANGLE.arm,
+    on = q.t <= 0,
+    out = on ? 1 : 0.25 + 0.2 * (1 - q.t / warn),
+    end = (length - 14) * out,
+    color = ARM_COLORS[floor(q.ph) % ARM_COLORS.length],
+    pt = [];
+  if (!on) drawStrip(q.x, q.y, q.a, length, half, 1 - q.t / warn);
+  for (let i = 0; i <= 14; i++) {
+    const k = i / 14,
+      swing =
+        on && !calm ? sin(k * 9 - t * 45 + q.ph) * half * 0.7 : sin(k * 7 + q.ph) * half * 0.45;
+    pt.push([30 + (end - 30) * k, swing * min(1, k * 4)]);
+  }
+  g.save();
+  g.globalAlpha = on ? min(1, (1 + q.t / last) * 4) : 1;
+  g.translate(q.x, q.y);
+  g.rotate(q.a);
+  g.lineCap = g.lineJoin = 'round';
+  if (on) {
+    g.save();
+    g.globalAlpha *= 0.35;
+    line(g, [pt[0], [end, 0]], half * 2, '#fff');
+    g.restore();
+  }
+  line(g, pt, 14);
+  line(g, pt, 8.5, color);
+  line(g, pt, 2, 'rgba(255,255,255,.5)');
+  g.translate(...pt.at(-1));
+  g.lineWidth = 3;
+  g.strokeStyle = INK;
+  for (const v of [-6, 3]) box(g, 9, v, 12, 4, 1, '#c7d0dc');
+  box(g, -6, -10, 17, 20, 4, '#4b4562');
+  g.restore();
+}
+/* Cable around the player until they get free, front: the part before them */
+function drawTied(p, y, front) {
+  g.save();
+  g.lineCap = 'round';
+  for (const [i, color] of ['#ffd94a', '#3d6fd0', '#dc3a35'].entries())
+    for (const [w, c] of [
+      [10, INK],
+      [5.5, color],
+    ]) {
+      g.lineWidth = w;
+      g.strokeStyle = c;
+      g.beginPath();
+      g.ellipse(
+        p.x,
+        y - 9 - i * 9,
+        20 - i,
+        7,
+        i % 2 ? 0.12 : -0.12,
+        front ? 0 : PI,
+        front ? PI : TAU,
+      );
+      g.stroke();
+    }
+  g.restore();
+}
+/* How far the vending machine has toppled over: 0 stands, 1 lies on the floor */
+const TOPPLE = 0.24;
+const toppled = ({ fall }) =>
+  fall === undefined
+    ? 0
+    : fall > 0
+      ? clamp(1 - fall / TOPPLE, 0, 1) ** 2
+      : clamp((VENDING.fall.last + fall) / TOPPLE, 0, 1);
+const CAN_COLORS = ['#dc3a35', '#ffb52e', '#5cae5a', '#3d6fd0'];
+/* Can rolling on its side: it lies across its way, the print runs over it */
+function drawCan(q, t) {
+  const { r } = VENDING.can,
+    turn = calm ? 0.5 : (t * 2.6 + q.look * 0.3) % 1;
+  g.save();
+  g.translate(q.x, q.y);
+  g.rotate(atan2(q.vy, q.vx));
+  g.lineWidth = 3;
+  g.strokeStyle = INK;
+  box(g, -r + 1, -r - 3, r * 2 - 2, r * 2 + 6, 4, '#c7d0dc');
+  g.fillStyle = CAN_COLORS[q.look % CAN_COLORS.length];
+  g.fillRect(-r + 2.5, -r + 1, r * 2 - 5, r * 2 - 2);
+  g.globalAlpha = sin(turn * PI);
+  g.fillStyle = '#fff';
+  g.fillRect(-r + 3 + turn * (r * 2 - 11), -r + 1, 5, r * 2 - 2);
+  g.globalAlpha = 0.45;
+  g.fillRect(-r * 0.35, -r - 1, 3, r * 2 + 2);
+  g.restore();
+}
 /* Red area in front of a boss that is about to charge */
 function drawCharge(o) {
   g.save();
@@ -1815,6 +1932,8 @@ export function draw(t) {
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const q of game.brews) drawBrew(q, t);
+  for (const q of game.arms) if (q.t > 0) drawArm(q, t);
+  for (const q of game.crates) drawCrateMark(q);
   if (!gloomy) for (const q of game.treats) drawTreat(q, t);
   if (!gloomy && game.find) drawFind(game.find, t);
   for (const q of game.tapes) if (q.warn > 0) drawTape(q);
@@ -1905,6 +2024,7 @@ export function draw(t) {
   }
   for (const q of game.fragile) if (q.t <= 0) L.push([q.y + 16, 9, q]);
   for (const q of game.strays) L.push([q.y, 10, q]);
+  for (const q of game.crates) if (q.t <= 0) L.push([q.y, 17, q]);
   for (const q of game.tapes) if (q.warn <= 0) L.push([q.y - q.h / 2, 16, q]);
   for (const q of game.lanterns) L.push([q.y + 40, 11, q]);
   for (const q of cars) L.push([q.y + 21, 12, q]);
@@ -1926,7 +2046,7 @@ export function draw(t) {
     for (const [y, k, o] of L)
       if (k === 1) putShadow(furnitureAt(o), o.x, o.y - 3);
       else if (k === 3 && !o.roll) putShadow(game.p.k, o.x, y, o.fx, 1, S.looks.outfit);
-      else if (k === 2 && !o.f.fly && !(o.under > 0) && !(o.hide > 0))
+      else if (k === 2 && !o.f.fly && !(o.under > 0) && !(o.hide > 0) && !toppled(o))
         putShadow(o.look || o.k, o.x, y - 2, facing(o) * (o.size || 1), o.size || 1);
   }
   for (const [y, k, o] of L) {
@@ -1966,6 +2086,11 @@ export function draw(t) {
         g.globalAlpha = 1;
         furnitureEffects(k, o.x, o.y, t);
       }
+    } else if (k === 17) {
+      /* wobbles before it breaks apart */
+      const left = FORKLIFT.crate.last + o.t;
+      shade(o.x, y - 4, 30);
+      put('palletbox', 0, o.x, y + 3, left < 1 && !calm ? sin(t * 40) * 0.05 : 0);
     } else if (k === 16) {
       drawTape(o);
     } else if (k === 14) {
@@ -2061,7 +2186,7 @@ export function draw(t) {
       shade(o.x, y, o.r * 0.95);
       if (o.tele > 0 || o.windup > 0) drawCharge(o);
       if (o.race > 0 || (o.dash > 0 && !o.f.boss)) trail(o, '#fff', () => {});
-      const j = o.tele > 0 ? rnd(-3, 3) : 0,
+      const j = o.tele > 0 || o.fall > TOPPLE ? rnd(-3, 3) : 0,
         size = o.size || 1;
       const pose = [
         f,
@@ -2071,6 +2196,14 @@ export function draw(t) {
         facing(o) * size,
         (1 + abs(w) * 0.03) * rise * size,
       ];
+      const lying = toppled(o);
+      if (lying) {
+        /* it turns around its feet until it points along the strip */
+        pose[1] = o.x + cos(o.ang) * 20 * lying;
+        pose[2] = y - (y - o.y - sin(o.ang) * 20) * lying;
+        pose[3] = atan2(cos(o.ang), -sin(o.ang)) * lying;
+        pose[5] = 1 + 0.12 * lying;
+      }
       if (o.steam > 0 || o.puff > 0) drawSteam(o, t);
       if (o.role === 'copier' && o.aim) {
         g.globalAlpha = 0.25 + 0.5 * (1 - o.act / COPY.warn);
@@ -2148,6 +2281,7 @@ export function draw(t) {
       shade(o.x, y, 15);
       drawRing(o, y);
       const f = frameAt(o.walk || null, !calm && blinks(t));
+      if (o.tied > 0) drawTied(o, y, false);
       if (o.roll) drawRoll(o, y);
       else if (!(o.inv > 0 && !o.door && o.hurt <= 0 && floor(t * 18) % 2 && !calm))
         put(
@@ -2161,6 +2295,7 @@ export function draw(t) {
           o.hurt > 0.1 ? 'white' : '',
           S.looks.outfit,
         );
+      if (o.tied > 0) drawTied(o, y, true);
       if (o.clamped > 0) putMid('clamp', o.x, y + 1, 0, 0.8);
     }
   }
@@ -2171,6 +2306,13 @@ export function draw(t) {
     if (q.t < 0.3) put('ladle', 0, q.x, q.y + 12 - (q.t / 0.3) * 260, 0.2);
   for (const q of game.brews) if (q.t > 0) drawPour(q);
   for (const e of game.foes) if (e.jet) drawJet(e, t);
+  for (const q of game.arms) if (q.t <= 0) drawArm(q, t);
+  for (const q of game.crates)
+    if (q.t > 0 && q.t < 0.35) put('palletbox', 0, q.x, q.y + 3 - (q.t / 0.35) * 300, q.t);
+  for (const q of game.cans) {
+    shade(q.x, q.y + 11, 14);
+    drawCan(q, t);
+  }
   for (const [q, left, k] of [
     ...chutes.map((q) => [q, chuteWait(q), 'express']),
     ...game.fragile.map((q) => [q, q.t, 'fragile']),
@@ -2335,6 +2477,9 @@ export function draw(t) {
     for (const q of chutes) if (chuteWait(q) < CHUTE.warn) drawChute(q);
     if (game.scan) drawScan(game.scan);
     for (const q of game.fragile) drawFragileMark(q);
+    for (const q of game.crates) drawCrateMark(q);
+    for (const q of game.arms) drawArm(q, t);
+    for (const q of game.cans) drawCan(q, t);
     for (const e of game.foes) {
       if (e.inhale) drawSneezeMark(e);
       if (e.tele > 0) drawCharge(e);

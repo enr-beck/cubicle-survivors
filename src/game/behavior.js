@@ -20,17 +20,23 @@ import {
   turnShield,
   watch,
 } from './colleagues.js';
-import { dishwasherAttack, guestStep, queueFollow, queueMove } from './canteen-bosses.js';
+import {
+  dishwasherAttack,
+  guestStep,
+  queueFollow,
+  queueMove,
+  vendingAttack,
+} from './canteen-bosses.js';
 import { carry, sorterAttack } from './mailroom.js';
 import { companyCarMove } from './carpark.js';
 import { attendantAttack, paystationAttack } from './carpark-bosses.js';
 import { archivistAttack } from './archive.js';
 import { privacyAttack, rollshelfAttack } from './archive-bosses.js';
 import { marbleFactor, revolve } from './executive.js';
-import { dogMove, tubeAttack } from './mailroom-bosses.js';
+import { dogMove, forkliftMove, tubeAttack } from './mailroom-bosses.js';
 import { golfMove, shredderAttack } from './executive-bosses.js';
 import { coffeeAttack } from './office-bosses.js';
-import { cabinetAttack, hackerAttack } from './server-bosses.js';
+import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.js';
 import { FADE, frozen } from './fan.js';
 import { near, rim, spawn, hit, hurt, shoot } from './combat.js';
 import { burst } from './debris.js';
@@ -228,6 +234,8 @@ export function brain(e, dt) {
   }
   if (e.k === 'coffeemaker' && !coffeeAttack(e, a, dt)) v = 0;
   if (e.k === 'cabinet') cabinetAttack(e, a);
+  if (e.k === 'tangle' && !tangleAttack(e, a, dt)) v = 0;
+  if (e.k === 'vending' && !vendingAttack(e, a, dt)) v = 0;
   if (e.k === 'dishwasher' && !dishwasherAttack(e, a, dt)) v = 0;
   if (e.k === 'queue') [a, v] = queueMove(e, a, v, d, dt);
   if (e.k === 'shredder' && !shredderAttack(e, a, dt)) v = 0;
@@ -235,6 +243,7 @@ export function brain(e, dt) {
   if (e.board) [a, v] = boardMove(e, a, v, d, dt);
   if (e.k === 'tube' && !tubeAttack(e, a, dt)) v = 0;
   if (e.k === 'dog') [a, v] = dogMove(e, a, v, dt);
+  if (e.k === 'forklift') [a, v] = forkliftMove(e, a, v, dt);
   if (e.k === 'sorter' && !sorterAttack(e, a, dt)) v = 0;
   if (e.k === 'rollshelf' && !rollshelfAttack(e, a, dt)) v = 0;
   if (e.k === 'privacy' && !privacyAttack(e, dt)) v = 0;

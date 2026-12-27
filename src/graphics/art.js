@@ -8402,6 +8402,259 @@ export const ART = {
       dot(c, 0, -15, 1.1, INK);
     },
   ],
+  /* Cable tangle of the server room, reaching out with loose plugs */
+  tangle: [
+    170,
+    150,
+    (c, f) => {
+      const cord = (d, color, w = 8) => {
+        trace(c, d, INK, w + 5);
+        trace(c, d, color, w);
+        c.save();
+        c.translate(-w * 0.14, -w * 0.2);
+        trace(c, d, 'rgba(255,255,255,.35)', w * 0.22);
+        c.restore();
+      };
+      /* four cables as feet */
+      for (const [x, color, s] of [
+        [-34, '#3d6fd0', 1],
+        [-12, '#dc3a35', -1],
+        [12, '#5cae5a', 1],
+        [34, '#ffd94a', -1],
+      ]) {
+        cord(`M${x * 0.8}-34Q${x * 1.25}-22 ${x + s * f * 3}-8`, color);
+        box(c, x + s * f * 3 - 8, -10, 16, 9, 3, '#4b4562');
+      }
+      /* arms with plugs */
+      cord(`M-40-76Q-78-${84 + f * 4}-68-${112 + f * 6}`, '#ffd94a');
+      cord(`M40-70Q80-${70 - f * 4} 70-${104 - f * 6}`, '#3d6fd0');
+      for (const [x, y, r] of [
+        [-68, -112 - f * 6, -0.2],
+        [70, -104 + f * 6, 0.25],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(r);
+        for (const u of [-6, 3]) box(c, u, -21, 4, 11, 1, '#c7d0dc');
+        box(c, -10, -12, 20, 15, 4, '#4b4562');
+        c.restore();
+      }
+      dot(c, 0, -72, 50, '#2f2a44', true, 46);
+      /* loops all around, the ends disappear in the knot */
+      cord('M-46-62Q-52-112-8-117Q32-121 42-92', '#dc3a35');
+      cord('M-44-92Q-20-124 22-112Q56-96 45-60', '#5cae5a');
+      cord('M-47-76Q-54-36-14-29Q30-24 44-50', '#3d6fd0');
+      cord('M-40-46Q-10-16 28-34Q52-50 48-82', '#ffd94a');
+      cord('M-32-34Q-2-54 34-38', '#dc3a35');
+      cord('M-34-108Q0-96 36-104', '#8c9bb0', 6);
+      eyes(c, 0, -76, 19, 12);
+      /* crooked mouth */
+      trace(c, 'M-19-52l6-6 6 5 7-6 6 6 7-5 6 6', INK, 4.5);
+      /* one plug has come loose, it sparks */
+      poly(
+        c,
+        [
+          [-74, -144],
+          [-63, -147],
+          [-68, -138],
+          [-60, -138],
+          [-73, -126],
+          [-70, -134],
+          [-78, -134],
+        ],
+        '#ffd94a',
+      );
+    },
+  ],
+  /* Vending machine of the canteen */
+  vending: [
+    140,
+    172,
+    (c, f) => {
+      legs(c, 34, f, 14);
+      box(c, -54, -160, 108, 148, 9, '#2f8fa8');
+      box(c, 36, -156, 15, 140, 6, '#226d82', false);
+      /* illuminated sign */
+      box(c, -47, -154, 94, 24, 6, '#fff3b0');
+      box(c, -18, -150, 12, 16, 3, '#dc3a35');
+      box(c, -4, -150, 12, 16, 3, '#5cae5a');
+      box(c, 10, -150, 12, 16, 3, '#ffb52e');
+      trace(c, 'M-40-147l0 10M-32-147l0 10M30-147l0 10M38-147l0 10', '#c98f2c', 2.4);
+      /* window with cans on two shelves */
+      box(c, -46, -124, 66, 76, 5, '#17303d');
+      for (const [y, colors] of [[-64, ['#dc3a35', '#ffb52e', '#5cae5a', '#6fd0ff']]])
+        colors.forEach((q, i) => {
+          box(c, -42 + i * 15, y - 2, 12, 15, 3, q);
+          trace(c, `M${-39 + i * 15} ${y + 1}l0 9`, 'rgba(255,255,255,.6)', 2);
+        });
+      trace(c, 'M-44-49.5L18-49.5M-44-70L18-70', '#8c9bb0', 3);
+      eyes(c, -13, -94, 16, 11);
+      trace(c, 'M-41-118L-30-118M-41-112L-36-112', SHINE, 3);
+      /* keypad, slot for coins and a note that has been ignored for years */
+      box(c, 25, -124, 23, 34, 3, '#c7d0dc');
+      for (let i = 0; i < 9; i++)
+        dot(c, 30.5 + (i % 3) * 6, -118 + Math.floor(i / 3) * 7.5, 2, i === 4 ? '#dc3a35' : INK);
+      trace(c, 'M30-96.5l13 0', '#5b6488', 2);
+      box(c, 29, -84, 15, 9, 2, '#1f1a24');
+      trace(c, 'M33-79.5l7 0', '#ffd94a', 2.4);
+      box(c, 26, -70, 21, 18, 1, '#ffe97a');
+      trace(c, 'M30-65l13 0M30-60l9 0', '#8a7a2c', 1.8);
+      /* flap as a mouth, a can is stuck in it */
+      box(c, -42, -42, 84, 26, 6, '#17131d');
+      for (const x of [-34, -18, 14, 30]) {
+        poly(
+          c,
+          [
+            [x - 7, -41],
+            [x + 7, -41],
+            [x, -31],
+          ],
+          '#fff',
+        );
+      }
+      box(c, -13, -38 + f, 25, 15, 4, '#dc3a35');
+      box(c, 7, -38 + f, 6, 15, 2, '#c7d0dc');
+      trace(c, `M-9 ${-34 + f}l12 0`, 'rgba(255,255,255,.7)', 2.6);
+      trace(c, 'M-49-122L-49-30', 'rgba(255,255,255,.45)', 3.4);
+      /* dent from all the kicks */
+      trace(c, 'M44-40q-6 5-1 11M48-36q-3 3 0 6', 'rgba(20,40,50,.55)', 2.4);
+    },
+  ],
+  /* Can of the vending machine, seen from the side */
+  can: [
+    30,
+    22,
+    (c) => {
+      box(c, -13, -20, 26, 18, 5, '#c7d0dc');
+      box(c, -9, -20, 18, 18, 1, '#dc3a35');
+      trace(c, 'M-7-8q4-8 7-3t7-3', '#fff', 3);
+      trace(c, 'M-9-17L9-17', 'rgba(255,255,255,.6)', 2);
+    },
+  ],
+  /* Forklift of the mail room, driving to the right */
+  forklift: [
+    190,
+    168,
+    (c, f) => {
+      const y = f * 1.2,
+        wheel = (x, r) => {
+          dot(c, x, -r, r, INK);
+          dot(c, x, -r, r * 0.52, '#c7d0dc', true);
+          c.save();
+          c.translate(x, -r);
+          c.rotate(f * 0.8);
+          trace(c, `M${-r * 0.4} 0H${r * 0.4}M0 ${-r * 0.4}V${r * 0.4}`, '#5b6488', 2);
+          c.restore();
+        };
+      /* forks with a crate */
+      box(c, 40, -22 + y, 52, 7, 2, '#8c9bb0');
+      box(c, 48, -62 + y, 42, 39, 3, '#d9a066');
+      box(c, 48, -50 + y, 42, 7, 0, '#b57f4a', false);
+      box(c, 48, -36 + y, 42, 5, 0, '#b57f4a', false);
+      trace(c, `M53 ${-57 + y}l12 0`, SHINE, 2.4);
+      /* mast */
+      for (const x of [31, 41]) box(c, x, -146 + y, 7, 130, 2, x === 31 ? '#4b4562' : '#66607e');
+      box(c, 28, -150 + y, 23, 8, 3, '#4b4562');
+      box(c, 28, -84 + y, 23, 8, 3, '#4b4562');
+      /* roof of the cab with a flashing light */
+      for (const [u, v] of [
+        [-52, -46],
+        [18, 24],
+      ])
+        line(
+          c,
+          [
+            [u, -70 + y],
+            [v, -132 + y],
+          ],
+          6,
+        );
+      box(c, -56, -142 + y, 88, 12, 5, '#ffb52e');
+      dot(c, -34, -147 + y, 8, f > 0 ? '#ff8a3c' : '#ffd94a', true, 7);
+      /* seat and steering wheel, nobody is driving */
+      box(c, -44, -98 + y, 13, 32, 5, '#4b4562');
+      line(
+        c,
+        [
+          [14, -70 + y],
+          [6, -92 + y],
+        ],
+        4,
+      );
+      trace(c, `M-3 ${-88 + y}L15 ${-97 + y}`, INK, 5);
+      /* body with the counterweight */
+      curl(
+        c,
+        '#ffb52e',
+        `M-76 ${-18 + y}V${-58 + y}Q-76 ${-74 + y}-60 ${-74 + y}H24Q32 ${-74 + y} 32 ${-66 + y}V${-18 + y}Z`,
+      );
+      box(c, -76, -34 + y, 108, 14, 3, '#28213a');
+      for (let i = 0; i < 6; i++)
+        poly(
+          c,
+          [
+            [-72 + i * 18, -21 + y],
+            [-64 + i * 18, -33 + y],
+            [-56 + i * 18, -33 + y],
+            [-64 + i * 18, -21 + y],
+          ],
+          '#ffd94a',
+          false,
+        );
+      trace(c, `M-70 ${-64 + y}V${-42 + y}`, 'rgba(255,255,255,.6)', 4);
+      trace(c, `M-64 ${-54 + y}h10M-64 ${-47 + y}h10`, 'rgba(90,50,10,.6)', 2.4);
+      moved(c, 0, y, () => eyes(c, -10, -54, 15, 10));
+      trace(c, `M-20 ${-38 + y}Q-9 ${-43 + y} 4 ${-38 + y}`, INK, 3.4);
+      wheel(-48, 15);
+      wheel(16, 18);
+    },
+  ],
+  /* Crate that the forklift puts down */
+  palletbox: [
+    62,
+    66,
+    (c) => {
+      box(c, -25, -10, 50, 6, 1, '#8a5a30');
+      for (const x of [-24, -5, 14]) box(c, x, -7, 10, 6, 1, '#6b4422');
+      box(c, -25, -56, 50, 47, 3, '#d9a066');
+      for (const y of [-44, -32, -20]) trace(c, `M-24 ${y}H24`, 'rgba(90,50,20,.55)', 2.4);
+      line(
+        c,
+        [
+          [-20, -14],
+          [20, -51],
+        ],
+        8,
+        '#b57f4a',
+      );
+      for (const x of [-25, 17]) box(c, x, -56, 8, 47, 2, '#c98a52');
+      for (const [x, y] of [
+        [-21, -51],
+        [21, -51],
+        [-21, -14],
+        [21, -14],
+      ])
+        dot(c, x, y, 1.7, '#5b3a1e');
+      trace(c, 'M-14-52L10-52', SHINE, 2.4);
+    },
+  ],
+  splinter: [
+    30,
+    16,
+    (c) => {
+      poly(
+        c,
+        [
+          [-13, -9],
+          [6, -13],
+          [13, -7],
+          [2, -3],
+        ],
+        '#d9a066',
+      );
+      trace(c, 'M-7-8L6-9', 'rgba(90,50,20,.6)', 1.6);
+    },
+  ],
 };
 
 /* Everything is drawn in the light, from the boss to the paper clip */

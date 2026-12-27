@@ -58,6 +58,9 @@ import { checkGoal } from './goals.js';
 import { updateMarathon } from './marathon.js';
 import { bossAt, bossIn } from './schedule.js';
 import { updateCoffee } from './office-bosses.js';
+import { updateArms } from './server-bosses.js';
+import { updateCans } from './canteen-bosses.js';
+import { updateCrates } from './mailroom-bosses.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
 import { input } from '../input.js';
@@ -215,7 +218,7 @@ function walk(ix, iy, dt) {
   const l = hypot(ix, iy);
   let vx = 0,
     vy = 0;
-  if (l > 0.12) {
+  if (l > 0.12 && !(game.p.tied > 0)) {
     const s = min(1, l),
       v = game.p.v * speedFactor() * marbleFactor(game.p) * (game.p.slow > 0 ? 0.64 : 1);
     game.p.dx = ix / l;
@@ -252,7 +255,7 @@ function schedule(dt) {
       );
       /* Only a boss that has shown up gives way to the other one, the daily shift stays out of it */
       if (!game.dailyRun && PLACES[game.place].alternates?.[BOSSES[m]])
-        S.alternate = !game.alternate;
+        S.alternate[game.place] = !game.alternate;
     }
   }
   /* Reinforcements */
@@ -325,6 +328,12 @@ export function update(dt) {
   updateCarpark(dt);
   if (game.state !== 'play') return;
   updateCarparkBosses(dt);
+  if (game.state !== 'play') return;
+  updateArms(dt);
+  if (game.state !== 'play') return;
+  updateCans(dt);
+  if (game.state !== 'play') return;
+  updateCrates(dt);
   if (game.state !== 'play') return;
   updateClouds(dt);
   if (game.state !== 'play') return;

@@ -20,7 +20,8 @@
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.
-     It sees the hot puddles and the steam jet of the coffee machine.
+     It sees the hot puddles and the steam jet of the coffee machine, the arms of the cable tangle, the cans of the
+     vending machine and where it falls, and the forklift.
      It does not see cables in the server room, not even those of the server cabinet. In the canteen
      it dodges the ladle strike, but neither puddles and trays nor the soup wave.
      In the mail room it sees the attacks of the bosses except for the bark, but neither belts nor chutes.
@@ -47,6 +48,8 @@
       .map(({ x, y, jet }) =>
         ray({ x, y }, jet.from + jet.dir * 2 * Math.PI * (Math.max(0, jet.t / 3.6) + 0.05), 280),
       ),
+    ...(s.arms || []).map((q) => ray(q, q.a, 350)),
+    ...(s.foes || []).filter((e) => e.fall > 0).map((e) => ray(e, e.ang, 190)),
     ...(s.scan
       ? [
           ray(
@@ -76,6 +79,7 @@
     ...(s.fragile || []).filter((q) => q.t > 0),
     ...(s.coins || []).filter((q) => q.t > 0),
     ...(s.clamps || []),
+    ...(s.crates || []).filter((q) => q.t > 0),
     ...s.foes.flatMap((e) => (e.under > 0 ? e.holes : [])),
   ];
 
@@ -152,7 +156,7 @@
         x += (dx / centerDist) * w;
         y += (dy / centerDist) * w;
       }
-      for (const b of s.bad) {
+      for (const b of [...s.bad, ...(s.cans || [])]) {
         const dx = p.x - b.x,
           dy = p.y - b.y,
           d = Math.hypot(dx, dy);
@@ -274,7 +278,7 @@
           x = p.x + Math.cos(a) * 180,
           y = p.y + Math.sin(a) * 180;
         let room = 0;
-        for (const o of [...foes, ...zones, ...s.bad]) {
+        for (const o of [...foes, ...zones, ...s.bad, ...(s.cans || [])]) {
           const d = gap(o, x, y);
           if (d < 90) room -= (o.f?.boss ? 5 : 1) / Math.max(d, 8);
         }
