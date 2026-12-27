@@ -37,7 +37,7 @@ export function earned(k) {
     w
       ? m.unlocked(texts.weapons[w].name)
       : kind
-        ? m.look(texts.looks[kind][id], euro(g))
+        ? (m[kind] || m.look)(texts.looks[kind][id], euro(g))
         : m.bonus(euro(g)),
   );
 }

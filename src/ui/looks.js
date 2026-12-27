@@ -1,7 +1,7 @@
-/* Selection of outfits, floor coverings, companions, chairs and gilding in the HR office. */
+/* Selection of outfits, floor coverings, companions, chairs, gilding and titles in the HR office. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
-import { icon } from '../graphics/sprites.js';
+import { badge, icon } from '../graphics/sprites.js';
 import { floorPreview } from '../graphics/floors.js';
 import { placePreview } from '../graphics/render.js';
 import { GOLD, LOOKS } from '../data/looks.js';
@@ -22,6 +22,7 @@ const PICTURE = {
       tint = id ? GOLD.tint : VARIANTS[w]?.[chosenVariant(w)]?.c;
     return icon(WEAP[w].i, undefined, tint, !!LOOKS.gilding[id]?.shots);
   },
+  title: (id) => (id ? badge(LOOKS.title[id].by) : icon(S.character)),
   floor: (id) => (id ? floorPreview(id) : placePreview(S.place)),
 };
 

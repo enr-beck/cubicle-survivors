@@ -55,6 +55,7 @@ Controls:
 - Outfits and floor coverings to buy, only for looks. Some only come with achievements, such as trophies of defeated bosses
 - Companions from achievements that walk along, for example the office cat
 - Other seats for the dodge roll and golden starting weapons, also from achievements
+- Mementos of twelve bosses on a shelf on the start screen, and eight titles from achievements for the staff badge
 - Eight stress levels per floor, each with one more drawback and more pay, for example half the healing, two bosses at once or elite enemies
 - Performance target: stake money on a target before the workday and get double back
 - Seven floors: open-plan office, server room, canteen, mail room, archive, executive floor and car park. Each has its own enemies and bosses, on every floor two of them take turns at 12:00, in the office also at 15:00

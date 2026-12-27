@@ -1,10 +1,13 @@
-/* Start screen: the four pictures on the desk that show what clocking in starts with, and the buttons around them. */
+/* Start screen: the four pictures on the desk that show what clocking in starts with, the shelf with mementos
+   and the buttons around them. */
 import { $ } from '../util.js';
 import { texts, euro } from '../i18n.js';
 import { S } from '../save.js';
 import { CHARACTERS } from '../data/career.js';
-import { icon, portrait } from '../graphics/sprites.js';
+import { icon, memento, portrait } from '../graphics/sprites.js';
 import { placeScene } from '../graphics/title.js';
+import { MEMENTOS } from '../data/looks.js';
+import { ownsMemento } from '../game/looks.js';
 import { agreement } from '../game/goals.js';
 import { currentStress } from '../game/stress.js';
 import { unread } from '../changelog.js';
@@ -54,6 +57,25 @@ export const dayChoice = () =>
 
 const drawing = (content) => `<svg viewBox="0 0 180 104" aria-hidden="true">${content}</svg>`;
 
+/* Every memento has its own place on the shelf, which is only there once the first one is */
+function showMementos() {
+  const t = texts.looks,
+    all = Object.keys(MEMENTOS),
+    owned = all.filter(ownsMemento);
+  $('mementos').hidden = !owned.length;
+  $('mementos').setAttribute(
+    'aria-label',
+    [t.mementos(owned.length, all.length), ...owned.map((id) => t.memento[id])].join(', '),
+  );
+  $('mementos').innerHTML = all
+    .map((id) =>
+      owned.includes(id)
+        ? `<span title="${t.memento[id]}"><img src="${memento(id)}" alt=""></span>`
+        : '<span></span>',
+    )
+    .join('');
+}
+
 export function showTiles() {
   const goal = agreement(),
     tiles = {
@@ -61,6 +83,7 @@ export function showTiles() {
         texts.daily.character,
         texts.characters[S.character].name,
         `<img src="${portrait(S.character, S.looks.outfit)}" alt="" style="background:${CHARACTERS[S.character].c}">`,
+        texts.looks.title[S.looks.title],
       ],
       places: [
         texts.daily.place,
@@ -75,9 +98,10 @@ export function showTiles() {
       ],
     };
   for (const b of $('today').children) {
-    const [label, value, picture] = tiles[b.dataset.list];
-    b.innerHTML = `<div class="picture">${picture}</div><div><span>${label}</span> <strong>${value}</strong></div>`;
+    const [label, value, picture, title] = tiles[b.dataset.list];
+    b.innerHTML = `<div class="picture">${picture}</div><div><span>${label}</span> <strong>${value}</strong>${title ? `<em>${title}</em>` : ''}</div>`;
   }
+  showMementos();
   for (const img of $('title').querySelectorAll('[data-icon]')) img.src = icon(img.dataset.icon);
   $('titleMoney').textContent = euro(S.money);
   const news = unread().length;
