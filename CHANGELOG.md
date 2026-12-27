@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.127] - 2026-12-27
+
+### Added
+- Stress levels 6 to 8: elite enemies with a golden rim that leave material behind, twice as many events, and bosses that send out rings of dismissal letters below half their health. From stress 6 on, final bosses leave two golden stamps. ([#128](https://github.com/enr-beck/cubicle-survivors/pull/128))
+
 ## [0.1.126] - 2026-12-27
 
 ### Changed
