@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.120] - 2026-12-27
+
+### Added
+- Workshop: the other nine starting weapons have two variants each as well: Rolling Stool and Wing Chair, Urgent Email and Newsletter, Pointer Stick and Cross-Line Laser, Canning Ring and Hair Tie, Cactus and Ivy, Precision Blaster and Bouncy Blaster, Hard-Shell Case and Laptop Bag, Flip Chart Sheets and Page Flags, Handheld Fan and Wind Machine. ([#120](https://github.com/enr-beck/cubicle-survivors/pull/120))
+
 ## [0.1.119] - 2026-12-27
 
 ### Changed

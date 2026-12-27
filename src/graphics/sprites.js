@@ -79,7 +79,7 @@ function grayscale(s) {
   return (s.gray = c);
 }
 
-/* look: 'white' when hit, 'gray' for copies */
+/* look: 'white' when hit, 'gray' for copies, or the colour of a variant from the workshop */
 export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '') {
   const s = sprite(k, f, outfit);
   g.save();
@@ -87,7 +87,13 @@ export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '')
   if (rot) g.rotate(rot);
   if (sx !== 1 || sy !== 1) g.scale(sx, sy);
   g.drawImage(
-    look === 'white' ? silhouette(s) : look === 'gray' ? grayscale(s) : s.a,
+    look === 'white'
+      ? silhouette(s)
+      : look === 'gray'
+        ? grayscale(s)
+        : look
+          ? tinted(s, look)
+          : s.a,
     s.x,
     s.y,
     s.w,

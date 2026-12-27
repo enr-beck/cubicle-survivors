@@ -2045,7 +2045,16 @@ export function draw(t) {
           dotE(x, u, 9, 9, INK);
           dotE(x, u, 6.5, 6.5, '#dc3a35');
         }
-      put('snap', 0, o.x, y, sin(t * 3 + o.born) * 0.06, q * (o.bite > 0 ? 1.15 : 1), q);
+      put(
+        'snap',
+        0,
+        o.x,
+        y,
+        sin(t * 3 + o.born) * 0.06,
+        q * (o.bite > 0 ? 1.15 : 1),
+        q,
+        variantOf('plant').c,
+      );
     } else if (k === 4) {
       shade(o.x, y, 46);
       put('cake', 0, o.x, y);
@@ -2213,19 +2222,20 @@ export function draw(t) {
   if (game.p.w.laser && game.p.lasT > 0) {
     const l = game.p.w.laser - 1,
       q = weaponLevel('laser', l + 1),
-      R = q[2] * rangeFactor();
+      R = q[2] * rangeFactor(),
+      { c: tint } = variantOf('laser');
     for (let i = 0; i < q[0]; i++) {
       const c = game.p.las + (i / q[0]) * TAU,
         m = [
           [game.p.x + cos(c) * 14, game.p.y - 6 + sin(c) * 14],
           [game.p.x + cos(c) * R, game.p.y + sin(c) * R],
         ];
-      beam(...m, l > 4 ? 13 : 9, l > 4 ? '#3d9aff' : '#ff3a30');
+      beam(...m, l > 4 ? 13 : 9, l > 4 ? '#3d9aff' : tint || '#ff3a30');
       g.lineCap = 'round';
       g.globalAlpha = 0.4;
-      line(g, m, l > 4 ? 17 : 12, l > 4 ? '#6fd0ff' : '#ff4a40');
+      line(g, m, l > 4 ? 17 : 12, l > 4 ? '#6fd0ff' : tint || '#ff4a40');
       g.globalAlpha = 1;
-      line(g, m, l > 4 ? 6 : 4, l > 4 ? '#3d8ac4' : '#dc3a35');
+      line(g, m, l > 4 ? 6 : 4, l > 4 ? '#3d8ac4' : tint || '#dc3a35');
       line(g, m, 1.8, '#fff');
       dotE(m[1][0], m[1][1], 6, 6, '#fff');
     }
@@ -2242,19 +2252,21 @@ export function draw(t) {
       '#ff9dae',
     );
     g.globalAlpha = 1;
-    putMid('rubberband', o.x, o.y, o.rot, 0.55);
+    putMid('rubberband', o.x, o.y, o.rot, 0.55, variantOf('rubberband').c);
   }
   for (const c of game.chairs) {
-    const k = c.evo ? 'throne' : 'chair';
-    trail(c, c.evo ? '#ffd94a' : '#dff3ff', (o) => putMid(k, o.x, o.y, o.rot, c.size));
-    putMid(k, c.x, c.y, c.rot, c.size);
+    const k = c.evo ? 'throne' : 'chair',
+      tint = variantOf('chair').c;
+    trail(c, c.evo ? '#ffd94a' : '#dff3ff', (o) => putMid(k, o.x, o.y, o.rot, c.size, tint));
+    putMid(k, c.x, c.y, c.rot, c.size, tint);
     if (c.evo) light(c.x, c.y, 80, '#ffd94a', 0.4);
   }
   for (const c of game.cases) {
     shade(c.x, c.y + c.r + 8, c.r * 0.8);
-    const k = c.evo ? 'trolley' : 'salescase';
-    trail(c, c.evo ? '#ffd94a' : '#ffe2b8', (o) => putMid(k, o.x, o.y, o.rot, c.size * 0.9));
-    putMid(k, c.x, c.y, c.rot, c.size * 0.9);
+    const k = c.evo ? 'trolley' : 'salescase',
+      tint = variantOf('briefcase').c;
+    trail(c, c.evo ? '#ffd94a' : '#ffe2b8', (o) => putMid(k, o.x, o.y, o.rot, c.size * 0.9, tint));
+    putMid(k, c.x, c.y, c.rot, c.size * 0.9, tint);
     if (c.evo) light(c.x, c.y, 70, '#ffd94a', 0.4);
   }
   for (const w of game.gusts) drawGust(w);
@@ -2264,7 +2276,8 @@ export function draw(t) {
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
       dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, s.c);
-    } else putMid(s.k, s.x, s.y, s.rot, s.size);
+    } else
+      putMid(s.k, s.x, s.y, s.rot, s.size, s.k === 'dart' ? variantOf('blaster').c : undefined);
   for (const s of game.bad)
     putMid(s.k, s.x, s.y, s.k === 'ring' ? 0 : s.rot, s.k === 'ring' ? 1 + sin(t * 12) * 0.12 : 1);
   drawBits();
@@ -2528,8 +2541,8 @@ function drawGust(w) {
   g.globalAlpha = 1;
   /* The device is only drawn once per volley: the fan in the hand, the air conditioning above the head */
   if (!w.first) return;
-  if (cold) putMid('aircon', w.x, w.y - 74, 0, 0.8);
-  else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6);
+  if (cold) putMid('aircon', w.x, w.y - 74, 0, 0.8, variantOf('fan').c);
+  else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, variantOf('fan').c);
 }
 
 /* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */
@@ -2547,7 +2560,14 @@ function drawNotes() {
       continue;
     }
     const hurry = q.e && q.t < 0.4 && !calm;
-    putMid(q.k, q.x, q.y, q.rot + (hurry ? sin(q.t * 45) * 0.22 : 0), hurry ? 1.25 - q.t * 0.6 : 1);
+    putMid(
+      q.k,
+      q.x,
+      q.y,
+      q.rot + (hurry ? sin(q.t * 45) * 0.22 : 0),
+      hurry ? 1.25 - q.t * 0.6 : 1,
+      q.k === 'pinknote' ? variantOf('sticky').c : undefined,
+    );
   }
 }
 
