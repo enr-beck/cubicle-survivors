@@ -1409,7 +1409,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     },
     geared: {
       name: 'Voll ausgestattet',
-      text: 'Bringe in einer Runde 3 Ausstattungen auf Stufe 5.',
+      text: 'Bringe nach dem ersten Sieg über den Chef in einer Runde 3 Ausstattungen auf Stufe 5.',
     },
     paperjam: {
       name: 'Papierstau behoben',

@@ -4,11 +4,18 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.134] - 2026-12-27 04:43 UTC - Better cards when levelling up
+## [0.1.135] - 2026-12-27 04:53 UTC - Better cards when levelling up
 
 ### Changed
 - When you level up, one of the cards now always improves something you already carry, as long as that is possible. ([#133](https://github.com/enr-beck/cubicle-survivors/pull/133))
 - Gear that promotes one of your weapons is offered about three times as often as other new gear. ([#133](https://github.com/enr-beck/cubicle-survivors/pull/133))
+
+## [0.1.134] - 2026-12-27 04:51 UTC - New weapons on the upper floors
+
+### Changed
+- The briefcase now comes with the win in the archive, the graphics pen with the win on the executive floor. Whoever hasn't won there yet has to unlock them again. ([#135](https://github.com/enr-beck/cubicle-survivors/pull/135))
+- Sticky notes: “Fully equipped” only counts after your first win against the boss. ([#135](https://github.com/enr-beck/cubicle-survivors/pull/135))
+- “Clean bill of health” now brings €200 and the win in the canteen €300. The wins in the archive and on the executive floor bring the weapon instead of money. ([#135](https://github.com/enr-beck/cubicle-survivors/pull/135))
 
 ## [0.1.133] - 2026-12-27 04:31 UTC - Three new bosses at noon
 <!-- pictures: boss tangle, boss forklift -->
