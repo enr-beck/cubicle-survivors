@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Entries marked “for development” change nothing in the game.
 
+## [0.1.112] - 2026-12-27
+
+### Added
+- Shared leaderboard for the daily shift: choose a name and compare your best run of the day with everyone else. Taking part is voluntary, needs no account, and you can delete everything at any time. The start screen has a privacy notice and an imprint. ([#NNN](https://github.com/enr-beck/cubicle-survivors/pull/NNN))
+
 ## [0.1.111] - 2026-12-27
 
 ### Added
