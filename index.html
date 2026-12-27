@@ -117,7 +117,7 @@
             <svg viewBox="0 0 24 24">
               <path d="M3 10v4h3l9 5V5L6 10zm14-1.5v7a4 4 0 0 0 0-7z" />
             </svg>
-            <span data-text="changelog"></span></button
+            <span data-text="changelog"></span><b id="unread" hidden></b></button
           ><button class="tolegal" hidden data-text="legal"></button>
         </div>
       </div>
@@ -148,7 +148,18 @@
       <div class="card">
         <h2 data-text="changelog"></h2>
         <div id="versions"></div>
-        <div class="foot"><button class="alt" id="newsBack" data-text="back"></button></div>
+        <div class="foot">
+          <nav>
+            <button id="newsNewer" data-label="newerVersions">
+              <svg viewBox="0 0 16 16"><path d="M10.5 2.5 5 8l5.5 5.5" /></svg>
+            </button>
+            <span id="newsPage" aria-live="polite"></span>
+            <button id="newsOlder" data-label="olderVersions">
+              <svg viewBox="0 0 16 16"><path d="M5.5 2.5 11 8l-5.5 5.5" /></svg>
+            </button>
+          </nav>
+          <button class="alt" id="newsBack" data-text="back"></button>
+        </div>
       </div>
     </div>
 

@@ -526,20 +526,81 @@ test('The changelog screen shows the versions in the selected language', async (
   chooseLanguage,
 }) => {
   await page.goto(server.url);
-  const first = page.locator('#versions section').last();
+  const entries = page.locator('#versions details'),
+    first = entries.last(),
+    older = page.locator('#newsOlder');
+  /* to the last page, where the oldest version is */
+  const toTheEnd = async () => {
+    while (await older.isEnabled()) await press(older);
+  };
   await press(page.locator('#news'));
-  await expect(first).toContainText('Erste Version:');
-  await expect(page.locator('#versions')).not.toContainText('for development');
-  /* going back also works from the end of the long list */
-  await first.scrollIntoViewIfNeeded();
+  await expect(entries).toHaveCount(10);
+  await expect(page.locator('#newsNewer')).toBeDisabled();
+  /* only the newest version is open */
+  await expect(page.locator('#versions details[open]')).toHaveCount(1);
+  await expect(entries.first()).toHaveAttribute('open');
+  await expect(page.locator('#changelog')).not.toContainText('for development');
+  await toTheEnd();
+  await expect(page.locator('#versions details[open]')).toHaveCount(0);
+  await expect(first.locator('h3')).toHaveText('Erste Version');
+  await expect(first.locator('img')).toHaveCount(2);
+  await expect(first.locator('li').first()).toBeHidden();
+  await press(first.locator('summary'));
+  await expect(first.locator('li').first()).toContainText('Erste Version:');
+  /* going back also works from the end of a page */
   await expect(page.locator('#newsBack')).toBeInViewport({ ratio: 1 });
   await press(page.locator('#newsBack'));
 
   await chooseLanguage('en');
   await press(page.locator('#news'));
-  await expect(first).toContainText('First version:');
+  await expect(page.locator('#newsNewer')).toBeDisabled();
+  await toTheEnd();
+  await expect(first.locator('h3')).toHaveText('First version');
   await page.keyboard.press('Escape');
   await expect(page.locator('#title')).toBeVisible();
+});
+
+test('Unread versions are counted on the start screen and highlighted once', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url);
+  /* nothing is unread on the first visit */
+  await expect(page.locator('#unread')).toBeHidden();
+  await page.evaluate(() =>
+    localStorage.setItem('cubicle-survivors-settings', JSON.stringify({ seenVersion: '0.1.128' })),
+  );
+  await page.reload();
+  const count = +(await page.locator('#unread').textContent());
+  expect(count).toBeGreaterThanOrEqual(3);
+  expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
+  await press(page.locator('#news'));
+  await expect(page.locator('#versions .unread')).toHaveCount(Math.min(count, 10));
+  await press(page.locator('#newsBack'));
+  await expect(page.locator('#unread')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#unread')).toBeHidden();
+  await press(page.locator('#news'));
+  await expect(page.locator('#versions .unread')).toHaveCount(0);
+});
+
+test('Versions are grouped by the day where the player is', async ({ page, server, press }) => {
+  await page.goto(server.url);
+  await press(page.locator('#news'));
+  const newest = new Date(await page.locator('#versions time').first().getAttribute('datetime'));
+  for (const [days, name] of [
+    [0, 'Heute'],
+    [1, 'Gestern'],
+    [2, newest.toLocaleDateString('de-DE', de.date)],
+  ]) {
+    const day = new Date(newest);
+    day.setDate(day.getDate() + days);
+    await page.clock.setFixedTime(day);
+    await press(page.locator('#newsBack'));
+    await press(page.locator('#news'));
+    await expect(page.locator('#versions h2').first()).toHaveText(name);
+  }
 });
 
 test('HR office only ever shows one tab, the selection stays visible', async ({

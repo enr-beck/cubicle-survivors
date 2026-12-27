@@ -101,7 +101,7 @@ const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.
 const { conditions } = await import('../src/leaderboard.js');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
-const { parseChangelog, entryHtml } = await import('../src/changelog.js');
+const { KINDS, entryHtml, newer, parseChangelog } = await import('../src/changelog.js');
 const { BASE, bossFactor, critChance, game, mulD, pushFactor, rangeFactor } =
   await import('../src/state.js');
 const { rollPause } = await import('../src/game/roll.js');
@@ -3522,6 +3522,19 @@ const CHECKS = {
       assert.strictEqual(new Set(list).size, 2);
       assert(list.every((k) => MATERIALS[k] && k !== 'goldstamp'));
     }
+    /* over all weapons, every floor's material is needed more than that of the next floor */
+    const floors = Object.values(DAYS.PLACES).map((o) => o.material);
+    const demand = floors.map(() => 0);
+    for (const list of Object.values(TIER_MATERIALS))
+      for (const { price } of TIERS)
+        list.forEach((k, i) => (demand[floors.indexOf(k)] += price[i]));
+    for (let i = 1; i < floors.length; i++)
+      assert(
+        demand[i] < demand[i - 1],
+        `${floors[i]} ${demand[i]}, ${floors[i - 1]} ${demand[i - 1]}`,
+      );
+    for (const [w, [first, second]] of Object.entries(TIER_MATERIALS))
+      assert(floors.indexOf(first) < floors.indexOf(second), `${w}: earlier floor first`);
     Object.assign(S, { tiers: {}, materials: { clips: 9, cable: 50 } });
     assert.strictEqual(buyTier('stapler'), false, 'one piece short');
     S.materials.clips = 30;
@@ -4084,10 +4097,11 @@ const CHECKS = {
   'Changelog: development and links are dropped, text is output safely'() {
     const text = [
       '# Changelog',
-      '## [0.1.2] - 2026-12-25',
+      '## [0.1.2] - 2026-12-25 18:00 UTC - Only a test',
       '### Added',
       '- Only a test (for development). ([#2](https://example.org/2))',
-      '## [0.1.1] - 2026-12-24',
+      '## [0.1.1] - 2026-12-24 09:30 UTC - Bold & new',
+      '<!-- pictures: character hero, place office -->',
       '### Added',
       '- **New** <b> & `code`. ([#1](https://example.org/1))',
       '### Changed',
@@ -4097,8 +4111,13 @@ const CHECKS = {
     assert.deepStrictEqual(versions, [
       {
         version: '0.1.1',
-        date: '2026-12-24',
-        groups: [{ title: 'Added', entries: ['**New** <b> & `code`.'] }],
+        time: '2026-12-24T09:30Z',
+        title: 'Bold & new',
+        pictures: [
+          ['character', 'hero'],
+          ['place', 'office'],
+        ],
+        groups: [{ kind: 'added', title: 'Added', entries: ['**New** <b> & `code`.'] }],
       },
     ]);
     assert.strictEqual(
@@ -4113,8 +4132,8 @@ const CHECKS = {
     /* one line per version, so that the message shows right away what is missing */
     const lines = (versions, title) =>
       versions.map(
-        ({ version, date, groups }) =>
-          `${version} (${date}) ` +
+        ({ version, time, groups }) =>
+          `${version} (${time}) ` +
           groups.map((g) => `${title(g.title)}: ${g.entries.length}`).join(', '),
       );
     const en = read('CHANGELOG.md');
@@ -4122,8 +4141,46 @@ const CHECKS = {
     assert.deepStrictEqual(
       lines(read('CHANGELOG.de.md'), (k) => k),
       lines(en, (k) => TITLES[k]),
-      'CHANGELOG.de.md does not match CHANGELOG.md: version, date, group or number of entries',
+      'CHANGELOG.de.md does not match CHANGELOG.md: version, time, group or number of entries',
     );
+  },
+  'Changelog: every version has a title and a time, the newest comes first'() {
+    for (const file of ['CHANGELOG.md', 'CHANGELOG.de.md']) {
+      const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+      let before = Date.now() + 5 * 60 * 1000;
+      for (const heading of text.match(/^## .*$/gm)) {
+        const [, date, time] =
+          heading.match(/^## \[\d+\.\d+\.\d+\] - (\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC - \S.*$/) || [];
+        assert(
+          date,
+          `${file}: "${heading}" must look like "## [0.1.2] - 2026-12-25 18:00 UTC - Title"`,
+        );
+        const at = Date.parse(`${date}T${time}Z`);
+        assert(
+          at <= before,
+          `${file}: "${heading}" is later than the version above it, or than now`,
+        );
+        before = at;
+      }
+      for (const [, name] of text.matchAll(/^### (.*)$/gm)) assert(KINDS[name.trim()], name);
+    }
+  },
+  'Changelog: the pictures exist'() {
+    const known = { character: CAREER.CHARACTERS, boss: FOE, place: DAYS.PLACES, icon: ART };
+    const text = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+    for (const { version, pictures } of parseChangelog(text))
+      for (const [kind, k] of pictures)
+        assert(Object.hasOwn(known[kind] || {}, k), `${version}: ${kind} ${k}`);
+    assert.strictEqual(
+      text.match(/^<!--/gm).length,
+      text.match(/^<!-- pictures: .+ -->$/gm).length,
+    );
+  },
+  'Changelog: versions are compared by number'() {
+    assert(newer('0.1.100', '0.1.99'));
+    assert(newer('0.2.0', '0.1.140'));
+    assert(!newer('0.1.99', '0.1.100'));
+    assert(!newer('0.1.9', '0.1.9'));
   },
   'Languages: the first preferred language with a translation is the default, otherwise English'() {
     for (const [preferred, expected] of [
@@ -4252,6 +4309,7 @@ const CHECKS = {
         camera: 'far',
         shake: null,
         effects: null,
+        seenVersion: '',
       };
     try {
       delete storage[KEY];
@@ -4260,12 +4318,12 @@ const CHECKS = {
         '{',
         'null',
         '7',
-        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel"}',
+        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel","seenVersion":"new"}',
       ])
         assert.deepStrictEqual(read(broken), standard, broken);
       assert.deepStrictEqual(
         read(
-          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low"}',
+          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low","seenVersion":"0.1.9"}',
         ),
         {
           music: 0,
@@ -4274,6 +4332,7 @@ const CHECKS = {
           camera: 'near',
           shake: false,
           effects: 'low',
+          seenVersion: '0.1.9',
         },
       );
     } finally {

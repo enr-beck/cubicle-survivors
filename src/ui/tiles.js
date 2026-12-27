@@ -7,6 +7,7 @@ import { icon, portrait } from '../graphics/sprites.js';
 import { placeScene } from '../graphics/title.js';
 import { agreement } from '../game/goals.js';
 import { currentStress } from '../game/stress.js';
+import { unread } from '../changelog.js';
 
 const INK = '#1f1a24';
 /* Two days that fit "normal day" and "Monday". The end of the quarter shows the date instead. */
@@ -79,6 +80,13 @@ export function showTiles() {
   }
   for (const img of $('title').querySelectorAll('[data-icon]')) img.src = icon(img.dataset.icon);
   $('titleMoney').textContent = euro(S.money);
+  const news = unread().length;
+  $('unread').hidden = !news;
+  $('unread').textContent = news;
+  $('news').setAttribute(
+    'aria-label',
+    texts.ui.changelog + (news ? ' ' + texts.changelog.count(news) : ''),
+  );
   /* Before the first run nobody knows the controls yet */
   $('toControls').classList.toggle('fresh', !S.rounds.length);
 }

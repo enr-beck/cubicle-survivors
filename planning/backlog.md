@@ -21,10 +21,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
-
-## Materials and tiers for starting weapons
-Every floor has a material that strengthens the starting weapons, with three more stress levels for them (Enrico, 2026-12-27). In progress, see [phase 008](phase-008-materials.md).
-
 ## Better cards when levelling up
 Enrico asked what can be done when the new characters bring more and more weapons and gear, and upgrades for what you already carry become less likely (2026-12-27). The ideas are from Claude, and Enrico wanted them in the backlog for now. None of them has been commissioned.
 
