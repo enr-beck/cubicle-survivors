@@ -37,6 +37,7 @@ export const PLACES = {
     achievement: 'update',
     requires: 'manager',
     bosses: { printer: 'cabinet', meeting: 'hacker', manager: 'update' },
+    alternates: { printer: 'tangle' },
     foes: {
       note: { error: 1 },
       mail: { packet: 1 },
@@ -59,6 +60,7 @@ export const PLACES = {
     achievement: 'canteen',
     requires: 'update',
     bosses: { printer: 'dishwasher', meeting: 'queue', manager: 'cook' },
+    alternates: { printer: 'vending' },
     foes: {
       note: { pea: 1 },
       mail: { fly: 1 },
@@ -81,6 +83,7 @@ export const PLACES = {
     achievement: 'mailroom',
     requires: 'canteen',
     bosses: { printer: 'tube', meeting: 'dog', manager: 'sorter' },
+    alternates: { printer: 'forklift' },
     foes: {
       note: { stamp: 1 },
       mail: { airmail: 1 },

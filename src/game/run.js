@@ -68,7 +68,7 @@ export function reset(d, marathon = false) {
   game.special = {};
   game.tier = d ? 0 : boughtTier(game.character.w);
   /* The daily shift is the same for everyone, otherwise the two bosses take turns */
-  game.alternate = d ? seededRandom(d.d + 'boss')() < 0.5 : S.alternate;
+  game.alternate = d ? seededRandom(d.d + 'boss')() < 0.5 : !!S.alternate[game.place];
   game.stress = d || marathon ? 0 : currentStress();
   /* seconds until the next elite enemy */
   game.eliteT = stressValue('elite') || 0;
@@ -97,6 +97,7 @@ export function reset(d, marathon = false) {
     walk: 0,
     slow: 0,
     clamped: 0,
+    tied: 0,
     door: null,
     watched: 0,
     /* Dodge roll: direction and time left, seconds until the next one */

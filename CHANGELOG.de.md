@@ -1,24 +1,45 @@
 # Changelog auf Deutsch
 
-Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
+Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.132] - 2026-12-27
+## [0.1.134] - 2026-12-27 04:43 UTC - Bessere Karten beim Levelaufstieg
 
 ### Geändert
 - Beim Levelaufstieg verbessert jetzt immer eine der Karten etwas, das du schon hast, solange das möglich ist.
 - Ausstattung, die eine deiner Waffen befördert, wird etwa dreimal so oft angeboten wie andere neue Ausstattung.
 
-## [0.1.131] - 2026-12-27
+## [0.1.133] - 2026-12-27 04:31 UTC - Drei neue Bosse zur Mittagszeit
+
+### Neu
+- Serverraum: Um 12:00 wechselt sich der Kabelsalat jetzt mit dem Serverschrank ab. Seine Arme peitschen über den Boden und fesseln dich, eine Ausweichrolle befreit dich.
+- Kantine: Der Getränkeautomat wechselt sich jetzt mit der Spülmaschine ab. Er lässt Dosen durch den Raum springen und kippt auf dich um.
+- Poststelle: Der Gabelstapler wechselt sich jetzt mit der Rohrpost ab. Er stellt dir den Weg mit Kisten zu und rammt dann hindurch.
+- Drei Erfolge: „Entwirrt“, „Pfand zurück“ und „Staplerschein“ bringen 125 €, 150 € und 175 €.
+
+### Geändert
+- Boss-Marathon: Mit den drei neuen warten jetzt fünfundzwanzig Bosse.
+- Bosse, die sich abwechseln, tun das jetzt je Stockwerk getrennt. Wer an der Reihe ist, beginnt dabei einmal von vorn.
+
+## [0.1.132] - 2026-12-27 04:26 UTC - „Was ist neu?“ übersichtlicher
+
+### Neu
+- „Was ist neu?“: Jede Version hat einen Titel und eine Uhrzeit, große Neuerungen zeigen auch Bilder.
+- Der Knopf „Was ist neu?“ zählt, wie viele Versionen du noch nicht gelesen hast, und die Liste hebt sie hervor.
+
+### Geändert
+- „Was ist neu?“ ist übersichtlicher: nach Tagen gruppiert, zehn Versionen pro Seite, nur die neueste ist aufgeklappt. Neu, geändert und behoben haben je eine Farbe und ein Icon.
+
+## [0.1.131] - 2026-12-27 04:15 UTC - Material für Waffenstufen besser verteilt
 
 ### Geändert
 - Stufen der Startwaffen: Vom Material des ersten Stockwerks brauchst du jetzt am meisten, von dem des letzten am wenigsten. Gummiband, Zimmerpflanze, Gummiente, Haftnotizen und Wischmopp brauchen dafür andere Materialien.
 
-## [0.1.130] - 2026-12-27
+## [0.1.130] - 2026-12-27 04:09 UTC - Stress 6 bis 8
 
 ### Neu
 - Stress 6 bis 8: Streber mit goldenem Rand, die andere antreiben und Material hinterlassen, doppelt so viele Gegnerwellen und Bosse, die Kündigungen in alle Richtungen verschicken. Ab Stress 6 hinterlassen Endbosse zwei goldene Stempel.
 
-## [0.1.129] - 2026-12-27
+## [0.1.129] - 2026-12-27 03:56 UTC - Mehr Überblick und Pfeile für schnelle Gegner
 
 ### Neu
 - Rote Doppelpfeile am Bildrand kündigen Drehstuhl-Raser, Vordrängler und E-Mail-Schwärme an, bevor du sie siehst.
@@ -31,7 +52,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Behoben
 - Der Pfeil verrät nicht mehr, welche Laterne der Archivar ist und wo die Rohrpost auftaucht.
 
-## [0.1.128] - 2026-12-27
+## [0.1.128] - 2026-12-27 03:52 UTC - Reinigungskraft und Empfangsdame
 
 ### Neu
 - Reinigungskraft: neue Figur mit dem Wischmopp, einer Nahkampfwaffe, die Gegner im Halbkreis wegwischt. Befördert wird er zur Bohnermaschine, die rundherum wischt und einen nassen Boden hinterlässt, der Gegner bremst. Die Waffe bekommst du, wenn du die Spülmaschine besiegst.
@@ -42,7 +63,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - „Blitzblank“ und „Zurück an Absender“ bringen jetzt die neuen Waffen statt 150 € und 350 €.
 
-## [0.1.127] - 2026-12-27
+## [0.1.127] - 2026-12-27 03:38 UTC - Entwickler und Grafikerin
 
 ### Neu
 - Entwickler: eine neue Figur mit der Gummiente, einer Begleiterin, die selbst zu den Gegnern watschelt und sie anquietscht. Befördert wird daraus der Entenschwarm mit acht Enten. Die Waffe schaltest du frei, indem du den Hacker besiegst.
@@ -53,53 +74,53 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - „Passwort geändert“ und „Aufgegessen“ schalten jetzt die beiden neuen Waffen frei, statt 150 € und 300 € zu bringen.
 
-## [0.1.126] - 2026-12-27
+## [0.1.126] - 2026-12-27 03:20 UTC - Feinere Waffen und Ausstattung
 
 ### Geändert
 - Waffen, Ausstattung und Geschosse sind feiner gezeichnet, von den Nähten am Bürostuhl bis zu den Rillen am Schaumstoffblaster, und wirken so plastisch wie die Figuren. Fliegende Geschosse haben einen kleinen Schatten auf dem Boden.
 
-## [0.1.125] - 2026-12-27
+## [0.1.125] - 2026-12-27 03:19 UTC - Feinere Böden zum Kaufen
 
 ### Geändert
 - Die Böden zum Kaufen sind jetzt so fein gezeichnet wie die eingebauten: Dielen mit Maserung und Astlöchern, polierte Fliesen, Grashalme mit Klee und Gänseblümchen, ein Spielteppich mit Häusern, Bäumen und Zebrastreifen und ein Kinoteppich mit Konfetti.
 
-## [0.1.124] - 2026-12-27
+## [0.1.124] - 2026-12-27 03:15 UTC - Waffenstufe 3
 
 ### Neu
 - Stufe 3 für jede Startwaffe, mit einem eigenen Effekt: Klammern nageln Gegner fest, der Laser blendet, besiegte Gegner hinterlassen kleine Kaffeepfützen und zehn weitere. Sie kostet Material und drei goldene Stempel, die Endbosse ab Stress 3 zurücklassen.
 - Sechs Erfolge für Material und Waffenstufen.
 
-## [0.1.123] - 2026-12-27
+## [0.1.123] - 2026-12-27 03:10 UTC - Feinere Grafik auf allen Stockwerken
 
 ### Geändert
 - Feinere Grafik auf allen Stockwerken: Figuren und Möbel wirken runder und werfen weiche Schatten in ihrer eigenen Form, die Böden haben mehr Struktur, vom Teppichflor über glasierte Fliesen bis zum geäderten Marmor, und Suppe, Wasser und Kaffee haben Tiefe und Glanz. Auf großen, scharfen Bildschirmen sind die Böden doppelt so fein gezeichnet. „Effekte: Aus“ lässt die geworfenen Schatten weg.
 
-## [0.1.122] - 2026-12-27
+## [0.1.122] - 2026-12-27 02:45 UTC - Großer Auftritt für Superwaffen
 
 ### Neu
 - Wird eine Waffe befördert, bekommt sie einen eigenen Auftritt: Sie dreht sich neben der Figur, kommt als Superwaffe auf einem goldenen Siegel zurück und wird abgestempelt, mit kurzer Zeitlupe und Fanfare. „Effekte: Wenig“ lässt die Zeitlupe weg, „Aus“ den ganzen Auftritt.
 
-## [0.1.121] - 2026-12-27
+## [0.1.121] - 2026-12-27 02:40 UTC - Tageslicht mit der Uhr
 
 ### Neu
 - Tageslicht: Das Licht im Stockwerk wandert mit der Uhr. Morgens fällt die Sonne in langen Streifen durch die Fenster, mittags sind sie kurz und blass, nachmittags werden sie orange und zeigen zur anderen Seite, bis es dunkel wird. Serverraum, Archiv und Tiefgarage haben keine Fenster, dort ändert sich nur das Deckenlicht. Die Sonnenstreifen gibt es nur mit „Effekte: Voll“.
 
-## [0.1.120] - 2026-12-27
+## [0.1.120] - 2026-12-27 02:26 UTC - Varianten für alle Startwaffen
 
 ### Neu
 - Werkstatt: Auch die übrigen neun Startwaffen haben jetzt je zwei Varianten: Rollhocker und Ohrensessel, Eilmeldung und Newsletter, Zeigestock und Kreuzlinienlaser, Einmachgummi und Haargummi, Kaktus und Efeu, Präzisionsblaster und Flummi-Blaster, Hartschalenkoffer und Laptoptasche, Flipchart-Bögen und Seitenmarker, Handventilator und Windmaschine.
 
-## [0.1.119] - 2026-12-27
+## [0.1.119] - 2026-12-27 02:01 UTC - Verschlüsselte Kopien der Rangliste
 
 ### Geändert
 - Datenschutz: Die Sicherungen der Rangliste liegen zusätzlich als verschlüsselte Kopien auf einem Rechner des Betreibers, 14 Tage lang.
 
-## [0.1.116] - 2026-12-27
+## [0.1.116] - 2026-12-27 01:54 UTC - Waffenstufen 1 und 2
 
 ### Neu
 - Waffenstufen: Mit deinem Material verstärkst du im Personalbüro unter „Team“ die Startwaffe einer Figur. Stufe 1 bringt 15 % mehr Schaden, Stufe 2 bringt 30 % mehr Schaden und kürzere Pausen, bei den Tassen schnelleres Kreisen. Das gilt mit jeder Variante aus der Werkstatt und im Boss-Marathon, aber nicht in der täglichen Schicht.
 
-## [0.1.115] - 2026-12-27
+## [0.1.115] - 2026-12-27 01:52 UTC - Schreibtisch als Startbildschirm
 
 ### Neu
 - Die Steuerung hat einen eigenen Bildschirm mit Bildern der Tasten, erreichbar vom Startbildschirm.
@@ -108,48 +129,48 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Der Startbildschirm ist jetzt ein Schreibtisch: Figur, Arbeitsplatz, Arbeitstag und Zielvereinbarung liegen als Bildkarten darauf, darüber ist das Titelbild frei zu sehen. Auf dem Handy ist es ein Klemmbrett, im Querformat mit eigener Aufteilung.
 - Während der Runde zeigt ein Dienstausweis dein Porträt, dein Leben und dein Level, die Erfahrung wächst an einem Lineal, und Bosse und Ereignisse haben ein Türschild mit Bild.
 
-## [0.1.113] - 2026-12-27
+## [0.1.113] - 2026-12-27 00:55 UTC - Rangliste für die tägliche Schicht
 
 ### Neu
 - Gemeinsame Rangliste für die tägliche Schicht: Wähle einen Namen und vergleiche deinen besten Lauf des Tages mit allen anderen. Mitmachen ist freiwillig und braucht kein Konto, und du kannst jederzeit alles löschen. Auf der Startseite gibt es dazu Datenschutzhinweise und ein Impressum.
 
-## [0.1.112] - 2026-12-27
+## [0.1.112] - 2026-12-27 00:54 UTC - Hinweise zur Beförderung auf jeder Karte
 
 ### Geändert
 - Beim Levelaufstieg zeigt jede Ausstattung, welche Waffe sie befördert, und jede Waffe von Anfang an, welche Ausstattung sie braucht. Trägst du das Gegenstück schon, ist der Hinweis hervorgehoben, sonst blasser. Was du noch nicht freigeschaltet hast, erscheint als „???“.
 
-## [0.1.111] - 2026-12-27
+## [0.1.111] - 2026-12-27 00:44 UTC - Material zum Sammeln
 
 ### Neu
 - Material: Jedes Stockwerk hat sein eigenes, von Büroklammern bis Motoröl. Bosse lassen welches zurück, und dreimal am Tag erscheint eine Fundstelle: Stell dich kurz in den Kreis, um es einzusammeln. Endbosse ab Stress 3 hinterlassen außerdem goldene Stempel. Du behältst alles, auch wenn du verlierst, und siehst es im Personalbüro unter „Team“. Bald verstärkst du damit deine Startwaffen. Nicht in der täglichen Schicht und im Boss-Marathon.
 
-## [0.1.110] - 2026-12-27
+## [0.1.110] - 2026-12-27 00:19 UTC - Serverraum etwas leichter
 
 ### Geändert
 - Der Serverraum ist etwas leichter: Gegner haben dort rund 7 % weniger Leben, Bosse bleiben gleich. Er war schwerer geworden als gedacht.
 
-## [0.1.109] - 2026-12-27
+## [0.1.109] - 2026-12-27 00:07 UTC - Werkstatt für Startwaffen
 
 ### Neu
 - Werkstatt im Personalbüro unter „Team“: Sobald du mit einer Figur einen Tag überstanden hast, kannst du dort ihre Startwaffe umbauen. Jede Variante kostet einmal 300 €, danach wechselst du gratis. Varianten spielen sich anders, sind aber etwa gleich stark. In der täglichen Schicht zählen sie nicht.
 - Die ersten vier Waffen haben je zwei Varianten: Blockhefter und Klammeraffe, Espressotassen und Literbecher, Einzellocher und Konfettikanone, Ristretto und Filterkaffee.
 
-## [0.1.107] - 2026-12-27
+## [0.1.107] - 2026-12-26 23:56 UTC - Fairere Punkte in der täglichen Schicht
 
 ### Geändert
 - In der täglichen Schicht bringen Gegner nur noch bis 17:00 Uhr Punkte. Danach zählen nur Bosse und ein schneller Sieg, es lohnt sich also nicht mehr, den letzten Boss leben zu lassen.
 
-## [0.1.105] - 2026-12-26
+## [0.1.105] - 2026-12-26 23:28 UTC - Mehr Platz im Personalbüro
 
 ### Geändert
 - Auf großen Bildschirmen nutzt das Personalbüro den Platz an den Seiten: mehr Figuren, Stockwerke, Upgrades und Erfolge nebeneinander, weniger Scrollen.
 
-## [0.1.104] - 2026-12-26
+## [0.1.104] - 2026-12-26 23:23 UTC - Großraumbüro etwas schwerer
 
 ### Geändert
 - Das Großraumbüro ist wieder etwas schwerer: Es kommen rund 9 % mehr Gegner. Es war leichter geworden als gedacht.
 
-## [0.1.103] - 2026-12-26
+## [0.1.103] - 2026-12-26 22:58 UTC - Spanisch und Französisch
 
 ### Neu
 - Das Spiel gibt es jetzt auch auf Spanisch und Französisch, und es startet so, wenn dein Browser diese Sprache bevorzugt. „Was ist neu?“ bleibt dort auf Englisch.
@@ -160,7 +181,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Behoben
 - In der Statistik schieben lange Namen die Zahlen auf dem Handy nicht mehr aus der Zeile.
 
-## [0.1.102] - 2026-12-26
+## [0.1.102] - 2026-12-26 22:27 UTC - Sieben neue Gegner
 
 ### Neu
 - Praktikumsbericht ab 11:00 Uhr, ein dicker Stapel Papier, der mit jedem Treffer kleiner und schneller wird. Auf Stockwerken mit wenig Papier kommt er nicht vor.
@@ -172,7 +193,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Die neuen Gegner ersetzen einen Teil der Aktenordner, Diebe, Kopierer und Kollegen und kommen nicht obendrauf.
 
-## [0.1.101] - 2026-12-26
+## [0.1.101] - 2026-12-26 22:10 UTC - Ventilator und Haustechnikerin
 
 ### Neu
 - Neue Waffe: Der Ventilator pustet weg, was dir zu nahe kommt. Du schaltest ihn mit dem Erfolg „Update verschoben“ frei, also mit einem Sieg im Serverraum.
@@ -183,14 +204,14 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Der Erfolg „Update verschoben“ schaltet jetzt den Ventilator frei, statt 250 € zu bringen.
 
-## [0.1.100] - 2026-12-26
+## [0.1.100] - 2026-12-26 20:46 UTC - Abspann
 
 ### Neu
 - Abspann nach jedem Sieg in der Tiefgarage: Du steigst in dein altes Auto und fährst in den Sonnenuntergang, während der Text erzählt, was aus allen zweiundzwanzig Bossen wurde. Mit einer Taste oder einem Tippen überspringst du ihn.
 - Nach dem ersten Sieg in der Tiefgarage kannst du den Abspann im Personalbüro unter den Erfolgen noch einmal ansehen.
 - Ein eigenes Musikstück für den Abspann.
 
-## [0.1.99] - 2026-12-26
+## [0.1.99] - 2026-12-26 20:40 UTC - Gegner der Tiefgarage
 
 ### Neu
 - Die Tiefgarage hat eigene Gegner: Strafzettel, Abgaswolke, Benzinkanister, Autoalarm, Reifenstapel, Navi, Marder und Ladesäule.
@@ -199,7 +220,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Gegner in der Tiefgarage machen 9 % mehr Schaden, sie war nicht schwerer als die Chefetage.
 
-## [0.1.98] - 2026-12-26
+## [0.1.98] - 2026-12-26 20:06 UTC - Kassenautomat und Parkwächter
 
 ### Neu
 - Der Kassenautomat als Boss um 12:00 Uhr in der Tiefgarage. Er spuckt Tickets und schließt Schranken um dich herum, während von oben Münzen fallen. Eine Seite bleibt offen, oder du rollst dich durch.
@@ -209,7 +230,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Der Boss-Marathon hat jetzt zweiundzwanzig Bosse, der Firmenwagen kommt zuletzt.
 
-## [0.1.97] - 2026-12-26
+## [0.1.97] - 2026-12-26 19:37 UTC - Ein Erfolg für jeden Boss
 
 ### Neu
 - Jeder Boss hat jetzt einen eigenen Erfolg. Elf sind neu, zum Beispiel „Passwort geändert“ für den Hacker und „Braver Hund“ für den Wachhund. Sie bringen je 100 bis 250 €.
@@ -217,7 +238,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - „Papierstau behoben“ zählt jetzt nur noch den Drucker und „Meeting vertagt“ nur noch das Meeting. Wer sie schon hat, behält sie.
 
-## [0.1.96] - 2026-12-26
+## [0.1.96] - 2026-12-26 19:34 UTC - Alle Werte in der Pause
 
 ### Neu
 - Die Pause zeigt für jede Waffe eine Karte mit den aktuellen Werten und für jede Ausstattung, was sie insgesamt bringt.
@@ -225,14 +246,14 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Statt nur der Boni stehen in der Pause jetzt alle Werte deiner Figur. Beim Überfahren oder Antippen siehst du, woher ein Wert kommt, zum Beispiel von Figur, Shop oder Ausstattung.
 
-## [0.1.95] - 2026-12-26
+## [0.1.95] - 2026-12-26 19:31 UTC - Tiefgarage
 
 ### Neu
 - Tiefgarage als siebtes und letztes Stockwerk. Autos fahren die Spuren entlang und erwischen dich und deine Gegner, an den Schranken müssen sie aber warten. Gelbes Licht heißt, dass eine Schranke gleich aufgeht. Sie öffnet mit einem Sieg in der Chefetage und bringt zweieinhalbmal so viel Gehalt wie das Großraumbüro.
 - Der Firmenwagen des Chefs als Endboss. Er rast eine vorher angezeigte Linie entlang, gibt Lichthupe und ruft eine Kolonne. Wenn der Motor aufgibt, steigt der Chef aus und macht zu Fuß weiter.
 - Erfolg „Komm gut heim“ für einen Sieg in der Tiefgarage und fünf Musikstücke für sie.
 
-## [0.1.94] - 2026-12-26
+## [0.1.94] - 2026-12-26 19:19 UTC - Kaffeemaschine als Boss
 
 ### Neu
 - Kaffeemaschine als neuer Boss im Großraumbüro. Um 12:00 Uhr wechselt sie sich mit dem Drucker ab. Sie kleckert dir heiße Pfützen vor und unter die Füße, und ihr Dampfstrahl dreht sich einmal im Kreis. Lauf aus dem Kreis heraus oder roll hindurch.
@@ -240,7 +261,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Der Boss-Marathon hat jetzt neunzehn Bosse. „Papierstau behoben“ zählt auch die Kaffeemaschine.
 
-## [0.1.93] - 2026-12-26
+## [0.1.93] - 2026-12-26 19:03 UTC - Gegner des Archivs
 
 ### Neu
 - Das Archiv hat eigene Gegner: Karteikarte, Fledermaus, Archivkarton, Mikrofilm-Lesegerät, Aktenbündel mit losen Blättern, Inventarliste, Archivmaus und Faxgerät. Sie sind so stark wie ihre Gegenstücke im Großraumbüro.
@@ -248,7 +269,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Das Archiv kommt jetzt in der täglichen Schicht vor. Das Großraumbüro ist weiter an etwa 40 % der Tage dran, die fünf anderen Stockwerke an je 12 %.
 
-## [0.1.92] - 2026-12-26
+## [0.1.92] - 2026-12-26 18:31 UTC - Bosse des Archivs
 
 ### Neu
 - Das Archiv hat eigene Bosse um 12:00 und 15:00 Uhr. Das Rollregal schickt zwei Regalwände auf dich zu, jede mit einer Lücke zum Durchschlüpfen. Die Datenschutzbeauftragte schwärzt Streifen des Bodens, und wenn die Löschfrist läuft, ist nur der grüne Kreis sicher.
@@ -256,7 +277,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Der Boss-Marathon hat jetzt achtzehn Bosse. „Papierstau behoben“ und „Meeting vertagt“ zählen auch die beiden neuen.
 
-## [0.1.91] - 2026-12-26
+## [0.1.91] - 2026-12-26 18:28 UTC - Archiv als neues Stockwerk
 
 ### Neu
 - Archiv als neues Stockwerk zwischen Poststelle und Chefetage: enge Gänge zwischen Regalen und wenig Licht. Deckenlampen gehen an, wo du läufst, und auch bei Bossen und besonderen Gegnern. Es öffnet sich mit einem Sieg in der Poststelle und bringt doppelt so viel Gehalt wie das Großraumbüro.
@@ -266,7 +287,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Die Chefetage öffnet sich jetzt mit einem Sieg im Archiv, auch wenn du sie schon spielen konntest. Sie bringt 125 % mehr Gehalt als das Großraumbüro statt 100 % mehr, und ihr Erfolg bringt 450 € statt 400 €.
 
-## [0.1.90] - 2026-12-26
+## [0.1.90] - 2026-12-26 18:23 UTC - Statuseffekte
 
 ### Neu
 - Statuseffekte: Haftnotizen kleben Gegner fest, verschütteter Kaffee verbrüht sie und die Rundmail verwirrt sie. Je zwei passende Waffen machen dann 25 % mehr Schaden, zum Beispiel der Tacker an festgeklebten Gegnern. Welche zusammenpassen, steht auf den Karten neuer Waffen und in der Seitenleiste.
@@ -275,7 +296,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Verbrühte Gegner brennen noch zwei Sekunden weiter, nachdem sie die Pfütze verlassen haben, verwirrte torkeln eine Sekunde umher. Auch Bosse brennen, lassen sich aber nicht verwirren.
 - Gegner in der Chefetage machen 5 % mehr Schaden, weil die Kombinationen es leichter machen.
 
-## [0.1.89] - 2026-12-26
+## [0.1.89] - 2026-12-26 17:21 UTC - Haftnotizen und Projektleiterin
 
 ### Neu
 - Haftnotizen als neue Waffe: Sie kleben an Gegnern, bremsen sie und platzen kurz darauf. Befördert zur Zettelwirtschaft schickt jeder geplatzte Zettel neue zu den Nachbarn. Freigeschaltet werden sie mit dem Erfolg „Voll ausgestattet“ für drei Ausstattungen auf Stufe 5 in einer Runde.
@@ -285,7 +306,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - „Betriebsausflug“ verlangt jetzt auch einen Sieg mit der Projektleiterin. Wer den Erfolg schon hat, behält ihn.
 
-## [0.1.88] - 2026-12-26
+## [0.1.88] - 2026-12-26 15:45 UTC - Gegner der Poststelle
 
 ### Neu
 - Die Poststelle hat eigene Gegner: Briefmarke, Luftpostbrief, Paket, Türklingel, Postsack mit Briefen, Zollformular, Brieftaube und Frankiermaschine. Sie sind so stark wie ihre Gegenstücke im Großraumbüro.
@@ -294,7 +315,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Die Poststelle kommt jetzt in der täglichen Schicht vor. Das Großraumbüro ist weiter an etwa 40 % der Tage dran, die vier anderen Stockwerke an je 15 %.
 - Gegner in der Poststelle machen 4 % mehr Schaden.
 
-## [0.1.87] - 2026-12-26
+## [0.1.87] - 2026-12-26 15:36 UTC - Rohrpost und Wachhund
 
 ### Neu
 - In der Poststelle wartet um 12:00 Uhr die Rohrpost statt des Druckers. Sie taucht in den Boden ab und schießt aus einer von drei Öffnungen wieder heraus.
@@ -304,7 +325,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Der Boss-Marathon führt jetzt auch durch die Poststelle und hat fünfzehn statt zwölf Bosse.
 - Gegner in der Poststelle machen 10 % mehr Schaden, und es kommen 3 % mehr. Mit den neuen Bossen hatte der Bot zu oft gewonnen.
 
-## [0.1.86] - 2026-12-26
+## [0.1.86] - 2026-12-26 15:00 UTC - Poststelle als neues Stockwerk
 
 ### Neu
 - Poststelle als neues Stockwerk zwischen Kantine und Chefetage: Förderbänder nehmen dich und die Gegner mit, und aus Schächten fallen Pakete. Sie öffnet sich mit einem Sieg in der Kantine und bringt 75 % mehr Gehalt.
@@ -315,23 +336,23 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Die Chefetage öffnet sich jetzt mit einem Sieg in der Poststelle, auch wenn du sie schon spielen konntest. Sie bringt doppelt so viel Gehalt wie das Großraumbüro statt 75 % mehr, und ihr Erfolg bringt 400 € statt 350 €.
 - Die Chefetage ist schwerer: Gegner machen 19 % mehr Schaden, und es kommen 6 % mehr. Der Bot hatte dort öfter gewonnen als in der Kantine.
 
-## [0.1.83] - 2026-12-26
+## [0.1.83] - 2026-12-26 13:54 UTC - Sprache deines Browsers
 
 ### Geändert
 - Beim ersten Start richtet sich die Sprache nach den bevorzugten Sprachen im Browser. Gibt es für keine davon eine Übersetzung, startet das Spiel auf Englisch.
 
-## [0.1.81] - 2026-12-26
+## [0.1.81] - 2026-12-26 13:47 UTC - Boss-Marathon
 
 ### Neu
 - Boss-Marathon: alle zwölf Bosse nacheinander, jeder auf seinem eigenen Stockwerk. Er öffnet sich mit dem ersten Sieg im Großraumbüro, der Knopf dafür steht auf dem Startbildschirm.
 - Erfolg „Kahlschlag in der Führung“ für alle zwölf Bosse im Marathon, mit 500 €.
 
-## [0.1.80] - 2026-12-26
+## [0.1.80] - 2026-12-26 13:36 UTC - Mündungsfeuer
 
 ### Neu
 - Tacker und Schaumstoffblaster haben beim Schießen ein Mündungsfeuer, auch als Superwaffen. Sind die Effekte aus, gibt es keins.
 
-## [0.1.78] - 2026-12-26
+## [0.1.78] - 2026-12-26 13:11 UTC - Bessere Upgrades im Shop
 
 ### Geändert
 - Betriebsrat und Veto: Jedes gekaufte Neumischen oder Streichen, das übrig ist, bringt bei einem Sieg 10 €.
@@ -340,13 +361,13 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Thermoskanne: Unter 30 % Leben heilt sie doppelt so viel.
 - Der Büro-Shop zeigt, was dir ein Upgrade jetzt und auf der nächsten Stufe bringt.
 
-## [0.1.77] - 2026-12-26
+## [0.1.77] - 2026-12-26 12:37 UTC - Jedes Stockwerk schwerer als das vorige
 
 ### Geändert
 - Jedes Stockwerk ist jetzt schwerer als das vorige: mehr Gegner, die mehr Schaden machen, im Großraumbüro nur wenig, in der Chefetage am meisten. Dafür gibt jeder Gegner etwas weniger Erfahrung, insgesamt bleibt es etwa gleich viel. Das gilt auch in der täglichen Schicht.
 - Die Übersicht der Gegner zeigt Schaden und Erfahrung für das gewählte Stockwerk.
 
-## [0.1.76] - 2026-12-26
+## [0.1.76] - 2026-12-26 03:50 UTC - Gegner der Chefetage
 
 ### Neu
 - Die Chefetage hat eigene Gegner: Visitenkarte, Aktienflieger, Tresor, Konferenzspinne, Organigramm, Präsentation, Sparschwein und Unterschriftenautomat. Sie verhalten sich wie ihre Kollegen im Großraumbüro.
@@ -354,12 +375,12 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Die tägliche Schicht findet auch in der Chefetage statt, etwa an jedem fünften Tag. Das Großraumbüro kommt an etwa 40 % der Tage dran, Serverraum und Kantine an je 20 %.
 
-## [0.1.75] - 2026-12-26
+## [0.1.75] - 2026-12-26 03:33 UTC - Übersicht der Gegner
 
 ### Neu
 - Übersicht der Gegner im Personalbüro unter Erfolge: wer dir in welchem Stockwerk begegnet, mit Leben, Schaden, Tempo und wie oft du ihn dort schon besiegt hast. Wen du noch nie besiegt hast, siehst du nur als Schatten.
 
-## [0.1.74] - 2026-12-26
+## [0.1.74] - 2026-12-26 03:27 UTC - Aktenvernichter und Golfwagen
 
 ### Neu
 
@@ -367,7 +388,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Neuer Boss in der Chefetage um 15:00 Uhr: der Aufsichtsrat im Golfwagen. Er überfährt jeden, der im Weg steht, und seine Golfbälle prallen einmal vom Bildrand ab.
 - Große Porträts für den Auftritt von Aktenvernichter, Aufsichtsrat und Vorstand.
 
-## [0.1.73] - 2026-12-26
+## [0.1.73] - 2026-12-26 03:20 UTC - Fünf Stressstufen
 
 ### Neu
 
@@ -375,20 +396,20 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Der erste Sieg in einem Stockwerk öffnet dort Stress 1, ein Sieg auf der höchsten offenen Stufe die nächste. Schon gewonnene Stockwerke zählen. Die tägliche Schicht bleibt ohne Stress.
 - Die Statistik zeigt Runden und Siege je Stressstufe.
 
-## [0.1.71] - 2026-12-26
+## [0.1.71] - 2026-12-26 02:50 UTC - Chefetage
 
 ### Neu
 - Neuer Arbeitsplatz: die Chefetage. Sie öffnet sich nach einem Sieg in der Kantine und zahlt 75 % mehr Gehalt. Auf poliertem Marmor bist du schneller, und Drehtüren bringen dich auf die andere Seite. Darin kann dir nichts passieren, Gegner fliegen dagegen heraus.
 - Neuer Endboss: der Vorstand. Seine drei Mitglieder schützen sich gegenseitig, nur wer gerade das Wort hat, nimmt vollen Schaden. Du gewinnst, wenn alle drei besiegt sind.
 - Fünf Musikstücke für die Chefetage und der Erfolg „Abgewählt“ für 350 €.
 
-## [0.1.70] - 2026-12-26
+## [0.1.70] - 2026-12-26 02:46 UTC - Große Porträts
 
 ### Neu
 - Große Porträts aller elf Figuren im Personalbüro, auch mit dem gekauften Outfit.
 - Jeder Boss zeigt beim Auftritt sein Porträt in einer Ecke des Bildschirms. Es stört die Steuerung nicht und verschwindet, wenn dahinter Gefahr droht. Bei „Effekte: Aus“ gibt es kein Porträt.
 
-## [0.1.69] - 2026-12-26
+## [0.1.69] - 2026-12-26 02:39 UTC - Flüssigere Bewegungen
 
 ### Neu
 - Spielfiguren, Gegner und Bosse blinzeln ab und zu, Haare und Taschen schwingen beim Laufen mit. Wünscht dein Gerät weniger Bewegung, bleibt beides ruhig.
@@ -396,12 +417,12 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Laufen sieht flüssiger aus: zwölf statt zwei Bilder je Bewegung, bei Spielfigur, Gegnern und Bossen. Die Füße gehen gegeneinander und heben vom Boden ab.
 
-## [0.1.67] - 2026-12-26
+## [0.1.67] - 2026-12-26 02:34 UTC - Einstellung für die Kamera
 
 ### Neu
 - Einstellung „Kamera“: „Nah“ vergrößert das Spielfeld. Details sind besser zu erkennen, Gegner siehst du aber erst später. Sonst ändert sich nichts, auch nicht in der täglichen Schicht.
 
-## [0.1.65] - 2026-12-26
+## [0.1.65] - 2026-12-26 02:30 UTC - Tägliche Schicht mit allen Inhalten
 
 ### Geändert
 - In der täglichen Schicht ist jetzt sofort alles dabei: alle Figuren, die Kantine, alle Waffen und Ausstattungen, kleine Boni und die Ausweichrolle. Das meiste davon war bisher erst ab dem 1. Januar 2027 vorgesehen.
@@ -409,7 +430,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Entfernt
 - Spielstände aus früheren Versionen werden nicht mehr umgerechnet. Geld, Erfolge, Figuren und Einkäufe aus einem aktuellen Stand bleiben. Gummiband und Zimmerpflanze brauchen jetzt immer ihre heutigen Erfolge.
 
-## [0.1.62] - 2026-12-26
+## [0.1.62] - 2026-12-26 02:21 UTC - Effekte der Grafikkarte immer dabei
 
 ### Geändert
 - „Effekte: Voll“ enthält jetzt immer die Effekte der Grafikkarte: mehr Leuchten, und Druckwellen, Feueralarm und Hacker verzerren das Bild.
@@ -417,29 +438,29 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Entfernt
 - Die Einstellung „Grafikkarte (Versuch)“, sie wird nicht mehr gebraucht.
 
-## [0.1.61] - 2026-12-26
+## [0.1.61] - 2026-12-26 02:16 UTC - Kein weißes Spielfeld mehr
 
 ### Behoben
 - Mit vollen Effekten wird das Spielfeld nicht mehr ganz weiß, nachdem bestimmte Gegner besiegt sind, zum Beispiel Kopien des Kopierers.
 
-## [0.1.59] - 2026-12-26
+## [0.1.59] - 2026-12-26 02:07 UTC - Mehr Upgrade-Stufen, fairere Preise
 
 ### Geändert
 - Neun der 14 Upgrades im Shop gehen jetzt bis Stufe 10, in kleineren Schritten. Gehaltserhöhung, Namensschild, Essensmarken und Thermoskanne erreichen außerdem ein höheres Maximum als bisher.
 - Alle Preise der Upgrades richten sich jetzt danach, wie viel sie helfen. Die ersten Stufen sind oft billiger, alles zusammen kostet mehr. Schon Gekauftes wird umgerechnet: Es wirkt mindestens so stark wie bisher, und was du zu viel bezahlt hast, bekommst du zurück.
 
-## [0.1.58] - 2026-12-26
+## [0.1.58] - 2026-12-26 01:57 UTC - Hinweis auf neue Versionen
 
 ### Neu
 - Gibt es eine neue Version, steht das oben am Bildschirm, mit einem Knopf zum Neuladen. Während einer Runde wartet der Hinweis, bis sie vorbei ist.
 
-## [0.1.57] - 2026-12-26
+## [0.1.57] - 2026-12-26 01:52 UTC - Genaue Werte beim Levelaufstieg
 
 ### Geändert
 - Die Karten beim Levelaufstieg zeigen genau, was sich ändert, zum Beispiel „+40 % Schaden“ oder „+1 Tasse“ statt „Mehr Schaden“. Nachteile stehen in Rot, und auch Beförderungen nennen ihre Werte.
 - Der Magnet nennt seine Sammelweite: 30 % mehr pro Stufe.
 
-## [0.1.56] - 2026-12-26
+## [0.1.56] - 2026-12-26 01:37 UTC - Ausweichrolle
 
 ### Neu
 - Ausweichrolle: Mit der Leertaste, A am Controller oder dem neuen Knopf auf dem Handy rollst du auf dem Bürostuhl ein kurzes Stück. Dabei kann dir nichts passieren, und der Ring unter dir zeigt, wann du wieder rollen kannst. In der täglichen Schicht gibt es sie ab dem 1. Januar 2027.
@@ -447,12 +468,12 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Gegner halten zum Ausgleich 8 % mehr aus, in der Kantine 18 %. Bosse bleiben gleich.
 
-## [0.1.55] - 2026-12-26
+## [0.1.55] - 2026-12-26 01:33 UTC - Effekte der Grafikkarte als Versuch
 
 ### Neu
 - Neue Einstellung „Grafikkarte (Versuch)“: mehr Leuchten, und Druckwellen, Feueralarm und Hacker verzerren das Bild. Von selbst ist sie aus.
 
-## [0.1.54] - 2026-12-26
+## [0.1.54] - 2026-12-26 01:26 UTC - Licht, Trümmer und große Bossauftritte
 
 ### Neu
 - Besiegte Gegner zerfallen passend in Stücke, Papierfetzen, Krümel, Splitter, Funken oder Tropfen.
@@ -461,18 +482,18 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Bürostühle und Aktenkoffer ziehen Spuren, und Kaffee dampft.
 - Neue Einstellung „Effekte“ mit der Auswahl aus, wenig und voll.
 
-## [0.1.53] - 2026-12-26
+## [0.1.53] - 2026-12-26 01:17 UTC - Einstellungen
 
 ### Neu
 - Einstellungen auf dem Startbildschirm und in der Pause: getrennte Lautstärke für Musik und Geräusche, Sprache, Vollbild, Auflösung und Bildschirmwackeln.
 
-## [0.1.52] - 2026-12-26
+## [0.1.52] - 2026-12-26 01:13 UTC - Serverraum und Kantine feiner gezeichnet
 
 ### Geändert
 - Feinere Grafik auch in Serverraum und Kantine: Gegner, Bosse und Möbel haben Licht, Schatten und viele kleine Details.
 - Beide Böden haben feinere Fliesen und Kleinkram wie Schrauben, Etiketten, Servietten und Strohhalme. Er ist nur Deko und versperrt nie den Weg.
 
-## [0.1.51] - 2026-12-26
+## [0.1.51] - 2026-12-26 01:12 UTC - Musik für jedes Stockwerk
 
 ### Neu
 - 14 neue Musikstücke: Jedes Stockwerk hat jetzt fünf eigene, in jeder Runde neu gemischt.
@@ -480,7 +501,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Die bisherige Musik läuft nur noch im Großraumbüro.
 
-## [0.1.50] - 2026-12-26
+## [0.1.50] - 2026-12-26 00:56 UTC - Großraumbüro feiner gezeichnet
 
 ### Geändert
 - Feinere Grafik im Großraumbüro: Figuren, Gegner, Bosse und Möbel haben Licht, Schatten und viele kleine Details.
@@ -489,29 +510,29 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Behoben
 - Die Blätter der Büropflanzen sind an den Seiten nicht mehr abgeschnitten.
 
-## [0.1.49] - 2026-12-26
+## [0.1.49] - 2026-12-26 00:55 UTC - Tablettwagen sind zurück
 
 ### Behoben
 - In der Kantine stehen wieder Tablettwagen statt des Rollkoffers.
 
-## [0.1.47] - 2026-12-26
+## [0.1.47] - 2026-12-26 00:45 UTC - Spielen mit dem Controller
 
 ### Neu
 - Spielen mit dem Controller: Mit dem linken Stick oder dem Steuerkreuz läufst du und wählst in allen Menüs aus. A nimmt, B geht zurück, Start macht Pause, LB und RB wechseln den Bereich im Personalbüro, der rechte Stick scrollt und Back schaltet den Ton an oder aus.
 - Verliert der Controller mitten in der Runde die Verbindung, macht das Spiel Pause.
 
-## [0.1.46] - 2026-12-26
+## [0.1.46] - 2026-12-26 00:36 UTC - Statistik
 
 ### Neu
 - Statistik im Personalbüro unter „Erfolge“: Das Spiel zählt ab jetzt deine Runden und Siege je Arbeitsplatz, Arbeitstag, Figur und Zahl der gekauften Upgrades. Die tägliche Schicht zählt extra, und alles bleibt auf deinem Gerät.
 
-## [0.1.45] - 2026-12-26
+## [0.1.45] - 2026-12-26 00:23 UTC - Seitenleiste mit deinen Boni
 
 ### Neu
 - Beim Levelaufstieg und in der Pause zeigt eine Seitenleiste deine Waffen, deine Ausstattung und die Summe aller aktuellen Boni.
 - Fährst du dort mit der Maus über das Symbol einer Waffe oder Ausstattung oder tippst es auf dem Handy an, siehst du, was sie bewirkt und wie viel sie dir bringt.
 
-## [0.1.44] - 2026-12-26
+## [0.1.44] - 2026-12-26 00:18 UTC - Angebote streichen und acht Upgrades
 
 ### Neu
 - Streichen: Einmal pro Runde kannst du beim Levelaufstieg eine Waffe oder Ausstattung aus den Angeboten streichen, sie kommt dann den ganzen Tag nicht wieder. Das geht auch in der täglichen Schicht.
@@ -520,7 +541,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Zwei Ziele der Zielvereinbarung sind strenger: höchstens eine statt zwei Ausstattungen und nie unter 70 % statt 50 % Leben.
 
-## [0.1.43] - 2026-12-26
+## [0.1.43] - 2026-12-26 00:13 UTC - Aktenkoffer und Außendienstler
 
 ### Neu
 - Neue Waffe **Aktenkoffer**: fliegt zum nächsten Gegner und kommt zurück, trifft also auf beiden Wegen. Mit der neuen Ausstattung Aktenwagen, die Geschosse größer macht, lässt er sich zum Rollkoffer befördern, der Gegner von dir wegzieht.
@@ -531,28 +552,28 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Für den Erfolg „Betriebsausflug“ brauchst du jetzt auch den Außendienstler. Wer ihn schon hat, behält ihn.
 - Die „Beförderungsrunde“ verlangt vom Außendienstler nur drei statt vier Waffen, denn mehr kann er nicht befördern.
 
-## [0.1.42] - 2026-12-26
+## [0.1.42] - 2026-12-26 00:10 UTC - Kleine Boni ohne Grenze
 
 ### Neu
 - Sind Waffen und Ausstattung voll ausgebaut, gibt es beim Levelaufstieg kleine Boni, die sich unbegrenzt stapeln: 2 % mehr Schaden, 1 % mehr Tempo oder 5 mehr Leben. In der täglichen Schicht gibt es sie ab dem 1. Januar 2027.
 
-## [0.1.41] - 2026-12-26
+## [0.1.41] - 2026-12-26 00:06 UTC - Runde Lebenswerte für Bosse
 
 ### Geändert
 - Alle Bosse haben jetzt einen runden Grundwert an Leben. Die Bosse um 12 und 15 Uhr und die Kantinenchefin halten etwas mehr aus.
 
-## [0.1.40] - 2026-12-26
+## [0.1.40] - 2026-12-25 23:57 UTC - Erkältete Kollegin und Mikromanagerin
 
 ### Neu
 - Ab 14 Uhr mischt sich eine erkältete Kollegin unter die Gegner. Ein roter Kreis zeigt, wohin sie gleich niest, und die Wolke schadet dir und anderen Gegnern.
 - Ab 15 Uhr schaut dir die Mikromanagerin aus einigem Abstand zu. Solange du in ihrem Blickfeld stehst, laden deine Waffen langsamer.
 
-## [0.1.39] - 2026-12-26
+## [0.1.39] - 2026-12-25 23:49 UTC - Levelaufstieg passt auf kleine Handys
 
 ### Behoben
 - Auf kleinen Handys konnte beim Levelaufstieg mit Zielvereinbarung die Überschrift über den Haftnotizen oben abgeschnitten sein.
 
-## [0.1.38] - 2026-12-26
+## [0.1.38] - 2026-12-25 23:46 UTC - Kantine in der täglichen Schicht
 
 ### Neu
 - Ab dem 1. Januar 2027 findet die tägliche Schicht etwa jeden vierten Tag in der Kantine statt.
@@ -560,7 +581,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Die Kantinenchefin hält etwas mehr aus.
 
-## [0.1.37] - 2026-12-26
+## [0.1.37] - 2026-12-25 23:45 UTC - Gegner der Kantine
 
 ### Neu
 - Die Kantine hat eigene Gegner: Erbsen, Fliegen, Suppenterrinen, Mikrowellen, Torten, Speisepläne, einen Besteckdieb und ein Waffeleisen. Sie verhalten sich wie ihre Vorbilder im Büro.
@@ -569,22 +590,22 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Einige Ansagen zur vollen Stunde in der Kantine sind neu.
 
-## [0.1.36] - 2026-12-26
+## [0.1.36] - 2026-12-25 23:35 UTC - Klarerer Text für ein Ziel
 
 ### Geändert
 - Beim Ziel „Beförderungsrunde“ steht jetzt „4 Waffen befördern“ statt „mindestens 4“, weil du nicht mehr als vier tragen kannst. Das Ziel selbst bleibt gleich.
 
-## [0.1.35] - 2026-12-26
+## [0.1.35] - 2026-12-25 23:31 UTC - Eigene Bilder für Erfolge
 
 ### Geändert
 - Erfolge mit Geldprämie haben jetzt jeweils ein eigenes Bild statt immer desselben Geldscheins. Schaltet ein Erfolg eine Waffe frei, zeigt er weiterhin die Waffe.
 
-## [0.1.34] - 2026-12-26
+## [0.1.34] - 2026-12-25 23:26 UTC - Titelbild mit deinem Arbeitsplatz
 
 ### Geändert
 - Der Startbildschirm zeigt den gewählten Arbeitsplatz mit seinen Möbeln, dem letzten Boss und den Gegnern.
 
-## [0.1.33] - 2026-12-25
+## [0.1.33] - 2026-12-25 23:23 UTC - Gegner des Serverraums
 
 ### Neu
 - Der Serverraum hat eigene Gegner: Datenpaket, Festplatte, Router, Pop-up-Fenster, Logdatei, Datenkrake und Backup-Laufwerk. Sie verhalten sich wie ihre Vorbilder im Büro.
@@ -593,12 +614,12 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Statt Haftnotizen kommen im Serverraum nur noch Fehlermeldungen, und einige Ansagen zur vollen Stunde sind neu.
 
-## [0.1.32] - 2026-12-25
+## [0.1.32] - 2026-12-25 23:19 UTC - Deine Auswahl auf dem Startbildschirm
 
 ### Geändert
 - Der Startbildschirm zeigt Figur, Arbeitsplatz, Arbeitstag und Zielvereinbarung in vier Feldern direkt über „Einstempeln“. Tippst du ein Feld an, kannst du die Auswahl ändern.
 
-## [0.1.31] - 2026-12-25
+## [0.1.31] - 2026-12-25 23:10 UTC - Spülmaschine und Warteschlange
 
 ### Neu
 - Die Spülmaschine ist in der Kantine der Boss um 12 Uhr. Sie wirft Teller und lässt Dampf ab, der rutschige Pfützen hinterlässt.
@@ -607,13 +628,13 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Spülmaschine und Warteschlange zählen für dieselben Erfolge wie Drucker und Meeting.
 
-## [0.1.30] - 2026-12-25
+## [0.1.30] - 2026-12-25 23:08 UTC - Zielvereinbarung
 
 ### Neu
 - Zielvereinbarung: Setz vor dem Arbeitstag 100, 250 oder 500 € auf eines von fünf Zielen, zum Beispiel höchstens zwei Waffen oder den letzten Boss vor 17:45 Uhr besiegen. Schaffst du es und überstehst den Tag, bekommst du das Doppelte zurück, sonst ist der Einsatz weg.
 - Ziel und Zwischenstand stehen beim Levelaufstieg und in der Pause.
 
-## [0.1.29] - 2026-12-25
+## [0.1.29] - 2026-12-25 23:02 UTC - Kantine als neues Stockwerk
 
 ### Neu
 - Die Kantine, ein drittes Stockwerk mit 50 % mehr Gehalt. Du schaltest sie mit einem Sieg im Serverraum frei.
@@ -621,12 +642,12 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Die Kantinenchefin ist dort um 17 Uhr der Boss. Sie schlägt mit der Kelle zu und verschickt Suppenwellen mit Lücken zum Durchschlüpfen.
 - Der Erfolg „Aufgegessen“ mit 300 € für den Sieg über die Kantinenchefin.
 
-## [0.1.28] - 2026-12-25
+## [0.1.28] - 2026-12-25 22:53 UTC - „Was ist neu?“ im Spiel
 
 ### Neu
 - „Was ist neu?“ auf dem Startbildschirm zeigt auf Deutsch und Englisch, was sich in jeder Version geändert hat.
 
-## [0.1.25] - 2026-12-25
+## [0.1.25] - 2026-12-25 22:41 UTC - Neue Reihenfolge beim Freischalten
 
 ### Geändert
 - Waffen werden in neuer Reihenfolge freigeschaltet: das Gummiband, wenn du eine Waffe beförderst, die Zimmerpflanze, wenn du den Tag im Großraumbüro überstehst, und der Schaumstoffblaster mit 500 erledigten Gegnern innerhalb einer Minute, aber erst nach dem ersten Sieg gegen den Chef.
@@ -635,35 +656,35 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Durch die neue Reihenfolge der Figuren ändert sich ab dem 1. Januar 2027, wer in der täglichen Schicht Dienst hat.
 - Vorhandene Spielstände behalten alle Waffen und Figuren.
 
-## [0.1.24] - 2026-12-25
+## [0.1.24] - 2026-12-25 22:41 UTC - Outfits und Böden
 
 ### Neu
 - Acht Outfits, die du im Personalbüro von deinem Gehalt kaufen kannst, von der Krawatte um den Kopf bis zur Krone. Sie passen jeder Figur.
 - Fünf Böden zum Kaufen, zum Beispiel Parkett, Rasen und Spielteppich. Einmal gekauft, lassen sie sich in jedem Stockwerk einzeln verlegen.
 - Outfits und Böden ändern nur das Aussehen, deshalb sind sie auch in der täglichen Schicht zu sehen.
 
-## [0.1.23] - 2026-12-25
+## [0.1.23] - 2026-12-25 22:40 UTC - Personalbüro mit vier Bereichen
 
 ### Geändert
 - Das Personalbüro ist in vier Bereiche aufgeteilt: Team, Arbeitstag, Shop und Erfolge. Die Bereiche und „Einstempeln“ bleiben beim Scrollen sichtbar, und über „Einstempeln“ steht die aktuelle Auswahl.
 
-## [0.1.22] - 2026-12-25
+## [0.1.22] - 2026-12-25 22:31 UTC - Hausmeister und Praktikantin ausgeglichen
 
 ### Geändert
 - Hausmeister: 130 statt 150 Leben, und er steckt nicht mehr weniger Schaden ein.
 - Praktikantin: 85 statt 75 Leben und 10 % mehr Erfahrung.
 
-## [0.1.21] - 2026-12-25
+## [0.1.21] - 2026-12-25 22:30 UTC - Erfolg für den Serverraum
 
 ### Neu
 - Neuer Erfolg „Update verschoben“ für einen Sieg im Serverraum, mit 250 € Belohnung. Frühere Siege dort wurden nicht gespeichert und zählen nicht.
 
-## [0.1.20] - 2026-12-25
+## [0.1.20] - 2026-12-25 22:29 UTC - Waffen und Ausstattung getrennt
 
 ### Geändert
 - Waffen und Ausstattung stehen unten links in zwei beschrifteten Gruppen: Waffen eckig und hell, Ausstattung rund und türkis.
 
-## [0.1.19] - 2026-12-25
+## [0.1.19] - 2026-12-25 22:24 UTC - Schaumstoffblaster
 
 ### Neu
 - Neue Waffe **Schaumstoffblaster**: feuert Salven in Laufrichtung, und die Pfeile prallen auf andere Gegner ab. Mit der neuen Ausstattung Ersatzmagazin lässt er sich zur Schaumstoff-Minigun befördern.
@@ -673,25 +694,25 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Für den Erfolg „Betriebsausflug“ brauchst du jetzt auch den Werkstudenten. Wer ihn schon hat, behält ihn.
 
-## [0.1.18] - 2026-12-25
+## [0.1.18] - 2026-12-25 22:02 UTC - Serverschrank und Hacker
 
 ### Neu
 - Zwei eigene Bosse für den Serverraum: Der **Serverschrank** (12:00 Uhr) setzt Kabel unter Strom, der **Hacker** (15:00 Uhr) teleportiert sich und vertauscht die Steuerung. Sie ersetzen dort Drucker und Meeting und zählen für dieselben Erfolge.
 
-## [0.1.17] - 2026-12-25
+## [0.1.17] - 2026-12-25 21:55 UTC - Büroklammer-Dieb und Kopierer
 
 ### Neu
 - **Büroklammer-Dieb** (ab 12:00 Uhr): sammelt Erfahrung vom Boden auf und rennt damit weg. Besiegst du ihn, bekommst du sie doppelt zurück.
 - **Kopierer** (ab 13:00 Uhr): macht graue Kopien von Gegnern in der Nähe, höchstens sechs auf einmal. Sie verschwinden, wenn der Kopierer besiegt ist.
 
-## [0.1.15] - 2026-12-25
+## [0.1.15] - 2026-12-25 20:54 UTC - Besser lesbare Texte
 
 ### Behoben
 - Das Ergebnis der täglichen Schicht wird bei langem Text nicht mehr abgeschnitten.
 - Auf Handys ragen Beschriftungen nicht mehr aus ihrer Spalte, und Level und Erledigte laufen nicht mehr unter die Uhr.
 - Weißer Text auf Rot hat mehr Kontrast.
 
-## [0.1.14] - 2026-12-25
+## [0.1.14] - 2026-12-25 20:40 UTC - Waffen zum Freischalten
 
 ### Neu
 - Zwei Erfolge, die Waffen freischalten: „Massenabfertigung“ (300 Gegner in einer Runde) für den Bürostuhl und „Meeting vertagt“ (das Meeting besiegen) für die Rundmail.
@@ -700,7 +721,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Bürostuhl und Rundmail sind nicht mehr von Anfang an verfügbar. Vorhandene Spielstände behalten beide.
 - Solange eine dieser beiden Waffen gesperrt ist, sind Gegner je Waffe 20 % schwächer, damit die ersten Runden nicht schwerer werden. Die tägliche Schicht bleibt gleich.
 
-## [0.1.10] - 2026-12-25
+## [0.1.10] - 2026-12-25 20:12 UTC - Fünf neue Figuren
 
 ### Neu
 - Fünf neue Figuren: Buchhalterin (Locher), Barista (Verschütteter Kaffee), Abteilungsleiter (Laserpointer), Azubi (Gummiband) und Gärtnerin (Zimmerpflanze). In der täglichen Schicht sind sie ab dem 1. Januar 2027 dabei.
@@ -710,7 +731,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Figuren werden durch Aufgaben mit ihrer Startwaffe freigeschaltet statt mit Geld. Schon gekaufte Figuren bleiben freigeschaltet.
 
-## [0.1.9] - 2026-12-25
+## [0.1.9] - 2026-12-25 20:01 UTC - Installierbar und offline spielbar
 
 ### Neu
 - Das Spiel lässt sich als App installieren und läuft dann auch ohne Netz. Eine neue Version unterbricht nie eine laufende Runde.
@@ -718,17 +739,17 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Die Schriften gehören zum Spiel und kommen nicht mehr von Google Fonts.
 
-## [0.1.8] - 2026-12-25
+## [0.1.8] - 2026-12-25 19:59 UTC - Fortschrittsbalken mit Bossen
 
 ### Neu
 - Ein Fortschrittsbalken unter der Uhr zeigt, wie weit der Arbeitstag ist und wann die drei Bosse erscheinen. In den Überstunden läuft er bis zum nächsten Boss.
 
-## [0.1.7] - 2026-12-25
+## [0.1.7] - 2026-12-25 19:55 UTC - Augen an der richtigen Stelle
 
 ### Behoben
 - Bei Stromausfall sitzen die leuchtenden Augen genau auf den Augen der Gegner, in ihrer echten Größe.
 
-## [0.1.6] - 2026-12-25
+## [0.1.6] - 2026-12-25 19:35 UTC - Englisch und ein neuer Name
 
 ### Neu
 - Das Spiel gibt es auch auf Englisch. **DE** und **EN** auf dem Startbildschirm schalten die Sprache um, und die Wahl wird gespeichert.
@@ -736,18 +757,18 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 ### Geändert
 - Das Spiel heißt jetzt überall „Feierabend: Cubicle Survivors“.
 
-## [0.1.5] - 2026-12-25
+## [0.1.5] - 2026-12-25 19:05 UTC - Online spielbar
 
 ### Neu
 - Das Spiel ist auf GitHub Pages veröffentlicht: <https://enr-beck.github.io/cubicle-survivors/>.
 
-## [0.1.3] - 2026-12-25
+## [0.1.3] - 2026-12-25 18:47 UTC - Neue Namen für Spielstände
 
 ### Geändert
 - Spielstände werden unter `cubicle-survivors-*` gespeichert. Ältere werden automatisch übernommen, die alte Kopie bleibt unverändert.
 - Ereignisse und Upgrade-Angebote der täglichen Schicht haben sich durch die Umbenennung einmalig geändert.
 
-## [0.1.0] - 2026-12-25
+## [0.1.0] - 2026-12-25 18:23 UTC - Erste Version
 
 ### Neu
 - **Erste Version:** ein Survivors-Spiel im Büro für den Browser. Ein Arbeitstag dauert acht Minuten, mit einem Boss um 12:00, 15:00 und 17:00 Uhr und danach Überstunden.
