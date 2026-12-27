@@ -96,15 +96,22 @@ button:focus-visible {
   pointer-events: none;
   color: #fff;
 }
+/* The experience is a ruler that fills up */
 #xp {
-  height: 14px;
-  background: rgba(20, 14, 28, 0.65);
+  --ticks: repeating-linear-gradient(90deg, rgba(31, 26, 36, 0.6) 0 2px, transparent 2px 24px);
+  height: 20px;
+  background: rgba(20, 14, 28, 0.75);
+  border-bottom: 3px solid var(--ink);
 }
 #xp i {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--note);
+  background:
+    var(--ticks) 0 0 / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, rgba(31, 26, 36, 0.75) 0 2px, transparent 2px 120px) 0 0 / 100%
+      12px no-repeat,
+    var(--note);
 }
 #top {
   display: grid;
@@ -198,11 +205,67 @@ button:focus-visible {
 #marks .done span {
   background: #8ccf8a;
 }
+/* Staff badge with portrait, health and level. It is taller than the clock, the progress bar next to it does
+   not make room for it. */
+#badge {
+  position: relative;
+  width: 304px;
+  height: 104px;
+  margin-bottom: -44px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 5px 0 rgba(20, 10, 30, 0.35);
+}
+#badge.low {
+  border-color: var(--red);
+  box-shadow: 0 0 0 4px rgba(217, 56, 51, 0.55);
+}
+#badge .strip {
+  height: 27px;
+  padding: 0 10px 0 98px;
+  background: var(--c);
+  border-bottom: 3px solid var(--ink);
+  border-radius: 8px 8px 0 0;
+  font: 700 18px/24px var(--head);
+  white-space: nowrap;
+}
+#badge img {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 80px;
+  height: 82px;
+  background: #a9cdd6;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  object-fit: cover;
+}
+#badge.low img {
+  background: #f08a80;
+}
+#badge > div:last-child {
+  padding: 8px 10px 0 98px;
+}
+#badge p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 5px 0 0;
+  white-space: nowrap;
+}
+#lvl {
+  font: 700 21px/1 var(--head);
+}
+#kills {
+  font: 700 16px/1 var(--head);
+  color: #5b5262;
+}
 #hp {
   position: relative;
-  max-width: 230px;
-  height: 26px;
-  background: rgba(20, 14, 28, 0.75);
+  height: 27px;
+  background: #4a3f50;
   border: 3px solid var(--ink);
   border-radius: 8px;
   overflow: hidden;
@@ -218,7 +281,11 @@ button:focus-visible {
   inset: 0;
   display: grid;
   place-items: center;
-  font: 700 16px/1 var(--head);
+  font: 700 18px/1 var(--head);
+  color: #fff;
+  text-shadow:
+    0 1px 0 var(--ink),
+    0 0 3px var(--ink);
   white-space: nowrap;
 }
 /* Line for the target of not dropping below this share */
@@ -228,12 +295,6 @@ button:focus-visible {
   inset: 0 auto 0 var(--limit);
   width: 3px;
   background: var(--note);
-}
-#lvl {
-  font: 700 19px/1.3 var(--head);
-  margin-top: 4px;
-  white-space: nowrap;
-  text-shadow: 0 2px 0 var(--ink);
 }
 #btns {
   display: flex;
@@ -351,19 +412,55 @@ button:focus-visible {
   width: 100%;
   height: 100%;
 }
+/* Door sign of the boss, yellow for an event. Nothing shines through it, so it stays at the lower edge. */
 #boss {
   position: absolute;
   left: 50%;
-  bottom: 102px;
+  bottom: 20px;
   transform: translateX(-50%);
-  width: min(480px, calc(100% - 32px));
-  text-align: center;
-  font: 700 20px/1.3 var(--head);
-  text-shadow: 0 2px 0 var(--ink);
+  width: min(500px, calc(100% - 28px));
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 3px 12px;
+  padding: 7px 16px 7px 9px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 4px #b9bfca,
+    0 5px 0 rgba(20, 10, 30, 0.35);
+}
+#boss.event {
+  background: var(--note);
+}
+#boss img {
+  grid-row: span 2;
+  display: block;
+  width: 72px;
+  height: 72px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+#boss p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin: 0;
+}
+#boss strong {
+  font: 700 25px/1.1 var(--head);
+}
+#boss span {
+  font-size: 16px;
+  line-height: 1.1;
 }
 #boss div {
-  height: 16px;
-  background: rgba(20, 14, 28, 0.75);
+  height: 22px;
+  background: #4a3f50;
   border: 3px solid var(--ink);
   border-radius: 8px;
   overflow: hidden;
@@ -372,6 +469,12 @@ button:focus-visible {
   display: block;
   height: 100%;
   background: #ff8a3c;
+}
+/* Above the weapons where both do not fit side by side */
+@media (max-width: 1439px) {
+  #boss {
+    bottom: 104px;
+  }
 }
 /* Dodge roll with the thumb. While recharging, the dark part runs down in a circle. */
 #roll {
@@ -571,13 +674,35 @@ button:focus-visible {
     pointer-events: none;
   }
 }
+/* Start screen: a clipboard. On large screens a desk takes its place, see below. */
 #title {
   background: none;
   place-items: center start;
-  padding-left: max(6vw, 16px);
+  padding: 50px max(6vw, 32px) 34px;
 }
 #title .card {
   position: relative;
+  width: min(440px, 100%);
+  padding: 34px 26px 14px;
+  border-radius: 8px;
+  outline: 10px solid #a4683a;
+  box-shadow: 0 0 0 13px var(--ink);
+}
+#title .card::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 75px);
+  top: -34px;
+  width: 150px;
+  height: 46px;
+  background:
+    radial-gradient(circle at 50% 14px, #a4683a 6px, var(--ink) 6.5px 9px, transparent 9.5px),
+    linear-gradient(#cfd3dc, #9aa0b0);
+  border: 3px solid var(--ink);
+  border-radius: 20px 20px 7px 7px;
+}
+#desk {
+  display: none;
 }
 /* next to the short first line of the title, the list opens above everything else */
 #language {
@@ -1091,10 +1216,10 @@ dd {
   #level .equipment {
     position: fixed;
     left: 14px;
-    top: 92px;
+    top: 146px;
     /* five weapons side by side */
     width: 268px;
-    max-height: calc(100% - 106px);
+    max-height: calc(100% - 160px);
     overflow: auto;
   }
   #level {
@@ -1123,32 +1248,76 @@ dd {
 #bars {
   margin: 0 0 20px;
 }
-/* what "Clock in" starts with, each field leads to its selection */
-#title dl {
-  margin-bottom: 14px;
+#bestNote {
+  width: max-content;
+  max-width: 100%;
+  padding: 5px 12px 2px;
+  background: var(--note);
+  border-radius: 2px 2px 10px 2px;
+  box-shadow: 0 6px 8px -4px rgba(10, 4, 20, 0.5);
+  font: 400 15px/1.25 var(--hand);
+  transform: rotate(-1deg);
 }
+/* what "Clock in" starts with, each picture leads to its selection */
 #today {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 14px;
 }
 #today button {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-height: 48px;
-  padding: 6px 8px;
+  padding: 0;
   background: #fff;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 rgba(20, 10, 30, 0.28);
+  overflow: hidden;
   text-align: left;
 }
 #today button:hover {
   background: #fff6d2;
 }
+#today .picture {
+  height: 88px;
+  border-bottom: 3px solid var(--ink);
+}
+#today [data-list='days'] .picture {
+  background: #bfe0d6;
+}
+#today [data-list='goals'] .picture {
+  background: #ecd9a4;
+}
+#today :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#today [data-list='people'] img {
+  object-fit: contain;
+  object-position: bottom;
+}
+#today [data-list='places'] img {
+  object-fit: cover;
+}
+#today text {
+  font-family: var(--head);
+  font-weight: 700;
+  text-anchor: middle;
+}
+#today .hand {
+  font-family: var(--hand);
+}
+#today .picture + div {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 2px;
+  padding: 5px 8px 6px;
+}
 #today button:focus-visible {
-  outline-color: var(--ink);
+  outline-color: var(--red);
   outline-offset: 1px;
 }
 #today span {
@@ -1157,16 +1326,12 @@ dd {
     sans-serif;
 }
 #today strong {
-  font: 700 17px/1.1 var(--head);
+  font: 700 18px/1.1 var(--head);
 }
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 12px;
-}
-.pair .toshop:nth-child(3) {
-  grid-column: 1 / -1;
-  margin-top: 8px;
 }
 .pair .alt {
   font-size: 18px;
@@ -1248,6 +1413,428 @@ dd {
 .links button:focus-visible {
   outline-color: var(--ink);
   outline-offset: -5px;
+}
+/* Other modes and the HR office with a picture, the money sits on the corner */
+#title .pair {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+#title .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 80px;
+  margin: 0;
+  padding: 7px 4px;
+  font-size: 16px;
+}
+#title .tile img {
+  width: 36px;
+  height: 36px;
+}
+#titleMoney {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  padding: 3px 6px;
+  background: var(--note);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  font: 700 15px/1 var(--head);
+}
+#title .links {
+  gap: 0 6px;
+  margin: 8px -8px 0;
+}
+#title .links button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  font-size: 16px;
+  text-decoration: none;
+}
+#title .links svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+#title .links .fresh {
+  background: var(--note);
+  border-radius: 8px;
+}
+@media (max-width: 700px) and (min-height: 560px) {
+  #title {
+    place-items: center;
+    padding: 44px 16px 26px;
+  }
+  #title .card {
+    padding: 24px 14px 6px;
+  }
+  #language {
+    top: 14px;
+    right: 8px;
+  }
+  #intro {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  #bestNote {
+    font-size: 14px;
+  }
+  #today .picture {
+    height: 76px;
+  }
+  #title .tile {
+    min-height: 74px;
+    font-size: 15px;
+  }
+}
+/* The desk: figures behind it, the four pictures and the button lie on it */
+@media (min-width: 1000px) and (min-height: 560px) {
+  #title {
+    --edge: clamp(24px, 2.9vw, 56px);
+    --gap: clamp(12px, 1.35vw, 26px);
+    --start: clamp(230px, 27vw, 520px);
+    --desk: clamp(130px, 21.8vh, 236px);
+    --bottom: clamp(16px, 3vh, 34px);
+    padding: 0;
+    overflow: hidden;
+  }
+  #desk {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--desk);
+    background: repeating-linear-gradient(
+      178deg,
+      #b97a45 0 26px,
+      #b27340 26px 29px,
+      #bd8049 29px 60px,
+      #a96a38 60px 62px
+    );
+    border-top: 5px solid var(--ink);
+    box-shadow:
+      inset 0 12px 0 #d99a5e,
+      0 -10px 30px rgba(20, 10, 30, 0.35);
+  }
+  #title .card {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    padding: 0;
+    background: none;
+    outline: none;
+    box-shadow: none;
+  }
+  #title .card::before {
+    content: none;
+  }
+  #title h1 {
+    position: absolute;
+    left: var(--edge);
+    top: clamp(18px, 4vh, 44px);
+    margin: 0;
+    color: #fff;
+    font-size: clamp(46px, min(4.4vw, 7.8vh), 84px);
+    line-height: 0.95;
+    -webkit-text-stroke: 0.16em var(--ink);
+    paint-order: stroke fill;
+    filter: drop-shadow(0 6px 0 rgba(20, 10, 30, 0.45));
+  }
+  #title h1::first-line {
+    color: var(--note);
+  }
+  #intro {
+    position: absolute;
+    left: var(--edge);
+    top: calc(clamp(18px, 4vh, 44px) + 2.1 * clamp(46px, min(4.4vw, 7.8vh), 84px));
+    width: clamp(250px, 22vw, 400px);
+    padding: 7px 12px;
+    background: rgba(20, 14, 28, 0.72);
+    border-radius: 8px;
+    color: #fff;
+    line-height: 1.35;
+  }
+  #title .pair {
+    position: absolute;
+    left: var(--edge);
+    bottom: calc(var(--desk) + clamp(74px, 11vh, 150px));
+    width: clamp(236px, 17.2vw, 330px);
+    grid-template-columns: 1fr;
+    gap: clamp(8px, 1.1vh, 12px);
+    margin: 0;
+  }
+  #title .tile {
+    flex-direction: row;
+    gap: 12px;
+    min-height: clamp(44px, 7vh, 76px);
+    padding: 4px 14px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 0 5px 0 rgba(20, 10, 30, 0.35);
+    font-size: clamp(18px, 1.25vw, 24px);
+    text-align: left;
+  }
+  #title .tile:hover,
+  #title .links button:hover {
+    background: var(--note);
+  }
+  #title .tile img {
+    width: clamp(32px, 4.8vh, 52px);
+    height: clamp(32px, 4.8vh, 52px);
+  }
+  #titleMoney {
+    position: static;
+    flex: none;
+    margin-left: auto;
+  }
+  #title .links {
+    position: absolute;
+    top: clamp(16px, 3.5vh, 38px);
+    right: calc(var(--edge) + 80px);
+    justify-content: end;
+    gap: 8px;
+    /* the privacy notice goes below */
+    max-width: 520px;
+    margin: 0;
+  }
+  #title .links button {
+    min-height: 46px;
+    padding: 0 12px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    font-size: 17px;
+  }
+  #title .links .fresh {
+    background: var(--note);
+  }
+  #language {
+    top: clamp(16px, 3.5vh, 38px);
+    right: var(--edge);
+  }
+  #language summary {
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    line-height: 40px;
+    border-radius: 10px;
+  }
+  #today {
+    position: absolute;
+    left: var(--edge);
+    right: calc(var(--edge) + var(--start) + var(--gap));
+    bottom: var(--bottom);
+    grid-template-columns: repeat(4, minmax(0, 262px));
+    gap: var(--gap);
+    margin: 0;
+  }
+  #today button {
+    box-shadow: 0 12px 14px -4px rgba(20, 8, 10, 0.6);
+  }
+  #today button:nth-child(1) {
+    transform: rotate(-2deg);
+  }
+  #today button:nth-child(2) {
+    transform: rotate(1.2deg);
+  }
+  #today button:nth-child(3) {
+    transform: rotate(-0.8deg);
+  }
+  #today button:nth-child(4) {
+    transform: rotate(1.8deg);
+  }
+  #today button:is(:hover, :focus-visible) {
+    transform: translateY(-8px);
+  }
+  #today .picture {
+    height: clamp(80px, 16.3vh, 176px);
+  }
+  #title #start {
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(var(--bottom) + 9px);
+    width: var(--start);
+    min-height: clamp(76px, 11.5vh, 124px);
+    font-size: clamp(32px, 2.7vw, 52px);
+    border: 4px solid var(--ink);
+    border-radius: 16px;
+    box-shadow:
+      0 7px 0 #8f1f22,
+      0 11px 0 var(--ink);
+  }
+  #bestNote {
+    position: absolute;
+    right: calc(var(--edge) + 20px);
+    bottom: calc(var(--desk) - 2.4vh);
+    width: 176px;
+    margin: 0;
+    padding: 10px 14px 6px;
+    font-size: 16px;
+    transform: rotate(-4deg);
+  }
+  #best {
+    display: block;
+  }
+}
+/* Not enough room next to the head of the boss, so they stand below each other at the edge */
+@media (min-width: 1000px) and (max-width: 1599px) and (min-height: 560px) {
+  #title .links {
+    top: calc(clamp(16px, 3.5vh, 38px) + 54px);
+    right: var(--edge);
+    flex-direction: column;
+    align-items: end;
+  }
+}
+/* Phone in landscape: everything in three rows across the whole width */
+@media (min-width: 560px) and (max-height: 559px) {
+  #title {
+    place-items: center;
+    padding: 10px;
+  }
+  #title .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+    width: min(900px, 100%);
+    padding: 8px 14px;
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+  #title .card::before {
+    content: none;
+  }
+  #title h1 {
+    grid-column: 1 / -1;
+    margin: 0 90px 0 0;
+    font-size: 30px;
+    line-height: 44px;
+  }
+  #title h1 br {
+    display: none;
+  }
+  #language {
+    top: 8px;
+    right: 14px;
+  }
+  #intro {
+    display: none;
+  }
+  #title #bestNote {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    justify-self: center;
+    margin: 0 0 6px;
+  }
+  #today {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+  }
+  #today .picture {
+    height: clamp(56px, 21vh, 88px);
+  }
+  #today strong {
+    font-size: 16px;
+  }
+  #title #start {
+    min-height: 52px;
+  }
+  #title .pair {
+    margin: 0;
+  }
+  #title .tile {
+    min-height: 56px;
+    padding: 4px;
+    font-size: 15px;
+    gap: 2px;
+  }
+  #title .tile img {
+    width: 28px;
+    height: 28px;
+  }
+  #title .links {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+@media (min-width: 760px) and (max-height: 559px) {
+  #title #bestNote {
+    position: absolute;
+    grid-area: auto;
+    right: 100px;
+    top: 14px;
+    margin: 0;
+  }
+}
+#controls section {
+  padding: 12px 0 0;
+  border-top: 2px solid #cfc5ae;
+}
+#controls h3 {
+  margin: 0 0 8px;
+  font: 700 22px/1 var(--head);
+}
+/* Phone in landscape: side by side, so that nothing has to scroll */
+@media (min-width: 640px) and (max-height: 480px) {
+  #controls .card {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr 1.2fr;
+    gap: 0 18px;
+    width: min(820px, 100%);
+    padding: 16px 22px 18px;
+  }
+  #controls :is(h2, .alt) {
+    grid-column: 1 / -1;
+    margin-block: 0 8px;
+  }
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.keys i {
+  width: 6px;
+}
+@media (max-width: 480px) {
+  /* The arrow keys start a row of their own */
+  .keys i {
+    width: 100%;
+  }
+}
+.keys kbd {
+  min-width: 29px;
+  padding: 6px 5px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-bottom-width: 5px;
+  border-radius: 7px;
+  font: 700 18px/1 var(--head);
+  text-align: center;
+}
+.keys .pad {
+  margin: 0 5px;
+  padding: 7px;
+  background: #8ccf8a;
+  border-width: 2px;
+  border-radius: 50%;
+}
+.keys img {
+  width: 38px;
+  height: 38px;
+  padding: 4px;
+  background: var(--note);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
 }
 /* Leaderboard: place, name, points */
 #rankingStatus,
@@ -1995,7 +2582,7 @@ dd {
   /* above the weapons and boss bar, which need the whole width here */
   #roll {
     right: 14px;
-    bottom: 164px;
+    bottom: 178px;
   }
   #places {
     grid-template-columns: minmax(0, 1fr);
@@ -2024,7 +2611,7 @@ dd {
   /* above the bar of the boss, which needs the whole width here */
   #entrance {
     left: 14px;
-    bottom: 156px;
+    bottom: 166px;
   }
   #people img {
     height: 160px;
@@ -2047,23 +2634,6 @@ dd {
   #foePlaces {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #title {
-    place-items: end center;
-    padding: 16px;
-  }
-  #title .card {
-    padding: 18px 20px 20px;
-  }
-  #language {
-    top: 12px;
-    right: 8px;
-  }
-  #title .card p {
-    margin-bottom: 10px;
-  }
-  #title dl {
-    margin-bottom: 14px;
-  }
   #cards,
   #cards:has(> :nth-child(4)) {
     grid-template-columns: minmax(0, 1fr);
@@ -2084,21 +2654,82 @@ dd {
     font-size: 30px;
     padding: 5px 10px 6px;
   }
+}
+@media (max-width: 460px) {
+  #msg {
+    top: 172px;
+  }
+}
+/* Phones: badge without name and number, flatter sign */
+@media (max-width: 700px), (max-height: 480px) {
+  #badge {
+    width: 172px;
+    height: 62px;
+    margin-bottom: -12px;
+    border-radius: 10px;
+  }
+  #badge .strip {
+    height: 9px;
+    border-width: 0 0 2px;
+    border-radius: 7px 7px 0 0;
+  }
+  #badge img {
+    left: 4px;
+    top: 4px;
+    width: 46px;
+    height: 48px;
+    border-width: 2px;
+  }
+  #badge > div:last-child {
+    padding: 4px 6px 0 55px;
+  }
+  #hp {
+    height: 22px;
+    border-width: 2px;
+  }
+  #hp b {
+    font-size: 15px;
+  }
+  #badge p {
+    margin-top: 3px;
+  }
   #lvl {
     font-size: 16px;
   }
-}
-/* Phone in portrait: level and number of enemies dealt with do not always fit in one line next to the clock.
-   The space for the second line stays free, so that nothing jumps when it wraps. */
-@media (max-width: 460px) {
-  #lvl {
-    min-height: 2.2em;
-    line-height: 1.1;
-    white-space: normal;
-    text-wrap: balance;
+  :is(#owner, #kills) {
+    display: none;
   }
-  #msg {
-    top: 172px;
+  #boss {
+    grid-template-columns: 48px 1fr;
+    gap: 2px 10px;
+    padding: 6px 12px 6px 8px;
+  }
+  #boss img {
+    width: 48px;
+    height: 48px;
+  }
+  #boss strong {
+    font-size: 19px;
+  }
+  #boss span {
+    font-size: 14px;
+  }
+  #boss div {
+    height: 18px;
+  }
+}
+@media (max-width: 700px) {
+  #boss {
+    bottom: 90px;
+  }
+  #top {
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+  #badge {
+    width: auto;
+    max-width: 172px;
   }
 }
 /* Phone in landscape: flat bar without times, so that the message does not lie on top of the player */
@@ -2109,6 +2740,23 @@ dd {
   }
   .foot button {
     min-height: 44px !important;
+  }
+  #boss {
+    grid-template-columns: 38px 1fr;
+    bottom: 92px;
+    width: min(420px, calc(100% - 28px));
+    padding-block: 4px;
+  }
+  #boss img {
+    width: 38px;
+    height: 38px;
+  }
+  #boss span {
+    display: none;
+  }
+  #boss div {
+    height: 14px;
+    border-width: 2px;
   }
   #top {
     padding: 5px 14px;
@@ -2148,6 +2796,33 @@ dd {
   }
   #msg {
     top: 104px;
+  }
+}
+/* The button for the dodge roll sits next to the sign or above it */
+@media (max-width: 700px) and (max-height: 480px) {
+  #boss {
+    left: 14px;
+    width: min(420px, calc(100% - 118px));
+    transform: none;
+  }
+  #roll {
+    bottom: 84px;
+  }
+}
+/* Next to the weapons there is just enough room for the sign, above them it would be too close to the player */
+@media (min-width: 640px) and (max-height: 480px) {
+  #boss {
+    left: 422px;
+    right: 112px;
+    bottom: 14px;
+    width: auto;
+    max-width: 420px;
+    transform: none;
+  }
+}
+@media (min-width: 640px) and (max-width: 700px) and (max-height: 480px) {
+  #boss {
+    right: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

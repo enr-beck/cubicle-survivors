@@ -1,0 +1,84 @@
+/* Start screen: the four pictures on the desk that show what clocking in starts with, and the buttons around them. */
+import { $ } from '../util.js';
+import { texts, euro } from '../i18n.js';
+import { S } from '../save.js';
+import { CHARACTERS } from '../data/career.js';
+import { icon, portrait } from '../graphics/sprites.js';
+import { placeScene } from '../graphics/title.js';
+import { agreement } from '../game/goals.js';
+import { currentStress } from '../game/stress.js';
+
+const INK = '#1f1a24';
+/* Two days that fit "normal day" and "Monday". The end of the quarter shows the date instead. */
+const WEEKDAYS = [new Date(2026, 0, 7), new Date(2026, 0, 5)];
+const HEADERS = ['#3d8f86', '#d93833', '#4a3f63'];
+
+const weekday = (date) =>
+  date.toLocaleDateString(texts.locale, { weekday: 'short' }).replace('.', '').toUpperCase();
+
+/* The tear-off calendar. Stress sticks to it as a note with its level. */
+function calendar(day, stress) {
+  const quarter = day === 2,
+    name = quarter ? '31' : weekday(WEEKDAYS[day]),
+    size = quarter ? 24 : name.length > 2 ? 40 : 46,
+    chart = `<path d="M66 84h48" stroke="${INK}" stroke-width="2.5"/><path d="M69 82v-8h8v8zM80 82V66h8v16zM91 82V70h8v12zM102 82V58h8v24z" fill="#d93833" stroke="${INK}" stroke-width="2"/>`,
+    note = `<g transform="translate(136 70) rotate(8)"><path d="M-6-20h34v34H-6z" fill="#ff9dae" stroke="${INK}" stroke-width="3"/><text class="hand" x="11" y="5" font-size="24">${stress}</text></g>`;
+  return `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M52 20l78-3 3 76-78 3z" fill="#e6dcc4"/><path d="M50 14h80v80H50z" fill="#fff"/><path d="M50 14h80v20H50z" fill="${HEADERS[day]}"/><path d="M68 7v13M112 7v13" stroke-width="7" stroke-linecap="round"/><path d="M68 7v13M112 7v13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g><text x="90" y="${quarter ? 56 : 80}" font-size="${size}">${name}</text>${quarter ? chart : ''}${stress ? note : ''}`;
+}
+
+export const GOAL_ICONS = {
+  weapons: 'briefcase',
+  gear: 'piggybank',
+  health: 'fruit',
+  early: 'timeclock',
+  promotions: 'certificate',
+};
+/* The performance target as a contract: signed and with the stake as a stamp, or still blank */
+function contract(goal) {
+  const lines = goal
+      ? 'M52 32h32M52 41h30M52 50h32M52 59h26'
+      : 'M52 32h74M52 41h66M52 50h74M52 59h50',
+    signed = goal
+      ? `<path d="M55 83c6-14 9-12 8-3 5-12 8-10 8-2 4-8 7-7 8-1l12-4" fill="none" stroke="#3d6fd1" stroke-width="2.5" stroke-linecap="round"/><image href="${icon(GOAL_ICONS[goal.k])}" x="88" y="26" width="42" height="42"/>`
+      : '<path d="M52 80l7 6M59 80l-7 6" stroke="#d93833" stroke-width="2.5"/>',
+    stamp = goal
+      ? `<g transform="translate(130 80) rotate(-10)"><rect x="-32" y="-14" width="64" height="27" rx="4" fill="#fbf6e9" stroke="#d93833" stroke-width="3.5"/><text y="7" font-size="21" fill="#d93833">${euro(goal.stake)}</text></g>`
+      : '';
+  return `<g transform="rotate(-3 90 52)"><path d="M42 8h82l14 14v76H42z" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M124 8v14h14" fill="#e6dcc4" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M52 20h40" stroke="${INK}" stroke-width="5"/><path d="${lines}" stroke="#cfc5ae" stroke-width="3.5"/><path d="M52 86h44" stroke="${INK}" stroke-width="2"/>${signed}</g>${stamp}`;
+}
+/* Stress belongs to the workday, it only shows when there is any */
+export const dayChoice = () =>
+  texts.days[S.day].name +
+  (currentStress() ? ', ' + texts.stress.level(currentStress()).replace(' ', '\u00a0') : '');
+
+const drawing = (content) => `<svg viewBox="0 0 180 104" aria-hidden="true">${content}</svg>`;
+
+export function showTiles() {
+  const goal = agreement(),
+    tiles = {
+      people: [
+        texts.daily.character,
+        texts.characters[S.character].name,
+        `<img src="${portrait(S.character, S.looks.outfit)}" alt="" style="background:${CHARACTERS[S.character].c}">`,
+      ],
+      places: [
+        texts.daily.place,
+        texts.places[S.place].name,
+        `<img src="${placeScene(S.place)}" alt="">`,
+      ],
+      days: [texts.daily.day, dayChoice(), drawing(calendar(S.day, currentStress()))],
+      goals: [
+        texts.ui.goalTitle,
+        goal ? texts.goals[goal.k].name + ', ' + euro(goal.stake) : texts.goal.none,
+        drawing(contract(goal)),
+      ],
+    };
+  for (const b of $('today').children) {
+    const [label, value, picture] = tiles[b.dataset.list];
+    b.innerHTML = `<div class="picture">${picture}</div><div><span>${label}</span> <strong>${value}</strong></div>`;
+  }
+  for (const img of $('title').querySelectorAll('[data-icon]')) img.src = icon(img.dataset.icon);
+  $('titleMoney').textContent = euro(S.money);
+  /* Before the first run nobody knows the controls yet */
+  $('toControls').classList.toggle('fresh', !S.rounds.length);
+}

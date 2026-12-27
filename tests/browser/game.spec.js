@@ -107,7 +107,7 @@ test('Save and language are kept after reloading', async ({
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#start')).toHaveText(en.ui.clockIn);
-  await expect(page.locator('#title .toshop')).toHaveText(en.title.office('€' + money));
+  await expect(page.locator('#title .toshop')).toHaveText(`${en.ui.office} €${money}`);
   await expect(page.locator('#best')).toContainText('11:');
 });
 
@@ -190,6 +190,9 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await page.goto(server.url + '#test');
     await chooseLanguage(language);
     await readable('#title', texts.ui.intro);
+    await press(page.locator('#toControls'));
+    await readable('#controls', texts.ui.dodgeHow);
+    await press(page.locator('#controlsBack'));
     await press(page.locator('#news'));
     await readable('#changelog', texts.ui.changelog);
     await press(page.locator('#newsBack'));
@@ -303,7 +306,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     }
     await expect(page.locator('#veto')).toBeDisabled();
     await press(page.locator('#cards button').first());
-    await readable('#hud', texts.hud.level(1, 0));
+    await readable('#hud', texts.hud.level(1));
     /* Late in the day the numbers are longer. 290 is the highest health: janitor with 150,
        plus 40 from the shop and 100 from Thick Skin */
     await page.evaluate(() => {
@@ -312,7 +315,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       s.p.lv = 24;
       setKills(1234);
     });
-    await readable('#hud', texts.hud.level(24, 1234));
+    await readable('#hud', texts.hud.level(24));
     await page.evaluate(() => (window.test.s.p.lv = 1));
     await press(page.locator('#pau'));
     await readable('#pause', texts.goals.gear.name);
@@ -646,6 +649,59 @@ test('Weapons and gear are separate and fit side by side', async ({ page, server
     await fits(counts);
 });
 
+test('Phone in landscape: start screen and displays are readable and do not overlap', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto(server.url + '#test');
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(size);
+    expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
+    await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
+  }
+  await press(page.locator('#toControls'));
+  expect(await page.evaluate(findTextProblems, '#controls')).toEqual([]);
+  await expect(page.locator('#controlsBack')).toBeInViewport({ ratio: 1 });
+  await press(page.locator('#controlsBack'));
+
+  await press(page.locator('#start'));
+  await page.evaluate(() => {
+    const { s, slots, event } = window.test;
+    s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
+    s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+    slots();
+    event('cake');
+  });
+  await expect(page.locator('#boss')).toBeVisible();
+  for (const size of [
+    { width: 932, height: 430 },
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    expect(await page.evaluate(findTextProblems, '#hud')).toEqual([]);
+    const boxes = await page.evaluate(() =>
+      ['badge', 'clock', 'btns', 'boss', 'slots', 'roll']
+        .map((id) => [id, document.getElementById(id).getBoundingClientRect()])
+        .filter(([, r]) => r.width)
+        .map(([id, { left, top, right, bottom }]) => ({ id, left, top, right, bottom })),
+    );
+    for (const a of boxes)
+      for (const b of boxes)
+        if (a.id < b.id)
+          expect(
+            a.right > b.left && b.right > a.left && a.bottom > b.top && b.bottom > a.top,
+            `${size.width}: ${a.id} on top of ${b.id}`,
+          ).toBe(false);
+  }
+});
+
 test('Picking shows the current bonuses, pausing all values, with explanations', async ({
   page,
   server,
@@ -837,7 +893,9 @@ test('Controller operates menus, selection, walking and pause', async ({ page, s
   /* The first press only shows the selection, then it leads to the HR office */
   await push(A);
   await expect(page.locator('#start')).toBeFocused();
-  await push(DOWN, DOWN);
+  /* On the desk the way leads along the four pictures, on the clipboard straight down */
+  const desk = page.viewportSize().width >= 1000;
+  await push(...(desk ? [LEFT, LEFT, LEFT, LEFT, UP] : [DOWN, RIGHT]));
   await expect(page.locator('#title .toshop')).toBeFocused();
   await push(A);
   await expect(page.locator('#tab-team')).toBeFocused();
@@ -863,7 +921,7 @@ test('Controller operates menus, selection, walking and pause', async ({ page, s
   /* B goes back to the same button */
   await push(B);
   await expect(page.locator('#title .toshop')).toBeFocused();
-  await push(UP, UP, A);
+  await push(...(desk ? [DOWN, RIGHT, RIGHT, RIGHT, RIGHT] : [UP]), A);
   await expect(page.locator('#hud')).toBeVisible();
 
   /* Walking */

@@ -2,7 +2,7 @@
    a weapon show the weapon instead. All are 56 x 56, x from -28 to 28,
    y from -56 to 0. */
 import { TAU, PI } from '../util.js';
-import { INK, box, poly, dot, line, curl } from './primitives.js';
+import { INK, box, poly, dot, line, curl, trace } from './primitives.js';
 
 export const BADGE_SIZE = 56;
 
@@ -682,5 +682,23 @@ export const BADGES = {
       ],
       '#ffd94a',
     );
+  },
+};
+
+/* Pictures of events for their door sign, same size. The cake is in BADGES. */
+export const SIGNS = {
+  /* Ringing alarm bell */
+  fire: (c) => {
+    trace(c, 'M-22-39Q-27-28-22-17M22-39Q27-28 22-17', '#d93833', 3);
+    dot(c, 0, -28, 17, '#dc3a35', true);
+    dot(c, 0, -28, 6, '#fbf6e9', true);
+    trace(c, 'M-10-34Q-8-39-3-40', 'rgba(255,255,255,.8)', 2.5);
+  },
+  /* Light bulb that has gone out */
+  dark: (c) => {
+    box(c, -6, -18, 12, 12, 3, '#9aa0b0');
+    dot(c, 0, -32, 15, '#8a8296', true);
+    trace(c, 'M-4-19L-6-31L0-27L6-31L4-19', INK, 2);
+    trace(c, 'M-9-38Q-7-42-3-43', 'rgba(255,255,255,.7)', 2.5);
   },
 };
