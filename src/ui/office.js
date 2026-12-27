@@ -231,7 +231,7 @@ for (const b of document.querySelectorAll('.toshop'))
   };
 /* From the start screen directly to the heading of the selection you want to change */
 $('today').onclick = (e) => {
-  const b = e.target.closest('button');
+  const b = e.target.closest('[data-list]');
   if (!b) return;
   office();
   show('shop');

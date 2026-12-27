@@ -11,6 +11,7 @@ import { ownsMemento } from '../game/looks.js';
 import { agreement } from '../game/goals.js';
 import { currentStress } from '../game/stress.js';
 import { unread } from '../changelog.js';
+import { showStress } from './stress.js';
 
 const INK = '#1f1a24';
 /* Two days that fit "normal day" and "Monday". The end of the quarter shows the date instead. */
@@ -20,14 +21,13 @@ const HEADERS = ['#3d8f86', '#d93833', '#4a3f63'];
 const weekday = (date) =>
   date.toLocaleDateString(texts.locale, { weekday: 'short' }).replace('.', '').toUpperCase();
 
-/* The tear-off calendar. Stress sticks to it as a note with its level. */
-function calendar(day, stress) {
+/* The tear-off calendar */
+function calendar(day) {
   const quarter = day === 2,
     name = quarter ? '31' : weekday(WEEKDAYS[day]),
     size = quarter ? 24 : name.length > 2 ? 40 : 46,
-    chart = `<path d="M66 84h48" stroke="${INK}" stroke-width="2.5"/><path d="M69 82v-8h8v8zM80 82V66h8v16zM91 82V70h8v12zM102 82V58h8v24z" fill="#d93833" stroke="${INK}" stroke-width="2"/>`,
-    note = `<g transform="translate(136 70) rotate(8)"><path d="M-6-20h34v34H-6z" fill="#ff9dae" stroke="${INK}" stroke-width="3"/><text class="hand" x="11" y="5" font-size="24">${stress}</text></g>`;
-  return `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M52 20l78-3 3 76-78 3z" fill="#e6dcc4"/><path d="M50 14h80v80H50z" fill="#fff"/><path d="M50 14h80v20H50z" fill="${HEADERS[day]}"/><path d="M68 7v13M112 7v13" stroke-width="7" stroke-linecap="round"/><path d="M68 7v13M112 7v13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g><text x="90" y="${quarter ? 56 : 80}" font-size="${size}">${name}</text>${quarter ? chart : ''}${stress ? note : ''}`;
+    chart = `<path d="M66 84h48" stroke="${INK}" stroke-width="2.5"/><path d="M69 82v-8h8v8zM80 82V66h8v16zM91 82V70h8v12zM102 82V58h8v24z" fill="#d93833" stroke="${INK}" stroke-width="2"/>`;
+  return `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M52 20l78-3 3 76-78 3z" fill="#e6dcc4"/><path d="M50 14h80v80H50z" fill="#fff"/><path d="M50 14h80v20H50z" fill="${HEADERS[day]}"/><path d="M68 7v13M112 7v13" stroke-width="7" stroke-linecap="round"/><path d="M68 7v13M112 7v13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g><text x="90" y="${quarter ? 56 : 80}" font-size="${size}">${name}</text>${quarter ? chart : ''}`;
 }
 
 export const GOAL_ICONS = {
@@ -115,17 +115,18 @@ export function showTiles() {
         texts.places[S.place].name,
         `<img src="${placeScene(S.place)}" alt="">`,
       ],
-      days: [texts.daily.day, dayChoice(), drawing(calendar(S.day, currentStress()))],
+      days: [texts.daily.day, texts.days[S.day].name, drawing(calendar(S.day))],
       goals: [
         texts.ui.goalTitle,
         goal ? texts.goals[goal.k].name + ', ' + euro(goal.stake) : texts.goal.none,
         drawing(contract(goal)),
       ],
     };
-  for (const b of $('today').children) {
-    const [label, value, picture, title] = tiles[b.dataset.list];
+  for (const [list, [label, value, picture, title]] of Object.entries(tiles)) {
+    const b = $('today').querySelector(`[data-list=${list}]`);
     b.innerHTML = `<div class="picture">${picture}</div><div><span>${label}</span> <strong>${value}</strong>${title ? `<em>${title}</em>` : ''}</div>`;
   }
+  showStress();
   showMementos();
   for (const img of $('title').querySelectorAll('[data-icon]')) img.src = icon(img.dataset.icon);
   $('titleMoney').textContent = euro(S.money);
