@@ -333,8 +333,8 @@ export const BADGES = {
   /* Licence with a small forklift on it */
   forklift: (c) => {
     box(c, -26, -46, 52, 38, 5, '#fff');
-    box(c, -26, -46, 52, 10, 4, '#ffb52e');
-    box(c, -19, -25, 17, 9, 2, '#ffb52e');
+    box(c, -26, -46, 52, 10, 4, '#f57c1f');
+    box(c, -19, -25, 17, 9, 2, '#f57c1f');
     line(
       c,
       [

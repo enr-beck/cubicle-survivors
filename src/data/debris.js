@@ -120,7 +120,7 @@ export const DEBRIS = {
   cfo: worker('#ffd94a', '#dc3a35'),
   chro: worker('#d9c8f0'),
   tube: { cut: true, paper: PAPER, spark: SPARK, shard: ['#a3aebd', '#dc3a35', '#ffd94a'] },
-  forklift: { cut: true, shard: ['#ffb52e', '#4b4562', '#d9a066'], spark: SPARK },
+  forklift: { cut: true, shard: ['#f57c1f', '#4b4562', '#d9a066'], spark: SPARK },
   dog: { paper: PAPER, crumb: ['#c98a52', '#4b3a35'] },
   rollshelf: { cut: true, paper: [...PAPER, '#d9b98a'], shard: ['#7d8794', '#939daa', '#c9705c'] },
   privacy: { paper: PAPER, shard: ['#17131d', '#3b4a6b'] },

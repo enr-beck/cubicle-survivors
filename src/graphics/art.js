@@ -9010,8 +9010,8 @@ export const ART = {
           ],
           6,
         );
-      box(c, -56, -142 + y, 88, 12, 5, '#ffb52e');
-      dot(c, -34, -147 + y, 8, f > 0 ? '#ff8a3c' : '#ffd94a', true, 7);
+      box(c, -56, -142 + y, 88, 12, 5, '#f57c1f');
+      dot(c, -34, -147 + y, 8, f > 0 ? '#fff3b0' : '#ffd94a', true, 7);
       /* seat and steering wheel, nobody is driving */
       box(c, -44, -98 + y, 13, 32, 5, '#4b4562');
       line(
@@ -9026,7 +9026,7 @@ export const ART = {
       /* body with the counterweight */
       curl(
         c,
-        '#ffb52e',
+        '#f57c1f',
         `M-76 ${-18 + y}V${-58 + y}Q-76 ${-74 + y}-60 ${-74 + y}H24Q32 ${-74 + y} 32 ${-66 + y}V${-18 + y}Z`,
       );
       box(c, -76, -34 + y, 108, 14, 3, '#28213a');
