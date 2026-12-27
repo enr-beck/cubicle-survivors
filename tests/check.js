@@ -86,7 +86,7 @@ const SAVE = {
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
   marathon: { beaten: 7, t: 187.5 },
-  alternate: true,
+  alternate: { office: true },
 };
 const SAVE_KEY = 'cubicle-survivors-career';
 
@@ -99,7 +99,7 @@ const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.
 const { conditions } = await import('../src/leaderboard.js');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
-const { parseChangelog, entryHtml } = await import('../src/changelog.js');
+const { KINDS, entryHtml, newer, parseChangelog } = await import('../src/changelog.js');
 const { BASE, bossFactor, critChance, game, mulD, pushFactor, rangeFactor } =
   await import('../src/state.js');
 const { rollPause } = await import('../src/game/roll.js');
@@ -132,7 +132,7 @@ const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { maxStress, currentStress, drawback } = await import('../src/game/stress.js');
 const { inCoffee, jetAngle } = await import('../src/game/office-bosses.js');
-const { STEAM } = await import('../src/game/canteen-bosses.js');
+const { STEAM, underMachine } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
   await import('../src/game/map.js');
 const { furnitureAt, laneRow, onLane, LANE, BAY } = await import('../src/game/map.js');
@@ -144,7 +144,7 @@ const { TRAFFIC, barrierState, barrierX, carsAround, carsOn, convoyLanes, flashC
   await import('../src/game/carpark.js');
 const { gateArms, SIDES } = await import('../src/game/carpark-bosses.js');
 const { inSoup } = await import('../src/game/canteen.js');
-const { SWAP } = await import('../src/game/server-bosses.js');
+const { SWAP, underArm } = await import('../src/game/server-bosses.js');
 const {
   FOE,
   THEFT,
@@ -163,6 +163,9 @@ const {
   GOLF,
   SHRED,
   COFFEE,
+  TANGLE,
+  VENDING,
+  FORKLIFT,
   ARCHIVIST,
   PRIVACY,
   ROLLSHELF,
@@ -389,45 +392,56 @@ const CHECKS = {
     hit(boss, 1e9);
     assert.strictEqual(test.s.surge, null);
   },
-  'Coffee machine: takes turns with the printer, and only once the 12:00 boss has shown up'() {
+  'Alternating bosses: they take turns per floor, and only once the 12:00 boss has shown up'() {
     const noon = (options, shift) => {
       startAs('hero', options, shift);
       game.T = 180;
       step();
       return game.boss.k;
     };
-    test.S.alternate = false;
-    assert.strictEqual(noon(), 'printer');
-    /* a run that ends before noon does not count */
-    startAs('hero');
-    game.T = 170;
-    step();
-    assert.strictEqual(noon({ place: 'server' }), 'cabinet');
-    assert.strictEqual(noon(), 'coffeemaker');
-    assert.strictEqual(noon(), 'printer');
-    assert.strictEqual(
-      loadSave({ 'cubicle-survivors-career': '{"alternate":"x"}' }).alternate,
-      false,
+    const pairs = Object.entries(DAYS.PLACES).flatMap(([place, { bosses, alternates }]) =>
+      alternates ? [[place, bosses?.printer || 'printer', alternates.printer]] : [],
     );
-    assert.strictEqual(
-      loadSave({ 'cubicle-survivors-career': '{"alternate":true}' }).alternate,
-      true,
+    assert.deepStrictEqual(pairs, [
+      ['office', 'printer', 'coffeemaker'],
+      ['server', 'cabinet', 'tangle'],
+      ['canteen', 'dishwasher', 'vending'],
+      ['mailroom', 'tube', 'forklift'],
+    ]);
+    test.S.alternate = {};
+    for (const [place, first, second] of pairs) {
+      assert.strictEqual(noon({ place }), first);
+      /* a run that ends before noon does not count */
+      startAs('hero', { place });
+      game.T = 170;
+      step();
+      assert.strictEqual(noon({ place }), second);
+      assert.strictEqual(noon({ place }), first);
+    }
+    /* now it is the turn of the second one everywhere, no floor disturbs another */
+    assert.deepStrictEqual(
+      test.S.alternate,
+      Object.fromEntries(pairs.map(([place]) => [place, true])),
     );
+    const load = (alternate) => loadSave({ [SAVE_KEY]: JSON.stringify({ alternate }) }).alternate;
+    for (const broken of ['x', true, null, 5, { office: 'x', archive: true, x: true }])
+      assert.deepStrictEqual(load(broken), {});
+    assert.deepStrictEqual(load({ office: false, server: true }), { server: true });
     /* the date alone decides in the daily shift, and it does not change whose turn it is */
     const met = new Set();
     for (let t = 1; t <= 31; t++) {
       const shift = { ...day(2027, 1, t), place: 'office' },
         [first, second] = [true, false].map((alternate) => {
-          test.S.alternate = alternate;
+          test.S.alternate = { office: alternate };
           const k = noon({}, shift);
-          assert.strictEqual(test.S.alternate, alternate);
+          assert.deepStrictEqual(test.S.alternate, { office: alternate });
           return k;
         });
       assert.strictEqual(first, second);
       met.add(first);
     }
     assert.deepStrictEqual([...met].sort(), ['coffeemaker', 'printer']);
-    test.S.alternate = false;
+    test.S.alternate = {};
   },
   'Coffee machine: counts as a boss of 12:00 and takes its puddles along'() {
     const { boss } = fight('coffeemaker', 'office');
@@ -496,6 +510,80 @@ const CHECKS = {
       /* from right next to the machine until the jet arrives */
       time = jet.warn + (jet.lead / (2 * Math.PI)) * jet.last;
     assert(boss.r + 13 + slowest * time > jet.length, String(slowest * time));
+  },
+  'Cable tangle: an arm warns first, ties up whoever stands on its line, and only a roll gets free sooner'() {
+    const { arm } = TANGLE;
+    for (const rolls of [false, true]) {
+      const { p, boss } = fight('tangle');
+      Object.assign(boss, { x: 0, y: 0, act: 1e6 });
+      Object.assign(p, { x: 150, y: 0 });
+      game.stick = { dx: 0, dy: 1 };
+      p.v = 0;
+      game.arms = [{ x: 0, y: 0, a: 0, t: arm.warn, ph: 0 }];
+      run(arm.warn - 0.1);
+      assert.strictEqual(p.hits, 0);
+      run(0.2);
+      assert.strictEqual(p.hits, 1);
+      assert(p.tied > 0);
+      p.v = 158;
+      run(0.2);
+      assert.strictEqual(p.y, 0, 'tied up');
+      if (rolls) test.roll();
+      run(0.2);
+      assert.strictEqual(p.y > 20, rolls);
+      run(arm.hold);
+      assert(p.y > 20, 'free again');
+      assert.strictEqual(p.hits, 1);
+      game.stick = null;
+    }
+  },
+  'Cable tangle: whoever is tied up is not hit by the next arm, and defeating it sets them free'() {
+    const { arm } = TANGLE,
+      { p, boss } = fight('tangle');
+    Object.assign(boss, { x: 0, y: 0, act: 1e6 });
+    Object.assign(p, { x: 150, y: 0 });
+    test.S.achievements = [];
+    game.arms = [0, 0.3, 0.6].map((t) => ({ x: 0, y: 0, a: 0, t: 0.1 + t, ph: 0 }));
+    run(0.1 + 0.6 + 0.2);
+    assert.strictEqual(p.hits, 1);
+    game.arms = [{ x: 0, y: 0, a: 0, t: arm.warn, ph: 0 }];
+    assert(p.tied > 0);
+    hit(boss, 1e9);
+    assert.deepStrictEqual([game.arms.length, p.tied], [0, 0]);
+    assert(test.S.achievements.includes('tangle'));
+  },
+  'Cable tangle: whips and stars take turns, and between the arms of a star there is room'() {
+    const { arm, star, whip } = TANGLE,
+      { p, boss } = fight('tangle');
+    Object.assign(boss, { x: 0, y: 0, n: 0, act: 0 });
+    p.x = 160;
+    const count = (seconds) => {
+      const seen = new Set();
+      for (let i = 0; i < seconds * 30; i++) {
+        p.inv = 9;
+        run(1 / 30);
+        for (const q of game.arms) seen.add(q);
+      }
+      return [...seen];
+    };
+    assert.strictEqual(count(whip.count * whip.every).length, whip.count);
+    boss.act = 0;
+    game.arms = [];
+    const arms = count(star.count * star.every);
+    assert.strictEqual(arms.length, star.count * star.arms);
+    /* the middle of a gap is safe from one star and on the line of the next */
+    const [first, second] = [arms.slice(0, star.arms), arms.slice(star.arms)];
+    for (const [i, q] of first.entries()) {
+      const at = (d) => ({
+        x: q.x + Math.cos(second[i].a) * d,
+        y: q.y + Math.sin(second[i].a) * d,
+      });
+      assert(!first.some((o) => underArm(o, at(110), p.r * 0.5)));
+      assert(second.some((o) => underArm(o, at(110), p.r * 0.5)));
+    }
+    /* even the slowest character gets off an arm in time */
+    const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
+    assert(slowest * 0.64 * arm.warn > arm.half + p.r * 0.5);
   },
   'Hacker: announces the swapped controls, they also apply to the finger and end by themselves'() {
     const { p, boss } = fight('hacker');
@@ -2667,7 +2755,7 @@ const CHECKS = {
     };
     const met = [],
       n = MARATHON_BOSSES.length;
-    assert.strictEqual(n, 22, 'the texts say twenty-two');
+    assert.strictEqual(n, 25, 'the texts say twenty-five');
     test.reset(null, true);
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
@@ -4142,10 +4230,11 @@ const CHECKS = {
   'Changelog: development and links are dropped, text is output safely'() {
     const text = [
       '# Changelog',
-      '## [0.1.2] - 2026-12-25',
+      '## [0.1.2] - 2026-12-25 18:00 UTC - Only a test',
       '### Added',
       '- Only a test (for development). ([#2](https://example.org/2))',
-      '## [0.1.1] - 2026-12-24',
+      '## [0.1.1] - 2026-12-24 09:30 UTC - Bold & new',
+      '<!-- pictures: character hero, place office -->',
       '### Added',
       '- **New** <b> & `code`. ([#1](https://example.org/1))',
       '### Changed',
@@ -4155,8 +4244,13 @@ const CHECKS = {
     assert.deepStrictEqual(versions, [
       {
         version: '0.1.1',
-        date: '2026-12-24',
-        groups: [{ title: 'Added', entries: ['**New** <b> & `code`.'] }],
+        time: '2026-12-24T09:30Z',
+        title: 'Bold & new',
+        pictures: [
+          ['character', 'hero'],
+          ['place', 'office'],
+        ],
+        groups: [{ kind: 'added', title: 'Added', entries: ['**New** <b> & `code`.'] }],
       },
     ]);
     assert.strictEqual(
@@ -4171,8 +4265,8 @@ const CHECKS = {
     /* one line per version, so that the message shows right away what is missing */
     const lines = (versions, title) =>
       versions.map(
-        ({ version, date, groups }) =>
-          `${version} (${date}) ` +
+        ({ version, time, groups }) =>
+          `${version} (${time}) ` +
           groups.map((g) => `${title(g.title)}: ${g.entries.length}`).join(', '),
       );
     const en = read('CHANGELOG.md');
@@ -4180,8 +4274,46 @@ const CHECKS = {
     assert.deepStrictEqual(
       lines(read('CHANGELOG.de.md'), (k) => k),
       lines(en, (k) => TITLES[k]),
-      'CHANGELOG.de.md does not match CHANGELOG.md: version, date, group or number of entries',
+      'CHANGELOG.de.md does not match CHANGELOG.md: version, time, group or number of entries',
     );
+  },
+  'Changelog: every version has a title and a time, the newest comes first'() {
+    for (const file of ['CHANGELOG.md', 'CHANGELOG.de.md']) {
+      const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+      let before = Date.now() + 5 * 60 * 1000;
+      for (const heading of text.match(/^## .*$/gm)) {
+        const [, date, time] =
+          heading.match(/^## \[\d+\.\d+\.\d+\] - (\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC - \S.*$/) || [];
+        assert(
+          date,
+          `${file}: "${heading}" must look like "## [0.1.2] - 2026-12-25 18:00 UTC - Title"`,
+        );
+        const at = Date.parse(`${date}T${time}Z`);
+        assert(
+          at <= before,
+          `${file}: "${heading}" is later than the version above it, or than now`,
+        );
+        before = at;
+      }
+      for (const [, name] of text.matchAll(/^### (.*)$/gm)) assert(KINDS[name.trim()], name);
+    }
+  },
+  'Changelog: the pictures exist'() {
+    const known = { character: CAREER.CHARACTERS, boss: FOE, place: DAYS.PLACES, icon: ART };
+    const text = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+    for (const { version, pictures } of parseChangelog(text))
+      for (const [kind, k] of pictures)
+        assert(Object.hasOwn(known[kind] || {}, k), `${version}: ${kind} ${k}`);
+    assert.strictEqual(
+      text.match(/^<!--/gm).length,
+      text.match(/^<!-- pictures: .+ -->$/gm).length,
+    );
+  },
+  'Changelog: versions are compared by number'() {
+    assert(newer('0.1.100', '0.1.99'));
+    assert(newer('0.2.0', '0.1.140'));
+    assert(!newer('0.1.99', '0.1.100'));
+    assert(!newer('0.1.9', '0.1.9'));
   },
   'Languages: the first preferred language with a translation is the default, otherwise English'() {
     for (const [preferred, expected] of [
@@ -4310,6 +4442,7 @@ const CHECKS = {
         camera: 'far',
         shake: null,
         effects: null,
+        seenVersion: '',
       };
     try {
       delete storage[KEY];
@@ -4318,12 +4451,12 @@ const CHECKS = {
         '{',
         'null',
         '7',
-        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel"}',
+        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel","seenVersion":"new"}',
       ])
         assert.deepStrictEqual(read(broken), standard, broken);
       assert.deepStrictEqual(
         read(
-          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low"}',
+          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low","seenVersion":"0.1.9"}',
         ),
         {
           music: 0,
@@ -4332,6 +4465,7 @@ const CHECKS = {
           camera: 'near',
           shake: false,
           effects: 'low',
+          seenVersion: '0.1.9',
         },
       );
     } finally {
@@ -5980,6 +6114,120 @@ const CHECKS = {
     step();
     assert.strictEqual(game.bad.length, 2);
   },
+  'Vending machine: cans bounce off furniture and the edge of the screen, hurt once and come to an end'() {
+    const { can } = VENDING,
+      { p, boss } = fight('vending', 'canteen');
+    const push = (x, y, vx, vy) => {
+      game.cans = [{ x, y, vx, vy, bounces: can.bounces, t: can.last, look: 0, hits: new Set() }];
+      return game.cans[0];
+    };
+    Object.assign(boss, { x: 0, y: -900, act: 1e6 });
+    const [table, x] = (() => {
+      for (let i = -9; i < 9; i++)
+        for (const q of props(i, 0)) if (q.k === 'table') return [q, q.x];
+    })();
+    Object.assign(p, { x, y: table.y + 130 });
+    const top = push(x, table.y + 60, 0, -can.v);
+    run(0.5);
+    assert(top.vy > 0 && top.bounces === can.bounces - 1, 'turned around at the table');
+    assert.strictEqual(p.hits, 0);
+    run(0.5);
+    assert.strictEqual(p.hits, 1);
+    assert.strictEqual(game.cans.length, 0, 'gone after a hit');
+    p.y += 60;
+    const side = push(p.x + 60, p.y + 30, can.v * 4, 0);
+    run(1);
+    assert(side.vx < 0, 'turned around at the edge');
+    run(can.last);
+    assert.strictEqual(game.cans.length, 0);
+    const foe = Object.assign(spawn('tureen', p.x + 200, p.y), { v: 0, act: 1e6 }),
+      { hp } = foe;
+    p.inv = 1e6;
+    push(foe.x - 90, foe.y, can.v, 0);
+    run(1);
+    assert(foe.hp < hp && foe.hp > hp - can.foeDm * 2.5, 'every enemy once');
+  },
+  'Vending machine: it topples over onto its strip, lies there and loses cans, and there is time to get away'() {
+    const { fall } = VENDING;
+    for (const [y, hits] of [
+      [0, 1],
+      [fall.half + 20, 0],
+    ]) {
+      const { p, boss } = fight('vending', 'canteen');
+      Object.assign(boss, { x: 0, y: 0, n: 2, act: 0 });
+      Object.assign(p, { x: 120, y: 0 });
+      step();
+      p.y = y;
+      run(fall.warn - 0.15);
+      assert.strictEqual(p.hits, 0);
+      assert(boss.fall > 0);
+      run(0.2);
+      assert.strictEqual(p.hits, hits);
+      assert.strictEqual(game.cans.length, fall.cans);
+      assert.deepStrictEqual([boss.x, boss.y], [0, 0]);
+      run(fall.last);
+      assert.strictEqual(boss.fall, undefined);
+      test.S.achievements = [];
+      hit(boss, 1e9);
+      assert.strictEqual(game.cans.length, 0);
+      assert(test.S.achievements.includes('vending'));
+    }
+    const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
+    assert(slowest * fall.warn > fall.half + 13 * 0.5);
+    assert(underMachine({ x: 0, y: 0, ang: Math.PI / 2 }, { x: 0, y: fall.length }, 0) === false);
+  },
+  'Forklift: crates leave gaps to slip through, stand in the way and vanish after a while'() {
+    const { crate } = FORKLIFT,
+      { p, boss } = fight('forklift', 'mailroom');
+    Object.assign(boss, { x: -300, y: 0, act: 0 });
+    Object.assign(p, { x: 0, y: 0 });
+    step();
+    assert(game.crates.length >= 3);
+    for (const [i, q] of game.crates.entries())
+      for (const o of game.crates.slice(i + 1))
+        assert(
+          Math.max(Math.abs(q.x - o.x) - crate.w * 2, Math.abs(q.y - o.y) - crate.h) > p.r * 2,
+        );
+    /* one lands on the player, a second one next to them */
+    game.crates = [
+      { x: 0, y: crate.h / 2, t: 0.1 },
+      { x: 200, y: 0, t: 0.1 },
+    ];
+    Object.assign(boss, { x: 0, y: -900, load: 0, act: 1e6 });
+    run(0.2);
+    assert.strictEqual(p.hits, 1);
+    assert(Math.hypot(p.x, p.y) > crate.h / 2, 'pushed aside');
+    const o = { x: 200, y: -crate.h / 2, r: 13 };
+    assert(solid(o));
+    run(crate.last);
+    assert.strictEqual(game.crates.length, 0);
+    assert(!solid({ x: 200, y: -crate.h / 2, r: 13 }));
+  },
+  'Forklift: it charges along the line shown and smashes the crates in its way into splinters'() {
+    const { ram, crate, splinter } = FORKLIFT,
+      { p, boss } = fight('forklift', 'mailroom');
+    Object.assign(boss, { x: 0, y: 0, act: 1e6, rams: 1 });
+    boss.leap = { a: 0, t: ram.warn, left: ram.length };
+    Object.assign(p, { x: 200, y: 200 });
+    game.crates = [
+      { x: 250, y: crate.h / 2, t: 0 },
+      { x: 250, y: 200, t: 0 },
+    ];
+    run(ram.warn - 0.1);
+    assert.deepStrictEqual([boss.x, boss.y], [0, 0]);
+    for (let i = 0; i < 60 && boss.leap; i++) step();
+    assert(Math.abs(boss.x - ram.length) < 15 && Math.abs(boss.y) < 5);
+    assert.strictEqual(boss.leap, null);
+    assert.strictEqual(game.crates.length, 1);
+    assert.strictEqual(game.bad.filter((b) => b.k === 'splinter').length, splinter.n);
+    test.S.achievements = [];
+    hit(boss, 1e9);
+    assert.strictEqual(game.crates.length, 0);
+    assert(test.S.achievements.includes('forklift'));
+    /* the slowest character gets off the line in time */
+    const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
+    assert(slowest * ram.warn > 46 * 0.75 + 13);
+  },
   'Progress bar: it shows exactly the bosses that then appear'() {
     const idle = () => [0, 0];
     idle.manual = true;
@@ -5988,13 +6236,16 @@ const CHECKS = {
       ['office', 'printer', 'meeting', 'manager'],
       ['office', 'coffeemaker', 'meeting', 'manager'],
       ['server', 'cabinet', 'hacker', 'update'],
+      ['server', 'tangle', 'hacker', 'update'],
       ['canteen', 'dishwasher', 'queue', 'cook'],
+      ['canteen', 'vending', 'queue', 'cook'],
       ['mailroom', 'tube', 'dog', 'sorter'],
+      ['mailroom', 'forklift', 'dog', 'sorter'],
       ['archive', 'rollshelf', 'privacy', 'archivist'],
       ['executive', 'shredder', 'golfcart', 'ceo'],
       ['carpark', 'paystation', 'attendant', 'companycar'],
     ]) {
-      const alternate = kinds[0] === 'coffeemaker';
+      const alternate = Object.values(DAYS.PLACES[place].alternates || {}).includes(kinds[0]);
       const { from, to, bosses } = daySection(0, place, false, alternate);
       assert.deepStrictEqual([from, to], [0, 480]);
       assert.deepStrictEqual(
@@ -6003,7 +6254,7 @@ const CHECKS = {
       );
       Object.assign(test.S, { character: 'hero', day: 0, place });
       for (let m = 1; m <= 12; m++) {
-        test.S.alternate = alternate;
+        test.S.alternate = { [place]: alternate };
         test.reset();
         test.at(m * 60);
         test.update(1 / 30);
