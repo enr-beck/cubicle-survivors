@@ -173,7 +173,7 @@ So the weakening changes little: anyone who has bought everything has it easy ev
 They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.js`.
 
 - **Name:** not "overtime", that already means playing on after the win.
-- **Drawbacks add up:** 1 half the healing, 2 enemies deal 40% more damage, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health. Bosses keep their full thousands.
+- **Drawbacks add up:** 1 half the healing, 2 enemies deal 40% more damage, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health, 6 an elite enemy every 90 seconds, 7 twice as many events, 8 bosses below half their health send out rings of letters. Bosses keep their full thousands.
 - **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
 - **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
 - **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.

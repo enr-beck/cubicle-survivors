@@ -1,6 +1,6 @@
 # Phase 008: Materials and tiers for starting weapons
 
-**Status:** commissioned by Enrico on 2026-12-27. Steps 1 to 3 are built, the stress levels follow. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, the stress levels are not measured yet.
+**Status:** commissioned by Enrico on 2026-12-27. All four steps are built. The idea is Enrico's (2026-12-27), modelled on Soulstone Survivors: collect materials on the floors and strengthen the starting weapons with them. Enrico agreed to the direction on the same day ("we can still change it later"). All names and values are suggestions by Claude, measurements are in [decisions.md](decisions.md).
 
 The [workshop](phase-006-workshop.md) changes **how** a weapon plays, materials make it **stronger**. Both work together: a tier applies to the original and to both variants.
 
@@ -92,4 +92,4 @@ The ring is one shared attack for all bosses, so none of them needs its own.
 1. **Materials (done):** find spots, bosses, display, saving, bot.
 2. **Tiers I and II (done)** for all weapons, with the selection in the HR office.
 3. **Tier III (done),** the 13 effects, measured one by one.
-4. **Stress 6 to 8,** measured with everything before.
+4. **Stress 6 to 8 (done),** measured with everything before.
