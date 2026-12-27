@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.138] - 2026-12-27 05:19 UTC - Mehr Spielfeld am Handy
+
+### Geändert
+- Handy: Hinweise sind ein schmaler Streifen am oberen Rand und verdecken nicht mehr die Mitte des Bildes.
+- Handy: Gesundheit, Uhr, der Balken mit den Bossen, Waffen und Ausstattung brauchen weniger Platz. Im Querformat passt oben alles in eine Zeile.
+- Handy: Den Ton schaltest du jetzt in der Pause an und aus.
+
+### Behoben
+- Handy: Lange Titel laufen in „Was ist neu?“ nicht mehr in die Bilder.
+
 ## [0.1.137] - 2026-12-27 05:13 UTC - Mitarbeitergespräch und Riesenmotte
 
 ### Neu

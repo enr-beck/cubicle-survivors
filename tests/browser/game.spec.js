@@ -782,14 +782,18 @@ test('Phone in landscape: start screen and displays are readable and do not over
     { width: 568, height: 320 },
   ]) {
     await page.setViewportSize(size);
-    await page.evaluate((text) => (document.getElementById('msg').textContent = text), hint);
     expect(await page.evaluate(findTextProblems, '#hud')).toEqual([]);
-    const boxes = await page.evaluate(() =>
-      ['badge', 'clock', 'pau', 'progress', 'msg', 'boss', 'slots', 'roll']
+    const boxes = await page.evaluate((text) => {
+      /* the finished hint, without its movement */
+      const msg = document.getElementById('msg');
+      msg.textContent = text;
+      msg.classList.add('on');
+      msg.style.transition = 'none';
+      return ['badge', 'clock', 'pau', 'progress', 'msg', 'boss', 'slots', 'roll']
         .map((id) => [id, document.getElementById(id).getBoundingClientRect()])
         .filter(([, r]) => r.width)
-        .map(([id, { left, top, right, bottom }]) => ({ id, left, top, right, bottom })),
-    );
+        .map(([id, { left, top, right, bottom }]) => ({ id, left, top, right, bottom }));
+    }, hint);
     for (const a of boxes)
       for (const b of boxes)
         if (a.id < b.id)
