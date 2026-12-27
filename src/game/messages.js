@@ -5,6 +5,7 @@ import { ACHIEVEMENTS } from '../data/career.js';
 import { save, S } from '../save.js';
 import { sfx } from '../sound.js';
 import { game } from '../state.js';
+import { lookFrom } from './looks.js';
 
 /* Messages wait for each other, so that none is overwritten immediately */
 export function say(t) {
@@ -26,6 +27,21 @@ function next() {
   setTimeout(next, game.msgQ.length ? 2300 : 3400);
 }
 
+/* Message about an achievement and what it brings */
+export function earned(k) {
+  const m = texts.messages,
+    { w, g } = ACHIEVEMENTS[k],
+    [kind, id] = lookFrom(k) || [];
+  return m.achievement(
+    texts.achievements[k].name,
+    w
+      ? m.unlocked(texts.weapons[w].name)
+      : kind
+        ? m.look(texts.looks[kind][id], euro(g))
+        : m.bonus(euro(g)),
+  );
+}
+
 export function earn(k) {
   if (S.achievements.includes(k)) return;
   const o = ACHIEVEMENTS[k];
@@ -35,11 +51,5 @@ export function earn(k) {
   save();
   game.newAchievements.push(k);
   sfx('lvl');
-  const m = texts.messages;
-  say(
-    m.achievement(
-      texts.achievements[k].name,
-      o.w ? m.unlocked(texts.weapons[o.w].name) : m.bonus(euro(o.g)),
-    ),
-  );
+  say(earned(k));
 }

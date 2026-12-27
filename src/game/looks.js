@@ -1,24 +1,34 @@
-/* Buying and selecting outfits and floor coverings. */
+/* Buying, earning and selecting outfits, floor coverings and companions. */
 import { LOOKS } from '../data/looks.js';
 import { S } from '../save.js';
 
-export const ownsLook = (id) => !id || S.looks.owned.includes(id);
+const ALL = Object.assign({}, ...Object.values(LOOKS));
+/* What comes with an achievement belongs to everyone who has it, so nothing about it is saved */
+export const ownsLook = (id) =>
+  !id || (ALL[id].by ? S.achievements.includes(ALL[id].by) : S.looks.owned.includes(id));
+
+/* What the achievement brings besides money, as [kind, id], or undefined */
+export function lookFrom(achievement) {
+  for (const kind in LOOKS)
+    for (const id in LOOKS[kind]) if (LOOKS[kind][id].by === achievement) return [kind, id];
+}
 
 /* What is being worn or lies at the selected workplace, empty means: nothing special */
 export const currentLook = (kind) =>
-  (kind === 'outfit' ? S.looks.outfit : S.looks.floors[S.place]) || '';
+  (kind === 'floor' ? S.looks.floors[S.place] : S.looks[kind]) || '';
 
 /* Selects something and buys it first if necessary. The floor covering applies to the selected workplace,
-   but is only bought once. Returns 'bought', 'chosen' or, without enough money, null. */
+   but is only bought once. Returns 'bought', 'chosen' or null,
+   without enough money or the achievement. */
 export function pickLook(kind, id) {
   const buy = !ownsLook(id);
   if (buy) {
-    const { p } = LOOKS[kind][id];
-    if (S.money < p) return null;
+    const { p, by } = LOOKS[kind][id];
+    if (by || S.money < p) return null;
     S.money -= p;
     S.looks.owned.push(id);
   }
-  if (kind === 'outfit') S.looks.outfit = id;
-  else S.looks.floors[S.place] = id;
+  if (kind === 'floor') S.looks.floors[S.place] = id;
+  else S.looks[kind] = id;
   return buy ? 'bought' : 'chosen';
 }

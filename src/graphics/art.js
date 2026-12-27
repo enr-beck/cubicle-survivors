@@ -31,6 +31,37 @@ const servingTray = (c) => {
   box(c, 7, -35, 7, 11, 2, '#ffd94a');
 };
 
+/* Head of the office cat with its tie, the chin is at x, y + 9 */
+const catHead = (c, x, y, fur) => {
+  for (const s of [-1, 1])
+    poly(
+      c,
+      [
+        [x + s * 10, y - 3],
+        [x + s * 9, y - 15],
+        [x + s * 2, y - 8],
+      ],
+      fur,
+    );
+  poly(
+    c,
+    [
+      [x - 1, y + 7],
+      [x + 4, y + 7],
+      [x + 5, y + 15],
+      [x + 1.5, y + 18],
+      [x - 2, y + 15],
+    ],
+    '#dc3a35',
+  );
+  dot(c, x, y, 12, fur, true, 9.5);
+  trace(c, `M${x - 2} ${y - 9}v4M${x + 2} ${y - 9}v4`, '#5d5668', 2);
+  dot(c, x + 2, y + 4, 5, '#fff', false, 3.6);
+  for (const s of [-1, 1]) eye(c, x + 2 + s * 5, y - 1, 3.4, x + 2.6 + s * 5, y - 0.8, 1.7);
+  dot(c, x + 2, y + 2.6, 1.6, '#ff9dae');
+  trace(c, `M${x + 2} ${y + 4}q-1.5 2.4-3 1M${x + 2} ${y + 4}q1.5 2.4 3 1`, INK, 1.3);
+};
+
 /* Rubber duck, swimming to the right */
 const rubberDuck = (c, color, dark) => {
   curl(c, color, 'M-19-19Q-20-26-15-25Q-10-19-3-20L14-19Q20-17 18-9Q15-2 2-2L-6-2Q-18-3-19-19Z');
@@ -8613,6 +8644,76 @@ export const ART = {
         dot(c, x, -14.5, 4.5, '#c9c4cf');
         for (const y of [-16, -13]) dot(c, x, y, 1.1, INK);
       }
+    },
+  ],
+  /* Companions, see src/game/companion.js: the office cat with a tie, walking and waiting, and a potted plant on legs */
+  officecat: [
+    56,
+    44,
+    (c, f) => {
+      const fur = '#8b8494';
+      trace(c, `M-17-19Q-27-22-25 ${-34 + f * 2}`, INK, 8);
+      trace(c, `M-17-19Q-27-22-25 ${-34 + f * 2}`, fur, 4.6);
+      for (const [x, s] of [
+        [-12, 1],
+        [-6, -1],
+        [6, -1],
+        [12, 1],
+      ]) {
+        const [dx, dy] = stride(s, f, 4, 3),
+          leg = [
+            [x, -10],
+            [x + dx, -2 + dy],
+          ];
+        line(c, leg, 7);
+        line(c, leg, 3.6, s > 0 ? fur : '#6f687a');
+      }
+      box(c, -19, -25, 36, 17, 8, fur);
+      trace(c, 'M-11-24v6M-5-24.5v7M1-24.5v6', '#5d5668', 2.6);
+      catHead(c, 13, -28, fur);
+    },
+  ],
+  sittingcat: [
+    56,
+    44,
+    (c) => {
+      const fur = '#8b8494';
+      trace(c, 'M-8-4Q-24-1-21-11', INK, 8);
+      trace(c, 'M-8-4Q-24-1-21-11', fur, 4.6);
+      curl(c, fur, 'M-13-2Q-16-20-3-27H8Q13-16 12-2Z');
+      trace(c, 'M-12-13l6 1M-9-19l6 1', '#5d5668', 2.6);
+      dot(c, 3, -3, 4.4, '#fff', true, 3);
+      dot(c, 11, -3, 4.4, '#fff', true, 3);
+      catHead(c, 4, -30, fur);
+    },
+  ],
+  walkingplant: [
+    40,
+    58,
+    (c, f) => {
+      legs(c, 6, f, 10, '#7a4a30');
+      for (const [a, color] of [
+        [-0.75, '#5cae5a'],
+        [0.75, '#3f8f4f'],
+        [0, '#7cc66a'],
+      ])
+        hanging(c, 0, -32, a + bounce() * 0.05, () => {
+          curl(c, color, 'M0-31Q-9-43 0-55Q9-43 0-31Z');
+          trace(c, 'M0-34V-49', 'rgba(20,60,36,.45)');
+        });
+      poly(
+        c,
+        [
+          [-13, -31],
+          [13, -31],
+          [10, -8],
+          [-10, -8],
+        ],
+        '#d9794a',
+      );
+      box(c, -15, -35, 30, 7, 2, '#e58f5e');
+      eyes(c, 2, -21, 5, 4, 0);
+      trace(c, 'M-1-14Q2-11.5 5-14', INK, 2);
     },
   ],
   duck: [44, 42, (c) => rubberDuck(c, '#ffd94a', '#e8b01e')],

@@ -1,5 +1,6 @@
-/* Outfits and floor coverings from the HR office. They only change the looks.
-   Names are in src/lang/, drawing happens in src/graphics/outfits.js and src/graphics/floors.js. */
+/* Outfits, floor coverings and companions from the HR office. They only change the looks.
+   p: price, by: comes with this achievement instead and cannot be bought.
+   Names are in src/lang/, drawing happens in src/graphics/outfits.js, src/graphics/floors.js and src/graphics/art.js. */
 
 export const LOOKS = {
   outfit: {
@@ -11,6 +12,11 @@ export const LOOKS = {
     cape: { p: 500 },
     wizardhat: { p: 600 },
     crown: { p: 1500 },
+    mothwings: { by: 'moth' },
+    hardhat: { by: 'forklift' },
+    cablescarf: { by: 'tangle' },
+    golfcap: { by: 'golfcart' },
+    peakedcap: { by: 'attendant' },
   },
   /* c: the two base colours. They are about as light as the floors that come with the game,
      so that cables, puddles and warning circles are just as easy to see. */
@@ -20,5 +26,14 @@ export const LOOKS = {
     lawn: { p: 450, c: ['#4a7d49', '#437442'] },
     playrug: { p: 700, c: ['#447c66', '#666d7f'] },
     stars: { p: 900, c: ['#5f5792', '#665e9a'] },
+    confetti: { by: 'quarter', c: ['#5a6f8a', '#627893'] },
+    tiles: { by: 'canteen', c: ['#8a7758', '#58796c'] },
+    asphalt: { by: 'carpark', c: ['#5f626c', '#656872'] },
+    redcarpet: { by: 'marathon', c: ['#8a4a5c', '#746d7a'] },
+  },
+  /* k: drawing while walking, still: while waiting */
+  companion: {
+    cat: { by: 'allstaff', k: 'officecat', still: 'sittingcat' },
+    pottedplant: { by: 'greenthumb', k: 'walkingplant', still: 'walkingplant' },
   },
 };

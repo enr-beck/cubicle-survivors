@@ -13,6 +13,7 @@ import { traits } from './traits.js';
 import { GOALS, STAKES } from '../data/goals.js';
 import { agreement, goalText } from '../game/goals.js';
 import { maxStress, currentStress, drawback } from '../game/stress.js';
+import { lookFrom } from '../game/looks.js';
 import { showLooks, connectLooks } from './looks.js';
 import { showWorkshop, connectWorkshop } from './workshop.js';
 import { showTier, connectTier } from './tiers.js';
@@ -26,6 +27,13 @@ function weaponReward(k) {
   const { mate } = WEAP[k],
     name = texts.weapons[k].name;
   return PASS[mate].requires ? texts.office.weaponWithGear(name, texts.gear[mate].name) : name;
+}
+
+/* Money, and what the achievement brings for the looks */
+function otherReward(k) {
+  const [kind, id] = lookFrom(k) || [],
+    money = euro(ACHIEVEMENTS[k].g);
+  return kind ? texts.looks.reward[kind](texts.looks[kind][id], money) : money;
 }
 
 /* Performance target: first the target, then the stake. Without enough money nothing can be selected. */
@@ -115,7 +123,7 @@ export function office() {
   $('achievements').innerHTML = Object.entries(ACHIEVEMENTS)
     .map(([k, o]) => {
       const done = S.achievements.includes(k);
-      return `<div class="${done ? 'done' : ''}"><img src="${o.w ? icon(WEAP[o.w].i) : badge(k)}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? weaponReward(o.w) : euro(o.g)}</b></span></div></div>`;
+      return `<div class="${done ? 'done' : ''}"><img src="${o.w ? icon(WEAP[o.w].i) : badge(k)}" alt=""><div><strong>${texts.achievements[k].name}</strong><span>${texts.achievements[k].text}</span><span><b>${done ? t.done : t.reward}${o.w ? weaponReward(o.w) : otherReward(k)}</b></span></div></div>`;
     })
     .join('');
 }

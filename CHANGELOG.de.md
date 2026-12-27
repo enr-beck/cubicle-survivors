@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.145] - 2026-12-27 06:01 UTC - Trophäen und eine Bürokatze
+
+### Neu
+- Trophäen von Bossen als Outfits: Mottenflügel, Bauhelm, Kabelschal, Golfkappe und Parkwächtermütze. Du kannst sie nicht kaufen, es gibt sie nur mit dem Erfolg des jeweiligen Bosses.
+- Vier Böden für schwere Aufgaben: Konfettiboden, Kantinenfliesen, Asphalt und roter Teppich.
+- Begleiter, die dir hinterherlaufen und sonst nichts tun: die Bürokatze für „Betriebsausflug“ und eine Topfpflanze auf Beinen für „Grüner Daumen“. Du wählst sie im Personalbüro unter Team.
+
+### Geändert
+- Die elf Erfolge, die jetzt etwas davon freischalten, bringen rund halb so viel Geld. Hast du einen davon schon, bekommst du die Belohnung sofort.
+
 ## [0.1.144] - 2026-12-27 05:45 UTC - Sieben neue Shop-Upgrades
 
 ### Neu

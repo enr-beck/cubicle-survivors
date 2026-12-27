@@ -35,6 +35,8 @@ export const game = {
   gusts: [],
   /* Rubber ducks, see src/game/duck.js */
   ducks: [],
+  /* who walks along for show, see src/game/companion.js */
+  companion: null,
   /* Trail of the graphics pen and filled loops, see src/game/paint.js */
   ink: [],
   fills: [],
@@ -243,6 +245,7 @@ export function clearRoom() {
     'ev',
     'cake',
     'find',
+    'companion',
   ])
     game[k] = null;
 }
