@@ -3,6 +3,24 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 
+/* Puts the licenses of all fonts that src/style.css loads into the build. The Open Font License requires its text
+   and the copyright notice to come with every copy of the fonts. */
+const fontLicenses = {
+  name: 'font-licenses',
+  apply: 'build',
+  generateBundle() {
+    const read = (file) => readFileSync(path.join(import.meta.dirname, file), 'utf8');
+    const fonts = new Set(
+      [...read('src/style.css').matchAll(/@import '(@fontsource\/[^/']+)/g)].map((m) => m[1]),
+    );
+    if (!fonts.size) throw new Error('src/style.css: no fonts found for the licenses');
+    const source = [...fonts]
+      .map((font) => `${font}\n\n${read(`node_modules/${font}/LICENSE`).trim()}\n`)
+      .join(`\n${'='.repeat(80)}\n\n`);
+    this.emitFile({ type: 'asset', fileName: 'licenses/fonts.txt', source });
+  },
+};
+
 /* Puts the service worker into the build, with the list of all files and a version made from their content.
    The same version is in the page, so that it notices when it is outdated (src/pwa.js). */
 const serviceWorker = {
@@ -31,4 +49,4 @@ const serviceWorker = {
 };
 
 /* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /cubicle-survivors/). */
-export default defineConfig({ base: './', plugins: [serviceWorker] });
+export default defineConfig({ base: './', plugins: [fontLicenses, serviceWorker] });
