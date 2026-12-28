@@ -375,6 +375,18 @@ Smart bot, clerk, stapler, all upgrades, end of quarter, version 0.1.156, 100 ru
 | Executive floor | 17% | 20 to 25% | 11% | 10 to 13% | +65% | +23% |
 | Car park | 20% | 18% | 13% | 9% | +55% | +26% |
 
+The first run of the nightly measurement with these values, 640 runs each (standard error 1.2 to 2 percentage points). No floor stood out:
+
+| Place | No stress | Stress 5 | Stress 8 |
+|---|---|---|---|
+| Open-plan office | 44.2% | 50.6% | 23.8% |
+| Server room | 38.9% | 36.6% | 18.4% |
+| Canteen | 29.4% | 33.1% | 15.9% |
+| Mail room | 29.8% | 25.5% | 16.4% |
+| Archive | 19.1% | 23.3% | 11.6% |
+| Executive floor | 18.9% | 16.3% | 9.5% |
+| Car park | 18.6% | 17.2% | 9.7% |
+
 - **Damage per floor:** With the same values everywhere, level 8 was almost impossible on the upper floors and easy in the open-plan office. So `dm` of levels 2 and 7 in `STRESS` differs from floor to floor. The texts name the value of the chosen floor.
 - **Level 8 itself** adds 10 instead of 20% damage, its drawback is mostly the rings of letters.
 - **Server room at stress 8** was measured with 47% from level 2 and 30% from level 7, together the same damage.
