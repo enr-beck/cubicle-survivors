@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.160] - 2026-12-28 20:37 UTC - Steadier browser test
+
+### Fixed
+- The browser tests no longer fail now and then because a message slides across the times of the bosses while it appears (for development). ([#159](https://github.com/enr-beck/cubicle-survivors/pull/159))
+
 ## [0.1.159] - 2026-12-28 19:22 UTC - Font licenses
 
 ### Added

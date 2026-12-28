@@ -46,9 +46,13 @@ export async function findTextProblems(selector) {
     return (light + 0.05) / (dark + 0.05);
   };
 
-  /* Displays in the game and explanations let touches through, elementFromPoint would miss them */
+  /* Displays in the game and explanations let touches through, elementFromPoint would miss them.
+     Messages slide in from above across the times of the bosses. They count where they come to rest, and not at all
+     while none is showing. */
   const solid = document.createElement('style');
-  solid.textContent = '#hud, #hud *, #tip, #tip * { pointer-events: auto !important; }';
+  solid.textContent = `#hud, #hud *, #tip, #tip * { pointer-events: auto !important; }
+    #msg { transition: none !important; }
+    #msg:not(.on) { pointer-events: none !important; }`;
   document.head.append(solid);
 
   const walker = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT);
