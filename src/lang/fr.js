@@ -905,9 +905,9 @@ ${r.points} points, tentative ${r.attempt}`,
     rise: (dm, hp) =>
       'Les ennemis infligent ' +
       dm +
-      ' % de dégâts en plus et, sauf les boss, encaissent ' +
+      ' % de dégâts en plus et, sauf les boss, encaissent ' +
       hp +
-      ' % de plus.',
+      ' % de plus.',
     levels: {
       coffee: { name: 'Plus de café' },
       pressure: { name: 'Pression d’en haut' },
@@ -927,7 +927,7 @@ ${r.points} points, tentative ${r.attempt}`,
         text: (n) =>
           'Sous ' +
           n +
-          ' % de vie, les boss envoient des licenciements dans toutes les directions.',
+          ' % de vie, les boss envoient des licenciements dans toutes les directions.',
       },
       burnout: { name: 'Au bord du burn-out' },
       hectic: {

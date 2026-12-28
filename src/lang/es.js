@@ -886,9 +886,9 @@ ${r.points} puntos en el intento ${r.attempt}`,
     rise: (dm, hp) =>
       'Los enemigos hacen un ' +
       dm +
-      ' % más de daño y, salvo los jefes, aguantan un ' +
+      ' % más de daño y, salvo los jefes, aguantan un ' +
       hp +
-      ' % más.',
+      ' % más.',
     levels: {
       coffee: { name: 'No queda café' },
       pressure: { name: 'Presión de arriba' },
@@ -906,7 +906,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
       warning: {
         name: 'Último aviso',
         text: (n) =>
-          'Por debajo del ' + n + ' % de vida, los jefes envían despidos en todas direcciones.',
+          'Por debajo del ' + n + ' % de vida, los jefes envían despidos en todas direcciones.',
       },
       burnout: { name: 'Al borde del agotamiento' },
       hectic: {

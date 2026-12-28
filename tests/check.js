@@ -3501,7 +3501,9 @@ const CHECKS = {
         close(now.note, base.note * (1 + n * hp));
         /* the same as without stress */
         for (const k of ['boss', 'heal', 'wait']) close(now[k], base[k]);
-        assert(Math.abs(now.money - base.money * (1 + n * DAYS.STRESS_PAY)) <= 1, 'pay ' + n);
+        /* both are rounded, and the factor makes the difference of the first one bigger */
+        const factor = 1 + n * DAYS.STRESS_PAY;
+        assert(Math.abs(now.money - base.money * factor) <= (1 + factor) / 2, 'pay ' + n);
       }
     }
     Object.assign(test.S, { stress: 0, maxStress: {}, place: 'office' });
