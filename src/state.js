@@ -281,9 +281,11 @@ export const fromGear = (field, gear = game.p.p) =>
 const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
 const gearFactor = (field) => 1 + fromGear(field) / 100;
 
+/* A value of a drawback that can differ from floor to floor, see STRESS */
+export const onFloor = (n, place) => n[place] ?? n;
 /* Combined factor of all drawbacks up to the current stress level */
 export const stressFactor = (field) =>
-  STRESS.slice(0, game.stress).reduce((n, o) => n * (o[field] ?? 1), 1);
+  STRESS.slice(0, game.stress).reduce((n, o) => n * onFloor(o[field] ?? 1, game.place), 1);
 /* What is left of n points of healing. Bonuses in the sidebar don't include it. */
 /* The value of a drawback that is not a factor, undefined if the stress is too low for it */
 export const stressValue = (field) =>

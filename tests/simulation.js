@@ -15,7 +15,7 @@
    --tier strengthens the starting weapon of the character, see TIERS in src/data/materials.js.
    --leave leaves weapons at home, see PACKING in src/data/weapons.js.
    --processes is how many runs are played at the same time, by default half as many as there are processor cores.
-   --output json only prints floor, runs and wins, for the nightly report in tests/difficulty.js.
+   --output json only prints floor, stress, runs and wins, for the nightly report in tests/difficulty.js.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
    how much more often the bot won with it. This way every run measures all upgrades at once.
    All characters and upgrades are in src/data/career.js, all targets in src/data/goals.js. */
@@ -177,7 +177,7 @@ async function distribute(o) {
   const times = all.map((e) => e.seconds).sort((a, b) => a - b),
     wins = all.filter((e) => e.won).length;
   if (o.output === 'json') {
-    console.log(JSON.stringify({ place: o.place, rounds: n, wins }));
+    console.log(JSON.stringify({ place: o.place, stress: +o.stress, rounds: n, wins }));
     return;
   }
   console.log(
