@@ -199,46 +199,27 @@ export const DAY_TYPES = [
 ];
 /* The ones that are unlocked one after the other by winning */
 export const REGULAR_DAYS = DAY_TYPES.filter((o) => !o.requires).length;
-/* Stress levels: each adds a drawback and keeps all previous ones, but pays more.
+/* Stress levels: every level raises the same values by the same amount, see STRESS_RISE, and pays more.
+   A few of them also bring something special that stays from then on. The same on every floor, checked against
+   the targets at levels 5 and 8 (tests/targets.js).
    A win unlocks the next level on the same floor. The daily shift has no stress.
-   heal: share of healing left, dm: enemy damage, per floor where it differs so that every floor keeps its target
-   at levels 5 and 8 (tests/targets.js), roll: recharge time of the dodge roll,
-   hp: enemy health except bosses, extra: who joins the boss at which hour,
-   elite: seconds between two elite enemies, see ELITE, rush: factor for the pause between two waves,
-   ring: share of their health below which bosses send out rings of letters, see LETTERS. */
+   extra: who joins the boss at which hour, elite: seconds between two elite enemies, see ELITE,
+   ring: share of their health below which bosses send out rings of letters, see LETTERS,
+   rush: factor for the pause between two waves. */
 export const STRESS = [
-  { k: 'coffee', heal: 0.5 },
-  {
-    k: 'pressure',
-    dm: {
-      office: 1.6,
-      server: 1.55,
-      canteen: 1.65,
-      mailroom: 1.75,
-      archive: 1.43,
-      executive: 1.65,
-      carpark: 1.55,
-    },
-  },
-  { k: 'chair', roll: 1.5 },
+  { k: 'coffee' },
+  { k: 'pressure' },
+  { k: 'chair' },
   { k: 'double', extra: { 3: 'printer', 6: 'meeting', 8: 'meeting' } },
-  { k: 'crunch', hp: 1.5 },
+  { k: 'crunch' },
   { k: 'overachiever', elite: 60 },
-  {
-    k: 'hectic',
-    rush: 0.5,
-    dm: {
-      office: 1.5,
-      server: 1.23,
-      canteen: 1.25,
-      mailroom: 1.15,
-      archive: 1.27,
-      executive: 1.23,
-      carpark: 1.26,
-    },
-  },
-  { k: 'warning', ring: 0.75, dm: 1.1 },
+  { k: 'vacation' },
+  { k: 'warning', ring: 0.75 },
+  { k: 'burnout' },
+  { k: 'hectic', rush: 0.5 },
 ];
+/* What every level adds, as a share of the value without stress: dm: enemy damage, hp: enemy health except bosses */
+export const STRESS_RISE = { dm: 0.2, hp: 0.1 };
 /* Elite enemies: hp and dm: factors for health and damage, size: factor for how big they are,
    reach: enemies this close to them hurry,
    never: whose behaviour does not suit it */

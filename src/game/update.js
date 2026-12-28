@@ -29,8 +29,7 @@ import {
   pickupRange,
   experienceFactor,
   mealFactor,
-  healed,
-  stressFactor,
+  stressValue,
   levelHeal,
 } from '../state.js';
 import { CS, SURGE, cableState, props, solid } from './map.js';
@@ -281,7 +280,7 @@ function schedule(dt) {
   }
   game.rushT -= dt;
   if (game.rushT <= 0) {
-    game.rushT = max(22, 40 - m * 2) * stressFactor('rush');
+    game.rushT = max(22, 40 - m * 2) * (stressValue('rush') ?? 1);
     const [a, b] = field(),
       n = (12 + m * 4) * crowd;
     if (random() < 0.5 || m < 1)
@@ -318,7 +317,7 @@ export function update(dt) {
   game.p.hurt -= dt;
   game.p.slow -= dt;
   game.p.watched -= dt;
-  game.p.hp = min(game.p.mh, game.p.hp + healed(currentHealing() * dt));
+  game.p.hp = min(game.p.mh, game.p.hp + currentHealing() * dt);
   checkGoal();
   regrid();
   if (!game.marathon) events(dt);
@@ -494,7 +493,7 @@ export function update(dt) {
           o.b.push([e.x, e.y]);
           hit(e, o.d, 'plant', ((o.x - e.x) / (d || 1)) * 30, ((o.y - e.y) / (d || 1)) * 30);
           if (e.dead && nthUse('plant')) {
-            const heal = healed(special('plant').heal);
+            const heal = special('plant').heal;
             game.p.hp = min(game.p.mh, game.p.hp + heal);
             txt(o.x, o.y - 40, '+' + Math.round(heal), '#a8f0a0', 20);
           }
@@ -577,7 +576,7 @@ export function update(dt) {
         sfx('get');
         game.p.xp += (q.v / count) * experienceFactor();
       } else if (q.k === 'bread') {
-        const heal = healed(35 * mealFactor());
+        const heal = 35 * mealFactor();
         game.p.hp = min(game.p.mh, game.p.hp + heal);
         txt(game.p.x, game.p.y - 44, '+' + Math.round(heal), '#a8f0a0', 22);
         sfx('get');
@@ -616,7 +615,7 @@ export function update(dt) {
     game.p.need = game.marathon
       ? MARATHON.xp
       : floor(5 + game.p.lv * 3 + game.p.lv * game.p.lv * 0.5);
-    game.p.hp = min(game.p.mh, game.p.hp + healed(levelHeal()));
+    game.p.hp = min(game.p.mh, game.p.hp + levelHeal());
     offer(texts.offers.levelUp(game.p.lv), cardsAt(game.p.lv));
   }
 }

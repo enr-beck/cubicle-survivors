@@ -95,7 +95,7 @@ export default {
     lessStress: 'Menos estrés',
     moreStress: 'Más estrés',
     stressHint:
-      'Cada nivel conserva las desventajas de los anteriores. Una victoria abre el siguiente, por separado en cada planta.',
+      'Cada nivel refuerza a los enemigos en la misma medida. Algunos traen además algo especial que se queda. Una victoria abre el siguiente, por separado en cada planta.',
     goalTitle: 'Objetivo de rendimiento',
     packing: 'Lista de equipaje',
     choosePacking: 'Elegir armas',
@@ -882,22 +882,19 @@ ${r.points} puntos en el intento ${r.attempt}`,
     level: (n) => (n ? 'Estrés ' + n : 'Sin estrés'),
     locked: (n) =>
       n === 1 ? 'Gana antes en esta planta.' : 'Gana aquí antes con estrés ' + (n - 1) + '.',
-    status: (n, drawbacks) => 'Estrés ' + n + ': ' + drawbacks.join(' '),
+    status: (n, drawbacks) => 'Estrés ' + n + ': ' + drawbacks,
+    rise: (dm, hp) =>
+      'Los enemigos hacen un ' +
+      dm +
+      ' % más de daño y, salvo los jefes, aguantan un ' +
+      hp +
+      ' % más.',
     levels: {
-      coffee: { name: 'No queda café', text: (n) => n + ' % menos de curación.' },
-      pressure: {
-        name: 'Presión de arriba',
-        text: (n) => 'Los enemigos hacen un ' + n + ' % más de daño.',
-      },
-      chair: {
-        name: 'Silla atascada',
-        text: (n) => 'La voltereta tarda un ' + n + ' % más en recargarse.',
-      },
+      coffee: { name: 'No queda café' },
+      pressure: { name: 'Presión de arriba' },
+      chair: { name: 'Silla atascada' },
       double: { name: 'Doble reserva', text: (hours) => 'Dos jefes a la vez (' + hours + ').' },
-      crunch: {
-        name: 'Temporada alta',
-        text: (n) => 'Los enemigos aguantan un ' + n + ' % más, los jefes no.',
-      },
+      crunch: { name: 'Temporada alta' },
       overachiever: {
         name: 'Empollones',
         text: (n) =>
@@ -905,22 +902,16 @@ ${r.points} puntos en el intento ${r.attempt}`,
           n +
           ' segundos llega un enemigo duro con borde dorado. Azuza a los demás y deja material.',
       },
-      hectic: {
-        name: 'Vaya día',
-        text: (n, dm) =>
-          (n === 2 ? 'El doble de' : n + ' veces más') +
-          ' oleadas de enemigos, que además hacen un ' +
-          dm +
-          ' % más de daño.',
-      },
+      vacation: { name: 'Sin vacaciones' },
       warning: {
         name: 'Último aviso',
-        text: (n, dm) =>
-          'Por debajo del ' +
-          n +
-          ' % de vida, los jefes envían despidos en todas direcciones. Los enemigos hacen un ' +
-          dm +
-          ' % más de daño.',
+        text: (n) =>
+          'Por debajo del ' + n + ' % de vida, los jefes envían despidos en todas direcciones.',
+      },
+      burnout: { name: 'Al borde del agotamiento' },
+      hectic: {
+        name: 'Vaya día',
+        text: (n) => (n === 2 ? 'El doble de' : n + ' veces más') + ' oleadas de enemigos.',
       },
     },
   },

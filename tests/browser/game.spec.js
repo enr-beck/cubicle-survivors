@@ -311,7 +311,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       const { S } = window.test;
       S.money = 123456;
       S.maxDay = 2;
-      S.maxStress = { office: 5 };
+      S.maxStress = { office: 10 };
       S.achievements = achievements;
       S.owned = characters;
       for (const k of upgrades) S.upgrades[k] = 1;
@@ -322,7 +322,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
           i % 7
         ],
         day: i % 5,
-        stress: i % 6,
+        stress: i % 11,
         upgrades: i % 99,
         won: true,
         daily: i % 5 === 0,
@@ -800,12 +800,12 @@ test('Stress is changed on the start screen with minus and plus', async ({
   await expect(more).toBeDisabled();
 
   /* every level on the narrowest screen, and the highest in the other shapes with "Clock in" still in view */
-  await title({ place: 'office', maxStress: { office: 8 }, stress: 0 });
+  await title({ place: 'office', maxStress: { office: 10 }, stress: 0 });
   await page.setViewportSize({ width: 320, height: 568 });
-  for (let n = 0; n <= 8; n++) {
+  for (let n = 0; n <= 10; n++) {
     await expect(page.locator('#stressLevel')).toHaveText(de.stress.level(n));
     expect(await page.evaluate(findTextProblems, '#stressBar')).toEqual([]);
-    if (n < 8) await press(more);
+    if (n < 10) await press(more);
   }
   for (const size of [
     { width: 1000, height: 560 },

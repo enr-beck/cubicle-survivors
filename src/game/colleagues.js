@@ -3,7 +3,7 @@ import { abs, atan2, cos, hypot, round, sin, max, min, pick, rnd, PI, TAU } from
 import { SNEEZE, GAZE, RACE, AUDIT, COUNCIL, TREAT, TAPE, JUMP } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, healed, mealFactor } from '../state.js';
+import { game, mealFactor } from '../state.js';
 import { near, hit, hurt, txt, vigor } from './combat.js';
 import { burst } from './debris.js';
 import { furnitureAt, solid } from './map.js';
@@ -153,7 +153,7 @@ export function updateTreats(dt) {
     q.t -= dt;
     if (hypot(p.x - q.x, p.y - q.y) < p.r + q.r) {
       q.t = 0;
-      const heal = healed(TREAT.bite * mealFactor());
+      const heal = TREAT.bite * mealFactor();
       p.hp = min(p.mh, p.hp + heal);
       txt(p.x, p.y - 44, '+' + max(1, round(heal)), '#a8f0a0', 22);
       sfx('munch');
