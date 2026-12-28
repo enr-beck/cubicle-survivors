@@ -39,7 +39,8 @@ function loop(ms) {
   requestAnimationFrame(loop);
   const dt = min(0.05, (ms - prev) / 1000 || 0);
   prev = ms;
-  pollGamepad(ms);
+  /* Until then its buttons belong to the logo, see public/softcap-splash.js */
+  if (!window.softCapSplash?.active) pollGamepad(ms);
   if (game.state === 'credits') {
     runCredits(dt);
     post(0, false);
