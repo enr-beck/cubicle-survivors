@@ -81,7 +81,7 @@ Open ideas are in the [backlog](planning/backlog.md), past decisions and measure
 
 ## Technology
 
-HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. Graphics are drawn with Canvas 2D, with WebGL post-processing at full effects, sounds with Web Audio. Saves are kept in the browser's `localStorage`. The fonts (Barlow, Barlow Condensed and Kalam) come into the build via [Fontsource](https://fontsource.org), so the game loads nothing from third-party servers.
+HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. Graphics are drawn with Canvas 2D, with WebGL post-processing at full effects, sounds with Web Audio. Saves are kept in the browser's `localStorage`. The fonts (Barlow, Barlow Condensed and Kalam) come into the build via [Fontsource](https://fontsource.org), so the game loads nothing from third-party servers. The build puts their licenses into `licenses/fonts.txt`.
 
 | Location | Content |
 |---|---|
@@ -128,3 +128,9 @@ The commands with `node` also work without `npm install`.
 Every night, [a workflow](.github/workflows/nightly.yml) plays all of these combinations, measures the difficulty of every floor without stress and at stress 5 and 8, runs the browser tests in Firefox and WebKit (the engine of Safari) and opens the published game. The results are under [Actions](https://github.com/enr-beck/cubicle-survivors/actions/workflows/nightly.yml).
 
 Individual simulation results vary a lot. To compare before and after a change, use at least 100 runs for each. The bot does not avoid the cables in the server room, so it does worse there than a human.
+
+## License
+
+© 2026 enr-beck. All rights reserved. The source code is public to read, but there is no open source license: copying, changing or redistributing the game or parts of it needs permission.
+
+The fonts are not covered by this. Barlow, Barlow Condensed and Kalam are under the [SIL Open Font License 1.1](https://openfontlicense.org), the published game contains [its text and the copyright notices](https://enr-beck.github.io/cubicle-survivors/licenses/fonts.txt).

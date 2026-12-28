@@ -1199,6 +1199,7 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - **Notice about a new version:** An open game checks every five minutes and on every return. If there is a new version, "New version available" appears at the top with the button "Reload". It no longer reloads by itself.
 - The notice is missing during a run and in the pause menu, because reloading would cost the run and the stake of the performance target. It appears as soon as the run is over.
 - The fonts are in the build instead of on Google Fonts, so that they are there without a network too.
+- **Licenses** (Enrico, 2026-12-28): the build contains the license text and copyright notices of the fonts in `licenses/fonts.txt`, taken from the font packages, because the Open Font License requires it. The game itself has no open source license, the README says "All rights reserved".
 
 ## Tests and publishing
 - Publishing only happens if all checks have passed, and it publishes exactly the build that was checked.

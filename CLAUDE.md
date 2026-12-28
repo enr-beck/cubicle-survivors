@@ -51,7 +51,7 @@
 - `src/ui/`: screens and displays, `tiles.js` the picture cards of the start screen, `controls-help.js` the screen for the controls
 - `src/leaderboard.js`: connection to the leaderboard, `src/ui/ranking.js`: its screen, `src/ui/legal.js`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
 - `src/ui/credits.js`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.js`: the drive home behind them
-- `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build
+- `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build and puts the licenses of the fonts into `licenses/fonts.txt`
 - `public/`: manifest and app icons, copied into the build unchanged
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
 - `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard

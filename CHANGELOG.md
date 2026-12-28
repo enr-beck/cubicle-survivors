@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.159] - 2026-12-28 19:22 UTC - Font licenses
+
+### Added
+- The build contains the license text and copyright notices of the fonts in `licenses/fonts.txt` (for development). ([#158](https://github.com/enr-beck/cubicle-survivors/pull/158))
+- The README says that all rights to the game are reserved (for development). ([#158](https://github.com/enr-beck/cubicle-survivors/pull/158))
+
 ## [0.1.158] - 2026-12-27 09:18 UTC - Fairer stress levels
 
 ### Changed

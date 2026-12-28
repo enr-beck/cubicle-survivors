@@ -148,3 +148,20 @@ test('Loading the new version directly shows no notice', async ({ page, server }
   await waitForWorker(page);
   await expect(page.locator('#update')).toBeHidden();
 });
+
+test('The licenses of all fonts come with the game', async ({ page, server }) => {
+  await page.goto(server.url);
+  const families = await page.evaluate(() => [
+    ...new Set([...document.fonts].map((font) => font.family.replace(/["']/g, ''))),
+  ]);
+  expect(families.length).toBeGreaterThan(0);
+  const response = await page.request.get(new URL('licenses/fonts.txt', server.url).href);
+  expect(response.ok()).toBe(true);
+  const parts = (await response.text()).split(/^={80}$/m);
+  for (const family of families) {
+    const name = '@fontsource/' + family.toLowerCase().replaceAll(' ', '-');
+    const part = parts.find((text) => text.trim().startsWith(name + '\n'));
+    expect(part, name).toMatch(/^Copyright .+/m);
+    expect(part, name).toContain('SIL OPEN FONT LICENSE Version 1.1');
+  }
+});
