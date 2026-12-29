@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.162] - 2026-12-29 00:29 UTC - New cap in the intro
+
+### Changed
+- The mascot in the intro of Soft Cap Games now wears a cap with controller buttons. ([#162](https://github.com/enr-beck/cubicle-survivors/pull/162))
+
 ## [0.1.161] - 2026-12-29 00:09 UTC - Intro of Soft Cap Games
 
 ### Added
