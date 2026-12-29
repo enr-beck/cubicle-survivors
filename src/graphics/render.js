@@ -14,8 +14,8 @@ import {
   hypot,
   clamp,
   max,
-} from '../util.js';
-import { g, calm, shaking, cam, W, H, Z, D, vis } from '../canvas.js';
+} from '../util.ts';
+import { g, calm, shaking, cam, W, H, Z, D, vis } from '../canvas.ts';
 import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
@@ -86,8 +86,8 @@ import {
 import { RING_HALF, ringGaps } from '../game/overload.js';
 import { isDazzling, mugReach } from '../game/specials.js';
 import { texts } from '../i18n.js';
-import { S } from '../save.js';
-import { game, outsideRun, rangeFactor } from '../state.js';
+import { S } from '../save.ts';
+import { game, outsideRun, rangeFactor } from '../state.ts';
 import {
   BAY,
   BELT,

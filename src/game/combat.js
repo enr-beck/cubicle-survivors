@@ -1,7 +1,7 @@
 /* Finding, hitting and spawning enemies. */
 import { CLOSING } from './points.js';
-import { floor, rnd, max, random, TAU, PI, sin, cos, atan2, abs, pick, min } from '../util.js';
-import { field } from '../canvas.js';
+import { floor, rnd, max, random, TAU, PI, sin, cos, atan2, abs, pick, min } from '../util.ts';
+import { field } from '../canvas.ts';
 import {
   FOE,
   THEFT,
@@ -16,7 +16,7 @@ import {
 import { ACHIEVEMENTS } from '../data/career.js';
 import { MARATHON, PLACES, TRAINING } from '../data/days.js';
 import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.js';
-import { isUnlocked } from '../save.js';
+import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.js';
 import {
   game,
@@ -29,7 +29,7 @@ import {
   pushFactor,
   hitPause,
   stressFactor,
-} from '../state.js';
+} from '../state.ts';
 import { texts } from '../i18n.js';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';

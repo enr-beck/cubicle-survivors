@@ -1,5 +1,5 @@
 /* Conditions of the daily shift. */
-import { floor, seededRandom } from '../util.js';
+import { floor, seededRandom } from '../util.ts';
 import { CHARACTERS } from '../data/career.js';
 import { PLACES } from '../data/days.js';
 

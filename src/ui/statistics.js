@@ -1,5 +1,5 @@
 /* Statistics in the HR office: runs and wins. */
-import { $, clock } from '../util.js';
+import { $, clock } from '../util.ts';
 import { texts } from '../i18n.js';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';
 import { statistics } from '../game/statistics.js';

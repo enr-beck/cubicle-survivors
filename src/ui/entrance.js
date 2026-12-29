@@ -1,8 +1,8 @@
 /* Portrait of a boss while it makes its entrance. It only follows the light effect 'boss' from update.js,
    so it stops during a pause and never holds up the clock or the controls. */
-import { $, hypot } from '../util.js';
-import { Z, cam } from '../canvas.js';
-import { game } from '../state.js';
+import { $, hypot } from '../util.ts';
+import { Z, cam } from '../canvas.ts';
+import { game } from '../state.ts';
 import { someEffects } from '../graphics/level.js';
 import { paintBoss } from '../graphics/boss-portraits.js';
 

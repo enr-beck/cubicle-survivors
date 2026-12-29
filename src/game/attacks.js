@@ -1,6 +1,6 @@
 /* Attacks of the weapons. */
-import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.js';
-import { field } from '../canvas.js';
+import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.ts';
+import { field } from '../canvas.ts';
 import { GAZE } from '../data/foes.js';
 import { BELL, STICKY, SYRINGE } from '../data/weapons.js';
 import { sfx } from '../sound.js';
@@ -12,7 +12,7 @@ import {
   sizeFactor,
   extraShots,
   game,
-} from '../state.js';
+} from '../state.ts';
 import { variantOf, weaponLevel, weaponPause } from './variants.js';
 import { dazzles, mugReach, nthUse, special, swing } from './specials.js';
 import { solid } from './map.js';

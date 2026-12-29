@@ -1,0 +1,24 @@
+# Phase 009: TypeScript
+
+**Status:** commissioned by Enrico on 2026-12-29, the six steps were confirmed on the same day. Step 1 is built.
+
+A conversion only: behaviour, looks, texts, saves, random sequences and public addresses stay the same. So there is no changelog entry and no new version. Every step is a pull request of its own that runs and can be merged by itself, and the next one starts when the previous one is merged.
+
+| Step | Content |
+|---|---|
+| 1 | Setup (`tsconfig.json`, `npm run typecheck`, CI), shared types in `src/types.ts`, `util`, `canvas`, `input`, `settings`, `save` and `state` |
+| 2 | `src/data/`, `src/lang/` and `i18n` |
+| 3 | `src/game/` |
+| 4 | `src/ui/` and the remaining modules directly in `src/`, including the service worker |
+| 5 | `src/graphics/` |
+| 6 | Tests and configuration |
+
+## Decisions
+- **`server/` and `src/game/points.js` stay JavaScript.** The server loads both directly with Node and is deployed automatically. The types for `points.js` are in `points.d.ts`. So `allowJs` stays on at the end as well, because the tests load the server.
+- **Files are renamed in a commit of their own,** so that their history stays intact.
+- **`src/ambient.d.ts` makes `JSON.parse` return `unknown`** and lets `Object.keys` keep the names of the keys. Both only exist for the type check.
+- **The shapes in `src/types.ts` were measured:** a bot played 37 runs on all floors, and a script recorded which fields every object in `game` really has. What did not occur there comes from reading the code. Modules that are still JavaScript are not checked, so step 3 may correct details.
+- **`game.p` counts as always there** although it is empty before the first run. That is the only `@ts-expect-error`.
+
+## Checking a step
+Build the version before and after with `npx vite build --minify false` and compare the scripts in `dist/assets/`. Types disappear in the build, so only lines that were really changed may differ.

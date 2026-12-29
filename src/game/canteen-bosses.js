@@ -1,10 +1,10 @@
 /* Bosses of the canteen at 12:00 and 15:00: dishwasher, vending machine and queue. The head cook is in canteen.js. */
-import { TAU, PI, abs, ceil, cos, floor, hypot, max, min, sin, atan2 } from '../util.js';
-import { field } from '../canvas.js';
+import { TAU, PI, abs, ceil, cos, floor, hypot, max, min, sin, atan2 } from '../util.ts';
+import { field } from '../canvas.ts';
 import { QUEUE, VENDING } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { hit, hurt, near, puddle, shoot, spawn } from './combat.js';
 import { burst } from './debris.js';
 import { solid } from './map.js';

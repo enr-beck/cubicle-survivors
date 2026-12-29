@@ -1,7 +1,7 @@
 /* Who and what stands in the title picture, and the same as a small picture for the start screen. */
-import { TAU, min } from '../util.js';
+import { TAU, min } from '../util.ts';
 import { LOOKS } from '../data/looks.js';
-import { S } from '../save.js';
+import { S } from '../save.ts';
 import { bossIn, foeIn } from '../game/schedule.js';
 import { ART } from './art.js';
 import { floorPattern } from './floors.js';

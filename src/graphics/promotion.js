@@ -1,7 +1,7 @@
 /* Entrance of a super weapon: next to the player the weapon turns over like a coin, comes back as the super weapon
    on a golden seal, gets stamped and disappears into the player. Only for the eye, times in PROMOTION. */
-import { TAU, sin, cos, min, max, abs, clamp } from '../util.js';
-import { g, calm, H, Z } from '../canvas.js';
+import { TAU, sin, cos, min, max, abs, clamp } from '../util.ts';
+import { g, calm, H, Z } from '../canvas.ts';
 import { ART } from './art.js';
 import { INK } from './primitives.js';
 import { putMid } from './sprites.js';
@@ -11,7 +11,7 @@ import { PROMOTION, burst } from '../game/debris.js';
 import { weaponTint } from '../game/looks.js';
 import { sfx } from '../sound.js';
 import { texts } from '../i18n.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 
 /* Radius of the seal and size of the picture on it */
 const SEAL = 44,

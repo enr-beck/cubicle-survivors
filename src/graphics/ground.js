@@ -1,5 +1,5 @@
 /* Floor covering that comes with each floor. The ones to buy are in floors.js. */
-import { TAU, PI, cos, random, sin } from '../util.js';
+import { TAU, PI, cos, random, sin } from '../util.ts';
 import { SIZE, bevel, crack, grain, patch, patches, patterns, slope } from './texture.js';
 
 /* paint: slabs of 512 / count each, receives corner, column and row. after: the whole tile */

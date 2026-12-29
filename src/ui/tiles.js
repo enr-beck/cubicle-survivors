@@ -1,8 +1,8 @@
 /* Start screen: the four pictures on the desk that show what clocking in starts with, the shelf with mementos
    and the buttons around them. */
-import { $, clamp } from '../util.js';
+import { $, clamp } from '../util.ts';
 import { texts, euro } from '../i18n.js';
-import { S } from '../save.js';
+import { S } from '../save.ts';
 import { CHARACTERS } from '../data/career.js';
 import { icon, memento, portrait } from '../graphics/sprites.js';
 import { placeScene } from '../graphics/title.js';

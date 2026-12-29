@@ -106,10 +106,10 @@ const SAVE_KEY = 'cubicle-survivors-career';
 
 const storage = {};
 const test = await load(undefined, storage);
-const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.js');
-const { loadCareer } = await import('../src/save.js');
+const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.ts');
+const { loadCareer } = await import('../src/save.ts');
 const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.js');
-const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.js');
+const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.ts');
 const { conditions } = await import('../src/leaderboard.js');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
@@ -127,7 +127,7 @@ const {
   mulD,
   pushFactor,
   rangeFactor,
-} = await import('../src/state.js');
+} = await import('../src/state.ts');
 const { rollPause } = await import('../src/game/roll.js');
 const { traits } = await import('../src/ui/traits.js');
 const { explain, promotionHint } = await import('../src/ui/equipment.js');
@@ -5374,8 +5374,9 @@ const CHECKS = {
     const visit = (url, path) => {
       assert(!path.includes(url), [...path, url].join(' -> ').replaceAll(src.href, ''));
       if (done.has(url)) return;
-      const text = readFileSync(new URL(url), 'utf8');
-      for (const [, file] of text.matchAll(/from '(\.[^']+\.js)'/g))
+      /* types are gone when the game runs, so they may refer to each other */
+      const text = readFileSync(new URL(url), 'utf8').replace(/^import type [^;]*;/gm, '');
+      for (const [, file] of text.matchAll(/from '(\.[^']+\.[jt]s)'/g))
         visit(new URL(file, url).href, [...path, url]);
       done.add(url);
     };
@@ -5572,7 +5573,7 @@ const CHECKS = {
       const folder = path.join(import.meta.dirname, '..', 'src', 'game');
       for (const file of readdirSync(folder))
         for (const [, names] of readFileSync(path.join(folder, file), 'utf8').matchAll(
-          /import \{([^}]*)\} from '\.\.\/canvas\.js'/g,
+          /import \{([^}]*)\} from '\.\.\/canvas\.[jt]s'/g,
         ))
           assert.doesNotMatch(names, /\b(vis|Z|W|H)\b/, file);
     } finally {

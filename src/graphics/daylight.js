@@ -1,6 +1,6 @@
 /* Light of the day: how the clock colours the picture and where the sun falls through the windows.
    It only depends on the time of the run and the floor, and never on the camera. */
-import { abs, clamp, floor, max } from '../util.js';
+import { abs, clamp, floor, max } from '../util.ts';
 
 /* Tint of the picture in the morning, at noon, at sunset and at dusk. The picture is multiplied by it. */
 const TINTS = {

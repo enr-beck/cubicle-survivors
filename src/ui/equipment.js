@@ -1,11 +1,11 @@
 /* Weapons and gear: bar in the game, sidebar with bonuses when picking and all values when pausing,
    explanation of every icon and value on hover, tap or with the tab key. */
-import { $, clamp, min, max } from '../util.js';
+import { $, clamp, min, max } from '../util.ts';
 import { icon } from '../graphics/sprites.js';
 import { WEAP, PASS, EI } from '../data/weapons.js';
 import { texts, formatNumber } from '../i18n.js';
-import { isUnlocked } from '../save.js';
-import { game, pl, fromGear, mulD, extraShots } from '../state.js';
+import { isUnlocked } from '../save.ts';
+import { game, pl, fromGear, mulD, extraShots } from '../state.ts';
 import { bonusList, statusHints, traitList } from './traits.js';
 import { variantId, weaponLevel } from '../game/variants.js';
 import { weaponTint } from '../game/looks.js';

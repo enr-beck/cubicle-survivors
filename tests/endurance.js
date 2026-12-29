@@ -17,10 +17,10 @@ import { GOALS, STAKES } from '../src/data/goals.js';
 import { TIERS } from '../src/data/materials.js';
 import { VARIANTS } from '../src/data/weapons.js';
 
-/* src/util.js takes Math.random when it loads, so it has to come after this */
+/* src/util.ts takes Math.random when it loads, so it has to come after this */
 let random = Math.random;
 Math.random = () => random();
-const { seededRandom } = await import('../src/util.js');
+const { seededRandom } = await import('../src/util.ts');
 
 /* A run that is still going after this many seconds of play never ends */
 const LONGEST = 1800;

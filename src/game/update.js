@@ -14,12 +14,12 @@ import {
   rnd,
   pick,
   clock,
-} from '../util.js';
-import { field } from '../canvas.js';
+} from '../util.ts';
+import { field } from '../canvas.ts';
 import { BOSSES, DAY, MARATHON, PLACES, STRESS } from '../data/days.js';
 import { BOOMERANG } from '../data/weapons.js';
 import { texts } from '../i18n.js';
-import { S } from '../save.js';
+import { S } from '../save.ts';
 import { sfx } from '../sound.js';
 import {
   game,
@@ -31,7 +31,7 @@ import {
   mealFactor,
   stressValue,
   levelHeal,
-} from '../state.js';
+} from '../state.ts';
 import { CS, SURGE, cableState, props, solid } from './map.js';
 import { say, earn } from './messages.js';
 import { near, hit, hurt, regrid, spawn, enterBoss, txt } from './combat.js';
@@ -71,7 +71,7 @@ import { updateCrates } from './mailroom-bosses.js';
 import { updateConsultants } from './executive-bosses.js';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
-import { input } from '../input.js';
+import { input } from '../input.ts';
 
 /* Does o touch the cable q? */
 function touches(q, o) {

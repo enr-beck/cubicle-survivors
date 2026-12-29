@@ -1,7 +1,7 @@
 /* Companions from achievements: they walk behind the player and do nothing else. Enemies, weapons and rules ignore them. */
-import { abs, hypot } from '../util.js';
+import { abs, hypot } from '../util.ts';
 import { LOOKS } from '../data/looks.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { currentLook } from './looks.js';
 
 /* beside: distance to the player at the start, gap: distance behind the player along the way they came, step: distance between the points remembered of that way,

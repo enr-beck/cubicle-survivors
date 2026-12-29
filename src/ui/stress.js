@@ -1,7 +1,7 @@
 /* Bar on the start screen that shows the stress level and changes it with minus and plus. */
-import { $ } from '../util.js';
+import { $ } from '../util.ts';
 import { texts } from '../i18n.js';
-import { S, save } from '../save.js';
+import { S, save } from '../save.ts';
 import { PLACES, STRESS, STRESS_PAY } from '../data/days.js';
 import { currentStress, maxStress } from '../game/stress.js';
 

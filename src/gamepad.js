@@ -1,8 +1,8 @@
 /* Controller: walking, all menus and pause. The browser does not report buttons as events,
    so the game loop polls it every frame. */
-import { $, abs, hypot, max, min } from './util.js';
-import { game } from './state.js';
-import { pad } from './input.js';
+import { $, abs, hypot, max, min } from './util.ts';
+import { game } from './state.ts';
+import { pad } from './input.ts';
 import { roll, rolledJustNow } from './game/roll.js';
 import { back, toggle } from './controls.js';
 import { skipCredits } from './ui/credits.js';

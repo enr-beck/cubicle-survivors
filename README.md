@@ -81,13 +81,14 @@ Open ideas are in the [backlog](planning/backlog.md), past decisions and measure
 
 ## Technology
 
-HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. Graphics are drawn with Canvas 2D, with WebGL post-processing at full effects, sounds with Web Audio. Saves are kept in the browser's `localStorage`. The fonts (Barlow, Barlow Condensed and Kalam) come into the build via [Fontsource](https://fontsource.org), so the game loads nothing from third-party servers. The build puts their licenses into `licenses/fonts.txt`.
+HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. The code is being converted to TypeScript step by step, see [phase 009](planning/phase-009-typescript.md). Graphics are drawn with Canvas 2D, with WebGL post-processing at full effects, sounds with Web Audio. Saves are kept in the browser's `localStorage`. The fonts (Barlow, Barlow Condensed and Kalam) come into the build via [Fontsource](https://fontsource.org), so the game loads nothing from third-party servers. The build puts their licenses into `licenses/fonts.txt`.
 
 | Location | Content |
 |---|---|
 | `index.html`, `src/style.css` | Page skeleton and styling |
 | `src/main.js` | Entry point with the game loop |
-| `src/state.js`, `src/save.js`, `src/settings.js` | State of the current run, save and settings |
+| `src/state.ts`, `src/save.ts`, `src/settings.ts` | State of the current run, save and settings |
+| `src/types.ts` | Types shared by all modules |
 | `src/lang/`, `src/i18n.js` | Game texts in German (`de.js`), English (`en.js`), Spanish (`es.js`) and French (`fr.js`), language choice |
 | `src/data/` | Values for weapons, enemies, daily schedule, characters, shop and achievements, music tracks |
 | `src/game/` | Game logic |
@@ -105,11 +106,12 @@ With `#test` at the end of the address, the game provides helper functions for t
 
 ## Developing
 
-This requires [Node.js](https://nodejs.org) 22.13 or later. Opening `index.html` with a double click does not work, because browsers only load ES modules from a server.
+This requires [Node.js](https://nodejs.org) 22.18 or later, which runs TypeScript directly. Opening `index.html` with a double click does not work, because browsers only load ES modules from a server.
 
 - `npm install` sets up [Vite](https://vite.dev), [Prettier](https://prettier.io), [Playwright](https://playwright.dev) and the fonts, needed once.
 - `npm run dev` starts the game locally and shows changes immediately.
 - `npm run build` builds the finished page into `dist/`, `npm run preview` shows it. The service worker only runs there, it stays off during development.
+- `npm run typecheck` checks the types.
 - `npm run format` formats the code.
 
 Every push is checked. On `main` the build is then published to GitHub Pages, but only if all checks have passed.

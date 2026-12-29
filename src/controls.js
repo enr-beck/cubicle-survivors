@@ -1,8 +1,8 @@
 /* Keyboard, touch and buttons. */
-import { $, hypot } from './util.js';
-import { cv } from './canvas.js';
+import { $, hypot } from './util.ts';
+import { cv } from './canvas.ts';
 import { audio } from './sound.js';
-import { game, outsideRun } from './state.js';
+import { game, outsideRun } from './state.ts';
 import { roll, rolledJustNow } from './game/roll.js';
 import { reset } from './game/run.js';
 import { show } from './ui/screens.js';
@@ -13,7 +13,7 @@ import { closeRanking } from './ui/ranking.js';
 import { closeLegal } from './ui/legal.js';
 import { closePacking } from './ui/packing.js';
 import { closeSettings, toggleSound } from './ui/settings.js';
-import { keys } from './input.js';
+import { keys } from './input.ts';
 
 export const toggle = () => {
   if (game.state === 'play') {

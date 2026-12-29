@@ -1,5 +1,5 @@
 /* End of a run: pay, best values and result to share. */
-import { $, clock, duration, max, pick } from '../util.js';
+import { $, clock, duration, max, pick } from '../util.ts';
 import { texts, euro, formatNumber, formatDate } from '../i18n.js';
 import { finishRun } from '../leaderboard.js';
 import { dailyPoints } from '../game/points.js';
@@ -8,9 +8,9 @@ import { PAYOUT } from '../data/goals.js';
 import { WEAP } from '../data/weapons.js';
 import { MARATHON, PLACES, DAY_TYPES, REGULAR_DAYS, STRESS_PAY } from '../data/days.js';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
-import { dayFrom, stored, save, S } from '../save.js';
+import { dayFrom, stored, save, S } from '../save.ts';
 import { sfx } from '../sound.js';
-import { payFactor, unusedPay, shop, game } from '../state.js';
+import { payFactor, unusedPay, shop, game } from '../state.ts';
 import { earn } from '../game/messages.js';
 import { checkEnd, checkWin } from '../game/milestones.js';
 import { settleGoal } from '../game/goals.js';

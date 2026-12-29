@@ -1,20 +1,21 @@
 /* Settings of the device. They are kept apart from the save, because volume and resolution
    fit the device and not the career. Sound on or off and the language have keys of their own. */
-import { clamp } from './util.js';
+import { clamp } from './util.ts';
+import type { Camera, EffectLevel, Settings } from './types.ts';
 
 const KEY = 'cubicle-survivors-settings';
 /* Share of the full resolution in percent */
 export const RESOLUTIONS = [100, 75, 50];
 /* How many effects are drawn, see src/graphics/level.js */
-export const EFFECT_LEVELS = ['off', 'low', 'full'];
-/* How close the camera is, see src/canvas.js */
-export const CAMERAS = ['far', 'medium', 'near'];
+export const EFFECT_LEVELS: EffectLevel[] = ['off', 'low', 'full'];
+/* How close the camera is, see src/canvas.ts */
+export const CAMERAS: Camera[] = ['far', 'medium', 'near'];
 export const VOLUME_STEP = 10;
 
 /* Invalid values are discarded. shake and effects stay null until someone chooses:
    until then it depends on whether the device asks for reduced motion. */
-export function loadSettings() {
-  const settings = {
+export function loadSettings(): Settings {
+  const settings: Settings = {
     music: 100,
     sounds: 100,
     resolution: 100,
@@ -25,25 +26,29 @@ export function loadSettings() {
     seenVersion: '',
   };
   try {
-    const o = JSON.parse(localStorage.getItem(KEY)) || {};
-    for (const k of ['music', 'sounds'])
+    const o = (JSON.parse(localStorage.getItem(KEY)) || {}) as Partial<
+      Record<keyof Settings, unknown>
+    >;
+    for (const k of ['music', 'sounds'] as const)
       if (Number.isFinite(o[k]))
-        settings[k] = clamp(Math.round(o[k] / VOLUME_STEP) * VOLUME_STEP, 0, 100);
-    if (RESOLUTIONS.includes(o.resolution)) settings.resolution = o.resolution;
-    if (CAMERAS.includes(o.camera)) settings.camera = o.camera;
+        settings[k] = clamp(Math.round((o[k] as number) / VOLUME_STEP) * VOLUME_STEP, 0, 100);
+    if (RESOLUTIONS.includes(o.resolution as number)) settings.resolution = o.resolution as number;
+    if (CAMERAS.includes(o.camera as Camera)) settings.camera = o.camera as Camera;
     if (typeof o.shake === 'boolean') settings.shake = o.shake;
-    if (EFFECT_LEVELS.includes(o.effects)) settings.effects = o.effects;
-    if (/^\d+\.\d+\.\d+$/.test(o.seenVersion)) settings.seenVersion = o.seenVersion;
+    if (EFFECT_LEVELS.includes(o.effects as EffectLevel))
+      settings.effects = o.effects as EffectLevel;
+    if (/^\d+\.\d+\.\d+$/.test(o.seenVersion as string))
+      settings.seenVersion = o.seenVersion as string;
   } catch (e) {}
   return settings;
 }
 export const settings = loadSettings();
 
-export function changeSetting(k, value) {
+export function changeSetting<K extends keyof Settings>(k: K, value: Settings[K]) {
   settings[k] = value;
   try {
     localStorage.setItem(KEY, JSON.stringify(settings));
   } catch (e) {}
 }
 /* The ear is more sensitive to differences in quiet sounds, hence squared */
-export const volume = (k) => (settings[k] / 100) ** 2;
+export const volume = (k: 'music' | 'sounds') => (settings[k] / 100) ** 2;

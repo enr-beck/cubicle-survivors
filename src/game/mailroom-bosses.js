@@ -1,10 +1,10 @@
 /* Bosses of the mail room at 12:00 and 15:00: the pneumatic tube, the forklift and the guard dog. The parcel
    sorting machine is in mailroom.js. */
-import { TAU, abs, atan2, cos, floor, hypot, max, min, random, rnd, sin } from '../util.js';
+import { TAU, abs, atan2, cos, floor, hypot, max, min, random, rnd, sin } from '../util.ts';
 import { DOG, FORKLIFT, TUBE } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { hit, hurt, near, shoot } from './combat.js';
 import { burst } from './debris.js';
 import { runOver } from './executive-bosses.js';

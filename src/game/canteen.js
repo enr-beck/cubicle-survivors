@@ -1,8 +1,8 @@
 /* Canteen: slippery soup, rolling trays and the attacks of the head cook. */
-import { TAU, PI, abs, floor, hypot, min, max, sin, cos, atan2, clamp, rnd } from '../util.js';
+import { TAU, PI, abs, floor, hypot, min, max, sin, cos, atan2, clamp, rnd } from '../util.ts';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { CS, props } from './map.js';
 import { toSegment } from './executive.js';
 import { near, hit, hurt, shoot, puddle } from './combat.js';

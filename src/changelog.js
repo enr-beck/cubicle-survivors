@@ -1,7 +1,7 @@
 /* Parses CHANGELOG.md and CHANGELOG.de.md for "What's new?" in the game.
    Anything players don't notice is dropped, and so are the links to pull requests. */
 import { language } from './i18n.js';
-import { changeSetting, settings } from './settings.js';
+import { changeSetting, settings } from './settings.ts';
 
 const HEADING = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC - (\S.*)$/;
 /* Below a heading in CHANGELOG.md: what the pictures next to the title show, see PICTURES in src/ui/changelog.js */

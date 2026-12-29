@@ -1,6 +1,6 @@
 /* Structure of the floors: what ground.js and floors.js are drawn with, and how a drawing becomes a pattern. */
-import { cos, random, sin } from '../util.js';
-import { D, Z, g } from '../canvas.js';
+import { cos, random, sin } from '../util.ts';
+import { D, Z, g } from '../canvas.ts';
 
 /* Units after which a floor repeats */
 export const SIZE = 512;

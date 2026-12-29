@@ -1,9 +1,9 @@
 /* Canvas, its size and the camera. */
-import { $, min, sqrt, clamp } from './util.js';
-import { settings } from './settings.js';
+import { $, min, sqrt, clamp } from './util.ts';
+import { settings } from './settings.ts';
 
-export const cv = $('cv');
-export const g = cv.getContext('2d');
+export const cv = $<HTMLCanvasElement>('cv');
+export const g = cv.getContext('2d')!;
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Screen shake: explicit choice, otherwise whatever the device prefers */
 export const shaking = () => settings.shake ?? !calm;
@@ -36,7 +36,7 @@ addEventListener('resize', resize);
 resize();
 export const cam = { x: 0, y: 0 };
 /* Half the width and height of what is visible, for drawing only */
-export const vis = () => [W / 2 / Z, H / 2 / Z];
+export const vis = (): [number, number] => [W / 2 / Z, H / 2 / Z];
 /* The same for the standard view, for all rules: where foes appear, where chairs bounce, how far thieves run.
    So the camera changes what you see, but never what happens. */
-export const field = () => [W / 2 / standard, H / 2 / standard];
+export const field = (): [number, number] => [W / 2 / standard, H / 2 / standard];
