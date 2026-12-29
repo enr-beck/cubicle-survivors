@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.164] - 2026-12-29 05:15 UTC - Faireres Archiv und fairerer Serverraum
+
+### Geändert
+- Gegner im Serverraum halten 8 % weniger aus, die im Archiv 10 % weniger.
+- Die Kündigungen, die Bosse ab Stress 8 verschicken, machen weniger Schaden.
+
+### Behoben
+- Ab Stress 4 kommen die Wände von zwei Rollregalen nicht mehr gleichzeitig, auch nicht zusammen mit den Balken und der Löschfrist der Datenschutzbeauftragten. Oft gab es da keinen Ausweg.
+
 ## [0.1.163] - 2026-12-29 00:53 UTC - Gleichmäßige Stressstufen bis 10
 
 ### Neu

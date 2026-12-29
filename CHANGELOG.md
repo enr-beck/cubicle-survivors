@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.164] - 2026-12-29 05:15 UTC - Fairer archive and server room
+
+### Changed
+- Enemies in the server room can take 8% less, those in the archive 10% less. ([#169](https://github.com/enr-beck/cubicle-survivors/pull/169))
+- The dismissals that bosses send out from stress 8 on deal less damage. ([#169](https://github.com/enr-beck/cubicle-survivors/pull/169))
+
+### Fixed
+- From stress 4 on, the walls of two rolling shelves no longer come at the same time, nor together with the bars and the deadline of the data protection officer. There was often no way out. ([#169](https://github.com/enr-beck/cubicle-survivors/pull/169))
+
 ## [0.1.163] - 2026-12-29 00:53 UTC - Even stress levels up to 10
 
 ### Added
