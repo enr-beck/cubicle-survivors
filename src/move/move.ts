@@ -1,10 +1,10 @@
 /* The page at the old address (GitHub Pages). It shows the way to the new one and takes the save along.
    Whoever has not played yet goes there right away. */
 import { ADDRESS, addressWithSave, legalPage } from '../address.ts';
-import { paintPortrait } from '../graphics/portraits.ts';
+import { moodOf, paintPortrait } from '../graphics/portraits.ts';
 import { language, texts } from '../i18n.ts';
 import { loadMember } from '../leaderboard.ts';
-import { S } from '../save.ts';
+import { S, highestStress } from '../save.ts';
 import { $ } from '../util.ts';
 
 const MOVED = 'cubicle-survivors-moved';
@@ -45,6 +45,12 @@ function show() {
     $<HTMLAnchorElement>(page).href = legalPage(page);
   }
   const canvas = main.querySelector('canvas')!;
-  paintPortrait(canvas.getContext('2d')!, S.character, S.looks.outfit, canvas.width);
+  paintPortrait(
+    canvas.getContext('2d')!,
+    S.character,
+    S.looks.outfit,
+    canvas.width,
+    moodOf(highestStress(S.character)),
+  );
   main.hidden = false;
 }

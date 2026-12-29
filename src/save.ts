@@ -271,4 +271,6 @@ export function loadCareer(): Career {
 export const S = loadCareer();
 export const isUnlocked = (o: { requires?: AchievementId }) =>
   !o.requires || S.achievements.includes(o.requires);
+/* Highest stress level won with a character */
+export const highestStress = (k: CharacterId) => S.wins[k]?.stress || 0;
 export const upgradeLevel = (k: UpgradeId) => S.upgrades[k] || 0;

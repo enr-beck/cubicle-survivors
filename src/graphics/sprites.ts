@@ -9,7 +9,8 @@ import { OUTFITS } from './outfits.ts';
 import { paintBoss } from './boss-portraits.ts';
 import { BADGES, BADGE_SIZE, SIGNS } from './badges.ts';
 import { MEMENTO_SIZE, PAINT_MEMENTO } from './mementos.ts';
-import { paintPortrait } from './portraits.ts';
+import { moodOf, paintPortrait } from './portraits.ts';
+import { SCENE_SIZE, SCENE_STEPS, paintAir, paintScene } from './stress-scene.ts';
 import type { AchievementId, Bit, CharacterId, EventId, FoeId, MementoId } from '../types.ts';
 import type { Ctx, OutfitId } from './types.ts';
 
@@ -380,13 +381,35 @@ export function glint(c: Ctx, x: number, y: number, r: number) {
 
 /* Large picture of a character for the HR office. Only those with the current outfit are kept,
    otherwise trying on every outfit would pile up pictures. */
-const portraits: Partial<Record<CharacterId, { outfit: string; url: string }>> = {};
-export function portrait(k: CharacterId, outfit: OutfitId | '' = '') {
-  if (portraits[k]?.outfit === outfit) return portraits[k]!.url;
+const portraits: Partial<Record<CharacterId, { look: string; url: string }>> = {};
+/* stress: highest level won with the character, it shows in the face */
+export function portrait(k: CharacterId, outfit: OutfitId | '' = '', stress = 0) {
+  const mood = moodOf(stress),
+    look = outfit + '/' + mood;
+  if (portraits[k]?.look === look) return portraits[k]!.url;
   const c = document.createElement('canvas');
   c.width = c.height = 400;
-  paintPortrait(c.getContext('2d')!, k, outfit, 400);
-  return (portraits[k] = { outfit, url: c.toDataURL() }).url;
+  paintPortrait(c.getContext('2d')!, k, outfit, 400, mood);
+  return (portraits[k] = { look, url: c.toDataURL() }).url;
+}
+
+/* Backgrounds of the large portraits for CSS, one per step: left half, right half and the air behind them */
+export function stressScenes() {
+  const half = (paint: (c: Ctx) => void, w: number) => {
+    const [a, c] = canvas(w, SCENE_SIZE);
+    paint(c);
+    return `url(${a.toDataURL()})`;
+  };
+  return Array.from({ length: SCENE_STEPS }, (_, i) =>
+    [
+      half((c) => paintScene(c, i + 1, SCENE_SIZE), SCENE_SIZE / 2),
+      half((c) => {
+        c.translate(-SCENE_SIZE / 2, 0);
+        paintScene(c, i + 1, SCENE_SIZE);
+      }, SCENE_SIZE / 2),
+      half((c) => paintAir(c, i + 1, SCENE_SIZE), SCENE_SIZE),
+    ].join(','),
+  );
 }
 
 /* Picture of an achievement with a reward */

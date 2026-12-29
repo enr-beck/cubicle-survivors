@@ -2,7 +2,7 @@
    and the buttons around them. */
 import { $, clamp } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
-import { S } from '../save.ts';
+import { S, highestStress } from '../save.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { icon, memento, portrait } from '../graphics/sprites.ts';
 import { placeScene } from '../graphics/title.ts';
@@ -132,7 +132,7 @@ export function showTiles() {
       people: [
         texts.daily.character,
         texts.characters[S.character].name,
-        `<img src="${portrait(S.character, S.looks.outfit)}" alt="" style="background:${CHARACTERS[S.character].c}">`,
+        `<img src="${portrait(S.character, S.looks.outfit, highestStress(S.character))}" alt="" style="background:${CHARACTERS[S.character].c}">`,
         S.looks.title && texts.looks.title[S.looks.title],
       ],
       places: [

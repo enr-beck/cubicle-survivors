@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.171] - 2026-12-29 23:17 UTC - Stress hinterlässt Spuren
+
+### Neu
+- Die Porträts zeigen, welche Stressstufe du mit einer Figur höchstens gewonnen hast: Ab Stufe 5 kommt sie ins Schwitzen, bei Stufe 10 ist sie völlig durch.
+- Im Personalbüro wird auch der Hintergrund alle zwei Stufen schlimmer, von Haftnotizen bis zu Flammen, und ein Stempel in Bronze, Silber oder Gold zeigt die Stufe.
+
+### Geändert
+- Die Bilder der Figuren im Personalbüro sind größer.
+
 ## [0.1.170] - 2026-12-29 22:58 UTC - Fortschritt auf den Karten
 
 ### Neu

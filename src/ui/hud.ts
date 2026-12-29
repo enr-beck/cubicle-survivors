@@ -6,7 +6,7 @@ import { game } from '../state.ts';
 import { rollPause } from '../game/roll.ts';
 import { rollingChair } from '../game/looks.ts';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.ts';
-import { S } from '../save.ts';
+import { S, highestStress } from '../save.ts';
 import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.ts';
 import { showEntrance } from './entrance.ts';
 import type { Foe } from '../types.ts';
@@ -88,7 +88,7 @@ function badge() {
   });
   set('f', k + '/' + S.looks.outfit, () => {
     $('badge').style.setProperty('--c', game.character.c);
-    $('badge').querySelector('img')!.src = portrait(k, S.looks.outfit);
+    $('badge').querySelector('img')!.src = portrait(k, S.looks.outfit, highestStress(k));
   });
 }
 

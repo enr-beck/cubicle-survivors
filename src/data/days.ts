@@ -234,6 +234,8 @@ export const STRESS: StressLevel[] = [
   { k: 'burnout' },
   { k: 'hectic', rush: 0.5 },
 ];
+/* From this level won on, a character looks stressed in the HR office, at the highest one completely done in */
+export const STRESSED = 5;
 /* What every level adds, as a share of the value without stress: dm: enemy damage, hp: enemy health except bosses */
 export const STRESS_RISE = { dm: 0.2, hp: 0.1 };
 /* Elite enemies: hp and dm: factors for health and damage, size: factor for how big they are,
