@@ -83,7 +83,7 @@ test('Card when levelling up can be picked with keyboard and pointer', async ({
       }, key);
     const key = await page.evaluate((i) => window.test.deal[i].k, index);
     const before = await level();
-    /* The game deliberately accepts no choice for this long, see lockT in src/ui/offers.js */
+    /* The game deliberately accepts no choice for this long, see lockT in src/ui/offers.ts */
     await page.waitForTimeout(400);
     await select();
     await expect(page.locator('#level')).toBeHidden();

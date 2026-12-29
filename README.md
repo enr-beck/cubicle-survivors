@@ -86,7 +86,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 | Location | Content |
 |---|---|
 | `index.html`, `src/style.css` | Page skeleton and styling |
-| `src/main.js` | Entry point with the game loop |
+| `src/main.ts` | Entry point with the game loop |
 | `src/state.ts`, `src/save.ts`, `src/settings.ts` | State of the current run, save and settings |
 | `src/types.ts` | Types shared by all modules |
 | `src/lang/`, `src/i18n.ts` | Game texts in German (`de.ts`), English (`en.ts`), Spanish (`es.ts`) and French (`fr.ts`), language choice |
@@ -96,7 +96,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 | `src/ui/` | Screens and displays |
 | `server/` | Service for the leaderboard of the daily shift |
 | `public/` | Manifest and icons of the installable app, intro of Soft Cap Games |
-| `src/pwa.js`, `src/service-worker.js` | Offline use and notice about new versions |
+| `src/pwa.ts`, `src/service-worker.ts` | Offline use and notice about new versions |
 
 The storage keys start with `cubicle-survivors-`.
 

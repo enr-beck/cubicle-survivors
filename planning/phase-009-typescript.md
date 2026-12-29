@@ -1,6 +1,6 @@
 # Phase 009: TypeScript
 
-**Status:** commissioned by Enrico on 2026-12-29, the six steps were confirmed on the same day. Steps 1 and 2 are built.
+**Status:** commissioned by Enrico on 2026-12-29, the six steps were confirmed on the same day. Steps 1 to 5 are built.
 
 A conversion only: behaviour, looks, texts, saves, random sequences and public addresses stay the same. So there is no changelog entry and no new version. Every step is a pull request of its own that runs and can be merged by itself, and the next one starts when the previous one is merged.
 
@@ -20,7 +20,13 @@ A conversion only: behaviour, looks, texts, saves, random sequences and public a
 - **The shapes in `src/types.ts` were measured:** a bot played 37 runs on all floors, and a script recorded which fields every object in `game` really has. What did not occur there comes from reading the code. Modules that are still JavaScript are not checked, so step 3 may correct details.
 - **Names come from the data:** `WeaponId`, `FoeId` and the like are the keys of the tables in `src/data/`. A table is first checked as written (`satisfies`), then exported with the same type for every entry, so that `requires` or `pause` can be read from all of them. This disappears in the build.
 - **Texts:** the type `Texts` comes from `src/lang/de.ts`. A missing or additional text in another language fails the type check.
+- **Values that an enemy only gets when it needs them** stay optional in `Foe`. Comparisons read them with `|| 0`, as in the rest of the code. `!` is only there where the value was set before, for example `e.next` during an attack.
+- **Values of a weapon** come from `weaponLevel` as `WeaponValues` with five numbers, although some weapons have fewer. Every weapon reads only its own fields.
+- **The service worker is checked on its own** with `tsconfig.worker.json`, because it lives in another environment than the page. `vite.config.js` translates it for the build, its public name stays `service-worker.js`.
+- **Values from the page** such as `data-k` and what the leaderboard answers are named with `as`, because `index.html`, the screens and `server/` belong to this repository.
+- **Drawings** are functions of the type `Paint` in `src/graphics/types.ts`, the tables of drawings consist of them. What `render.ts` sorts from back to front is a list whose number says which type the thing has.
+- **Drawing runs in every frame,** so it compares optional values with `e.wet && e.wet > 0`: for the usual enemy without the value that is still a single check, and inside the condition the value is known.
 - **`game.p` counts as always there** although it is empty before the first run. That is the only `@ts-expect-error`.
 
 ## Checking a step
-Build the version before and after with `npx vite build --minify false` and compare the scripts in `dist/assets/`. Types disappear in the build, so only lines that were really changed may differ.
+Build the version before and after with `npx vite build --minify false` and compare the scripts in `dist/assets/`. Types disappear in the build, so only lines that were really changed may differ. For the drawings, also record all calls to the canvas while seeded days are played, before and after they have to be identical.

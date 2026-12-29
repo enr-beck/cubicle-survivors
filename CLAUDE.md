@@ -11,48 +11,49 @@
 
 ## Files
 - `index.html`: page skeleton, `src/style.css`: styling
-- `src/main.js`: entry point with the game loop
+- `src/main.ts`: entry point with the game loop
 - `src/types.ts`: types shared by all modules: names, data, save and everything in `game`. `src/ambient.d.ts`: stricter types for `JSON.parse` and `Object.keys`
 - `src/state.ts`: `game`, the mutable state of the current run, shared by all modules
 - `src/save.ts`: load and store the save
-- `src/settings.ts`: load and store the settings of the device, the screen for them is `src/ui/settings.js`
-- `src/canvas.ts`, `src/input.ts`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.ts`: canvas, walking direction, keyboard and buttons, controller, sound, helpers
-- `src/music.js`: turns the tracks from `src/data/music.ts` into sound and switches between them during a run
-- `src/changelog.js`: parses `CHANGELOG.md` and `CHANGELOG.de.md` for "What's new?" in the game and knows which versions are unread, the screen for it is `src/ui/changelog.js`
+- `src/settings.ts`: load and store the settings of the device, the screen for them is `src/ui/settings.ts`
+- `src/canvas.ts`, `src/input.ts`, `src/controls.ts`, `src/gamepad.ts`, `src/sound.ts`, `src/util.ts`: canvas, walking direction, keyboard and buttons, controller, sound, helpers
+- `src/music.ts`: turns the tracks from `src/data/music.ts` into sound and switches between them during a run
+- `src/changelog.ts`: parses `CHANGELOG.md` and `CHANGELOG.de.md` for "What's new?" in the game and knows which versions are unread, the screen for it is `src/ui/changelog.ts`
 - `src/lang/`: all game texts, `de.ts`, `en.ts`, `es.ts` and `fr.ts` with the same structure, the type `Texts` comes from `de.ts`, `src/i18n.ts`: language choice, numbers, money and dates
 - `src/data/`: weapons, enemies, daily schedule, floors, characters, shop, outfits, floor coverings, companions, performance targets, limits for the statistics, music tracks, achievements and what enemies break into (`debris.ts`), as plain data
-- `src/game/`: game logic, `update.js` is one time step
-- `src/game/mailroom.js`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.js`: pneumatic tube, forklift (`FORKLIFT`) and guard dog
-- `src/game/archive.js`: lamps with motion detectors and the forgotten archivist, `src/game/archive-bosses.js`: rolling shelf, giant moth (`MOTH`) and data protection officer, `src/graphics/gloom.js`: darkness of the archive
-- `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder, management consultants (`CONSULTANCY` in `src/data/foes.ts`) and golf cart, the executive board
-- `src/game/carpark.js`: car park with moving cars, barriers and the boss's company car, values in `TRAFFIC` there and `COMPANY_CAR` in `src/data/foes.ts`, `src/game/carpark-bosses.js`: pay station, tow truck (`WRECKER`) and parking attendant
-- `src/game/office-bosses.js`: coffee machine and appraisal, values in `COFFEE` and `APPRAISAL` in `src/data/foes.ts`
-- `src/game/server-bosses.js`: server cabinet, cable tangle (`TANGLE`) and hacker, `src/game/canteen-bosses.js`: dishwasher, vending machine (`VENDING`) and queue
-- `src/game/colleagues.js`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.ts`
-- `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.ts`
-- `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.ts`
-- `src/game/duck.js`: rubber ducks that hunt on their own, values in `DUCK` in `src/data/weapons.ts`
-- `src/game/paint.js`: trail of the graphics pen and the loops of the fill tool, values in `PAINT` in `src/data/weapons.ts`
-- `src/game/looks.js`: buying, earning and choosing looks. Draw a weapon only in the colour from `weaponTint`, its shots in that from `shotTint` or `shotColor`, so that gold works for it
-- `src/game/companion.js`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.ts`
-- `src/game/mop.js`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.js`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.ts`
-- `src/game/syringe.js`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.js`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.ts`
-- `src/game/variants.js`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
-- `src/game/materials.js`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.js`
-- `src/game/tiers.js`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.js`. Pauses that are the same at every level are read through `weaponPause`
-- `src/game/specials.js`: effects of the highest tier, one per starting weapon, values in `SPECIALS` in `src/data/materials.ts`
-- `src/game/status.js`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
-- `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.ts`
-- `src/game/packing.js`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.js`
-- `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.ts`. `src/game/overload.js`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
-- `src/game/milestones.js`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.ts`
-- `src/game/marathon.js`: boss marathon, values in `MARATHON` in `src/data/days.ts`
-- `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), pictures for achievements and events (`badges.js`), mementos of bosses for the shelf on the start screen (`mementos.js`), floor coverings to buy (`floors.js`), grounds of the workplaces (`ground.js`), structure shared by both (`texture.js`), puddles (`puddles.js`), title picture (`title.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), daylight that follows the clock (`daylight.js`), entrance of a super weapon (`promotion.js`), arrows at the edge of the picture (`arrows.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
-- `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
-- `src/ui/`: screens and displays, `tiles.js` the picture cards of the start screen, `controls-help.js` the screen for the controls
-- `src/leaderboard.js`: connection to the leaderboard, `src/ui/ranking.js`: its screen, `src/ui/legal.js`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
-- `src/ui/credits.js`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.js`: the drive home behind them
-- `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build and puts the licenses of the fonts into `licenses/fonts.txt`
+- `src/game/`: game logic, `update.ts` is one time step
+- `src/game/mailroom.ts`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.ts`: pneumatic tube, forklift (`FORKLIFT`) and guard dog
+- `src/game/archive.ts`: lamps with motion detectors and the forgotten archivist, `src/game/archive-bosses.ts`: rolling shelf, giant moth (`MOTH`) and data protection officer, `src/graphics/gloom.ts`: darkness of the archive
+- `src/game/executive.ts`, `src/game/executive-bosses.ts`, `src/game/board.ts`: marble and revolving doors, paper shredder, management consultants (`CONSULTANCY` in `src/data/foes.ts`) and golf cart, the executive board
+- `src/game/carpark.ts`: car park with moving cars, barriers and the boss's company car, values in `TRAFFIC` there and `COMPANY_CAR` in `src/data/foes.ts`, `src/game/carpark-bosses.ts`: pay station, tow truck (`WRECKER`) and parking attendant
+- `src/game/office-bosses.ts`: coffee machine and appraisal, values in `COFFEE` and `APPRAISAL` in `src/data/foes.ts`
+- `src/game/server-bosses.ts`: server cabinet, cable tangle (`TANGLE`) and hacker, `src/game/canteen-bosses.ts`: dishwasher, vending machine (`VENDING`) and queue
+- `src/game/colleagues.ts`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.ts`
+- `src/game/sticky.ts`: sticky notes, values in `STICKY` in `src/data/weapons.ts`
+- `src/game/fan.ts`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.ts`
+- `src/game/duck.ts`: rubber ducks that hunt on their own, values in `DUCK` in `src/data/weapons.ts`
+- `src/game/paint.ts`: trail of the graphics pen and the loops of the fill tool, values in `PAINT` in `src/data/weapons.ts`
+- `src/game/looks.ts`: buying, earning and choosing looks. Draw a weapon only in the colour from `weaponTint`, its shots in that from `shotTint` or `shotColor`, so that gold works for it
+- `src/game/companion.ts`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.ts`
+- `src/game/mop.ts`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.ts`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.ts`
+- `src/game/syringe.ts`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.ts`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.ts`
+- `src/game/variants.ts`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.ts`. During a run, read the values of a weapon only through `weaponLevel`
+- `src/game/materials.ts`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.ts`
+- `src/game/tiers.ts`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.ts`. Pauses that are the same at every level are read through `weaponPause`
+- `src/game/specials.ts`: effects of the highest tier, one per starting weapon, values in `SPECIALS` in `src/data/materials.ts`
+- `src/game/status.ts`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
+- `src/game/roll.ts`: dodge roll, values in `ROLL` in `src/data/days.ts`
+- `src/game/packing.ts`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.ts`
+- `src/game/stress.ts`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.ts`. `src/game/overload.ts`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
+- `src/game/milestones.ts`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.ts`
+- `src/game/marathon.ts`: boss marathon, values in `MARATHON` in `src/data/days.ts`
+- `src/graphics/`: figures (`art.ts`), outfits (`outfits.ts`), large portraits of the characters (`portraits.ts`) and bosses (`boss-portraits.ts`), pictures for achievements and events (`badges.ts`), mementos of bosses for the shelf on the start screen (`mementos.ts`), floor coverings to buy (`floors.ts`), grounds of the workplaces (`ground.ts`), structure shared by both (`texture.ts`), puddles (`puddles.ts`), title picture (`title.ts`), small items on the floor (`decor.ts`), light, glow, trails and particles (`effects.ts`, can be turned off via `level.ts`), daylight that follows the clock (`daylight.ts`), entrance of a super weapon (`promotion.ts`), arrows at the edge of the picture (`arrows.ts`), post-processing with WebGL (`post.ts`) and drawing (`render.ts`)
+- `src/graphics/motion.ts`: walking cycle, blinking and swinging, shared by all figures
+- `src/graphics/types.ts`: types shared by the drawings, such as `Paint` for a drawing and `Figure` for its size and drawing
+- `src/ui/`: screens and displays, `tiles.ts` the picture cards of the start screen, `controls-help.ts` the screen for the controls
+- `src/leaderboard.ts`: connection to the leaderboard, `src/ui/ranking.ts`: its screen, `src/ui/legal.ts`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
+- `src/ui/credits.ts`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.ts`: the drive home behind them
+- `src/pwa.ts`, `src/service-worker.ts`: installable app, offline use and updates. The service worker has its own type check in `tsconfig.worker.json`. `vite.config.js` translates the service worker during the build, inserts the file list and puts the licenses of the fonts into `licenses/fonts.txt`
 - `public/`: manifest and app icons, copied into the build unchanged
 - `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
@@ -103,7 +104,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **Changes to Markdown files only** go directly to `main`, without a pull request and without a changelog entry (Enrico, 2026-12-26).
 - **Version and changelog:** Every pull request gets its own entry at the top of `CHANGELOG.md` with the next patch version (`0.1.26` → `0.1.27`), as in forge-table and quadrant-reign. The heading is `## [0.1.27] - 2026-12-25 22:52 UTC - Short title`: the time is when you write the entry, in UTC (`date -u '+%F %H:%M'`), and the title names in a few words what matters most in it. The game shows it in the player's time zone. Anything players don't notice ends with "(for development)". A new minor version only if Enrico asks for it. The number appears only in the changelogs, not in `package.json`.
 - **German changelog:** The game shows the entries under "What's new?". Anything players notice therefore also goes into `CHANGELOG.de.md` in German, with the same version, the same time, a German title and the same number of entries per group (Neu, Geändert, Behoben, Entfernt for Added, Changed, Fixed, Removed), without a link to the pull request. Entries marked "(for development)" are left out there.
-- **Pictures in the changelog:** Big new things such as characters, bosses, enemies or floors show one or two pictures next to the title. For them, put `<!-- pictures: character cleaner, boss hacker -->` directly below the heading, only in `CHANGELOG.md`. Kinds are `character`, `boss`, `place` and `icon` (any drawing from `src/graphics/art.js`, for example enemies and weapons).
+- **Pictures in the changelog:** Big new things such as characters, bosses, enemies or floors show one or two pictures next to the title. For them, put `<!-- pictures: character cleaner, boss hacker -->` directly below the heading, only in `CHANGELOG.md`. Kinds are `character`, `boss`, `place` and `icon` (any drawing from `src/graphics/art.ts`, for example enemies and weapons).
 - `tests/check.js` checks headings and pictures and reports differences between the two files.
 - **Several open pull requests:** Write the entry as the last step, with the next free number after the current `main`. Whoever is merged first keeps their number. The others then fetch `main`, leave other entries unchanged and put their own above them with a new number and a new time. Don't reserve numbers of other open pull requests, there should be no gaps.
 - Keep `README.md` and `planning/` up to date in the same pull request: delete implemented ideas from the backlog, add new decisions and measurements to `decisions.md`.

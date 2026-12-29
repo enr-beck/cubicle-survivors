@@ -23,9 +23,9 @@ export const game: Game = {
   settingsFrom: 'title',
   rankingFrom: 'daily',
   legalFrom: 'title',
-  /* There is a newer version than the one that is open, see src/pwa.js */
+  /* There is a newer version than the one that is open, see src/pwa.ts */
   outdated: false,
-  /* closing credits: seconds t, character and what comes afterwards, see src/ui/credits.js */
+  /* closing credits: seconds t, character and what comes afterwards, see src/ui/credits.ts */
   credits: null,
   T: 0,
   /* There is no player before the first run. Everything that reads it only runs from then on, the few places that
@@ -38,32 +38,32 @@ export const game: Game = {
   pools: [],
   gems: [],
   bits: [],
-  /* short light effects, see src/game/debris.js */
+  /* short light effects, see src/game/debris.ts */
   flares: [],
   muzzles: [],
   texts: [],
   waves: [],
   chairs: [],
   cases: [],
-  /* Gusts of the fan, see src/game/fan.js */
+  /* Gusts of the fan, see src/game/fan.ts */
   gusts: [],
-  /* Rubber ducks, see src/game/duck.js */
+  /* Rubber ducks, see src/game/duck.ts */
   ducks: [],
-  /* who walks along for show, see src/game/companion.js */
+  /* who walks along for show, see src/game/companion.ts */
   companion: null,
-  /* Trail of the graphics pen and filled loops, see src/game/paint.js */
+  /* Trail of the graphics pen and filled loops, see src/game/paint.ts */
   ink: [],
   fills: [],
-  /* Swings of the mop and wet floor behind the floor polisher, see src/game/mop.js */
+  /* Swings of the mop and wet floor behind the floor polisher, see src/game/mop.ts */
   swings: [],
   wet: [],
-  /* Desk bells, see src/game/bell.js */
+  /* Desk bells, see src/game/bell.ts */
   bells: [],
-  /* Vaccine of the jet injector, see src/game/syringe.js */
+  /* Vaccine of the jet injector, see src/game/syringe.ts */
   splashes: [],
-  /* Cones of the flashlight, see src/game/flashlight.js */
+  /* Cones of the flashlight, see src/game/flashlight.ts */
   beams: [],
-  /* Sticky notes in flight and on enemies, see src/game/sticky.js */
+  /* Sticky notes in flight and on enemies, see src/game/sticky.ts */
   notes: [],
   boss: null,
   /* Surge of the server cabinet and swapped controls of the hacker */
@@ -80,7 +80,7 @@ export const game: Game = {
   surf: [],
   /* Portions of the coffee machine, announced or as hot puddles */
   brews: [],
-  /* Question of the appraisal with its two fields, see src/game/office-bosses.js */
+  /* Question of the appraisal with its two fields, see src/game/office-bosses.ts */
   question: null,
   /* Arms of the cable tangle, cans of the vending machine and crates of the forklift */
   arms: [],
@@ -144,7 +144,7 @@ export const game: Game = {
   ev: null,
   cake: null,
   /* Find spot, how many there have been today, bosses just defeated, those that have already left something and
-     what was collected in this run, see src/game/materials.js */
+     what was collected in this run, see src/game/materials.ts */
   find: null,
   findCount: 0,
   fallen: [],
@@ -156,26 +156,26 @@ export const game: Game = {
   paid: 0,
   /* pay for unused reshuffles and dismissals, fixed at the win */
   saved: 0,
-  /* already in the statistics, see src/game/statistics.js */
+  /* already in the statistics, see src/game/statistics.ts */
   recorded: false,
   character: CHARACTERS.hero,
   characterId: 'hero',
   day: DAY_TYPES[0]!,
   place: 'office',
-  /* Variant of the starting weapon, empty for the original, see src/game/variants.js */
+  /* Variant of the starting weapon, empty for the original, see src/game/variants.ts */
   variant: '',
-  /* Tier of the starting weapon, see src/game/tiers.js */
+  /* Tier of the starting weapon, see src/game/tiers.ts */
   tier: 0,
-  /* counters for the effect of the highest tier, see src/game/specials.js */
+  /* counters for the effect of the highest tier, see src/game/specials.ts */
   special: {},
   /* Which of the second ones of two bosses that alternate are due in this run? See alternates in PLACES. */
   alternate: {},
   /* Stress level, 0 is no stress, see STRESS */
   stress: 0,
   dailyRun: null,
-  /* Boss marathon, see src/game/marathon.js: bosses beaten and seconds until the next one, otherwise null */
+  /* Boss marathon, see src/game/marathon.ts: bosses beaten and seconds until the next one, otherwise null */
   marathon: null,
-  /* active performance target, see src/game/goals.js */
+  /* active performance target, see src/game/goals.ts */
   goal: null,
   offerCount: 0,
   rerollCount: 0,
@@ -186,7 +186,7 @@ export const game: Game = {
   banned: [],
   lockT: 0,
   stick: null,
-  /* when the dodge roll was last pressed, see src/game/roll.js */
+  /* when the dodge roll was last pressed, see src/game/roll.ts */
   rollPress: -Infinity,
   bot: null,
   hudT: 0,
@@ -300,7 +300,7 @@ export const stressFactor = (field: keyof typeof STRESS_RISE, level = game.stres
 export const stressValue = <K extends keyof StressLevel>(field: K) =>
   STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
 
-/* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
+/* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.ts */
 /* Values without any bonus: speed, healing per second, pickup range, seconds without damage after a hit
    chance of a critical hit and its damage in percent, health for reaching a level */
 export const BASE = {

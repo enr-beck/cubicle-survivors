@@ -6,7 +6,7 @@ import type { Camera, EffectLevel, Settings } from './types.ts';
 const KEY = 'cubicle-survivors-settings';
 /* Share of the full resolution in percent */
 export const RESOLUTIONS = [100, 75, 50];
-/* How many effects are drawn, see src/graphics/level.js */
+/* How many effects are drawn, see src/graphics/level.ts */
 export const EFFECT_LEVELS: EffectLevel[] = ['off', 'low', 'full'];
 /* How close the camera is, see src/canvas.ts */
 export const CAMERAS: Camera[] = ['far', 'medium', 'near'];

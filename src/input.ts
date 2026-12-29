@@ -2,7 +2,7 @@
 import { game } from './state.ts';
 
 export const keys: Record<string, boolean> = {};
-/* Stick or D-pad, filled by gamepad.js */
+/* Stick or D-pad, filled by gamepad.ts */
 export const pad = { x: 0, y: 0 };
 
 /* After a warning, the hacker briefly swaps all directions, also for finger and bot. */

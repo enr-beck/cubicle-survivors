@@ -34,7 +34,7 @@ export const BOSSES: Partial<Record<number, BossRole>> = {
    dm: damage to the player, count: how many enemies come. Together they bring as much experience as with 1,
    otherwise more enemies would only make the player stronger.
    foes: who appears here instead of an enemy of the open-plan office, and for what share. Whatever is missing up to 1 stays the original.
-   Furniture is in src/game/map.js, the floor in src/graphics/render.js. */
+   Furniture is in src/game/map.ts, the floor in src/graphics/render.ts. */
 const places = {
   office: {
     money: 1,

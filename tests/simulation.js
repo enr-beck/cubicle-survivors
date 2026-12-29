@@ -5,7 +5,7 @@
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
                             [--leave pen,bell,mop]
                             [--boss turns|first|second|appraisal|...]
-                            [--file src/main.js] [--processes 2] [--output text|json]
+                            [--file src/main.ts] [--processes 2] [--output text|json]
    --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.ts.
    With --boss appraisal only this one comes instead of its counterpart.
    --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
@@ -44,7 +44,7 @@ const DEFAULTS = {
   leave: 'none',
   boss: 'turns',
   mode: 'day',
-  file: path.join(import.meta.dirname, '..', 'src', 'main.js'),
+  file: path.join(import.meta.dirname, '..', 'src', 'main.ts'),
   processes: String(Math.min(4, Math.max(1, os.cpus().length >> 1))),
   output: 'text',
 };

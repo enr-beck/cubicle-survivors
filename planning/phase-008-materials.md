@@ -90,7 +90,7 @@ The ring is one shared attack for all bosses, so none of them needs its own.
 
 ## Technical side
 - **Data:** `MATERIALS` and `TIERS` in `src/data/`, the material of a floor in `PLACES`, levels 6 to 8 in `STRESS`.
-- **Values:** `weaponLevel` in `src/game/variants.js` also applies the tier, so level-up cards, sidebar and pause screen are right by themselves.
+- **Values:** `weaponLevel` in `src/game/variants.ts` also applies the tier, so level-up cards, sidebar and pause screen are right by themselves.
 - **Save:** amount per material and tier per weapon, saved when collecting. Unknown values are discarded.
 - **Place:** Team tab, next to the variants of the workshop. Tiers need no win with the character, unlike variants. Material is shown there and during the run.
 - **Checks:** prices payable from reachable floors, nothing in the daily shift, no tier for other characters, find spots reachable on every floor, a run with every tier III, all texts in four languages. Browser tests in desktop and phone size and with the controller.

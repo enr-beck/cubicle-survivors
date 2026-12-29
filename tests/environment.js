@@ -55,7 +55,7 @@ function element(children = []) {
 }
 
 export default async (
-  file = path.join(import.meta.dirname, '..', 'src', 'main.js'),
+  file = path.join(import.meta.dirname, '..', 'src', 'main.ts'),
   storage = {},
 ) => {
   const elements = {};
