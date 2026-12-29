@@ -72,7 +72,7 @@ Every state of `main` goes live immediately. So the mail room can only be select
 3. **Its own enemies and completion (done):** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
 
 ## Checks
-- **`tests/check.js`:**
+- **`tests/check.ts`:**
   - order of unlocking: canteen, mail room, executive floor
   - distribution in the daily shift
   - belts carry the player and enemies, but not flying enemies, bosses or a rolling player
@@ -81,5 +81,5 @@ Every state of `main` goes live immediately. So the mail room can only be select
   - parcels only hit where the shadow was
   - the tube comes back within 1.2 seconds, the dog takes more damage only while out of breath
   - a whole day with the bot
-- **`tests/simulation.js`:** add `--place mailroom`.
+- **`tests/simulation.ts`:** add `--place mailroom`.
 - **Browser:** floor selection with five entries in desktop and phone size.

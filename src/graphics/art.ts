@@ -500,7 +500,7 @@ const mugOnDesk = (c: Ctx, x: number, col = '#dc3a35', y = -46) => {
   dot(c, x + 6.5, y - 13, 4.5, '#6b3d22', false, 1.6);
 };
 
-/* The names of the drawings also come from the data as plain strings, tests/check.js looks whether each one exists. */
+/* The names of the drawings also come from the data as plain strings, tests/check.ts looks whether each one exists. */
 export const ART: Record<string, Figure> = {
   hero: [
     60,

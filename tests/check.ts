@@ -1,11 +1,38 @@
-/* Fast checks of the game rules: node tests/check.js */
+/* Fast checks of the game rules: node tests/check.ts */
 import assert from 'node:assert';
 import { execFile } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import load from './environment.js';
-import { judge } from './difficulty.js';
-import { TARGETS } from './targets.js';
+import load from './environment.ts';
+import type { OfferId } from '../src/ui/offers.ts';
+import type { StatField } from '../src/ui/stats.ts';
+import type {
+  AchievementId,
+  BossRole,
+  Camera,
+  Career,
+  CharacterId,
+  Firm,
+  Foe,
+  FoeId,
+  Game,
+  GearId,
+  Goal,
+  GoalId,
+  Hook,
+  PlaceId,
+  Look,
+  LookId,
+  Player,
+  Race,
+  Shift,
+  Variant,
+  VariantId,
+  WeaponField,
+  WeaponId,
+} from '../src/types.ts';
+import { judge } from './difficulty.ts';
+import { TARGETS } from './targets.ts';
 
 /* Whole workdays take the longest. They therefore run at the same time in processes of their own,
    while the other checks run here. */
@@ -19,17 +46,25 @@ const days = [
   ['carpark', 'de'],
 ].map(
   (options) =>
-    new Promise((ok) =>
+    new Promise<{ error: string | null }>((ok) =>
       execFile(
         process.execPath,
-        [path.join(import.meta.dirname, 'day.js'), ...options],
+        [path.join(import.meta.dirname, 'day.ts'), ...options],
         (e, _, output) => ok({ error: e && `${options.join(', ')}: ${output || e.message}` }),
       ),
     ),
 );
 
+type Direction = [number, number];
+/* for pictures that need nothing but the canvas */
+type Drawing = (c: CanvasRenderingContext2D | null) => void;
+type Soup = Game['soup'][number];
+type Clamp = Game['clamps'][number];
+type Pool = Game['pools'][number];
+type Stick = NonNullable<Game['stick']>;
+
 /* A complete save */
-const SAVE = {
+const SAVE: Career = {
   money: 321,
   defeated: {
     office: { note: 120, printer: 2 },
@@ -104,7 +139,7 @@ const SAVE = {
 };
 const SAVE_KEY = 'cubicle-survivors-career';
 
-const storage = {};
+const storage: Record<string, string> = {};
 const test = await load(undefined, storage);
 const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.ts');
 const { loadCareer } = await import('../src/save.ts');
@@ -144,13 +179,15 @@ const { MARATHON } = DAYS;
 const {
   gem: dropGem,
   spawn,
-  hit,
+  hit: hitWith,
   hurt,
   rim,
   shielded,
   target,
   RUSH_KILLS,
 } = await import('../src/game/combat.ts');
+/* most checks do not care which weapon hits */
+const hit = hitWith as (e: Foe, d: number, src?: string, kx?: number, ky?: number) => void;
 const { heard } = await import('../src/game/bell.ts');
 const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.ts');
 const { liftDoors } = await import('../src/game/marathon.ts');
@@ -264,21 +301,21 @@ const { findEyes } = await import('../src/graphics/primitives.ts');
 const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.ts');
 
 /* Loads the save as if only these entries were in browser storage. */
-const loadSave = (entries) => {
+const loadSave = (entries: Record<string, string>) => {
   for (const k in storage) delete storage[k];
   Object.assign(storage, entries);
   return loadCareer();
 };
 
 /* Structure of a text tree: all paths with the type of entry, for functions with the number of values */
-const outline = (o, path = '') =>
+const outline = (o: unknown, path = ''): string[] =>
   typeof o === 'object'
-    ? Object.keys(o).flatMap((k) => outline(o[k], path + '/' + k))
+    ? Object.keys(o!).flatMap((k) => outline((o as Record<string, unknown>)[k], path + '/' + k))
     : [path + ' ' + typeof o + (typeof o === 'function' ? o.length : o === '' ? ' empty' : '')];
 
-const day = (j, m, t) => test.dailyShift(new Date(j, m - 1, t));
-const offersFor = (shift) => {
-  const idle = () => [0, 0];
+const day = (j: number, m: number, t: number) => test.dailyShift(new Date(j, m - 1, t));
+const offersFor = (shift?: Shift | null) => {
+  const idle = (): Direction => [0, 0];
   idle.manual = true;
   test.bot(idle);
   test.reset(shift);
@@ -294,7 +331,7 @@ const offersFor = (shift) => {
   }
   return list.join(' | ');
 };
-const maxHealth = (upgrades, shift) => {
+const maxHealth = (upgrades: Career['upgrades'], shift?: Shift | null) => {
   Object.assign(test.S, { character: 'hero', day: 0, place: 'office', achievements: [], upgrades });
   test.reset(shift);
   return test.s.p.mh;
@@ -302,7 +339,7 @@ const maxHealth = (upgrades, shift) => {
 
 const step = () => test.update(1 / 30);
 /* A single boss next to the player, without weapons, reinforcements and events */
-const fight = (k, place = 'server') => {
+const fight = (k: FoeId, place = 'server') => {
   Object.assign(test.S, { character: 'hero', day: 0, place, upgrades: {} });
   test.bot(null);
   test.reset();
@@ -319,8 +356,8 @@ const SECOND = Object.fromEntries(
   ),
 );
 /* A run with this character and their starting weapon, without reinforcements and events. options changes the save. */
-const startAs = (character, options, shift) => {
-  const idle = () => [0, 0];
+const startAs = (character: CharacterId, options?: Partial<Career>, shift?: Shift | null) => {
+  const idle = (): Direction => [0, 0];
   idle.manual = true;
   test.bot(idle);
   Object.assign(test.S, { character, day: 0, place: 'office', upgrades: {}, achievements: [] });
@@ -338,7 +375,7 @@ const startIdle = () => {
   game.p.need = 1e9;
   return game.p;
 };
-const run = (seconds) => {
+const run = (seconds: number) => {
   for (let i = 0; i < seconds * 30; i++) {
     /* the time stays in the first hour, so that no boss appears */
     game.T = Math.min(game.T, 50);
@@ -348,16 +385,17 @@ const run = (seconds) => {
 
 /* For the effects of the highest tier: starts with the character of a weapon, which only shoots when told to */
 const mastery = () => ({
-  master(weapon) {
-    const [character] = Object.entries(CAREER.CHARACTERS).find(([, o]) => o.w === weapon);
+  master(weapon: WeaponId) {
+    const [character] = Object.entries(CAREER.CHARACTERS).find(([, o]) => o.w === weapon)!;
     test.S.tiers = { [weapon]: TIERS.length };
     const p = startAs(character);
     Object.assign(p, { inv: 1e9, need: 1e9 });
     p.cd[weapon] = ['briefcase', 'rubberband'].includes(weapon) ? 0 : 1e6;
     return p;
   },
-  foe: (k, x, y = 0) => Object.assign(spawn(k, x, y), { hp: 1e6, mh: 1e6, act: 1e6, v: 0 }),
-  damage(e, action) {
+  foe: (k: FoeId, x: number, y = 0) =>
+    Object.assign(spawn(k, x, y), { hp: 1e6, mh: 1e6, act: 1e6, v: 0 }),
+  damage(e: Foe, action: () => void) {
     const before = e.hp;
     action();
     return before - e.hp;
@@ -377,12 +415,12 @@ const CHECKS = {
     assert.deepStrictEqual([loaded.money, loaded.upgrades.cushion, loaded.shift], [5, 10, null]);
   },
   'Weapons: office chair and mass email are only offered after their task'() {
-    const idle = () => [0, 0];
+    const idle = (): Direction => [0, 0];
     idle.manual = true;
     test.bot(idle);
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
     /* Everything that occurs in 150 offers */
-    const offered = (achievements, shift) => {
+    const offered = (achievements: AchievementId[], shift?: Shift | null) => {
       const found = new Set();
       for (let i = 0; i < 150; i++) {
         test.S.achievements = [...achievements];
@@ -401,7 +439,7 @@ const CHECKS = {
   'Weapons: 300 enemies in one run and defeating the meeting unlock them'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office', achievements: [] });
     test.reset();
-    const defeat = (k) => hit(spawn(k, 900, 900), 1e9);
+    const defeat = (k: FoeId) => hit(spawn(k, 900, 900), 1e9);
     for (let i = 0; i < 299; i++) defeat('note');
     assert.deepStrictEqual(test.S.achievements, []);
     defeat('note');
@@ -410,7 +448,7 @@ const CHECKS = {
     assert.deepStrictEqual(test.S.achievements, ['crowd', 'meeting']);
   },
   'Achievements: every boss has exactly one of its own, on every floor and in the marathon'() {
-    const own = (k) =>
+    const own = (k: FoeId) =>
       Object.keys(CAREER.ACHIEVEMENTS).filter((id) => CAREER.ACHIEVEMENTS[id].boss === k);
     const floors = Object.values(DAYS.PLACES),
       final = floors.map((o) => o.bosses?.manager || 'manager');
@@ -427,12 +465,12 @@ const CHECKS = {
       if (k === 'consultancy') {
         step();
         assert.deepStrictEqual(test.S.achievements, []);
-        hit(boss.firm.members[0], 1e9);
+        hit(boss.firm!.members[0]!, 1e9);
         assert.deepStrictEqual(test.S.achievements, []);
-        hit(boss.firm.members[1], 1e9);
+        hit(boss.firm!.members[1]!, 1e9);
       }
       assert.deepStrictEqual(test.S.achievements, [id]);
-      assert.strictEqual(test.S.money - money, CAREER.ACHIEVEMENTS[id].g || 0);
+      assert.strictEqual(test.S.money - money, CAREER.ACHIEVEMENTS[id!].g || 0);
     }
     assert.strictEqual(new Set(floors.map((o) => o.achievement)).size, floors.length);
   },
@@ -463,20 +501,17 @@ const CHECKS = {
     assert.strictEqual(test.s.surge, null);
   },
   'Alternating bosses: every pair takes turns on its own, and only once one of the two has shown up'() {
-    const boss = (role, options, shift) => {
+    const boss = (role: BossRole, options?: Partial<Career>, shift?: Shift | null) => {
       startAs('hero', options, shift);
-      const minute = +Object.keys(DAYS.BOSSES).find((m) => DAYS.BOSSES[m] === role);
+      const minute = +Object.keys(DAYS.BOSSES).find((m) => DAYS.BOSSES[+m] === role)!;
       game.T = minute * 60;
       step();
-      return game.boss.k;
+      return game.boss!.k;
     };
     const pairs = Object.entries(DAYS.PLACES).flatMap(([place, { bosses, alternates = {} }]) =>
-      Object.entries(alternates).map(([role, second]) => [
-        place,
-        role,
-        bosses?.[role] || role,
-        second,
-      ]),
+      Object.entries(alternates).map(
+        ([role, second]) => [place, role, bosses?.[role] || role, second] as const,
+      ),
     );
     assert.deepStrictEqual(pairs, [
       ['office', 'printer', 'printer', 'coffeemaker'],
@@ -501,7 +536,8 @@ const CHECKS = {
     /* now it is the turn of the second one everywhere, no pair disturbs another */
     const all = Object.fromEntries(pairs.map(([, , , second]) => [second, true]));
     assert.deepStrictEqual(test.S.alternate, all);
-    const load = (alternate) => loadSave({ [SAVE_KEY]: JSON.stringify({ alternate }) }).alternate;
+    const load = (alternate: unknown) =>
+      loadSave({ [SAVE_KEY]: JSON.stringify({ alternate }) }).alternate;
     for (const broken of ['x', true, null, 5, { coffeemaker: 'x', printer: true, x: true }])
       assert.deepStrictEqual(load(broken), {});
     assert.deepStrictEqual(load({ coffeemaker: false, tangle: true }), { tangle: true });
@@ -509,11 +545,13 @@ const CHECKS = {
     /* the date alone decides in the daily shift, and it does not change whose turn it is */
     const met = new Set();
     for (let t = 1; t <= 31; t++) {
-      const shift = { ...day(2027, 1, t), place: 'office' },
+      const shift: Shift = { ...day(2027, 1, t), place: 'office' },
         [first, second] = [true, false].map((due) => {
           const turns = { coffeemaker: due, appraisal: due };
           test.S.alternate = { ...turns };
-          const both = ['printer', 'meeting'].map((role) => boss(role, {}, shift)).join(' ');
+          const both = (['printer', 'meeting'] as const)
+            .map((role) => boss(role, {}, shift))
+            .join(' ');
           assert.deepStrictEqual(test.S.alternate, turns);
           return both;
         });
@@ -530,14 +568,14 @@ const CHECKS = {
   },
   'Appraisal: only whoever stands in the field with the right answer in time gets away, and it is left speechless'() {
     const { question, speechless } = APPRAISAL;
-    for (const place of ['right', 'wrong', 'none']) {
+    for (const place of ['right', 'wrong', 'none'] as const) {
       const { p, boss } = fight('appraisal', 'office');
       Object.assign(boss, { x: 0, y: -400, act: 0 });
       step();
       const q = game.question,
-        right = q.fields[q.right],
-        wrong = q.fields[1 - q.right],
-        foes = [right, wrong].map((o) => Object.assign(spawn('binder', o.x, o.y), { v: 0 })),
+        right = q!.fields[q!.right],
+        wrong = q!.fields[1 - q!.right],
+        foes = [right, wrong].map((o) => Object.assign(spawn('binder', o!.x, o!.y), { v: 0 })),
         health = foes.map((e) => e.hp);
       if (place !== 'none') Object.assign(p, place === 'right' ? right : wrong);
       p.inv = question.warn - 0.2;
@@ -546,14 +584,14 @@ const CHECKS = {
       Object.assign(p, { inv: 0, hits: 0 });
       /* next to the player, so that they don't hurt */
       for (const [i, o] of [right, wrong].entries())
-        Object.assign(foes[i], { x: o.x + 55, y: o.y });
+        Object.assign(foes[i]!, { x: o!.x + 55, y: o!.y });
       p.hp = 1e6;
       run(0.15);
-      assert.strictEqual(boss.tired > 0, place === 'right');
+      assert.strictEqual((boss.tired || 0) > 0, place === 'right');
       assert.strictEqual(p.hp <= 1e6 - question.dm, place !== 'right', place);
       /* the right answer also gets rid of whoever is close */
-      assert.strictEqual(foes[0].hp < health[0], place === 'right');
-      assert(foes[1].hp < health[1]);
+      assert.strictEqual(foes[0]!.hp < health[0]!, place === 'right');
+      assert(foes[1]!.hp < health[1]!);
       run(question.last);
       assert.strictEqual(game.question, null);
       if (place !== 'right') continue;
@@ -564,7 +602,7 @@ const CHECKS = {
       };
       const more = loss();
       run(speechless);
-      assert(!(boss.tired > 0));
+      assert(!((boss.tired || 0) > 0));
       assert(Math.abs(more / loss() - DOG.tired.dm) < 0.15);
     }
   },
@@ -582,13 +620,13 @@ const CHECKS = {
       if (!ask(boss)) continue;
       asked++;
       assert.notStrictEqual(boss.asked, before);
-      const [q, o] = game.question.fields;
-      assert(Math.abs(q.x - o.x) >= w * 2 || Math.abs(q.y - o.y) >= h * 2, 'they overlap');
+      const [q, o] = game.question!.fields;
+      assert(Math.abs(q!.x - o!.x) >= w * 2 || Math.abs(q!.y - o!.y) >= h * 2, 'they overlap');
       for (const f of [q, o]) {
-        assert(!inField(f, p), 'nobody is there already');
-        assert(!solid({ x: f.x, y: f.y, r: p.r }));
+        assert(!inField(f!, p), 'nobody is there already');
+        assert(!solid({ x: f!.x, y: f!.y, r: p.r }));
         /* and a good second to read */
-        assert(Math.hypot(f.x - p.x, f.y - p.y) - h < slowest * (warn - 1));
+        assert(Math.hypot(f!.x - p.x, f!.y - p.y) - h < slowest * (warn - 1));
       }
     }
     assert(asked > 380, String(asked));
@@ -616,7 +654,7 @@ const CHECKS = {
       { question } = game;
     step();
     assert.strictEqual(game.question, question);
-    assert(second.volleys > 0);
+    assert((second.volleys || 0) > 0);
     test.S.achievements = [];
     hit(boss, 1e9);
     assert.strictEqual(game.question, null);
@@ -648,7 +686,7 @@ const CHECKS = {
     run(0.2);
     assert(e.hp <= hp - puddle.foeDm);
     game.foes = [];
-    const hits = (x) => {
+    const hits = (x: number) => {
       Object.assign(p, { x, y: 0, inv: 0 });
       const before = p.hits;
       step();
@@ -669,14 +707,14 @@ const CHECKS = {
     ]) {
       const { p, boss } = fight('coffeemaker', 'office');
       Object.assign(boss, { x: 0, y: 0, n: 1, act: 0 });
-      p.x = x;
+      p.x = x!;
       step();
-      const { from } = boss.jet;
+      const { from } = boss.jet!;
       run(jet.warn - 0.1);
-      assert.strictEqual(jetAngle(boss.jet), from);
+      assert.strictEqual(jetAngle(boss.jet!), from);
       assert.strictEqual(p.hits, 0);
       run(jet.last / 2);
-      assert(Math.abs(jetAngle(boss.jet) - from) > 2.5);
+      assert(Math.abs(jetAngle(boss.jet!) - from) > 2.5);
       assert.deepStrictEqual([boss.x, boss.y], [0, 0]);
       run(jet.last / 2 + 0.2);
       assert.strictEqual(boss.jet, null);
@@ -697,7 +735,7 @@ const CHECKS = {
       const { p, boss } = fight('tangle');
       Object.assign(boss, { x: 0, y: 0, act: 1e6 });
       Object.assign(p, { x: 150, y: 0 });
-      game.stick = { dx: 0, dy: 1 };
+      game.stick = { dx: 0, dy: 1 } as Stick;
       p.v = 0;
       game.arms = [{ x: 0, y: 0, a: 0, t: arm.warn, ph: 0 }];
       run(arm.warn - 0.1);
@@ -737,8 +775,8 @@ const CHECKS = {
       { p, boss } = fight('tangle');
     Object.assign(boss, { x: 0, y: 0, n: 0, act: 0 });
     p.x = 160;
-    const count = (seconds) => {
-      const seen = new Set();
+    const count = (seconds: number) => {
+      const seen = new Set<Game['arms'][number]>();
       for (let i = 0; i < seconds * 30; i++) {
         p.inv = 9;
         run(1 / 30);
@@ -754,9 +792,9 @@ const CHECKS = {
     /* the middle of a gap is safe from one star and on the line of the next */
     const [first, second] = [arms.slice(0, star.arms), arms.slice(star.arms)];
     for (const [i, q] of first.entries()) {
-      const at = (d) => ({
-        x: q.x + Math.cos(second[i].a) * d,
-        y: q.y + Math.sin(second[i].a) * d,
+      const at = (d: number) => ({
+        x: q.x + Math.cos(second[i]!.a) * d,
+        y: q.y + Math.sin(second[i]!.a) * d,
       });
       assert(!first.some((o) => underArm(o, at(110), p.r * 0.5)));
       assert(second.some((o) => underArm(o, at(110), p.r * 0.5)));
@@ -768,7 +806,7 @@ const CHECKS = {
   'Hacker: announces the swapped controls, they also apply to the finger and end by themselves'() {
     const { p, boss } = fight('hacker');
     boss.n = 1;
-    game.stick = { dx: 1, dy: 0 };
+    game.stick = { dx: 1, dy: 0 } as Stick;
     /* Does the player walk to the right with the finger? */
     const right = () => {
       const { x } = p;
@@ -806,7 +844,7 @@ const CHECKS = {
     const { ROLL } = DAYS;
     startAs('hero', { upgrades: {} });
     const { p } = game,
-      heading = () => [0, 1];
+      heading = (): Direction => [0, 1];
     heading.manual = true;
     test.bot(heading);
     p.w = {};
@@ -863,7 +901,7 @@ const CHECKS = {
     }
   },
   'Floors: each has its own enemy damage and number, more enemies do not bring more experience'() {
-    const collected = (place) => {
+    const collected = (place: PlaceId) => {
       const p = startAs('hero', { place });
       Object.assign(p, { w: {}, xp: 0, need: 1e9 });
       game.gems.push({ x: p.x, y: p.y, v: 6, k: 'clip2', go: 0, t: 0 });
@@ -871,7 +909,7 @@ const CHECKS = {
       return p.xp;
     };
     /* Does another enemy come at half past nine when n are already there? */
-    const another = (place, n) => {
+    const another = (place: PlaceId, n: number) => {
       startAs('hero', { place }).w = {};
       Object.assign(game, { T: 30, foes: [] });
       while (game.foes.length < n) spawn('note', 2000, 2000);
@@ -902,7 +940,8 @@ const CHECKS = {
       [3, 'worktorule'],
       [4, 'triple'],
     ]);
-    const load = (value) => loadSave({ [SAVE_KEY]: JSON.stringify({ maxDay: 9, ...value }) });
+    const load = (value: object) =>
+      loadSave({ [SAVE_KEY]: JSON.stringify({ maxDay: 9, ...value }) });
     for (const [i, k] of own) {
       assert.strictEqual(load({ day: i }).day, 0);
       const { day, maxDay } = load({ day: i, achievements: [k] });
@@ -919,35 +958,38 @@ const CHECKS = {
     startAs('hero');
     earn('triple');
     test.finish(false);
-    const { name } = texts.days[4];
-    assert(document.getElementById('ep').textContent.includes(name));
+    const { name } = texts.days[4]!;
+    assert(document.getElementById('ep')!.textContent.includes(name));
     assert(earnedText('triple').includes(name));
   },
   'Workdays: on Casual Friday nobody gets a third weapon, and the targets fit'() {
-    const offered = (day, character) => {
+    const offered = (day: number, character: CharacterId) => {
       const p = startAs(character, { day, achievements: Object.keys(CAREER.ACHIEVEMENTS) });
       p.w = { stapler: 1, mugs: 1 };
       let fresh = 0;
       for (let i = 0; i < 40; i++) {
         p.xp = p.need;
         step();
-        fresh += test.deal.filter((o) => WEAPONS.WEAP[o.k] && !p.w[o.k]).length;
+        fresh += test.deal.filter(
+          (o) => WEAPONS.WEAP[o.k as WeaponId] && !p.w[o.k as WeaponId],
+        ).length;
         test.decline();
       }
       return fresh > 0;
     };
-    for (const character of ['hero', 'salesrep']) {
+    for (const character of ['hero', 'salesrep'] as const) {
       assert.strictEqual(offered(3, character), false);
       assert.strictEqual(offered(0, character), true);
     }
-    const limit = (k, day) => goalLimit(k, CAREER.CHARACTERS.hero, DAYS.DAY_TYPES[day]);
+    const limit = (k: GoalId, day: number) =>
+      goalLimit(k, CAREER.CHARACTERS.hero, DAYS.DAY_TYPES[day]);
     assert.deepStrictEqual([limit('weapons', 0), limit('weapons', 3)], [2, 1]);
     assert.deepStrictEqual([limit('promotions', 0), limit('promotions', 3)], [4, 2]);
   },
   'Workdays: on the open day twice as many enemies come, with only a little more experience'() {
-    const { crowd, xp } = DAYS.DAY_TYPES[4];
+    const { crowd, xp } = DAYS.DAY_TYPES[4]!;
     assert.strictEqual(crowd, 2);
-    const measure = (day) => {
+    const measure = (day: number) => {
       const p = startAs('hero', { day });
       Object.assign(p, { w: {}, xp: 0, need: 1e9, hp: 1e9, mh: 1e9 });
       game.gems.push({ x: p.x, y: p.y, v: 6, k: 'clip2', go: 0, t: 0 });
@@ -966,19 +1008,19 @@ const CHECKS = {
     };
     const normal = measure(0),
       open = measure(4);
-    assert(Math.abs(open[0] - (normal[0] * xp) / crowd) < 1e-9);
-    assert.strictEqual(open[1], normal[1] * crowd);
-    assert(Math.abs(open[2] - normal[2] * crowd) <= 2, `${normal[2]} and ${open[2]}`);
+    assert(Math.abs(open[0]! - (normal[0]! * xp!) / crowd) < 1e-9);
+    assert.strictEqual(open[1], normal[1]! * crowd);
+    assert(Math.abs(open[2]! - normal[2]! * crowd) <= 2, `${normal[2]} and ${open[2]}`);
   },
   'Training period: enemies take less per locked weapon, except in the daily shift'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
-    const health = (achievements, shift) => {
+    const health = (achievements: AchievementId[], shift?: Shift | null) => {
       test.S.achievements = achievements;
       test.reset(shift);
-      return spawn('manager', 900, 900).mh / DAYS.DAY_TYPES[shift?.day ?? 0].hp;
+      return spawn('manager', 900, 900).mh / DAYS.DAY_TYPES[shift?.day ?? 0]!.hp;
     };
     const full = health(['crowd', 'meeting']),
-      part = (n) => full * (1 - n * DAYS.TRAINING.relief);
+      part = (n: number) => full * (1 - n * DAYS.TRAINING.relief);
     assert.strictEqual(health(['crowd']), part(1));
     assert.strictEqual(health([]), part(2));
     assert(part(2) > 0 && part(2) < full);
@@ -987,7 +1029,7 @@ const CHECKS = {
   'Weapons: the foam blaster is unlocked by 500 enemies in one minute'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office' });
     /* Deals with the enemies spread evenly over this many seconds */
-    const earned = (seconds, before = ['crowd', 'manager']) => {
+    const earned = (seconds: number, before: AchievementId[] = ['crowd', 'manager']) => {
       test.S.achievements = before;
       test.reset();
       for (let i = 0; i < RUSH_KILLS; i++) {
@@ -1001,12 +1043,12 @@ const CHECKS = {
     /* only after the first win */
     assert.strictEqual(earned(59, ['crowd']), false);
     for (const { achievements } of Object.values(LANGUAGES))
-      assert(achievements.rush.text.includes(RUSH_KILLS));
+      assert(achievements.rush.text.includes(String(RUSH_KILLS)));
   },
   'Foam blaster: it fires in the walking direction, and the darts bounce on to other enemies'() {
     Object.assign(test.S, { character: 'student', day: 0, place: 'office', upgrades: {} });
     /* One enemy on the right and one diagonally behind it, next to the line of fire. Returns who was hit. */
-    const struck = (direction) => {
+    const struck = (direction: [number, number]) => {
       const walk = () => direction;
       walk.manual = true;
       test.bot(walk);
@@ -1024,25 +1066,25 @@ const CHECKS = {
   },
   'Foam minigun: darts on the floor slow enemies down'() {
     Object.assign(test.S, { character: 'student', day: 0, place: 'office', upgrades: {} });
-    const idle = () => [0, 0];
+    const idle = (): Direction => [0, 0];
     idle.manual = true;
     test.bot(idle);
     test.reset();
     test.s.p.w.blaster = 6;
     for (let i = 0; i < 40; i++) test.update(1 / 30);
     assert(test.litter.length > 0);
-    const { x, y } = test.litter.at(-1),
+    const { x, y } = test.litter.at(-1)!,
       e = spawn('binder', x, y);
     test.update(1 / 30);
     assert(e.slow > 0);
   },
   'Spare magazine: the blaster fires one more shot at every level, stapler and rubber band at every second one'() {
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
-    const idle = () => [0, 0];
+    const idle = (): Direction => [0, 0];
     idle.manual = true;
     test.bot(idle);
     /* Counts what the weapon fires in one burst */
-    const count = (weapon, magazine) => {
+    const count = (weapon: WeaponId, magazine: number) => {
       test.reset();
       const p = test.s.p;
       p.w = { [weapon]: 1 };
@@ -1055,7 +1097,7 @@ const CHECKS = {
       ['stapler', [1, 1, 2]],
       ['rubberband', [1, 1, 2]],
       ['blaster', [1, 2, 3]],
-    ])
+    ] as const)
       assert.deepStrictEqual(
         [1, 2, 3].map((level) => count(weapon, level) - count(weapon, 0)),
         extra,
@@ -1077,14 +1119,14 @@ const CHECKS = {
       step();
       if (e.hp < hp) hits++;
       hp = e.hp;
-      if (test.cases.length) farthest = Math.max(farthest, test.cases[0].x);
+      if (test.cases.length) farthest = Math.max(farthest, test.cases[0]!.x);
     }
     assert.strictEqual(hits, 2);
-    assert(Math.abs(farthest - WEAPONS.WEAP.briefcase.s[0][3]) < 25, farthest);
+    assert(Math.abs(farthest - WEAPONS.WEAP.briefcase.s[0]![3]!) < 25, String(farthest));
   },
   'Wheeled suitcase: it drags enemies away from the player, but never towards them, and bosses not at all'() {
     /* How far is an enemy from the player after the way out and the way back? */
-    const dragged = (k) => {
+    const dragged = (k: FoeId) => {
       const p = startAs('salesrep');
       p.w.briefcase = 6;
       p.inv = 1e6;
@@ -1093,16 +1135,16 @@ const CHECKS = {
       e.hp = e.mh = 1e6;
       while (!test.cases.length) step();
       p.cd.briefcase = 1e6;
-      while (!test.cases[0].back) step();
+      while (!test.cases[0]!.back) step();
       e.kx = e.ky = 0;
       const out = e.x;
       while (test.cases.length) step();
       return [out, e.x];
     };
     const [out, home] = dragged('binder');
-    assert(out > 200, out);
-    assert(home >= out - 5, home);
-    assert(dragged('manager')[0] < 110);
+    assert(out! > 200, String(out));
+    assert(home! >= out! - 5, String(home));
+    assert(dragged('manager')![0]! < 110);
   },
   'Sticky notes: they stick to an enemy, slow it down and then burst, also hitting its neighbours'() {
     const p = startAs('projectlead'),
@@ -1111,32 +1153,32 @@ const CHECKS = {
         [185, 0],
         [150, 200],
       ].map((at) => Object.assign(spawn('binder', ...at), { v: 0, hp: 1e6, mh: 1e6 })),
-      hurtOnes = () => [e, neighbour, far].map((o) => o.hp < o.mh);
+      hurtOnes = () => [e, neighbour, far].map((o) => o!.hp < o!.mh);
     p.inv = 1e6;
     while (!test.notes.length) step();
     /* watch only this one note */
     p.cd.sticky = 1e6;
-    while (!test.notes[0].e) step();
-    assert.strictEqual(test.notes[0].e, e);
+    while (!test.notes[0]!.e) step();
+    assert.strictEqual(test.notes[0]!.e, e);
     step();
-    assert(e.slow > 0);
-    assert(!(neighbour.slow > 0));
+    assert(e!.slow > 0);
+    assert(!(neighbour!.slow > 0));
     /* no damage before the burst */
     assert.deepStrictEqual(hurtOnes(), [false, false, false]);
     run(WEAPONS.STICKY.fuse + 0.5);
     assert.deepStrictEqual(hurtOnes(), [true, true, false]);
     assert.strictEqual(test.notes.length, 0);
-    assert(!(e.slow > 0));
+    assert(!(e!.slow > 0));
   },
   'Sticky notes: if the enemy is defeated beforehand, the note bursts right away'() {
     const p = startAs('projectlead'),
       [e, neighbour] = [150, 185].map((x) => Object.assign(spawn('binder', x, 0), { v: 0 }));
-    neighbour.hp = neighbour.mh = 1e6;
+    neighbour!.hp = neighbour!.mh = 1e6;
     while (!test.notes[0]?.e) step();
     p.cd.sticky = 1e6;
-    hit(e, 1e9);
+    hit(e!, 1e9);
     step();
-    assert(neighbour.hp < neighbour.mh);
+    assert(neighbour!.hp < neighbour!.mh);
   },
   'Sticky notes: bosses are hurt but not slowed down'() {
     const p = startAs('projectlead'),
@@ -1151,7 +1193,7 @@ const CHECKS = {
   },
   'Paper chaos: a burst sends notes on to neighbours, but those do not spread again'() {
     /* How many enemies in a row are hit by a single note */
-    const reached = (level) => {
+    const reached = (level: number) => {
       const p = startAs('projectlead');
       p.w.sticky = level;
       p.inv = 1e6;
@@ -1170,11 +1212,11 @@ const CHECKS = {
   },
   'Status effects: matching weapons deal 25% more damage as long as the status lasts, bosses included'() {
     startIdle();
-    for (const foe of ['binder', 'manager'])
+    for (const foe of ['binder', 'manager'] as const)
       for (const [k, { weapons }] of Object.entries(WEAPONS.STATUS)) {
         const e = Object.assign(spawn(foe, 300, 0), { hp: 1e6, mh: 1e6 }),
           /* the smallest of several hits is one without a critical hit */
-          damage = (weapon) =>
+          damage = (weapon: WeaponId) =>
             Math.min(
               ...Array.from({ length: 12 }, () => {
                 const { hp } = e;
@@ -1186,14 +1228,21 @@ const CHECKS = {
           e[k] = 0;
           assert.strictEqual(damage(weapon), 100);
           e[k] = 0.01;
-          assert.strictEqual(damage(weapon), weapons.includes(weapon) ? 125 : 100, weapon);
+          assert.strictEqual(
+            damage(weapon),
+            (weapons as readonly WeaponId[]).includes(weapon) ? 125 : 100,
+            weapon,
+          );
         }
       }
     /* the texts name the same percentage */
     for (const { offers } of Object.values(LANGUAGES))
-      for (const kind of ['causes', 'benefits'])
-        for (const k in WEAPONS.STATUS)
-          assert(offers[kind][k]('').includes(Math.round((WEAPONS.WEAK_POINT - 1) * 100)), k);
+      for (const kind of ['causes', 'benefits'] as const)
+        for (const k of Object.keys(WEAPONS.STATUS))
+          assert(
+            offers[kind][k]('').includes(String(Math.round((WEAPONS.WEAK_POINT - 1) * 100))),
+            k,
+          );
   },
   'Status effects: every weapon states what it causes and what it benefits from'() {
     startIdle().w = { spill: 1, stapler: 1, mop: 1 };
@@ -1207,28 +1256,28 @@ const CHECKS = {
   'Status effects: the five weapons cause them, on bosses too'() {
     for (const [k, { by }] of Object.entries(WEAPONS.STATUS)) {
       if (!['dazzled', 'wet', 'stunned', 'marked', 'drowsy'].includes(k)) continue;
-      for (const foe of ['binder', 'manager']) {
+      for (const foe of ['binder', 'manager'] as const) {
         const p = startIdle();
         p.inv = 1e6;
         p.w = { [by]: 1 };
         const e = Object.assign(spawn(foe, 60, 0), { v: 0, act: 1e6, hp: 1e6, mh: 1e6 });
-        for (let i = 0; i < 300 && !(e[k] > 0); i++) {
+        for (let i = 0; i < 300 && !((e[k] || 0) > 0); i++) {
           /* the pen needs someone who walks through the enemy */
           if (by === 'pen') p.x = Math.min(60, p.x + 2);
           step();
         }
-        assert(e[k] > 0, `${by} ${foe}`);
+        assert((e[k] || 0) > 0, `${by} ${foe}`);
         assert(e.hp < e.mh);
         p.w = {};
         Object.assign(game, { bells: [], shots: [], swings: [], beams: [] });
         run(WEAPONS.STATUS[k].last + 0.1);
-        assert(!(e[k] > 0), k);
+        assert(!((e[k] || 0) > 0), k);
       }
     }
   },
   'Wet: every push shoves twice as far, except that of the mop and for bosses'() {
     startIdle();
-    const pushed = (foe, src, wet) => {
+    const pushed = (foe: FoeId, src: string, wet: number) => {
       const e = Object.assign(spawn(foe, 300, 0), { hp: 1e6, mh: 1e6, wet });
       hit(e, 1, src, 100, 0);
       return e.kx;
@@ -1238,8 +1287,8 @@ const CHECKS = {
       ['binder', 'virus', WEAPONS.STATUS.wet.slide],
       ['binder', 'mop', 1],
       ['manager', 'fan', 1],
-    ])
-      assert(Math.abs(pushed(foe, src, 1) - pushed(foe, src, 0) * factor) < 1e-6, foe + src);
+    ] as const)
+      assert(Math.abs(pushed(foe, src, 1) - pushed(foe, src, 0) * factor!) < 1e-6, foe! + src!);
   },
   'Stunned: enemies stand still and hurt nobody, then they are immune for a while, bosses keep going'() {
     const p = startIdle();
@@ -1253,10 +1302,10 @@ const CHECKS = {
     assert(boss.x > -195);
     run(0.2);
     afflict(e, 'stunned');
-    assert(!(e.stunned > 0));
-    run(immune);
+    assert(!((e.stunned || 0) > 0));
+    run(immune!);
     afflict(e, 'stunned');
-    assert(e.stunned > 0);
+    assert((e.stunned || 0) > 0);
     game.foes = [e];
     Object.assign(e, { x: p.x, y: p.y });
     const { hp } = p;
@@ -1268,7 +1317,7 @@ const CHECKS = {
   },
   'Marked: critical hits are more likely, against bosses too'() {
     startIdle();
-    const share = (foe, marked) => {
+    const share = (foe: FoeId, marked?: number) => {
       const e = Object.assign(spawn(foe, 300, 0), { hp: 1e9, mh: 1e9, marked });
       let crits = 0;
       for (let i = 0; i < 6000; i++) {
@@ -1279,13 +1328,13 @@ const CHECKS = {
       return (crits / 6000) * 100;
     };
     /* the standard error of the difference is below 0.7 */
-    for (const foe of ['binder', 'manager']) {
+    for (const foe of ['binder', 'manager'] as const) {
       const more = share(foe, 1) - share(foe, 0);
-      assert(Math.abs(more - WEAPONS.STATUS.marked.crit) < 5, String(more));
+      assert(Math.abs(more - WEAPONS.STATUS.marked.crit!) < 5, String(more));
     }
   },
   'Drowsy: enemies hurt the player less by contact and with their shots, bosses do not'() {
-    const lost = (foe, drowsy) => {
+    const lost = (foe: FoeId, drowsy: number) => {
       const p = startIdle();
       game.foes = [];
       spawn(foe, p.x, p.y).drowsy = drowsy;
@@ -1294,35 +1343,37 @@ const CHECKS = {
       return hp - p.hp;
     };
     const { dm } = WEAPONS.STATUS.drowsy;
-    assert(Math.abs(lost('binder', 1) - lost('binder', 0) * dm) < 0.01);
+    assert(Math.abs(lost('binder', 1) - lost('binder', 0) * dm!) < 0.01);
     assert(lost('manager', 0) > 0);
     assert(Math.abs(lost('manager', 1) - lost('manager', 0)) < 0.01);
-    const shot = (drowsy) => {
+    const shot = (drowsy: number) => {
       startIdle();
       Object.assign(spawn('phone', 300, 0), { act: 0, drowsy });
       step();
-      return game.bad[0].dm;
+      return game.bad[0]!.dm;
     };
-    assert(Math.abs(shot(1) - shot(0) * dm) < 1e-6);
+    assert(Math.abs(shot(1) - shot(0) * dm!) < 1e-6);
   },
   'Scalded: enemies keep burning for two seconds after leaving the puddle'() {
     startIdle();
     const e = Object.assign(spawn('binder', 300, 0), { v: 0, hp: 1e6, mh: 1e6 });
-    game.pools = [{ x: 300, y: 0, r: 60, d: 100, t: 0.1, n: 0.1, tick: 0, slow: false, a: 0 }];
+    game.pools = [
+      { x: 300, y: 0, r: 60, d: 100, t: 0.1, n: 0.1, tick: 0, slow: false, a: 0 } as Pool,
+    ];
     run(0.2);
-    assert(e.scalded > 0);
+    assert((e.scalded || 0) > 0);
     const { hp } = e;
     run(3);
     const burnt = hp - e.hp;
     /* 30 damage per second, critical hits may double it */
-    assert(burnt >= 44 && burnt <= 121, burnt);
-    assert(!(e.scalded > 0));
+    assert(burnt >= 44 && burnt <= 121, String(burnt));
+    assert(!((e.scalded || 0) > 0));
     run(1);
     assert.strictEqual(hp - e.hp, burnt);
   },
   'Confused: the mass email makes enemies stumble for a second, but not bosses'() {
     /* How far does it get towards the player, averaged over many directions? */
-    const approach = (k, confused) => {
+    const approach = (k: FoeId, confused: boolean) => {
       startIdle();
       let sum = 0;
       for (let i = 0; i < 40; i++) {
@@ -1342,7 +1393,7 @@ const CHECKS = {
     game.p.w = { mail: 1 };
     game.p.inv = 1e6;
     run(1);
-    assert(e.confused > 0 && e.stray !== undefined);
+    assert((e.confused || 0) > 0 && e.stray !== undefined);
   },
   'Fan: a gust hits everyone in its cone once and shoves them away, nobody beside or behind it'() {
     const p = startAs('hero');
@@ -1365,32 +1416,32 @@ const CHECKS = {
     );
     /* as far as the card says, neighbours may shift each other a little */
     const { push } = Object.fromEntries(weaponValues('fan').map((o) => [o.field, o.value]));
-    assert(Math.abs(foes[0].x - 80 - push) < 15, foes[0].x);
+    assert(Math.abs(foes[0]!.x - 80 - push!) < 15, String(foes[0]!.x));
     assert.strictEqual(test.gusts.length, 0);
     /* several gusts at once share whom they hit */
     p.w.fan = 5;
     p.cd.fan = 0;
-    Object.assign(foes[0], { x: 20, y: 0, hp: 1e6, kx: 0, ky: 0 });
+    Object.assign(foes[0]!, { x: 20, y: 0, hp: 1e6, kx: 0, ky: 0 });
     step();
     p.cd.fan = 1e6;
     assert.strictEqual(test.gusts.length, 3);
     run(1);
     /* a critical hit deals twice the damage */
-    assert(foes[0].hp >= 1e6 - 2 * WEAPONS.WEAP.fan.s[4][1] - 1e-6);
+    assert(foes[0]!.hp >= 1e6 - 2 * WEAPONS.WEAP.fan.s[4]![1]! - 1e-6);
   },
   'Fan: extension cord and building engineer shove further, with every weapon'() {
-    const shoved = (character, cord, weapon) => {
+    const shoved = (character: CharacterId, cord: number, weapon: string) => {
       startAs(character).p = cord ? { cord } : {};
       const e = spawn('binder', 100, 0);
       hit(e, 1, weapon, 100, 0);
       return e.kx;
     };
     const { gives } = WEAPONS.PASS.cord,
-      near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a}, expected ${b}`);
+      near = (a: number, b: number) => assert(Math.abs(a - b) < 1e-6, `${a}, expected ${b}`);
     near(shoved('hero', 0, 'fan'), 100);
-    near(shoved('hero', 5, 'fan'), 100 + 5 * gives.push);
-    near(shoved('hero', 5, 'mugs'), 100 + 5 * gives.push);
-    near(shoved('technician', 0, 'chair'), 100 * CAREER.CHARACTERS.technician.push);
+    near(shoved('hero', 5, 'fan'), 100 + 5 * gives!.push!);
+    near(shoved('hero', 5, 'mugs'), 100 + 5 * gives!.push!);
+    near(shoved('technician', 0, 'chair'), 100 * CAREER.CHARACTERS.technician.push!);
     /* what enemies do to each other stays the same */
     near(shoved('technician', 5, 'virus'), 100);
   },
@@ -1404,29 +1455,31 @@ const CHECKS = {
         run(0.3);
       };
     p.w = { fan: 6 };
-    const [e, boss] = [
-      ['binder', 60],
-      ['manager', 150],
-    ].map(([k, x]) => Object.assign(spawn(k, x, 0), { hp: 1e6, mh: 1e6, act: 1e6 }));
+    const [e, boss] = (
+      [
+        ['binder', 60],
+        ['manager', 150],
+      ] as const
+    ).map(([k, x]) => Object.assign(spawn(k, x, 0), { hp: 1e6, mh: 1e6, act: 1e6 }));
     blow();
-    assert(e.frozen > 0);
-    assert(!(boss.frozen > 0));
-    boss.dead = 1;
+    assert((e!.frozen || 0) > 0);
+    assert(!((boss!.frozen || 0) > 0));
+    boss!.dead = 1;
     /* right at the player's feet */
-    Object.assign(e, { x: p.x, y: p.y, kx: 0, ky: 0 });
+    Object.assign(e!, { x: p.x, y: p.y, kx: 0, ky: 0 });
     run(0.3);
-    assert.deepStrictEqual([e.x, e.y, p.hits], [p.x, p.y, 0]);
+    assert.deepStrictEqual([e!.x, e!.y, p.hits], [p.x, p.y, 0]);
     run(freeze);
-    assert(!(e.frozen > 0));
+    assert(!((e!.frozen || 0) > 0));
     assert(p.hits > 0);
     /* cannot be frozen again right away */
     p.inv = 1e6;
     blow();
-    assert(!(e.frozen > 0));
-    e.warmUntil = game.T;
-    Object.assign(e, { x: p.x + 60, y: p.y, kx: 0, ky: 0 });
+    assert(!((e!.frozen || 0) > 0));
+    e!.warmUntil = game.T;
+    Object.assign(e!, { x: p.x + 60, y: p.y, kx: 0, ky: 0 });
     blow();
-    assert(e.frozen > 0);
+    assert((e!.frozen || 0) > 0);
   },
   'Mop: a swing hits everyone in the half circle once and shoves them away, nobody behind the player'() {
     const p = startAs('hero'),
@@ -1447,9 +1500,9 @@ const CHECKS = {
       [true, true, true, false, false],
     );
     /* a critical hit deals twice the damage */
-    assert(foes[0].hp >= 1e6 - 2 * WEAPONS.WEAP.mop.s[0][0] - 1e-6);
+    assert(foes[0]!.hp >= 1e6 - 2 * WEAPONS.WEAP.mop.s[0]![0]! - 1e-6);
     const { push } = Object.fromEntries(weaponValues('mop').map((o) => [o.field, o.value]));
-    assert(Math.abs(foes[0].x - 60 - push) < 15, foes[0].x);
+    assert(Math.abs(foes[0]!.x - 60 - push!) < 15, String(foes[0]!.x));
     assert.strictEqual(test.swings.length, 0);
     assert.strictEqual(game.wet.length, 0);
   },
@@ -1457,11 +1510,13 @@ const CHECKS = {
     const p = startAs('cleaner');
     p.w = { mop: 6 };
     p.inv = 1e6;
-    const foes = [
-        ['binder', 60],
-        ['binder', -60],
-        ['manager', 90],
-      ].map(([k, x]) =>
+    const foes = (
+        [
+          ['binder', 60],
+          ['binder', -60],
+          ['manager', 90],
+        ] as const
+      ).map(([k, x]) =>
         Object.assign(spawn(k, x, 0), { v: 0, hp: 1e6, mh: 1e6, act: 1e6, slow: 0 }),
       ),
       [e, , boss] = foes;
@@ -1469,44 +1524,46 @@ const CHECKS = {
     p.cd.mop = 1e6;
     run(0.4);
     assert(foes.every((o) => o.hp < o.mh));
-    assert(e.slow > 0);
-    assert(!(boss.slow > 0));
+    assert(e!.slow > 0);
+    assert(!(boss!.slow > 0));
     run(WEAPONS.MOP.wet);
     assert.strictEqual(game.wet.length, 0);
-    assert(!(e.slow > 0));
+    assert(!(e!.slow > 0));
   },
   'Desk bell: it lures enemies within earshot, not bosses, and then bursts once'() {
     const p = startAs('hero'),
       { last, fly, lure } = WEAPONS.BELL,
-      R = WEAPONS.WEAP.bell.s[0][3];
+      R = WEAPONS.WEAP.bell.s[0]![3];
     p.w = { bell: 1 };
     p.inv = 1e6;
     /* the first one decides where the bell lands */
     const e = spawn('binder', 100, 0),
-      [near, far, boss] = [
-        ['binder', 100, R * lure - 20],
-        ['binder', 100, R * lure + 60],
-        ['manager', 100, -R * lure + 30],
-      ].map((o) => spawn(...o));
-    for (const o of [e, near, far, boss]) Object.assign(o, { hp: 1e6, mh: 1e6, act: 1e6 });
+      [near, far, boss] = (
+        [
+          ['binder', 100, R! * lure - 20],
+          ['binder', 100, R! * lure + 60],
+          ['manager', 100, -R! * lure + 30],
+        ] as const
+      ).map(([k, x, y]) => spawn(k, x, y));
+    for (const o of [e, near, far, boss]) Object.assign(o!, { hp: 1e6, mh: 1e6, act: 1e6 });
     e.v = 0;
     while (!test.bells.length) step();
     p.cd.bell = 1e6;
     const [q] = test.bells;
-    assert(Math.abs(q.x - 100) < 1e-6);
+    assert(Math.abs(q!.x - 100) < 1e-6);
     run(fly + 0.05);
-    assert.strictEqual(heard(near), q);
-    assert.strictEqual(heard(far), null);
-    const x = [near.x, boss.x];
+    assert.strictEqual(heard(near!), q);
+    assert.strictEqual(heard(far!), null);
+    const x = [near!.x, boss!.x];
     run(0.5);
     /* back to the bell instead of on to the player */
-    assert(near.x > x[0], near.x);
-    assert(boss.x < x[1] - 1);
+    assert(near!.x > x[0]!, String(near!.x));
+    assert(boss!.x < x[1]! - 1);
     assert.strictEqual(e.hp, e.mh);
     run(last);
     assert(e.hp < e.mh);
-    assert(e.hp >= 1e6 - 2 * q.d - 1e-6);
-    assert.strictEqual(far.hp, far.mh);
+    assert(e.hp >= 1e6 - 2 * q!.d - 1e-6);
+    assert.strictEqual(far!.hp, far!.mh);
     assert.strictEqual(test.bells.length, 0);
   },
   'Reception gong: it bursts three times'() {
@@ -1530,7 +1587,7 @@ const CHECKS = {
     assert.strictEqual(test.bells.length, 0);
   },
   'Gear: the wet floor sign slows enemies nearby but not bosses, the visitor badge protects for longer'() {
-    const walked = (k, x, level) => {
+    const walked = (k: FoeId, x: number, level: number) => {
       const p = startAs('hero');
       p.w = {};
       p.p = level ? { wetsign: level } : {};
@@ -1538,24 +1595,24 @@ const CHECKS = {
       step();
       return x - e.x;
     };
-    const share = 1 + (5 * WEAPONS.PASS.wetsign.gives.foeSlow) / 100,
-      close = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a}, expected ${b}`);
+    const share = 1 + (5 * WEAPONS.PASS.wetsign.gives!.foeSlow!) / 100,
+      close = (a: number, b: number) => assert(Math.abs(a - b) < 1e-6, `${a}, expected ${b}`);
     close(walked('binder', 120, 5), walked('binder', 120, 0) * share);
     close(walked('binder', 250, 5), walked('binder', 250, 0));
     close(walked('manager', 120, 5), walked('manager', 120, 0));
     const p = startAs('hero');
     p.p = { badge: 4 };
     hurt(1);
-    close(p.inv, BASE.hitPause + 4 * WEAPONS.PASS.badge.gives.hitPause);
+    close(p.inv, BASE.hitPause + 4 * WEAPONS.PASS.badge.gives!.hitPause!);
   },
   'Weapons: the dishwasher unlocks the mop and a win in the mail room the desk bell, each with its gear'() {
     assert.strictEqual(CAREER.ACHIEVEMENTS.dishwasher.boss, 'dishwasher');
     for (const [achievement, weapon] of [
       ['dishwasher', 'mop'],
       [DAYS.PLACES.mailroom.achievement, 'bell'],
-    ]) {
-      assert.strictEqual(CAREER.ACHIEVEMENTS[achievement].w, weapon);
-      const { requires, mate } = WEAPONS.WEAP[weapon];
+    ] as const) {
+      assert.strictEqual(CAREER.ACHIEVEMENTS[achievement!].w, weapon);
+      const { requires, mate } = WEAPONS.WEAP[weapon!];
       assert.deepStrictEqual([requires, WEAPONS.PASS[mate].requires], [achievement, achievement]);
     }
   },
@@ -1563,7 +1620,7 @@ const CHECKS = {
     const p = startAs('hero');
     p.w = { syringe: 3 };
     p.inv = 1e6;
-    const [count, dmg, , , heal] = WEAPONS.WEAP.syringe.s[2],
+    const [count, dmg, , , heal] = WEAPONS.WEAP.syringe.s[2]!,
       foes = [
         [120, 0],
         [0, 150],
@@ -1583,13 +1640,13 @@ const CHECKS = {
       return p.hp - before - own;
     };
     p.hp = 50;
-    assert(Math.abs(treat() - count * heal) < 1e-6);
+    assert(Math.abs(treat() - count! * heal!) < 1e-6);
     assert.deepStrictEqual(
       foes.map((e) => e.hp < e.mh),
       [true, true, false],
     );
     /* a critical hit deals twice the damage */
-    assert(foes[0].hp >= 1e6 - 2 * dmg - 1e-6);
+    assert(foes[0]!.hp >= 1e6 - 2 * dmg! - 1e-6);
     p.hp = p.mh;
     treat();
     assert.strictEqual(p.hp, p.mh);
@@ -1598,7 +1655,7 @@ const CHECKS = {
     for (const [level, splashes] of [
       [1, false],
       [6, true],
-    ]) {
+    ] as const) {
       const p = startAs('doctor');
       p.w = { syringe: level };
       const [e, near, far] = [
@@ -1611,11 +1668,11 @@ const CHECKS = {
       p.cd.syringe = 1e6;
       /* only the one that flies at the first enemy */
       game.shots.splice(1);
-      game.shots[0].pc = 0;
+      game.shots[0]!.pc = 0;
       run(0.6);
-      assert(e.hp < e.mh);
-      assert.strictEqual(near.hp < near.mh, splashes);
-      assert.strictEqual(far.hp, far.mh);
+      assert(e!.hp < e!.mh);
+      assert.strictEqual(near!.hp < near!.mh, splashes);
+      assert.strictEqual(far!.hp, far!.mh);
       assert.strictEqual(game.splashes.length, 0);
     }
   },
@@ -1623,7 +1680,7 @@ const CHECKS = {
     for (const [level, back] of [
       [1, false],
       [6, true],
-    ]) {
+    ] as const) {
       const p = startAs('hero');
       p.w = { flashlight: level };
       p.inv = 1e6;
@@ -1650,7 +1707,7 @@ const CHECKS = {
     const p = startAs('hero');
     p.w = {};
     p.inv = 1e6;
-    const step1 = (k, dazzled) => {
+    const step1 = (k: FoeId, dazzled: number) => {
       game.foes = [];
       const e = Object.assign(spawn(k, 200, 0), { v: 50, act: 5, dazzled });
       step();
@@ -1658,8 +1715,8 @@ const CHECKS = {
     };
     const [way, wait] = step1('binder', 0),
       [slowWay, noWait] = step1('binder', 1);
-    assert(Math.abs(slowWay - way * WEAPONS.STATUS.dazzled.slow) < 1e-6);
-    assert(wait > 0 && noWait === 0);
+    assert(Math.abs(slowWay! - way! * WEAPONS.STATUS.dazzled.slow!) < 1e-6);
+    assert((wait || 0) > 0 && noWait === 0);
     assert.deepStrictEqual(step1('manager', 1), step1('manager', 0));
     p.w = { flashlight: 1 };
     p.cd.flashlight = 0;
@@ -1668,11 +1725,11 @@ const CHECKS = {
     const e = Object.assign(spawn('binder', 90, 0), { hp: 1e6, mh: 1e6 }),
       boss = spawn('manager', 100, 0);
     step();
-    assert(e.dazzled > 0);
+    assert((e.dazzled || 0) > 0);
     assert(boss.hp < boss.mh);
     p.cd.flashlight = 1e6;
     run(WEAPONS.STATUS.dazzled.last + 0.1);
-    assert(!(e.dazzled > 0));
+    assert(!((e.dazzled || 0) > 0));
   },
   'Gear: the first aid kit heals more per level, the camera only helps against unhurt enemies'() {
     const p = startAs('hero');
@@ -1681,9 +1738,9 @@ const CHECKS = {
     p.hp = 10;
     p.xp = p.need;
     step();
-    const wanted = 10 + BASE.levelHeal + 5 * WEAPONS.PASS.firstaid.gives.levelHeal;
+    const wanted = 10 + BASE.levelHeal + 5 * WEAPONS.PASS.firstaid.gives!.levelHeal!;
     assert(Math.abs(p.hp - wanted) < 0.1, String(p.hp));
-    const hurtBy = (e, src) => {
+    const hurtBy = (e: Foe, src?: string) => {
       const before = e.hp;
       hit(e, 10, src);
       return before - e.hp;
@@ -1706,10 +1763,10 @@ const CHECKS = {
     for (const [achievement, weapon] of [
       ['queue', 'syringe'],
       ['dog', 'flashlight'],
-    ]) {
-      const { w, boss } = CAREER.ACHIEVEMENTS[achievement];
+    ] as const) {
+      const { w, boss } = CAREER.ACHIEVEMENTS[achievement!];
       assert.deepStrictEqual([w, boss], [weapon, achievement]);
-      const { requires, mate } = WEAPONS.WEAP[weapon];
+      const { requires, mate } = WEAPONS.WEAP[weapon!];
       assert.deepStrictEqual([requires, WEAPONS.PASS[mate].requires], [achievement, achievement]);
     }
   },
@@ -1725,7 +1782,8 @@ const CHECKS = {
   'Rubber duck: it waddles to enemies on its own and squeaks, everyone around is hurt'() {
     const p = startAs('developer');
     p.inv = 1e6;
-    const foe = (x, y) => Object.assign(spawn('binder', x, y), { v: 0, hp: 1e6, mh: 1e6 }),
+    const foe = (x: number, y: number) =>
+        Object.assign(spawn('binder', x, y), { v: 0, hp: 1e6, mh: 1e6 }),
       [near1, near2, far] = [foe(200, 0), foe(200, 40), foe(-900, 0)];
     p.w = { duck: 1 };
     step();
@@ -1739,11 +1797,11 @@ const CHECKS = {
     near1.dead = near2.dead = 1;
     run(3);
     const [q] = test.ducks;
-    assert(Math.hypot(q.x - p.x, q.y - p.y) < WEAPONS.DUCK.home + 10);
+    assert(Math.hypot(q!.x - p.x, q!.y - p.y) < WEAPONS.DUCK.home + 10);
     /* and it is there again after a lift or a revolving door */
     p.x += 3000;
     step();
-    assert(Math.hypot(q.x - p.x, q.y - p.y) < WEAPONS.DUCK.home + 10);
+    assert(Math.hypot(q!.x - p.x, q!.y - p.y) < WEAPONS.DUCK.home + 10);
   },
   'Rubber duck: several ducks go for different enemies, the squad has more of them'() {
     const p = startAs('developer');
@@ -1759,7 +1817,7 @@ const CHECKS = {
     assert.strictEqual(new Set(test.ducks.map((q) => q.e)).size, 3);
     p.w = { duck: 6 };
     step();
-    assert.strictEqual(test.ducks.length, WEAPONS.WEAP.duck.s[5][0]);
+    assert.strictEqual(test.ducks.length, WEAPONS.WEAP.duck.s[5]![0]);
     draw(1);
     test.reset();
     assert.strictEqual(test.ducks.length, 0);
@@ -1780,8 +1838,8 @@ const CHECKS = {
     const { duration, reach, dmg } = Object.fromEntries(
       weaponValues('pen').map((o) => [o.field, o.value]),
     );
-    assert(test.ink.length >= 24, test.ink.length);
-    assert.strictEqual(test.ink[0].r, reach);
+    assert(test.ink.length >= 24, String(test.ink.length));
+    assert.strictEqual(test.ink[0]!.r, reach);
     p.cd.pen = 1e6;
     const e = Object.assign(spawn('binder', p.x - 100, p.y), { v: 0, hp: 1e6, mh: 1e6 }),
       beside = Object.assign(spawn('binder', p.x - 200, p.y + 100), { v: 0, hp: 1e6, mh: 1e6 });
@@ -1789,15 +1847,15 @@ const CHECKS = {
     p.cd.pen = 0;
     step();
     /* once, no matter how many dabs it stands in */
-    assert(e.hp < 1e6 && e.hp >= 1e6 - 2 * dmg - 1e-6, e.hp);
+    assert(e.hp < 1e6 && e.hp >= 1e6 - 2 * dmg! - 1e-6, String(e.hp));
     assert.strictEqual(beside.hp, 1e6);
-    run(duration + 0.1);
+    run(duration! + 0.1);
     assert(test.ink.length <= 1);
   },
   'Fill tool: a closed loop hits everyone inside once, walking back and forth fills nothing'() {
     const p = startAs('designer');
     p.inv = 1e6;
-    const walkTo = (x, y) => {
+    const walkTo = (x: number, y: number) => {
         const n = Math.ceil(Math.hypot(x - p.x, y - p.y) / 10),
           [dx, dy] = [(x - p.x) / n, (y - p.y) / n];
         for (let i = 0; i < n; i++) {
@@ -1813,8 +1871,8 @@ const CHECKS = {
           [200, 200],
           [0, 200],
           [0, 0],
-        ])
-          walkTo(...o);
+        ] as const)
+          walkTo(o[0], o[1]);
       };
     const [inside, outside] = [
       [100, 100],
@@ -1832,21 +1890,21 @@ const CHECKS = {
     game.ink = [];
     square();
     assert.strictEqual(test.fills.length, 1);
-    const hits = (1e6 - inside.hp) / (weaponLevel('pen', 6)[0] * WEAPONS.PAINT.fill);
-    assert(Math.abs(hits - 1) < 0.01 || Math.abs(hits - 2) < 0.01, hits);
-    assert.strictEqual(outside.hp, 1e6);
+    const hits = (1e6 - inside!.hp) / (weaponLevel('pen', 6)[0] * WEAPONS.PAINT.fill);
+    assert(Math.abs(hits - 1) < 0.01 || Math.abs(hits - 2) < 0.01, String(hits));
+    assert.strictEqual(outside!.hp, 1e6);
     draw(1);
   },
   'Energy drink and print approval: the roll recharges sooner, bosses take more damage'() {
     const p = startAs('hero'),
       before = rollPause();
     p.p = { energydrink: 5, approval: 5 };
-    const { roll } = WEAPONS.PASS.energydrink.gives,
-      { bossDmg } = WEAPONS.PASS.approval.gives;
-    assert(Math.abs(rollPause() / before - (1 + (5 * roll) / 100)) < 1e-9);
-    assert(Math.abs(bossFactor() - (1 + (5 * bossDmg) / 100)) < 1e-9);
+    const { roll } = WEAPONS.PASS.energydrink.gives!,
+      { bossDmg } = WEAPONS.PASS.approval.gives!;
+    assert(Math.abs(rollPause() / before - (1 + (5 * roll!) / 100)) < 1e-9);
+    assert(Math.abs(bossFactor() - (1 + (5 * bossDmg!) / 100)) < 1e-9);
     /* the weakest of many hits is none that is critical */
-    const lost = (k, src) => {
+    const lost = (k: FoeId, src?: string) => {
       const e = spawn(k, 300, 0);
       return Math.min(
         ...Array.from({ length: 60 }, () => {
@@ -1865,20 +1923,20 @@ const CHECKS = {
     assert.strictEqual(CAREER.ACHIEVEMENTS.hacker.w, 'duck');
     assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.archive.achievement].w, 'briefcase');
     assert.strictEqual(CAREER.ACHIEVEMENTS[DAYS.PLACES.executive.achievement].w, 'pen');
-    for (const k of ['duck', 'briefcase', 'pen'])
+    for (const k of ['duck', 'briefcase', 'pen'] as const)
       for (const o of [WEAPONS.WEAP[k], WEAPONS.PASS[WEAPONS.WEAP[k].mate]])
-        assert.strictEqual(CAREER.ACHIEVEMENTS[o.requires].w, k);
+        assert.strictEqual(CAREER.ACHIEVEMENTS[o.requires!].w, k);
   },
   'Critical hits: highlighter and project manager make them more frequent'() {
-    const chance = (character, highlighter) => {
+    const chance = (character: CharacterId, highlighter: number) => {
       startAs(character).p = highlighter ? { highlighter } : {};
       return critChance();
     };
     assert.strictEqual(chance('hero', 0), BASE.crit);
-    assert.strictEqual(chance('hero', 5), BASE.crit + 5 * WEAPONS.PASS.highlighter.gives.crit);
+    assert.strictEqual(chance('hero', 5), BASE.crit + 5 * WEAPONS.PASS.highlighter.gives!.crit!);
     assert.strictEqual(
       chance('projectlead', 1),
-      BASE.crit + CAREER.CHARACTERS.projectlead.crit + WEAPONS.PASS.highlighter.gives.crit,
+      BASE.crit + CAREER.CHARACTERS.projectlead.crit! + WEAPONS.PASS.highlighter.gives!.crit!,
     );
     /* and they really happen that often */
     startAs('hero').p = { highlighter: 5 };
@@ -1892,29 +1950,29 @@ const CHECKS = {
     const { gives, top } = WEAPONS.PASS.highlighter,
       { projectlead } = CAREER.CHARACTERS,
       { crit } = BASE;
-    const damage = (character, highlighter, upgrades = {}) => {
+    const damage = (character: CharacterId, highlighter: number, upgrades = {}) => {
       startAs(character, { upgrades }).p = highlighter ? { highlighter } : {};
       const e = Object.assign(spawn('binder', 200, 0), { hp: 1e4, mh: 1e4 });
       hit(e, 100, 'stapler');
       return 1e4 - e.hp;
     };
-    const near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a} instead of ${b}`);
+    const near = (a: number, b: number) => assert(Math.abs(a - b) < 1e-6, `${a} instead of ${b}`);
     try {
       /* every hit is critical, then none */
       BASE.crit = 100;
       near(damage('hero', 0), 200);
       near(damage('hero', WEAPONS.GEAR_TOP - 1), 200);
-      near(damage('hero', WEAPONS.GEAR_TOP), 200 + top.critDmg);
-      near(damage('projectlead', 0), 200 + projectlead.critDmg);
+      near(damage('hero', WEAPONS.GEAR_TOP), 200 + top!.critDmg!);
+      near(damage('projectlead', 0), 200 + projectlead.critDmg!);
       near(damage('hero', 0, { emphasis: 10 }), 220);
-      near(damage('projectlead', 5, { emphasis: 10 }), 220 + projectlead.critDmg + top.critDmg);
+      near(damage('projectlead', 5, { emphasis: 10 }), 220 + projectlead.critDmg! + top!.critDmg!);
       BASE.crit = -100;
       near(damage('projectlead', 5, { emphasis: 10 }), 100);
       /* the explanation only shows the bonus once it applies */
       startAs('hero').p = { highlighter: 4 };
       assert.doesNotMatch(explain('highlighter'), /good">[^<]*kritischer Schaden/);
       game.p.p.highlighter = 5;
-      assert.match(explain('highlighter'), new RegExp(`\\+${5 * gives.crit} % Chance`));
+      assert.match(explain('highlighter'), new RegExp(`\\+${5 * gives!.crit!} % Chance`));
       assert.match(explain('highlighter'), /good">\+25 % kritischer Schaden/);
     } finally {
       BASE.crit = crit;
@@ -1923,7 +1981,7 @@ const CHECKS = {
   },
   'Weapons: the sticky notes are unlocked by three pieces of gear at level 5, after the first win'() {
     /* Takes the last level of a piece of gear while these are already at level 5 */
-    const earned = (maxed, from = 4, achievements = ['manager']) => {
+    const earned = (maxed: GearId[], from = 4, achievements: AchievementId[] = ['manager']) => {
       const p = startAs('hero', { achievements: [...achievements] });
       p.p = { ...Object.fromEntries(maxed.map((k) => [k, 5])), caffeine: from };
       p.xp = p.need;
@@ -1949,20 +2007,28 @@ const CHECKS = {
     assert.strictEqual(earned(['tiepin', 'fruit'], 3), false);
     assert.strictEqual(earned(['tiepin', 'fruit'], 4, []), false);
     for (const { achievements } of Object.values(LANGUAGES))
-      assert(achievements.geared.text.includes(MAXED_GEAR));
+      assert(achievements.geared.text.includes(String(MAXED_GEAR)));
   },
   'File cart: it makes projectiles bigger'() {
-    const radius = (filecart) => {
+    const radius = (filecart: number) => {
       startAs('hero').p = { filecart };
       spawn('manager', 420, 0).v = 0;
       while (!test.shots.length) step();
-      return test.shots[0].r;
+      return test.shots[0]!.r;
     };
     assert.strictEqual(radius(5), radius(0) * 1.5);
   },
   'Achievements: standing your ground and by the skin of your teeth count the moment a final boss falls'() {
     /* actions: what the player does before the final boss shows up and while fighting it */
-    const earned = (k, { before, during, place = 'office', health = 1e6 } = {}) => {
+    const earned = (
+      k: FoeId,
+      {
+        before,
+        during,
+        place = 'office',
+        health = 1e6,
+      }: { before?: boolean; during?: boolean; place?: PlaceId; health?: number } = {},
+    ) => {
       startAs('hero', { place });
       game.p.w = {};
       game.p.hp = game.p.mh = 1e6;
@@ -1976,7 +2042,7 @@ const CHECKS = {
       if (during) roll();
       game.p.hp = health;
       hit(boss, 1e9);
-      return ['noroll', 'closecall'].filter((id) => test.S.achievements.includes(id));
+      return (['noroll', 'closecall'] as const).filter((id) => test.S.achievements.includes(id));
     };
     assert.deepStrictEqual(earned('manager'), ['noroll']);
     assert.deepStrictEqual(earned('manager', { before: true }), ['noroll']);
@@ -1987,11 +2053,23 @@ const CHECKS = {
     assert.deepStrictEqual(earned('manager', { during: true, health: CLOSE_CALL }), ['closecall']);
     assert.deepStrictEqual(earned('manager', { during: true, health: CLOSE_CALL + 0.1 }), []);
     for (const { achievements } of Object.values(LANGUAGES))
-      assert(achievements.closecall.text.includes(CLOSE_CALL));
+      assert(achievements.closecall.text.includes(String(CLOSE_CALL)));
   },
   'Achievements: winning without promotions, without gear and under stress counts on every floor'() {
-    const ids = ['ownsteam', 'minimalist', 'resilient', 'burnout'],
-      earned = ({ w = { stapler: 5 }, gear = {}, stress = 0, win = true, shift } = {}) => {
+    const ids = ['ownsteam', 'minimalist', 'resilient', 'burnout'] as const,
+      earned = ({
+        w = { stapler: 5 },
+        gear = {},
+        stress = 0,
+        win = true,
+        shift,
+      }: {
+        w?: Player['w'];
+        gear?: Player['p'];
+        stress?: number;
+        win?: boolean;
+        shift?: Shift | null;
+      } = {}) => {
         startAs('hero', { place: 'canteen', stress, maxStress: { canteen: 8 } }, shift);
         Object.assign(game.p, { w, p: gear });
         test.finish(win);
@@ -2008,10 +2086,10 @@ const CHECKS = {
     /* the daily shift has no stress */
     assert.deepStrictEqual(earned({ ...promoted, stress: 8, shift: day(2026, 12, 25) }), []);
     const { resilient, burnout } = CAREER.ACHIEVEMENTS;
-    assert(burnout.stress <= DAYS.STRESS.length);
+    assert(burnout.stress! <= DAYS.STRESS.length);
     for (const { achievements } of Object.values(LANGUAGES)) {
-      assert(achievements.resilient.text.includes(resilient.stress));
-      assert(achievements.burnout.text.includes(burnout.stress));
+      assert(achievements.resilient.text.includes(String(resilient.stress)));
+      assert(achievements.burnout.text.includes(String(burnout.stress)));
     }
     Object.assign(test.S, { stress: 0, maxStress: {} });
   },
@@ -2045,9 +2123,10 @@ const CHECKS = {
   'Achievements: "Met everyone" needs everyone in the overview, no matter on which floor'() {
     const { S } = test,
       before = S.defeated,
-      nobody = () => Object.fromEntries(Object.keys(DAYS.PLACES).map((k) => [k, {}])),
+      nobody = () =>
+        Object.fromEntries(Object.keys(DAYS.PLACES).map((k) => [k, {}])) as Career['defeated'],
       all = new Set(Object.keys(DAYS.PLACES).flatMap((place) => foesOf(place).map((o) => o.k))),
-      earned = (defeated) => {
+      earned = (defeated: Career['defeated']) => {
         S.defeated = defeated;
         startAs('hero');
         test.finish(false);
@@ -2072,34 +2151,42 @@ const CHECKS = {
     assert.strictEqual(earned(S.defeated), true);
     assert.deepStrictEqual(progress('everyone'), [all.size, all.size]);
     const some = nobody();
-    for (const k of [...all].slice(1)) some.archive[k] = 1;
+    for (const k of [...all].slice(1)) some.archive![k] = 1;
     assert.strictEqual(earned(some), false);
     assert.deepStrictEqual(progress('everyone'), [all.size - 1, all.size]);
-    some.office[[...all][0]] = 1;
+    some.office![[...all][0]!] = 1;
     assert.strictEqual(earned(some), true);
     S.defeated = before;
   },
   'Achievements: "Tinkerer" needs a win with both variants of the same weapon'() {
     const { S } = test;
     S.variantWins = [];
-    const [stapler, mugs] = ['stapler', 'mugs'].map((k) => Object.keys(WEAPONS.VARIANTS[k]));
-    const earned = (character, weapon, id, win = true, shift) => {
+    const [stapler, mugs] = (['stapler', 'mugs'] as const).map(
+      (k) => Object.keys(WEAPONS.VARIANTS[k]) as VariantId[],
+    );
+    const earned = (
+      character: CharacterId,
+      weapon: WeaponId,
+      id: VariantId,
+      win = true,
+      shift?: Shift | null,
+    ) => {
       startAs(character, { variants: { owned: [id], chosen: { [weapon]: id } } }, shift);
       test.finish(win);
       return S.achievements.includes('tinkerer');
     };
-    assert.strictEqual(earned('hero', 'stapler', stapler[0]), false);
-    assert.strictEqual(earned('intern', 'mugs', mugs[1]), false);
-    assert.strictEqual(earned('hero', 'stapler', stapler[1], false), false);
-    assert.strictEqual(earned('hero', 'stapler', stapler[1], true, day(2026, 12, 25)), false);
-    assert.strictEqual(earned('hero', 'stapler', stapler[1]), true);
+    assert.strictEqual(earned('hero', 'stapler', stapler![0]!), false);
+    assert.strictEqual(earned('intern', 'mugs', mugs![1]!), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler![1]!, false), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler![1]!, true, day(2026, 12, 25)), false);
+    assert.strictEqual(earned('hero', 'stapler', stapler![1]!), true);
     Object.assign(S, { variants: { owned: [], chosen: {} }, variantWins: [] });
   },
   'Achievements: "Regular" counts the days of the daily shift, not the attempts'() {
     const { S } = test,
       { DAILY_SHIFTS } = CAREER;
     Object.assign(S, { shifts: [], shift: null });
-    const play = (date, seconds = MIN_TIME) => {
+    const play = (date: number, seconds = MIN_TIME) => {
       startAs('hero', {}, day(2026, 12, date));
       game.T = seconds;
       test.finish(false);
@@ -2119,20 +2206,20 @@ const CHECKS = {
     assert.strictEqual(S.shifts.length, DAILY_SHIFTS - 1);
     assert.strictEqual(play(28), true);
     for (const { achievements } of Object.values(LANGUAGES))
-      assert(achievements.dailyregular.text.includes(DAILY_SHIFTS));
+      assert(achievements.dailyregular.text.includes(String(DAILY_SHIFTS)));
     const broken = JSON.stringify({ shifts: ['2026-12-25', 7, 'gone', '2026-12-25'], promoted: 3 });
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: broken }).shifts, ['2026-12-25']);
     Object.assign(S, { shifts: [], shift: null });
   },
   'Achievements: "Target reached" needs the highest stake and a target that was hit'() {
-    const earned = (stake, win = true) => {
+    const earned = (stake: number, win = true) => {
       startAs('hero', { money: 1000, goal: { k: 'weapons', stake } });
       test.finish(win);
       return test.S.achievements.includes('ambitious');
     };
     assert.strictEqual(earned(Math.max(...STAKES)), true);
     assert.strictEqual(earned(Math.max(...STAKES), false), false);
-    assert.strictEqual(earned(STAKES[0]), false);
+    assert.strictEqual(earned(STAKES[0]!), false);
   },
   'Achievements: "Time in lieu" counts the hours after the win, not the workday'() {
     const { OVERTIME } = CAREER,
@@ -2140,7 +2227,7 @@ const CHECKS = {
       p = startAs('hero');
     p.w = {};
     /* the clock jumps, nothing else happens */
-    const at = (T) => {
+    const at = (T: number) => {
       Object.assign(game, { T, hour: Math.floor((T + 0.1) / 60) });
       p.inv = 1e9;
       step();
@@ -2148,16 +2235,21 @@ const CHECKS = {
     at(900);
     assert(!earned());
     test.finish(true);
-    document.getElementById('more').onclick();
-    at(game.wonAt + OVERTIME * 60 - 1);
+    document.getElementById('more')!.onclick!({} as PointerEvent);
+    at(game.wonAt! + OVERTIME * 60 - 1);
     assert(!earned());
-    at(game.wonAt + OVERTIME * 60);
+    at(game.wonAt! + OVERTIME * 60);
     assert(earned());
     for (const { achievements } of Object.values(LANGUAGES))
-      assert(achievements.overtime.text.includes(OVERTIME));
+      assert(achievements.overtime.text.includes(String(OVERTIME)));
   },
   'Achievements: "Clean bill of health" needs a win against the boss without the sick note'() {
-    const earned = (upgrades, used, place = 'office', win = true) => {
+    const earned = (
+      upgrades: Career['upgrades'],
+      used: boolean,
+      place: PlaceId = 'office',
+      win = true,
+    ) => {
       startAs('hero', { place, upgrades });
       if (used) {
         hurt(1e6);
@@ -2175,7 +2267,7 @@ const CHECKS = {
   'Sales rep: carries five weapons and three pieces of gear, everyone else four and four'() {
     const achievements = Object.keys(CAREER.ACHIEVEMENTS);
     /* Keeps taking new things until nothing new is offered any more */
-    const carried = (character, shift) => {
+    const carried = (character: CharacterId, shift?: Shift | null) => {
       const p = startAs(character, { achievements: [...achievements] }, shift);
       for (let i = 0; i < 250; i++) {
         p.xp = p.need;
@@ -2184,7 +2276,7 @@ const CHECKS = {
         test.choose(
           Math.max(
             0,
-            test.deal.findIndex((o) => !o.x && !p.w[o.k] && !p.p[o.k]),
+            test.deal.findIndex((o) => !o.x && !p.w[o.k as WeaponId] && !p.p[o.k as GearId]),
           ),
         );
       }
@@ -2192,7 +2284,7 @@ const CHECKS = {
     };
     assert.deepStrictEqual(carried('hero'), [4, 4]);
     assert.deepStrictEqual(carried('salesrep'), [5, 3]);
-    const shift = { ...day(2027, 3, 3), character: 'salesrep' };
+    const shift: Shift = { ...day(2027, 3, 3), character: 'salesrep' };
     assert.deepStrictEqual(carried('hero', shift), [5, 3]);
     assert.deepStrictEqual(
       traits('salesrep').map((o) => [o.text, o.good]),
@@ -2203,13 +2295,13 @@ const CHECKS = {
     );
   },
   'Promotion round: the sales rep only has to promote as many weapons as they can'() {
-    const settled = (character, promoted) => {
+    const settled = (character: CharacterId, promoted: number) => {
       const p = startAs(character, { money: 1000, goal: { k: 'promotions', stake: 100 } });
       Object.keys(WEAPONS.WEAP)
         .slice(0, promoted)
         .forEach((k) => (p.w[k] = 6));
       test.finish(true);
-      return game.goal.status;
+      return game.goal!.status;
     };
     assert.strictEqual(settled('hero', 3), 'failed');
     assert.strictEqual(settled('hero', 4), 'done');
@@ -2220,7 +2312,7 @@ const CHECKS = {
   },
   'Daily shift: all weapons appear, including locked ones'() {
     const all = [WEAPONS.WEAP, WEAPONS.PASS].flatMap(Object.keys);
-    const idle = () => [0, 0];
+    const idle = (): Direction => [0, 0];
     idle.manual = true;
     test.bot(idle);
     Object.assign(test.S, { achievements: [], upgrades: {} });
@@ -2235,20 +2327,21 @@ const CHECKS = {
     assert.deepStrictEqual([...found].sort(), all.sort());
   },
   'Small bonuses: they only come once weapons and gear are full, and they add up'() {
-    const idle = () => [0, 0];
+    const idle = (): Direction => [0, 0];
     idle.manual = true;
     test.bot(idle);
     Object.assign(test.S, { character: 'hero', day: 0, place: 'office', upgrades: {} });
     test.S.achievements = [];
     const EXTRAS = Object.keys(WEAPONS.EXTRAS),
-      weapons = ['stapler', 'mugs', 'punch', 'spill'];
+      isExtra = (k?: OfferId) => (EXTRAS as (OfferId | undefined)[]).includes(k),
+      weapons = ['stapler', 'mugs', 'punch', 'spill'] as const;
     /* Everything promoted and full, only one piece of gear still has levels left */
-    const full = (missing, shift) => {
+    const full = (missing: number, shift?: Shift | null) => {
       test.reset(shift);
       const { p } = game;
       p.w = Object.fromEntries(weapons.map((k) => [k, 6]));
       p.p = Object.fromEntries(weapons.map((k) => [WEAPONS.WEAP[k].mate, 5]));
-      p.p.fruit -= missing;
+      p.p.fruit! -= missing;
       return p;
     };
     const levelUp = () => {
@@ -2257,7 +2350,7 @@ const CHECKS = {
       assert.strictEqual(game.state, 'level');
       return test.deal.map((o) => o.k);
     };
-    const pick = (k) => {
+    const pick = (k: OfferId) => {
       for (let i = 0; i < 200; i++) {
         const found = levelUp().indexOf(k);
         test.choose(Math.max(found, 0));
@@ -2267,18 +2360,18 @@ const CHECKS = {
     };
 
     test.reset();
-    assert(!levelUp().some((k) => EXTRAS.includes(k)), 'Bonuses already at the beginning');
+    assert(!levelUp().some((k) => isExtra(k)), 'Bonuses already at the beginning');
 
     full(1);
     const last = levelUp();
     assert.strictEqual(last[0], 'fruit');
-    assert(EXTRAS.includes(last[1]));
+    assert(isExtra(last[1]));
     assert.strictEqual(last[2], 'bread');
 
     for (let i = 0; i < 20; i++) {
       full(0);
       const [first, second, third] = levelUp();
-      assert(EXTRAS.includes(first) && EXTRAS.includes(second) && first !== second);
+      assert(isExtra(first) && isExtra(second) && first !== second);
       assert.strictEqual(third, 'bread');
     }
 
@@ -2286,17 +2379,17 @@ const CHECKS = {
       damage = mulD(),
       health = p.mh;
     for (const k of EXTRAS) for (let i = 0; i < 8; i++) pick(k);
-    for (const k of EXTRAS) assert(p.extras[k] >= 8);
-    assert(Math.abs(mulD() / damage - 1 - p.extras.praise * 0.02) < 1e-9);
-    assert.strictEqual(p.mh, health + p.extras.cookie * 5);
+    for (const k of EXTRAS) assert(p.extras[k]! >= 8);
+    assert(Math.abs(mulD() / damage - 1 - p.extras.praise! * 0.02) < 1e-9);
+    assert.strictEqual(p.mh, health + p.extras.cookie! * 5);
     /* They take up no slot and only apply to this run */
     assert.strictEqual(Object.keys(p.p).length, 4);
     test.reset();
     assert.deepStrictEqual(game.p.extras, {});
 
     /* Speed */
-    const distance = (extras) => {
-      const right = () => [1, 0];
+    const distance = (extras: Player['extras']) => {
+      const right = (): Direction => [1, 0];
       right.manual = true;
       test.bot(right);
       test.reset();
@@ -2309,7 +2402,7 @@ const CHECKS = {
     test.bot(idle);
 
     /* The same for everyone in the daily shift */
-    const daily = (shift) => (full(0, shift), levelUp());
+    const daily = (shift?: Shift | null) => (full(0, shift), levelUp());
     assert.strictEqual(daily(day(2027, 3, 3)).length, 3);
     assert.deepStrictEqual(daily(day(2027, 3, 3)), daily(day(2027, 3, 3)));
   },
@@ -2325,7 +2418,7 @@ const CHECKS = {
       [9, 30],
       [12, 31],
     ])
-      assert.strictEqual(day(2027, m, t).day, 2);
+      assert.strictEqual(day(2027, m!, t!).day, 2);
   },
   'Daily shift: same upgrade offers on the same day, different ones on the next'() {
     assert.strictEqual(offersFor(day(2027, 3, 3)), offersFor(day(2027, 3, 3)));
@@ -2338,18 +2431,23 @@ const CHECKS = {
   'Daily shift: the open-plan office appears on about 40% of the days, the other floors on 12% each'() {
     const share = Object.fromEntries(Object.keys(DAYS.PLACES).map((k) => [k, 0])),
       n = 3000;
-    for (let i = 0; i < n; i++) share[day(2027, 1, i + 1).place] += 1 / n;
+    for (let i = 0; i < n; i++) share[day(2027, 1, i + 1).place]! += 1 / n;
     for (const place in share)
-      assert(Math.abs(share[place] - ({ office: 0.4 }[place] ?? 0.1)) < 0.03, place);
+      assert(Math.abs(share[place]! - ({ office: 0.4 }[place] ?? 0.1)) < 0.03, place);
   },
   'Characters: every weapon has exactly one character, all except the first have a task'() {
     const list = Object.values(CAREER.CHARACTERS);
     assert.deepStrictEqual(list.map((o) => o.w).sort(), Object.keys(WEAPONS.WEAP).sort());
-    for (const o of list.slice(1)) assert(LANGUAGES.de.office.tasks[o.unlock], o.w);
+    for (const o of list.slice(1)) assert(LANGUAGES.de.office.tasks[o.unlock!], o.w);
   },
   'Characters: they are unlocked by tasks with the starting weapon'() {
     /* Plays with a promoted weapon and returns the new characters after the promotion and after the end */
-    const unlocked = (weapon, win, achievements = [], shift) => {
+    const unlocked = (
+      weapon: WeaponId,
+      win: boolean,
+      achievements: AchievementId[] = [],
+      shift?: Shift | null,
+    ) => {
       Object.assign(test.S, { owned: ['hero'], character: 'hero', day: 0, place: 'office' });
       test.S.achievements = achievements;
       test.reset(shift);
@@ -2394,7 +2492,7 @@ const CHECKS = {
     assert.deepStrictEqual([...CAREER.TEAM].sort(), Object.keys(CAREER.CHARACTERS).sort());
     test.office();
     const shown = document
-      .getElementById('people')
+      .getElementById('people')!
       .innerHTML.matchAll(/<button id="character-(\w+)"/g);
     assert.deepStrictEqual(
       Array.from(shown, (m) => m[1]),
@@ -2404,23 +2502,23 @@ const CHECKS = {
     const locked = CAREER.TEAM.map((k) => !!WEAPONS.WEAP[CAREER.CHARACTERS[k].w].requires);
     assert.deepStrictEqual(
       locked,
-      [...locked].sort((a, b) => a - b),
+      [...locked].sort((a, b) => +a - +b),
     );
-    assert.strictEqual(CAREER.CHARACTERS[CAREER.TEAM.at(-1)].w, CAREER.ACHIEVEMENTS.executive.w);
+    assert.strictEqual(CAREER.CHARACTERS[CAREER.TEAM.at(-1)!].w, CAREER.ACHIEVEMENTS.executive.w);
   },
   'Characters: locked ones cannot be selected in the HR office, not even with a lot of money'() {
     const people = document.getElementById('people'),
-      disabled = (k) =>
+      disabled = (k: CharacterId) =>
         / disabled /.test(
-          people.innerHTML.match(new RegExp(`<button id="character-${k}"[^>]*>`))[0],
+          people!.innerHTML.match(new RegExp(`<button id="character-${k}"[^>]*>`))![0],
         );
     Object.assign(test.S, { money: 1e6, owned: ['hero', 'lead'], character: 'hero' });
     test.office();
-    for (const k in CAREER.CHARACTERS)
+    for (const k of Object.keys(CAREER.CHARACTERS))
       assert.strictEqual(disabled(k), !test.S.owned.includes(k), k);
   },
   'Characters: bonuses and penalties are shown with signs in the selected language'() {
-    const list = (k) => traits(k).map((o) => (o.good ? 'good ' : 'bad ') + o.text);
+    const list = (k: CharacterId) => traits(k).map((o) => (o.good ? 'good ' : 'bad ') + o.text);
     assert.deepStrictEqual(list('hero'), []);
     assert.deepStrictEqual(list('it'), ['bad −15 Leben', 'good −14 % Ladezeit']);
     assert(list('intern').includes('good +18 % Geschwindigkeit'));
@@ -2461,7 +2559,9 @@ const CHECKS = {
     assert.deepStrictEqual(list(), ['good +1 Waffenplatz', 'bad −1 Ausstattungsplatz']);
   },
   'Pause: the table shows every value and its sources add up to it'() {
-    const fields = Object.values(STATS).flatMap(Object.entries),
+    const fields = Object.values(STATS).flatMap(
+        (o) => Object.entries(o) as [StatField, { base: number; factor?: boolean }][],
+      ),
       upgrades = Object.fromEntries(Object.keys(CAREER.UPGRADES).map((k) => [k, 1]));
     Object.assign(test.S, { day: 0, place: 'office', character: 'hero', upgrades: {} });
     test.reset();
@@ -2469,16 +2569,16 @@ const CHECKS = {
     assert.doesNotMatch(statTable(), /good|bad|sicknote/);
 
     try {
-      for (const character in CAREER.CHARACTERS) {
+      for (const character of Object.keys(CAREER.CHARACTERS)) {
         Object.assign(test.S, { character, upgrades });
         test.reset();
         const { p } = game;
         p.p = Object.fromEntries(Object.keys(WEAPONS.PASS).map((k) => [k, 3]));
         p.extras = { praise: 2, shortcut: 2, cookie: 2 };
         /* health is added when picking */
-        p.mh += 3 * WEAPONS.PASS.thickskin.gives.hp + 2 * WEAPONS.EXTRAS.cookie.n;
+        p.mh += 3 * WEAPONS.PASS.thickskin.gives!.hp! + 2 * WEAPONS.EXTRAS.cookie.n;
         for (const [field, { base, factor }] of fields) {
-          const from = {};
+          const from: Record<string, number> = {};
           for (const o of sources(field)) from[o.from] = (from[o.from] || 0) + o.n;
           const parts = Object.values(from),
             expected = factor
@@ -2486,7 +2586,7 @@ const CHECKS = {
               : parts.reduce((n, part) => n + part, base);
           assert(Math.abs(valueOf(field) - expected) <= 0.51, `${character} ${field} ${expected}`);
         }
-        for (const language in LANGUAGES) {
+        for (const language of Object.keys(LANGUAGES)) {
           setLanguage(language);
           const all = [statTable(), ...fields.map(([field]) => explainStat(field))].join();
           assert.doesNotMatch(all, /undefined|NaN|null/, `${language} ${character}`);
@@ -2512,7 +2612,7 @@ const CHECKS = {
   },
   'Pause: the cards show the values with which the weapons really attack'() {
     /* What a weapon leaves behind when it attacks, and the names of the fields there */
-    const TRACES = {
+    const TRACES: Partial<Record<WeaponId, [keyof Game, Record<string, string>]>> = {
       stapler: ['shots', { dmg: 'd', pierce: 'pc' }],
       punch: ['shots', { dmg: 'd', pierce: 'pc' }],
       blaster: ['shots', { dmg: 'd', bounces: 'bounce' }],
@@ -2531,7 +2631,7 @@ const CHECKS = {
     };
     Object.assign(test.S, { day: 0, place: 'office', character: 'gardener', upgrades: {} });
     try {
-      for (const k in WEAPONS.WEAP)
+      for (const k of Object.keys(WEAPONS.WEAP))
         for (let level = 1; level <= 6; level++) {
           test.reset();
           const { p } = game;
@@ -2540,30 +2640,34 @@ const CHECKS = {
           p.cd = { [k]: 0 };
           spawn('mail', p.x + 60, p.y);
           const shown = Object.fromEntries(weaponValues(k).map((o) => [o.field, o.value])),
-            close = (real, field) =>
+            close = (real: number, field: string) =>
               assert(
-                Math.abs(real - shown[field]) < 1e-6,
+                Math.abs(real - shown[field]!) < 1e-6,
                 `${k} ${level} ${field}: ${real}, shown ${shown[field]}`,
               );
           fire(0);
           if (TRACES[k]) {
             const [list, names] = TRACES[k],
-              things = game[list];
+              things = game[list] as unknown as Record<string, number>[];
             for (const [field, name] of Object.entries(names))
               /* bonuses for damage and knockback only count when hitting */
-              close(things[0][name] * ({ dmg: mulD, push: pushFactor }[field]?.() ?? 1), field);
+              close(
+                things[0]![name]! *
+                  (field === 'dmg' ? mulD() : field === 'push' ? pushFactor() : 1),
+                field,
+              );
             /* The darts of a burst follow one by one */
             if (k !== 'blaster' || level === 6) {
               if ('count' in shown) close(things.length, 'count');
               else assert.strictEqual(things.length, 1);
-              close(p.cd[k], 'cd');
+              close(p.cd[k]!, 'cd');
             }
           }
           if (k === 'laser' && level < 6) {
             close(p.lasT, 'duration');
-            close(p.cd[k] - p.lasT, 'cd');
+            close(p.cd[k]! - p.lasT, 'cd');
           }
-          for (const language in LANGUAGES) {
+          for (const language of Object.keys(LANGUAGES)) {
             setLanguage(language);
             assert.doesNotMatch(weaponRows(k), /undefined|NaN|null/, `${language} ${k} ${level}`);
           }
@@ -2577,14 +2681,14 @@ const CHECKS = {
     test.reset();
     const { p } = test.s;
     try {
-      for (const language in LANGUAGES) {
+      for (const language of Object.keys(LANGUAGES)) {
         setLanguage(language);
-        for (const k in WEAPONS.WEAP)
+        for (const k of Object.keys(WEAPONS.WEAP))
           for (let level = 1; level <= 6; level++) {
             p.w = { [k]: level };
             assert.doesNotMatch(explain(k), /undefined|NaN|null/, `${language} ${k} ${level}`);
           }
-        for (const k in WEAPONS.PASS)
+        for (const k of Object.keys(WEAPONS.PASS))
           for (let level = 1; level <= 5; level++) {
             p.p = { [k]: level };
             const text = explain(k);
@@ -2656,7 +2760,7 @@ const CHECKS = {
     assert.deepStrictEqual(S.variants, { owned: ['plier'], chosen: { stapler: 'plier' } });
 
     /* variants not bought, unknown ones and those of another weapon are dropped when loading */
-    const load = (variants) =>
+    const load = (variants: unknown) =>
       loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, variants }) }).variants;
     assert.deepStrictEqual(
       load({
@@ -2671,7 +2775,7 @@ const CHECKS = {
   },
   'Workshop: a variant only applies to the own starting weapon and never in the daily shift'() {
     const { S } = test,
-      original = (k) => WEAPONS.WEAP[k].s[0];
+      original = (k: WeaponId) => WEAPONS.WEAP[k].s[0];
     Object.assign(S, { character: 'hero', upgrades: {} });
     S.variants = { owned: ['heavyduty', 'jumbo'], chosen: { stapler: 'heavyduty', mugs: 'jumbo' } };
     try {
@@ -2679,7 +2783,7 @@ const CHECKS = {
       assert.strictEqual(variantId('stapler'), 'heavyduty');
       const [count, dmg, cd, pierce] = weaponLevel('stapler', 1);
       assert.deepStrictEqual([count, pierce], [1, 2]);
-      assert(dmg > original('stapler')[1] && cd > original('stapler')[2]);
+      assert(dmg > original('stapler')![1]! && cd > original('stapler')![2]!);
       /* mugs found by the clerk are ordinary ones */
       assert.strictEqual(weaponLevel('mugs', 1), original('mugs'));
       test.reset(null, true);
@@ -2700,13 +2804,15 @@ const CHECKS = {
         assert.strictEqual(Object.keys(variants).length, 2, k);
         const { fields } = WEAPONS.WEAP[k],
           character = Object.keys(CAREER.CHARACTERS).find((c) => CAREER.CHARACTERS[c].w === k);
-        for (const [id, { times = {}, plus = {} }] of Object.entries(variants)) {
+        for (const [id, { times = {}, plus = {} }] of Object.entries(
+          variants as Record<VariantId, Variant>,
+        )) {
           for (const field of Object.keys({ ...times, ...plus }))
             assert(fields.includes(field), id);
           Object.assign(S, { character, day: 0, place: 'office', upgrades: {} });
           S.variants = { owned: [id], chosen: { [k]: id } };
           test.reset();
-          assert.strictEqual(variantOf(k), variants[id], id);
+          assert.strictEqual(variantOf(k), (variants as Record<VariantId, Variant>)[id], id);
           for (let level = 1; level <= 6; level++) {
             const values = weaponLevel(k, level);
             fields.forEach((field, i) => {
@@ -2739,11 +2845,11 @@ const CHECKS = {
                 'swings',
                 'bells',
                 'beams',
-              ],
+              ] as const,
               made = lists.reduce((n, list) => n + game[list].length, game.gusts.length);
             assert(k === 'mugs' ? game.p.spin > 0 : k === 'laser' ? game.p.las > 0 : made > 0, id);
             draw(1);
-            for (const language in LANGUAGES) {
+            for (const language of Object.keys(LANGUAGES)) {
               setLanguage(language);
               const list = variantChanges(k, id),
                 text = [explain(k), weaponRows(k), ...list.map((o) => o.text)].join();
@@ -2762,12 +2868,12 @@ const CHECKS = {
     }
   },
   'Level up: every level states exactly what changes about the weapon'() {
-    const list = (k, level) =>
+    const list = (k: WeaponId, level: number) =>
       weaponChanges(k, level).map((o) => (o.good ? 'good ' : 'bad ') + o.text);
     try {
-      for (const language in LANGUAGES) {
+      for (const language of Object.keys(LANGUAGES)) {
         setLanguage(language);
-        for (const k in WEAPONS.WEAP)
+        for (const k of Object.keys(WEAPONS.WEAP))
           for (let level = 1; level <= 5; level++) {
             const text = list(k, level).join();
             assert.match(text, /good /, `${language} ${k} ${level}`);
@@ -2775,7 +2881,7 @@ const CHECKS = {
           }
         /* The texts of the gear state the same percentages that apply */
         for (const [k, { gives, top }] of Object.entries(WEAPONS.PASS))
-          for (const n of [...Object.values(gives), ...Object.values(top || {})])
+          for (const n of [...Object.values(gives!), ...Object.values(top || {})])
             if (Math.abs(n) > 1)
               assert.match(LANGUAGES[language].gear[k].text, new RegExp(`\\b${Math.abs(n)}\\b`), k);
       }
@@ -2798,15 +2904,15 @@ const CHECKS = {
   },
   'Characters: their traits take effect during the run'() {
     Object.assign(test.S, { day: 0, place: 'office', achievements: [], upgrades: {} });
-    const idle = () => [0, 0];
+    const idle = (): Direction => [0, 0];
     idle.manual = true;
     test.bot(idle);
     /* Healing and experience in one time step, damage of a hit, reshuffles and pay */
-    const measure = (character) => {
+    const measure = (character: CharacterId) => {
       test.S.character = character;
       test.reset();
       const p = test.s.p,
-        r = { rolls: test.rolls };
+        r = { rolls: test.rolls, heal: 0, xp: 0, damage: 0, range: 0, pay: 0 };
       p.hp = 10;
       p.need = 1e6;
       p.cd[CAREER.CHARACTERS[character].w] = 1e6;
@@ -2835,17 +2941,17 @@ const CHECKS = {
     assert.strictEqual(measure('accountant').pay, hero.pay * 1.25);
   },
   'Achievements: "Team spirit" needs the first four characters, "Company outing" all of them'() {
-    const win = (character, winners) => {
+    const win = (character: CharacterId, winners: CharacterId[]) => {
       Object.assign(test.S, { character, day: 0, place: 'office', winners, achievements: [] });
       test.reset();
       test.finish(true);
-      return ['team', 'allstaff'].filter((k) => test.S.achievements.includes(k));
+      return (['team', 'allstaff'] as const).filter((k) => test.S.achievements.includes(k));
     };
     const all = Object.keys(CAREER.CHARACTERS);
     assert.deepStrictEqual(win('it', ['hero', 'intern', 'janitor']), ['team']);
     assert.deepStrictEqual(win('barista', ['hero', 'intern', 'janitor']), []);
-    assert.deepStrictEqual(win(all.at(-1), all.slice(0, -1)), ['team', 'allstaff']);
-    assert.deepStrictEqual(win(all.at(-1), all.slice(0, -2)), ['team']);
+    assert.deepStrictEqual(win(all.at(-1)!, all.slice(0, -1)), ['team', 'allstaff']);
+    assert.deepStrictEqual(win(all.at(-1)!, all.slice(0, -2)), ['team']);
     /* anyone who already earned the achievement with fewer characters keeps it */
     const saved = JSON.stringify({ achievements: ['allstaff'], winners: ['hero'] });
     assert.deepStrictEqual(loadSave({ [SAVE_KEY]: saved }).achievements, ['allstaff']);
@@ -2856,14 +2962,14 @@ const CHECKS = {
   },
   'Shop: thermos flask, name tag, training course and dismissal protection take effect per level'() {
     /* Healing, experience, pickup range and pause after a hit */
-    const measure = (upgrades) => {
+    const measure = (upgrades: Career['upgrades']) => {
       const p = startIdle();
       test.S.upgrades = upgrades;
       p.mh = 200;
       p.hp = 100;
       test.update(0.1);
       const heal = (p.hp - 100) / 0.1;
-      const gem = (x) => ({ x, y: 0, v: 100, k: 'clip3', go: 0, t: 0 });
+      const gem = (x: number) => ({ x, y: 0, v: 100, k: 'clip3', go: 0, t: 0 });
       game.gems = [gem(0)];
       test.update(0.001);
       const { xp } = p;
@@ -2871,14 +2977,14 @@ const CHECKS = {
       for (let go = 1; go; reach++) {
         game.gems = [gem(reach)];
         test.update(0.0001);
-        ({ go } = game.gems[0]);
+        ({ go } = game.gems[0]!);
       }
       p.inv = 0;
       hurt(1);
       return { heal, xp, reach, pause: p.inv };
     };
     const without = measure({}),
-      near = (a, b, tolerance = 0.01) =>
+      near = (a: number, b: number, tolerance = 0.01) =>
         assert(Math.abs(a - b) < tolerance, `${a} instead of ${b}`);
     for (const n of [1, 10]) {
       near(measure({ thermos: n }).heal, without.heal + 0.05 * n);
@@ -2888,33 +2994,38 @@ const CHECKS = {
     }
   },
   'Shop: the upgrades for weapons take effect per level, but not in the daily shift'() {
-    const EFFECTS = {
-      penny: [critChance, (n) => BASE.crit + 0.3 * n],
-      emphasis: [critDamage, (n) => BASE.critDmg + 2 * n],
-      rhetoric: [bossFactor, (n) => 1 + 0.01 * n],
-      extension: [durationFactor, (n) => 1 + 0.02 * n],
-      elbows: [pushFactor, (n) => 1 + 0.03 * n],
-      floorplan: [rangeFactor, (n) => 1 + 0.005 * n],
-      binder: [mulC, (n) => 1 - 0.003 * n],
+    const EFFECTS: Record<string, [() => number, (n: number) => number]> = {
+      penny: [critChance, (n: number) => BASE.crit + 0.3 * n],
+      emphasis: [critDamage, (n: number) => BASE.critDmg + 2 * n],
+      rhetoric: [bossFactor, (n: number) => 1 + 0.01 * n],
+      extension: [durationFactor, (n: number) => 1 + 0.02 * n],
+      elbows: [pushFactor, (n: number) => 1 + 0.03 * n],
+      floorplan: [rangeFactor, (n: number) => 1 + 0.005 * n],
+      binder: [mulC, (n: number) => 1 - 0.003 * n],
     };
     for (const [k, [value, expected]] of Object.entries(EFFECTS))
       for (const n of [0, 1, 10]) {
         startAs('hero', { upgrades: { [k]: n } });
-        assert(Math.abs(value() - expected(n)) < 1e-9, `${k} ${n}: ${value()}`);
+        assert(Math.abs(value!() - expected!(n)) < 1e-9, `${k} ${n}: ${value!()}`);
         startAs('hero', { upgrades: { [k]: n } }, day(2027, 3, 3));
-        assert.strictEqual(value(), expected(0), k + ' daily shift');
+        assert.strictEqual(value!(), expected!(0), k + ' daily shift');
       }
     Object.assign(test.S, { upgrades: {} });
   },
   'Shop: with the requisition slip only the 12:00 boss leaves more material, once per day'() {
     const { S } = test,
-      bosses = { printer: 'printer', meeting: 'meeting' };
-    const found = (requisition, keys, shift, marathon) => {
+      bosses: Record<string, FoeId> = { printer: 'printer', meeting: 'meeting' };
+    const found = (
+      requisition: number,
+      keys: BossRole[],
+      shift?: Shift | null,
+      marathon?: boolean,
+    ) => {
       startAs('hero', { upgrades: { requisition } }, shift);
       if (marathon) test.reset(null, true);
       S.materials = {};
       game.p.w = {};
-      for (const k of keys) hit(spawn(bosses[k], 300, 0), 1e6, 'mail');
+      for (const k of keys) hit(spawn(bosses[k]!, 300, 0), 1e6, 'mail');
       step();
       return S.materials.clips || 0;
     };
@@ -2929,7 +3040,7 @@ const CHECKS = {
     Object.assign(S, { materials: {}, upgrades: {} });
   },
   'Shop: below 30% health the thermos flask heals twice as much'() {
-    const heal = (thermos, hp) => {
+    const heal = (thermos: number, hp: number) => {
       const p = startIdle();
       test.S.upgrades = { thermos };
       p.mh = 100;
@@ -2940,11 +3051,11 @@ const CHECKS = {
     for (const [hp, factor] of [
       [29, 2],
       [31, 1],
-    ])
-      assert(Math.abs(heal(10, hp) - heal(0, hp) - 0.5 * factor) < 0.001, hp);
+    ] as const)
+      assert(Math.abs(heal(10, hp!) - heal(0, hp!) - 0.5 * factor!) < 0.001, String(hp));
   },
   'Shop: with soft insoles the dodge roll recharges sooner, but not in the daily shift'() {
-    const wait = (insoles, shift) => {
+    const wait = (insoles: number, shift?: Shift | null) => {
       startIdle();
       test.S.upgrades = { insoles };
       test.reset(shift);
@@ -2953,7 +3064,7 @@ const CHECKS = {
       return game.p.rollWait;
     };
     const { every } = DAYS.ROLL,
-      near = (a, b) => assert(Math.abs(a - b) < 0.001, `${a} instead of ${b}`);
+      near = (a: number, b: number) => assert(Math.abs(a - b) < 0.001, `${a} instead of ${b}`);
     near(wait(0), every);
     near(wait(5), every * 0.9);
     near(wait(10), every * 0.8);
@@ -2961,7 +3072,7 @@ const CHECKS = {
   },
   'Shop: the finished training course gives four cards at every fifth level'() {
     /* Number of cards when reaching this level, also after dismissing one */
-    const cards = (course, level, shift) => {
+    const cards = (course: number, level: number, shift?: Shift | null) => {
       startIdle();
       test.S.upgrades = { course };
       test.reset(shift);
@@ -2981,7 +3092,7 @@ const CHECKS = {
     assert.strictEqual(cards(10, 5, day(2027, 3, 3)), 3);
   },
   'Shop: bought reshuffles and dismissals that are left pay €10 each after a win'() {
-    const pay = (upgrades, win, change = () => {}) => {
+    const pay = (upgrades: Career['upgrades'], win: boolean, change = () => {}) => {
       startAs('hero', { upgrades });
       change();
       const before = test.S.money;
@@ -3008,10 +3119,10 @@ const CHECKS = {
     assert.strictEqual(test.S.money, before);
   },
   'Shop: it shows what an upgrade gives now and at the next level'() {
-    const shown = (upgrades) => {
+    const shown = (upgrades: Career['upgrades']) => {
       Object.assign(test.S, { upgrades });
       test.office();
-      return document.getElementById('upgrades').innerHTML.replaceAll('\u00a0', ' ');
+      return document.getElementById('upgrades')!.innerHTML.replaceAll('\u00a0', ' ');
     };
     assert(!shown({}).includes('class="total"'));
     assert(shown({ glasses: 3 }).includes('Jetzt 6 %, danach 8 %<'));
@@ -3019,7 +3130,7 @@ const CHECKS = {
     assert(shown({ insoles: 10 }).includes('Jetzt 10 % (Rolle 20 %)<'));
   },
   'Shop: with meal vouchers sandwich and cake heal more, the cake lasts just as long'() {
-    const eat = (vouchers) => {
+    const eat = (vouchers: number) => {
       const p = startIdle();
       test.S.upgrades = { vouchers };
       p.hp = 100;
@@ -3033,13 +3144,13 @@ const CHECKS = {
     };
     const [bread, cake, used] = eat(0),
       more = eat(6);
-    assert(Math.abs(more[0] - bread * 1.3) < 0.01);
-    assert(Math.abs(more[1] - 0.15 - (cake - 0.15) * 1.3) < 0.01);
-    assert(Math.abs(more[2] - used) < 0.01);
+    assert(Math.abs(more[0]! - bread! * 1.3) < 0.01);
+    assert(Math.abs(more[1]! - 0.15 - (cake! - 0.15) * 1.3) < 0.01);
+    assert(Math.abs(more[2]! - used!) < 0.01);
   },
   'Shop: reserved desk and flexitime give a head start, but not in the daily shift'() {
     startIdle();
-    const start = (upgrades, shift) => {
+    const start = (upgrades: Career['upgrades'], shift?: Shift | null) => {
       test.S.upgrades = upgrades;
       test.reset(shift);
       return [game.p.w[game.character.w], test.s.state];
@@ -3053,8 +3164,9 @@ const CHECKS = {
     assert.deepStrictEqual(start({ regular: 1, flextime: 1 }, day(2027, 3, 3)), [1, 'play']);
   },
   'Offers: one card always improves something you carry, as long as that is possible'() {
-    const improving = () => test.deal.filter((o) => !o.x && (game.p.w[o.k] || game.p.p[o.k]));
-    const levelUp = (w, p = {}) => {
+    const improving = () =>
+      test.deal.filter((o) => !o.x && (game.p.w[o.k as WeaponId] || game.p.p[o.k as GearId]));
+    const levelUp = (w: Player['w'], p = {}) => {
       Object.assign(game.p, { w: { ...w }, p: { ...p }, xp: 1, need: 1 });
       step();
       assert.strictEqual(test.deal.length, 3);
@@ -3073,7 +3185,7 @@ const CHECKS = {
         game.vetoes = 1;
         game.banned = [];
         levelUp({ stapler: 1, mugs: 1 });
-        test.strike(test.deal.indexOf(improving()[0]));
+        test.strike(test.deal.indexOf(improving()[0]!));
         assert(improving().length > 0);
         game.banned = [];
         test.choose(0);
@@ -3090,21 +3202,21 @@ const CHECKS = {
   },
   'Offers: gear that promotes one of your weapons comes three times as often as other gear'() {
     startAs('hero', { achievements: Object.keys(CAREER.ACHIEVEMENTS) });
-    const count = {};
+    const count: Partial<Record<OfferId, number>> = {};
     let first = 0;
     /* Only the first card counts, the ones after it depend on what is already gone */
     for (let i = 0; i < 4000; i++) {
       Object.assign(game.p, { w: { stapler: 5 }, p: {}, xp: 1, need: 1 });
       step();
       const [o] = test.deal;
-      if (o.ps) {
-        count[o.k] = (count[o.k] || 0) + 1;
+      if (o!.ps) {
+        count[o!.k] = (count[o!.k] || 0) + 1;
         first++;
       }
       test.choose(0);
     }
     const others = Object.keys(WEAPONS.PASS).length - 1,
-      factor = count.caffeine / ((first - count.caffeine) / others);
+      factor = count.caffeine! / ((first - count.caffeine!) / others);
     assert(Math.abs(factor - MATCHING_GEAR) < 1, `${factor.toFixed(2)} times as often`);
   },
   'Packing list: weapons left at home are not offered, except in the daily shift'() {
@@ -3133,7 +3245,7 @@ const CHECKS = {
       assert.deepStrictEqual(game.banned, ['mugs', 'pen', 'bell'], 'marathon');
       /* the same offers in the daily shift with and without a list */
       const shift = day(2027, 3, 3);
-      const offers = (leftAtHome) => {
+      const offers = (leftAtHome: WeaponId[]) => {
         startAs('hero', { achievements, leftAtHome }, shift);
         assert.deepStrictEqual(game.banned, []);
         return Array.from({ length: 5 }, () => {
@@ -3154,7 +3266,7 @@ const CHECKS = {
       { max, keep } = WEAPONS.PACKING,
       locked = Object.values(WEAPONS.WEAP).filter((o) => o.requires),
       open = Object.keys(WEAPONS.WEAP).length - locked.length,
-      unlock = (n) =>
+      unlock = (n: number) =>
         Object.assign(S, {
           character: 'hero',
           leftAtHome: [],
@@ -3167,10 +3279,10 @@ const CHECKS = {
         [keep + 1, 1],
         [keep + max, max],
         [open + locked.length, max],
-      ]) {
-        unlock(n);
+      ] as const) {
+        unlock(n!);
         assert.strictEqual(homeLimit(), limit, n + ' weapons');
-        for (const k in WEAPONS.WEAP) togglePacked(k);
+        for (const k of Object.keys(WEAPONS.WEAP)) togglePacked(k);
         assert.strictEqual(leftAtHome().length, limit, n + ' weapons');
         assert(!leftAtHome().includes('stapler'));
       }
@@ -3182,19 +3294,19 @@ const CHECKS = {
       assert.deepStrictEqual(S.leftAtHome, []);
       /* another character brings the weapon along, with this one it stays at home again */
       unlock(open + locked.length);
-      const list = ['mugs', 'pen', 'bell'];
-      list.forEach(togglePacked);
+      const list = ['mugs', 'pen', 'bell'] as const;
+      list.forEach((k) => togglePacked(k));
       const other = Object.keys(CAREER.CHARACTERS).find((c) => CAREER.CHARACTERS[c].w === 'mugs');
-      S.character = other;
+      S.character = other!;
       assert.deepStrictEqual(leftAtHome(), ['pen', 'bell']);
       S.character = 'hero';
       assert.deepStrictEqual(leftAtHome(), list);
       /* unless a new entry needs the place */
-      S.character = other;
+      S.character = other!;
       assert(togglePacked('fan'));
       assert.deepStrictEqual(S.leftAtHome, ['pen', 'bell', 'fan']);
 
-      const load = (value) =>
+      const load = (value: unknown) =>
         loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, leftAtHome: value }) }).leftAtHome;
       assert.deepStrictEqual(load(['pen', 'gone', 7, 'mugs']), ['mugs', 'pen']);
       assert.strictEqual(load(Object.keys(WEAPONS.WEAP)).length, max);
@@ -3219,7 +3331,7 @@ const CHECKS = {
     /* more than bought is not possible */
     test.strike(1);
     assert.strictEqual(test.vetoes, 0);
-    const banned = [...game.banned];
+    const banned: OfferId[] = [...game.banned];
     assert.strictEqual(banned.length, 2);
     test.choose(0);
     for (let i = 0; i < 200; i++) {
@@ -3235,7 +3347,7 @@ const CHECKS = {
   'Dismissing: everyone may do it once a day, Veto does not count in the daily shift'() {
     startIdle();
     const shift = day(2027, 3, 3);
-    const strikes = (upgrades, d) => {
+    const strikes = (upgrades: Career['upgrades'], d?: Shift | null) => {
       test.S.upgrades = upgrades;
       test.reset(d);
       return test.vetoes;
@@ -3280,7 +3392,7 @@ const CHECKS = {
     const p = startAs('hero');
     p.hp = 0;
     test.finish(false);
-    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: storage[SAVE_KEY] }).rounds, [
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: storage[SAVE_KEY]! }).rounds, [
       {
         character: 'intern',
         place: 'server',
@@ -3333,7 +3445,7 @@ const CHECKS = {
     test.finish(true);
     const { total, daily, places } = statistics();
     assert.deepStrictEqual([total.rounds, daily, places], [0, { rounds: 1, wins: 1 }, []]);
-    assert.strictEqual(test.S.rounds[0].upgrades, 0);
+    assert.strictEqual(test.S.rounds[0]!.upgrades, 0);
   },
   'Statistics: unknown entries are dropped when loading, and so are the oldest runs'() {
     const good = {
@@ -3345,7 +3457,7 @@ const CHECKS = {
         won: true,
         daily: false,
       },
-      load = (rounds) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, rounds }) });
+      load = (rounds: unknown) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, rounds }) });
     const loaded = load([
       null,
       { ...good, character: 'x' },
@@ -3363,11 +3475,11 @@ const CHECKS = {
     startAs('hero').hp = 0;
     test.finish(false);
     assert.strictEqual(test.S.rounds.length, ROUND_LIMIT);
-    assert.strictEqual(test.S.rounds.at(-1).character, 'hero');
+    assert.strictEqual(test.S.rounds.at(-1)!.character, 'hero');
     test.S.rounds = [];
   },
   'Enemy overview: it lists exactly who appears on a floor, each with name, text and picture'() {
-    for (const place in DAYS.PLACES) {
+    for (const place of Object.keys(DAYS.PLACES)) {
       const listed = foesOf(place).map((o) => o.k),
         seen = new Set();
       startAs('hero', { place });
@@ -3375,7 +3487,7 @@ const CHECKS = {
         for (const boss of [{}, SECOND].map((turns) => bossAt(hour, place, turns)))
           if (boss === 'ceo') BOARD.members.forEach((k) => seen.add(k));
           else if (boss) seen.add(boss);
-        for (const k of DAYS.DAY[hour])
+        for (const k of DAYS.DAY[hour]!)
           for (let i = 0; i < 60; i++) {
             game.foes = [];
             game.lastSpawn = {};
@@ -3393,8 +3505,8 @@ const CHECKS = {
   'Enemy overview: defeats count per floor and are saved, copies do not count'() {
     test.S.defeated = loadSave({}).defeated;
     startAs('hero', { place: 'canteen' });
-    const defeat = (k, by) => hit(spawn(k, 500, 500, by), 1e9, 'stapler'),
-      entry = (place, k) => foesOf(place).find((o) => o.k === k);
+    const defeat = (k: FoeId, by?: Foe) => hit(spawn(k, 500, 500, by), 1e9, 'stapler'),
+      entry = (place: PlaceId, k: FoeId) => foesOf(place).find((o) => o.k === k);
     defeat('sneezer');
     defeat('sneezer');
     defeat('pea', spawn('waffle', 900, 900));
@@ -3406,12 +3518,12 @@ const CHECKS = {
     });
     /* known everywhere, but not defeated there yet */
     assert.deepStrictEqual(
-      [entry('office', 'sneezer').known, entry('office', 'sneezer').count],
+      [entry('office', 'sneezer')!.known, entry('office', 'sneezer')!.count],
       [true, 0],
     );
-    assert.strictEqual(entry('canteen', 'pea').known, false);
+    assert.strictEqual(entry('canteen', 'pea')!.known, false);
     test.finish(false);
-    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: storage[SAVE_KEY] }).defeated, {
+    assert.deepStrictEqual(loadSave({ [SAVE_KEY]: storage[SAVE_KEY]! }).defeated, {
       office: {},
       server: {},
       canteen: { sneezer: 2 },
@@ -3422,7 +3534,7 @@ const CHECKS = {
     });
   },
   'Enemy overview: unknown and broken entries are dropped when loading'() {
-    const load = (defeated) =>
+    const load = (defeated: unknown) =>
         loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, defeated }) }).defeated,
       empty = load(undefined);
     assert.deepStrictEqual(
@@ -3437,7 +3549,7 @@ const CHECKS = {
   },
   'Stress: A win unlocks the next level on this floor only, up to the last one'() {
     const { S } = test,
-      win = (place, stress, shift) => {
+      win = (place: PlaceId, stress: number, shift?: Shift | null) => {
         startAs('hero', { place, stress, achievements: [...S.achievements] }, shift);
         test.finish(true);
       };
@@ -3472,7 +3584,7 @@ const CHECKS = {
     const highest = DAYS.STRESS.length,
       { dm, hp } = DAYS.STRESS_RISE,
       places = Object.keys(DAYS.PLACES);
-    const at = (place, stress) => {
+    const at = (place: PlaceId, stress: number) => {
       const p = startAs('hero', { place, stress, maxStress: { [place]: highest }, money: 0 });
       p.w = {};
       p.hp = 50;
@@ -3492,7 +3604,8 @@ const CHECKS = {
       test.finish(true);
       return { heal, damage, wait, note, boss, money: game.paid };
     };
-    const close = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max(1, b), `${a} instead of ${b}`);
+    const close = (a: number, b: number) =>
+      assert(Math.abs(a - b) < 1e-6 * Math.max(1, b), `${a} instead of ${b}`);
     for (const place of places) {
       const base = at(place, 0);
       for (let n = 1; n <= highest; n++) {
@@ -3500,7 +3613,7 @@ const CHECKS = {
         close(now.damage, base.damage * (1 + n * dm));
         close(now.note, base.note * (1 + n * hp));
         /* the same as without stress */
-        for (const k of ['boss', 'heal', 'wait']) close(now[k], base[k]);
+        for (const k of ['boss', 'heal', 'wait'] as const) close(now[k], base[k]);
         /* both are rounded, and the factor makes the difference of the first one bigger */
         const factor = 1 + n * DAYS.STRESS_PAY;
         assert(Math.abs(now.money - base.money * factor) <= (1 + factor) / 2, 'pay ' + n);
@@ -3510,15 +3623,15 @@ const CHECKS = {
   },
   'Stress: The texts name the sum of all levels, and special levels say what they bring'() {
     const { dm, hp } = DAYS.STRESS_RISE,
-      rise = (n) => texts.stress.rise(Math.round(n * dm * 100), Math.round(n * hp * 100));
+      rise = (n: number) => texts.stress.rise(Math.round(n * dm * 100), Math.round(n * hp * 100));
     let special = 0;
     for (const [i, { k, ...values }] of DAYS.STRESS.entries()) {
       const isSpecial = Object.keys(values).length > 0,
         text = drawback(i + 1);
       assert(text.startsWith(rise(i + 1)), text);
       assert.strictEqual(text.length > rise(i + 1).length, isSpecial, k);
-      assert.strictEqual(!!texts.stress.levels[k].text, isSpecial, k);
-      special += isSpecial;
+      assert.strictEqual(!!(texts.stress.levels[k] as { text?: string }).text, isSpecial, k);
+      special += +isSpecial;
       game.stress = i + 1;
       const status = stressStatus();
       /* the sum only once, and one sentence or more for every special level so far */
@@ -3556,7 +3669,7 @@ const CHECKS = {
           assert.strictEqual(bosses.length, count, [place, stress, m].join(' '));
           if (count === 1 || m < 8) continue;
           const extra = bosses.find((e) => e !== game.boss && !e.board);
-          hit(extra, 1e9);
+          hit(extra!, 1e9);
           assert.strictEqual(game.won, false);
           assert(game.boss && !game.boss.dead);
           const main = game.boss.board?.members || [game.boss];
@@ -3571,34 +3684,34 @@ const CHECKS = {
   'Stress 6: every minute an elite enemy comes and leaves one material behind'() {
     const { S } = test,
       { hp, size, dm, never } = DAYS.ELITE,
-      { elite: every } = DAYS.STRESS[5];
+      { elite: every } = DAYS.STRESS[5]!;
     for (const [stress, count] of [
       [5, 0],
       [6, 1],
-    ]) {
+    ] as const) {
       startAs('hero', { stress, maxStress: { office: 8 }, materials: {} });
       game.p.w = {};
       game.p.inv = game.p.need = 1e9;
       const elites = () => game.foes.filter((e) => e.elite);
-      for (let i = 0; i < every * 30 - 30; i++) test.update(1 / 30);
+      for (let i = 0; i < every! * 30 - 30; i++) test.update(1 / 30);
       assert.strictEqual(elites().length, 0);
       for (let i = 0; i < 60; i++) test.update(1 / 30);
       assert.strictEqual(elites().length, count);
       if (!count) continue;
       const [e] = elites();
-      assert(!e.f.boss && !never.includes(e.role));
-      assert(Math.abs(e.r - e.f.r * size) < 1e-9);
+      assert(!e!.f.boss && !never.includes(e!.role));
+      assert(Math.abs(e!.r - e!.f.r * size) < 1e-9);
       /* bigger damage than the same enemy without the rim */
-      game.foes = [e];
+      game.foes = [e!];
       const lost = [true, false].map((elite) => {
-        Object.assign(e, { elite, x: game.p.x, y: game.p.y });
+        Object.assign(e!, { elite, x: game.p.x, y: game.p.y });
         Object.assign(game.p, { inv: 0, hp: 100 });
         step();
         return 100 - game.p.hp;
       });
-      assert(Math.abs(lost[0] / lost[1] - dm) < 0.01);
-      e.elite = true;
-      hit(e, 1e9);
+      assert(Math.abs(lost[0]! / lost[1]! - dm) < 0.01);
+      e!.elite = true;
+      hit(e!, 1e9);
       step();
       assert.strictEqual(S.materials.clips, 1);
       /* health: several times as much as an ordinary one at the same time */
@@ -3610,7 +3723,7 @@ const CHECKS = {
       /* drives others on */
       const slow = spawn('binder', strong.x + 100, strong.y);
       step();
-      assert(slow.haste > 0);
+      assert((slow.haste || 0) > 0);
       /* nothing in overtime */
       game.won = true;
       hit(strong, 1e9);
@@ -3620,7 +3733,7 @@ const CHECKS = {
     Object.assign(S, { stress: 0, maxStress: {}, materials: {} });
   },
   'Stress 10: waves of enemies come twice as often'() {
-    const pause = (stress) => {
+    const pause = (stress: number) => {
       startAs('hero', { stress, maxStress: { office: 10 } });
       game.rushT = 0;
       step();
@@ -3638,7 +3751,7 @@ const CHECKS = {
         const off = Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
         assert(off > RING_HALF - 1e-9, 'gap');
       }
-    const letters = (place, k, stress, health) => {
+    const letters = (place: PlaceId, k: FoeId, stress: number, health: number) => {
       startAs('hero', { stress, place, maxStress: { [place]: 8 } });
       Object.assign(game.p, { w: {}, inv: 1e9 });
       const e = spawn(k, 400, 0);
@@ -3652,7 +3765,7 @@ const CHECKS = {
         if (game.bad.length > before) seen++;
       }
       assert(game.bad.every((b) => b.k === 'notice'));
-      return [seen, warned >= warn * 30 - 2];
+      return [seen, warned >= warn * 30 - 2] as const;
     };
     assert.deepStrictEqual(letters('office', 'manager', 7, 0.4), [0, false]);
     assert.deepStrictEqual(letters('office', 'manager', 8, 0.8), [0, false]);
@@ -3666,7 +3779,7 @@ const CHECKS = {
   'Marathon: every boss once, on its own floor, without reinforcements, and only the last one wins'() {
     const before = structuredClone(test.S),
       { S } = test;
-    const idle = () => [0, 0];
+    const idle = (): Direction => [0, 0];
     idle.manual = true;
     test.bot(idle);
     Object.assign(S, {
@@ -3683,7 +3796,7 @@ const CHECKS = {
       marathon: null,
     });
     /* lets time pass until the condition applies, without taking damage or stopping at a selection */
-    const until = (done) => {
+    const until = (done: () => boolean) => {
       for (let i = 0; i < 3000 && !done(); i++) {
         if (test.s.state === 'level') test.decline();
         test.s.p.inv = 9;
@@ -3697,51 +3810,51 @@ const CHECKS = {
     test.reset(null, true);
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
-      until(() => test.s.boss);
+      until(() => !!test.s.boss);
       const { boss, place, marathon } = test.s;
-      met.push({ k: boss.k, place });
-      assert.strictEqual(marathon.beaten, i);
-      assert.strictEqual(boss.mh, FOE[boss.k].hp * MARATHON.hp, boss.k);
+      met.push({ k: boss!.k, place });
+      assert.strictEqual(marathon!.beaten, i);
+      assert.strictEqual(boss!.mh, FOE[boss!.k].hp * MARATHON.hp, boss!.k);
       assert.strictEqual(test.s.won, false);
       if (i < 1) {
         until(() => test.s.T > 60);
         assert.deepStrictEqual(
           test.s.foes.map((e) => e.k),
-          [boss.k],
+          [boss!.k],
           'nobody else comes',
         );
       }
-      until(() => boss.k !== 'ceo' || boss.board);
-      for (const e of boss.board?.members || [boss]) hit(e, 1e9);
-      if (boss.k === 'consultancy') {
-        until(() => boss.firm);
-        for (const e of boss.firm.members) hit(e, 1e9);
+      until(() => !!(boss!.k !== 'ceo' || boss!.board));
+      for (const e of boss!.board?.members || [boss]) hit(e!, 1e9);
+      if (boss!.k === 'consultancy') {
+        until(() => !!boss!.firm);
+        for (const e of boss!.firm!.members) hit(e, 1e9);
       }
       /* the boss gets out of the company car and has to be defeated on foot too */
-      if (boss.k === 'companycar') {
-        until(() => boss.foot);
-        hit(boss, 1e9);
+      if (boss!.k === 'companycar') {
+        until(() => !!boss!.foot);
+        hit(boss!, 1e9);
       }
-      until(() => test.s.marathon.beaten === i + 1);
+      until(() => test.s.marathon!.beaten === i + 1);
     }
     assert.deepStrictEqual(met, MARATHON_BOSSES);
     until(() => test.s.state === 'end');
     assert(test.s.won);
-    assert.strictEqual(S.marathon.beaten, n);
+    assert.strictEqual(S.marathon!.beaten, n);
     assert(S.achievements.includes('marathon'));
     /* it is no workday */
     assert.deepStrictEqual([S.rounds, S.maxStress.canteen], [[], 3]);
     assert(!S.achievements.some((k) => ['noon', 'quarter', 'executive', 'canteen'].includes(k)));
     /* a worse one does not replace the best one, a faster one does */
-    const best = S.marathon.t;
+    const best = S.marathon!.t;
     for (const [beaten, t, kept] of [
       [3, 10, best],
       [n, best + 1, best],
       [n, best - 1, best - 1],
     ]) {
       test.reset(null, true);
-      test.s.marathon.beaten = beaten;
-      test.at(t);
+      test.s.marathon!.beaten = beaten!;
+      test.at(t!);
       test.finish(beaten === n);
       assert.deepStrictEqual(S.marathon, { beaten: n, t: kept });
     }
@@ -3765,7 +3878,7 @@ const CHECKS = {
     assert.strictEqual(test.s.gems.filter((q) => q.v).length, 0);
     const { lv, xp } = test.s.p,
       { boss, place } = test.s;
-    hit(boss, 1e9);
+    hit(boss!, 1e9);
     spawn('binder', 500, 500);
     step();
     step();
@@ -3778,11 +3891,11 @@ const CHECKS = {
       step();
     }
     assert.deepStrictEqual([test.s.boss.k, test.s.place], ['coffeemaker', place]);
-    assert.strictEqual(gained(), boss.f.xp);
+    assert.strictEqual(gained(), boss!.f.xp);
     hit(test.s.boss, 1e9);
     while (test.s.place === place) step();
     assert.strictEqual(liftDoors(), 1);
-    assert.strictEqual(gained(), boss.f.xp * 2);
+    assert.strictEqual(gained(), boss!.f.xp * 2);
     assert.deepStrictEqual(
       test.s.gems.filter((q) => q.k === 'parcel'),
       [],
@@ -3792,7 +3905,7 @@ const CHECKS = {
   'Performance target: the stake is gone at the start and only comes back doubled after a win'() {
     const { S } = test;
     /* The pay interferes with the calculation, so only the difference to the same run without a target counts */
-    const money = (goal, win) => {
+    const money = (goal: Goal | null, win: boolean) => {
       Object.assign(S, { money: 1000, goal });
       startIdle();
       const start = S.money;
@@ -3802,13 +3915,13 @@ const CHECKS = {
     };
     const [, lost] = money(null, false),
       [, won] = money(null, true);
-    const goal = { k: 'weapons', stake: 250 };
-    assert.deepStrictEqual(money(goal, false), [750, lost - 250]);
-    assert.deepStrictEqual(money(goal, true), [750, won + 250]);
+    const goal: Goal = { k: 'weapons', stake: 250 };
+    assert.deepStrictEqual(money(goal, false), [750, lost! - 250]);
+    assert.deepStrictEqual(money(goal, true), [750, won! + 250]);
 
     /* Overtime does not settle again and can no longer spoil anything */
     test.finish(false);
-    assert.strictEqual(S.money, won + 250);
+    assert.strictEqual(S.money, won! + 250);
     /* only agreed for one day */
     startIdle();
     assert.strictEqual(game.goal, null);
@@ -3822,15 +3935,15 @@ const CHECKS = {
   },
   'Performance target: every target can be hit and missed'() {
     const { S } = test;
-    const outcome = (k, change) => {
+    const outcome = (k: GoalId, change: (p: Player) => unknown) => {
       Object.assign(S, { money: 1000, goal: { k, stake: 100 } });
       const p = startIdle();
       change(p);
       test.update(1 / 30);
       test.finish(true);
-      return game.goal.status;
+      return game.goal!.status;
     };
-    const many = (n, level) =>
+    const many = (n: number, level: number) =>
       Object.fromEntries(
         Object.keys(WEAPONS.WEAP)
           .slice(0, n)
@@ -3838,13 +3951,17 @@ const CHECKS = {
       );
     const { limit } = GOALS.early;
     for (const [k, reach, miss] of [
-      ['weapons', (p) => (p.w = many(2, 6)), (p) => (p.w = many(3, 1))],
-      ['weapons', (p) => (p.p = { fruit: 3, magnet: 1 }), (p) => (p.p = { fruit: 5 })],
-      ['gear', (p) => (p.p = { fruit: 1 }), (p) => (p.p = { fruit: 2 })],
-      ['health', (p) => (p.hp = p.mh * 0.76), (p) => (p.hp = p.mh * 0.74)],
+      ['weapons', (p: Player) => (p.w = many(2, 6)), (p: Player) => (p.w = many(3, 1))],
+      [
+        'weapons',
+        (p: Player) => (p.p = { fruit: 3, magnet: 1 }),
+        (p: Player) => (p.p = { fruit: 5 }),
+      ],
+      ['gear', (p: Player) => (p.p = { fruit: 1 }), (p: Player) => (p.p = { fruit: 2 })],
+      ['health', (p: Player) => (p.hp = p.mh * 0.76), (p: Player) => (p.hp = p.mh * 0.74)],
       ['early', () => (game.T = limit - 1), () => (game.T = limit)],
-      ['promotions', (p) => (p.w = many(4, 6)), (p) => (p.w = many(3, 6))],
-    ]) {
+      ['promotions', (p: Player) => (p.w = many(4, 6)), (p: Player) => (p.w = many(3, 6))],
+    ] as const) {
       assert.strictEqual(outcome(k, reach), 'done', k);
       assert.strictEqual(outcome(k, miss), 'failed', k);
     }
@@ -3854,7 +3971,7 @@ const CHECKS = {
     startAs('hero', { money: 1000, day: 3, goal: { k: 'weapons', stake: 100 } });
     game.p.p = { fruit: 1, magnet: 1, caffeine: 1 };
     test.update(1 / 30);
-    assert.strictEqual(game.goal.status, 'open');
+    assert.strictEqual(game.goal!.status, 'open');
     assert(!goalText('weapons', CAREER.CHARACTERS.hero, DAYS.DAY_TYPES[3]).includes('2'));
   },
   'Performance target: once missed stays missed, after the final boss nothing can go wrong any more'() {
@@ -3867,7 +3984,7 @@ const CHECKS = {
       test.update(1 / 30);
       p.hp = p.mh;
       test.finish(true);
-      assert.strictEqual(game.goal.status, won ? 'done' : 'failed');
+      assert.strictEqual(game.goal!.status, won ? 'done' : 'failed');
     }
   },
   'Performance target: the daily shift and too little money cost no stake'() {
@@ -3880,7 +3997,8 @@ const CHECKS = {
     startIdle();
     assert.deepStrictEqual([S.money, game.goal], [499, null]);
 
-    const load = (goal) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, goal }) }).goal;
+    const load = (goal: unknown) =>
+      loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, goal }) }).goal;
     assert.deepStrictEqual(load(goal), goal);
     for (const bad of [{ k: 'toString', stake: 100 }, { k: 'early', stake: -100 }, 'early'])
       assert.strictEqual(load(bad), null);
@@ -3888,13 +4006,13 @@ const CHECKS = {
   },
   'New enemies: thief and copier appear one at a time and with a pause, otherwise a sticky note comes'() {
     startIdle();
-    for (const k of ['thief', 'copier']) {
+    for (const k of ['thief', 'copier'] as const) {
       const first = spawn(k, 900, 900);
       assert.strictEqual(first.k, k);
       assert.strictEqual(spawn(k, 900, 900).k, 'note');
       hit(first, 1e9);
       assert.strictEqual(spawn(k, 900, 900).k, 'note');
-      game.T += FOE[k].pause;
+      game.T += FOE[k].pause!;
       assert.strictEqual(spawn(k, 900, 900).k, k);
     }
   },
@@ -3902,7 +4020,7 @@ const CHECKS = {
     const everywhere =
       'consultant chatterbox sneezer micromanager racer auditor council report'.split(' ');
     /* others who stand in for these, without the same values */
-    const others = {
+    const others: Partial<Record<FoeId, FoeId[]>> = {
       report: ['drive', 'tureen'],
       birthday: ['sysadmin', 'queuejumper', 'chatterbox'],
     };
@@ -3912,11 +4030,11 @@ const CHECKS = {
       ['mailroom', 'pigeon', 'stamp'],
       ['archive', 'mouse', 'indexcard'],
       ['executive', 'piggybank', 'card'],
-    ]) {
+    ] as const) {
       startIdle();
       game.place = place;
-      for (const k of new Set([...DAYS.DAY.flat(), 'mini'])) {
-        const seen = new Set();
+      for (const k of new Set<FoeId>([...DAYS.DAY.flat(), 'mini'])) {
+        const seen = new Set<FoeId>();
         for (let i = 0; i < 80; i++) {
           game.lastSpawn = {};
           game.foes = [];
@@ -3939,7 +4057,7 @@ const CHECKS = {
   'Canteen: cake and menu board fall apart into pieces of their own, the tureen leaves soup'() {
     startIdle();
     game.place = 'canteen';
-    const kinds = (list) => [...new Set(list.map((o) => o.k))];
+    const kinds = (list: { k: string }[]) => [...new Set(list.map((o) => o.k))];
     hit(spawn('menu', 600, 0), 1e9);
     assert.deepStrictEqual(kinds(game.bad), ['price']);
     hit(spawn('gateau', 600, 0), 1e9);
@@ -3947,13 +4065,13 @@ const CHECKS = {
     assert.strictEqual(game.soup.length, 0);
     hit(spawn('tureen', 600, 0), 1e9);
     const [q] = game.soup;
-    assert.deepStrictEqual([q.x, q.y, q.r, q.water], [600, 0, FOE.tureen.spill, false]);
+    assert.deepStrictEqual([q!.x, q!.y, q!.r, q!.water], [600, 0, FOE.tureen.spill, false]);
     run(5.1);
     assert.strictEqual(game.soup.length, 0);
   },
   'Server room: counterparts behave like the original'() {
     startIdle();
-    const kinds = (list) => [...new Set(list.map((o) => o.k))];
+    const kinds = (list: { k: string }[]) => [...new Set(list.map((o) => o.k))];
     spawn('router', 300, 0);
     run(2.5);
     assert.deepStrictEqual(kinds(game.bad), ['ring']);
@@ -3977,7 +4095,7 @@ const CHECKS = {
   },
   'Daily shift: enemies only bring points until 17:00, bosses and a quick win also later'() {
     startIdle();
-    const points = (T) => {
+    const points = (T: number) => {
       game.T = T;
       hit(spawn('note', 900, 900), 1e9);
       const { countedKills: kills, bonus } = game;
@@ -3987,12 +4105,12 @@ const CHECKS = {
     assert.deepStrictEqual(points(CLOSING - 1), [1, (CLOSING - 1) * 10 + 1]);
     assert.deepStrictEqual(points(CLOSING), [2, CLOSING * 10 + 1]);
     assert.deepStrictEqual(points(CLOSING + 100), [3, CLOSING * 10 + 1]);
-    const at = (time) => dailyPoints({ time, kills: 0, bonus: 0, won: true });
+    const at = (time: number) => dailyPoints({ time, kills: 0, bonus: 0, won: true });
     assert.strictEqual(at(500) - at(510), 100);
   },
   'Leaderboard: the service accepts the conditions of every shift and every suggested name'() {
-    for (const character in CAREER.CHARACTERS)
-      for (const place in DAYS.PLACES)
+    for (const character of Object.keys(CAREER.CHARACTERS))
+      for (const place of Object.keys(DAYS.PLACES))
         for (let day = 0; day < DAYS.REGULAR_DAYS; day++)
           checkConditions(conditions({ character, place, day }));
     for (const { ranking } of Object.values(LANGUAGES))
@@ -4055,8 +4173,8 @@ const CHECKS = {
     );
     /* the next thief leaves the returned experience alone */
     game.gems = back;
-    game.T += FOE.thief.pause;
-    const next = spawn('thief', back[0].x + 5, back[0].y);
+    game.T += FOE.thief.pause!;
+    const next = spawn('thief', back[0]!.x + 5, back[0]!.y);
     run(1);
     assert.strictEqual(next.loot.length, 0);
   },
@@ -4116,14 +4234,14 @@ const CHECKS = {
       step();
     }
     assert.strictEqual(game.clouds.length, 1);
-    assert(Math.abs(game.clouds[0].x - (x - SNEEZE.ahead)) < 1);
+    assert(Math.abs(game.clouds[0]!.x - (x - SNEEZE.ahead)) < 1);
     run(0.5);
     assert.strictEqual(p.hits, 0);
     assert(binder.hp < binder.mh);
     assert.deepStrictEqual([e.hp, boss.hp], [e.mh, boss.mh]);
     /* Whoever walks into it is */
     game.foes = [];
-    Object.assign(p, { x: game.clouds[0].x, y: game.clouds[0].y });
+    Object.assign(p, { x: game.clouds[0]!.x, y: game.clouds[0]!.y });
     step();
     assert.strictEqual(p.hits, 1);
     run(SNEEZE.last);
@@ -4141,7 +4259,7 @@ const CHECKS = {
         p.w = {};
         return (10 - p.cd.punch) * 30;
       },
-      near = (a, b) => assert(Math.abs(a - b) < 1e-6, `${a} instead of ${b}`);
+      near = (a: number, b: number) => assert(Math.abs(a - b) < 1e-6, `${a} instead of ${b}`);
     near(loaded(), GAZE.reload);
     /* two do not slow you down more than one */
     const second = spawn('micromanager', -200, 0);
@@ -4163,7 +4281,7 @@ const CHECKS = {
     for (const place of Object.keys(DAYS.PLACES)) {
       startIdle();
       game.place = place;
-      for (const k of ['sneezer', 'micromanager']) {
+      for (const k of ['sneezer', 'micromanager'] as const) {
         assert(DAYS.DAY.some((kinds) => kinds.includes(k)));
         assert.deepStrictEqual([spawn(k).k, spawn(k).k], [k, k]);
         assert.notStrictEqual(spawn(k).k, k);
@@ -4172,10 +4290,12 @@ const CHECKS = {
   },
   'Colleagues of one floor: everyone else appears everywhere, those three only at home'() {
     const homes = { birthday: 'office', sysadmin: 'server', queuejumper: 'canteen' },
-      listed = (place) => foesOf(place).map((o) => o.k);
-    for (const place in DAYS.PLACES) {
-      for (const k of ['racer', 'auditor', 'council']) assert(listed(place).includes(k), k);
-      for (const k in homes) assert.strictEqual(listed(place).includes(k), homes[k] === place, k);
+      listed = (place: PlaceId) => foesOf(place).map((o) => o.k);
+    for (const place of Object.keys(DAYS.PLACES)) {
+      for (const k of ['racer', 'auditor', 'council'] as const)
+        assert(listed(place).includes(k), k);
+      for (const k of Object.keys(homes))
+        assert.strictEqual(listed(place).includes(k), homes[k] === place, k);
     }
   },
   'Internship report: every hit makes it smaller and faster'() {
@@ -4202,19 +4322,19 @@ const CHECKS = {
     const e = spawn('racer', 300, 0);
     e.act = 0;
     step();
-    assert(e.windup > 0);
+    assert((e.windup || 0) > 0);
     p.y = 400;
     run(RACE.warn + 0.1);
-    assert(e.race > 0 && Math.abs(e.y) < 1);
+    assert((e.race as number) > 0 && Math.abs(e.y) < 1);
     assert(e.x > 300, 'does not take a run-up');
     /* the table is at the left */
     const { x } = e;
     game.blocks = [];
     game.tapes = [{ x: x - 120, y: 60, w: 5, h: 120, upright: true, warn: 0, t: 9 }];
     run(0.6);
-    assert(Math.cos(e.ang) > 0.99 && e.x > x - 120, 'does not bounce off');
+    assert(Math.cos(e.ang!) > 0.99 && e.x > x - 120, 'does not bounce off');
     run(RACE.last);
-    assert(!(e.race > 0) && e.dizzy > 0);
+    assert(!((e.race as number) > 0) && (e.dizzy || 0) > 0);
     const rest = e.x;
     step();
     assert(Math.abs(e.x - rest) < 0.01);
@@ -4223,7 +4343,7 @@ const CHECKS = {
     const p = startIdle();
     const e = spawn('auditor', 100, 0);
     step();
-    const hurts = (src, kx, ky) => {
+    const hurts = (src: string, kx?: number, ky?: number) => {
       const { hp } = e;
       hit(e, 1, src, kx, ky);
       return e.hp < hp;
@@ -4248,7 +4368,7 @@ const CHECKS = {
       step();
       if (!shielded(e, Math.atan2(p.y - e.y, p.x - e.x))) behind++;
     }
-    assert(behind > 30, behind);
+    assert(behind > 30, String(behind));
   },
   'Works council: the first hit on everyone nearby bounces off, once per enemy and not for bosses'() {
     startIdle();
@@ -4281,7 +4401,7 @@ const CHECKS = {
       const [q] = game.treats;
       assert.strictEqual(game.treats.length, 1);
       if (snatch) {
-        Object.assign(p, { x: q.x, y: q.y, hp: 50, inv: 9 });
+        Object.assign(p, { x: q!.x, y: q!.y, hp: 50, inv: 9 });
         step();
         assert(p.hp >= 50 + TREAT.bite && p.hp < 51 + TREAT.bite);
       } else run(TREAT.last + 0.1);
@@ -4305,9 +4425,9 @@ const CHECKS = {
     Object.assign(e, { act: 0, v: 0 });
     step();
     const [q] = game.tapes;
-    assert(q.upright && q.h > 60 && Math.abs(q.x - p.x - TAPE.ahead) < 1);
+    assert(q!.upright && q!.h > 60 && Math.abs(q!.x - p.x - TAPE.ahead) < 1);
     /* only announced so far */
-    const at = (more) => ({ x: q.x, y: q.y - q.h / 2, r: 14, ...more });
+    const at = (more?: object) => ({ x: q!.x, y: q!.y - q!.h / 2, r: 14, ...more });
     assert(!solid(at()));
     run(TAPE.warn + 0.1);
     assert(solid(at()) && !solid(at({ roll: {} })));
@@ -4328,11 +4448,11 @@ const CHECKS = {
           [0, 0],
           [-1, 0],
           [1, 0],
-        ])
+        ] as const)
           assert(
             !furnitureAt(
-              q.x + u * (q.w - 8) * !q.upright,
-              q.y - q.h / 2 + (q.upright ? u * (q.h / 2 - 8) : w),
+              q.x + u! * (q.w - 8) * +!q.upright,
+              q.y - q.h / 2 + (q.upright ? u! * (q.h / 2 - 8) : w),
             ),
           );
     }
@@ -4356,31 +4476,31 @@ const CHECKS = {
   'Fire alarm: racer and queue jumper do not start a run-up'() {
     startIdle();
     game.ev = { k: 'fire', t: 9, n: 9, beep: 0, hits: 0 };
-    for (const k of ['racer', 'queuejumper']) {
+    for (const k of ['racer', 'queuejumper'] as const) {
       const e = spawn(k, 200, 0);
       e.act = 0;
       run(0.2);
-      assert(!(e.windup > 0) && !(e.tele > 0), k);
+      assert(!((e.windup || 0) > 0) && !(e.tele > 0), k);
     }
   },
   'Power cut: every enemy has eyes glowing within its drawing'() {
     const canvas = document.createElement('canvas').getContext('2d');
     for (const k in FOE) {
-      const [w, h, paint] = ART[k];
+      const [w, h, paint] = ART[k]!;
       for (let frame = 0; frame <= STEPS; frame++) {
-        const found = findEyes(() => posed(framePose(frame, true), (f) => paint(canvas, f)));
+        const found = findEyes(() => posed(framePose(frame, true), (f) => paint(canvas!, f)));
         assert(found.length >= 2, k);
         for (const { x, y, r } of found)
           assert(Math.abs(x) + r <= w / 2 && y + r <= 0 && y - r >= -h, k + ' ' + frame);
       }
       const shut = findEyes(() =>
-        posed(framePose(frameAt(null, true), true), (f) => paint(canvas, f)),
+        posed(framePose(frameAt(null, true), true), (f) => paint(canvas!, f)),
       );
       assert(shut.length >= 2 && shut.every((o) => o.shut), k);
     }
   },
   'Movement: Walking runs through all frames, standing and reduced motion stay calm'() {
-    const cycle = (shut) =>
+    const cycle = (shut: boolean) =>
       Array.from({ length: 600 }, (_, i) => frameAt((i / 100) * Math.PI * 2, shut));
     assert.strictEqual(new Set(cycle(false)).size, STEPS);
     assert.strictEqual(new Set(cycle(true)).size, STEPS / 2);
@@ -4396,7 +4516,7 @@ const CHECKS = {
     assert.deepStrictEqual([f, lift, sway, bounce], [0, 0, 0, 0]);
     /* eyes are closed for a small part of the time only */
     const closed = Array.from({ length: 11100 }, (_, i) => blinks(i / 1000)).filter(Boolean).length;
-    assert(closed > 300 && closed < 600, closed);
+    assert(closed > 300 && closed < 600, String(closed));
   },
   'Achievements: each shows its weapon or a picture of its own'() {
     const rewarded = Object.entries(CAREER.ACHIEVEMENTS).filter(([, o]) => !o.w);
@@ -4405,13 +4525,14 @@ const CHECKS = {
       rewarded.map(([k]) => k),
     );
     const canvas = document.createElement('canvas').getContext('2d');
-    for (const k in BADGES) BADGES[k](canvas);
+    for (const k of Object.keys(BADGES)) (BADGES[k] as Drawing)(canvas);
   },
   'Door sign and contract: every event and every performance target has a picture'() {
     const canvas = document.createElement('canvas').getContext('2d');
-    for (const k in texts.events) (SIGNS[k] || BADGES[k])(canvas);
+    for (const k of Object.keys(texts.events))
+      ((SIGNS[k] || BADGES[k as 'cake']) as Drawing)(canvas);
     assert.deepStrictEqual(Object.keys(GOAL_ICONS), Object.keys(GOALS));
-    for (const k in GOAL_ICONS) assert(ART[GOAL_ICONS[k]], k);
+    for (const k of Object.keys(GOAL_ICONS)) assert(ART[GOAL_ICONS[k]], k);
   },
   'Outfits and floor coverings: paid once, then freely selectable, floor coverings per floor'() {
     const { S } = test;
@@ -4439,7 +4560,7 @@ const CHECKS = {
     assert.strictEqual(currentLook('floor'), '');
     assert.strictEqual(pickLook('floor', 'chess'), 'chosen');
     assert.strictEqual(S.money, 0);
-    const looks = {
+    const looks: Partial<Career['looks']> = {
       owned: ['headband', 'chess'],
       outfit: 'headband',
       companion: '',
@@ -4452,7 +4573,8 @@ const CHECKS = {
     S.place = 'office';
 
     /* items not bought and unknown ones are dropped when loading */
-    const load = (looks) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, looks }) }).looks;
+    const load = (looks: unknown) =>
+      loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, looks }) }).looks;
     assert.deepStrictEqual(load(looks), looks);
     assert.deepStrictEqual(
       load({
@@ -4475,7 +4597,7 @@ const CHECKS = {
   'Looks from achievements: not for sale, also for an earlier achievement, gone without it'() {
     const { S } = test,
       before = S.achievements,
-      load = (achievements, looks) =>
+      load = (achievements: unknown, looks: unknown) =>
         loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, achievements, looks }) }).looks,
       chosen = {
         owned: [],
@@ -4486,7 +4608,7 @@ const CHECKS = {
         gilding: 'goldweapon',
         title: 'fireproof',
       };
-    const none = {
+    const none: Career['looks'] = {
       owned: [],
       outfit: '',
       floors: {},
@@ -4496,7 +4618,7 @@ const CHECKS = {
       title: '',
     };
     const items = Object.entries(LOOKS).flatMap(([kind, o]) =>
-      Object.entries(o).map(([id, data]) => ({ kind, id, ...data })),
+      Object.entries(o as Record<LookId, Look>).map(([id, data]) => ({ kind, id, ...data })),
     );
     /* one list of what is owned, so no id may appear twice, and an achievement brings one item at most */
     assert.strictEqual(new Set(items.map((o) => o.id)).size, items.length);
@@ -4508,10 +4630,10 @@ const CHECKS = {
       assert(!by !== !p, id);
       if (!by) continue;
       /* the message and the list name both */
-      assert(CAREER.ACHIEVEMENTS[by].g > 0 && !CAREER.ACHIEVEMENTS[by].w, by);
+      assert(CAREER.ACHIEVEMENTS[by].g! > 0 && !CAREER.ACHIEVEMENTS[by].w, by);
       assert.deepStrictEqual(lookFrom(by), [kind, id]);
-      if (kind === 'companion') assert(ART[k] && ART[still], id);
-      if (kind === 'chair') assert(ART[k], id);
+      if (kind === 'companion') assert(ART[k!] && ART[still!], id);
+      if (kind === 'chair') assert(ART[k!], id);
       S.achievements = [];
       assert(!ownsLook(id), id);
       assert.strictEqual(pickLook(kind, id), null);
@@ -4536,7 +4658,7 @@ const CHECKS = {
     for (const [id, { k }] of Object.entries(LOOKS.chair)) {
       S.looks.chair = id;
       assert.strictEqual(rollingChair(), k);
-      assert(ART[k] && !['chair', 'throne', 'rollchair'].includes(k), k);
+      assert(ART[k!] && !['chair', 'throne', 'rollchair'].includes(k!), k);
     }
     S.looks.chair = '';
   },
@@ -4552,13 +4674,13 @@ const CHECKS = {
     /* put on right away */
     earn('masterpiece');
     assert.strictEqual(S.looks.gilding, 'goldweapon');
-    assert(isGolden(w) && !hasGoldenShots(w) && !isGolden(other));
+    assert(isGolden(w) && !hasGoldenShots(w) && !isGolden(other!));
     assert.strictEqual(weaponTint(w), GOLD.tint);
     assert.strictEqual(shotTint(w), undefined);
     earn('armoury');
-    assert(hasGoldenShots(w) && !hasGoldenShots(other));
+    assert(hasGoldenShots(w) && !hasGoldenShots(other!));
     assert.strictEqual(shotColor(w, '#fff'), GOLD.color);
-    assert.strictEqual(shotColor(other, '#fff'), '#fff');
+    assert.strictEqual(shotColor(other!, '#fff'), '#fff');
     for (game.tier = 0; game.tier < TIERS.length; game.tier++)
       assert(!isGolden(w) && !hasGoldenShots(w));
     /* the same weapons as before in the daily shift */
@@ -4574,14 +4696,14 @@ const CHECKS = {
     assert.strictEqual(new Set(Object.values(MEMENTOS)).size, Object.keys(MEMENTOS).length);
     for (const [id, by] of Object.entries(MEMENTOS)) {
       const { g, boss } = CAREER.ACHIEVEMENTS[by];
-      assert(g > 0 && boss, id);
+      assert((g || 0) > 0 && boss, id);
       assert(!looks.some((o) => o.by === by), id);
       assert.deepStrictEqual(lookFrom(by), ['memento', id]);
       S.achievements = [];
       assert(!ownsMemento(id), id);
       S.achievements = [by];
       assert(ownsMemento(id), id);
-      PAINT_MEMENTO[id](canvas);
+      (PAINT_MEMENTO[id] as Drawing)(canvas);
     }
     S.achievements = before;
     /* every boss leaves something: a weapon, a look or a memento */
@@ -4598,29 +4720,29 @@ const CHECKS = {
     S.looks.companion = 'cat';
     const { p } = game;
     step();
-    assert(Math.hypot(p.x - game.companion.x, p.y - game.companion.y) <= FOLLOW.beside + 0.01);
+    assert(Math.hypot(p.x - game.companion!.x, p.y - game.companion!.y) <= FOLLOW.beside + 0.01);
     /* around a corner: it stays on the way of the player instead of cutting across */
     const [x0, y0] = [p.x, p.y];
-    const move = (dx, dy, n) => {
+    const move = (dx: number, dy: number, n: number) => {
       for (let i = 0; i < n; i++) {
         p.x += dx;
         p.y += dy;
         updateCompanion(1 / 30);
-        const { x, y, path } = game.companion;
+        const { x, y, path } = game.companion!;
         assert(Math.abs(y - y0) < 0.01 || Math.abs(x - x0 - 200) < 0.01, `${x} ${y}`);
         assert(path.length < 12);
       }
     };
     move(4, 0, 50);
-    assert(!companionWaits(game.companion));
+    assert(!companionWaits(game.companion!));
     move(0, 4, 30);
-    assert(Math.abs(p.y - game.companion.y - FOLLOW.gap) < 0.01);
+    assert(Math.abs(p.y - game.companion!.y - FOLLOW.gap) < 0.01);
     for (let i = 0; i < 20; i++) updateCompanion(1 / 30);
-    assert(companionWaits(game.companion));
+    assert(companionWaits(game.companion!));
     /* after the lift of the marathon it is there right away */
     p.x += 3000;
     updateCompanion(1 / 30);
-    assert(Math.hypot(p.x - game.companion.x, p.y - game.companion.y) <= FOLLOW.beside + 0.01);
+    assert(Math.hypot(p.x - game.companion!.x, p.y - game.companion!.y) <= FOLLOW.beside + 0.01);
     S.looks.companion = '';
     updateCompanion(1 / 30);
     assert.strictEqual(game.companion, null);
@@ -4639,7 +4761,7 @@ const CHECKS = {
       outfit: 'cape',
       floors: { office: 'lawn' },
       companion: 'cat',
-    };
+    } as Career['looks'];
     assert.strictEqual(start(), plain);
     S.looks = {
       owned: [],
@@ -4652,14 +4774,14 @@ const CHECKS = {
     };
   },
   'Floor coverings: they are as light as the built-in ones, so that dangers stay recognisable'() {
-    const brightness = (hex) =>
+    const brightness = (hex: string) =>
       [0.2126, 0.7152, 0.0722].reduce((sum, w, i) => {
         const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
         return sum + w * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
       }, 0);
     /* Server room 0.12, open-plan office 0.16 */
     for (const [k, { c }] of Object.entries(LOOKS.floor))
-      for (const q of c) assert(brightness(q) > 0.1 && brightness(q) < 0.21, k + ' ' + q);
+      for (const q of c!) assert(brightness(q) > 0.1 && brightness(q) < 0.21, k + ' ' + q);
   },
   'Materials: every floor has its own, and all have a drawing'() {
     const used = Object.values(DAYS.PLACES).map((o) => o.material);
@@ -4670,18 +4792,18 @@ const CHECKS = {
     startIdle();
     const { S } = test;
     S.materials = {};
-    game.T = FINDS[1].t - 0.01;
+    game.T = FINDS[1]!.t - 0.01;
     game.findCount = 1;
     step();
     const { find } = game;
-    assert.strictEqual(find.k, 'clips');
+    assert.strictEqual(find!.k, 'clips');
     /* leaving keeps the progress */
-    Object.assign(game.p, { x: find.x, y: find.y });
+    Object.assign(game.p, { x: find!.x, y: find!.y });
     for (let i = 0; i < 45; i++) step();
     game.p.x += FIND.far;
     for (let i = 0; i < 90; i++) step();
-    assert(game.find && find.held > 1.4 && find.held < 1.6, String(find.held));
-    game.p.x = find.x;
+    assert(game.find && find!.held > 1.4 && find!.held < 1.6, String(find!.held));
+    game.p.x = find!.x;
     for (let i = 0; i < 45; i++) step();
     assert.strictEqual(game.find, null);
     assert.deepStrictEqual(S.materials, { clips: 2 });
@@ -4709,14 +4831,14 @@ const CHECKS = {
     for (const [place, material] of [
       ['office', 'clips'],
       ['executive', 'goldleaf'],
-    ])
+    ] as const)
       for (const stress of [0, 2, 3, 5, 6]) {
         startAs('hero', { place, stress, maxStress: { [place]: stress } });
         S.materials = {};
-        const bosses = DAYS.PLACES[place].bosses || { printer: 'printer', meeting: 'meeting' };
+        const bosses = DAYS.PLACES[place!].bosses || { printer: 'printer', meeting: 'meeting' };
         game.p.w = {};
         for (const k of [bosses.printer, bosses.printer, bosses.meeting])
-          hit(spawn(k, 300, 0), 1e6, 'mail');
+          hit(spawn(k!, 300, 0), 1e6, 'mail');
         const boss = spawn(place === 'office' ? 'manager' : 'ceo', 300, 0);
         for (const e of boss.board?.members || [boss]) hit(e, 1e7, 'mail');
         for (const e of game.foes) if (e.f.boss && !e.dead) hit(e, 1e7, 'mail');
@@ -4725,7 +4847,7 @@ const CHECKS = {
         assert.deepStrictEqual(
           S.materials,
           stress < 3 ? { [material]: 4 } : { [material]: 4, goldstamp: stress < 6 ? 1 : 2 },
-          place + stress,
+          place! + stress,
         );
       }
     Object.assign(S, { materials: {}, stress: 0, maxStress: {}, place: 'office' });
@@ -4733,10 +4855,10 @@ const CHECKS = {
   'Materials: none in the daily shift, in the marathon and in overtime'() {
     const { S } = test;
     S.materials = {};
-    const empty = (name) => {
+    const empty = (name: string) => {
       game.p.w = {};
       game.p.hp = game.p.mh = 1e9;
-      game.T = FINDS[0].t;
+      game.T = FINDS[0]!.t;
       step();
       assert.strictEqual(game.find, null, name);
       hit(spawn('printer', 300, 0), 1e6, 'mail');
@@ -4755,7 +4877,7 @@ const CHECKS = {
   },
   'Materials: a find spot can be reached on every floor and lies clear of dangers'() {
     startIdle();
-    for (const place in DAYS.PLACES) {
+    for (const place of Object.keys(DAYS.PLACES)) {
       game.place = place;
       for (let i = 0; i < 12; i++) {
         const start = { x: (i - 6) * 610, y: i * 370, r: 13 };
@@ -4768,23 +4890,23 @@ const CHECKS = {
         if (place === 'carpark') assert(!onLane(q.y, FIND.r));
         /* spreads out in steps of 20 pixels from the player until it gets into the circle */
         const seen = new Set(['0,0']);
-        let edge = [[0, 0]],
+        let edge: Direction[] = [[0, 0]],
           reached = false;
         while (edge.length && !reached) {
-          const next = [];
+          const next: Direction[] = [];
           for (const [a, b] of edge)
             for (const [m, n] of [
-              [a + 1, b],
-              [a - 1, b],
-              [a, b + 1],
-              [a, b - 1],
+              [a! + 1, b],
+              [a! - 1, b],
+              [a, b! + 1],
+              [a, b! - 1],
             ]) {
-              const o = { x: start.x + m * 20, y: start.y + n * 20, r: 13 };
-              if (Math.abs(m) > 60 || Math.abs(n) > 60 || seen.has(m + ',' + n)) continue;
+              const o = { x: start.x + m! * 20, y: start.y + n! * 20, r: 13 };
+              if (Math.abs(m!) > 60 || Math.abs(n!) > 60 || seen.has(m + ',' + n)) continue;
               seen.add(m + ',' + n);
               if (solid(o)) continue;
               if (Math.hypot(o.x - q.x, o.y - q.y) < 30) reached = true;
-              next.push([m, n]);
+              next.push([m!, n!]);
             }
           edge = next;
         }
@@ -4805,10 +4927,10 @@ const CHECKS = {
     const demand = floors.map(() => 0);
     for (const list of Object.values(TIER_MATERIALS))
       for (const { price } of TIERS)
-        list.forEach((k, i) => (demand[floors.indexOf(k)] += price[i]));
+        list.forEach((k, i) => (demand[floors.indexOf(k)]! += price[i]!));
     for (let i = 1; i < floors.length; i++)
       assert(
-        demand[i] < demand[i - 1],
+        demand[i]! < demand[i - 1]!,
         `${floors[i]} ${demand[i]}, ${floors[i - 1]} ${demand[i - 1]}`,
       );
     for (const [w, [first, second]] of Object.entries(TIER_MATERIALS))
@@ -4829,7 +4951,8 @@ const CHECKS = {
     assert.strictEqual(tierPrice('stapler'), null);
     assert.strictEqual(buyTier('stapler'), false, 'highest tier');
     assert.deepStrictEqual(S.tiers, { stapler: 3 });
-    const load = (tiers) => loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, tiers }) }).tiers;
+    const load = (tiers: unknown) =>
+      loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, tiers }) }).tiers;
     assert.deepStrictEqual(load({ stapler: 99, mugs: -1, punch: 'x', sword: 1 }), {
       stapler: TIERS.length,
     });
@@ -4839,18 +4962,18 @@ const CHECKS = {
   'Tiers: they only strengthen the own starting weapon, with every variant, and not in the daily shift'() {
     const { S } = test;
     S.tiers = { stapler: 2, mugs: 1 };
-    const dmg = (k) => weaponLevel(k, 6)[WEAPONS.WEAP[k].fields.indexOf('dmg')];
+    const dmg = (k: WeaponId) => weaponLevel(k, 6)[WEAPONS.WEAP[k].fields.indexOf('dmg')];
     try {
       startAs('hero');
       assert.strictEqual(dmg('stapler'), 22 * 1.3);
       assert.strictEqual(dmg('mugs'), 30, 'weapon of someone else');
       S.variants = { owned: ['plier'], chosen: { stapler: 'plier' } };
       startAs('hero');
-      assert(Math.abs(dmg('stapler') - 22 * 0.58 * 1.3) < 1e-9);
+      assert(Math.abs(dmg('stapler')! - 22 * 0.58 * 1.3) < 1e-9);
       startAs('hero', {}, { ...day(2026, 12, 25), character: 'hero' });
       assert.strictEqual(dmg('stapler'), 22, 'daily shift');
       test.reset(null, true);
-      assert(dmg('stapler') > 22 * 0.58, 'marathon');
+      assert(dmg('stapler')! > 22 * 0.58, 'marathon');
     } finally {
       Object.assign(S, { tiers: {}, variants: { owned: [], chosen: {} } });
     }
@@ -4869,16 +4992,17 @@ const CHECKS = {
             values = weaponLevel(w, level);
           fields.forEach((field, i) => {
             if (plain[i] === undefined) return;
-            const wanted = plain[i] * (TIERS[tier - 1][field] ?? 1);
-            assert(Math.abs(values[i] - wanted) < 1e-9, w + field);
+            const wanted =
+              plain[i] * ((TIERS[tier - 1] as Partial<Record<WeaponField, number>>)[field] ?? 1);
+            assert(Math.abs(values[i]! - wanted) < 1e-9, w + field);
           });
           /* in the pause menu the tier counts as a bonus */
-          const { base, value } = weaponValues(w).find((o) => o.field === 'dmg');
-          assert(Math.abs(value / base - TIERS[tier - 1].dmg * mulD()) < 1e-9, w);
+          const { base, value } = weaponValues(w).find((o) => o.field === 'dmg')!;
+          assert(Math.abs(value / base - TIERS[tier - 1]!.dmg * mulD()) < 1e-9, w);
         }
         if (WEAPONS.WEAP[w].pause)
           assert(
-            Math.abs(weaponPause(w) / weaponPause(w, 0, 0) - (TIERS[tier - 1].cd ?? 1)) < 1e-9,
+            Math.abs(weaponPause(w) / weaponPause(w, 0, 0) - (TIERS[tier - 1]!.cd ?? 1)) < 1e-9,
           );
         assert.strictEqual(tierBonuses(w, tier).length, Math.min(tier, 2), w);
         assert(tierBonuses(w, tier).every((o) => o.good));
@@ -4892,7 +5016,7 @@ const CHECKS = {
     const { S } = test,
       earned = () => S.achievements.splice(0).join();
     const materials = Object.values(DAYS.PLACES).map((o) => o.material);
-    const boss = (stress) => {
+    const boss = (stress: number) => {
       startAs('hero');
       Object.assign(game, { stress, fallen: [{ role: 'manager', x: 0, y: 0 }] });
       step();
@@ -4917,7 +5041,7 @@ const CHECKS = {
     S.tiers = {};
     S.materials = rich();
     const list = [];
-    for (const w in TIER_MATERIALS)
+    for (const w of Object.keys(TIER_MATERIALS))
       for (const _ of TIERS) {
         assert(buyTier(w));
         list.push(S.achievements.length);
@@ -4951,7 +5075,7 @@ const CHECKS = {
       for (const [e, x] of [
         [front, 50],
         [behind, -70],
-      ])
+      ] as const)
         Object.assign(e, { x, y: 0, kx: 0, ky: 0, hp: 1e6 });
       p.cd.mop = 0;
       step();
@@ -4968,7 +5092,7 @@ const CHECKS = {
     p.cd.mop = 0;
     step();
     assert(wet > WEAPONS.MOP.wet);
-    assert.strictEqual(game.wet[0].n, wet);
+    assert.strictEqual(game.wet[0]!.n, wet);
     test.S.tiers = {};
   },
   'Highest tier: every third throw of the desk bell bursts once more, the gong too'() {
@@ -4987,15 +5111,15 @@ const CHECKS = {
         p.cd.bell = 0;
         step();
         p.cd.bell = 1e6;
-        assert(test.bells.every((q) => q.left === test.bells[0].left));
-        left.push(test.bells[0].left);
+        assert(test.bells.every((q) => q.left === test.bells[0]!.left));
+        left.push(test.bells[0]!.left);
       }
       assert.deepStrictEqual(
         left,
-        left.map((_, i) => rings + (i % nth === nth - 1 ? more : 0)),
+        left.map((_, i) => rings! + (i % nth === nth - 1 ? more : 0)),
       );
       /* the last throw had one more, all bells are gone in the end */
-      run(WEAPONS.BELL.fly + WEAPONS.BELL.last + (rings + more) * WEAPONS.BELL.again + 0.5);
+      run(WEAPONS.BELL.fly + WEAPONS.BELL.last + (rings! + more) * WEAPONS.BELL.again + 0.5);
       assert.strictEqual(test.bells.length, 0);
     }
     test.S.tiers = {};
@@ -5009,12 +5133,12 @@ const CHECKS = {
       game.shots = [];
       p.cd.syringe = 0;
       fire(0);
-      boosted.push(game.shots[0].booster);
+      boosted.push(game.shots[0]!.booster);
       const [, dmg, , , heal] = weaponLevel('syringe', 1),
         o = SPECIALS.syringe,
         [s] = game.shots;
-      assert.strictEqual(s.d, dmg * (s.booster ? o.dmg : 1));
-      assert.strictEqual(s.heal, heal * (s.booster ? o.heal : 1));
+      assert.strictEqual(s!.d, dmg * (s!.booster ? o.dmg : 1));
+      assert.strictEqual(s!.heal, heal * (s!.booster ? o.heal : 1));
     }
     assert.deepStrictEqual(
       boosted,
@@ -5041,9 +5165,9 @@ const CHECKS = {
     const { S } = test,
       { master } = mastery();
     for (const [w, variants] of Object.entries(WEAPONS.VARIANTS))
-      for (const id of ['', ...Object.keys(variants)])
+      for (const id of ['', ...Object.keys(variants)] as (VariantId | '')[])
         for (const level of [2, 6]) {
-          S.variants = { owned: [id], chosen: id ? { [w]: id } : {} };
+          S.variants = { owned: [id as VariantId], chosen: id ? { [w]: id } : {} };
           const p = master(w);
           assert.strictEqual(game.variant, id);
           p.w[w] = level;
@@ -5051,7 +5175,7 @@ const CHECKS = {
           for (let i = 0; i < 12; i++) spawn('note', 60 + i * 12, 40 - i * 8).hp = 12;
           for (let i = 0; i < 20; i++) spawn('binder', -60 - i * 10, 40 - i * 8);
           run(6);
-          assert(game.dealt[w] > 0, w + id);
+          assert((game.dealt[w] || 0) > 0, w + id);
         }
     Object.assign(S, { tiers: {}, variants: { owned: [], chosen: {} } });
   },
@@ -5061,21 +5185,21 @@ const CHECKS = {
     /* no critical hits, they would double the damage by chance */
     BASE.crit = -100;
     /* stapler: the tenth staple pins, a boss takes double damage */
-    for (const k of ['binder', 'manager']) {
+    for (const k of ['binder', 'manager'] as const) {
       const p = master('stapler'),
         e = foe(k, 100);
       const hits = [];
       for (let i = 0; i < 20; i++) {
         p.cd.stapler = 0;
         hits.push(damage(e, () => run(0.3)));
-        assert.strictEqual(e.frozen > 0, k === 'binder' && i % 10 === 9, k + i);
-        assert(!(e.frozen > SPECIALS.stapler.hold));
+        assert.strictEqual((e.frozen || 0) > 0, k === 'binder' && i % 10 === 9, k + i);
+        assert(!(e.frozen! > SPECIALS.stapler.hold));
         e.frozen = 0;
         Object.assign(e, { x: p.x + 100, y: p.y, kx: 0, ky: 0 });
       }
       const factor = k === 'binder' ? 1 : SPECIALS.stapler.boss;
-      assert(Math.abs(hits[9] / hits[8] - factor) < 1e-6);
-      assert(Math.abs(hits[19] / hits[18] - factor) < 1e-6);
+      assert(Math.abs(hits[9]! / hits[8]! - factor) < 1e-6);
+      assert(Math.abs(hits[19]! / hits[18]! - factor) < 1e-6);
     }
     /* briefcase: two enemies on the way out add 10% on the way back */
     {
@@ -5089,7 +5213,7 @@ const CHECKS = {
         p.cd.briefcase = 1e6;
       }
       assert.strictEqual(hits.length, 2);
-      assert(Math.abs(hits[1] / hits[0] - 1 - 2 * SPECIALS.briefcase.gain) < 1e-6);
+      assert(Math.abs(hits[1]! / hits[0]! - 1 - 2 * SPECIALS.briefcase.gain) < 1e-6);
     }
     /* rubber band: three jumps between two enemies, the last with triple damage */
     {
@@ -5102,7 +5226,16 @@ const CHECKS = {
         p.cd.rubberband = 1e6;
       }
       assert.strictEqual(hits.length, 1);
-      game.bands.push({ x: 0, y: 0, e, d: 10, j: 1, h: [], t: 4, rot: 0 });
+      game.bands.push({
+        x: 0,
+        y: 0,
+        e,
+        d: 10,
+        j: 1,
+        h: [],
+        t: 4,
+        rot: 0,
+      } as unknown as Game['bands'][number]);
       assert.strictEqual(
         damage(e, () => run(0.3)),
         10 * mulD() * SPECIALS.rubberband.dmg,
@@ -5116,19 +5249,19 @@ const CHECKS = {
       step();
       p.cd.chair = 1e6;
       const [c] = game.chairs,
-        first = c.d,
-        bounces = c.b;
+        first = c!.d,
+        bounces = c!.b;
       /* straight to the side, in a corner it would bounce off both edges at once */
-      Object.assign(c, { vx: 390, vy: 0 });
-      while (c.b === bounces) step();
-      assert(Math.abs(c.d / first - 1 - SPECIALS.chair.gain) < 1e-9);
+      Object.assign(c!, { vx: 390, vy: 0 });
+      while (c!.b === bounces) step();
+      assert(Math.abs(c!.d / first - 1 - SPECIALS.chair.gain) < 1e-9);
     }
     BASE.crit = crit;
     test.S.tiers = {};
   },
   'Highest tier: hole punch, coffee, plant and sticky notes make use of whoever they defeat'() {
     const { foe, master } = mastery();
-    const weak = (x, y = 0) => Object.assign(foe('note', x, y), { hp: 0.1 });
+    const weak = (x: number, y = 0) => Object.assign(foe('note', x, y), { hp: 0.1 });
     /* hole punch: six scraps, and only one burst at a time */
     {
       master('punch');
@@ -5156,11 +5289,11 @@ const CHECKS = {
     {
       master('spill');
       for (let i = 0; i < 9; i++) weak(300 + i, 300);
-      game.pools.push({ x: 304, y: 300, r: 60, R: 60, d: 90, t: 9, n: 9, tick: 0, a: 0 });
+      game.pools.push({ x: 304, y: 300, r: 60, R: 60, d: 90, t: 9, n: 9, tick: 0, a: 0 } as Pool);
       step();
       const small = game.pools.filter((o) => o.small);
       assert.strictEqual(small.length, SPECIALS.spill.limit);
-      assert.strictEqual(small[0].r, 60 * SPECIALS.spill.size);
+      assert.strictEqual(small[0]!.r, 60 * SPECIALS.spill.size);
       run(SPECIALS.spill.last + 0.1);
       assert.strictEqual(game.pools.filter((o) => o.small).length, 0);
     }
@@ -5168,9 +5301,17 @@ const CHECKS = {
     {
       const p = master('plant');
       p.hp = 10;
-      const eat = (n) => {
+      const eat = (n: number) => {
         for (let i = 0; i < n; i++) weak(300, 300);
-        game.plants.push({ x: 300, y: 300, R: 90, d: 90, t: 0.1, tick: 0, targets: 99 });
+        game.plants.push({
+          x: 300,
+          y: 300,
+          R: 90,
+          d: 90,
+          t: 0.1,
+          tick: 0,
+          targets: 99,
+        } as Game['plants'][number]);
         step();
         game.plants.length = 0;
       };
@@ -5183,7 +5324,7 @@ const CHECKS = {
     for (const [hp, notes] of [
       [0.1, 1],
       [1e6, 0],
-    ]) {
+    ] as const) {
       master('sticky');
       const e = Object.assign(foe('note', 200), { hp });
       for (const x of [340, 345]) foe('binder', x);
@@ -5199,14 +5340,14 @@ const CHECKS = {
         k: 'pinknote',
         rot: 0,
         pop: 0,
-      });
+      } as Game['notes'][number]);
       step();
       const flying = game.notes.filter((q) => !q.pop);
       assert.strictEqual(flying.length, notes);
       if (!notes) continue;
       const [q] = flying;
-      while (!q.e) step();
-      q.e.hp = 0.1;
+      while (!q!.e) step();
+      q!.e.hp = 0.1;
       run(WEAPONS.STICKY.fuse + 0.1);
       assert.strictEqual(game.notes.filter((o) => !o.pop).length, 0, 'does not spread again');
     }
@@ -5229,7 +5370,7 @@ const CHECKS = {
       run(0.2);
       assert.strictEqual(mugReach(100), 100);
     }
-    const use = (p, w) => {
+    const use = (p: Player, w: WeaponId) => {
       p.cd[w] = 0;
       step();
       p.cd[w] = 1e6;
@@ -5243,12 +5384,12 @@ const CHECKS = {
         assert.strictEqual(game.waves.length, n);
       }
       const [first, second] = game.waves;
-      assert.strictEqual(second.d, first.d * SPECIALS.mail.dmg);
+      assert.strictEqual(second!.d, first!.d * SPECIALS.mail.dmg);
       const e = foe('binder', 40);
       run(0.3);
-      assert(!second.h.has(e));
+      assert(!second!.h.has(e));
       run(0.6);
-      assert(second.h.has(e));
+      assert(second!.h.has(e));
     }
     /* laser: confuses for a second, then only again after five */
     {
@@ -5291,9 +5432,9 @@ const CHECKS = {
       for (const [level, wanted] of [
         [1, [0, 0, 0, freeze]],
         [6, [evo, evo]],
-      ]) {
+      ] as const) {
         p.w.fan = level;
-        for (const seconds of wanted) {
+        for (const seconds of wanted!) {
           game.gusts.length = 0;
           use(p, 'fan');
           assert(game.gusts.length);
@@ -5309,7 +5450,7 @@ const CHECKS = {
       const { nth, reach: times } = SPECIALS.duck;
       const loud = [];
       for (let i = 0; i < 4000 && loud.length < 2 * nth; i++) {
-        game.foes[0].hp = 1e6;
+        game.foes[0]!.hp = 1e6;
         const [q] = game.ducks;
         if (q) q.R = 0;
         test.update(1 / 60);
@@ -5332,22 +5473,23 @@ const CHECKS = {
       BASE.crit = -100;
       const e = foe('binder', 0);
       const { nth, dmg } = SPECIALS.pen;
-      const hits = [];
+      const hits: number[] = [];
       for (let i = 0; i < 4000 && hits.length < nth; i++) {
         Object.assign(e, { x: p.x, y: p.y, hp: 1e6 });
+        // @ts-expect-error there is no maxHp, so this check only keeps the player from being defeated
         p.hp = p.maxHp;
         test.update(1 / 60);
         if (e.hp < 1e6) hits.push(1e6 - e.hp);
       }
       BASE.crit = crit;
       assert.strictEqual(hits.length, nth);
-      hits.forEach((d, i) => assert(Math.abs(d / hits[0] - (i === nth - 1 ? dmg : 1)) < 1e-6));
+      hits.forEach((d, i) => assert(Math.abs(d / hits[0]! - (i === nth - 1 ? dmg : 1)) < 1e-6));
     }
     test.S.tiers = {};
   },
   'Languages: all have the same texts'() {
     const de = outline(LANGUAGES.de);
-    assert(!de.some((k) => k.endsWith('empty')));
+    assert(!de.some((k: string) => k.endsWith('empty')));
     for (const [k, texts] of Object.entries(LANGUAGES)) {
       assert.deepStrictEqual(outline(texts).sort(), [...de].sort(), k);
       /* nothing left over from the German original */
@@ -5356,14 +5498,15 @@ const CHECKS = {
   },
   'Languages: Spanish and French keep signs together with the word next to them'() {
     /* A normal space there could start a new line with the sign alone. Only the texts count, not the code around them */
-    const read = (k) => readFileSync(new URL(`../src/lang/${k}.ts`, import.meta.url), 'utf8');
-    const strings = (k) => read(k).match(/'(?:\\.|[^'\\\n])*'/g);
+    const read = (k: string) =>
+      readFileSync(new URL(`../src/lang/${k}.ts`, import.meta.url), 'utf8');
+    const strings = (k: string) => read(k).match(/'(?:\\.|[^'\\\n])*'/g);
     for (const [k, wrong] of [
       ['es', / [%€]/],
       ['fr', / [:;!?%€»]|« |[a-zà-ÿ]\\'/],
-    ])
+    ] as const)
       assert.deepStrictEqual(
-        strings(k).filter((q) => wrong.test(q)),
+        strings(k)!.filter((q) => wrong!.test(q)),
         [],
         k,
       );
@@ -5371,23 +5514,28 @@ const CHECKS = {
   'Modules: they do not import each other in a circle'() {
     const src = new URL('../src/', import.meta.url),
       done = new Set();
-    const visit = (url, path) => {
+    const visit = (url: string, path: string[]) => {
       assert(!path.includes(url), [...path, url].join(' -> ').replaceAll(src.href, ''));
       if (done.has(url)) return;
       /* types are gone when the game runs, so they may refer to each other */
       const text = readFileSync(new URL(url), 'utf8').replace(/^import type [^;]*;/gm, '');
       for (const [, file] of text.matchAll(/from '(\.[^']+\.[jt]s)'/g))
-        visit(new URL(file, url).href, [...path, url]);
+        visit(new URL(file!, url).href, [...path, url]);
       done.add(url);
     };
     visit(new URL('main.ts', src).href, []);
   },
   'Languages: there are texts for all game data and labels'() {
     const { de } = LANGUAGES,
-      same = (texts, data) => assert.deepStrictEqual(Object.keys(texts), Object.keys(data));
+      same = (texts: object, data: object) =>
+        assert.deepStrictEqual(Object.keys(texts), Object.keys(data));
     same(de.weapons, WEAPONS.WEAP);
-    for (const k in WEAPONS.WEAP)
-      assert.strictEqual(!!de.weapons[k].units, WEAPONS.WEAP[k].fields.includes('count'), k);
+    for (const k of Object.keys(WEAPONS.WEAP))
+      assert.strictEqual(
+        !!(de.weapons[k] as { units?: unknown }).units,
+        WEAPONS.WEAP[k].fields.includes('count'),
+        k,
+      );
     same(de.gear, WEAPONS.PASS);
     same(de.characters, CAREER.CHARACTERS);
     same(de.upgrades, CAREER.UPGRADES);
@@ -5418,7 +5566,8 @@ const CHECKS = {
         .sort(),
     );
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-    for (const [, k] of html.matchAll(/data-(?:text|label)="(\w+)"/g)) assert(de.ui[k], k);
+    for (const [, k] of html.matchAll(/data-(?:text|label)="(\w+)"/g))
+      assert(de.ui[k as keyof typeof de.ui], k);
   },
   'Changelog: development and links are dropped, text is output safely'() {
     const text = [
@@ -5447,16 +5596,21 @@ const CHECKS = {
       },
     ]);
     assert.strictEqual(
-      entryHtml(versions[0].groups[0].entries[0]),
+      entryHtml(versions[0]!.groups[0]!.entries[0]!),
       '<b>New</b> &lt;b&gt; &amp; code.',
     );
   },
   'Changelog: CHANGELOG.de.md contains everything players notice'() {
-    const read = (file) =>
+    const read = (file: string) =>
       parseChangelog(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
-    const TITLES = { Added: 'Neu', Changed: 'Geändert', Fixed: 'Behoben', Removed: 'Entfernt' };
+    const TITLES: Record<string, string> = {
+      Added: 'Neu',
+      Changed: 'Geändert',
+      Fixed: 'Behoben',
+      Removed: 'Entfernt',
+    };
     /* one line per version, so that the message shows right away what is missing */
-    const lines = (versions, title) =>
+    const lines = (versions: ReturnType<typeof read>, title: (k: string) => string | undefined) =>
       versions.map(
         ({ version, time, groups }) =>
           `${version} (${time}) ` +
@@ -5474,7 +5628,7 @@ const CHECKS = {
     for (const file of ['CHANGELOG.md', 'CHANGELOG.de.md']) {
       const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
       let before = Date.now() + 5 * 60 * 1000;
-      for (const heading of text.match(/^## .*$/gm)) {
+      for (const heading of text.match(/^## .*$/gm)!) {
         const [, date, time] =
           heading.match(/^## \[\d+\.\d+\.\d+\] - (\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC - \S.*$/) || [];
         assert(
@@ -5488,18 +5642,23 @@ const CHECKS = {
         );
         before = at;
       }
-      for (const [, name] of text.matchAll(/^### (.*)$/gm)) assert(KINDS[name.trim()], name);
+      for (const [, name] of text.matchAll(/^### (.*)$/gm)) assert(KINDS[name!.trim()], name);
     }
   },
   'Changelog: the pictures exist'() {
-    const known = { character: CAREER.CHARACTERS, boss: FOE, place: DAYS.PLACES, icon: ART };
+    const known: Record<string, object> = {
+      character: CAREER.CHARACTERS,
+      boss: FOE,
+      place: DAYS.PLACES,
+      icon: ART,
+    };
     const text = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
     for (const { version, pictures } of parseChangelog(text))
       for (const [kind, k] of pictures)
-        assert(Object.hasOwn(known[kind] || {}, k), `${version}: ${kind} ${k}`);
+        assert(Object.hasOwn(known[kind!] || {}, k), `${version}: ${kind} ${k}`);
     assert.strictEqual(
-      text.match(/^<!--/gm).length,
-      text.match(/^<!-- pictures: .+ -->$/gm).length,
+      text.match(/^<!--/gm)!.length,
+      text.match(/^<!-- pictures: .+ -->$/gm)!.length,
     );
   },
   'Changelog: versions are compared by number'() {
@@ -5517,8 +5676,8 @@ const CHECKS = {
       [['fr-CA', 'en'], 'fr'],
       [['it', 'pl'], 'en'],
       [[], 'en'],
-    ])
-      assert.strictEqual(preferredLanguage(preferred), expected, preferred.join());
+    ] as const)
+      assert.strictEqual(preferredLanguage(preferred), expected, preferred!.join());
   },
   'Languages: the choice is saved and does not change the daily shift'() {
     const shift = day(2027, 3, 3),
@@ -5534,7 +5693,7 @@ const CHECKS = {
   },
   'Camera: the closer views change what is visible, but no rule'() {
     const { innerWidth, innerHeight } = globalThis;
-    const view = (camera) => {
+    const view = (camera: Camera) => {
       settings.camera = camera;
       resize();
       return vis();
@@ -5554,7 +5713,7 @@ const CHECKS = {
         const far = view('far');
         assert.deepStrictEqual(field(), far, size);
         /* a phone shows as much towards its narrow sides as a desktop */
-        if (Math.min(w, h) < PHONE.below) assert.ok(Math.min(...far) >= PHONE.view - 1e-9, size);
+        if (Math.min(w!, h!) < PHONE.below) assert.ok(Math.min(...far) >= PHONE.view - 1e-9, size);
         const medium = view('medium');
         assert.deepStrictEqual(field(), far, size);
         const near = view('near');
@@ -5575,7 +5734,7 @@ const CHECKS = {
         for (const [, names] of readFileSync(path.join(folder, file), 'utf8').matchAll(
           /import \{([^}]*)\} from '\.\.\/canvas\.[jt]s'/g,
         ))
-          assert.doesNotMatch(names, /\b(vis|Z|W|H)\b/, file);
+          assert.doesNotMatch(names!, /\b(vis|Z|W|H)\b/, file);
     } finally {
       Object.assign(globalThis, { innerWidth, innerHeight });
       view('far');
@@ -5586,7 +5745,7 @@ const CHECKS = {
     const { p } = game,
       [A, B] = vis(),
       kinds = () => arrows().map((o) => o.k),
-      place = (k, x, y) => spawn(k, p.x + x, p.y + y);
+      place = (k: FoeId, x: number, y: number) => spawn(k, p.x + x, p.y + y);
     game.foes = [];
     game.find = null;
     assert.deepStrictEqual(kinds(), []);
@@ -5604,8 +5763,8 @@ const CHECKS = {
     game.foes = [];
     const racer = place('racer', -A - 60, 0);
     const [arrow] = arrows();
-    assert.strictEqual(arrow.k, 'fast');
-    assert(arrow.x < 0 && Math.abs(arrow.y) < 1);
+    assert.strictEqual(arrow!.k, 'fast');
+    assert(arrow!.x < 0 && Math.abs(arrow!.y) < 1);
     racer.x = p.x - A - FAST.reach - 10;
     assert.deepStrictEqual(kinds(), [], 'too far away');
     racer.x = p.x - A / 2;
@@ -5618,13 +5777,13 @@ const CHECKS = {
       draw(1);
     }
     const [, boss] = game.foes;
-    boss.hide = 1;
+    boss!.hide = 1;
     assert.deepStrictEqual(kinds(), ['fast'], 'nothing gives away the archivist');
     test.reset();
   },
   'Settings: invalid values are discarded, valid ones are kept'() {
     const KEY = 'cubicle-survivors-settings',
-      read = (value) => {
+      read = (value: string) => {
         storage[KEY] = value;
         return loadSettings();
       },
@@ -5669,15 +5828,15 @@ const CHECKS = {
     const alive =
       'consultant chatterbox thief sneezer micromanager racer auditor council birthday sysadmin queuejumper octopus fly pea cutlery meeting moth hacker queue guest cook golfcart dog privacy pigeon bat mouse exhaust marten manager consultancy';
     assert.deepStrictEqual(Object.keys(DEBRIS).sort(), Object.keys(FOE).sort());
-    for (const k of alive.split(' ')) assert(!DEBRIS[k].cut, k);
+    for (const k of alive.split(' ') as FoeId[]) assert(!DEBRIS[k].cut, k);
     try {
       for (const level of EFFECT_LEVELS) {
         settings.effects = level;
-        for (const k in FOE) {
+        for (const k of Object.keys(FOE)) {
           startIdle();
           const e = spawn(k, 300, 0);
           if (k === 'companycar') e.foot = true;
-          if (k === 'consultancy') e.firm = { members: [e] };
+          if (k === 'consultancy') e.firm = { members: [e] } as unknown as Firm;
           hit(e, e.hp + 1, 'mail');
           assert(game.bits.length > 0, level + '/' + k);
           assert.strictEqual(
@@ -5697,13 +5856,13 @@ const CHECKS = {
     settings.effects = 'full';
     try {
       for (const place of Object.keys(DAYS.PLACES))
-        for (const k in FOE)
+        for (const k of Object.keys(FOE))
           for (const by of [null, {}]) {
             startIdle();
             game.place = place;
-            const e = spawn(k, 300, 0, by);
+            const e = spawn(k, 300, 0, by as Foe | null);
             if (k === 'companycar') e.foot = true;
-            if (k === 'consultancy') e.firm = { members: [e] };
+            if (k === 'consultancy') e.firm = { members: [e] } as unknown as Firm;
             game.T = 500;
             game.boss = e.f.boss ? e : null;
             draw(1);
@@ -5723,8 +5882,8 @@ const CHECKS = {
           ['stapler', 1, 1],
           ['stapler', 6, 1],
           ['blaster', 1, 1],
-          ['blaster', 6, WEAPONS.WEAP.blaster.s[5][0]],
-        ]) {
+          ['blaster', 6, WEAPONS.WEAP.blaster.s[5]![0]],
+        ] as const) {
           const name = [level, k, l].join('/');
           settings.effects = level;
           startIdle();
@@ -5740,7 +5899,7 @@ const CHECKS = {
           );
           draw(1);
           /* a second shot replaces the flash instead of adding one */
-          game.p.cd[k] = 0;
+          game.p.cd[k!] = 0;
           fire(0.001);
           assert(game.muzzles.length <= 1, name);
           updateBits(0.2);
@@ -5766,14 +5925,14 @@ const CHECKS = {
       assert(dt > 0 && dt <= 1 / 60);
       real += 1 / 60;
     }
-    assert(Math.abs(real - SLOW.last) < 0.03, real);
+    assert(Math.abs(real - SLOW.last) < 0.03, String(real));
     assert.strictEqual(slowed(1 / 60), 1 / 60);
   },
   'Effects: the promotion of every weapon can be drawn, one at a time, and then goes away'() {
     try {
       for (const level of EFFECT_LEVELS) {
         settings.effects = level;
-        for (const k in WEAPONS.WEAP) {
+        for (const k of Object.keys(WEAPONS.WEAP)) {
           startIdle();
           promote('mugs');
           promote(k);
@@ -5822,7 +5981,7 @@ const CHECKS = {
       assert(CAREER.ACHIEVEMENTS[o.achievement], place);
       for (const { places } of Object.values(LANGUAGES)) {
         assert(places[place].won, place);
-        assert(!o.requires || places[place].locked, place);
+        assert(!o.requires || (places[place] as { locked?: string }).locked, place);
       }
       for (const won of [false, true]) {
         Object.assign(test.S, { character: 'hero', day: 0, place, achievements: [], winners: [] });
@@ -5838,26 +5997,26 @@ const CHECKS = {
     }
   },
   'Floors: stored ones stay selected, locked and unknown ones do not'() {
-    const load = (place, achievements) =>
+    const load = (place: string, achievements: string[]) =>
       loadSave({ [SAVE_KEY]: JSON.stringify({ place, achievements }) }).place;
     for (const [place, { requires }] of Object.entries(DAYS.PLACES)) {
       assert.strictEqual(load(place, requires ? [requires] : []), place);
       if (requires) assert.strictEqual(load(place, []), 'office');
     }
-    for (const place of ['roof', 'toString', null]) assert.strictEqual(load(place, []), 'office');
+    for (const place of ['roof', 'toString', null]) assert.strictEqual(load(place!, []), 'office');
   },
   'Canteen: player and enemies keep sliding in soup instead of turning immediately'() {
     fight('cook', 'canteen');
     game.foes = [];
     const { p } = game,
-      moved = (soup) => {
+      moved = (soup: boolean) => {
         /* walk to the right, then steer to the left */
         let way = 1;
-        const walk = () => [way, 0];
+        const walk = (): Direction => [way, 0];
         walk.manual = true;
         test.bot(walk);
         Object.assign(p, { x: 0, y: 0, glide: null });
-        game.soup = soup ? [{ x: 0, y: 0, r: 300, t: 60, n: 60 }] : [];
+        game.soup = soup ? [{ x: 0, y: 0, r: 300, t: 60, n: 60 } as Soup] : [];
         run(0.2);
         way = -1;
         const { x } = p;
@@ -5868,10 +6027,10 @@ const CHECKS = {
     assert(moved(true) > 10);
     test.bot(null);
     /* The enemy walks left into the puddle, then the player is suddenly to its right */
-    const chase = (soup) => {
+    const chase = (soup: boolean) => {
       game.foes = [];
       Object.assign(p, { x: 0, y: -60 });
-      game.soup = soup ? [{ x: 200, y: -60, r: 150, t: 60, n: 60 }] : [];
+      game.soup = soup ? [{ x: 200, y: -60, r: 150, t: 60, n: 60 } as Soup] : [];
       const e = spawn('note', 200, -60);
       run(0.1);
       p.x = 400;
@@ -5887,7 +6046,7 @@ const CHECKS = {
     game.foes = [];
     const { p } = game;
     let lane;
-    for (let i = -20; !lane; i += 2) [lane] = props(i, 0).trays;
+    for (let i = -20; !lane; i += 2) [lane] = props(i, 0).trays!;
     while (trayAt(lane).state !== 1) game.T += 1 / 30;
     p.x = p.y = 0;
     const before = p.hits;
@@ -5906,7 +6065,7 @@ const CHECKS = {
       [STEAM.r + 40, 0],
     ]) {
       const { p, boss } = fight('dishwasher', 'canteen');
-      Object.assign(boss, { x: -x, y: 0, n: 1, act: 0 });
+      Object.assign(boss, { x: -x!, y: 0, n: 1, act: 0 });
       step();
       const at = boss.x;
       run(STEAM.warn - 0.1);
@@ -5925,13 +6084,13 @@ const CHECKS = {
     /* lined up: the last one is clearly further away from the head than the first */
     const [first] = guests(),
       last = guests().at(-1),
-      away = (e) => Math.hypot(e.x - boss.x, e.y - boss.y);
-    assert(away(first) < QUEUE.gap * 2);
-    assert(away(last) > away(first));
+      away = (e: Foe) => Math.hypot(e.x - boss.x, e.y - boss.y);
+    assert(away(first!) < QUEUE.gap * 2);
+    assert(away(last!) > away(first!));
     const kills = game.kills,
       before = boss.hp;
-    hit(first, 100);
-    assert(boss.hp < before && !first.dead);
+    hit(first!, 100);
+    assert(boss.hp < before && !first!.dead);
     boss.hp = boss.mh * 0.5;
     step();
     assert.deepStrictEqual(
@@ -5952,7 +6111,7 @@ const CHECKS = {
       const { p } = fight('cook', 'canteen');
       game.foes = [];
       game.ladles = [{ x: 0, y: 0, t: LADLE.warn }];
-      p.x = x;
+      p.x = x!;
       run(LADLE.warn - 0.1);
       assert.strictEqual(p.hits, 0);
       run(0.2);
@@ -5964,7 +6123,7 @@ const CHECKS = {
     for (const [a, hits] of [
       [0, 0],
       [Math.PI / SURF.gaps, 1],
-    ]) {
+    ] as const) {
       const { p } = fight('cook', 'canteen');
       game.foes = [];
       const w = { x: p.x - 120, y: p.y, r: 20, a };
@@ -5983,7 +6142,7 @@ const CHECKS = {
       /* keep a distance, otherwise the dumplings hit immediately and are never seen */
       boss.x = 300;
       step();
-      for (const k of ['ladles', 'surf', 'bad']) if (game[k].length) seen.add(k);
+      for (const k of ['ladles', 'surf', 'bad'] as const) if (game[k].length) seen.add(k);
     }
     assert.deepStrictEqual([...seen], ['ladles', 'surf', 'bad']);
     hit(boss, 1e9);
@@ -5998,8 +6157,8 @@ const CHECKS = {
     assert.strictEqual(archive.requires, mailroom.achievement);
     assert.strictEqual(executive.requires, archive.achievement);
     const places = Object.values(DAYS.PLACES);
-    for (const k of ['money', 'dm', 'count'])
-      for (let i = 1; i < places.length; i++) assert(places[i][k] >= places[i - 1][k], k);
+    for (const k of ['money', 'dm', 'count'] as const)
+      for (let i = 1; i < places.length; i++) assert(places[i]![k] >= places[i - 1]![k], k);
   },
   'Mail room: nothing stands on the belts, parcels only fall onto them'() {
     startIdle();
@@ -6014,11 +6173,11 @@ const CHECKS = {
             [x, y],
             [x, y - h],
             [x, y - h / 2],
-          ])
+          ] as const)
             for (const s of [-w, w])
-              assert(!beltAt({ x: u + s, y: v, r: 0 }), `${k} in chunk ${i}, ${j}`);
-        for (const q of all.chutes) assert(beltAt({ ...q, r: 0 }));
-        chutes += all.chutes.length;
+              assert(!beltAt({ x: u! + s, y: v, r: 0 }), `${k} in chunk ${i}, ${j}`);
+        for (const q of all.chutes!) assert(beltAt({ ...q, r: 0 }));
+        chutes += all.chutes!.length;
         directions.add(beltAt({ x: i * CS, y: j * CS, r: 0 }));
       }
     assert(chutes > 50);
@@ -6029,22 +6188,22 @@ const CHECKS = {
     for (const [row, dir] of [
       [1, 1],
       [3, -1],
-    ]) {
+    ] as const) {
       const p = startIdle();
       game.place = 'mailroom';
       /* where no parcel falls */
       let i = 0;
-      while ([-1, 0, 1, 2].some((j) => props(i + j, row).chutes.length)) i++;
+      while ([-1, 0, 1, 2].some((j) => props(i + j, row).chutes!.length)) i++;
       const X = i * CS;
-      Object.assign(p, { x: X, y: row * CS - 8, inv: 1e9 });
-      const [binder, mail, boss] = ['binder', 'mail', 'printer'].map((k, i) => {
-        const e = spawn(k, X + 120 + i * 140, row * CS - 8);
+      Object.assign(p, { x: X, y: row! * CS - 8, inv: 1e9 });
+      const [binder, mail, boss] = (['binder', 'mail', 'printer'] as const).map((k, i) => {
+        const e = spawn(k, X + 120 + i * 140, row! * CS - 8);
         return Object.assign(e, { v: 0, act: 1e9 });
       });
-      const from = [p, binder, mail, boss].map((o) => o.x);
+      const from = [p, binder, mail, boss].map((o) => o!.x);
       run(1);
-      const ways = [p, binder, mail, boss].map((o, i) => o.x - from[i]);
-      for (const way of ways.slice(0, 2)) assert(Math.abs(way - dir * BELT.v) < 6, `${ways}`);
+      const ways = [p, binder, mail, boss].map((o, i) => o!.x - from[i]!);
+      for (const way of ways.slice(0, 2)) assert(Math.abs(way - dir! * BELT.v) < 6, `${ways}`);
       for (const way of ways.slice(2)) assert(Math.abs(way) < 1, `${ways}`);
       game.foes = [];
       Object.assign(p, { x: X, dx: dir, dy: 0 });
@@ -6063,8 +6222,8 @@ const CHECKS = {
     const p = startIdle();
     game.place = 'mailroom';
     let chute;
-    for (let i = 3; !chute; i++) [chute] = props(i, 1).chutes;
-    const land = (away) => {
+    for (let i = 3; !chute; i++) [chute] = props(i, 1).chutes!;
+    const land = (away: number) => {
       game.foes = [];
       const hits = p.hits;
       Object.assign(p, { inv: 0, x: chute.x + 25, y: chute.y + away });
@@ -6096,8 +6255,8 @@ const CHECKS = {
       const { holes } = boss,
         { hp } = boss,
         hits = p.hits;
-      assert.strictEqual(holes.length, TUBE.holes);
-      for (const q of holes) {
+      assert.strictEqual(holes!.length, TUBE.holes);
+      for (const q of holes!) {
         const d = Math.hypot(q.x - p.x, q.y - p.y);
         assert(d > TUBE.r + p.r, 'never right under the player');
       }
@@ -6106,12 +6265,12 @@ const CHECKS = {
       assert.strictEqual(target(), null);
       hit(boss, 100);
       let t = 0;
-      for (; boss.under > 0; t += 1 / 30) {
+      for (; (boss.under || 0) > 0; t += 1 / 30) {
         assert.deepStrictEqual([boss.hp, p.hits, game.bad.length], [hp, hits, 0]);
         step();
       }
       assert(t <= 1.2, `${t}`);
-      assert(holes.some((q) => Math.hypot(q.x - boss.x, q.y - boss.y) < 1));
+      assert(holes!.some((q) => Math.hypot(q.x - boss.x, q.y - boss.y) < 1));
       assert.strictEqual(game.bad.length, TUBE.ring.n);
       hit(boss, 1);
       assert(boss.hp < hp);
@@ -6125,26 +6284,26 @@ const CHECKS = {
     game.foes = [boss];
     boss.act = 0;
     const lines = [];
-    let last = null,
-      start;
-    for (let i = 0; i < 30 * 8 && !(boss.tired > 0); i++) {
+    let last: Foe['leap'] = null,
+      start: { x: number; y: number; a: number | null } | undefined;
+    for (let i = 0; i < 30 * 8 && !((boss.tired || 0) > 0); i++) {
       p.inv = 1;
       step();
       const q = boss.leap;
       if (last && q !== last) {
-        const x = boss.x - start.x,
-          y = boss.y - start.y,
-          across = y * Math.cos(start.a) - x * Math.sin(start.a);
+        const x = boss.x - start!.x,
+          y = boss.y - start!.y,
+          across = y * Math.cos(start!.a!) - x * Math.sin(start!.a!);
         lines.push([Math.hypot(x, y), across]);
       }
       if (q && q !== last) start = { x: boss.x, y: boss.y, a: null };
-      if (q) start.a = q.a;
+      if (q) start!.a = q.a;
       last = q;
     }
     assert.strictEqual(lines.length, leap.count);
     for (const [way, across] of lines) {
-      assert(Math.abs(way - leap.length) < 12, `${way}`);
-      assert(Math.abs(across) < 1, `${across}`);
+      assert(Math.abs(way! - leap.length) < 12, `${way}`);
+      assert(Math.abs(across!) < 1, `${across}`);
     }
     /* many hits, so critical ones do not matter */
     const loss = () => {
@@ -6160,12 +6319,12 @@ const CHECKS = {
     run(tired.last - 0.1);
     assert.strictEqual(boss.x, x, 'it stands still');
     run(0.3);
-    assert(!(boss.tired > 0));
+    assert(!((boss.tired || 0) > 0));
     assert(Math.abs(more / loss() - tired.dm) < 0.08);
   },
   'Guard dog: its bark pushes everyone in the cone away, but nobody who is rolling'() {
     const { bark } = DOG;
-    const scare = (x, y, roll) => {
+    const scare = (x: number, y: number, roll?: boolean) => {
       const { p, boss } = fight('dog', 'mailroom');
       Object.assign(boss, { x: 0, y: 0, n: 1, act: 0, v: 0 });
       /* it aims at the player, the others stand around it */
@@ -6185,13 +6344,13 @@ const CHECKS = {
         return [p.x - before, 0];
       }
       run(bark.last + 0.2);
-      return [p.x - from[0], foe.x - from[1]];
+      return [p.x - from[0]!, foe.x - from[1]!];
     };
     const [player, foe] = scare(150, 40);
-    assert(player > 60, `${player}`);
-    assert(foe > 20, `${foe}`);
-    assert(Math.abs(scare(-150, 40)[1]) < 1, 'nobody behind it');
-    assert(Math.abs(scare(-150, 40, true)[0]) < 1);
+    assert(player! > 60, `${player}`);
+    assert(foe! > 20, `${foe}`);
+    assert(Math.abs(scare(-150, 40)[1]!) < 1, 'nobody behind it');
+    assert(Math.abs(scare(-150, 40, true)[0]!) < 1);
   },
   'Guard dog: once defeated, it trots off and counts like the meeting'() {
     const { p, boss } = fight('dog', 'mailroom');
@@ -6215,7 +6374,7 @@ const CHECKS = {
       boss.x = 300;
       game.p.inv = 1;
       step();
-      for (const k of ['lanes', 'fragile']) if (game[k].length) seen.add(k);
+      for (const k of ['lanes', 'fragile'] as const) if (game[k].length) seen.add(k);
       if (game.scan) seen.add('scan');
     }
     assert.deepStrictEqual([...seen], ['lanes', 'fragile', 'scan']);
@@ -6229,7 +6388,7 @@ const CHECKS = {
     for (const [angle, pulled] of [
       [0, true],
       [Math.PI / 4, false],
-    ]) {
+    ] as const) {
       const { p, boss } = fight('sorter', 'mailroom');
       game.foes = [boss];
       Object.assign(boss, { x: 0, y: 0, act: 1e9 });
@@ -6249,7 +6408,7 @@ const CHECKS = {
     for (const [away, hits] of [
       [0, 1],
       [130, 0],
-    ]) {
+    ] as const) {
       const { p, boss } = fight('sorter', 'mailroom');
       Object.assign(boss, { x: 600, y: 0, act: 1e9, v: 0 });
       Object.assign(p, { x: 0, y: 0, hits: 0 });
@@ -6266,7 +6425,7 @@ const CHECKS = {
   },
   'Sorting machine: the beam hits once, only within its area, and you can roll through it'() {
     const { scan } = SORTER;
-    const sweep = (x, y, roll) => {
+    const sweep = (x: number, y: number, roll?: boolean) => {
       const { p, boss } = fight('sorter', 'mailroom');
       Object.assign(boss, { x: 0, y: 0, act: 1e9, v: 0 });
       Object.assign(p, { x, y, hits: 0, rollWait: 0, dx: 0, dy: -1 });
@@ -6306,7 +6465,7 @@ const CHECKS = {
           .filter((f) => !f.boss && !f.fly)
           .map((f) => f.r),
       ),
-      clear = (x, y) => !solid({ x, y, r: widest });
+      clear = (x: number, y: number) => !solid({ x, y, r: widest });
     for (let row = 0; row < 9; row++) {
       if (readingRoom(Math.floor(row / SHELF.rows))) continue;
       const base = Math.floor(row / SHELF.rows) * CS + ((row % SHELF.rows) - 1) * (CS / 3);
@@ -6332,7 +6491,7 @@ const CHECKS = {
     assert(late.length <= 1, `${late.length} are stuck`);
   },
   'Archive: lamps notice the player, important enemies and bosses, and go out again'() {
-    const lampsFor = (k) => {
+    const lampsFor = (k: FoeId | null) => {
       const p = startIdle();
       game.place = 'archive';
       Object.assign(p, { x: 0, y: LAMPS.y / 2, inv: 1e9 });
@@ -6340,10 +6499,10 @@ const CHECKS = {
       run(0.2);
       return game.lamps.length;
     };
-    for (const k of ['thief', 'copier', 'consultant', 'chatterbox', 'sneezer', 'printer'])
+    for (const k of ['thief', 'copier', 'consultant', 'chatterbox', 'sneezer', 'printer'] as const)
       assert.strictEqual(lampsFor(k), 1, k);
-    for (const k of [null, 'note', 'mail', 'binder', 'phone', 'cal', 'xls'])
-      assert.strictEqual(lampsFor(k), 0, k);
+    for (const k of [null, 'note', 'mail', 'binder', 'phone', 'cal', 'xls'] as const)
+      assert.strictEqual(lampsFor(k), 0, String(k));
     const p = startIdle();
     game.place = 'archive';
     run(0.1);
@@ -6374,26 +6533,28 @@ const CHECKS = {
           startWall(-side, -up);
           const [q, next] = game.walls;
           assert(wall.gap > p.r * 2 + 20);
-          for (const { gap } of [q, next]) {
+          for (const { gap } of [q!, next!]) {
             const reach = gap + Math.sign(p.y - gap) * (wall.gap / 2 - p.r);
             assert(!solid({ x: p.x, y: reach, r: p.r - 1 }), 'no shelf in the way');
             assert(Math.abs(gap - p.y) < slowest * (wall.warn + 1), 'close enough');
           }
           /* and from one gap to the next before the second wall is there */
-          assert(Math.abs(q.gap - next.gap) - (wall.gap - p.r * 2) < slowest * (wall.every - 0.2));
+          assert(
+            Math.abs(q!.gap - next!.gap) - (wall.gap - p.r * 2) < slowest * (wall.every - 0.2),
+          );
           for (const [spot, hits] of [
-            [q.gap, 0],
-            [q.gap + up * -wall.gap, 1],
-          ]) {
+            [q!.gap, 0],
+            [q!.gap + up * -wall.gap, 1],
+          ] as const) {
             Object.assign(p, { y: spot, hits: 0, inv: 0 });
             startWall(side, up);
-            const last = { ...game.walls.at(-1), y: q.y, gap: q.gap, hits: new Set() };
+            const last = { ...game.walls.at(-1)!, y: q!.y, gap: q!.gap, hits: new Set<Foe>() };
             game.walls = [last];
             const from = p.x;
             for (let i = 0; i < 30 * 5; i++) {
               Object.assign(p, { x: from, y: spot });
               step();
-              if (last.t > 0) assert.strictEqual(p.hits, 0, 'only announced');
+              if ((last.t || 0) > 0) assert.strictEqual(p.hits, 0, 'only announced');
             }
             assert.strictEqual(Math.min(p.hits, 1), hits, `${y}, ${up}, ${side}`);
             assert.deepStrictEqual(game.walls, []);
@@ -6409,8 +6570,8 @@ const CHECKS = {
     assert.strictEqual(game.walls.length, 1);
     run(wall.every);
     const [q, next] = game.walls;
-    assert.strictEqual(q.side, -next.side);
-    assert.strictEqual(Math.sign(q.gap - q.y), -Math.sign(next.gap - next.y));
+    assert.strictEqual(q!.side, -next!.side);
+    assert.strictEqual(Math.sign(q!.gap - q!.y), -Math.sign(next!.gap - next!.y));
     assert.deepStrictEqual(game.bad, []);
     boss.act = 0;
     step();
@@ -6427,12 +6588,13 @@ const CHECKS = {
     Object.assign(boss, { x: 0, y: 0, act: 0 });
     Object.assign(p, { x: 150, y: 0, inv: 1e6 });
     run(0.2);
-    assert(game.lamps.length === 0 && boss.dusk > 0 && !boss.leap);
+    assert(game.lamps.length === 0 && (boss.dusk || 0) > 0 && !(boss as Foe).leap);
     run(fade);
     assert.strictEqual(boss.dusk, 1);
     let swoops = 0;
-    while (boss.swoops > 0) {
-      const { leap, x, y } = boss;
+    while ((boss.swoops || 0) > 0) {
+      const { x, y } = boss,
+        leap = boss.leap as Foe['leap'];
       step();
       if (!leap || leap === boss.leap) continue;
       swoops++;
@@ -6477,7 +6639,7 @@ const CHECKS = {
     Object.assign(p, { y: p.y + bar.half + p.r, inv: 0 });
     run(bar.last - 0.3);
     assert.strictEqual(p.hits, 1, 'right next to it nothing happens');
-    p.y = game.bars[0].y;
+    p.y = game.bars[0]!.y;
     step();
     assert.strictEqual(p.hits, 2);
     run(0.4);
@@ -6497,13 +6659,13 @@ const CHECKS = {
       const q = game.deadline;
       /* reaction time of half a second, then straight there */
       for (let t = 0.5; t < deadline.warn; t += 1 / 30) {
-        const a = Math.atan2(q.y - p.y, q.x - p.x);
-        if (Math.hypot(q.x - p.x, q.y - p.y) < 5) break;
+        const a = Math.atan2(q!.y - p.y, q!.x - p.x);
+        if (Math.hypot(q!.x - p.x, q!.y - p.y) < 5) break;
         p.x += (Math.cos(a) * slowest) / 30;
         p.y += (Math.sin(a) * slowest) / 30;
         solid(p);
       }
-      const left = Math.hypot(q.x - p.x, q.y - p.y);
+      const left = Math.hypot(q!.x - p.x, q!.y - p.y);
       assert(left < deadline.r, `${left} at ${p.x}, ${p.y}`);
     }
   },
@@ -6518,16 +6680,16 @@ const CHECKS = {
       step();
       const q = game.deadline;
       assert.deepStrictEqual(game.bars, []);
-      Object.assign(p, { x: q.x, y: q.y + far });
-      const foes = [q.x - 20, q.x - 250].map((x) => spawn('binder', x, q.y));
+      Object.assign(p, { x: q!.x, y: q!.y + far! });
+      const foes = [q!.x - 20, q!.x - 250].map((x) => spawn('binder', x, q!.y));
       for (const e of foes) Object.assign(e, { v: 0, hp: 1e3 });
       run(deadline.warn - 0.1);
       assert.strictEqual(p.hits, 0);
       run(0.2);
       assert.strictEqual(p.hits, hits);
       assert.strictEqual(game.deadline, null);
-      assert.strictEqual(foes[0].hp, 1e3);
-      assert(foes[1].hp < 1e3);
+      assert.strictEqual(foes[0]!.hp, 1e3);
+      assert(foes[1]!.hp < 1e3);
       boss.act = 0;
       run(0.1);
       assert(game.bars.length);
@@ -6543,7 +6705,7 @@ const CHECKS = {
       p.inv = 1;
       step();
       if (game.bad.some((b) => b.due)) seen.add('cards');
-      for (const k of ['topples', 'lanterns']) if (game[k].length) seen.add(k);
+      for (const k of ['topples', 'lanterns'] as const) if (game[k].length) seen.add(k);
     }
     assert.deepStrictEqual([...seen], ['cards', 'topples', 'lanterns']);
     hit(boss, 1e9);
@@ -6590,7 +6752,7 @@ const CHECKS = {
         assert.strictEqual(p.hits, hits, `${a}`);
       }
       Object.assign(p, from);
-      assert(underShelf(game.topples[0], p));
+      assert(underShelf(game.topples[0]!, p));
       run(0.1);
       assert(p.slow > 0, 'the files slow you down');
       run(topple.rest);
@@ -6632,19 +6794,19 @@ const CHECKS = {
             [x - w, y - h],
             [x + w, y - h],
             [x, y - h / 2],
-          ])
+          ] as const)
             assert(!onMarble({ x: u, y: v }), `${k} in chunk ${i}, ${j}`);
-        for (const q of all.doors) assert(onMarble(q));
-        doors += all.doors.length;
+        for (const q of all.doors!) assert(onMarble(q));
+        doors += all.doors!.length;
       }
     assert(doors > 50);
     assert(!onMarble(game.p));
     assert(DOOR.r < MARBLE.half);
   },
   'Executive floor: player and enemies are faster on marble'() {
-    const way = (y) => {
+    const way = (y: number) => {
       const p = startIdle(),
-        right = () => [1, 0];
+        right = (): Direction => [1, 0];
       right.manual = true;
       test.bot(right);
       game.place = 'executive';
@@ -6656,13 +6818,13 @@ const CHECKS = {
     };
     /* once on a lane, once between two lanes, without doors or furniture in between */
     const [fast, slow] = [way(CS - 60), way(CS - 205)];
-    for (const i of [0, 1]) assert(Math.abs(fast[i] / slow[i] - 1.2) < 0.02, `${fast} ${slow}`);
+    for (const i of [0, 1]) assert(Math.abs(fast[i]! / slow[i]! - 1.2) < 0.02, `${fast} ${slow}`);
   },
   'Executive floor: the revolving door lets you out on the other side, hurts enemies, but not the player'() {
     const p = startIdle();
     game.place = 'executive';
     let door;
-    for (let i = 0; !door; i++) [door] = props(i, 1).doors;
+    for (let i = 0; !door; i++) [door] = props(i, 1).doors!;
     Object.assign(p, { x: door.x - DOOR.r + 2, y: door.y });
     run(DOOR.turn + 0.1);
     assert(p.x > door.x + DOOR.r && Math.abs(p.y - door.y) < 20, `${p.x - door.x}`);
@@ -6679,14 +6841,14 @@ const CHECKS = {
     /* Enemies are thrown out, flying ones and bosses are left alone */
     p.x = door.x + 500;
     p.y = door.y + 150;
-    const [binder, mail, boss] = ['binder', 'mail', 'printer'].map((k) =>
+    const [binder, mail, boss] = (['binder', 'mail', 'printer'] as const).map((k) =>
       spawn(k, door.x - DOOR.r + 2, door.y),
     );
-    const { hp } = binder;
+    const { hp } = binder!;
     run(0.1);
-    assert(binder.door && !mail.door && !boss.door);
+    assert(binder!.door && !mail!.door && !boss!.door);
     run(DOOR.turn);
-    assert(binder.hp <= hp - DOOR.foeDm);
+    assert(binder!.hp <= hp - DOOR.foeDm);
     /* the dodge roll gets you out */
     Object.assign(p, { x: door.x - 30, y: door.y, doorUntil: 0, door: null });
     game.foes = [];
@@ -6721,7 +6883,7 @@ const CHECKS = {
       run(SHRED.last - 0.3);
       assert(p.y > y + 20, 'the player is pulled in');
       assert(foe.dead, 'the enemy falls apart');
-      assert(boss.belly.length >= 12);
+      assert(boss.belly!.length >= 12);
       if (defeated) {
         hit(boss, 1e9);
         assert.strictEqual(total(), before + boss.f.xp);
@@ -6734,7 +6896,7 @@ const CHECKS = {
   },
   'Paper shredder: Anyone can walk away from the suction'() {
     const { p, boss } = fight('shredder', 'executive');
-    const down = () => [0, 1];
+    const down = (): Direction => [0, 1];
     down.manual = true;
     Object.assign(boss, { x: 0, y: -100, suck: SHRED.last });
     Object.assign(p, { x: 0, y: -20 });
@@ -6754,7 +6916,7 @@ const CHECKS = {
     /* only steers slowly */
     Object.assign(boss, { x: 5300, heading: 0 });
     step();
-    assert(boss.heading !== 0 && Math.abs(boss.heading) <= GOLF.turn / 30 + 1e-9);
+    assert(boss.heading !== 0 && Math.abs(boss.heading!) <= GOLF.turn / 30 + 1e-9);
     game.foes = [boss];
     Object.assign(boss, { x: 5300, y: p.y, act: 0 });
     step();
@@ -6767,13 +6929,22 @@ const CHECKS = {
     const [A] = field();
     game.foes = [];
     game.bad = [
-      { k: 'ball', x: p.x + A - 20, y: p.y + 100, vx: 250, vy: 0, t: 9, bounce: 1, dm: 1 },
+      {
+        k: 'ball',
+        x: p.x + A - 20,
+        y: p.y + 100,
+        vx: 250,
+        vy: 0,
+        t: 9,
+        bounce: 1,
+        dm: 1,
+      } as Game['bad'][number],
     ];
     const [ball] = game.bad;
     run(0.3);
-    assert(ball.vx < 0);
+    assert(ball!.vx < 0);
     run(9);
-    assert(ball.x < p.x - A, 'it does not bounce a second time');
+    assert(ball!.x < p.x - A, 'it does not bounce a second time');
     hit(boss, 1e9);
     assert(test.S.achievements.includes('golfcart'));
   },
@@ -6781,16 +6952,16 @@ const CHECKS = {
     const { boss } = fight('ceo', 'executive');
     step();
     const { board } = boss;
-    assert.deepStrictEqual(board.members.map((e) => e.k).sort(), [...BOARD.members].sort());
-    const speakers = [];
+    assert.deepStrictEqual(board!.members.map((e) => e.k).sort(), [...BOARD.members].sort());
+    const speakers: FoeId[] = [];
     for (let i = 0; i < 30 * 22; i++) {
       step();
-      assert.strictEqual(board.members.filter((e) => !e.guarded).length, 1);
-      if (speakers.at(-1) !== board.speaker.k) speakers.push(board.speaker.k);
+      assert.strictEqual(board!.members.filter((e) => !e.guarded).length, 1);
+      if (speakers.at(-1) !== board!.speaker!.k) speakers.push(board!.speaker!.k);
     }
     assert.deepStrictEqual(new Set(speakers).size, 3);
     /* many hits, so critical ones do not matter */
-    const loss = (e) => {
+    const loss = (e: Foe) => {
       const { hp } = e;
       e.hp = 1e9;
       for (let i = 0; i < 4000; i++) hit(e, 1);
@@ -6798,7 +6969,7 @@ const CHECKS = {
       e.hp = hp;
       return lost;
     };
-    const ratio = loss(board.members.find((e) => e.guarded)) / loss(board.speaker);
+    const ratio = loss(board!.members.find((e) => e.guarded)!) / loss(board!.speaker!);
     assert(Math.abs(ratio - BOARD.guard) < 0.03, `${ratio}`);
   },
   'Board: the day is only won once all three are defeated'() {
@@ -6812,16 +6983,16 @@ const CHECKS = {
         /* another boss does not change that */
         const other = spawn('printer', 400, 300);
         step();
-        const { members } = boss.board;
+        const { members } = boss.board!;
         for (const [i, k] of order.entries()) {
           assert.strictEqual(game.won, false);
           hit(
-            members.find((e) => e.k === k),
+            members.find((e) => e.k === k)!,
             1e9,
           );
           if (!together) step();
           if (i === 2) continue;
-          assert(members.includes(game.boss) && !game.boss.dead);
+          assert(members.includes(game.boss!) && !game.boss!.dead);
           assert(!game.gems.some((q) => q.k === 'parcel'));
         }
         assert.strictEqual(game.won, true);
@@ -6836,27 +7007,27 @@ const CHECKS = {
   'Board: the last one left has no protection any more and keeps the floor'() {
     const { boss } = fight('ceo', 'executive');
     step();
-    const [, cfo, last] = boss.board.members;
+    const [, cfo, last] = boss.board!.members;
     hit(boss, 1e9);
-    hit(cfo, 1e9);
+    hit(cfo!, 1e9);
     for (let i = 0; i < 300; i++) {
       step();
-      assert(!last.guarded && boss.board.speaker === last);
+      assert(!last!.guarded && boss.board!.speaker === last);
     }
   },
   'Board: price line and red pencil hit once after the announcement and only on the line'() {
     for (const [y, hits] of [
       [0, 1],
       [BOARD.width + 30, 0],
-    ]) {
+    ] as const) {
       const { p } = fight('ceo', 'executive');
       game.foes = [];
-      const points = [
+      const points: Direction[] = [
         [-300, 0],
         [300, 0],
       ];
       game.strikes = [{ k: 'pen', points, t: BOARD.warn.strike }];
-      p.y = y;
+      p.y = y!;
       run(BOARD.warn.strike - 0.1);
       assert.strictEqual(p.hits, 0);
       run(0.6);
@@ -6873,11 +7044,11 @@ const CHECKS = {
     for (let i = 0; i < 30 * 30; i++) {
       /* never run out of health */
       p.hp = p.mh;
-      const before = board.swap;
+      const before = board!.swap;
       step();
       for (const q of game.strikes) seen.add(q.k);
       for (const q of game.bad) seen.add(q.k);
-      if (before && !board.swap) {
+      if (before && !board!.swap) {
         swapped = true;
         for (const { e, x, y } of before.spots) assert(Math.hypot(e.x - x, e.y - y) < 30);
         assert.strictEqual(new Set(before.spots.map((q) => q.x + ',' + q.y)).size, 3);
@@ -6888,7 +7059,7 @@ const CHECKS = {
   },
   'Desks: all three are the same size, so that the obstacle matches the picture'() {
     for (const k of ['desk2', 'desk3'])
-      assert.deepStrictEqual(ART[k].slice(0, 2), ART.desk.slice(0, 2), k);
+      assert.deepStrictEqual(ART[k]!.slice(0, 2), ART.desk!.slice(0, 2), k);
   },
   'Drawings: no name is used twice, otherwise the second silently replaces the first'() {
     for (const file of ['art', 'badges', 'outfits', 'mementos']) {
@@ -6907,16 +7078,17 @@ const CHECKS = {
   'Portraits: Every character has one in every outfit, bosses without one show their figure'() {
     const c = document.createElement('canvas').getContext('2d');
     assert.deepStrictEqual(Object.keys(PORTRAITS).sort(), Object.keys(CAREER.CHARACTERS).sort());
-    for (const k in PORTRAITS)
-      for (const outfit of ['', ...Object.keys(LOOKS.outfit)]) paintPortrait(c, k, outfit, 400);
-    for (const k in FOE) if (FOE[k].boss) paintBoss(c, k, 400);
+    for (const k of Object.keys(PORTRAITS))
+      for (const outfit of ['', ...Object.keys(LOOKS.outfit)] as const)
+        paintPortrait(c!, k, outfit, 400);
+    for (const k of Object.keys(FOE)) if (FOE[k].boss) paintBoss(c!, k, 400);
     assert(hasPortrait('manager') && !hasPortrait('guest'));
   },
   'Title picture: it shows the boss, enemies and furniture of the selected floor'() {
-    const stand = (place) => titleCast(place).map((o) => o.k);
-    for (const place in DAYS.PLACES) {
+    const stand = (place: PlaceId) => titleCast(place).map((o) => o.k);
+    for (const place of Object.keys(DAYS.PLACES)) {
       for (const { k, q } of titleCast(place)) assert(ART[k] && q > 0, place + ' ' + k);
-      assert(stand(place).includes(bossAt(8, place)), place);
+      assert(stand(place).includes(bossAt(8, place)!), place);
     }
     assert(stand('office').includes('note'));
     assert(stand('server').includes('error') && !stand('server').includes('note'));
@@ -6990,7 +7162,7 @@ const CHECKS = {
   },
   'Car park: cars hit the player and normal enemies, but not flying ones, bosses or a rolling player'() {
     /* puts everyone right in front of a car that is driving */
-    const meet = (roll) => {
+    const meet = (roll: boolean | null) => {
       const p = startIdle();
       game.place = 'carpark';
       const cy = 1;
@@ -7000,7 +7172,7 @@ const CHECKS = {
       const x = car.x + car.dir * 100;
       Object.assign(p, { x: roll === null ? x - 700 : x, y: car.y, hits: 0, inv: 0 });
       if (roll) Object.assign(p, { rollWait: 0, dx: -car.dir, dy: 0 });
-      const foes = ['binder', 'mail', 'printer'].map((k) =>
+      const foes = (['binder', 'mail', 'printer'] as const).map((k) =>
         Object.assign(spawn(k, x, car.y), { v: 0, act: 1e9, hp: 1e6 }),
       );
       for (const e of foes) if (roll !== null) Object.assign(e, { x: x + 9999 });
@@ -7037,23 +7209,23 @@ const CHECKS = {
       solid(p);
       Object.assign(boss, { x: p.x + 260, y: p.y, v: 0, act: 0, n: 1 });
       step();
-      assert.strictEqual(game.gate.open, null);
-      assert.strictEqual(gateArms(game.gate).length, 4);
+      assert.strictEqual(game.gate!.open, null);
+      assert.strictEqual(gateArms(game.gate!).length, 4);
       run(gate.warn + 0.05);
       const q = game.gate;
-      assert(q.open >= 0 && q.t <= 0);
-      assert.strictEqual(gateArms(q).length, 3);
+      assert(q!.open! >= 0 && q!.t <= 0);
+      assert.strictEqual(gateArms(q!).length, 3);
       /* no way out without rolling on the closed sides, but on the open one */
       SIDES.forEach(([u, v], side) => {
-        const o = { x: q.x, y: q.y, r: p.r };
+        const o = { x: q!.x, y: q!.y, r: p.r };
         for (let d = 0; d < gate.half + 40; d += 4) {
           o.x += u * 4;
           o.y += v * 4;
-          game.blocks = gateArms(q);
+          game.blocks = gateArms(q!);
           solid(o);
         }
-        const out = (o.x - q.x) * u + (o.y - q.y) * v > gate.half;
-        assert.strictEqual(out, side === q.open, `${side} of ${q.open} at ${q.x}, ${q.y}`);
+        const out = (o.x - q!.x) * u + (o.y - q!.y) * v > gate.half;
+        assert.strictEqual(out, side === q!.open, `${side} of ${q!.open} at ${q!.x}, ${q!.y}`);
       });
     }
   },
@@ -7064,17 +7236,17 @@ const CHECKS = {
     Object.assign(boss, { x: 380, y: 0, v: 0, act: 0, n: 1 });
     run(gate.warn + 0.1);
     const q = game.gate,
-      side = (q.open + 1) % 4,
-      [u, v] = SIDES[side];
-    const e = spawn('binder', q.x + u * 220, q.y + v * 220);
+      side = (q!.open! + 1) % 4,
+      [u, v] = SIDES[side]!;
+    const e = spawn('binder', q!.x + u * 220, q!.y + v * 220);
     e.hp = 1e6;
     run(1);
-    assert(Math.max(Math.abs(e.x - q.x), Math.abs(e.y - q.y)) > gate.half, 'enemy');
+    assert(Math.max(Math.abs(e.x - q!.x), Math.abs(e.y - q!.y)) > gate.half, 'enemy');
     game.foes = game.foes.filter((o) => o !== e);
-    Object.assign(p, { x: q.x + u * 90, y: q.y + v * 90, dx: u, dy: v, rollWait: 0 });
+    Object.assign(p, { x: q!.x + u * 90, y: q!.y + v * 90, dx: u, dy: v, rollWait: 0 });
     test.roll();
     run(0.5);
-    assert((p.x - q.x) * u + (p.y - q.y) * v > gate.half, 'player');
+    assert((p.x - q!.x) * u + (p.y - q!.y) * v > gate.half, 'player');
   },
   'Pay station: coins stay inside the gate and can be dodged by the slowest character while slowed down'() {
     const { gate, coin } = PAYSTATION,
@@ -7083,8 +7255,8 @@ const CHECKS = {
     assert(slowest * coin.warn > coin.r + p.r * 0.5);
     Object.assign(p, { x: 0, y: 0, inv: 1e9 });
     Object.assign(boss, { x: 380, y: 0, v: 0, act: 0, n: 1 });
-    const seen = new Set();
-    let q;
+    const seen = new Set<Game['coins'][number]>();
+    let q: Game['gate'] | undefined;
     for (let i = 0; i < 30 * (gate.warn + gate.last - 0.1); i++) {
       step();
       q ??= game.gate;
@@ -7092,7 +7264,7 @@ const CHECKS = {
     }
     assert(seen.size >= 5);
     for (const o of seen)
-      assert(Math.max(Math.abs(o.x - q.x), Math.abs(o.y - q.y)) <= gate.half - coin.r + 0.01);
+      assert(Math.max(Math.abs(o.x - q!.x), Math.abs(o.y - q!.y)) <= gate.half - coin.r + 0.01);
     run(0.2);
     assert.strictEqual(game.gate, null);
     assert(!game.coins.some((o) => o.t > 0), 'the last coin lands before the arms open');
@@ -7103,7 +7275,7 @@ const CHECKS = {
       [coin.r + p.r, 0],
     ]) {
       Object.assign(p, { inv: 0, hits: 0 });
-      game.coins = [{ x: p.x + far, y: p.y, t: 0.1 }];
+      game.coins = [{ x: p.x + far!, y: p.y, t: 0.1 }];
       run(0.3);
       assert.strictEqual(p.hits, hits);
     }
@@ -7127,11 +7299,11 @@ const CHECKS = {
     p.inv = 1e9;
     for (let i = 0; i < 30 * 16; i++) {
       step();
-      for (const k of ['clamps', 'tows']) if (game[k].length) seen.add(k);
+      for (const k of ['clamps', 'tows'] as const) if (game[k].length) seen.add(k);
       if (game.noStopping) seen.add('noStopping');
     }
     assert.deepStrictEqual([...seen], ['clamps', 'noStopping', 'tows']);
-    game.clamps = [{ x: 0, y: 0, t: -1 }];
+    game.clamps = [{ x: 0, y: 0, t: -1 } as Clamp];
     game.noStopping = { t: 1, still: 0 };
     hit(boss, 1e9);
     assert.deepStrictEqual([game.clamps, game.tows, game.noStopping], [[], [], null]);
@@ -7142,7 +7314,7 @@ const CHECKS = {
     for (const steers of [true, false]) {
       const { p } = fight('attendant', 'carpark');
       game.foes = [];
-      const walk = () => (steers ? [1, 0] : [0, 0]);
+      const walk = (): Direction => (steers ? [1, 0] : [0, 0]);
       walk.manual = true;
       test.bot(walk);
       Object.assign(p, { x: 0, y: 0, hits: 0, inv: 0 });
@@ -7164,7 +7336,8 @@ const CHECKS = {
     const { hold } = ATTENDANT.clamp,
       { p } = fight('attendant', 'carpark');
     game.foes = [];
-    const place = (o, t = -0.1) => (game.clamps = [{ x: o.x, y: o.y + o.r * 0.6, t }]);
+    const place = (o: Foe | Player, t = -0.1) =>
+      (game.clamps = [{ x: o.x, y: o.y + o.r * 0.6, t } as Clamp]);
     Object.assign(p, { x: 0, y: 0, hits: 0, inv: 0 });
     place(p, 0.5);
     step();
@@ -7239,7 +7412,7 @@ const CHECKS = {
       ['carpark', false, false, 'end'],
       ['carpark', true, false, 'credits'],
       ['carpark', true, true, 'credits'],
-    ]) {
+    ] as const) {
       test.reset();
       if (test.s.state === 'level') test.decline();
       game.place = place;
@@ -7282,7 +7455,7 @@ const CHECKS = {
     Object.assign(p, { x: 400, y: 30, inv: 1e9 });
     Object.assign(boss, { x: 0, y: 0, act: 0, n: 0 });
     step();
-    const { a } = boss.race;
+    const { a } = boss.race as Race;
     p.y = 400;
     run(throttle.warn - 0.1);
     assert.deepStrictEqual([boss.x, boss.y], [0, 0]);
@@ -7300,13 +7473,13 @@ const CHECKS = {
     Object.assign(boss, { x: 0, y: 0, v: 0, act: 0, n: 1 });
     Object.assign(p, { x: 250, y: 0, inv: 0, hits: 0 });
     step();
-    assert.strictEqual(boss.beams.n, 0);
-    assert(!flashCones(boss.beams).some((w) => inCone(boss, w, p)));
+    assert.strictEqual(boss.beams!.n, 0);
+    assert(!flashCones(boss.beams!).some((w) => inCone(boss, w, p)));
     run(flash.warn + 0.15);
     assert.strictEqual(p.hits, 0);
     run(flash.live);
-    assert.strictEqual(boss.beams.n, 1);
-    const cones = flashCones(boss.beams);
+    assert.strictEqual(boss.beams!.n, 1);
+    const cones = flashCones(boss.beams!);
     assert(cones.some((w) => inCone(boss, w, p)));
     assert(flash.apart * 2 - flash.half * 2 > 0.2, 'gap');
     /* even the slowest character gets out of the cone in time, also far away from the car */
@@ -7324,10 +7497,10 @@ const CHECKS = {
         Object.assign(boss, { x: 0, y: round % 2 ? -190 : 190, v: 0, act: 0, n: 2 });
         step();
         const q = game.convoy,
-          lanes = convoyLanes(q);
+          lanes = convoyLanes(q!);
         assert.strictEqual(lanes.length, convoy.lanes - 1);
-        const free = q.y + q.free * convoy.gap;
-        assert(!lanes.includes(free) && Math.abs(q.free) === 1);
+        const free = q!.y + q!.free * convoy.gap;
+        assert(!lanes.includes(free) && Math.abs(q!.free) === 1);
         assert(Math.abs(free - boss.y) > convoy.gap, 'not where the company car stands');
         if (moves) p.y = free;
         run(convoy.warn - 0.1);
@@ -7354,7 +7527,7 @@ const CHECKS = {
   'Vending machine: cans bounce off furniture and the edge of the screen, hurt once and come to an end'() {
     const { can } = VENDING,
       { p, boss } = fight('vending', 'canteen');
-    const push = (x, y, vx, vy) => {
+    const push = (x: number, y: number, vx: number, vy: number) => {
       game.cans = [{ x, y, vx, vy, bounces: can.bounces, t: can.last, look: 0, hits: new Set() }];
       return game.cans[0];
     };
@@ -7362,11 +7535,11 @@ const CHECKS = {
     const [table, x] = (() => {
       for (let i = -9; i < 9; i++)
         for (const q of props(i, 0)) if (q.k === 'table') return [q, q.x];
-    })();
+    })()!;
     Object.assign(p, { x, y: table.y + 130 });
     const top = push(x, table.y + 60, 0, -can.v);
     run(0.5);
-    assert(top.vy > 0 && top.bounces === can.bounces - 1, 'turned around at the table');
+    assert(top!.vy > 0 && top!.bounces === can.bounces - 1, 'turned around at the table');
     assert.strictEqual(p.hits, 0);
     run(0.5);
     assert.strictEqual(p.hits, 1);
@@ -7374,7 +7547,7 @@ const CHECKS = {
     p.y += 60;
     const side = push(p.x + 60, p.y + 30, can.v * 4, 0);
     run(1);
-    assert(side.vx < 0, 'turned around at the edge');
+    assert(side!.vx < 0, 'turned around at the edge');
     run(can.last);
     assert.strictEqual(game.cans.length, 0);
     const foe = Object.assign(spawn('tureen', p.x + 200, p.y), { v: 0, act: 1e6 }),
@@ -7394,10 +7567,10 @@ const CHECKS = {
       Object.assign(boss, { x: 0, y: 0, n: 2, act: 0 });
       Object.assign(p, { x: 120, y: 0 });
       step();
-      p.y = y;
+      p.y = y!;
       run(fall.warn - 0.15);
       assert.strictEqual(p.hits, 0);
-      assert(boss.fall > 0);
+      assert((boss.fall || 0) > 0);
       run(0.2);
       assert.strictEqual(p.hits, hits);
       assert.strictEqual(game.cans.length, fall.cans);
@@ -7411,7 +7584,9 @@ const CHECKS = {
     }
     const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
     assert(slowest * fall.warn > fall.half + 13 * 0.5);
-    assert(underMachine({ x: 0, y: 0, ang: Math.PI / 2 }, { x: 0, y: fall.length }, 0) === false);
+    assert(
+      underMachine({ x: 0, y: 0, ang: Math.PI / 2 } as Foe, { x: 0, y: fall.length }, 0) === false,
+    );
   },
   'Forklift: crates leave gaps to slip through, stand in the way and vanish after a while'() {
     const { crate } = FORKLIFT,
@@ -7444,7 +7619,7 @@ const CHECKS = {
     const { ram, crate, splinter } = FORKLIFT,
       { p, boss } = fight('forklift', 'mailroom');
     Object.assign(boss, { x: 0, y: 0, act: 1e6, rams: 1 });
-    boss.leap = { a: 0, t: ram.warn, left: ram.length };
+    boss.leap = { a: 0, t: ram.warn, left: ram.length } as Foe['leap'];
     Object.assign(p, { x: 200, y: 200 });
     game.crates = [
       { x: 250, y: crate.h / 2, t: 0 },
@@ -7497,17 +7672,17 @@ const CHECKS = {
     assert.strictEqual(boss.hp, mh / 2, 'nobody gets past the parting');
     assert(!boss.dead);
     step();
-    const [one, two] = boss.firm.members,
-      health = () => one.hp + two.hp;
-    assert.deepStrictEqual([one.hp, two.hp, one.mh + two.mh], [mh / 4, mh / 4, mh]);
+    const [one, two] = boss.firm!.members,
+      health = () => one!.hp + two!.hp;
+    assert.deepStrictEqual([one!.hp, two!.hp, one!.mh + two!.mh], [mh / 4, mh / 4, mh]);
     assert.strictEqual(game.foes.filter((e) => e.k === 'consultancy').length, 2);
-    hit(one, 1e9);
-    assert(one.dead && !two.dead);
+    hit(one!, 1e9);
+    assert(one!.dead && !two!.dead);
     assert.strictEqual(game.boss, two, 'the door sign shows the other one');
     assert.strictEqual(health(), mh / 4);
     assert.deepStrictEqual(test.S.achievements, []);
     assert.strictEqual(game.gems.filter((q) => q.k === 'parcel').length, 0);
-    hit(two, 1e9);
+    hit(two!, 1e9);
     assert.strictEqual(game.boss, null);
     assert.strictEqual(game.kills, kills + 1);
     /* never hit, although the second one only came later */
@@ -7522,48 +7697,51 @@ const CHECKS = {
       hit(boss, 1e9);
       step();
       const { firm } = boss,
-        [one, two] = firm.members;
+        [one, two] = firm!.members;
       /* not so far away that they catch up with the player from another side */
       Object.assign(p, { x: 0, y: 400, inv: 1e6 });
-      Object.assign(one, { x: -40, y: 0, act: 1e6 });
-      Object.assign(two, { x: 40, y: 0, act: 1e6 });
+      Object.assign(one!, { x: -40, y: 0, act: 1e6 });
+      Object.assign(two!, { x: 40, y: 0, act: 1e6 });
       /* survives a critical hit too */
-      hit(one, one.hp * 0.4);
-      const low = one.hp;
-      firm.t = 0;
+      hit(one!, one!.hp * 0.4);
+      const low = one!.hp;
+      firm!.t = 0;
       step();
-      assert(firm.link);
+      assert(firm!.link);
       run(link.warn - 0.1);
-      assert.strictEqual(one.hp, low, 'it only announces');
-      assert(Math.hypot(one.x - two.x, one.y - two.y) >= link.apart - 10, 'room to get through');
+      assert.strictEqual(one!.hp, low, 'it only announces');
+      assert(
+        Math.hypot(one!.x - two!.x, one!.y - two!.y) >= link.apart - 10,
+        'room to get through',
+      );
       if (crosses) {
         run(0.5);
-        const now = one.hp;
+        const now = one!.hp;
         assert(now > low);
-        Object.assign(p, { x: (one.x + two.x) / 2, y: (one.y + two.y) / 2 });
+        Object.assign(p, { x: (one!.x + two!.x) / 2, y: (one!.y + two!.y) / 2 });
         step();
         step();
-        assert.strictEqual(firm.link, null);
-        assert(one.dizzy > 0 && two.dizzy > 0);
-        assert(one.hp < now + one.mh * link.heal * 0.1);
+        assert.strictEqual(firm!.link, null);
+        assert((one!.dizzy || 0) > 0 && (two!.dizzy || 0) > 0);
+        assert(one!.hp < now + one!.mh * link.heal * 0.1);
         p.y = 400;
-        const { x, y } = one;
+        const { x, y } = one!;
         run(link.stun - 0.3);
-        assert.deepStrictEqual([one.x, one.y], [x, y], 'dizzy');
+        assert.deepStrictEqual([one!.x, one!.y], [x, y], 'dizzy');
       } else {
         run(link.last + 0.2);
-        assert.strictEqual(firm.link, null);
-        assert(one.hp > low + one.mh * link.heal * (link.last - 0.3));
+        assert.strictEqual(firm!.link, null);
+        assert(one!.hp > low + one!.mh * link.heal * (link.last - 0.3));
         assert(
-          one.hp <= one.mh * split && two.hp <= two.mh * split,
+          one!.hp <= one!.mh * split && two!.hp <= two!.mh * split,
           'never more than when they parted',
         );
       }
       /* the last one has nobody left to heal */
-      hit(one, 1e9);
-      firm.t = 0;
+      hit(one!, 1e9);
+      firm!.t = 0;
       run(0.5);
-      assert.strictEqual(firm.link, null);
+      assert.strictEqual(firm!.link, null);
     }
   },
   'Tow truck: the hook drags in whoever it catches, then crashes down, and even the slowest gets away'() {
@@ -7583,9 +7761,9 @@ const CHECKS = {
     run(300 / pull.v);
     assert.strictEqual(p.hooked, null);
     assert(p.x < pull.stop + 15 && p.x > boss.r + p.r, 'next to it, but not in it');
-    assert(boss.slam > 0);
+    assert((boss.slam || 0) > 0);
     p.inv = 0;
-    run(boss.slam + 0.1);
+    run(boss.slam! + 0.1);
     assert.strictEqual(p.hits, 2);
     const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
     assert(slowest * slam.warn > slam.r + p.r * 0.5 - pull.stop);
@@ -7599,7 +7777,7 @@ const CHECKS = {
     step();
     assert.strictEqual(p.hooked, null);
     run(0.4);
-    assert(!(boss.slam > 0));
+    assert(!((boss.slam || 0) > 0));
     /* defeating it frees the player as well */
     p.hooked = boss;
     test.S.achievements = [];
@@ -7623,10 +7801,10 @@ const CHECKS = {
     Object.assign(p, { x: 320, y: 0, inv: 0, hits: 0 });
     Object.assign(boss, { n: 0, act: 0 });
     step();
-    assert(boss.hook.stuck && boss.hook.len < 200);
+    assert(boss.hook!.stuck && boss.hook!.len < 200);
     run(hook.warn + 0.6);
     assert.deepStrictEqual([p.hooked, p.hits], [null, 0]);
-    assert(hookTip(boss).x < 200);
+    assert(hookTip(boss as Foe & { hook: Hook }).x < 200);
     Object.assign(boss, { hook: null, hooks: 0, act: 1e6 });
     run(cars.last);
     assert.strictEqual(game.towed.length, 0);
@@ -7643,7 +7821,7 @@ const CHECKS = {
     assert(p.hits > 0);
   },
   'Progress bar: it shows exactly the bosses that then appear'() {
-    const idle = () => [0, 0];
+    const idle = (): Direction => [0, 0];
     idle.manual = true;
     test.bot(idle);
     for (const [place, ...kinds] of [
@@ -7662,7 +7840,7 @@ const CHECKS = {
       ['executive', 'consultancy', 'golfcart', 'ceo'],
       ['carpark', 'paystation', 'attendant', 'companycar'],
       ['carpark', 'wrecker', 'attendant', 'companycar'],
-    ]) {
+    ] as const) {
       const turns = Object.fromEntries(kinds.map((k) => [k, k in SECOND]));
       const { from, to, bosses } = daySection(0, place, false, turns);
       assert.deepStrictEqual([from, to], [0, 480]);
@@ -7677,13 +7855,14 @@ const CHECKS = {
         test.at(m * 60);
         test.update(1 / 30);
         const expected = bossAt(m, place, turns);
-        if (expected === 'random') assert(kinds.includes(test.s.boss?.k), `Minute ${m}`);
+        if (expected === 'random')
+          assert((kinds as (FoeId | undefined)[]).includes(test.s.boss?.k), `Minute ${m}`);
         else assert.strictEqual(test.s.boss?.k ?? null, expected);
       }
     }
   },
   'Progress bar: in overtime it counts down to the next random boss'() {
-    const next = (T, won) => {
+    const next = (T: number, won: boolean) => {
       const { from, to, bosses } = daySection(T, 'office', won);
       return [from, to, ...bosses.map((b) => b.k + b.t)];
     };
@@ -7700,21 +7879,22 @@ const CHECKS = {
       [50, 65, 69, 72],
       [43, 59, 65, 69],
     ];
-    const hz = (n) => 440 * 2 ** ((n - 69) / 12);
+    const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
     const [bossa] = MUSIC.office;
-    assert.strictEqual(bossa.step, 0.18);
+    assert.strictEqual(bossa!.step, 0.18);
     for (let beat = 0; beat < 192; beat++) {
       const b = beat % 16,
         bar = Math.floor(beat / 16),
         c = chords[bar % 4],
         expected = [];
-      if ([0, 6, 8, 14].includes(b)) expected.push([hz(c[0] - (b % 8 ? 5 : 0)), 0.32, 0.2, 'sine']);
+      if ([0, 6, 8, 14].includes(b))
+        expected.push([hz(c![0]! - (b % 8 ? 5 : 0)), 0.32, 0.2, 'sine']);
       if ([0, 3, 6, 10, 12].includes(b))
-        for (const n of c.slice(1)) expected.push([hz(n), 0.2, 0.04, 'triangle']);
+        for (const n of c!.slice(1)) expected.push([hz(n), 0.2, 0.04, 'triangle']);
       if ([2, 7, 9, 14].includes(b) && bar % 2)
-        expected.push([hz(c[1 + (beat % 3)] + 12), 0.28, 0.05, 'sine']);
+        expected.push([hz(c![1 + (beat % 3)]! + 12), 0.28, 0.05, 'sine']);
       assert.deepStrictEqual(
-        notesAt(bossa, beat).map(({ f, d, v, type }) => [f, d, v, type]),
+        notesAt(bossa!, beat).map(({ f, d, v, type }) => [f, d, v, type]),
         expected,
         `Sixteenth ${beat}`,
       );
@@ -7740,7 +7920,7 @@ const CHECKS = {
         assert.strictEqual(trackLength(track) % (track.chords.length * bar), 0, track.id);
         for (let beat = 0; beat < trackLength(track); beat++)
           for (const { f, v, d, soft = 0, type } of notesAt(track, beat)) {
-            assert(type === 'noise' || (f > 60 && f < 2500), `${track.id}: ${f} Hz`);
+            assert(type === 'noise' || (f! > 60 && f! < 2500), `${track.id}: ${f} Hz`);
             assert(v > 0 && v <= 0.25 && d > soft, track.id);
           }
       }
@@ -7754,7 +7934,7 @@ const CHECKS = {
         const order = [music.track];
         /* for two workdays, so that reshuffling happens too */
         let firstDay = 0;
-        for (let t = 0; t < 960; t += music.next(false).wait) {
+        for (let t = 0; t < 960; t += music.next(null).wait) {
           if (music.track !== order.at(-1)) order.push(music.track);
           if (t < 480) firstDay = order.length;
         }
@@ -7776,7 +7956,7 @@ const CHECKS = {
         assert(tint.length === 3 && tint.every((v) => v >= 130 && v <= 255), `${place} ${t}`);
         assert(dim >= 0 && dim <= 1 && evening >= 0 && evening <= 1, `${place} ${t}`);
         assert(
-          tint.every((v, i) => Math.abs(v - before.tint[i]) <= 3),
+          tint.every((v, i) => Math.abs(v - before.tint[i]!) <= 3),
           `${place}: jump at ${t}`,
         );
         assert.strictEqual(!!sun, !WINDOWLESS.includes(place) && t < 540, `${place} ${t}`);
@@ -7793,16 +7973,17 @@ const CHECKS = {
     startIdle();
     game.gems = Array.from({ length: 301 }, (_, i) =>
       i ? { x: 900, y: 900, k: 'bread', go: 0, t: 0 } : { x: 900, y: 900, v: 2, k: 'clip1', go: 0 },
-    );
+    ) as Game['gems'];
     for (let i = 0; i < 20; i++) dropGem(0, 0, 1);
     assert.strictEqual(game.gems.length, 301);
-    assert.strictEqual(game.gems[0].v, 22);
+    assert.strictEqual(game.gems[0]!.v, 22);
     assert(game.gems.slice(1).every((q) => q.v === undefined));
   },
   'Nightly report: every floor has a target, chance alone is no deviation'() {
     for (const { places } of TARGETS)
       assert.deepStrictEqual(Object.keys(places), Object.keys(DAYS.PLACES));
-    const verdict = (wins, target) => judge({ wins, rounds: 640 }, target).verdict;
+    const verdict = (wins: number, target: [number, number]) =>
+      judge({ wins, rounds: 640 }, target).verdict;
     assert.strictEqual(verdict(340, [50, 50]), 'fits');
     assert.strictEqual(verdict(280, [50, 50]), 'too hard');
     assert.strictEqual(verdict(360, [50, 50]), 'too easy');
@@ -7811,7 +7992,7 @@ const CHECKS = {
     assert.strictEqual(verdict(0, [18, 18]), 'too hard');
   },
   async 'The bot plays a day to the end on all floors and in all languages without crashing'() {
-    for (const { error } of await Promise.all(days)) assert(!error, error);
+    for (const { error } of await Promise.all(days)) assert(!error, error!);
   },
 };
 
@@ -7822,7 +8003,9 @@ for (const [name, f] of Object.entries(CHECKS)) {
     console.log('ok      ' + name);
   } catch (e) {
     failures++;
-    console.log('FAILED  ' + name + '\n        ' + e.message.split('\n').join('\n        '));
+    console.log(
+      'FAILED  ' + name + '\n        ' + (e as Error).message.split('\n').join('\n        '),
+    );
   }
 }
 process.exitCode = failures ? 1 : 0;

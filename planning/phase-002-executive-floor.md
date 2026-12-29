@@ -77,7 +77,7 @@ Every state of `main` goes live immediately. So the executive floor can only be 
 4. **Completion (done):** inclusion in the daily shift, together with step 3. Measurements are in [decisions.md](decisions.md).
 
 ## Checks
-- **`tests/check.js`:**
+- **`tests/check.ts`:**
   - unlocking, also with an earlier win in the canteen
   - distribution in the daily shift
   - marble and revolving doors with the player and enemies
@@ -85,5 +85,5 @@ Every state of `main` goes live immediately. So the executive floor can only be 
   - victory only after all three, even if two fall at the same time
   - the paper shredder gives back all of the experience it sucked in
   - a whole day with the bot
-- **`tests/simulation.js`:** add `--place executive`.
+- **`tests/simulation.ts`:** add `--place executive`.
 - **Browser:** floor selection with four entries in desktop and phone size.

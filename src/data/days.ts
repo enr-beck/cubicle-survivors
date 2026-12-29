@@ -217,7 +217,7 @@ export const DAY_TYPES: DayType[] = [
 export const REGULAR_DAYS = DAY_TYPES.filter((o) => !o.requires).length;
 /* Stress levels: every level raises the same values by the same amount, see STRESS_RISE, and pays more.
    A few of them also bring something special that stays from then on. The same on every floor, checked against
-   the targets at levels 5 and 8 (tests/targets.js).
+   the targets at levels 5 and 8 (tests/targets.ts).
    A win unlocks the next level on the same floor. The daily shift has no stress.
    extra: who joins the boss at which hour, elite: seconds between two elite enemies, see ELITE,
    ring: share of their health below which bosses send out rings of letters, see LETTERS,

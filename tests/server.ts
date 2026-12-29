@@ -1,4 +1,4 @@
-/* Checks of the leaderboard in server/: node tests/server.js */
+/* Checks of the leaderboard in server/: node tests/server.ts */
 import assert from 'node:assert';
 import { execFileSync } from 'node:child_process';
 import {
@@ -13,6 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createApp } from '../server/app.js';
@@ -22,14 +23,65 @@ import { addressGroup, limiter } from '../server/limiter.js';
 import { checkName, checkResult, checkToday, maxKills } from '../server/rules.js';
 import { openStore } from '../server/store.js';
 
+/* How a script ended */
+interface Outcome {
+  failed: boolean;
+  output: string;
+}
+type Store = ReturnType<typeof openStore>;
+/* What the checks look at: the status and the parsed answer, whose fields they compare themselves */
+interface Answer {
+  status: number;
+  headers: Headers;
+  body: Body;
+}
+interface Row {
+  name: string;
+  points: number;
+  own: boolean;
+  rank: number;
+}
+interface Body {
+  error: string;
+  run: string;
+  points: number;
+  improved: boolean;
+  own: Row;
+  rows: Row[];
+  total: number;
+  status: string;
+  version: string;
+}
+interface Call {
+  player?: number;
+  body?: unknown;
+  address?: string;
+  headers?: Record<string, string>;
+}
+interface Result {
+  time: number;
+  kills: number;
+  bonus: number;
+  won: boolean;
+}
+interface Service {
+  store: Store;
+  clock: { now: number };
+  call(method: string, target: string, options?: Call): Promise<Answer>;
+  join(player: number, name: string): Promise<Answer>;
+  start(player: number, date?: string, conditions?: string): Promise<Answer>;
+  play(player: number, result: Result, conditions?: string): Promise<Answer>;
+  board(player?: number, conditions?: string): Promise<Answer>;
+}
+
 const ORIGIN = 'https://game.example',
   NOW = Date.parse('2027-01-05T12:00:00Z'),
   DATE = '2027-01-05',
   SHIFT = 'hero/office/0',
-  key = (n) => String(n).padStart(40, 'k');
+  key = (n: number | string) => String(n).padStart(40, 'k');
 
 /* A running service with a clock of its own */
-async function service(work, env = {}) {
+async function service(work: (tools: Service) => Promise<void>, env = {}) {
   const store = openStore(':memory:'),
     clock = { now: NOW };
   const app = createApp({
@@ -37,9 +89,13 @@ async function service(work, env = {}) {
     config: readConfig({ ALLOWED_ORIGINS: ORIGIN, TRUST_PROXY: 'true', ...env }),
     now: () => clock.now,
   });
-  await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
-  const url = `http://127.0.0.1:${app.address().port}`;
-  const call = async (method, target, { player, body, address = '192.0.2.1', headers } = {}) => {
+  await new Promise<void>((ok) => app.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${(app.address() as AddressInfo).port}`;
+  const call: Service['call'] = async (
+    method,
+    target,
+    { player, body, address = '192.0.2.1', headers } = {},
+  ) => {
     const response = await fetch(url + target, {
       method,
       headers: {
@@ -48,25 +104,26 @@ async function service(work, env = {}) {
         ...(player && { Authorization: `Bearer ${key(player)}` }),
         ...headers,
       },
-      body: typeof body === 'object' ? JSON.stringify(body) : body,
+      body: typeof body === 'object' ? JSON.stringify(body) : (body as string | undefined),
     });
     const text = await response.text();
     return {
       status: response.status,
       headers: response.headers,
-      body: text ? JSON.parse(text) : null,
+      body: (text ? JSON.parse(text) : null) as Body,
     };
   };
-  const join = (player, name) => call('PUT', '/v1/player', { player, body: { name } });
-  const start = (player, date = DATE, conditions = SHIFT) =>
+  const join: Service['join'] = (player, name) =>
+    call('PUT', '/v1/player', { player, body: { name } });
+  const start: Service['start'] = (player, date = DATE, conditions = SHIFT) =>
     call('POST', '/v1/runs', { player, body: { date, conditions } });
   /* Plays a run: start, wait, submit */
-  const play = async (player, result, conditions) => {
+  const play: Service['play'] = async (player, result, conditions) => {
     const { run } = (await start(player, DATE, conditions)).body;
     clock.now += result.time * 1000;
     return call('POST', '/v1/results', { player, body: { run, ...result } });
   };
-  const board = (player, conditions = SHIFT) =>
+  const board: Service['board'] = (player, conditions = SHIFT) =>
     call('GET', `/v1/board?date=${DATE}&conditions=${conditions}`, { player });
   try {
     await work({ store, clock, call, join, start, play, board });
@@ -76,10 +133,10 @@ async function service(work, env = {}) {
     store.close();
   }
 }
-const lost = (time, kills) => ({ time, kills, bonus: 0, won: false });
-const refused = (code) => (e) => e.code === code;
+const lost = (time: number, kills: number) => ({ time, kills, bonus: 0, won: false });
+const refused = (code: string) => (e: unknown) => (e as { code?: string }).code === code;
 
-const folder = (work) => {
+const folder = (work: (dir: string) => Promise<void> | void) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'leaderboard-'));
   const clean = () => rmSync(dir, { recursive: true, force: true });
   return Promise.resolve()
@@ -128,13 +185,13 @@ const CHECKS = {
       [299, 1437, 40, false],
       [135, 370, 0, false],
       [0.4, 0, 0, false],
-    ])
+    ] as const)
       assert(checkResult({ time, kills, bonus, won }, time).points >= kills);
   },
   'Results: points are calculated here, impossible values are rejected'() {
     const good = { time: 600, kills: 5000, bonus: 240, won: true };
     assert.strictEqual(
-      checkResult({ ...good, points: 1e9 }, 600).points,
+      checkResult({ ...good, points: 1e9 } as Result, 600).points,
       4800 + 5000 + 2400 + 2000 + 1200,
     );
     for (const change of [
@@ -197,7 +254,7 @@ const CHECKS = {
       );
       /* Without a key nobody is marked, and nothing internal gets out */
       const [row] = (await board()).body.rows;
-      assert.deepStrictEqual(Object.keys(row).sort(), [
+      assert.deepStrictEqual(Object.keys(row!).sort(), [
         'kills',
         'name',
         'own',
@@ -227,8 +284,8 @@ const CHECKS = {
       await join(1, 'Anna');
       await play(1, lost(100, 50));
       await play(1, lost(60, 50), 'hero/server/0');
-      assert.strictEqual((await board()).body.rows[0].points, 1050);
-      assert.strictEqual((await board(1, 'hero/server/0')).body.rows[0].points, 650);
+      assert.strictEqual((await board()).body.rows[0]!.points, 1050);
+      assert.strictEqual((await board(1, 'hero/server/0')).body.rows[0]!.points, 650);
       assert.strictEqual((await board(1, 'hero/canteen/0')).body.total, 0);
     });
   },
@@ -251,7 +308,7 @@ const CHECKS = {
     return service(async ({ clock, call, join, start }) => {
       await join(1, 'Anna');
       await join(2, 'Ben');
-      const submit = (player, run, result) =>
+      const submit = (player: number, run: string, result: Result) =>
         call('POST', '/v1/results', { player, body: { run, ...result } });
       let { run } = (await start(1)).body;
       assert.strictEqual((await submit(1, run, lost(100, 5))).body.error, 'result');
@@ -274,10 +331,10 @@ const CHECKS = {
       await play(1, lost(100, 200));
       await play(2, lost(100, 100));
       await join(1, 'Anne');
-      assert.strictEqual((await board()).body.rows[0].name, 'Anne');
+      assert.strictEqual((await board()).body.rows[0]!.name, 'Anne');
       const [anne] = store.find('ann');
-      assert.deepStrictEqual([anne.results, anne.best], [1, 1200]);
-      store.block(anne.id, true);
+      assert.deepStrictEqual([anne!.results, anne!.best], [1, 1200]);
+      store.block(anne!.id, true);
       /* The blocked player notices nothing, for the others they are gone */
       assert.strictEqual((await board(1)).body.own.points, 1200);
       assert.deepStrictEqual([(await board(2)).body.total, (await board(2)).body.own.rank], [1, 1]);
@@ -295,14 +352,14 @@ const CHECKS = {
   },
   'Requests: foreign pages, broken and oversized bodies, unknown addresses'() {
     return service(async ({ call }) => {
-      const status = async (...a) => (await call(...a)).status;
+      const status = async (...a: Parameters<Service['call']>) => (await call(...a)).status;
       const foreign = await call('GET', '/health', { headers: { Origin: 'https://evil.example' } });
       assert.strictEqual(foreign.status, 403);
       assert.strictEqual(foreign.headers.get('access-control-allow-origin'), null);
       const preflight = await call('OPTIONS', '/v1/player');
       assert.strictEqual(preflight.status, 204);
       assert.strictEqual(preflight.headers.get('access-control-allow-origin'), ORIGIN);
-      assert.match(preflight.headers.get('access-control-allow-headers'), /Authorization/);
+      assert.match(preflight.headers.get('access-control-allow-headers')!, /Authorization/);
       assert.strictEqual(await status('PUT', '/v1/player', { player: 1, body: '{' }), 400);
       assert.strictEqual(await status('PUT', '/v1/player', { player: 1, body: '[1]' }), 400);
       assert.strictEqual(
@@ -336,7 +393,7 @@ const CHECKS = {
   'Limits count per visitor, a forged header does not help'() {
     return service(async ({ call }) => {
       let n = 100;
-      const join = (address) =>
+      const join = (address: string) =>
         call('PUT', '/v1/player', { player: n++, body: { name: 'Anna' }, address });
       for (let i = 0; i < LIMITS.players.max; i++)
         assert.strictEqual((await join(`10.0.0.${i}, 192.0.2.1`)).status, 200);
@@ -346,7 +403,7 @@ const CHECKS = {
   },
   'Cleaning up: old results and players without results go, blocked ones stay'() {
     const store = openStore(':memory:');
-    const add = (n, at) => {
+    const add = (n: number, at: number) => {
       const id = store.addPlayer(key(n), 'Player ' + n, at);
       store.finishRun(
         'x',
@@ -382,7 +439,7 @@ const CHECKS = {
       assert(existsSync(path.join(dir, 'note.txt')));
       store.close();
       const copy = openStore(path.join(dir, files[0]));
-      assert.strictEqual(copy.player(key(1)).name, 'Anna');
+      assert.strictEqual(copy.player(key(1))!.name, 'Anna');
       copy.close();
     });
   },
@@ -395,7 +452,7 @@ const CHECKS = {
         current = path.join(app, 'current');
       mkdirSync(path.join(app, 'releases'), { recursive: true });
       mkdirSync(bin);
-      const stub = (name, code) => {
+      const stub = (name: string, code: string) => {
         writeFileSync(path.join(bin, name), code);
         chmodSync(path.join(bin, name), 0o755);
       };
@@ -411,9 +468,9 @@ const CHECKS = {
           : '';
         response.end(JSON.stringify({ status: 'ok', version }));
       });
-      await new Promise((ok) => health.listen(0, '127.0.0.1', ok));
+      await new Promise<void>((ok) => health.listen(0, '127.0.0.1', ok));
       const { execFile } = await import('node:child_process');
-      const deploy = (version, broken) => {
+      const deploy = (version: string, broken?: boolean) => {
         const source = path.join(dir, 'source-' + version),
           archive = path.join(dir, version + '.tgz');
         mkdirSync(path.join(source, 'server'), { recursive: true });
@@ -422,7 +479,7 @@ const CHECKS = {
         writeFileSync(path.join(source, 'server/app.js'), '');
         if (broken) writeFileSync(path.join(source, 'broken'), '');
         execFileSync('tar', ['-czf', archive, '-C', source, '.']);
-        return new Promise((ok) =>
+        return new Promise<Outcome>((ok) =>
           execFile(
             'bash',
             [path.join(import.meta.dirname, '../server/deploy/deploy.sh'), version, archive],
@@ -431,7 +488,7 @@ const CHECKS = {
                 ...process.env,
                 PATH: bin + ':' + process.env.PATH,
                 DEPLOY_TEST_ROOT: dir,
-                DEPLOY_TEST_PORT: String(health.address().port),
+                DEPLOY_TEST_PORT: String((health.address() as AddressInfo).port),
                 DEPLOY_TEST_WAIT: '2',
               },
             },
@@ -465,21 +522,23 @@ const CHECKS = {
 
   async 'The monitoring reports a missing service and a missing or old backup'() {
     const hour = 60 * 60 * 1000;
-    let answer;
+    let answer: { code?: number; text?: string; lastBackup?: unknown };
     const health = createServer((_, response) => {
       response.statusCode = answer.code || 200;
       response.end(answer.text ?? JSON.stringify({ status: 'ok', version: 'v', ...answer }));
     });
-    await new Promise((ok) => health.listen(0, '127.0.0.1', ok));
+    await new Promise<void>((ok) => health.listen(0, '127.0.0.1', ok));
     const { execFile } = await import('node:child_process'),
-      url = 'http://127.0.0.1:' + health.address().port;
-    const monitor = (next, address = url) => {
+      url = 'http://127.0.0.1:' + (health.address() as AddressInfo).port;
+    const monitor = (next: typeof answer, address = url) => {
       answer = next;
       const script = path.join(import.meta.dirname, '../server/deploy/monitor.sh'),
         env = { ...process.env, MONITOR_WAIT: '0', no_proxy: '127.0.0.1' };
       return new Promise((ok) => execFile('bash', [script, address], { env }, (e) => ok(!e)));
     };
-    const copy = (hours, ok = true) => ({ lastBackup: { ok, at: Date.now() - hours * hour } });
+    const copy = (hours: number, ok = true) => ({
+      lastBackup: { ok, at: Date.now() - hours * hour },
+    });
     try {
       assert(await monitor(copy(25)), 'a backup from yesterday is fine');
       assert(!(await monitor(copy(31))), 'old backup');
@@ -504,7 +563,7 @@ const CHECKS = {
         send = path.join(import.meta.dirname, '../server/deploy/offsite-send.sh'),
         pullScript = path.join(import.meta.dirname, '../server/deploy/offsite-pull.mjs');
       for (const d of [bin, conf, backups, copies]) mkdirSync(d, { recursive: true });
-      const stub = (name, code) => {
+      const stub = (name: string, code: string) => {
         writeFileSync(path.join(bin, name), code);
         chmodSync(path.join(bin, name), 0o755);
       };
@@ -527,8 +586,8 @@ const CHECKS = {
           OFFSITE_TEST_ROOT: root,
           OFFSITE_TEST_SSH: path.join(bin, 'ssh'),
         },
-        run = (command, args, more) =>
-          new Promise((ok) =>
+        run = (command: string, args: string[], more?: Record<string, string>) =>
+          new Promise<Outcome>((ok) =>
             execFile(command, args, { env: { ...env, ...more } }, (e, out, err) =>
               ok({ failed: !!e, output: out + err }),
             ),
@@ -543,7 +602,7 @@ const CHECKS = {
             '--dir',
             copies,
           ]),
-        name = (days) =>
+        name = (days: number) =>
           `leaderboard-${new Date(Date.now() - days * DAY).toISOString().slice(0, 19).replaceAll(':', '-')}Z.db`,
         today = name(0),
         yesterday = name(1);
@@ -569,7 +628,7 @@ const CHECKS = {
       );
       const [mark, content] = readFileSync(path.join(copies, today + '.age'), 'utf8').split('\n');
       assert.strictEqual(mark, 'age-encryption.org/v1');
-      assert.strictEqual(Buffer.from(content, 'base64').toString(), 'secret today');
+      assert.strictEqual(Buffer.from(content!, 'base64').toString(), 'secret today');
       assert(!(await pull()).output.includes('fetched'), 'nothing twice');
 
       for (const bad of [
@@ -596,7 +655,9 @@ for (const [name, f] of Object.entries(CHECKS)) {
     console.log('ok      ' + name);
   } catch (e) {
     failures++;
-    console.log('FAILED  ' + name + '\n        ' + e.stack.split('\n').join('\n        '));
+    console.log(
+      'FAILED  ' + name + '\n        ' + (e as Error).stack!.split('\n').join('\n        '),
+    );
   }
 }
 process.exitCode = failures ? 1 : 0;

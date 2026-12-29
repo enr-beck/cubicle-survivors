@@ -1,5 +1,5 @@
 /* All game texts in French, same structure as de.ts. Apostrophes are typographic (’), and the spaces that French
-   puts before : ; ! ? % € and inside « » are non-breaking. tests/check.js reports normal ones. */
+   puts before : ; ! ? % € and inside « » are non-breaking. tests/check.ts reports normal ones. */
 import type { Texts } from './de.ts';
 
 const fr: Texts = {

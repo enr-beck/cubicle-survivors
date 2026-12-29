@@ -9,7 +9,7 @@ import { placeScene } from '../graphics/title.ts';
 import { show } from './screens.ts';
 
 const PER_PAGE = 10;
-/* What a picture next to a title can show, by the first word in CHANGELOG.md. tests/check.js makes sure that the names
+/* What a picture next to a title can show, by the first word in CHANGELOG.md. tests/check.ts makes sure that the names
    after it exist. */
 const PICTURES: Record<string, (k: string) => string> = {
   character: (k) => portrait(k as CharacterId),

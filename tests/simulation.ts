@@ -1,5 +1,5 @@
 /* Measures the difficulty: the bot plays many workdays, spread over several processes.
-   node tests/simulation.js [--rounds 40] [--bot smart|random] [--place office|server|canteen|mailroom|archive|executive|carpark]
+   node tests/simulation.ts [--rounds 40] [--bot smart|random] [--place office|server|canteen|mailroom|archive|executive|carpark]
                             [--day 0-4] [--stress 0-10] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
@@ -15,19 +15,31 @@
    --tier strengthens the starting weapon of the character, see TIERS in src/data/materials.ts.
    --leave leaves weapons at home, see PACKING in src/data/weapons.ts.
    --processes is how many runs are played at the same time, by default half as many as there are processor cores.
-   --output json only prints floor, stress, runs and wins, for the nightly report in tests/difficulty.js.
+   --output json only prints floor, stress, runs and wins, for the nightly report in tests/difficulty.ts.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
    how much more often the bot won with it. This way every run measures all upgrades at once.
    All characters and upgrades are in src/data/career.ts, all targets in src/data/goals.ts. */
 import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
-import load from './environment.js';
+import load from './environment.ts';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.ts';
 import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.ts';
 import { TIERS } from '../src/data/materials.ts';
 import { PACKING, VARIANTS, WEAP } from '../src/data/weapons.ts';
 import { GOALS, STAKES } from '../src/data/goals.ts';
+import type { CharacterId, GoalId, UpgradeId, WeaponId } from '../src/types.ts';
+
+type Options = typeof DEFAULTS;
+/* What the process of a part reports for every run */
+interface Result {
+  won: boolean;
+  seconds: number;
+  goal?: string | null;
+  beaten?: number;
+  upgrades: Partial<Record<UpgradeId, number>>;
+  material: number;
+}
 
 const DEFAULTS = {
   rounds: '40',
@@ -50,7 +62,7 @@ const DEFAULTS = {
 };
 /* everyone who comes in turn with another boss */
 const SECOND = Object.values(PLACES).flatMap((o) => Object.values(o.alternates || {}));
-const ALLOWED = {
+const ALLOWED: Partial<Record<keyof Options, string[]>> = {
   bot: ['smart', 'random'],
   place: Object.keys(PLACES),
   day: Object.keys(DAY_TYPES),
@@ -65,7 +77,7 @@ const ALLOWED = {
 };
 
 /* Turns "cushion:5,veto:3" into the levels for the save */
-function parseUpgrades(s) {
+function parseUpgrades(s: string): Partial<Record<UpgradeId, number>> {
   if (s === 'none') return {};
   if (s === 'random')
     return Object.fromEntries(
@@ -75,41 +87,46 @@ function parseUpgrades(s) {
     return Object.fromEntries(Object.entries(UPGRADES).map(([k, { p }]) => [k, p.length]));
   return Object.fromEntries(
     s.split(',').map((part) => {
-      const [k, level] = part.split(':');
-      if (!Object.hasOwn(UPGRADES, k) || !(+level >= 0 && +level <= UPGRADES[k].p.length))
+      const [k, level] = part.split(':') as [string, string?];
+      if (!Object.hasOwn(UPGRADES, k) || !(+level! >= 0 && +level! <= UPGRADES[k].p.length))
         throw new Error('Unknown upgrade or wrong level: ' + part);
-      return [k, +level];
+      return [k, +level!];
     }),
   );
 }
 
-const parseLeave = (s) => (s === 'none' ? [] : s.split(','));
+const parseLeave = (s: string) => (s === 'none' ? [] : (s.split(',') as WeaponId[]));
 
-function parseOptions(args) {
+function parseOptions(args: string[]) {
   const o = { ...DEFAULTS };
   for (let i = 0; i < args.length; i += 2) {
-    const k = args[i].replace(/^--/, ''),
+    const k = args[i]!.replace(/^--/, '') as keyof Options,
       v = args[i + 1];
     if (!(k in DEFAULTS) || v === undefined) throw new Error('Unknown or empty option: ' + args[i]);
     if (ALLOWED[k] && !ALLOWED[k].includes(v))
       throw new Error(`--${k} must be one of these values: ${ALLOWED[k].join(', ')}`);
     o[k] = v;
   }
-  for (const k of ['rounds', 'processes'])
+  for (const k of ['rounds', 'processes'] as const)
     if (!/^[1-9]\d*$/.test(o[k])) throw new Error(`--${k} must be a whole number of at least 1`);
   parseUpgrades(o.upgrades);
   const leave = parseLeave(o.leave);
   if (leave.length > PACKING.max || leave.some((k) => !Object.hasOwn(WEAP, k)))
     throw new Error('--leave needs up to ' + PACKING.max + ' known weapons');
-  if (o.variant !== 'none' && !VARIANTS[CHARACTERS[o.character].w]?.[o.variant])
+  if (
+    o.variant !== 'none' &&
+    !(VARIANTS as Partial<Record<WeaponId, object>>)[CHARACTERS[o.character as CharacterId].w]?.[
+      o.variant as never
+    ]
+  )
     throw new Error(`${o.character} has no variant ${o.variant}`);
   return o;
 }
 
-async function runPart(o) {
+async function runPart(o: Options) {
   const test = await load(o.file);
-  await import('./bot.js');
-  const results = [];
+  await import('./bot.ts');
+  const results: Result[] = [];
   for (let i = 0; i < +o.rounds; i++) {
     /* Every run starts the same: the same purchases, all weapons unlocked or only the first ones. */
     Object.assign(test.S, {
@@ -119,12 +136,13 @@ async function runPart(o) {
       maxStress: { [o.place]: +o.stress },
       place: o.place,
       upgrades: parseUpgrades(o.upgrades),
-      money: STAKES[0],
+      money: STAKES[0]!,
       variants: {
         owned: [],
-        chosen: o.variant === 'none' ? {} : { [CHARACTERS[o.character].w]: o.variant },
+        chosen:
+          o.variant === 'none' ? {} : { [CHARACTERS[o.character as CharacterId].w]: o.variant },
       },
-      goal: o.goal === 'none' ? null : { k: o.goal, stake: STAKES[0] },
+      goal: o.goal === 'none' ? null : { k: o.goal as GoalId, stake: STAKES[0]! },
       achievements:
         o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
     });
@@ -134,7 +152,7 @@ async function runPart(o) {
       );
     test.S.leftAtHome = parseLeave(o.leave);
     test.S.materials = {};
-    test.S.tiers = { [CHARACTERS[o.character].w]: +o.tier };
+    test.S.tiers = { [CHARACTERS[o.character as CharacterId].w]: +o.tier };
     const { won, seconds, goal, beaten } =
       o.mode === 'marathon' ? playDay(o.bot === 'smart', 1800, true) : playDay(o.bot === 'smart');
     results.push({
@@ -149,7 +167,7 @@ async function runPart(o) {
   process.stdout.write(JSON.stringify(results));
 }
 
-async function distribute(o) {
+async function distribute(o: Options) {
   const n = +o.rounds,
     processes = Math.min(n, +o.processes);
   const parts = Array.from(
@@ -163,12 +181,12 @@ async function distribute(o) {
     await Promise.all(
       parts.map(
         (r) =>
-          new Promise((ok, reject) =>
+          new Promise<Result[]>((ok, reject) =>
             execFile(
               process.execPath,
               [import.meta.filename, ...args, '--rounds', String(r)],
               { env: { ...process.env, SIMULATION_PART: '1' } },
-              (e, out) => (e ? reject(e) : ok(JSON.parse(out))),
+              (e, out) => (e ? reject(e) : ok(JSON.parse(out) as Result[])),
             ),
           ),
       ),
@@ -191,7 +209,7 @@ async function distribute(o) {
       `Material per run: ${(all.reduce((sum, e) => sum + e.material, 0) / n).toFixed(1)}`,
     );
   if (o.mode === 'marathon') {
-    const beaten = all.map((e) => e.beaten),
+    const beaten = all.map((e) => e.beaten!),
       most = Math.max(...beaten);
     console.log(
       'Runs per number of bosses defeated: ' +
@@ -207,16 +225,16 @@ async function distribute(o) {
     console.log(
       'Difference in percentage points with and without the upgrade, followed by the standard error:',
     );
-    for (const k in UPGRADES) {
+    for (const k of Object.keys(UPGRADES)) {
       const [on, off] = [true, false].map((bought) => {
-        const rounds = all.filter((e) => e.upgrades[k] > 0 === bought);
+        const rounds = all.filter((e) => (e.upgrades[k] || 0) > 0 === bought);
         return { n: rounds.length, rate: rounds.filter((e) => e.won).length / rounds.length };
       });
       const error = Math.sqrt(
-        [on, off].reduce((sum, { n, rate }) => sum + (rate * (1 - rate)) / n, 0),
+        [on!, off!].reduce((sum, { n, rate }) => sum + (rate * (1 - rate)) / n, 0),
       );
       console.log(
-        `${k.padEnd(12)}${((on.rate - off.rate) * 100).toFixed(1).padStart(6)} ± ${(error * 100).toFixed(1)}`,
+        `${k.padEnd(12)}${((on!.rate - off!.rate) * 100).toFixed(1).padStart(6)} ± ${(error * 100).toFixed(1)}`,
       );
     }
   }
@@ -230,6 +248,6 @@ try {
   const o = parseOptions(process.argv.slice(2));
   await (process.env.SIMULATION_PART ? runPart(o) : distribute(o));
 } catch (e) {
-  console.error(e.message);
+  console.error((e as Error).message);
   process.exitCode = 1;
 }

@@ -12,7 +12,7 @@
 set -euo pipefail
 
 APP=cubicle-survivors
-# Only for tests/server.js
+# Only for tests/server.ts
 ROOT=${OFFSITE_TEST_ROOT:-}
 RECIPIENTS=$ROOT/etc/$APP/offsite-recipients.txt
 BACKUPS=$ROOT/var/lib/$APP/backups

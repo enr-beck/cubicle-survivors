@@ -1,9 +1,9 @@
-/* Browser tests that only run at night (.github/workflows/nightly.yml): the tests from playwright.config.js in Firefox
+/* Browser tests that only run at night (.github/workflows/nightly.yml): the tests from playwright.config.ts in Firefox
    and WebKit, the engine of Safari and the iPhone, and a look at the published game.
    npx playwright install firefox webkit
-   npm run build && npx playwright test --config playwright.nightly.config.js [--project=firefox] */
+   npm run build && npx playwright test --config playwright.nightly.config.ts [--project=firefox] */
 import { defineConfig, devices } from '@playwright/test';
-import config from './playwright.config.js';
+import config from './playwright.config.ts';
 
 export default defineConfig({
   ...config,

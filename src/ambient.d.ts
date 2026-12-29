@@ -11,12 +11,14 @@ interface JSON {
 interface ObjectConstructor {
   hasOwn<T extends object>(o: T, k: unknown): k is keyof T;
   keys<K extends string>(o: Partial<Record<K, unknown>>): K[];
+  entries<K extends string, V>(o: { [P in K]?: V }): [K, V][];
 }
 
-/* The animated logo, see public/softcap-splash.js. test only exists at the address with #test, see src/main.ts. */
+/* The animated logo, see public/softcap-splash.js. test only exists at the address with #test, only the tests
+   use it, see src/main.ts. */
 interface Window {
-  softCapSplash?: { active: boolean };
-  test?: object;
+  softCapSplash?: { active: boolean; done: Promise<unknown> };
+  test: import('./main.ts').TestAccess;
   /* older versions of Safari */
   webkitAudioContext?: typeof AudioContext;
 }

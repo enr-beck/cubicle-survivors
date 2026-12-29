@@ -1,5 +1,5 @@
 /* Service worker: makes the game playable without a network.
-   The build (vite.config.js) puts FILES and VERSION in front and places the file next to index.html. */
+   The build (vite.config.ts) puts FILES and VERSION in front and places the file next to index.html. */
 declare const self: ServiceWorkerGlobalScope;
 declare const FILES: string[];
 declare const VERSION: string;

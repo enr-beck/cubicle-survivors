@@ -2,14 +2,15 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, transformWithOxc } from 'vite';
+import type { Plugin } from 'vite';
 
 /* Puts the licenses of all fonts that src/style.css loads into the build. The Open Font License requires its text
    and the copyright notice to come with every copy of the fonts. */
-const fontLicenses = {
+const fontLicenses: Plugin = {
   name: 'font-licenses',
   apply: 'build',
   generateBundle() {
-    const read = (file) => readFileSync(path.join(import.meta.dirname, file), 'utf8');
+    const read = (file: string) => readFileSync(path.join(import.meta.dirname, file), 'utf8');
     const fonts = new Set(
       [...read('src/style.css').matchAll(/@import '(@fontsource\/[^/']+)/g)].map((m) => m[1]),
     );
@@ -23,10 +24,11 @@ const fontLicenses = {
 
 /* Puts the service worker into the build, with the list of all files and a version made from their content.
    The same version is in the page, so that it notices when it is outdated (src/pwa.ts). */
-const serviceWorker = {
+const serviceWorker: Plugin = {
   name: 'service-worker',
   apply: 'build',
-  async writeBundle({ dir }) {
+  async writeBundle(options) {
+    const dir = options.dir!;
     const files = readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
