@@ -4,6 +4,7 @@
    Portraits of the bosses are in boss-portraits.ts. */
 import { INK, dot, box, pen } from './primitives.ts';
 import { OUTFITS } from './outfits.ts';
+import { STRESS, STRESSED } from '../data/days.ts';
 import type { CharacterId } from '../types.ts';
 import type { Ctx, Outfit, OutfitId } from './types.ts';
 
@@ -68,11 +69,13 @@ interface Eyes {
   lid?: number;
   lashes?: boolean;
   look?: number;
+  size?: number;
+  sore?: boolean;
 }
-/* One eye. lid: how far the upper lid hangs down (0 to 1), look: shift of the iris */
+/* One eye. lid: how far the upper lid hangs down (0 to 1), look: shift of the iris, size: of the iris, sore: red veins */
 function portraitEye(c: Ctx, x: number, o: Eyes) {
   const y = -48.2,
-    { iris, lid = 0.15, lashes, skin, look = 0.7 } = o,
+    { iris, lid = 0.15, lashes, skin, look = 0.7, size = 1, sore } = o,
     almond = `M${x - 4.6} ${y + 0.4}Q${x - 3.6}${y - 5} ${x}${y - 5}Q${x + 4}${y - 5} ${x + 4.7} ${y + 0.2}Q${x + 3.4} ${y + 4.4} ${x}${y + 4.4}Q${x - 3.6} ${y + 4.4} ${x - 4.6} ${y + 0.4}Z`,
     /* lower edge of the lid */
     edge = y - 5 + lid * 9;
@@ -81,15 +84,22 @@ function portraitEye(c: Ctx, x: number, o: Eyes) {
     almond,
     '#fff',
     () => {
-      dot(c, x + look, y, 3.1, INK);
-      dot(c, x + look, y, 2.6, iris);
-      dot(c, x + look, y + 1, 1.7, 'rgba(255,255,255,.28)', false, 1.2);
-      dot(c, x + look, y, 1.45, INK);
+      if (sore)
+        stroke(
+          c,
+          `M${x - 4.4} ${y + 0.6}l1.7-.7l.9.7M${x - 3.6} ${y + 2.6}l1.5-.9M${x + 4.6} ${y + 0.8}l-1.6-.5l-.7.8M${x + 3.6} ${y + 2.8}l-1.3-1`,
+          0.45,
+          '#dc3a35',
+        );
+      dot(c, x + look, y, 3.1 * size, INK);
+      dot(c, x + look, y, 2.6 * size, iris);
+      dot(c, x + look, y + size, 1.7 * size, 'rgba(255,255,255,.28)', false, 1.2 * size);
+      dot(c, x + look, y, 1.45 * size, INK);
       patch(c, `M${x - 6}${y - 6}h12v3.4h-12Z`, SHADE);
       patch(c, `M${x - 6}${y - 7}h12L${x + 6} ${edge}Q${x}${edge - 1.4} ${x - 6} ${edge}Z`, skin);
       if (lid > 0.2) stroke(c, `M${x - 6} ${edge}Q${x} ${edge - 1.4} ${x + 6} ${edge}`, 1.1);
-      dot(c, x + look - 1, y - 1.1, 0.95, '#fff');
-      dot(c, x + look + 1, y + 1.2, 0.45, '#fff');
+      dot(c, x + look - size, y - 1.1 * size, 0.95 * size, '#fff');
+      dot(c, x + look + size, y + 1.2 * size, 0.45 * size, '#fff');
     },
     0.8,
   );
@@ -123,7 +133,9 @@ function star(c: Ctx, x: number, y: number) {
 
 /* skin, iris, lid, lashes: face. jaw: key of HEAD, wide: broad shoulders, body: colour of the clothes.
    behind: behind the figure, clothes: inside the outline of the body, front: on top of the clothes,
-   face: mouth, wrinkles, freckles, brows: path, hair, hat (left out under bought hats), top: glasses and the like */
+   mouth, stressed: the mouths that replace it under stress, bearded: mouth on top of the beard, which is hair,
+   face: wrinkles, freckles, brows: path, hair, hat (left out under bought hats), top: glasses and the like,
+   glasses: a lens that can crack, tuft: colour of the hair if the brows have another one */
 interface Bust extends Eyes {
   jaw?: keyof typeof HEAD;
   wide?: boolean;
@@ -131,7 +143,12 @@ interface Bust extends Eyes {
   behind?: Part;
   clothes?: Part;
   front?: Part;
-  face: Part;
+  mouth?: Part;
+  stressed?: [MouthId, MouthId];
+  bearded?: boolean;
+  face?: Part;
+  glasses?: boolean;
+  tuft?: string;
   brows?: string;
   browWidth?: number;
   browColor?: string;
@@ -151,10 +168,12 @@ interface OutfitDetails {
 /* The outfit together with its details */
 type Dressed = Pick<Outfit, 'hat' | 'back'> &
   Pick<OutfitDetails, 'front' | 'detail'> & { top?: Outfit['top'] | null };
-type Portrait = (c: Ctx, outfit?: Dressed) => void;
+type Portrait = (c: Ctx, outfit?: Dressed, mood?: Mood) => void;
 const bust =
   (o: Bust): Portrait =>
-  (c, outfit) => {
+  (c, outfit, mood = 0) => {
+    const mouth = mood && o.stressed ? MOUTHS[o.stressed[mood - 1]!] : o.mouth;
+    if (mood) strayHair(c, o.tuft || o.browColor || INK, mood);
     outfit?.back?.(c, 0);
     pen(c);
     o.behind?.(c);
@@ -198,14 +217,19 @@ const bust =
         dot(c, x, -42, r * 0.6, 'rgba(226,84,76,.17)', false, r * 0.4);
       }
     });
-    o.face(c);
+    if (mood) weary(c, mood);
+    if (!o.bearded) mouth?.(c);
+    o.face?.(c);
     patch(c, 'M2.6-43.4Q3.4-41.4 5.8-42.4Q5.6-40.8 3.8-41Q2.4-41.4 2.6-43.4Z', SHADE);
     stroke(c, 'M3.9-46.4Q6.6-43.4 5.5-42.4Q4.4-41.6 3-42.5', 1.15);
-    for (const x of [-4, 8.5]) portraitEye(c, x, o);
+    for (const x of [-4, 8.5]) portraitEye(c, x, mood ? { ...o, ...stressedEye(x, mood, o) } : o);
     o.hair(c);
-    if (o.brows) stroke(c, o.brows, o.browWidth || 2, o.browColor || INK);
+    if (o.bearded) mouth?.(c);
+    if (o.brows) brows(c, o, mood);
     if (!outfit?.hat) o.hat?.(c);
     o.top?.(c);
+    if (mood === 2 && o.glasses)
+      stroke(c, 'M12.6-53L9.4-49.6L11.6-48L7.6-44.4M9.4-49.6L5.6-50.6M11.6-48L14-46', 0.7, '#fff');
     if (outfit) {
       pen(c);
       c.lineWidth = 1.8;
@@ -213,6 +237,7 @@ const bust =
       c.lineWidth = 1.2;
       outfit.detail?.(c);
     }
+    if (mood) sweat(c, mood);
     o.last?.(c);
   };
 
@@ -286,9 +311,167 @@ const tie = (c: Ctx, color: string, pattern: string) => {
   form(c, 'M-2-29.4H5L4-24.4H-.8Z', color, () => patch(c, 'M2-30H6V-24H2Z', SHADE), 1.3);
 };
 
+/* ---------- Stress ---------- */
+
+/* How a character looks after the highest stress level won with it: 0 as always, 1 stressed, 2 at the end */
+export type Mood = 0 | 1 | 2;
+export const moodOf = (stress: number): Mood =>
+  stress >= STRESS.length ? 2 : stress >= STRESSED ? 1 : 0;
+
+type MouthId = 'wavy' | 'frown' | 'teeth' | 'grin' | 'scream';
+const MOUTHS: Record<MouthId, Part> = {
+  wavy: (c) => stroke(c, 'M-2.6-37.4Q-1-39.8.6-37.9T3.8-37.9T7-37.9T9.8-38.8', 1.5),
+  frown: (c) => {
+    stroke(c, 'M-2-36.2Q3.4-40.8 9.2-36.8', 1.5);
+    stroke(c, 'M1.8-35.2h3.6', 0.8, SHADE);
+  },
+  /* clenched */
+  teeth: (c) =>
+    form(
+      c,
+      'M-3.4-39.6Q3.2-41 9.8-39.8Q10.8-37.6 9.2-35.4Q3.2-34.6-2.6-35.4Q-4.4-37.4-3.4-39.6Z',
+      '#fff',
+      () => stroke(c, 'M-4-37.6H11M-1-41V-34M1.8-41V-34M4.6-41V-34M7.4-41V-34', 0.55, '#6d6474'),
+      1.3,
+    ),
+  /* too wide to be happy */
+  grin: (c) => {
+    form(
+      c,
+      'M-6.4-42Q3-37.6 12.4-42.4Q11.6-34.6 3-34.6Q-5-34.8-6.4-42Z',
+      '#fff',
+      () => {
+        stroke(c, 'M-6-38.6Q3-35.6 12-39', 0.55, '#6d6474');
+        stroke(
+          c,
+          'M-3.4-42V-34M-.6-42V-34M2.2-42V-34M5-42V-34M7.8-42V-34M10.2-42V-34',
+          0.55,
+          '#6d6474',
+        );
+      },
+      1.4,
+    );
+    stroke(c, 'M-7.6-43Q-7.4-41.4-6-41M13.6-43.4Q13.4-41.8 12-41.4', 1);
+  },
+  scream: (c) =>
+    form(
+      c,
+      'M-2.8-37Q-2.6-41.2 3.2-41.2Q9.2-41.2 9.4-37Q9-34.8 3.2-34.8Q-2.4-34.8-2.8-37Z',
+      '#6b1f2e',
+      () => {
+        patch(c, 'M-3-42H10V-39.4Q3.2-38.4-3-39.4Z', '#fff');
+        dot(c, 3.4, -34.6, 3.4, '#e2706c', false, 1.6);
+      },
+      1.4,
+    ),
+};
+
+/* The left eye twitches at the end, the right one is wide open, both with small pupils */
+const stressedEye = (x: number, mood: Mood, { lid = 0.15 }: Eyes): Partial<Eyes> =>
+  mood === 1
+    ? { lid: Math.min(0.5, lid + 0.14), size: 0.88 }
+    : x < 0
+      ? { lid: 0.4, size: 0.6, look: 1.1, sore: true }
+      : { lid: 0, size: 0.52, look: -0.5, sore: true };
+
+/* Bags under the eyes, at the end also a red head */
+function weary(c: Ctx, mood: Mood) {
+  if (mood === 2) {
+    for (const [x, r] of [
+      [-10, 5],
+      [12.6, 4.4],
+    ] as const)
+      dot(c, x, -41.6, r, 'rgba(220,58,53,.3)', false, r * 0.62);
+  }
+  for (const x of [-4, 8.5]) {
+    patch(
+      c,
+      `M${x - 4.6}-44.2Q${x}-41.8 ${x + 4.6}-44.2Q${x + 3.2}-40.4 ${x}-40.4Q${x - 3.2}-40.4 ${x - 4.6}-44.2Z`,
+      `rgba(110,50,120,${mood === 2 ? 0.55 : 0.36})`,
+    );
+    stroke(c, `M${x - 3.8}-42.2Q${x}-40 ${x + 3.8}-42.2`, 0.9, 'rgba(90,35,85,.65)');
+  }
+}
+
+/* Worried first, their inner ends go up. At the end one jumps up and the other one is pulled down. */
+function brows(c: Ctx, o: Bust, mood: Mood) {
+  const [left, right] = o.brows!.split(/(?=M)/),
+    turn = ([0, 0.3, 0.1] as const)[mood],
+    lift = ([0, 0.4, -1.2] as const)[mood];
+  for (const [d, x, angle, y] of [
+    [left!, -4.8, mood === 2 ? 0.34 : -turn, mood === 2 ? 1.2 : -lift],
+    [right!, 9.2, turn, mood === 2 ? -2.6 : -lift],
+  ] as const) {
+    c.save();
+    c.translate(x, -56.6 + y);
+    c.rotate(mood ? angle : 0);
+    c.translate(-x, 56.6);
+    stroke(c, d, o.browWidth || 2, o.browColor || INK);
+    c.restore();
+  }
+}
+
+/* Tufts that stand off the head: where they start, where they point and how wide they are.
+   Behind the head, so that they also show under hats. */
+const TUFTS = [
+    [-14, -61, -22, -66, 4],
+    [-15.6, -54, -23.4, -56, 3.6],
+    [16, -61, 24, -65.4, 4],
+    [17, -54, 25, -55, 3.6],
+  ] as const,
+  WILD = [
+    [-13, -65, -20, -74, 5],
+    [-16, -57, -26, -61.4, 4.4],
+    [-15.6, -50, -24.6, -48.6, 4],
+    [-7, -68, -10.4, -78, 5],
+    [8, -68, 11.4, -78.6, 5],
+    [14.6, -65, 22, -74, 5],
+    [17.4, -57, 28, -61, 4.4],
+    [17, -50, 26, -48, 4],
+  ] as const;
+function strayHair(c: Ctx, color: string, mood: Mood) {
+  pen(c);
+  for (const [x, y, u, v, wide] of mood === 2 ? WILD : TUFTS) {
+    const n = Math.hypot(u - x, v - y),
+      a = ((v - y) / n) * wide * 0.5,
+      b = ((x - u) / n) * wide * 0.5,
+      /* the tip hangs a little to one side */
+      m = (x + u) / 2 + a * 0.7,
+      q = (y + v) / 2 + b * 0.7;
+    form(
+      c,
+      `M${x + a} ${y + b}Q${m + a * 0.6} ${q + b * 0.6} ${u} ${v}Q${m - a * 0.7} ${q - b * 0.7} ${x - a} ${y - b}Z`,
+      color,
+      null,
+      1.3,
+    );
+  }
+}
+
+function sweat(c: Ctx, mood: Mood) {
+  for (const [x, y, r] of [
+    [-12.6, -47, 1],
+    [15, -52, 0.85],
+    ...(mood === 2
+      ? ([
+          [-10.6, -40.6, 0.8],
+          [13.6, -42, 1],
+        ] as const)
+      : []),
+  ] as const)
+    form(
+      c,
+      `M${x} ${y - 3.6 * r}Q${x + 2.6 * r} ${y} ${x + 1.7 * r} ${y + 1.5 * r}Q${x} ${y + 3 * r} ${x - 1.7 * r} ${y + 1.5 * r}Q${x - 2.6 * r} ${y} ${x} ${y - 3.6 * r}Z`,
+      '#8fd8ff',
+      () => dot(c, x - 0.6 * r, y + 0.5 * r, 0.6 * r, '#fff', false),
+      0.9,
+    );
+}
+
 export const PORTRAITS: Record<CharacterId, Portrait> = {
   /* tired, tie loosened, stubble */
   hero: bust({
+    tuft: '#5a3825',
     skin: '#f3c19b',
     body: '#f6f8ff',
     iris: '#7a5230',
@@ -312,11 +495,14 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       c.restore();
       collar(c);
     },
+    mouth: (c) => {
+      stroke(c, 'M-1.8-38Q3-39.4 8-37.4', 1.4);
+      stroke(c, 'M2-36.2h3', 0.8, SHADE);
+    },
+    stressed: ['wavy', 'scream'],
     face: (c) => {
       for (let i = 0; i < 26; i++)
         dot(c, -8.5 + ((i * 7.3) % 21), -39.6 + ((i * 2.7) % 4.4), 0.32, 'rgba(70,40,40,.45)');
-      stroke(c, 'M-1.8-38Q3-39.4 8-37.4', 1.4);
-      stroke(c, 'M2-36.2h3', 0.8, SHADE);
       /* bags under the eyes */
       for (const x of [-4, 8.5]) {
         patch(
@@ -342,6 +528,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* eager, name badge on a lanyard */
   intern: bust({
+    tuft: '#d5542b',
     skin: '#c98a5f',
     body: '#8fd9c4',
     iris: '#3f8a55',
@@ -380,12 +567,15 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       );
       box(c, 0, -20, 3, 2.6, 0.6, '#c9c4cf', false);
     },
-    face: (c) => {
+    mouth: (c) => {
       smile(
         c,
         'M-3.4-39.6Q3-38 9-39.8Q7.4-34.6 3-34.8Q-2-35-3.4-39.6Z',
         'M-5-41H11L8.4-37.4Q3-36.4-2.4-37.4Z',
       );
+    },
+    stressed: ['teeth', 'grin'],
+    face: (c) => {
       for (const [x, y] of [
         [-10, -44],
         [-8, -42.6],
@@ -507,6 +697,8 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* headset, green light of the monitor in the glasses */
   it: bust({
+    tuft: '#28202f',
+    glasses: true,
     skin: '#f0c9a4',
     body: '#6a4c93',
     jaw: 'narrow',
@@ -536,10 +728,13 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       /* command prompt */
       stroke(c, 'M-15-14l4 3l-4 3M-9.4-7.6h5', 1.6, '#8ff0a8');
     },
-    face: (c) => {
+    mouth: (c) => {
       stroke(c, 'M-1-37.6Q4-36.6 8.6-39.6', 1.4);
       stroke(c, 'M8.4-40.6Q9.8-39.8 9.4-38.6', 0.9, SHADE);
       stroke(c, 'M1-35.6h4', 0.8, SHADE);
+    },
+    stressed: ['wavy', 'scream'],
+    face: (c) => {
       for (const [x, y] of [
         [-8, -40],
         [-9.4, -38.4],
@@ -590,6 +785,8 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* strict, pencil behind the ear, calculator in the pocket */
   accountant: bust({
+    tuft: '#8c6a4f',
+    glasses: true,
     skin: '#f3cdb0',
     body: '#a8405a',
     jaw: 'narrow',
@@ -627,7 +824,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       dot(c, 1.5, -26.6, 1.9, '#ffd94a', false);
       dot(c, 1.5, -26.6, 1.2, '#dc3a35');
     },
-    face: (c) => {
+    mouth: (c) => {
       form(
         c,
         'M-.6-38.4Q1.6-39.8 3.4-39Q5.4-39.8 7.4-38.4Q5.4-36.2 3.4-36.2Q1.4-36.2-.6-38.4Z',
@@ -635,6 +832,9 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         () => stroke(c, 'M-1-38.2Q3.4-37.6 8-38.2', 0.8, INK),
         0.9,
       );
+    },
+    stressed: ['frown', 'teeth'],
+    face: (c) => {
       dot(c, 9.6, -38.6, 0.6, '#7a4a3a');
     },
     hair: (c) => {
@@ -700,6 +900,18 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       stroke(c, 'M-10.6-19L-13-32M13.6-19L16-32', 4);
       stroke(c, 'M-10.6-19L-13-32M13.6-19L16-32', 2, '#3f7d4e');
     },
+    bearded: true,
+    mouth: (c) => {
+      smile(
+        c,
+        'M-2.4-39Q3-38 9-39.2Q7.6-34.8 3-35Q-1.4-35.2-2.4-39Z',
+        'M-4-41H11L8.4-37.2Q3-36.4-1.8-37.2Z',
+      );
+    },
+    stressed: ['teeth', 'scream'],
+    top: (c) => {
+      stroke(c, 'M-4.6-39.6Q-1-42.4 3.4-40.8Q8-42.4 11-39.6', 2.6, '#3a2620');
+    },
     face: (c) => {
       patch(c, 'M-10-43Q3-45 13-43L12-40H-9Z', 'rgba(40,20,20,.25)');
     },
@@ -711,12 +923,6 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         'M-12-41Q-13-36-8-32M-6-40Q-6-34-3-30M12-41Q14-36 10-32M7-40Q7-34 5-30M1.6-34V-29',
         'M-13-41Q-13.6-37-11-34M-9-39Q-9-36-7-33.6',
       );
-      smile(
-        c,
-        'M-2.4-39Q3-38 9-39.2Q7.6-34.8 3-35Q-1.4-35.2-2.4-39Z',
-        'M-4-41H11L8.4-37.2Q3-36.4-1.8-37.2Z',
-      );
-      stroke(c, 'M-4.6-39.6Q-1-42.4 3.4-40.8Q8-42.4 11-39.6', 2.6, '#3a2620');
     },
     hat: (c) => {
       form(c, 'M-17-56Q-21-77 0-78Q22-77 19-56Z', '#d9822b', () => {
@@ -780,6 +986,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* suit, slicked-back hair, laser pointer ready */
   lead: bust({
+    tuft: '#77707f',
     skin: '#eeb08c',
     body: '#2f4a78',
     wide: true,
@@ -798,7 +1005,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       stroke(c, 'M-18.4-14.4H-10.2', 1.3);
     },
     front: (c) => collar(c),
-    face: (c) => {
+    mouth: (c) => {
       form(
         c,
         'M-3-38.4Q4-37.6 10.6-40.4Q8.6-35.4 3.4-35.4Q-1-35.6-3-38.4Z',
@@ -806,9 +1013,12 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         () => stroke(c, 'M-.4-39V-35M2.4-39V-35M5.2-39V-35M8-40V-35', 0.5, '#b9b3c0'),
         1.2,
       );
+      stroke(c, 'M2.4-34.8Q3.4-35.4 4.4-34.8', 0.9, SHADE);
+    },
+    stressed: ['frown', 'grin'],
+    face: (c) => {
       stroke(c, 'M11-41.4Q12.2-40.4 11.6-39M-5.4-41Q-6.4-38.6-5-37', 0.9, 'rgba(120,50,40,.55)');
       stroke(c, 'M-5-61Q1-62 7-61M1.2-55v2.4M3-55v2.4', 0.8, 'rgba(120,50,40,.45)');
-      stroke(c, 'M2.4-34.8Q3.4-35.4 4.4-34.8', 0.9, SHADE);
     },
     hair: (c) =>
       hair(
@@ -838,6 +1048,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* cap backwards, gap in the teeth, freckles */
   apprentice: bust({
+    tuft: '#e0a63a',
     skin: '#f6d0ae',
     body: '#f08a3c',
     iris: '#4a90c4',
@@ -870,13 +1081,16 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         );
       }
     },
-    face: (c) => {
+    mouth: (c) => {
       smile(
         c,
         'M-5-40.4Q3-38.6 11-40.8Q9.6-34.4 3-34.6Q-3.4-34.8-5-40.4Z',
         'M-6-42H12L10-37.4Q3-36.4-3.8-37.4Z',
       );
       patch(c, 'M2.4-41H4.2L4-36.8H2.6Z', '#6b1f2e');
+    },
+    stressed: ['wavy', 'scream'],
+    face: (c) => {
       for (const [x, y] of [
         [-11, -43.4],
         [-8.6, -42],
@@ -923,6 +1137,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* straw hat, braid, a seedling in the bib pocket */
   gardener: bust({
+    tuft: '#2b1c1a',
     skin: '#8f5a3c',
     body: '#e9788f',
     iris: '#5a3a1c',
@@ -988,10 +1203,13 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         1.1,
       );
     },
-    face: (c) => {
+    mouth: (c) => {
       stroke(c, 'M-3-39Q3-34.6 9-39.4', 1.5);
       stroke(c, 'M0-36.6Q3-35.4 6-36.8', 1.6, lips);
       stroke(c, 'M-4-40Q-4.4-39-3-38.4M10-40.4Q10.4-39.4 9-38.8', 0.9, SHADE);
+    },
+    stressed: ['frown', 'grin'],
+    face: (c) => {
       dot(c, 13, -45, 0.6, '#4a2a1a');
     },
     hair: (c) => {
@@ -1052,6 +1270,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* up all night, headphones around the neck */
   student: bust({
+    tuft: '#33241f',
     skin: '#e0ac80',
     body: '#6f7fc9',
     iris: '#5a7a3a',
@@ -1082,9 +1301,12 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       band(c, 'M-16-33Q-14-21 2-20.6Q17-21 19-33', 3, '#4b4562', 2.2);
       stroke(c, 'M-14-29Q-11-22.6-1-21.6', 0.8, 'rgba(255,255,255,.45)');
     },
-    face: (c) => {
+    mouth: (c) => {
       stroke(c, 'M-1.4-38Q4-35.4 9.4-39.8', 1.5);
       stroke(c, 'M9-41Q10.6-40.2 10-38.8', 0.9, SHADE);
+    },
+    stressed: ['wavy', 'grin'],
+    face: (c) => {
       for (const x of [-4, 8.5])
         stroke(c, `M${x - 3.4}-42.4Q${x}-40.8 ${x + 3.4}-42.4`, 0.9, 'rgba(110,50,90,.4)');
       stroke(c, 'M1.6-34.6L4.6-34.8M3-36V-34.4', 0.8, 'rgba(51,36,31,.7)');
@@ -1114,6 +1336,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* brilliant smile, always on the phone */
   salesrep: bust({
+    tuft: '#8c8494',
     skin: '#e8b48c',
     body: '#3f5f8f',
     jaw: 'narrow',
@@ -1130,7 +1353,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       dot(c, 15, -22.4, 1.4, '#ffd94a');
     },
     front: (c) => collar(c),
-    face: (c) => {
+    mouth: (c) => {
       form(
         c,
         'M-5-40.6Q3-38.4 11-41Q9.6-34.6 3-34.6Q-3.2-34.8-5-40.6Z',
@@ -1141,13 +1364,16 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         },
         1.3,
       );
-      stroke(c, 'M-6.4-42.4Q-7.4-40-6-38M12.4-42.6Q13.4-40.4 12-38.4', 0.9, 'rgba(120,50,40,.5)');
       /* glint on a tooth */
       patch(
         c,
         'M8.6-42.4Q9-39.6 11.8-39.2Q9-38.8 8.6-36Q8.2-38.8 5.4-39.2Q8.2-39.6 8.6-42.4Z',
         '#fff',
       );
+    },
+    stressed: ['teeth', 'grin'],
+    face: (c) => {
+      stroke(c, 'M-6.4-42.4Q-7.4-40-6-38M12.4-42.6Q13.4-40.4 12-38.4', 0.9, 'rgba(120,50,40,.5)');
     },
     hair: (c) =>
       hair(
@@ -1174,6 +1400,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* friendly smile, eyes wide open, the next deadline is today */
   projectlead: bust({
+    tuft: '#e9bd55',
     skin: '#f2c6a6',
     body: '#2f8f86',
     jaw: 'narrow',
@@ -1220,12 +1447,15 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       dot(c, 1.5, -25.4, 2.4, INK);
       dot(c, 1.5, -25.4, 1.5, '#ffd94a');
     },
-    face: (c) => {
+    mouth: (c) => {
       smile(
         c,
         'M-2.4-39.4Q3.4-37.6 9.4-39.8Q8.4-34.6 3.4-34.8Q-1.4-35-2.4-39.4Z',
         'M-3-41H10V-37.6Q3-36.4-3-37.6Z',
       );
+    },
+    stressed: ['teeth', 'scream'],
+    face: (c) => {
       for (const [x, y] of [
         [-9, -43],
         [-7, -41.6],
@@ -1266,6 +1496,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* confident look, safety helmet, hi-vis vest and a screwdriver within reach */
   technician: bust({
+    tuft: '#2a2030',
     skin: '#b5764c',
     body: '#5c6b8a',
     jaw: 'narrow',
@@ -1302,10 +1533,13 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         1.3,
       );
     },
-    face: (c) => {
+    mouth: (c) => {
       stroke(c, 'M-2-39Q4-35.8 9.4-40', 1.5);
       stroke(c, 'M9-41.2q1.4.4 1.6 1.8', 1);
       stroke(c, 'M2-36.4h4', 0.8, SHADE);
+    },
+    stressed: ['frown', 'teeth'],
+    face: (c) => {
       /* smudge of oil on the cheek */
       stroke(c, 'M-11.4-43.4l4.4-1.4M-10.6-41.6l3.2-1', 1.4, 'rgba(42,22,40,.5)');
     },
@@ -1336,6 +1570,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* stubble and circles under the eyes from the night shift, large headphones, laptop light on the hoodie */
   developer: bust({
+    tuft: '#6b4226',
     skin: '#e8b48c',
     body: '#3d4a6b',
     iris: '#4a7fb0',
@@ -1366,11 +1601,14 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       band(c, 'M-4.6-22.4Q-5.6-17-4.8-12.6', 1.2, '#fff', 1.4);
       band(c, 'M7.4-22.4Q8.8-18 7.8-14', 1.2, '#fff', 1.4);
     },
+    mouth: (c) => {
+      stroke(c, 'M-2-38.4Q3-36.4 8.6-39.6', 1.4);
+      stroke(c, 'M8.4-40.6q1.2.4 1.4 1.6', 0.9);
+    },
+    stressed: ['wavy', 'grin'],
     face: (c) => {
       for (let i = 0; i < 40; i++)
         dot(c, -9 + ((i * 7.3) % 22), -40.4 + ((i * 2.7) % 5.2), 0.36, 'rgba(77,47,27,.6)');
-      stroke(c, 'M-2-38.4Q3-36.4 8.6-39.6', 1.4);
-      stroke(c, 'M8.4-40.6q1.2.4 1.4 1.6', 0.9);
       for (const x of [-4, 8.5])
         stroke(c, `M${x - 3.8}-42.4Q${x}-40.4 ${x + 3.8}-42.4`, 0.9, 'rgba(110,50,90,.6)');
     },
@@ -1397,6 +1635,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* knowing smile, beret, dungarees with paint on them and a pen behind the ear */
   designer: bust({
+    tuft: '#1f2a3f',
     skin: '#8d5a3b',
     body: '#f6f8ff',
     jaw: 'narrow',
@@ -1440,10 +1679,13 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       band(c, 'M12-20.6L16-31', 3.4, '#ff7a5c');
       for (const x of [-9, 12]) dot(c, x, -19.6, 1.5, '#ffd94a', true);
     },
-    face: (c) => {
+    mouth: (c) => {
       stroke(c, 'M-2-38.6Q4-34.6 9.6-39.8', 1.5);
       stroke(c, 'M9.2-41q1.4.4 1.6 1.8', 1);
       stroke(c, 'M2-35.8h4', 0.8, SHADE);
+    },
+    stressed: ['wavy', 'grin'],
+    face: (c) => {
       /* dab of paint on the cheek */
       stroke(c, 'M-11.6-43.6l4-1.2M-11-41.4l3.4-1', 1.6, '#6fd0ff');
     },
@@ -1477,6 +1719,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* friendly wrinkles, dotted headscarf over grey curls, spray bottle in the apron */
   cleaner: bust({
+    tuft: '#b9b4c0',
     skin: '#e0a37c',
     body: '#2fa39a',
     jaw: 'round',
@@ -1504,12 +1747,15 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         1.3,
       );
     },
-    face: (c) => {
+    mouth: (c) => {
       smile(
         c,
         'M-3-39.6Q3.2-37.8 9.8-40Q8.8-34.4 3.4-34.4Q-1.8-34.6-3-39.6Z',
         'M-4-41H11V-37.6Q3-36.4-4-37.6Z',
       );
+    },
+    stressed: ['teeth', 'scream'],
+    face: (c) => {
       /* laughter lines */
       stroke(c, 'M-10.4-46.6l-2.4-.8M-10.4-45l-2.4.6M14.6-46.6l2-.8M14.6-45l2 .6', 0.8, SHADE);
       stroke(c, 'M-5.4-41.6Q-4.8-39.6-5.4-37.8M12-41.8Q11.4-39.8 12-38', 0.8, SHADE);
@@ -1547,6 +1793,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* polite smile that lets nobody pass, headset, neck scarf and name tag */
   receptionist: bust({
+    tuft: '#7a2f2a',
     skin: '#f7d3b8',
     body: '#e0705c',
     jaw: 'narrow',
@@ -1596,9 +1843,12 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
         1.3,
       );
     },
-    face: (c) => {
+    mouth: (c) => {
       patch(c, 'M-1-39.4Q1.6-41 3.4-40Q5.4-41 8.4-39.6Q4-36-1-39.4Z', lips);
       stroke(c, 'M-2.4-39.8Q3.6-37.6 9.6-40.2', 1.3);
+    },
+    stressed: ['frown', 'scream'],
+    face: (c) => {
       /* beauty spot */
       dot(c, 11, -37.8, 0.6, INK);
     },
@@ -1628,6 +1878,8 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* calm look over round glasses, head mirror, stethoscope around the neck, thermometer in the pocket */
   doctor: bust({
+    tuft: '#aab0bd',
+    glasses: true,
     skin: '#c98f68',
     body: '#f4f6fa',
     jaw: 'narrow',
@@ -1652,9 +1904,12 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       dot(c, -5.6, -15.6, 2.6, '#c9c4cf');
       dot(c, -6.4, -16.4, 0.9, '#fff');
     },
-    face: (c) => {
+    mouth: (c) => {
       stroke(c, 'M-2-39.2Q3.4-36.8 8.8-39.8', 1.4);
       stroke(c, 'M1.6-36.2h4', 0.8, SHADE);
+    },
+    stressed: ['frown', 'grin'],
+    face: (c) => {
       stroke(c, 'M-6-42Q-6.4-40-5.4-38.4M12.4-42.4Q13-40.4 12-38.8', 0.8, SHADE);
       stroke(c, 'M-7-60.6Q1-62 9-60.8', 0.7, SHADE);
     },
@@ -1683,6 +1938,7 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
 
   /* wide awake at half past three, big moustache, peaked cap, radio on the shoulder */
   guard: bust({
+    tuft: '#6b4a34',
     wide: true,
     skin: '#eebd98',
     body: '#4a5a9a',
@@ -1729,8 +1985,11 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       stroke(c, 'M-20-25.4h5M-20-23.4h5M-20-21.4h5', 0.9, '#8c86a0');
       dot(c, -15.6, -17, 1.1, '#8ff0a8');
     },
-    face: (c) => {
+    mouth: (c) => {
       stroke(c, 'M-1-36.6Q3-35.4 7-36.8', 1.2);
+    },
+    stressed: ['wavy', 'teeth'],
+    face: (c) => {
       form(
         c,
         'M2.6-43.4Q-3-45.6-8-40.6Q-10-38.6-12-39Q-9-34.8-3.4-36.6Q0-37.6 2.6-39.4Q5.4-37.6 9-36.6Q14-34.8 17-39Q15-38.6 13-40.6Q8-45.6 2.6-43.4Z',
@@ -1984,7 +2243,13 @@ const OUTFIT_DETAILS: Partial<Record<OutfitId | '', OutfitDetails>> = {
 
 /* Draws the portrait of a character so that it fills a square of the given size. The bust ends at the lower
    edge. Tall hats make the figure a little smaller, so that nothing is cut off. */
-export function paintPortrait(c: Ctx, k: CharacterId, outfit: OutfitId | '', size: number) {
+export function paintPortrait(
+  c: Ctx,
+  k: CharacterId,
+  outfit: OutfitId | '',
+  size: number,
+  mood: Mood = 0,
+) {
   const bottom = -9,
     own = OUTFITS[outfit],
     { height = own?.hat ? -108 : -82, over = own?.top, ...finer } = OUTFIT_DETAILS[outfit] || {},
@@ -1993,6 +2258,6 @@ export function paintPortrait(c: Ctx, k: CharacterId, outfit: OutfitId | '', siz
   c.translate(size / 2 - 1.5 * s, size - bottom * s);
   c.scale(s, s);
   pen(c);
-  PORTRAITS[k](c, own && { ...own, ...finer, top: over });
+  PORTRAITS[k](c, own && { ...own, ...finer, top: over }, mood);
   c.restore();
 }

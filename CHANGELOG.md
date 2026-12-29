@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.171] - 2026-12-29 23:17 UTC - Stress leaves its mark
+
+### Added
+- The portraits show the highest stress level you have won with a character: from level 5 on they sweat, at level 10 they have lost it completely. ([#176](https://github.com/enr-beck/cubicle-survivors/pull/176))
+- In the HR office, the background gets worse with every second level too, from sticky notes to flames, and a stamp in bronze, silver or gold shows the level. ([#176](https://github.com/enr-beck/cubicle-survivors/pull/176))
+
+### Changed
+- The pictures of the characters in the HR office are bigger. ([#176](https://github.com/enr-beck/cubicle-survivors/pull/176))
+
 ## [0.1.170] - 2026-12-29 22:58 UTC - Progress on the cards
 
 ### Added

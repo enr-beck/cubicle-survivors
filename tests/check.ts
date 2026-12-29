@@ -294,7 +294,8 @@ const { OUTFITS } = await import('../src/graphics/outfits.ts');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.ts');
 const { GOAL_ICONS } = await import('../src/ui/tiles.ts');
 const { ART } = await import('../src/graphics/art.ts');
-const { PORTRAITS, paintPortrait } = await import('../src/graphics/portraits.ts');
+const { PORTRAITS, moodOf, paintPortrait } = await import('../src/graphics/portraits.ts');
+const { sceneStep } = await import('../src/graphics/stress-scene.ts');
 const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.ts');
 const { draw } = await import('../src/graphics/render.ts');
 const { FAST, arrows } = await import('../src/graphics/arrows.ts');
@@ -3468,6 +3469,23 @@ const CHECKS = {
     /* the first win brings level 1 */
     test.S.achievements.push(server.achievement);
     assert.deepStrictEqual(values(), ['4/10', '1/10', '0/10']);
+  },
+  'Portraits: the highest stress level won shows in the face, the background and on a stamp'() {
+    assert.deepStrictEqual([0, 4, 5, 9, 10].map(moodOf), [0, 0, 1, 1, 2]);
+    assert.deepStrictEqual([0, 1, 2, 8, 9, 10].map(sceneStep), [0, 0, 1, 4, 4, 5]);
+    const picture = (stress: number) => {
+      Object.assign(test.S, {
+        owned: ['hero'],
+        wins: stress ? { hero: { stress, days: [0] } } : {},
+      });
+      test.office();
+      const card = document.getElementById('people')!.innerHTML.split('</div>')[0]!;
+      return [card.match(/--scene(\d)/)?.[1], card.match(/<b class="(\w+)"[^>]*>(\d+)/)?.slice(1)];
+    };
+    assert.deepStrictEqual(picture(0), [undefined, undefined]);
+    assert.deepStrictEqual(picture(1), [undefined, ['bronze', '1']]);
+    assert.deepStrictEqual(picture(5), ['2', ['silver', '5']]);
+    assert.deepStrictEqual(picture(10), ['5', ['gold', '10']]);
   },
   'Characters: what they have won survives loading, broken values do not'() {
     const load = (career: object) =>
@@ -7188,7 +7206,7 @@ const CHECKS = {
     assert.deepStrictEqual(Object.keys(PORTRAITS).sort(), Object.keys(CAREER.CHARACTERS).sort());
     for (const k of Object.keys(PORTRAITS))
       for (const outfit of ['', ...Object.keys(LOOKS.outfit)] as const)
-        paintPortrait(c!, k, outfit, 400);
+        for (const mood of [0, 1, 2] as const) paintPortrait(c!, k, outfit, 400, mood);
     for (const k of Object.keys(FOE)) if (FOE[k].boss) paintBoss(c!, k, 400);
     assert(hasPortrait('manager') && !hasPortrait('guest'));
   },

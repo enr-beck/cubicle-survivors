@@ -9,7 +9,7 @@ import { drawDrive } from '../graphics/drive.ts';
 import { someEffects } from '../graphics/level.ts';
 import { calm } from '../canvas.ts';
 import { bossesIn } from '../game/schedule.ts';
-import { S } from '../save.ts';
+import { S, highestStress } from '../save.ts';
 import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { show } from './screens.ts';
@@ -58,7 +58,7 @@ function content(star: CharacterId, rows?: Row[]) {
   const t = texts.credits;
   return `<h2>Feierabend:<br>Cubicle Survivors</h2>
 <h3>${t.starring}</h3>
-<img class="star" src="${portrait(star, S.looks.outfit)}" alt=""><strong>${texts.characters[star].name}</strong>${S.looks.title ? `<em>${texts.looks.title[S.looks.title]}</em>` : ''}
+<img class="star" src="${portrait(star, S.looks.outfit, highestStress(star))}" alt=""><strong>${texts.characters[star].name}</strong>${S.looks.title ? `<em>${texts.looks.title[S.looks.title]}</em>` : ''}
 <h3>${t.bosses}</h3>
 <ul>${CREDITED.map((k) => `<li><img src="${bossPortrait(k)}" alt=""><div><strong>${texts.bosses[k as BossName]}</strong><span>${t.fates[k as keyof typeof t.fates]}</span></div></li>`).join('')}</ul>
 <h3>${t.colleagues}</h3>
