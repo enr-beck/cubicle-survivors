@@ -8,10 +8,11 @@ import { rollingChair } from '../game/looks.ts';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.ts';
 import { S } from '../save.ts';
 import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.js';
-import { showEntrance } from './entrance.js';
+import { showEntrance } from './entrance.ts';
+import type { Foe } from '../types.ts';
 
-const last = {};
-const set = (k, v, fn) => {
+const last: Record<string, unknown> = {};
+const set = <T>(k: string, v: T, fn: (v: T) => void) => {
   if (last[k] !== v) {
     last[k] = v;
     fn(v);
@@ -20,12 +21,12 @@ const set = (k, v, fn) => {
 
 /* In the marathon it counts bosses instead of hours */
 function lineup() {
-  const { beaten } = game.marathon,
+  const { beaten } = game.marathon!,
     n = MARATHON_BOSSES.length;
   set(
     'p',
     ((beaten / n) * 100).toFixed(1),
-    (v) => ($('track').firstElementChild.style.width = v + '%'),
+    (v) => (($('track').firstElementChild as HTMLElement).style.width = v + '%'),
   );
   const marks = MARATHON_BOSSES.map(({ k }, i) => {
     const status = i < beaten ? 'done' : i === beaten && game.boss ? 'fighting' : '';
@@ -37,13 +38,17 @@ function lineup() {
 /* Progress bar: filled up to the current time, with the bosses on it */
 function progress() {
   const { from, to, bosses } = daySection(game.T, game.place, game.won, game.alternate),
-    percent = (t) => clamp(((t - from) / (to - from)) * 100, 0, 100);
-  set('p', percent(game.T).toFixed(1), (v) => ($('track').firstElementChild.style.width = v + '%'));
+    percent = (t: number) => clamp(((t - from) / (to - from)) * 100, 0, 100);
+  set(
+    'p',
+    percent(game.T).toFixed(1),
+    (v) => (($('track').firstElementChild as HTMLElement).style.width = v + '%'),
+  );
   const marks = bosses.map(({ k, t }) => {
     const status =
       game.T < t
         ? ''
-        : game.foes.some((e) => (e.k === k || e.board?.members[0].k === k) && !e.dead)
+        : game.foes.some((e) => (e.k === k || e.board?.members[0]!.k === k) && !e.dead)
           ? 'fighting'
           : 'done';
     return `<div class="${status}" style="left:${percent(t)}%"><span>${
@@ -55,7 +60,11 @@ function progress() {
 
 /* Button for the dodge roll, only visible on devices with touch */
 function rollButton() {
-  set('i', icon(rollingChair()), (v) => ($('roll').firstElementChild.src = v));
+  set(
+    'i',
+    icon(rollingChair()),
+    (v) => (($('roll').firstElementChild as HTMLImageElement).src = v),
+  );
   set('u', Math.ceil((game.p.rollWait / rollPause()) * 100), (v) => {
     $('roll').style.setProperty('--left', v + '%');
     $('roll').className = v ? 'loading' : '';
@@ -63,9 +72,9 @@ function rollButton() {
 }
 
 /* Share of health left, for the board and the two consultants of all members together */
-const bossHealth = (e) => {
+const bossHealth = (e: Foe) => {
   const all = (e.board || e.firm)?.members || [e],
-    sum = (k) => all.reduce((n, o) => n + max(0, o[k]), 0);
+    sum = (k: 'hp' | 'mh') => all.reduce((n, o) => n + max(0, o[k]), 0);
   return sum('hp') / sum('mh');
 };
 
@@ -79,21 +88,21 @@ function badge() {
   });
   set('f', k + '/' + S.looks.outfit, () => {
     $('badge').style.setProperty('--c', game.character.c);
-    $('badge').querySelector('img').src = portrait(k, S.looks.outfit);
+    $('badge').querySelector('img')!.src = portrait(k, S.looks.outfit);
   });
 }
 
 /* Door sign of the boss, or of an event. What is in brackets in a name goes behind it in small type. */
-function sign(title) {
+function sign(title: string) {
   const box = $('boss');
   box.hidden = !title;
   if (!title) return;
-  const [, name, detail = ''] = title.match(/^(.*?)(?: \((.*)\))?$/),
-    [strong, span] = box.querySelector('p').children;
-  strong.textContent = name;
+  const [, name, detail = ''] = title.match(/^(.*?)(?: \((.*)\))?$/) as string[],
+    [strong, span] = box.querySelector('p')!.children as unknown as [Element, Element];
+  strong.textContent = name!;
   span.textContent = detail;
   box.className = game.boss ? '' : 'event';
-  box.firstElementChild.src = game.boss
+  (box.firstElementChild as HTMLImageElement).src = game.boss
     ? bossPortrait(game.boss.k)
     : eventSign(game.ev ? game.ev.k : 'cake');
 }
@@ -106,13 +115,13 @@ export function hud() {
   if (game.marathon) lineup();
   else progress();
   set('h', Math.ceil(game.p.hp) + ' / ' + game.p.mh, (v) => {
-    $('hp').lastChild.textContent = v;
-    $('hp').firstChild.style.width = (game.p.hp / game.p.mh) * 100 + '%';
+    $('hp').lastChild!.textContent = v;
+    ($('hp').firstChild as HTMLElement).style.width = (game.p.hp / game.p.mh) * 100 + '%';
   });
   set(
     'x',
     Math.round((game.p.xp / game.p.need) * 200) / 2,
-    (v) => ($('xp').firstChild.style.width = min(100, v) + '%'),
+    (v) => (($('xp').firstChild as HTMLElement).style.width = min(100, v) + '%'),
   );
   /* Line on the health bar for the target of not dropping too low */
   set('g', game.goal?.k === 'health' && game.goal.status === 'open', (v) => {
@@ -129,7 +138,7 @@ export function hud() {
   set(
     'b',
     game.boss
-      ? texts.bosses[game.boss.foot ? 'manager' : game.boss.k]
+      ? texts.bosses[(game.boss.foot ? 'manager' : game.boss.k) as keyof typeof texts.bosses]
       : game.ev
         ? texts.events[game.ev.k].name
         : game.cake
@@ -138,9 +147,9 @@ export function hud() {
     sign,
   );
   if (game.boss || game.ev || game.cake)
-    $('boss').querySelector('i').style.width =
+    $('boss').querySelector('i')!.style.width =
       clamp(
-        (game.boss ? bossHealth(game.boss) : game.ev ? game.ev.t / game.ev.n : game.cake.hp / 60) *
+        (game.boss ? bossHealth(game.boss) : game.ev ? game.ev.t / game.ev.n : game.cake!.hp / 60) *
           100,
         0,
         100,

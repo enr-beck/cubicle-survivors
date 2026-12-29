@@ -4,10 +4,10 @@ import { texts } from '../i18n.ts';
 import { MARATHON } from '../data/days.ts';
 import { icon } from '../graphics/sprites.js';
 import { S, isUnlocked } from '../save.ts';
-import { audio } from '../sound.js';
+import { audio } from '../sound.ts';
 import { MARATHON_BOSSES } from '../game/schedule.ts';
 import { reset } from '../game/run.ts';
-import { show } from './screens.js';
+import { show } from './screens.ts';
 
 $('toMarathon').onclick = () => {
   const t = texts.marathon,
@@ -30,7 +30,7 @@ $('toMarathon').onclick = () => {
   $('mstart').textContent = open
     ? t.start
     : texts.office.needsAchievement(texts.achievements[MARATHON.requires].name);
-  $('mstart').disabled = !open;
+  $<HTMLButtonElement>('mstart').disabled = !open;
   show('marathon');
   $('marathon').scrollTop = 0;
 };

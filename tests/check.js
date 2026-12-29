@@ -110,10 +110,10 @@ const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.ts');
 const { loadCareer } = await import('../src/save.ts');
 const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.ts');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.ts');
-const { conditions } = await import('../src/leaderboard.js');
+const { conditions } = await import('../src/leaderboard.ts');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
-const { KINDS, entryHtml, newer, parseChangelog } = await import('../src/changelog.js');
+const { KINDS, entryHtml, newer, parseChangelog } = await import('../src/changelog.ts');
 const {
   BASE,
   bossFactor,
@@ -129,14 +129,14 @@ const {
   rangeFactor,
 } = await import('../src/state.ts');
 const { rollPause } = await import('../src/game/roll.ts');
-const { traits } = await import('../src/ui/traits.js');
-const { explain, promotionHint } = await import('../src/ui/equipment.js');
-const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
+const { traits } = await import('../src/ui/traits.ts');
+const { explain, promotionHint } = await import('../src/ui/equipment.ts');
+const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.ts');
 const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
-  await import('../src/ui/stats.js');
-const { weaponChanges, variantChanges, tierBonuses } = await import('../src/ui/traits.js');
-const { MATCHING_GEAR, MAXED_GEAR } = await import('../src/ui/offers.js');
-const { shareText } = await import('../src/ui/result.js');
+  await import('../src/ui/stats.ts');
+const { weaponChanges, variantChanges, tierBonuses } = await import('../src/ui/traits.ts');
+const { MATCHING_GEAR, MAXED_GEAR } = await import('../src/ui/offers.ts');
+const { shareText } = await import('../src/ui/result.ts');
 const WEAPONS = await import('../src/data/weapons.ts');
 const CAREER = await import('../src/data/career.ts');
 const DAYS = await import('../src/data/days.ts');
@@ -240,20 +240,20 @@ const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.ts');
 const { findPlace } = await import('../src/game/materials.ts');
 const { GOALS, STAKES } = await import('../src/data/goals.ts');
 const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.ts');
-const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.js');
+const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.ts');
 const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.js');
-const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
+const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.ts');
 const { statistics } = await import('../src/game/statistics.ts');
 const { progress } = await import('../src/game/milestones.ts');
 const { foesOf } = await import('../src/game/defeated.ts');
-const { foeName, foeText } = await import('../src/ui/foes.js');
+const { foeName, foeText } = await import('../src/ui/foes.ts');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.ts');
 const { goalLimit, goalText } = await import('../src/game/goals.ts');
 const { earned: earnedText } = await import('../src/game/messages.ts');
 const { PAINT_MEMENTO } = await import('../src/graphics/mementos.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.js');
-const { GOAL_ICONS } = await import('../src/ui/tiles.js');
+const { GOAL_ICONS } = await import('../src/ui/tiles.ts');
 const { ART } = await import('../src/graphics/art.js');
 const { PORTRAITS, paintPortrait } = await import('../src/graphics/portraits.js');
 const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.js');
@@ -5380,7 +5380,7 @@ const CHECKS = {
         visit(new URL(file, url).href, [...path, url]);
       done.add(url);
     };
-    visit(new URL('main.js', src).href, []);
+    visit(new URL('main.ts', src).href, []);
   },
   'Languages: there are texts for all game data and labels'() {
     const { de } = LANGUAGES,

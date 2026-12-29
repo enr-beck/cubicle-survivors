@@ -3,7 +3,7 @@ import { TAU, PI, abs, ceil, cos, floor, hypot, max, min, sin, atan2 } from '../
 import { field } from '../canvas.ts';
 import { QUEUE, VENDING } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { hit, hurt, near, puddle, shoot, spawn } from './combat.ts';
 import { burst } from './debris.ts';

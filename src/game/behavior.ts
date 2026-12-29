@@ -4,7 +4,7 @@ import { field } from '../canvas.ts';
 import { ELITE } from '../data/days.ts';
 import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { NEARBY, STATUS } from '../data/weapons.ts';
 import { foeSpeedFactor, game } from '../state.ts';
 import { solid } from './map.ts';

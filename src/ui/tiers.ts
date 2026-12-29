@@ -11,22 +11,23 @@ import { earned } from '../game/messages.ts';
 import { chosenVariant } from '../game/variants.ts';
 import { isGolden } from '../game/looks.ts';
 import { GOLD } from '../data/looks.ts';
-import { audio, sfx } from '../sound.js';
-import { tierBonuses, traitList } from './traits.js';
+import { audio, sfx } from '../sound.ts';
+import { tierBonuses, traitList } from './traits.ts';
+import type { Variant } from '../types.ts';
 
 export function showTier() {
   const t = texts.tiers,
     { w } = CHARACTERS[S.character],
     now = boughtTier(w),
     price = tierPrice(w),
-    column = (title, tier) =>
+    column = (title: string, tier: number) =>
       `<div><strong>${title}</strong>${tier ? traitList(tierBonuses(w, tier)) : `<span>${t.none}</span>`}${
         tier === TIERS.length ? `<span>${t.effects[w]}</span>` : ''
       }</div>`;
   $('tierTitle').textContent = t.title(texts.weapons[w].name);
   $('tierHint').textContent = t.hint;
   $('tier').innerHTML =
-    `<img src="${icon(WEAP[w].i, undefined, isGolden(w, now) ? GOLD.tint : VARIANTS[w]?.[chosenVariant(w)]?.c)}" alt="">` +
+    `<img src="${icon(WEAP[w].i, undefined, isGolden(w, now) ? GOLD.tint : (VARIANTS[w] as Partial<Record<string, Variant>>)?.[chosenVariant(w)]?.c)}" alt="">` +
     column(t.now(now), now) +
     (price
       ? column(t.next(now + 1), now + 1) +
@@ -41,9 +42,9 @@ export function showTier() {
 }
 
 /* redo saves and redraws the HR office */
-export function connectTier(redo) {
+export function connectTier(redo: (id: string) => void) {
   $('tier').onclick = (e) => {
-    const b = e.target.closest('button');
+    const b = (e.target as Element).closest('button');
     const before = S.achievements.length;
     if (!b || b.disabled || !buyTier(CHARACTERS[S.character].w)) return;
     audio();

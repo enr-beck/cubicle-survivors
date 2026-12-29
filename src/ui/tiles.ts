@@ -10,25 +10,30 @@ import { MEMENTOS } from '../data/looks.ts';
 import { ownsMemento } from '../game/looks.ts';
 import { agreement } from '../game/goals.ts';
 import { currentStress } from '../game/stress.ts';
-import { unread } from '../changelog.js';
-import { showStress } from './stress.js';
+import { unread } from '../changelog.ts';
+import { showStress } from './stress.ts';
+import type { Goal, MementoId } from '../types.ts';
 
 const INK = '#1f1a24';
 /* Days that fit "normal day", "Monday" and "Casual Friday". The end of the quarter shows the date instead,
    the open day a door. */
-const WEEKDAYS = { 0: new Date(2026, 0, 7), 1: new Date(2026, 0, 5), 3: new Date(2026, 0, 9) };
+const WEEKDAYS: Record<number, Date> = {
+  0: new Date(2026, 0, 7),
+  1: new Date(2026, 0, 5),
+  3: new Date(2026, 0, 9),
+};
 const HEADERS = ['#3d8f86', '#d93833', '#4a3f63', '#3d6fd1', '#e08a2b'];
 
-const weekday = (date) =>
+const weekday = (date: Date) =>
   date.toLocaleDateString(texts.locale, { weekday: 'short' }).replace('.', '').toUpperCase();
 
 /* The tear-off calendar */
-function calendar(day) {
+function calendar(day: number) {
   const quarter = day === 2,
-    name = quarter ? '31' : day in WEEKDAYS ? weekday(WEEKDAYS[day]) : '',
+    name = quarter ? '31' : day in WEEKDAYS ? weekday(WEEKDAYS[day]!) : '',
     size = quarter ? 24 : name.length > 2 ? 40 : 46,
     chart = `<path d="M66 84h48" stroke="${INK}" stroke-width="2.5"/><path d="M69 82v-8h8v8zM80 82V66h8v16zM91 82V70h8v12zM102 82V58h8v24z" fill="#d93833" stroke="${INK}" stroke-width="2"/>`,
-    visitor = (x, c) =>
+    visitor = (x: number, c: string) =>
       `<g transform="translate(${x} 0)" fill="${c}" stroke="${INK}" stroke-width="2"><path d="M-6 88v-7a6 6 0 0 1 12 0v7z"/><circle cy="70" r="5"/></g>`,
     door = `<path d="M75 88V42h30v46z" fill="#ffd94a" stroke="${INK}" stroke-width="2.5"/><path d="M75 88V42l-14 5v46z" fill="#b5713c" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="65" cy="69" r="1.8" fill="${INK}"/>${visitor(84, '#3d8f86')}${visitor(98, '#d93833')}${visitor(114, '#a9cdf0')}`;
   return `<g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M52 20l78-3 3 76-78 3z" fill="#e6dcc4"/><path d="M50 14h80v80H50z" fill="#fff"/><path d="M50 14h80v20H50z" fill="${HEADERS[day]}"/><path d="M68 7v13M112 7v13" stroke-width="7" stroke-linecap="round"/><path d="M68 7v13M112 7v13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g><text x="90" y="${quarter ? 56 : 80}" font-size="${size}">${name}</text>${quarter ? chart : ''}${day === 4 ? door : ''}`;
@@ -42,7 +47,7 @@ export const GOAL_ICONS = {
   promotions: 'certificate',
 };
 /* The performance target as a contract: signed and with the stake as a stamp, or still blank */
-function contract(goal) {
+function contract(goal: Goal | null) {
   const lines = goal
       ? 'M52 32h32M52 41h30M52 50h32M52 59h26'
       : 'M52 32h74M52 41h66M52 50h74M52 59h50',
@@ -56,10 +61,11 @@ function contract(goal) {
 }
 /* Stress belongs to the workday, it only shows when there is any */
 export const dayChoice = () =>
-  texts.days[S.day].name +
+  texts.days[S.day]!.name +
   (currentStress() ? ', ' + texts.stress.level(currentStress()).replace(' ', '\u00a0') : '');
 
-const drawing = (content) => `<svg viewBox="0 0 180 104" aria-hidden="true">${content}</svg>`;
+const drawing = (content: string) =>
+  `<svg viewBox="0 0 180 104" aria-hidden="true">${content}</svg>`;
 
 /* Every memento has its own place on the shelf, which is only there once the first one is */
 function showMementos() {
@@ -82,13 +88,14 @@ function showMementos() {
 
 /* Name of the memento under the pointer and the achievement it comes with, centred above it. Not on tap,
    that leads to the achievements. */
-const mementoAt = (e) => e.pointerType === 'mouse' && e.target.closest('[data-id]'),
+const mementoAt = (e: PointerEvent) =>
+    e.pointerType === 'mouse' && (e.target as Element).closest<HTMLElement>('[data-id]'),
   hideMemento = () => {
     $('tip').hidden = true;
     explained = null;
   };
 /* the memento whose name is showing */
-let explained = null;
+let explained: HTMLElement | null = null;
 
 function placeMementoTip() {
   if (!explained) return;
@@ -105,7 +112,7 @@ function placeMementoTip() {
 $('mementos').addEventListener('pointerover', (e) => {
   const place = mementoAt(e);
   if (!place) return;
-  const { id } = place.dataset,
+  const id = place.dataset.id as MementoId,
     tip = $('tip');
   tip.innerHTML = `<strong>${texts.looks.memento[id]}</strong><p>${texts.looks.earn(texts.achievements[MEMENTOS[id]].name)}</p>`;
   tip.hidden = false;
@@ -121,19 +128,19 @@ $('title').addEventListener('scroll', placeMementoTip);
 
 export function showTiles() {
   const goal = agreement(),
-    tiles = {
+    tiles: Record<string, string[]> = {
       people: [
         texts.daily.character,
         texts.characters[S.character].name,
         `<img src="${portrait(S.character, S.looks.outfit)}" alt="" style="background:${CHARACTERS[S.character].c}">`,
-        texts.looks.title[S.looks.title],
+        S.looks.title && texts.looks.title[S.looks.title],
       ],
       places: [
         texts.daily.place,
         texts.places[S.place].name,
         `<img src="${placeScene(S.place)}" alt="">`,
       ],
-      days: [texts.daily.day, texts.days[S.day].name, drawing(calendar(S.day))],
+      days: [texts.daily.day, texts.days[S.day]!.name, drawing(calendar(S.day))],
       goals: [
         texts.ui.goalTitle,
         goal ? texts.goals[goal.k].name + ', ' + euro(goal.stake) : texts.goal.none,
@@ -141,16 +148,17 @@ export function showTiles() {
       ],
     };
   for (const [list, [label, value, picture, title]] of Object.entries(tiles)) {
-    const b = $('today').querySelector(`[data-list=${list}]`);
+    const b = $('today').querySelector(`[data-list=${list}]`)!;
     b.innerHTML = `<div class="picture">${picture}</div><div><span>${label}</span> <strong>${value}</strong>${title ? `<em>${title}</em>` : ''}</div>`;
   }
   showStress();
   showMementos();
-  for (const img of $('title').querySelectorAll('[data-icon]')) img.src = icon(img.dataset.icon);
+  for (const img of $('title').querySelectorAll<HTMLImageElement>('[data-icon]'))
+    img.src = icon(img.dataset.icon);
   $('titleMoney').textContent = euro(S.money);
   const news = unread().length;
   $('unread').hidden = !news;
-  $('unread').textContent = news;
+  $('unread').textContent = String(news);
   $('news').setAttribute(
     'aria-label',
     texts.ui.changelog + (news ? ' ' + texts.changelog.count(news) : ''),

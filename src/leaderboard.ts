@@ -1,24 +1,33 @@
 /* Connection to the leaderboard of the daily shift (server/). Without a name nothing is sent about the player,
-   without an address in the build (VITE_LEADERBOARD_URL) there is no leaderboard. The screen for it is src/ui/ranking.js. */
+   without an address in the build (VITE_LEADERBOARD_URL) there is no leaderboard. The screen for it is src/ui/ranking.ts. */
+import type { dailyPoints } from './game/points.js';
+import type { Shift } from './types.ts';
 
 const KEY = 'cubicle-survivors-leaderboard';
 const PATIENCE = 8000;
 
 /* Changeable for the browser tests */
-export const service = { url: import.meta.env?.VITE_LEADERBOARD_URL || '' };
+export const service: { url: string } = { url: import.meta.env?.VITE_LEADERBOARD_URL || '' };
 
 /* Random key instead of an account, and the name. Whoever has the key is this player. */
-export function loadMember() {
+interface Member {
+  key: string;
+  name: string;
+}
+export function loadMember(): Member | null {
   try {
-    const { key, name } = JSON.parse(localStorage.getItem(KEY)) || {};
-    if (/^[\w-]{32,64}$/.test(key) && typeof name === 'string' && name) return { key, name };
+    const { key, name } = (JSON.parse(localStorage.getItem(KEY)) || {}) as Partial<
+      Record<keyof Member, unknown>
+    >;
+    if (/^[\w-]{32,64}$/.test(key as string) && typeof name === 'string' && name)
+      return { key: key as string, name };
   } catch (e) {}
   return null;
 }
 let member = loadMember();
 export const memberName = () => (service.url && member?.name) || '';
 
-function setMember(m) {
+function setMember(m: Member | null) {
   member = m;
   try {
     if (m) localStorage.setItem(KEY, JSON.stringify(m));
@@ -30,10 +39,36 @@ const newKey = () =>
     .replaceAll('+', '-')
     .replaceAll('/', '_');
 
+/* The answers of the service, see server/README.md */
+export interface Entry {
+  name: string;
+  points: number;
+  won: boolean;
+  own?: boolean;
+}
+export interface Ranking {
+  rows: Entry[];
+  own: (Omit<Entry, 'name'> & { rank: number }) | null;
+  total: number;
+}
+interface Imprint {
+  name: string;
+  address: string[];
+  email: string;
+}
+/* What the points are calculated from, see src/game/points.js */
+export type RunResult = Parameters<typeof dailyPoints>[0];
+
+export const errorCode = (e: unknown) => (e as { code: string }).code;
+
 /* Fails with an error whose code says why, 'offline' if there is no answer */
-async function request(method, path, { key, body } = {}) {
-  const fail = (code) => Object.assign(new Error(code), { code });
-  let response, answer;
+async function request<T>(
+  method: string,
+  path: string,
+  { key, body }: { key?: string; body?: object } = {},
+): Promise<T> {
+  const fail = (code: string) => Object.assign(new Error(code), { code });
+  let response: Response, answer: unknown;
   try {
     response = await fetch(service.url + path, {
       method,
@@ -48,75 +83,76 @@ async function request(method, path, { key, body } = {}) {
   } catch (e) {
     throw fail('offline');
   }
-  if (!response.ok) throw fail(answer?.error || 'server');
-  return answer;
+  if (!response.ok) throw fail((answer as { error?: string } | null)?.error || 'server');
+  return answer as T;
 }
 
 /* Joins or changes the name */
-export async function join(name) {
+export async function join(name: string) {
   const key = member?.key || newKey(),
-    answer = await request('PUT', '/v1/player', { key, body: { name } });
+    answer = await request<{ name: string }>('PUT', '/v1/player', { key, body: { name } });
   setMember({ key, name: answer.name });
 }
 /* Deletes the player and all results on the server */
 export async function leave() {
   try {
-    await request('DELETE', '/v1/player', { key: member.key });
+    await request('DELETE', '/v1/player', { key: member!.key });
   } catch (e) {
     /* nothing is stored there any more */
-    if (e.code !== 'player') throw e;
+    if (errorCode(e) !== 'player') throw e;
   }
   setMember(null);
 }
 
 /* A board belongs to the date and its conditions, an update of the game may change them during the day */
-export const conditions = ({ character, place, day }) => [character, place, day].join('/');
+export const conditions = ({ character, place, day }: Omit<Shift, 'd'>) =>
+  [character, place, day].join('/');
 
-export const loadBoard = (shift) =>
-  request(
+export const loadBoard = (shift: Shift) =>
+  request<Ranking>(
     'GET',
     '/v1/board?' + new URLSearchParams({ date: shift.d, conditions: conditions(shift) }),
     { key: member?.key },
   );
-export const loadImprint = () => request('GET', '/v1/imprint');
+export const loadImprint = () => request<Imprint>('GET', '/v1/imprint');
 
 /* The current run, if it is registered: a promise of its number on the server */
-let run = null;
+let run: Promise<string> | null = null;
 
-async function register(shift) {
+async function register(shift: Shift) {
   const start = () =>
-    request('POST', '/v1/runs', {
-      key: member.key,
+    request<{ run: string }>('POST', '/v1/runs', {
+      key: member!.key,
       body: { date: shift.d, conditions: conditions(shift) },
     });
   try {
     return (await start()).run;
   } catch (e) {
     /* Players without results are forgotten after a while */
-    if (e.code !== 'player') throw e;
-    await join(member.name);
+    if (errorCode(e) !== 'player') throw e;
+    await join(member!.name);
     return (await start()).run;
   }
 }
 /* For every new run, shift is empty if it is not a daily shift */
-export function startRun(shift) {
+export function startRun(shift: Shift | null) {
   run = shift && memberName() ? register(shift) : null;
   /* The failure only matters at the end of the run */
   run?.catch(() => {});
 }
 
 /* Submits the result once. Returns null if the run does not take part, otherwise a promise of the board. */
-export function finishRun(result) {
+export function finishRun(result: RunResult) {
   const current = run;
   run = null;
   if (!current || !memberName()) return null;
   return current.then(async (id) => {
     const send = () =>
-      request('POST', '/v1/results', { key: member.key, body: { run: id, ...result } });
+      request<Ranking>('POST', '/v1/results', { key: member!.key, body: { run: id, ...result } });
     try {
       return await send();
     } catch (e) {
-      if (e.code !== 'offline') throw e;
+      if (errorCode(e) !== 'offline') throw e;
       /* A short gap in the network should not cost the result */
       await new Promise((ok) => setTimeout(ok, 3000));
       return send();

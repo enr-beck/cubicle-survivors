@@ -3,21 +3,23 @@ import { random, $ } from './util.ts';
 import { S, stored } from './save.ts';
 import { game } from './state.ts';
 import { CREDITS_TRACK } from './data/music.ts';
-import { playlist, playNote } from './music.js';
+import { playlist, playNote } from './music.ts';
 import { volume } from './settings.ts';
+import type { PlaceId, Player } from './types.ts';
 
-let AC = null,
-  out = null,
+let AC: AudioContext | null = null,
+  out: GainNode | null = null,
   /* separate volume for music and sound effects */
-  musicOut = null,
-  soundsOut = null,
+  /* both exist as soon as AC does */
+  musicOut: GainNode,
+  soundsOut: GainNode,
   mute = false,
-  music = null,
-  player = null,
+  music: ReturnType<typeof playlist> | null = null,
+  player: Player | null = null,
   farewell = false,
-  floor = '',
+  floor: PlaceId | '' = '',
   nextT = 0;
-const lastS = {};
+const lastS: Record<string, number> = {};
 try {
   mute = stored('sound') === '0';
 } catch (e) {}
@@ -25,7 +27,7 @@ try {
 export function audio() {
   try {
     if (!AC) {
-      AC = new (self.AudioContext || self.webkitAudioContext)();
+      AC = new (self.AudioContext || self.webkitAudioContext!)();
       out = AC.createGain();
       out.gain.value = mute ? 0 : 0.5;
       out.connect(AC.destination);
@@ -46,14 +48,25 @@ export function applyVolume() {
 }
 export const isMuted = () => mute;
 
-function tone(f, t, d, v, type = 'triangle', to = f) {
+function tone(
+  f: number,
+  t: number,
+  d: number,
+  v: number,
+  type: OscillatorType = 'triangle',
+  to = f,
+) {
   if (AC) playNote(AC, soundsOut, t, { f, to, v, d, type });
 }
 
-export function sfx(k) {
+export function sfx(k: string) {
   if (!AC || mute) return;
   const t = AC.currentTime;
-  if (t - (lastS[k] || -9) < ({ hit: 0.06, get: 0.05, shot: 0.08, rattle: 0.32 }[k] || 0.1)) return;
+  if (
+    t - (lastS[k] || -9) <
+    (({ hit: 0.06, get: 0.05, shot: 0.08, rattle: 0.32 } as Record<string, number>)[k] || 0.1)
+  )
+    return;
   lastS[k] = t;
   if (k === 'shot') tone(900, t, 0.05, 0.05, 'square', 300);
   if (k === 'hit') tone(220, t, 0.06, 0.06, 'square', 110);
@@ -162,7 +175,7 @@ export function sfx(k) {
   }
   if (k === 'party')
     [392, 392, 440, 392, 523, 494].forEach((f, i) =>
-      tone(f, t + [0, 0.15, 0.3, 0.6, 0.9, 1.2][i], 0.3, 0.16),
+      tone(f, t + [0, 0.15, 0.3, 0.6, 0.9, 1.2][i]!, 0.3, 0.16),
     );
   if (k === 'win')
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.13, 0.4, 0.2));
@@ -198,9 +211,9 @@ export const sound = () => {
   mute = !mute;
   audio();
   if (out) out.gain.value = mute ? 0 : 0.5;
-  $('waves').style.opacity = mute ? 0 : 1;
+  $('waves').style.opacity = mute ? '0' : '1';
   try {
     localStorage.setItem('cubicle-survivors-sound', mute ? '0' : '1');
   } catch (e) {}
 };
-$('waves').style.opacity = mute ? 0 : 1;
+$('waves').style.opacity = mute ? '0' : '1';

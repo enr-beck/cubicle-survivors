@@ -6,7 +6,8 @@ import { WEAP, PACKING } from '../data/weapons.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { S, save } from '../save.ts';
 import { homeLimit, leftAtHome, packable, togglePacked } from '../game/packing.ts';
-import { show } from './screens.js';
+import { show } from './screens.ts';
+import type { WeaponId } from '../types.ts';
 
 /* Entry in the tab Workday */
 export function showPacking() {
@@ -18,7 +19,7 @@ export function showPacking() {
     : names.length
       ? t.atHome(names.join(', '))
       : t.none;
-  $('toPacking').disabled = !limit;
+  $<HTMLButtonElement>('toPacking').disabled = !limit;
 }
 
 function paint() {
@@ -51,8 +52,8 @@ $('toPacking').onclick = () => {
   $('packing').scrollTop = 0;
 };
 $('packingList').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (!b || b.disabled || !togglePacked(b.dataset.k)) return;
+  const b = (e.target as Element).closest('button');
+  if (!b || b.disabled || !togglePacked(b.dataset.k as WeaponId)) return;
   save();
   paint();
   $(b.id).focus({ preventScroll: true });

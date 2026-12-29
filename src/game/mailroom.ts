@@ -2,7 +2,7 @@
 import { TAU, PI, abs, cos, floor, hypot, max, sin } from '../util.ts';
 import { SORTER } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { BELT, CS, beltAt, props } from './map.ts';
 import { hit, hurt, near, shoot } from './combat.ts';

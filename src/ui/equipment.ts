@@ -6,29 +6,38 @@ import { WEAP, PASS, EI } from '../data/weapons.ts';
 import { texts, formatNumber } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';
 import { game, pl, fromGear, mulD, extraShots } from '../state.ts';
-import { bonusList, statusHints, traitList } from './traits.js';
+import { bonusList, statusHints, traitList } from './traits.ts';
 import { variantId, weaponLevel } from '../game/variants.ts';
 import { weaponTint } from '../game/looks.ts';
-import { currentBonuses, explainStat, statTable } from './stats.js';
-import { weaponName, weaponRows } from './weapon-stats.js';
+import type { StatField } from './stats.ts';
+import { currentBonuses, explainStat, statTable } from './stats.ts';
+import { weaponName, weaponRows } from './weapon-stats.ts';
+import type { GearId, VariantId, WeaponField, WeaponId } from '../types.ts';
 
-const isEvolved = (k) => game.p.w[k] > 5;
-const currentName = (k) => weaponName(k, isEvolved(k));
+const isEvolved = (k: WeaponId) => game.p.w[k]! > 5;
+const currentName = (k: WeaponId) => weaponName(k, isEvolved(k));
 
-const weaponImage = (k) => (isEvolved(k) && EI[k]) || WEAP[k].i;
+const weaponImage = (k: WeaponId) => (isEvolved(k) && EI[k]) || WEAP[k].i;
 
 /* Weapons and gear separately. Without gear its group is missing. In the sidebar the icons are buttons. */
-function groups(tag) {
-  const slot = (k, image, name, level, evolved, tint) =>
+function groups(tag: 'div' | 'button') {
+  const slot = (
+    k: WeaponId | GearId,
+    image: string,
+    name: string,
+    level: number,
+    evolved?: boolean,
+    tint?: string,
+  ) =>
     `<${tag} class="slot ${evolved ? 'evo' : ''}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt="${name}"><b>${evolved ? '★' : level}</b></${tag}>`;
-  const group = (id, title, items) =>
+  const group = (id: string, title: string, items: string[]) =>
     items.length
       ? `<section class="${id}"><h3>${title}</h3><div class="row">${items.join('')}</div></section>`
       : '';
-  const weapons = Object.entries(game.p.w).map(([k, level]) =>
+  const weapons = (Object.entries(game.p.w) as [WeaponId, number][]).map(([k, level]) =>
     slot(k, weaponImage(k), currentName(k), level, isEvolved(k), weaponTint(k)),
   );
-  const gear = Object.entries(game.p.p).map(([k, level]) =>
+  const gear = (Object.entries(game.p.p) as [GearId, number][]).map(([k, level]) =>
     slot(k, PASS[k].i, texts.gear[k].name, level),
   );
   return group('weapons', texts.hud.weapons, weapons) + group('gear', texts.hud.gear, gear);
@@ -40,7 +49,7 @@ export function slots() {
 }
 
 /* What a piece of gear gives at its current level */
-const gearBonuses = (k) =>
+const gearBonuses = (k: GearId) =>
   traitList(
     bonusList(
       Object.fromEntries(
@@ -57,18 +66,25 @@ const LONG_WORD = /\S{17}/;
 
 /* Weapons and gear with their current values, the explanation has the rest */
 function cards() {
-  const card = (k, image, name, level, body, tint) =>
-      `<button class="item ${isEvolved(k) ? 'evo' : ''}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt=""><strong class="${LONG_WORD.test(name) ? 'long' : ''}">${name}</strong><em>${level}</em>${body}</button>`,
-    group = (id, title, items) =>
+  const card = (
+      k: WeaponId | GearId,
+      image: string,
+      name: string,
+      level: string,
+      body: string,
+      tint?: string,
+    ) =>
+      `<button class="item ${isEvolved(k as WeaponId) ? 'evo' : ''}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt=""><strong class="${LONG_WORD.test(name) ? 'long' : ''}">${name}</strong><em>${level}</em>${body}</button>`,
+    group = (id: string, title: string, items: string[]) =>
       items.length
         ? `<section class="${id}"><h3>${title}</h3><div class="items">${items.join('')}</div></section>`
         : '',
-    level = (n) => texts.offers.level(n);
+    level = (n: number) => texts.offers.level(n);
   return (
     group(
       'weapons',
       texts.hud.weapons,
-      Object.entries(game.p.w).map(([k, n]) =>
+      (Object.entries(game.p.w) as [WeaponId, number][]).map(([k, n]) =>
         card(
           k,
           weaponImage(k),
@@ -82,7 +98,7 @@ function cards() {
     group(
       'gear',
       texts.hud.gear,
-      Object.entries(game.p.p).map(([k, n]) =>
+      (Object.entries(game.p.p) as [GearId, number][]).map(([k, n]) =>
         card(k, PASS[k].i, texts.gear[k].name, level(n), gearBonuses(k)),
       ),
     )
@@ -90,8 +106,8 @@ function cards() {
 }
 
 /* The pause has room for all values, when picking the bonuses are enough */
-export function showEquipment(screen) {
-  $(screen).querySelector('.equipment').innerHTML =
+export function showEquipment(screen: 'level' | 'pause') {
+  $(screen).querySelector('.equipment')!.innerHTML =
     screen === 'pause' ? cards() + statTable() : groups('button') + bonusSection();
 }
 
@@ -101,12 +117,18 @@ function bonusSection() {
 }
 
 /* A weapon or piece of gear that is still locked keeps its name secret. In the daily shift everything is available. */
-const isKnown = (k) => game.p.w[k] || pl(k) || game.dailyRun || isUnlocked(WEAP[k] || PASS[k]);
+const isKnown = (k: WeaponId | GearId) =>
+  game.p.w[k as WeaponId] ||
+  pl(k as GearId) ||
+  game.dailyRun ||
+  isUnlocked(WEAP[k as WeaponId] || PASS[k as GearId]);
 
 /* Which counterpart a weapon or piece of gear needs for the promotion, highlighted if you already carry it.
    Empty once the weapon is promoted. */
-export function promotionHint(k) {
-  const weapon = WEAP[k] ? k : Object.keys(WEAP).find((w) => WEAP[w].mate === k);
+export function promotionHint(k: WeaponId | GearId) {
+  const weapon = (
+    WEAP[k as WeaponId] ? k : Object.keys(WEAP).find((w) => WEAP[w].mate === k)
+  ) as WeaponId;
   if (isEvolved(weapon)) return '';
   const { mate } = WEAP[weapon],
     { unknown } = texts.foeOverview,
@@ -121,11 +143,12 @@ export function promotionHint(k) {
 }
 
 /* Explanation of a weapon or piece of gear you currently have */
-export function explain(k) {
+export function explain(id: WeaponId | GearId) {
   const t = texts.equipment,
-    lines = (...items) => items.map((s) => `<p>${s}</p>`).join('');
-  if (PASS[k]) {
-    const level = pl(k),
+    lines = (...items: string[]) => items.map((s) => `<p>${s}</p>`).join('');
+  if (PASS[id as GearId]) {
+    const k = id as GearId,
+      level = pl(k),
       hint = promotionHint(k);
     return (
       `<strong>${t.title(texts.gear[k].name, texts.offers.level(level))}</strong>` +
@@ -133,11 +156,12 @@ export function explain(k) {
       lines(t.perLevel(texts.gear[k].text), ...(hint ? [hint] : []))
     );
   }
-  const { fields, perSecond } = WEAP[k],
-    level = game.p.w[k],
-    value = (field) => weaponLevel(k, level)[fields.indexOf(field)],
+  const k = id as WeaponId,
+    { fields, perSecond } = WEAP[k],
+    level = game.p.w[k]!,
+    value = (field: WeaponField) => weaponLevel(k, level)[fields.indexOf(field)]!,
     { evolvedText } = texts.weapons[k],
-    { text } = texts.variants[variantId(k)] || texts.weapons[k];
+    { text } = texts.variants[variantId(k) as VariantId] || texts.weapons[k];
   return (
     `<strong>${t.title(currentName(k), isEvolved(k) ? t.promoted : texts.offers.level(level))}</strong>` +
     lines(
@@ -156,11 +180,13 @@ export function hideTip() {
 }
 
 /* the icon or value currently being explained */
-let explained = null;
+let explained: HTMLElement;
 
-function showTip(slot) {
+function showTip(slot: HTMLElement) {
   explained = slot;
-  $('tip').innerHTML = slot.dataset.stat ? explainStat(slot.dataset.stat) : explain(slot.dataset.k);
+  $('tip').innerHTML = slot.dataset.stat
+    ? explainStat(slot.dataset.stat as StatField | 'sicknote')
+    : explain(slot.dataset.k as WeaponId | GearId);
   $('tip').hidden = false;
   placeTip();
 }
@@ -172,7 +198,7 @@ function placeTip() {
     slot = explained,
     gap = 10,
     at = slot.getBoundingClientRect(),
-    bar = slot.closest('.equipment').getBoundingClientRect(),
+    bar = slot.closest('.equipment')!.getBoundingClientRect(),
     { width, height } = tip.getBoundingClientRect(),
     beside = bar.right + gap + width + gap <= innerWidth,
     bottom = innerHeight - height - gap,
@@ -183,9 +209,10 @@ function placeTip() {
     max(gap, beside ? min(at.top, bottom) : below <= bottom ? below : at.top - gap - height) + 'px';
 }
 
-for (const screen of ['level', 'pause']) {
-  const slotOf = (e) => e.target.closest('.equipment :is(.slot, .item, .stat)'),
-    show = (e) => {
+for (const screen of ['level', 'pause'] as const) {
+  const slotOf = (e: Event) =>
+      (e.target as Element).closest<HTMLElement>('.equipment :is(.slot, .item, .stat)'),
+    show = (e: Event) => {
       const slot = slotOf(e);
       if (slot) showTip(slot);
       else if (e.type === 'click') hideTip();

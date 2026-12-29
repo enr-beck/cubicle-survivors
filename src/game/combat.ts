@@ -17,7 +17,7 @@ import { ACHIEVEMENTS } from '../data/career.ts';
 import { MARATHON, PLACES, TRAINING } from '../data/days.ts';
 import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.ts';
 import { isUnlocked } from '../save.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import {
   game,
   mulD,
@@ -36,7 +36,7 @@ import { bossRole } from './schedule.ts';
 import { baseHealth, recordDefeat } from './defeated.ts';
 import { finalBossDefeated } from './milestones.ts';
 import { flare, shatter, SLOW } from './debris.ts';
-import { finish } from '../ui/result.js';
+import { finish } from '../ui/result.ts';
 import type { Foe, FoeId, WeaponId } from '../types.ts';
 
 /* This many enemies within 60 seconds unlock the foam blaster */

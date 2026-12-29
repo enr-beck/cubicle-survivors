@@ -1,7 +1,7 @@
 /* Installable app: registers the service worker, looks for new versions and points them out. */
 import { $ } from './util.ts';
 import { game } from './state.ts';
-import { showUpdate } from './ui/screens.js';
+import { showUpdate } from './ui/screens.ts';
 
 /* How often an open game checks, in milliseconds */
 const INTERVAL = 5 * 60 * 1000;
@@ -24,14 +24,14 @@ export function startServiceWorker() {
 
   /* The service worker also changes on the first visit or if the page already came fresh from the network.
      The page is only outdated if the service worker has deleted the files of its own version. */
-  const { content: version } = document.querySelector('meta[name=version]');
+  const { content: version } = document.querySelector<HTMLMetaElement>('meta[name=version]')!;
   const compare = async () => {
     game.outdated = !(await caches.has('cubicle-survivors-files-' + version));
     showUpdate();
   };
   worker.addEventListener('controllerchange', () => {
     /* The browser reports the change before the old files are deleted */
-    const { controller } = worker;
+    const controller = worker.controller!;
     if (controller.state === 'activated') compare();
     else
       controller.addEventListener('statechange', () => {

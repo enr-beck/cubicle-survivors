@@ -1,18 +1,18 @@
 /* Keyboard, touch and buttons. */
 import { $, hypot } from './util.ts';
 import { cv } from './canvas.ts';
-import { audio } from './sound.js';
+import { audio } from './sound.ts';
 import { game, outsideRun } from './state.ts';
 import { roll, rolledJustNow } from './game/roll.ts';
 import { reset } from './game/run.ts';
-import { show } from './ui/screens.js';
-import { choose, cancelVeto } from './ui/offers.js';
-import { finish } from './ui/result.js';
-import { skipCredits } from './ui/credits.js';
-import { closeRanking } from './ui/ranking.js';
-import { closeLegal } from './ui/legal.js';
-import { closePacking } from './ui/packing.js';
-import { closeSettings, toggleSound } from './ui/settings.js';
+import { show } from './ui/screens.ts';
+import { choose, cancelVeto } from './ui/offers.ts';
+import { finish } from './ui/result.ts';
+import { skipCredits } from './ui/credits.ts';
+import { closeRanking } from './ui/ranking.ts';
+import { closeLegal } from './ui/legal.ts';
+import { closePacking } from './ui/packing.ts';
+import { closeSettings, toggleSound } from './ui/settings.ts';
 import { keys } from './input.ts';
 
 export const toggle = () => {
@@ -35,7 +35,7 @@ export const back = () => {
 let rollKey = false;
 addEventListener('keydown', (e) => {
   /* While typing a name, letters are only letters */
-  if (e.target.matches?.('input')) {
+  if ((e.target as Partial<Element>).matches?.('input')) {
     if (e.code === 'Escape') back();
     return;
   }
@@ -72,9 +72,9 @@ addEventListener('keydown', (e) => {
     ];
     if (s) {
       e.preventDefault();
-      const b = [...$('cards').children].filter((o) => !o.disabled),
-        i = b.indexOf(document.activeElement);
-      b[(i + s + b.length) % b.length].focus();
+      const b = ([...$('cards').children] as HTMLButtonElement[]).filter((o) => !o.disabled),
+        i = b.indexOf(document.activeElement as HTMLButtonElement);
+      b[(i + s + b.length) % b.length]!.focus();
     }
   }
 });
@@ -115,7 +115,7 @@ cv.addEventListener('pointermove', (e) => {
   game.stick.dx = x / R;
   game.stick.dy = y / R;
 });
-for (const t of ['pointerup', 'pointercancel'])
+for (const t of ['pointerup', 'pointercancel'] as const)
   cv.addEventListener(t, (e) => {
     if (game.stick && e.pointerId === game.stick.id) game.stick = null;
   });
@@ -134,7 +134,7 @@ $('pau').onclick = toggle;
 $('roll').addEventListener('pointerdown', roll);
 $('snd').onclick = (e) => {
   toggleSound();
-  e.currentTarget.blur();
+  (e.currentTarget as HTMLElement).blur();
 };
 $('more').onclick = () => {
   game.newAchievements = [];

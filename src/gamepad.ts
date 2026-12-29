@@ -4,9 +4,10 @@ import { $, abs, hypot, max, min } from './util.ts';
 import { game } from './state.ts';
 import { pad } from './input.ts';
 import { roll, rolledJustNow } from './game/roll.ts';
-import { back, toggle } from './controls.js';
-import { skipCredits } from './ui/credits.js';
-import { toggleSound } from './ui/settings.js';
+import { back, toggle } from './controls.ts';
+import { skipCredits } from './ui/credits.ts';
+import { toggleSound } from './ui/settings.ts';
+import type { Screen } from './types.ts';
 
 /* Buttons of the standard mapping, named as on Xbox: https://w3c.github.io/gamepad/#remapping */
 const A = 0,
@@ -29,7 +30,7 @@ const DEAD = 0.2,
   SCROLL_SPEED = 1100;
 
 /* Where the controller starts if the screen itself does not select anything */
-const FIRST = {
+const FIRST: Partial<Record<Screen, string>> = {
   title: '#start',
   changelog: '#newsBack',
   controls: '#controlsBack',
@@ -45,7 +46,7 @@ const FIRST = {
 
 /* Was the controller used last? Then the selection has a clear outline and the mouse pointer is hidden. */
 let active = false,
-  held = [],
+  held: boolean[] = [],
   screen = '',
   /* A picks nothing for this long if it was just used for the dodge roll */
   lockedUntil = 0,
@@ -54,41 +55,48 @@ let active = false,
   repeatAt = 0,
   before = 0,
   /* button pressed last on the start screen, going back leads there */
-  titleButton = null;
+  titleButton: HTMLElement | null = null;
 
-function setActive(on) {
+function setActive(on: boolean) {
   if (active === on) return;
   active = on;
   document.documentElement.classList.toggle('controller', on);
 }
-for (const type of ['keydown', 'pointerdown', 'mousemove'])
+for (const type of ['keydown', 'pointerdown', 'mousemove'] as const)
   addEventListener(type, (e) => {
     /* Chrome also reports a mouse movement if only the page under the pointer changes */
-    if (type !== 'mousemove' || e.movementX || e.movementY) setActive(false);
+    if (type !== 'mousemove' || (e as MouseEvent).movementX || (e as MouseEvent).movementY)
+      setActive(false);
   });
 
 /* All connected controllers together. Mappings other than the usual one would have the buttons elsewhere. */
-function read() {
-  let pads = [];
+interface PadInput {
+  x: number;
+  y: number;
+  scroll: number;
+  pressed: boolean[];
+}
+function read(): PadInput | null {
+  let pads: Gamepad[] = [];
   try {
     pads = [...(navigator.getGamepads?.() || [])].filter(
-      (p) => p?.connected && p.mapping === 'standard',
+      (p): p is Gamepad => !!p?.connected && p.mapping === 'standard',
     );
   } catch (e) {}
   if (!pads.length) return null;
-  const axis = (i) =>
+  const axis = (i: number) =>
       pads.map((p) => p.axes[i] || 0).reduce((a, b) => (abs(b) > abs(a) ? b : a), 0),
-    stick = (i) => {
+    stick = (i: number): [number, number] => {
       const x = axis(i),
         y = axis(i + 1),
         l = hypot(x, y),
         s = l > DEAD ? min(1, (l - DEAD) / (1 - DEAD)) / l : 0;
       return [x * s, y * s];
     },
-    pressed = pads[0].buttons.map((_, i) => pads.some((p) => p.buttons[i]?.pressed));
+    pressed = pads[0]!.buttons.map((_, i) => pads.some((p) => p.buttons[i]?.pressed));
   let [x, y] = stick(0);
-  const dx = !!pressed[RIGHT] - !!pressed[LEFT],
-    dy = !!pressed[DOWN] - !!pressed[UP];
+  const dx = +!!pressed[RIGHT] - +!!pressed[LEFT],
+    dy = +!!pressed[DOWN] - +!!pressed[UP];
   if (dx || dy) [x, y] = [dx, dy];
   return { x, y, scroll: stick(2)[1], pressed };
 }
@@ -96,37 +104,37 @@ function read() {
 /* Buttons and collapsible headings */
 const SELECTABLE = 'button:enabled, summary',
   /* Chrome also measures what is inside collapsed details, although nothing there can be selected */
-  usable = (b) =>
+  usable = (b: Element) =>
     b.matches(SELECTABLE) &&
     b.getClientRects().length > 0 &&
     !b.closest('details:not([open]) > :not(summary)'),
   /* also the notice about a new version above the screen */
   buttons = () =>
     [$(game.state), $('update')]
-      .flatMap((box) => [...box.querySelectorAll(SELECTABLE)])
+      .flatMap((box) => [...box.querySelectorAll<HTMLElement>(SELECTABLE)])
       .filter(usable),
-  center = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+  center = (r: DOMRect): [number, number] => [r.left + r.width / 2, r.top + r.height / 2];
 
 /* Notice about a new version and tabs of the HR office at the top, footer at the bottom, content in between */
 const CONTENT = 1,
-  zone = (b) => (b.closest('.foot') ? 2 : b.closest('#tabs, #update') ? 0 : CONTENT);
+  zone = (b: Element) => (b.closest('.foot') ? 2 : b.closest('#tabs, #update') ? 0 : CONTENT);
 
-function focus(b) {
+function focus(b: HTMLElement) {
   b.focus({ preventScroll: true });
   if (zone(b) === CONTENT) b.scrollIntoView({ block: 'center' });
 }
 
 /* The next button in a direction. overlapping: bars lie on top of the content, only the centre counts there. */
-function nearest(list, from, dx, dy, overlapping = false) {
+function nearest(list: HTMLElement[], from: DOMRect, dx: number, dy: number, overlapping = false) {
   const [fx, fy] = center(from);
-  let best = null,
+  let best: HTMLElement | null = null,
     least = Infinity;
   for (const b of list) {
     const r = b.getBoundingClientRect(),
       [x, y] = center(r),
       right = max(r.left - from.right, from.left - r.right),
       below = max(r.top - from.bottom, from.top - r.bottom),
-      [along, across] = dx ? [right, below] : [below, right],
+      [along, across] = (dx ? [right, below] : [below, right]) as [number, number],
       ahead = (x - fx) * dx + (y - fy) * dy;
     /* Sticky notes are tilted, their edges may overlap a little */
     if (ahead <= 0 || (!overlapping && along < -10)) continue;
@@ -139,22 +147,22 @@ function nearest(list, from, dx, dy, overlapping = false) {
 const step = () => $(game.state).clientHeight * 0.6;
 
 /* Scrolls on a bit. Returns true if there is more to come after that. */
-function scroll(dy) {
+function scroll(dy: number) {
   const box = $(game.state),
     rest = dy > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
   box.scrollTop += dy * step();
   return rest > step();
 }
 
-function move(dx, dy) {
-  const current = document.activeElement,
+function move(dx: number, dy: number) {
+  const current = document.activeElement as HTMLElement,
     from = current.getBoundingClientRect(),
     others = buttons().filter((b) => b !== current),
     here = zone(current);
   if (dx) {
     /* only within the same row, except when switching between cards and sidebar */
-    const sidebar = (b) => !!b.closest('.equipment'),
-      sameRow = (b) => {
+    const sidebar = (b: Element) => !!b.closest('.equipment'),
+      sameRow = (b: Element) => {
         const r = b.getBoundingClientRect();
         return r.top < from.bottom && r.bottom > from.top;
       };
@@ -167,7 +175,7 @@ function move(dx, dy) {
     if (target) focus(target);
     return;
   }
-  const inZone = (test, overlapping) =>
+  const inZone = (test: (z: number) => boolean, overlapping?: boolean) =>
     nearest(
       others.filter((b) => test(zone(b))),
       from,
@@ -190,25 +198,28 @@ function move(dx, dy) {
 }
 
 /* After a switch or purchase, the selection is sometimes on nothing or on a disabled button */
-function keepFocus(from) {
+function keepFocus(from?: DOMRect) {
   const box = $(game.state),
     list = buttons();
-  if (list.includes(document.activeElement)) return;
-  let target = null;
+  if (list.includes(document.activeElement as HTMLElement)) return;
+  let target: HTMLElement | null | undefined = null;
   if (from) {
-    const distance = (b) => {
+    const distance = (b: Element) => {
       const [x, y] = center(b.getBoundingClientRect()),
         [fx, fy] = center(from);
       return hypot(x - fx, y - fy);
     };
-    target = list.reduce((a, b) => (a && distance(a) <= distance(b) ? a : b), null);
+    target = list.reduce<HTMLElement | null>(
+      (a, b) => (a && distance(a) <= distance(b) ? a : b),
+      null,
+    );
   } else if (game.state === 'title') target = titleButton;
-  target ||= box.querySelector(FIRST[game.state] || SELECTABLE) || list[0];
+  target ||= box.querySelector<HTMLElement>(FIRST[game.state] || SELECTABLE) || list[0];
   if (target) focus(target);
 }
 
 function press() {
-  const b = document.activeElement,
+  const b = document.activeElement as HTMLElement,
     from = b.getBoundingClientRect(),
     { state } = game;
   if (state === 'title') titleButton = b;
@@ -217,15 +228,15 @@ function press() {
 }
 
 /* LB and RB go through the tabs of the HR office */
-function turnTab(by) {
-  const tabs = [...$('tabs').children],
+function turnTab(by: number) {
+  const tabs = [...$('tabs').children] as HTMLElement[],
     i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true'),
-    b = tabs[(i + by + tabs.length) % tabs.length];
+    b = tabs[(i + by + tabs.length) % tabs.length]!;
   b.click();
   focus(b);
 }
 
-function menu(now, dt, input, hit) {
+function menu(now: number, dt: number, input: PadInput, hit: boolean[]) {
   const { x, y } = input,
     tilted = max(abs(x), abs(y)) > TILT,
     wanted = !tilted ? '' : abs(x) > abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up';
@@ -254,7 +265,10 @@ function menu(now, dt, input, hit) {
   }
   if (waking) return;
   if (moves && direction)
-    move({ left: -1, right: 1 }[direction] || 0, { up: -1, down: 1 }[direction] || 0);
+    move(
+      ({ left: -1, right: 1 } as Record<string, number>)[direction] || 0,
+      ({ up: -1, down: 1 } as Record<string, number>)[direction] || 0,
+    );
   if (input.scroll) $(game.state).scrollTop += input.scroll * SCROLL_SPEED * dt;
   if (hit[A]) {
     if (now >= lockedUntil) press();
@@ -262,7 +276,7 @@ function menu(now, dt, input, hit) {
   else if (game.state === 'shop' && (hit[LB] || hit[RB])) turnTab(hit[RB] ? 1 : -1);
 }
 
-export function pollGamepad(now) {
+export function pollGamepad(now: number) {
   const dt = min(0.05, (now - before) / 1000);
   before = now;
   /* While another window is active, the controller should not trigger anything here */

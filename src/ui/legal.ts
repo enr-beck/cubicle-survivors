@@ -2,10 +2,12 @@
 import { $ } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { game } from '../state.ts';
-import { loadImprint } from '../leaderboard.js';
-import { show } from './screens.js';
+import { loadImprint } from '../leaderboard.ts';
+import { show } from './screens.ts';
+import type { Screen } from '../types.ts';
 
-const element = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const element = (tag: string, text: string) =>
+  Object.assign(document.createElement(tag), { textContent: text });
 
 async function refreshImprint() {
   const box = $('imprint');
@@ -18,9 +20,9 @@ async function refreshImprint() {
   }
 }
 
-for (const b of document.querySelectorAll('.tolegal'))
+for (const b of document.querySelectorAll<HTMLElement>('.tolegal'))
   b.onclick = () => {
-    game.legalFrom = b.closest('.over').id;
+    game.legalFrom = b.closest('.over')!.id as Screen;
     $('privacy').replaceChildren(
       ...texts.legal.privacy.flatMap(({ title, text }) => [
         element('h3', title),
@@ -34,6 +36,6 @@ for (const b of document.querySelectorAll('.tolegal'))
   };
 export function closeLegal() {
   show(game.legalFrom);
-  $(game.legalFrom).querySelector('.tolegal').focus({ preventScroll: true });
+  $(game.legalFrom).querySelector<HTMLElement>('.tolegal')!.focus({ preventScroll: true });
 }
 $('legalBack').onclick = closeLegal;

@@ -2,7 +2,7 @@
 import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.ts';
 import { EVENT } from '../data/days.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game, mealFactor } from '../state.ts';
 import { solid } from './map.ts';
 import { bossAt } from './schedule.ts';

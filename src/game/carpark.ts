@@ -2,7 +2,7 @@
 import { abs, atan2, cos, floor, hypot, max, min, random, sin } from '../util.ts';
 import { COMPANY_CAR, FOE } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { CS, laneRow, solid } from './map.ts';
 import { hit, hurt, near } from './combat.ts';

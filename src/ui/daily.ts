@@ -4,15 +4,16 @@ import { texts, formatNumber, formatDate } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
 import { CHARACTERS } from '../data/career.ts';
 import { S } from '../save.ts';
-import { audio } from '../sound.js';
+import { audio } from '../sound.ts';
 import { dailyShift, shiftDate } from '../game/shift.ts';
 import { reset } from '../game/run.ts';
-import { show } from './screens.js';
-import { traits } from './traits.js';
-import { showRankingButtons } from './ranking.js';
-import { updateShare } from './result.js';
+import { show } from './screens.ts';
+import { traits } from './traits.ts';
+import { showRankingButtons } from './ranking.ts';
+import { updateShare } from './result.ts';
+import type { Shift } from '../types.ts';
 
-let today = null;
+let today: Shift | null = null;
 
 export function daily() {
   today = dailyShift();
@@ -21,7 +22,7 @@ export function daily() {
     special = traits(today.character)
       .map((o) => o.text)
       .join(', '),
-    b = $('dchar').firstElementChild;
+    b = $('dchar').firstElementChild as HTMLImageElement;
   b.src = icon(today.character);
   b.style.background = CHARACTERS[today.character].c;
   $('dl').innerHTML = [
@@ -29,8 +30,8 @@ export function daily() {
     [t.character, texts.characters[today.character].name],
     ...(special ? [[t.traits, special]] : []),
     [t.place, texts.places[today.place].name],
-    [t.day, texts.days[today.day].name],
-    [t.best, played ? t.points(formatNumber(S.shift.p)) : t.noBest],
+    [t.day, texts.days[today.day]!.name],
+    [t.best, played ? t.points(formatNumber(S.shift!.p)) : t.noBest],
   ]
     .map((a) => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`)
     .join('');
@@ -40,15 +41,15 @@ export function daily() {
   show('daily');
   $('daily').scrollTop = 0;
 }
-for (const b of document.querySelectorAll('.todaily')) b.onclick = daily;
+for (const b of document.querySelectorAll<HTMLElement>('.todaily')) b.onclick = daily;
 $('dstart').onclick = () => {
   audio();
   reset(today);
 };
 $('dback').onclick = () => show('title');
-for (const b of document.querySelectorAll('.share button'))
+for (const b of document.querySelectorAll<HTMLElement>('.share button'))
   b.onclick = async () => {
-    const t = b.previousElementSibling;
+    const t = b.previousElementSibling as HTMLTextAreaElement;
     let ok = false;
     try {
       await navigator.clipboard.writeText(t.value);

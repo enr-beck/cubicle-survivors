@@ -3,17 +3,18 @@ import { $ } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
 import { S } from '../save.ts';
 import { game, outsideRun } from '../state.ts';
-import { dayChoice, showTiles } from './tiles.js';
-import { hideTip, showEquipment } from './equipment.js';
+import { dayChoice, showTiles } from './tiles.ts';
+import { hideTip, showEquipment } from './equipment.ts';
 import { stressStatus } from '../game/stress.ts';
 import { agreement, goalStatus, stakeHint } from '../game/goals.ts';
+import type { Screen } from '../types.ts';
 
 /* Notice about a new version. Reloading aborts the run, so it only appears afterwards. */
 export function showUpdate() {
   $('update').hidden = !(game.outdated && (outsideRun() || game.state === 'end'));
 }
 
-export function show(s) {
+export function show(s: Screen) {
   game.state = s;
   for (const k of [
     'title',
@@ -62,7 +63,7 @@ function goalChoice() {
 }
 
 export function labels() {
-  for (const b of document.querySelectorAll('.toshop:not(.tile)'))
+  for (const b of document.querySelectorAll<HTMLElement>('.toshop:not(.tile)'))
     b.textContent = texts.title.office(euro(S.money));
   showTiles();
 }

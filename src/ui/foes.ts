@@ -7,15 +7,27 @@ import { PLACES } from '../data/days.ts';
 import { S } from '../save.ts';
 import { BASE } from '../state.ts';
 import { baseHealth, foesOf } from '../game/defeated.ts';
+import type { FoeId, PlaceId } from '../types.ts';
 
 /* Floor shown. Until one is picked, it is the one selected for the next run. */
-let picked = '';
+let picked: PlaceId | '' = '';
 
+interface FoeTexts {
+  name: string;
+  text?: string;
+}
+type FoeName = keyof typeof texts.foes;
+type BossName = keyof typeof texts.bosses;
+type IntroName = keyof typeof texts.foeIntros;
 /* Bosses already have a name and special enemies a hint for their first appearance */
-export const foeName = (k) => texts.foes[k]?.name || texts.bosses[k];
-export const foeText = (k) => texts.foes[k]?.text || texts.foeIntros[k];
+export const foeName = (k: FoeId) =>
+  (texts.foes[k as FoeName] as FoeTexts | undefined)?.name || texts.bosses[k as BossName];
+export const foeText = (k: FoeId) =>
+  (texts.foes[k as FoeName] as FoeTexts | undefined)?.text || texts.foeIntros[k as IntroName];
 
-function card({ k, hour, count, known }, place) {
+type Entry = ReturnType<typeof foesOf>[number];
+
+function card({ k, hour, count, known }: Entry, place: PlaceId) {
   const t = texts.foeOverview,
     f = FOE[k],
     { dm, count: crowd } = PLACES[place];
@@ -34,11 +46,14 @@ function card({ k, hour, count, known }, place) {
 export function showFoes() {
   const t = texts.foeOverview,
     place = picked || S.place,
-    lists = Object.fromEntries(Object.keys(PLACES).map((k) => [k, foesOf(k)])),
-    defeated = (list) => list.filter((o) => o.count).length,
+    lists = Object.fromEntries(Object.keys(PLACES).map((k) => [k, foesOf(k)])) as Record<
+      PlaceId,
+      Entry[]
+    >,
+    defeated = (list: Entry[]) => list.filter((o) => o.count).length,
     all = Object.values(lists).flat();
   $('foesTitle').textContent = t.title(defeated(all), all.length);
-  $('foePlaces').innerHTML = Object.entries(lists)
+  $('foePlaces').innerHTML = (Object.entries(lists) as [PlaceId, Entry[]][])
     .map(
       ([k, list]) =>
         `<button id="foes-${k}" data-k="${k}" aria-pressed="${k === place}"><strong>${texts.places[k].name}</strong><span>${t.progress(defeated(list), list.length)}</span></button>`,
@@ -48,9 +63,9 @@ export function showFoes() {
 }
 
 $('foePlaces').onclick = (e) => {
-  const b = e.target.closest('button');
+  const b = (e.target as Element).closest('button');
   if (!b) return;
-  picked = b.dataset.k;
+  picked = b.dataset.k as PlaceId;
   showFoes();
   $(b.id).focus({ preventScroll: true });
 };

@@ -1,6 +1,6 @@
 # Phase 009: TypeScript
 
-**Status:** commissioned by Enrico on 2026-12-29, the six steps were confirmed on the same day. Steps 1 to 3 are built.
+**Status:** commissioned by Enrico on 2026-12-29, the six steps were confirmed on the same day. Steps 1 to 4 are built.
 
 A conversion only: behaviour, looks, texts, saves, random sequences and public addresses stay the same. So there is no changelog entry and no new version. Every step is a pull request of its own that runs and can be merged by itself, and the next one starts when the previous one is merged.
 
@@ -22,6 +22,8 @@ A conversion only: behaviour, looks, texts, saves, random sequences and public a
 - **Texts:** the type `Texts` comes from `src/lang/de.ts`. A missing or additional text in another language fails the type check.
 - **Values that an enemy only gets when it needs them** stay optional in `Foe`. Comparisons read them with `|| 0`, as in the rest of the code. `!` is only there where the value was set before, for example `e.next` during an attack.
 - **Values of a weapon** come from `weaponLevel` as `WeaponValues` with five numbers, although some weapons have fewer. Every weapon reads only its own fields.
+- **The service worker is checked on its own** with `tsconfig.worker.json`, because it lives in another environment than the page. `vite.config.js` translates it for the build, its public name stays `service-worker.js`.
+- **Values from the page** such as `data-k` and what the leaderboard answers are named with `as`, because `index.html`, the screens and `server/` belong to this repository.
 - **`game.p` counts as always there** although it is empty before the first run. That is the only `@ts-expect-error`.
 
 ## Checking a step

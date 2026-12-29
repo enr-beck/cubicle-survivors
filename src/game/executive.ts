@@ -1,6 +1,6 @@
 /* Executive floor: fast marble and revolving doors. */
 import { PI, floor, hypot, max, min, sin, cos, atan2 } from '../util.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { CS, onMarble, props } from './map.ts';
 import { hit } from './combat.ts';

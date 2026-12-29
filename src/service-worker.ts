@@ -1,20 +1,23 @@
 /* Service worker: makes the game playable without a network.
    The build (vite.config.js) puts FILES and VERSION in front and places the file next to index.html. */
-/* global FILES, VERSION */
+declare const self: ServiceWorkerGlobalScope;
+declare const FILES: string[];
+declare const VERSION: string;
 /* Other projects may live at the same address, so only touch our own caches */
-/* The page also recognises its version by this name, see src/pwa.js */
+/* The page also recognises its version by this name, see src/pwa.ts */
 const PREFIX = 'cubicle-survivors-files-';
 const CACHE = PREFIX + VERSION;
 const PAGE = 'index.html';
 const PATIENCE = 4000;
 
-const cached = async (request) => (await caches.open(CACHE)).match(request, { ignoreSearch: true });
+const cached = async (request: RequestInfo) =>
+  (await caches.open(CACHE)).match(request, { ignoreSearch: true });
 
 /* Page from the network first, so that new versions arrive immediately. Without a network or with a very
    slow one from the cache, whose files always match each other. */
-async function page(request) {
+async function page(request: Request) {
   const fresh = fetch(request.url, { cache: 'no-cache' });
-  const late = new Promise((_, reject) => setTimeout(reject, PATIENCE));
+  const late = new Promise<never>((_, reject) => setTimeout(reject, PATIENCE));
   try {
     const response = await Promise.race([fresh, late]);
     if (response.ok) return response;

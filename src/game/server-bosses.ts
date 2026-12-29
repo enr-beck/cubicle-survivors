@@ -2,7 +2,7 @@
 import { PI, TAU, abs, atan2, max, sin, cos, rnd } from '../util.ts';
 import { TANGLE } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { solid, SURGE } from './map.ts';
 import { hit, hurt, near, spawn, shoot } from './combat.ts';

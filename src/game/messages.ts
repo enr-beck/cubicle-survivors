@@ -3,7 +3,7 @@ import { $ } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
 import { ACHIEVEMENTS } from '../data/career.ts';
 import { dayFrom, save, S } from '../save.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { lookFrom } from './looks.ts';
 import type { AchievementId, LookId } from '../types.ts';

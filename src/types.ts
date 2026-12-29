@@ -48,7 +48,7 @@ export type EventId = 'fire' | 'dark' | 'cake';
 /* The bosses of the open-plan office. On other floors others stand in for them. */
 export type BossRole = 'printer' | 'meeting' | 'manager';
 
-/* Screens, see src/ui/screens.js */
+/* Screens, see src/ui/screens.ts */
 export type Screen =
   | 'title'
   | 'changelog'
@@ -1086,6 +1086,6 @@ export interface Game {
   stick: { id: number; x: number; y: number; dx: number; dy: number } | null;
   rollPress: number;
   /* steers instead of a player in the tests */
-  bot: (() => [number, number]) | null;
+  bot: ((() => [number, number]) & { manual?: boolean }) | null;
   hudT: number;
 }

@@ -2,7 +2,7 @@
 import { TAU, PI, abs, cos, hypot, max, rnd, sin, floor, random } from '../util.ts';
 import { ARCHIVIST } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { LAMPS } from './map.ts';
 import { hit, hurt, near, shoot } from './combat.ts';

@@ -3,9 +3,9 @@ import { $ } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
 import { rollingChair } from '../game/looks.ts';
-import { show } from './screens.js';
+import { show } from './screens.ts';
 
-const keys = (list) => list.map((k) => `<kbd>${k}</kbd>`).join('');
+const keys = (list: string[]) => list.map((k) => `<kbd>${k}</kbd>`).join('');
 
 $('toControls').onclick = () => {
   $('moveKeys').innerHTML = keys(texts.ui.moveKeys) + '<i></i>' + keys('←↑↓→'.split(''));

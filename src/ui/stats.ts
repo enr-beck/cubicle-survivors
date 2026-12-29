@@ -36,12 +36,25 @@ import {
 } from '../state.ts';
 import { CHARACTERS, SLOTS, UPGRADES } from '../data/career.ts';
 import { texts, formatNumber } from '../i18n.ts';
-import { bonusList, isGood, percent, signed } from './traits.js';
+import type { TraitId } from './traits.ts';
+import { bonusList, isGood, percent, signed } from './traits.ts';
+import type { Character, ExtraId, GearField, UpgradeId } from '../types.ts';
 
 /* base and value: number for the office clerk on the first day and right now. factor instead: 1 is 100%.
    shop, extra: upgrade and small bonus that change the value, step: per level if it is not n in UPGRADES.
    absolute: the character has its own base value instead of a bonus. unit: see texts.stats.units */
-export const STATS = {
+interface Stat {
+  base?: number;
+  value?: () => number;
+  factor?: () => number;
+  digits?: number;
+  absolute?: boolean;
+  unit?: 'percent' | 'seconds';
+  shop?: UpgradeId;
+  extra?: ExtraId;
+  step?: number;
+}
+const stats = {
   survival: {
     hp: {
       base: CHARACTERS.hero.hp,
@@ -63,14 +76,14 @@ export const STATS = {
       shop: 'insoles',
       extra: 'shortcut',
     },
-    roll: { factor: rollFactor, shop: 'insoles', step: -UPGRADES.insoles.roll },
+    roll: { factor: rollFactor, shop: 'insoles', step: -UPGRADES.insoles.roll! },
   },
   attack: {
     dmg: { factor: mulD, shop: 'glasses', extra: 'praise' },
     crit: { base: BASE.crit, value: critChance, unit: 'percent', shop: 'penny' },
     critDmg: { base: BASE.critDmg, value: critDamage, unit: 'percent', shop: 'emphasis' },
     /* also with one decimal place, one level of the fast-track folder gives less than 1% */
-    cd: { factor: mulC, digits: 1, shop: 'binder', step: -UPGRADES.binder.n },
+    cd: { factor: mulC, digits: 1, shop: 'binder', step: -UPGRADES.binder.n! },
     range: { factor: rangeFactor, digits: 1, shop: 'floorplan' },
     duration: { factor: durationFactor, shop: 'extension' },
     size: { factor: sizeFactor },
@@ -92,18 +105,23 @@ export const STATS = {
     weapons: { base: SLOTS, value: () => weaponSlots(), absolute: true },
     gear: { base: SLOTS, value: () => gearSlots(), absolute: true },
   },
-};
-const ALL = Object.assign({}, ...Object.values(STATS));
+} satisfies Record<string, Partial<Record<TraitId, Stat>>>;
+type Group = keyof typeof stats;
+/* Every value is in exactly one group */
+type FieldOf<K extends Group> = K extends Group ? keyof (typeof stats)[K] : never;
+export type StatField = FieldOf<Group>;
+export const STATS: Record<Group, Partial<Record<StatField, Stat>>> = stats;
+const ALL: Record<StatField, Stat> = Object.assign({}, ...Object.values(STATS));
 
 /* without rounding errors of the decimals, otherwise it would sometimes say "+0" */
-const rounded = (n, digits = 2) => Math.round(n * 10 ** digits) / 10 ** digits;
+const rounded = (n: number, digits = 2) => Math.round(n * 10 ** digits) / 10 ** digits;
 
-const baseOf = (field) => (ALL[field].factor ? 100 : ALL[field].base);
-export function valueOf(field) {
+const baseOf = (field: StatField) => (ALL[field].factor ? 100 : ALL[field].base!);
+export function valueOf(field: StatField) {
   const { factor, value, digits = 0 } = ALL[field];
-  return factor ? rounded(factor() * 100, digits) : rounded(value());
+  return factor ? rounded(factor() * 100, digits) : rounded(value!());
 }
-const difference = (field) => rounded(valueOf(field) - baseOf(field));
+const difference = (field: StatField) => rounded(valueOf(field) - baseOf(field));
 
 /* Sum of character, shop, gear and small bonuses, compared with the office clerk on the first day */
 export const currentBonuses = () => [
@@ -112,39 +130,44 @@ export const currentBonuses = () => [
 ];
 
 /* What changes a value: where it comes from, the id there and by how much */
-export function sources(field) {
+interface Source {
+  from: keyof typeof NAMES;
+  k: string;
+  n: number;
+}
+export function sources(field: StatField) {
   const o = ALL[field],
     { character } = game,
-    own = character[field],
-    list = [
+    own = character[field as keyof Character] as number | undefined,
+    list: Source[] = [
       {
         from: 'character',
         k: game.p.k,
-        n: o.absolute ? (own ?? o.base) - o.base : o.factor ? percent(own ?? 1) : own || 0,
+        n: o.absolute ? (own ?? o.base!) - o.base! : o.factor ? percent(own ?? 1) : own || 0,
       },
     ];
   if (o.shop)
-    list.push({ from: 'shop', k: o.shop, n: shop(o.shop) * (o.step ?? UPGRADES[o.shop].n) });
+    list.push({ from: 'shop', k: o.shop, n: shop(o.shop) * (o.step ?? UPGRADES[o.shop].n!) });
   for (const [k, level] of Object.entries(game.p.p))
-    list.push({ from: 'gear', k, n: fromGear(field, { [k]: level }) });
+    list.push({ from: 'gear', k, n: fromGear(field as GearField, { [k]: level }) });
   if (o.extra) list.push({ from: 'extra', k: o.extra, n: extra(o.extra) });
   return list.map((s) => ({ ...s, n: rounded(s.n) })).filter((s) => s.n);
 }
 
-const withUnit = (field, number) => {
+const withUnit = (field: StatField, number: string) => {
   const { factor, unit } = ALL[field],
-    format = texts.stats.units[factor ? 'percent' : unit];
+    format = texts.stats.units[(factor ? 'percent' : unit)!];
   return format ? format(number) : number;
 };
-const goodOrBad = (field, n) => (n ? (isGood(field, n) ? 'good' : 'bad') : '');
+const goodOrBad = (field: StatField, n: number) => (n ? (isGood(field, n) ? 'good' : 'bad') : '');
 
 /* Every row is a button, so that keyboard, controller and taps reach the explanation too */
-const row = (field, name, value, status) =>
+const row = (field: StatField | 'sicknote', name: string, value: string | number, status: string) =>
   `<button class="stat ${status}" data-stat="${field}"><span>${name}</span> <strong>${value}</strong></button>`;
 
 export function statTable() {
   const t = texts.stats,
-    rows = (group) =>
+    rows = (group: Group) =>
       Object.keys(STATS[group]).map((field) =>
         row(
           field,
@@ -163,20 +186,26 @@ export function statTable() {
     .join('')}</div>`;
 }
 
-const NAMES = { character: 'characters', shop: 'upgrades', gear: 'gear', extra: 'extras' };
+const NAMES = {
+  character: 'characters',
+  shop: 'upgrades',
+  gear: 'gear',
+  extra: 'extras',
+} as const;
 
 /* Explanation of a row: the base value and everything that changes it */
-export function explainStat(field) {
+export function explainStat(field: StatField | 'sicknote') {
   const t = texts.stats;
   if (field === 'sicknote') {
     const { name, text } = texts.upgrades.sicknote;
     return `<strong>${name}</strong><p>${text}</p>`;
   }
-  const list = sources(field),
-    line = (name, value, status = '') =>
+  const hints: Partial<Record<StatField, string>> = t.notes,
+    list = sources(field),
+    line = (name: string, value: string | number, status = '') =>
       `<div class="${status}"><dt>${name}</dt><dd>${value}</dd></div>`,
     notes = [
-      ...(t.notes[field] ? [t.notes[field]] : []),
+      ...(hints[field] ? [hints[field]] : []),
       ...(list.length ? [] : [t.unchanged]),
       /* Pieces of gear add up, everything else is multiplied */
       ...(ALL[field].factor && new Set(list.map((s) => s.from)).size > 1 ? [t.multiplied] : []),
@@ -187,7 +216,7 @@ export function explainStat(field) {
     list
       .map(({ from, k, n }) =>
         line(
-          t.from[from](texts[NAMES[from]][k].name),
+          t.from[from]((texts[NAMES[from]] as Record<string, { name: string }>)[k]!.name),
           withUnit(field, signed(n)),
           goodOrBad(field, n),
         ),

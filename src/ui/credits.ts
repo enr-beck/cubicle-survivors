@@ -10,15 +10,16 @@ import { someEffects } from '../graphics/level.js';
 import { calm } from '../canvas.ts';
 import { bossesIn } from '../game/schedule.ts';
 import { S } from '../save.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
-import { show } from './screens.js';
+import { show } from './screens.ts';
+import type { CharacterId, LookId, MinMax } from '../types.ts';
 
 /* Times in seconds. scroll: from the first line below the edge until the last one stands in the middle.
    lock: nobody should skip because a key was still held from the fight */
-export const CREDITS = { lock: 0.5, scroll: [5, 45], end: 49 };
+export const CREDITS = { lock: 0.5, scroll: [5, 45] as MinMax, end: 49 };
 /* What can be heard, the phone gets quieter with the distance */
-const SOUNDS = [
+const SOUNDS: [number, string][] = [
   [1, 'ring'],
   [2.6, 'clunk'],
   [3.4, 'engine'],
@@ -28,16 +29,20 @@ const SOUNDS = [
 /* Moment of the drive that is shown when nothing should move */
 const STILL = 22;
 
+type BossName = keyof typeof texts.bosses;
+
 /* All bosses floor by floor, each only once */
 export const CREDITED = Object.keys(PLACES).flatMap((place) =>
-  Object.values(BOSSES).flatMap((role) => bossesIn(role, place)),
+  Object.values(BOSSES).flatMap((role) => bossesIn(role!, place)),
 );
 
-const table = (rows) =>
+/* Label and value */
+export type Row = [string, string | number];
+const table = (rows: Row[]) =>
   `<dl>${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 
 /* Without a run, when watched again, the numbers of the whole career take its place */
-const career = () => [
+const career = (): Row[] => [
   [
     texts.credits.defeated,
     formatNumber(
@@ -49,13 +54,13 @@ const career = () => [
   [texts.credits.achievements, S.achievements.length + '/' + Object.keys(ACHIEVEMENTS).length],
 ];
 
-function content(star, rows) {
+function content(star: CharacterId, rows?: Row[]) {
   const t = texts.credits;
   return `<h2>Feierabend:<br>Cubicle Survivors</h2>
 <h3>${t.starring}</h3>
 <img class="star" src="${portrait(star, S.looks.outfit)}" alt=""><strong>${texts.characters[star].name}</strong>${S.looks.title ? `<em>${texts.looks.title[S.looks.title]}</em>` : ''}
 <h3>${t.bosses}</h3>
-<ul>${CREDITED.map((k) => `<li><img src="${bossPortrait(k)}" alt=""><div><strong>${texts.bosses[k]}</strong><span>${t.fates[k]}</span></div></li>`).join('')}</ul>
+<ul>${CREDITED.map((k) => `<li><img src="${bossPortrait(k)}" alt=""><div><strong>${texts.bosses[k as BossName]}</strong><span>${t.fates[k as keyof typeof t.fates]}</span></div></li>`).join('')}</ul>
 <h3>${t.colleagues}</h3>
 <div class="team">${Object.keys(CHARACTERS)
     .filter((k) => k !== star)
@@ -69,7 +74,7 @@ ${table(rows || career())}
 }
 
 /* then: called once, after the last line or when skipped. rows: numbers of the run */
-export function startCredits(then, rows) {
+export function startCredits(then: () => void, rows?: Row[]) {
   const star = rows ? game.p.k : S.character;
   game.credits = { t: 0, star, then };
   $('creditsRoll').innerHTML = content(star, rows);
@@ -78,7 +83,7 @@ export function startCredits(then, rows) {
 }
 
 export function endCredits() {
-  const { then } = game.credits;
+  const { then } = game.credits!;
   game.credits = null;
   $('creditsRoll').innerHTML = '';
   then();
@@ -86,25 +91,25 @@ export function endCredits() {
 
 /* A key, a tap or a button on the controller */
 export function skipCredits() {
-  if (game.credits.t >= CREDITS.lock) endCredits();
+  if (game.credits!.t >= CREDITS.lock) endCredits();
 }
 $('credits').onclick = skipCredits;
 
-function scrollTo(t) {
+function scrollTo(t: number) {
   const box = $('creditsBox'),
     [from, to] = CREDITS.scroll,
     way = box.scrollHeight - box.clientHeight;
-  box.style.opacity = min(1, max(0, t - from + 1));
+  box.style.opacity = String(min(1, max(0, t - from + 1)));
   box.scrollTop = way * min(1, max(0, (t - from) / (to - from)));
 }
 
 /* One frame of the credits */
-export function runCredits(dt) {
-  const { t, star } = game.credits,
-    now = (game.credits.t = t + dt),
+export function runCredits(dt: number) {
+  const { t, star } = game.credits!,
+    now = (game.credits!.t = t + dt),
     still = calm || !someEffects();
   for (const [at, k] of SOUNDS) if (t < at && now >= at) sfx(k);
-  drawDrive(still ? STILL : now, star, OUTFITS[S.looks.outfit], still);
+  drawDrive(still ? STILL : now, star, OUTFITS[S.looks.outfit as LookId<'outfit'>], still);
   scrollTo(now);
   if (now >= CREDITS.end) endCredits();
 }

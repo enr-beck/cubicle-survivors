@@ -5,15 +5,16 @@ import { game } from '../state.ts';
 import { cv, resize, shaking } from '../canvas.ts';
 import { effectLevel } from '../graphics/level.js';
 import { settings, changeSetting, VOLUME_STEP } from '../settings.ts';
-import { audio, sound, isMuted, applyVolume, sfx } from '../sound.js';
-import { show } from './screens.js';
+import { audio, sound, isMuted, applyVolume, sfx } from '../sound.ts';
+import { show } from './screens.ts';
+import type { Camera, EffectLevel } from '../types.ts';
 
 /* On the iPhone the browser cannot show a page in full screen */
 $('fullscreen').hidden = !document.fullscreenEnabled;
 
-const press = (id, value) => {
+const press = (id: string, value: string | number) => {
   for (const b of $(id).querySelectorAll('button'))
-    b.setAttribute('aria-pressed', b.dataset.value === String(value));
+    b.setAttribute('aria-pressed', String(b.dataset.value === String(value)));
 };
 /* On phones the pause menu has the switch too */
 function refreshSound() {
@@ -21,12 +22,12 @@ function refreshSound() {
 }
 function refresh() {
   refreshSound();
-  for (const k of ['music', 'sounds'])
-    $(k).querySelector('output').textContent = texts.percent(settings[k]);
+  for (const k of ['music', 'sounds'] as const)
+    $(k).querySelector('output')!.textContent = texts.percent(settings[k]);
   press('fullscreen', document.fullscreenElement ? 'on' : 'off');
   press('resolution', settings.resolution);
   for (const b of $('resolution').querySelectorAll('button'))
-    b.textContent = texts.percent(+b.dataset.value);
+    b.textContent = texts.percent(+b.dataset.value!);
   $('resolutionHint').textContent = texts.settings.resolution(cv.width, cv.height);
   press('camera', settings.camera);
   press('effects', effectLevel());
@@ -38,7 +39,7 @@ export const toggleSound = () => {
   refresh();
 };
 
-async function setFullscreen(on) {
+async function setFullscreen(on: boolean) {
   $('settingsStatus').textContent = '';
   try {
     if (!on) await document.exitFullscreen();
@@ -58,7 +59,7 @@ document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && game.state === 'play') show('pause');
 });
 
-const actions = {
+const actions: Record<string, (value: string) => void> = {
   soundSwitch: (value) => {
     if (isMuted() === (value === 'on')) sound();
   },
@@ -70,36 +71,36 @@ const actions = {
     resize();
   },
   camera: (value) => {
-    changeSetting('camera', value);
+    changeSetting('camera', value as Camera);
     resize();
   },
-  effects: (value) => changeSetting('effects', value),
+  effects: (value) => changeSetting('effects', value as EffectLevel),
   shake: (value) => changeSetting('shake', value === 'on'),
 };
-for (const k of ['music', 'sounds'])
+for (const k of ['music', 'sounds'] as const)
   actions[k] = (value) => {
-    changeSetting(k, clamp(settings[k] + value * VOLUME_STEP, 0, 100));
+    changeSetting(k, clamp(settings[k] + +value * VOLUME_STEP, 0, 100));
     applyVolume();
     /* turning it up and hearing nothing would be confusing */
-    if (value > 0 && isMuted()) sound();
+    if (+value > 0 && isMuted()) sound();
     if (k === 'sounds') sfx('get');
   };
 
 $('settings').onclick = (e) => {
-  const b = e.target.closest('button[data-value]');
-  if (b) actions[b.closest('.setting').id](b.dataset.value);
+  const b = (e.target as Element).closest<HTMLElement>('button[data-value]');
+  if (b) actions[b.closest('.setting')!.id]!(b.dataset.value!);
   /* also after switching the language */
   refresh();
 };
 addEventListener('resize', refresh);
 $('pauseSound').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (b) actions.soundSwitch(b.dataset.value);
+  const b = (e.target as Element).closest('button');
+  if (b) actions.soundSwitch!(b.dataset.value!);
   refreshSound();
 };
 refreshSound();
 
-function open(from) {
+function open(from: 'title' | 'pause') {
   game.settingsFrom = from;
   /* before the first run the sound has not been started yet */
   audio();
@@ -107,7 +108,7 @@ function open(from) {
   refresh();
   show('settings');
   $('settings').scrollTop = 0;
-  $('soundSwitch').querySelector('button').focus({ preventScroll: true });
+  $('soundSwitch').querySelector('button')!.focus({ preventScroll: true });
 }
 $('titleSettings').onclick = () => open('title');
 $('pauseSettings').onclick = () => open('pause');

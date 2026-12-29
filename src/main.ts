@@ -15,27 +15,28 @@ import { update } from './game/update.ts';
 import { roll } from './game/roll.ts';
 import { slowed } from './game/debris.ts';
 import { reset } from './game/run.ts';
-import { applyLanguage } from './ui/language.js';
-import { deal, choose, strike, decline } from './ui/offers.js';
-import { slots } from './ui/equipment.js';
-import { finish } from './ui/result.js';
-import { runCredits, skipCredits } from './ui/credits.js';
+import { applyLanguage } from './ui/language.ts';
+import { deal, choose, strike, decline } from './ui/offers.ts';
+import { slots } from './ui/equipment.ts';
+import { finish } from './ui/result.ts';
+import { runCredits, skipCredits } from './ui/credits.ts';
 import { carsAround } from './game/carpark.ts';
-import { daily } from './ui/daily.js';
-import { office } from './ui/office.js';
-import { hud } from './ui/hud.js';
-import './ui/marathon.js';
-import './ui/changelog.js';
-import './ui/controls-help.js';
-import './ui/legal.js';
-import { service } from './leaderboard.js';
-import { showRankingButtons } from './ui/ranking.js';
-import { startServiceWorker } from './pwa.js';
-import { pollGamepad } from './gamepad.js';
+import { daily } from './ui/daily.ts';
+import { office } from './ui/office.ts';
+import { hud } from './ui/hud.ts';
+import './ui/marathon.ts';
+import './ui/changelog.ts';
+import './ui/controls-help.ts';
+import './ui/legal.ts';
+import { service } from './leaderboard.ts';
+import { showRankingButtons } from './ui/ranking.ts';
+import { startServiceWorker } from './pwa.ts';
+import { pollGamepad } from './gamepad.ts';
+import type { Game } from './types.ts';
 
 let prev = 0;
 
-function loop(ms) {
+function loop(ms: number) {
   requestAnimationFrame(loop);
   const dt = min(0.05, (ms - prev) / 1000 || 0);
   prev = ms;
@@ -71,7 +72,7 @@ if (location.hash === '#test')
   window.test = {
     S,
     settings,
-    set leaderboard(url) {
+    set leaderboard(url: string) {
       service.url = url;
       showRankingButtons();
     },
@@ -184,12 +185,12 @@ if (location.hash === '#test')
         bad: game.bad,
       };
     },
-    bot(f) {
+    bot(f: Game['bot']) {
       game.bot = f;
     },
     update,
     roll,
-    choose: (i) => {
+    choose: (i: number) => {
       game.lockT = 0;
       choose(i);
     },
@@ -208,14 +209,14 @@ if (location.hash === '#test')
       return deal;
     },
     reset,
-    at(t) {
+    at(t: number) {
       game.T = t;
       game.hour = floor(t / 60) - 1;
     },
-    setCountedKills(n) {
+    setCountedKills(n: number) {
       game.countedKills = n;
     },
-    setKills(n) {
+    setKills(n: number) {
       game.kills = n;
     },
     draw() {

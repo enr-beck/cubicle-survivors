@@ -2,7 +2,7 @@
 import { TAU, abs, atan2, cos, hypot, min, sin } from '../util.ts';
 import { DUCK } from '../data/weapons.ts';
 import { game, mulC, rangeFactor } from '../state.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { hit, near, shielded } from './combat.ts';
 import { nthUse, special } from './specials.ts';
 import type { Duck, Foe, WeaponValues } from '../types.ts';

@@ -3,7 +3,7 @@
 import { abs, floor, hypot, max, min } from '../util.ts';
 import { PAINT } from '../data/weapons.ts';
 import { durationFactor, game, mulC, rangeFactor } from '../state.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { hit, near } from './combat.ts';
 import { nthUse, special } from './specials.ts';
 import { afflict } from './status.ts';
