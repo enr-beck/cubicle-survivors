@@ -5476,8 +5476,7 @@ const CHECKS = {
       const hits: number[] = [];
       for (let i = 0; i < 4000 && hits.length < nth; i++) {
         Object.assign(e, { x: p.x, y: p.y, hp: 1e6 });
-        // @ts-expect-error there is no maxHp, so this check only keeps the player from being defeated
-        p.hp = p.maxHp;
+        p.hp = p.mh;
         test.update(1 / 60);
         if (e.hp < 1e6) hits.push(1e6 - e.hp);
       }

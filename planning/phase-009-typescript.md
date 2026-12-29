@@ -26,11 +26,11 @@ A conversion only: behaviour, looks, texts, saves, random sequences and public a
 - **Values from the page** such as `data-k` and what the leaderboard answers are named with `as`, because `index.html`, the screens and `server/` belong to this repository.
 - **Drawings** are functions of the type `Paint` in `src/graphics/types.ts`, the tables of drawings consist of them. What `render.ts` sorts from back to front is a list whose number says which type the thing has.
 - **Drawing runs in every frame,** so it compares optional values with `e.wet && e.wet > 0`: for the usual enemy without the value that is still a single check, and inside the condition the value is known.
-- **`game.p` counts as always there** although it is empty before the first run. That is the only `@ts-expect-error` in the game.
+- **`game.p` counts as always there** although it is empty before the first run. That is the only `@ts-expect-error`.
 - **One `tsconfig.json` for the game, the tests and the configuration.** The types of Node come from `@types/node`. They are therefore known in `src/` too, but nothing there uses them.
 - **`window.test` has the type `TestAccess`,** derived from the object in `src/main.ts`. Renaming something there fails the type check in the tests.
 - **In the tests, `!` stands for "must be there",** because the test fails anyway if it is not. Comparisons of optional values use `|| 0` as in the game. Tables in loops get `as const`, so that names in them count as names.
-- **`tests/check.ts` contains the second `@ts-expect-error`:** the check of the pen at the highest tier sets `p.hp = p.maxHp`, but the field is called `mh`. The health becomes `undefined` there, which only keeps the player from being defeated. Left as it was, because this phase changes no behaviour.
+- **The types found one mistake in the tests:** the check of the pen at the highest tier set `p.hp = p.maxHp`, but the field is called `mh`. It was left as it was during the phase and fixed afterwards in pull request 170.
 
 ## What converting the server would need
 Not part of this phase, only described. `server/` has eight modules with about 630 lines, plus `src/game/points.js`. It uses no libraries and nothing that Node cannot strip, so the types themselves are the smaller part.
