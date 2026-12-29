@@ -59,6 +59,7 @@
 - `deploy/`: setup and publishing of the game on the server, `tests/deploy.ts` checks it. No scripts within a page, the server blocks them
 - `public/`: manifest and app icons, copied into the build unchanged
 - `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
+- `scripts/website.ts`, `scripts/website-texts.ts`: pictures and texts for the page about the game on softcapgames.com, see "Page on softcapgames.com"
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
 - `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard
 - `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `.github/workflows/monitor-leaderboard.yml` watches it, `tests/server.ts` checks it
@@ -94,6 +95,11 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.ts`. The leaderboard and the privacy notice need the service and have `tests/browser/ranking.spec.ts` for it.
 - **After changes to the service worker:** run `npm run test:browser` and look at it with `npm run build` and `npm run preview`, it is off during development.
 
+## Page on softcapgames.com
+The website shows a page about the game. Everything on it comes from here: `scripts/website-texts.ts` has the texts, `scripts/website.ts` takes the pictures. CI publishes both with the game, and the website fetches them every night.
+
+If a change makes these texts wrong or adds something players should know before they start, change them in the same pull request, in German and English. Take numbers from the data instead of writing them down. After changes to the start screen, the HR office or the bot, run `npm run website` and look at the pictures.
+
 ## Planning
 `planning/` contains `backlog.md`, `decisions.md` and, since the canteen, `plan.md` with the phase files. Further files are only created when they are needed:
 - **`phase-NNN-<topic>.md`:** only if a piece of work needs several pull requests or decisions from Enrico beforehand, for example for a new floor. Otherwise the backlog entry is enough.
@@ -108,6 +114,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **Version and changelog:** Every pull request gets its own entry at the top of `CHANGELOG.md` with the next patch version (`0.1.26` → `0.1.27`), as in forge-table and quadrant-reign. The heading is `## [0.1.27] - 2026-12-25 22:52 UTC - Short title`: the time is when you write the entry, in UTC (`date -u '+%F %H:%M'`), and the title names in a few words what matters most in it. The game shows it in the player's time zone. Anything players don't notice ends with "(for development)". A new minor version only if Enrico asks for it. The number appears only in the changelogs, not in `package.json`.
 - **German changelog:** The game shows the entries under "What's new?". Anything players notice therefore also goes into `CHANGELOG.de.md` in German, with the same version, the same time, a German title and the same number of entries per group (Neu, Geändert, Behoben, Entfernt for Added, Changed, Fixed, Removed), without a link to the pull request. Entries marked "(for development)" are left out there.
 - **Pictures in the changelog:** Big new things such as characters, bosses, enemies or floors show one or two pictures next to the title. For them, put `<!-- pictures: character cleaner, boss hacker -->` directly below the heading, only in `CHANGELOG.md`. Kinds are `character`, `boss`, `place` and `icon` (any drawing from `src/graphics/art.ts`, for example enemies and weapons).
+- **Highlights:** Big new things get `<!-- highlight -->` directly below the heading, above the pictures and only in `CHANGELOG.md`: new content or ways to play, but no fixes, balancing, small conveniences or anything about the intro. softcapgames.com shows the newest three with their title and first entry, so that entry has to make sense on its own.
 - `tests/check.ts` checks headings and pictures and reports differences between the two files.
 - **Several open pull requests:** Write the entry as the last step, with the next free number after the current `main`. Whoever is merged first keeps their number. The others then fetch `main`, leave other entries unchanged and put their own above them with a new number and a new time. Don't reserve numbers of other open pull requests, there should be no gaps.
 - Keep `README.md` and `planning/` up to date in the same pull request: delete implemented ideas from the backlog, add new decisions and measurements to `decisions.md`.

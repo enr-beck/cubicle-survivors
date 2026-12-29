@@ -81,6 +81,10 @@ jobs:
         env:
           # Address of the leaderboard (server/README.md). Without it, the game does not show one.
           VITE_LEADERBOARD_URL: ${{ vars.LEADERBOARD_URL }}
+      # Published with the game. softcapgames.com fetches it every night for the page about the game
+      - name: Prepare texts and pictures for the website
+        if: matrix.size == 'desktop'
+        run: npm run website
       - name: Save screenshots and traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v7

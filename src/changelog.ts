@@ -56,6 +56,25 @@ export function parseChangelog(markdown: string) {
   return versions.filter((v) => v.groups.length);
 }
 
+/* For softcapgames.com: the newest versions that are marked as a highlight in the English changelog, with the
+   words of the given one. The game itself ignores the mark. */
+export const HIGHLIGHT = '<!-- highlight -->';
+export function highlights(english: string, changelog: string, count = 3) {
+  const marked = english
+    .split(/^(?=## )/m)
+    .map((part) => part.split(/\r?\n/))
+    .filter((lines) => lines.includes(HIGHLIGHT))
+    .map(([heading]) => heading!.match(HEADING)?.[1]);
+  return parseChangelog(changelog)
+    .filter(({ version }) => marked.includes(version))
+    .slice(0, count)
+    .map(({ time, title, groups }) => ({
+      time,
+      title,
+      text: groups[0]!.entries[0]!.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'),
+    }));
+}
+
 /* Bold, code and links from Markdown, everything else stays plain text */
 export const entryHtml = (entry: string) =>
   entry

@@ -148,7 +148,8 @@ const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.
 const { conditions } = await import('../src/leaderboard.ts');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
-const { KINDS, entryHtml, newer, parseChangelog } = await import('../src/changelog.ts');
+const { HIGHLIGHT, KINDS, entryHtml, highlights, newer, parseChangelog } =
+  await import('../src/changelog.ts');
 const {
   BASE,
   bossFactor,
@@ -5657,8 +5658,28 @@ const CHECKS = {
         assert(Object.hasOwn(known[kind!] || {}, k), `${version}: ${kind} ${k}`);
     assert.strictEqual(
       text.match(/^<!--/gm)!.length,
-      text.match(/^<!-- pictures: .+ -->$/gm)!.length,
+      text.match(/^<!-- (pictures: .+|highlight) -->$/gm)!.length,
     );
+  },
+  'Changelog: softcapgames.com gets the newest versions marked as a highlight'() {
+    const read = (file: string) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    const en = read('CHANGELOG.md'),
+      de = read('CHANGELOG.de.md');
+    const times = (text: string) => highlights(en, text).map(({ time }) => time);
+    assert.strictEqual(times(en).length, 3);
+    assert.deepStrictEqual(times(de), times(en));
+    assert(!de.includes(HIGHLIGHT), 'highlights are only marked in CHANGELOG.md');
+    assert.strictEqual(
+      en.split(HIGHLIGHT).length - 1,
+      en.match(/^## .*\n<!-- highlight -->$/gm)!.length,
+      'the mark belongs directly below the heading',
+    );
+    const version = (n: number, mark = '') =>
+      `## [0.1.${n}] - 2026-12-24 09:3${n} UTC - V${n}\n${mark}### Added\n- **A** [b](c) ${n}\n\n`;
+    const text = `# Title\n\n${version(3)}${version(2, HIGHLIGHT + '\n')}${version(1)}`;
+    assert.deepStrictEqual(highlights(text, text), [
+      { time: '2026-12-24T09:32Z', title: 'V2', text: 'A b 2' },
+    ]);
   },
   'Changelog: versions are compared by number'() {
     assert(newer('0.1.100', '0.1.99'));
