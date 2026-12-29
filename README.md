@@ -94,7 +94,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 | `src/graphics/` | Figures and drawing |
 | `src/ui/` | Screens and displays |
 | `server/` | Service for the leaderboard of the daily shift |
-| `public/` | Manifest and icons of the installable app |
+| `public/` | Manifest and icons of the installable app, intro of Soft Cap Games |
 | `src/pwa.js`, `src/service-worker.js` | Offline use and notice about new versions |
 
 The storage keys start with `cubicle-survivors-`.

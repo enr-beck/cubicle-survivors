@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.161] - 2026-12-29 00:09 UTC - Intro of Soft Cap Games
+
+### Added
+- The animated logo of Soft Cap Games appears before the start screen for about three seconds, once per visit. Any key, click, tap or controller button skips it. ([#161](https://github.com/enr-beck/cubicle-survivors/pull/161))
+
 ## [0.1.160] - 2026-12-28 20:37 UTC - Steadier browser test
 
 ### Fixed

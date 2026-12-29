@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
+## [0.1.161] - 2026-12-29 00:09 UTC - Intro von Soft Cap Games
+
+### Neu
+- Vor dem Startbildschirm erscheint etwa drei Sekunden lang das animierte Logo von Soft Cap Games, einmal pro Besuch. Jede Taste, jeder Klick, jedes Tippen und jeder Knopf am Controller überspringt es.
+
 ## [0.1.158] - 2026-12-27 09:18 UTC - Fairere Stressstufen
 
 ### Geändert
