@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.166] - 2026-12-29 17:13 UTC - Knöpfe wie auf dem Controller
+
+### Geändert
+- Die Knöpfe auf der Mütze im Intro von Soft Cap Games sitzen jetzt wie auf gängigen Controllern: Gelb oben, Rot rechts, Grün unten, Blau links.
+
 ## [0.1.164] - 2026-12-29 05:15 UTC - Faireres Archiv und fairerer Serverraum
 
 ### Geändert
