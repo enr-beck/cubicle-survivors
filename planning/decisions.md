@@ -1201,6 +1201,12 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - The fonts are in the build instead of on Google Fonts, so that they are there without a network too.
 - **Licenses** (Enrico, 2026-12-28): the build contains the license text and copyright notices of the fonts in `licenses/fonts.txt`, taken from the font packages, because the Open Font License requires it. The game itself has no open source license, the README says "All rights reserved".
 
+## Intro of Soft Cap Games
+- The animated logo runs before the start screen (Enrico, 2026-12-29), once per session and tab, so not again after reloading for a new version. Any input skips it.
+- `public/softcap-splash.js` is an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand). Changes are made there first and then copied.
+- Nothing in the game has to wait for it: no dialog opens by itself, sound only starts with the first run, a run never continues after loading, and the notice about a new version lies below the logo. Only the controller is polled, so `src/main.js` leaves it alone until the logo is gone. Anything new that starts by itself has to wait for `softCapSplash.done`.
+- It stays away in controlled browsers, so that tests and screenshots reach the game directly. `tests/browser/splash.spec.js` pretends to be a normal browser.
+
 ## Tests and publishing
 - Publishing only happens if all checks have passed, and it publishes exactly the build that was checked.
 - A few browser tests with Playwright check what `tests/check.js` cannot see with its stand-ins: startup, controls, storage, space for texts and the installed app.
