@@ -2,8 +2,9 @@
 import { PI, floor, hypot, max, min, sin, cos, atan2 } from '../util.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { CS, onMarble, props } from './map.js';
-import { hit } from './combat.js';
+import { CS, onMarble, props } from './map.ts';
+import { hit } from './combat.ts';
+import type { Foe, Player, Point, RevolvingDoor } from '../types.ts';
 
 /* How much faster the player and enemies are on marble */
 const POLISHED = 1.2;
@@ -11,20 +12,21 @@ const POLISHED = 1.2;
    again for wait seconds. foeDm is the damage to enemies when they are thrown out. */
 export const DOOR = { r: 62, turn: 0.75, wait: 2.5, foeDm: 18 };
 
-export const marbleFactor = (o) => (game.place === 'executive' && onMarble(o) ? POLISHED : 1);
+export const marbleFactor = (o: Point) =>
+  game.place === 'executive' && onMarble(o) ? POLISHED : 1;
 
 /* Angle of the wings at time T */
-export const doorAngle = (q) => (q.dir * game.T * PI) / DOOR.turn / 2.5;
+export const doorAngle = (q: RevolvingDoor) => (q.dir * game.T * PI) / DOOR.turn / 2.5;
 
-function doorAt(o) {
+function doorAt(o: Point) {
   const cx = floor(o.x / CS + 0.5),
     cy = floor(o.y / CS + 0.5);
   /* Doors always stand in the middle of their chunk */
-  return props(cx, cy).doors?.find((q) => hypot(o.x - q.x, o.y - q.y) < DOOR.r);
+  return props(cx, cy).doors?.find((q: RevolvingDoor) => hypot(o.x - q.x, o.y - q.y) < DOOR.r);
 }
 
 /* Takes o half a turn around and out on the other side. Returns whether o is inside the door. */
-export function revolve(o, dt) {
+export function revolve(o: Player | Foe, dt: number) {
   if (!o.door) {
     if (game.T < (o.doorUntil || 0)) return false;
     const q = doorAt(o);
@@ -48,12 +50,12 @@ export function revolve(o, dt) {
   if (k < 1) return true;
   o.door = null;
   o.doorUntil = game.T + DOOR.wait;
-  if (o !== game.p) hit(o, DOOR.foeDm, 'door', cos(w) * 320, sin(w) * 320);
+  if (o !== game.p) hit(o as Foe, DOOR.foeDm, 'door', cos(w) * 320, sin(w) * 320);
   return true;
 }
 
 /* Distance to the line segment between two points */
-export function toSegment(o, [x1, y1], [x2, y2]) {
+export function toSegment(o: Point, [x1, y1]: [number, number], [x2, y2]: [number, number]) {
   const x = x2 - x1,
     y = y2 - y1,
     k = max(0, min(1, ((o.x - x1) * x + (o.y - y1) * y) / (x * x + y * y || 1)));

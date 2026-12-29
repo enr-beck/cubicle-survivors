@@ -1,22 +1,23 @@
 /* Bosses of the executive floor at 12:00 and 15:00: the paper shredder, the management consultants and the
-   supervisory board in its golf cart. The executive board is in board.js. */
+   supervisory board in its golf cart. The executive board is in board.ts. */
 import { TAU, PI, abs, atan2, cos, hypot, max, min, rnd, sin } from '../util.ts';
 import { CONSULTANCY, GOLF, SHRED } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { gem, hit, hurt, near, shoot, spawn, txt } from './combat.js';
-import { burst } from './debris.js';
-import { toSegment } from './executive.js';
-import { solid } from './map.js';
+import { gem, hit, hurt, near, shoot, spawn, txt } from './combat.ts';
+import { burst } from './debris.ts';
+import { toSegment } from './executive.ts';
+import { solid } from './map.ts';
+import type { Body, Course, Firm, Foe, Point } from '../types.ts';
 
-const talk = (e, text) => {
+const talk = (e: Foe, text: string) => {
   e.say = text;
   e.sayT = 1.8;
 };
 
 /* Moves o towards e, never past it. Returns the distance that is left. */
-function draw(e, o, speed, dt) {
+function draw(e: Foe, o: Point, speed: number, dt: number) {
   const x = e.x - o.x,
     y = e.y - o.y,
     d = hypot(x, y) || 1,
@@ -27,11 +28,11 @@ function draw(e, o, speed, dt) {
 }
 
 /* The closer, the stronger, but the player can always walk away from it */
-const pull = (d, speed) => (d < SHRED.r ? speed * (1 - (0.7 * d) / SHRED.r) : 0);
+const pull = (d: number, speed: number) => (d < SHRED.r ? speed * (1 - (0.7 * d) / SHRED.r) : 0);
 
-function suck(e, dt) {
+function suck(e: Foe, dt: number) {
   const { p } = game,
-    distance = (o) => hypot(o.x - e.x, o.y - e.y);
+    distance = (o: Point) => hypot(o.x - e.x, o.y - e.y);
   if (!p.door && !p.roll) {
     draw(e, p, pull(distance(p), SHRED.player), dt);
     solid(p);
@@ -42,17 +43,17 @@ function suck(e, dt) {
   });
   for (const q of game.gems) {
     /* XP on its way to the player stays theirs */
-    if (!q.v || q.go || q.dead || q.fly > 0) continue;
+    if (!q.v || q.go || q.dead || (q.fly || 0) > 0) continue;
     if (draw(e, q, pull(distance(q), SHRED.gems), dt) > e.r * 0.8) continue;
     q.dead = 1;
-    e.belly.push(q);
+    e.belly!.push(q);
   }
 }
 
-/* Everything it has swallowed flies back out. If it is defeated before, see die in combat.js. */
-function giveBack(e) {
+/* Everything it has swallowed flies back out. If it is defeated before, see die in combat.ts. */
+function giveBack(e: Foe) {
   for (const { v, safe } of e.belly || []) {
-    const o = gem(e.x, e.y, v, safe),
+    const o = gem(e.x, e.y, v!, safe),
       a = rnd(0, TAU),
       speed = rnd(180, 460);
     if (o) Object.assign(o, { fly: 0.45, vx: cos(a) * speed, vy: sin(a) * speed });
@@ -61,14 +62,14 @@ function giveBack(e) {
 }
 
 /* a is the direction to the player. Returns false while the shredder stands still to suck. */
-export function shredderAttack(e, a, dt) {
+export function shredderAttack(e: Foe, a: number, dt: number) {
   e.belly ||= [];
-  if (e.suck > 0) {
-    const before = e.suck;
-    e.suck -= dt;
-    if (e.suck > SHRED.last) return false;
+  if ((e.suck || 0) > 0) {
+    const before = e.suck!;
+    e.suck! -= dt;
+    if (e.suck! > SHRED.last) return false;
     if (before > SHRED.last) sfx('suck');
-    if (e.suck > 0) {
+    if ((e.suck || 0) > 0) {
       suck(e, dt);
       return false;
     }
@@ -93,10 +94,11 @@ export function shredderAttack(e, a, dt) {
 }
 
 /* Is o inside a bar of the chart? r is how much of o counts */
-export const inBar = (q, o, r) => hypot(o.x - q.x, (o.y - q.y) / CONSULTANCY.chart.flat) < q.r + r;
+export const inBar = (q: Body, o: Point, r: number) =>
+  hypot(o.x - q.x, (o.y - q.y) / CONSULTANCY.chart.flat) < q.r + r;
 
 /* Growth, as everyone knows, only points in one direction */
-function presentChart(e, a, n) {
+function presentChart(e: Foe, a: number, n: number) {
   const { first, gap, r, grow, every, warn } = CONSULTANCY.chart;
   for (let i = 0; i < n; i++) {
     const d = first + i * gap;
@@ -112,7 +114,7 @@ function presentChart(e, a, n) {
   sfx('rattle');
 }
 
-function updateCharts(dt) {
+function updateCharts(dt: number) {
   const { last, dm, foeDm } = CONSULTANCY.chart,
     { p } = game;
   for (const q of game.charts) {
@@ -129,15 +131,15 @@ function updateCharts(dt) {
   game.charts = game.charts.filter((q) => q.t > -last);
 }
 
-const partners = (firm) => firm.members.filter((e) => !e.dead);
+const partners = (firm: Firm) => firm.members.filter((e) => !e.dead);
 
 /* While t is above 0 they announce it, after that they heal each other until someone crosses the line */
-function updateLink(firm, dt) {
+function updateLink(firm: Firm, dt: number) {
   const { every, last, heal, stun } = CONSULTANCY.link,
     { p } = game,
-    { link } = firm,
+    link = firm.link!,
     before = link.t,
-    [one, two] = firm.members;
+    [one, two] = firm.members as [Foe, Foe];
   link.t -= dt;
   if (link.t > 0) return;
   if (before > 0) sfx('scan');
@@ -150,11 +152,12 @@ function updateLink(firm, dt) {
     sfx('power');
     talk(one, texts.consultancyTalk.cut);
   } else {
-    for (const e of firm.members) e.hp = min(e.full, e.hp + e.mh * heal * dt);
+    for (const e of firm.members) e.hp = min(e.full!, e.hp + e.mh * heal * dt);
     if ((link.tick -= dt) <= 0) {
       link.tick = 0.5;
       for (const e of firm.members)
-        if (e.hp < e.full) txt(e.x, e.y - e.r - 40, '+' + Math.round(e.mh * heal * 0.5), '#8ff0a8');
+        if (e.hp < e.full!)
+          txt(e.x, e.y - e.r - 40, '+' + Math.round(e.mh * heal * 0.5), '#8ff0a8');
     }
     if (link.t > -last) return;
   }
@@ -162,25 +165,25 @@ function updateLink(firm, dt) {
   firm.t = every;
 }
 
-export function updateConsultants(dt) {
+export function updateConsultants(dt: number) {
   updateCharts(dt);
   if (game.state !== 'play') return;
-  for (const firm of new Set(game.foes.filter((e) => e.firm).map((e) => e.firm))) {
+  for (const firm of new Set(game.foes.filter((e) => e.firm).map((e) => e.firm!))) {
     if (partners(firm).length < 2) firm.link = null;
     else if (firm.link) updateLink(firm, dt);
     else if ((firm.t -= dt) <= 0) {
       firm.link = { t: CONSULTANCY.link.warn, tick: 0.5 };
-      talk(firm.members[0], texts.consultancyTalk.link);
+      talk(firm.members[0]!, texts.consultancyTalk.link);
       sfx('fuse');
     }
   }
 }
 
 /* The coat falls, and there were two of them all along. Together they keep the health that was left. */
-function part(e) {
+function part(e: Foe) {
   const { split, small, link } = CONSULTANCY,
     o = spawn(e.k, e.x, e.y),
-    firm = { members: [e, o], link: null, t: link.every * 0.6 },
+    firm: Firm = { members: [e, o], link: null, t: link.every * 0.6 },
     /* half the health each, so that the bar on the door sign goes on where it was */
     mh = e.mh / 2;
   for (const [i, m] of firm.members.entries())
@@ -206,7 +209,7 @@ function part(e) {
 }
 
 /* a is the direction to the player, d the distance. Returns direction and speed. */
-export function consultancyMove(e, a, v, d, dt) {
+export function consultancyMove(e: Foe, a: number, v: number, d: number, dt: number): Course {
   const { split, chart, fan, small, link } = CONSULTANCY,
     { firm } = e;
   if (!firm) {
@@ -214,12 +217,12 @@ export function consultancyMove(e, a, v, d, dt) {
       part(e);
       return [a, 0];
     }
-  } else if (e.dizzy > 0) {
-    e.dizzy -= dt;
+  } else if ((e.dizzy || 0) > 0) {
+    e.dizzy! -= dt;
     return [a, 0];
   } else if (firm.link) {
     /* step aside far enough for someone to fit in between */
-    const o = firm.members.find((m) => m !== e),
+    const o = firm.members.find((m) => m !== e)!,
       close = hypot(e.x - o.x, e.y - o.y) < link.apart;
     return [atan2(e.y - o.y, e.x - o.x || -e.side), close && firm.link.t > 0 ? link.v : 0];
   }
@@ -242,12 +245,12 @@ export function consultancyMove(e, a, v, d, dt) {
 }
 
 /* Directions of the balls for the next stroke, fixed as soon as the cart stops */
-export const teeAngles = (e) =>
-  Array.from({ length: GOLF.balls }, (_, i) => e.ang + (i - (GOLF.balls - 1) / 2) * GOLF.spread);
+export const teeAngles = (e: Foe) =>
+  Array.from({ length: GOLF.balls }, (_, i) => e.ang! + (i - (GOLF.balls - 1) / 2) * GOLF.spread);
 
 /* Vehicles only steer slowly by turn radians per second, so they drive past the player in wide curves. a is the direction
    to the player, d the distance, closer than pass they keep going and turn around further away. Returns the direction. */
-export function steer(e, a, d, turn, pass, dt) {
+export function steer(e: Foe, a: number, d: number, turn: number, pass: number, dt: number) {
   e.heading ??= a;
   const w = atan2(sin(a - e.heading), cos(a - e.heading)),
     rate = turn * (d < pass && abs(w) > PI / 3 ? 0.3 : 1) * dt;
@@ -255,9 +258,9 @@ export function steer(e, a, d, turn, pass, dt) {
 }
 
 /* Whoever is in the way of a vehicle gets hit and thrown aside */
-export function runOver(e, dm, src) {
+export function runOver(e: Foe, dm: number, src: string) {
   near(e.x, e.y, e.r, (o) => {
-    if (o.f.boss || o.ranOver > game.T || hypot(o.x - e.x, o.y - e.y) > e.r + o.r) return;
+    if (o.f.boss || (o.ranOver || 0) > game.T || hypot(o.x - e.x, o.y - e.y) > e.r + o.r) return;
     o.ranOver = game.T + 0.8;
     const w = atan2(o.y - e.y, o.x - e.x);
     hit(o, dm, src, cos(w) * 380, sin(w) * 380);
@@ -265,13 +268,13 @@ export function runOver(e, dm, src) {
 }
 
 /* Returns direction and speed. */
-export function golfMove(e, a, v, d, dt) {
+export function golfMove(e: Foe, a: number, v: number, d: number, dt: number): Course {
   e.heading ??= a;
-  if (e.tee > 0) {
-    if ((e.tee -= dt) > 0) return [e.heading, 0];
+  if ((e.tee || 0) > 0) {
+    if ((e.tee! -= dt) > 0) return [e.heading, 0];
     for (const w of teeAngles(e)) {
       shoot('ball', e.x, e.y, w, GOLF.speed, GOLF.dm);
-      Object.assign(game.bad.at(-1), { bounce: 1, t: 6 });
+      Object.assign(game.bad.at(-1)!, { bounce: 1, t: 6 });
     }
     sfx('tee');
     return [e.heading, 0];

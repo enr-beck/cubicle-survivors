@@ -53,7 +53,7 @@ const achievements = {
   quarter: { g: 250 },
   team: { g: 300 },
   allstaff: { g: 500 },
-  /* materials and tiers, see src/game/materials.js and src/game/tiers.js */
+  /* materials and tiers, see src/game/materials.ts and src/game/tiers.ts */
   finder: { g: 100 },
   inventory: { g: 400 },
   sealed: { g: 300 },
@@ -61,7 +61,7 @@ const achievements = {
   masterpiece: { g: 250 },
   armoury: { g: 500 },
   marathon: { g: 250 },
-  /* skill, long-term goals and things on the side, see src/game/milestones.js */
+  /* skill, long-term goals and things on the side, see src/game/milestones.ts */
   noroll: { g: 75 },
   closecall: { g: 100 },
   ownsteam: { g: 125 },

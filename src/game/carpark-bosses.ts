@@ -1,22 +1,24 @@
 /* Bosses of the car park at 12:00 and 15:00: the pay station, the tow truck and the parking attendant. The
-   company car is in carpark.js. */
+   company car is in carpark.ts. */
 import { abs, atan2, clamp, cos, hypot, max, min, random, rnd, sin, TAU } from '../util.ts';
 import { ATTENDANT, PAYSTATION, WRECKER } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { hit, hurt, near, shoot } from './combat.js';
-import { carsAround, touches } from './carpark.js';
-import { burst } from './debris.js';
-import { solid } from './map.js';
+import { hit, hurt, near, shoot } from './combat.ts';
+import { carsAround, touches } from './carpark.ts';
+import { burst } from './debris.ts';
+import { solid } from './map.ts';
+import type { Body, Block, Foe, Game, Hook, Point } from '../types.ts';
 
-const talk = (e, text) => {
+const talk = (e: Foe, text: string) => {
   e.say = text;
   e.sayT = 1.8;
 };
 
 /* The four sides of the toll gate: right, bottom, left, top */
-export const SIDES = [
+type Direction = [number, number];
+export const SIDES: Direction[] = [
   [1, 0],
   [0, 1],
   [-1, 0],
@@ -24,10 +26,10 @@ export const SIDES = [
 ];
 
 /* The side that stays open: the way out is clear of furniture and preferably does not lead to the boss */
-function openSide(q, e) {
+function openSide(q: Point, e: Foe) {
   const { p } = game,
     way = PAYSTATION.gate.half + 50;
-  const trouble = ([x, y]) => {
+  const trouble = ([x, y]: Direction) => {
     let n = random() * 0.5;
     for (let d = 20; d <= way; d += 15) if (solid({ x: q.x + x * d, y: q.y + y * d, r: p.r })) n++;
     if ((e.x - q.x) * x + (e.y - q.y) * y > hypot(e.x - q.x, e.y - q.y) * 0.7) n += 5;
@@ -37,8 +39,8 @@ function openSide(q, e) {
   return all.indexOf(min(...all));
 }
 
-/* The four arms, or three once it is closed. gate: only a rolling player gets through, see solid in map.js. */
-export const gateArms = ({ x, y, open }) => {
+/* The four arms, or three once it is closed. gate: only a rolling player gets through, see solid in map.ts. */
+export const gateArms = ({ x, y, open }: Point & { open: number | null }): Block[] => {
   const { half, thick } = PAYSTATION.gate;
   return SIDES.flatMap(([u, v], i) =>
     i === open
@@ -56,13 +58,13 @@ export const gateArms = ({ x, y, open }) => {
   );
 };
 
-function startGate(e) {
+function startGate(e: Foe) {
   const { p } = game;
   game.gate = { by: e, x: p.x, y: p.y, open: null, t: PAYSTATION.gate.warn, coin: 0, n: 0 };
   sfx('creak');
 }
 
-function updateGate(dt) {
+function updateGate(dt: number) {
   const q = game.gate,
     { gate, coin } = PAYSTATION,
     { p } = game;
@@ -87,11 +89,11 @@ function updateGate(dt) {
   /* every other coin falls where the player is, always inside */
   const room = gate.half - coin.r,
     aimed = q.n++ % 2 === 0,
-    at = (v, m) => m + (aimed ? clamp(v - m, -room, room) : rnd(-room, room));
+    at = (v: number, m: number) => m + (aimed ? clamp(v - m, -room, room) : rnd(-room, room));
   game.coins.push({ x: at(p.x, q.x), y: at(p.y, q.y), t: coin.warn });
 }
 
-function updateCoins(dt) {
+function updateCoins(dt: number) {
   const { r, dm, foeDm, last } = PAYSTATION.coin,
     { p } = game;
   for (const q of game.coins) {
@@ -110,7 +112,7 @@ function updateCoins(dt) {
 }
 
 /* a is the direction to the player. Returns false while it stands still. */
-export function paystationAttack(e, a) {
+export function paystationAttack(e: Foe, a: number) {
   const { gate, fan } = PAYSTATION;
   if (e.act > 0) return game.gate?.by !== e;
   /* there can be a second one because of stress, but only ever one gate */
@@ -128,7 +130,7 @@ export function paystationAttack(e, a) {
 }
 
 /* How far the hook flies: up to the first piece of furniture or towed car. Right next to the truck nothing stops it. */
-function hookReach(e, a) {
+function hookReach(e: Foe, a: number) {
   const { clear, length } = WRECKER.hook;
   for (let d = clear; d < length; d += 12)
     if (solid({ x: e.x + cos(a) * d, y: e.y + sin(a) * d, r: 8 })) return { len: d, stuck: true };
@@ -136,9 +138,12 @@ function hookReach(e, a) {
 }
 
 /* d: how far out the hook is */
-export const hookTip = ({ x, y, hook: { a, d } }) => ({ x: x + cos(a) * d, y: y + sin(a) * d });
+export const hookTip = ({ x, y, hook: { a, d } }: Point & { hook: Hook }) => ({
+  x: x + cos(a) * d,
+  y: y + sin(a) * d,
+});
 
-const throwHook = (e, a) => {
+const throwHook = (e: Foe, a: number) => {
   e.hook = {
     a,
     ...hookReach(e, a),
@@ -151,24 +156,24 @@ const throwHook = (e, a) => {
 };
 
 /* Drags the player along. Returns whether they have arrived. */
-function drag(e, dt) {
+function drag(e: Foe, dt: number) {
   const { pull } = WRECKER,
     { p } = game,
-    q = e.hook,
+    q = e.hook!,
     d = hypot(p.x - e.x, p.y - e.y) || 1,
     way = min(pull.v * dt, max(0, d - pull.stop));
   p.x += ((e.x - p.x) / d) * way;
   p.y += ((e.y - p.y) / d) * way;
   q.a = atan2(p.y - e.y, p.x - e.x);
   q.d = d - way;
-  q.held += dt;
+  q.held! += dt;
   return q.d <= pull.stop + 1;
 }
 
-function updateHook(e, a, dt) {
+function updateHook(e: Foe, a: number, dt: number) {
   const { hook, pull, slam } = WRECKER,
     { p } = game,
-    q = e.hook;
+    q = e.hook!;
   if (q.t > 0) {
     if ((q.t -= dt) <= 0) sfx('whip');
     return;
@@ -180,7 +185,7 @@ function updateHook(e, a, dt) {
   if (p.hooked === e) {
     const arrived = drag(e, dt);
     /* caught on something on the way */
-    if (!arrived && q.held < pull.last) return;
+    if (!arrived && q.held! < pull.last) return;
     p.hooked = null;
     if (!arrived) return;
     e.hook = null;
@@ -192,12 +197,12 @@ function updateHook(e, a, dt) {
   if (q.back) {
     if ((q.d -= hook.back * dt) > 0) return;
     e.hook = null;
-    if (--e.hooks > 0) throwHook(e, a);
+    if (--e.hooks! > 0) throwHook(e, a);
     else e.act = WRECKER.rest;
     return;
   }
   q.d = min(q.len, q.d + hook.v * dt);
-  const tip = hookTip(e);
+  const tip = hookTip(e as Foe & { hook: Hook });
   near(tip.x, tip.y, hook.r, (o) => {
     if (o.f.boss || o.f.fly || q.hits.has(o) || hypot(o.x - tip.x, o.y - tip.y) > o.r + hook.r)
       return;
@@ -218,13 +223,13 @@ function updateHook(e, a, dt) {
   }
 }
 
-function scatterNuts(x, y, n) {
+function scatterNuts(x: number, y: number, n: number) {
   const { v, dm } = WRECKER.nut,
     from = random() * TAU;
   for (let i = 0; i < n; i++) shoot('nut', x, y, from + (i / n) * TAU, v, dm);
 }
 
-function crash(e) {
+function crash(e: Foe) {
   const { r, dm, foeDm, nuts } = WRECKER.slam,
     { p } = game;
   sfx('boom');
@@ -239,11 +244,11 @@ function crash(e) {
 }
 
 /* a is the direction to the player. Returns false while the truck stands still. */
-export function wreckerAttack(e, a, dt) {
+export function wreckerAttack(e: Foe, a: number, dt: number) {
   const { hook, cars, fan, nut, rest } = WRECKER,
     { p } = game;
-  if (e.slam > 0) {
-    if ((e.slam -= dt) <= 0) {
+  if ((e.slam || 0) > 0) {
+    if ((e.slam! -= dt) <= 0) {
       e.act = rest;
       crash(e);
     }
@@ -253,15 +258,15 @@ export function wreckerAttack(e, a, dt) {
     updateHook(e, a, dt);
     return false;
   }
-  if (e.drops > 0 && (e.next -= dt) <= 0) {
+  if ((e.drops || 0) > 0 && (e.next! -= dt) <= 0) {
     e.next = cars.every;
-    const ahead = --e.drops % 2 ? cars.ahead : 0,
+    const ahead = --e.drops! % 2 ? cars.ahead : 0,
       /* moves out of the furniture */
       q = { x: p.x + p.dx * ahead, y: p.y + p.dy * ahead, r: 34 };
     solid(q);
-    game.towed.push({ x: q.x, y: q.y + cars.h / 2, t: cars.warn, look: e.drops % 3 });
+    game.towed.push({ x: q.x, y: q.y + cars.h / 2, t: cars.warn, look: e.drops! % 3 });
   }
-  if (e.act > 0) return !(e.drops > 0);
+  if (e.act > 0) return !((e.drops || 0) > 0);
   if (++e.n % 2 === 0) {
     for (let i = 0; i < fan.n; i++)
       shoot('nut', e.x, e.y, a + (i - (fan.n - 1) / 2) * fan.spread, fan.v, nut.dm);
@@ -285,12 +290,12 @@ export function wreckerAttack(e, a, dt) {
 }
 
 /* x and y are at the bottom of a towed car, like for the furniture */
-export const towedMiddle = (q) => q.y - WRECKER.cars.h / 2;
+export const towedMiddle = (q: Point) => q.y - WRECKER.cars.h / 2;
 
-function updateTowed(dt) {
+function updateTowed(dt: number) {
   const { last, w, h, dm, foeDm, nuts } = WRECKER.cars,
     { p } = game,
-    scrap = (q) => {
+    scrap = (q: Game['towed'][number]) => {
       q.t = -Infinity;
       burst(q.x, towedMiddle(q), 14, ['#4b4562', '#c7d0dc', '#ff9a3c', '#bfe3f2']);
     },
@@ -301,7 +306,7 @@ function updateTowed(dt) {
     q.t -= dt;
     if (q.t > 0) continue;
     if (before > 0) {
-      const under = (o) => hypot(o.x - q.x, o.y - y) < w + o.r * 0.5;
+      const under = (o: Body) => hypot(o.x - q.x, o.y - y) < w + o.r * 0.5;
       sfx('thud');
       game.shake = max(game.shake, 4);
       /* crushes the one that already stands there */
@@ -323,7 +328,7 @@ function updateTowed(dt) {
 }
 
 /* Wheel clamps fly to their spot, lie there and hold on to the first one who steps on them */
-function updateClamps(dt) {
+function updateClamps(dt: number) {
   const { r, last, hold } = ATTENDANT.clamp,
     { p } = game;
   if (p.clamped > 0) p.clamped -= dt;
@@ -332,7 +337,7 @@ function updateClamps(dt) {
     q.t -= dt;
     if (q.t > 0) continue;
     if (before > 0) sfx('thud');
-    const on = (o) => hypot(o.x - q.x, o.y + o.r * 0.6 - q.y) < r + o.r * 0.5;
+    const on = (o: Body) => hypot(o.x - q.x, o.y + o.r * 0.6 - q.y) < r + o.r * 0.5;
     if (!p.roll && !(p.clamped > 0) && on(p)) {
       p.clamped = hold;
       p.slow = max(p.slow, hold);
@@ -350,7 +355,7 @@ function updateClamps(dt) {
 }
 
 /* No stopping: it only counts whether the player steers, so nobody gets hurt for being stuck on something */
-function updateNoStopping(dt) {
+function updateNoStopping(dt: number) {
   const q = game.noStopping,
     { last, still, dm } = ATTENDANT.stop,
     { p } = game;
@@ -370,9 +375,10 @@ function updateNoStopping(dt) {
   hurt(dm);
 }
 
-export const towX = (q) => q.x + q.dir * (max(0, -q.t) * ATTENDANT.tow.v - ATTENDANT.tow.away);
+export const towX = (q: Game['tows'][number]) =>
+  q.x + q.dir * (max(0, -q.t) * ATTENDANT.tow.v - ATTENDANT.tow.away);
 
-function updateTows(dt) {
+function updateTows(dt: number) {
   const { w, h, away, v, dm, foeDm } = ATTENDANT.tow,
     { p } = game;
   for (const q of game.tows) {
@@ -381,7 +387,8 @@ function updateTows(dt) {
     if (q.t > 0) continue;
     if (before > 0) sfx('honk');
     const x = towX(q),
-      touches = (o) => hypot(max(0, abs(o.x - x) - w), max(0, abs(o.y - q.y) - h)) < o.r * 0.8;
+      touches = (o: Body) =>
+        hypot(max(0, abs(o.x - x) - w), max(0, abs(o.y - q.y) - h)) < o.r * 0.8;
     near(x, q.y, w, (e) => {
       if (e.f.fly || e.f.boss || (e.carUntil || 0) > game.T || !touches(e)) return;
       e.carUntil = game.T + 0.6;
@@ -398,15 +405,15 @@ function updateTows(dt) {
 }
 
 /* Returns false while standing still */
-export function attendantAttack(e, dt) {
+export function attendantAttack(e: Foe, dt: number) {
   const { clamp: clamps, stop, tow } = ATTENDANT,
     { p } = game;
-  if (e.tows > 0 && (e.next -= dt) <= 0) {
-    e.tows--;
+  if ((e.tows || 0) > 0 && (e.next! -= dt) <= 0) {
+    e.tows!--;
     e.next = tow.every;
     game.tows.push({ x: p.x, y: p.y, dir: random() < 0.5 ? -1 : 1, t: tow.warn });
   }
-  if (e.act > 0) return !(e.tows > 0) && !(game.noStopping?.t > 0);
+  if (e.act > 0) return !((e.tows || 0) > 0) && !((game.noStopping?.t || 0) > 0);
   const m = ++e.n % 3;
   if (m === 1) {
     /* one right at the player's feet, the others around them */
@@ -440,7 +447,7 @@ export function attendantAttack(e, dt) {
 }
 
 /* Runs after updateCarpark, which collects the obstacles anew */
-export function updateCarparkBosses(dt) {
+export function updateCarparkBosses(dt: number) {
   updateGate(dt);
   updateCoins(dt);
   if (game.state !== 'play') return;

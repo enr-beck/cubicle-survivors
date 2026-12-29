@@ -2,7 +2,7 @@
 import { TAU, min } from '../util.ts';
 import { LOOKS } from '../data/looks.ts';
 import { S } from '../save.ts';
-import { bossIn, foeIn } from '../game/schedule.js';
+import { bossIn, foeIn } from '../game/schedule.ts';
 import { ART } from './art.js';
 import { floorPattern } from './floors.js';
 import { ground } from './ground.js';

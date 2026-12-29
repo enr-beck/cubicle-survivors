@@ -48,7 +48,7 @@ const looks = {
     shoppingcart: { by: 'ambitious', k: 'rollcart' },
     flamechair: { by: 'tinkerer', k: 'rollflames' },
   },
-  /* Only shows on the starting weapon at the highest tier, see isGolden in src/game/looks.js.
+  /* Only shows on the starting weapon at the highest tier, see isGolden in src/game/looks.ts.
      shots: also what the weapon shoots or leaves behind */
   gilding: {
     goldweapon: { by: 'masterpiece' },

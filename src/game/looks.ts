@@ -2,54 +2,61 @@
 import { GOLD, LOOKS, MEMENTOS } from '../data/looks.ts';
 import { TIERS } from '../data/materials.ts';
 import { S } from '../save.ts';
-import { tierOf, variantOf } from './variants.js';
+import { tierOf, variantOf } from './variants.ts';
+import type { AchievementId, Look, LookId, LookKind, MementoId, WeaponId } from '../types.ts';
 
-const ALL = Object.assign({}, ...Object.values(LOOKS));
+const ALL: Record<LookId, Look> = Object.assign({}, ...Object.values(LOOKS));
 /* What comes with an achievement belongs to everyone who has it, so nothing about it is saved */
-export const ownsLook = (id) =>
-  !id || (ALL[id].by ? S.achievements.includes(ALL[id].by) : S.looks.owned.includes(id));
+export const ownsLook = (id: LookId | '') =>
+  !id || (ALL[id].by ? S.achievements.includes(ALL[id].by!) : S.looks.owned.includes(id));
 
 /* What the achievement brings besides money, as [kind, id], or undefined */
-export function lookFrom(achievement) {
-  for (const kind in LOOKS)
-    for (const id in LOOKS[kind]) if (LOOKS[kind][id].by === achievement) return [kind, id];
-  for (const id in MEMENTOS) if (MEMENTOS[id] === achievement) return ['memento', id];
+export function lookFrom(achievement: AchievementId): [LookKind | 'memento', string] | undefined {
+  for (const kind of Object.keys(LOOKS)) {
+    const looks: Record<string, Look> = LOOKS[kind];
+    for (const id in looks) if (looks[id]!.by === achievement) return [kind, id];
+  }
+  for (const id of Object.keys(MEMENTOS)) if (MEMENTOS[id] === achievement) return ['memento', id];
 }
 
-export const ownsMemento = (id) => S.achievements.includes(MEMENTOS[id]);
+export const ownsMemento = (id: MementoId) => S.achievements.includes(MEMENTOS[id]);
 
 /* What is being worn or lies at the selected workplace, empty means: nothing special */
-export const currentLook = (kind) =>
+export const currentLook = (kind: LookKind) =>
   (kind === 'floor' ? S.looks.floors[S.place] : S.looks[kind]) || '';
 
 /* Selects something and buys it first if necessary. The floor covering applies to the selected workplace,
    but is only bought once. Returns 'bought', 'chosen' or null,
    without enough money or the achievement. */
-export function pickLook(kind, id) {
+export function pickLook(kind: LookKind, id: LookId | '') {
   const buy = !ownsLook(id);
   if (buy) {
-    const { p, by } = LOOKS[kind][id];
-    if (by || S.money < p) return null;
-    S.money -= p;
-    S.looks.owned.push(id);
+    const { p, by } = ALL[id as LookId];
+    if (by || S.money < p!) return null;
+    S.money -= p!;
+    S.looks.owned.push(id as LookId);
   }
-  if (kind === 'floor') S.looks.floors[S.place] = id;
-  else S.looks[kind] = id;
+  if (kind === 'floor') S.looks.floors[S.place] = id as LookId<'floor'>;
+  else (S.looks as Record<string, unknown>)[kind] = id;
   return buy ? 'bought' : 'chosen';
 }
 
 /* Drawing of what the player sits on during the dodge roll */
-export const rollingChair = () => LOOKS.chair[S.looks.chair]?.k || 'rollchair';
+export const rollingChair = () =>
+  (LOOKS.chair as Partial<Record<string, Look>>)[S.looks.chair]?.k || 'rollchair';
 
 /* Gold only shows on the starting weapon at the highest tier, so never in the daily shift */
-export const isGolden = (weapon, tier = tierOf(weapon)) =>
+export const isGolden = (weapon: WeaponId, tier = tierOf(weapon)) =>
   tier === TIERS.length && !!S.looks.gilding;
-export const hasGoldenShots = (weapon) =>
-  isGolden(weapon) && !!LOOKS.gilding[S.looks.gilding].shots;
+export const hasGoldenShots = (weapon: WeaponId) =>
+  isGolden(weapon) && !!LOOKS.gilding[S.looks.gilding as LookId<'gilding'>].shots;
 
 /* Colour in which a weapon is drawn: gold, that of its variant or undefined for the original */
-export const weaponTint = (weapon) => (isGolden(weapon) ? GOLD.tint : variantOf(weapon).c);
+export const weaponTint = (weapon: WeaponId) =>
+  isGolden(weapon) ? GOLD.tint : variantOf(weapon).c;
 /* The same for what it shoots */
-export const shotTint = (weapon) => (hasGoldenShots(weapon) ? GOLD.tint : variantOf(weapon).c);
+export const shotTint = (weapon: WeaponId) =>
+  hasGoldenShots(weapon) ? GOLD.tint : variantOf(weapon).c;
 /* Colour for lines and areas of a weapon */
-export const shotColor = (weapon, color) => (hasGoldenShots(weapon) ? GOLD.color : color);
+export const shotColor = (weapon: WeaponId, color: string) =>
+  hasGoldenShots(weapon) ? GOLD.color : color;

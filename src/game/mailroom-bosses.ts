@@ -1,22 +1,23 @@
 /* Bosses of the mail room at 12:00 and 15:00: the pneumatic tube, the forklift and the guard dog. The parcel
-   sorting machine is in mailroom.js. */
+   sorting machine is in mailroom.ts. */
 import { TAU, abs, atan2, cos, floor, hypot, max, min, random, rnd, sin } from '../util.ts';
 import { DOG, FORKLIFT, TUBE } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { hit, hurt, near, shoot } from './combat.js';
-import { burst } from './debris.js';
-import { runOver } from './executive-bosses.js';
-import { solid } from './map.js';
+import { hit, hurt, near, shoot } from './combat.ts';
+import { burst } from './debris.ts';
+import { runOver } from './executive-bosses.ts';
+import { solid } from './map.ts';
+import type { Body, Course, Foe, Game, Leap, Point } from '../types.ts';
 
-const talk = (e, text) => {
+const talk = (e: Foe, text: string) => {
   e.say = text;
   e.sayT = 1.8;
 };
 
 /* It disappears into the floor at once. Openings around the player show where it may come out. */
-function dive(e) {
+function dive(e: Foe) {
   const { p } = game,
     from = rnd(0, TAU);
   e.under = TUBE.warn;
@@ -29,9 +30,9 @@ function dive(e) {
   sfx('whoosh');
 }
 
-function emerge(e) {
+function emerge(e: Foe) {
   const { ring } = TUBE,
-    { x, y } = e.holes[floor(random() * e.holes.length)];
+    { x, y } = e.holes![floor(random() * e.holes!.length)]!;
   Object.assign(e, { x, y, kx: 0, ky: 0, under: 0, holes: null, up: game.T });
   for (let i = 0; i < ring.n; i++) shoot('capsule', x, y, (i / ring.n) * TAU, ring.v, TUBE.dm);
   burst(x, y, 16, ['#fff', '#c7d0dc', '#ffd94a']);
@@ -40,10 +41,10 @@ function emerge(e) {
 }
 
 /* a is the direction to the player. Returns false while the tube is in the floor. */
-export function tubeAttack(e, a, dt) {
+export function tubeAttack(e: Foe, a: number, dt: number) {
   const { fan } = TUBE;
-  if (e.under > 0) {
-    if ((e.under -= dt) <= 0) emerge(e);
+  if ((e.under || 0) > 0) {
+    if ((e.under! -= dt) <= 0) emerge(e);
     return false;
   }
   if (e.act > 0) return true;
@@ -61,17 +62,17 @@ export function tubeAttack(e, a, dt) {
 }
 
 /* Is o within the cone of the bark? */
-function hears(e, o) {
-  const a = atan2(o.y - e.y, o.x - e.x) - e.ang;
+function hears(e: Foe, o: Point) {
+  const a = atan2(o.y - e.y, o.x - e.x) - e.ang!;
   return hypot(o.x - e.x, o.y - e.y) < DOG.bark.range && abs(atan2(sin(a), cos(a))) < DOG.bark.half;
 }
 
-function bark(e, dt) {
+function bark(e: Foe, dt: number) {
   const { last, push } = DOG.bark,
     { p } = game,
-    before = e.bark;
-  e.bark -= dt;
-  if (e.bark > last) return;
+    before = e.bark!;
+  e.bark! -= dt;
+  if ((e.bark || 0) > last) return;
   if (before > last) {
     sfx('bark');
     talk(e, texts.dogTalk.bark);
@@ -91,8 +92,8 @@ function bark(e, dt) {
 
 /* Runs along an announced line. e.leap: direction a, warn seconds of announcement, t until it starts and pixels left.
    a is the direction to the player, v the speed. Returns direction and speed. */
-export function charge(e, a, { v }, dt) {
-  const q = e.leap,
+export function charge(e: Foe, a: number, { v }: { v: number }, dt: number): [number, number] {
+  const q = e.leap!,
     waiting = q.t > 0;
   /* the next one aims anew */
   q.a ??= a;
@@ -104,20 +105,23 @@ export function charge(e, a, { v }, dt) {
   q.left -= step;
   return [q.a, step / dt];
 }
-export const line = ({ warn, length }, a = null) => ({ a, warn, t: warn, left: length });
+export const line = (
+  { warn, length }: { warn: number; length: number },
+  a: number | null = null,
+): Leap => ({ a, warn, t: warn, left: length });
 
 /* a is the direction to the player. Returns direction and speed. */
-export function dogMove(e, a, v, dt) {
+export function dogMove(e: Foe, a: number, v: number, dt: number): Course {
   const { leap } = DOG;
-  if (e.tired > 0) {
-    e.tired -= dt;
+  if ((e.tired || 0) > 0) {
+    e.tired! -= dt;
     return [a, 0];
   }
   if (e.leap) {
     const way = charge(e, a, leap, dt);
     if (e.leap.left <= 0) {
       e.leap = null;
-      if (--e.leaps > 0) e.leap = line(leap);
+      if (--e.leaps! > 0) e.leap = line(leap);
       else {
         e.tired = DOG.tired.last;
         talk(e, texts.dogTalk.tired);
@@ -125,7 +129,7 @@ export function dogMove(e, a, v, dt) {
     }
     return way;
   }
-  if (e.bark > 0) {
+  if ((e.bark || 0) > 0) {
     bark(e, dt);
     return [a, 0];
   }
@@ -147,7 +151,7 @@ export function dogMove(e, a, v, dt) {
 const WOOD = ['#d9a066', '#b57f4a', '#8a5a30'];
 
 /* Crates land around the player on the side away from the forklift, with gaps in between to slip through */
-function stack(a) {
+function stack(a: number) {
   const { n, r, arc, warn, h } = FORKLIFT.crate,
     { p } = game;
   for (let i = 0; i < n; i++) {
@@ -159,9 +163,9 @@ function stack(a) {
 }
 
 /* x and y are at the bottom of the crate, like for the furniture */
-const middle = (q) => q.y - FORKLIFT.crate.h / 2;
+const middle = (q: Point) => q.y - FORKLIFT.crate.h / 2;
 
-function smash(q) {
+function smash(q: Game['crates'][number]) {
   const { n, v, dm } = FORKLIFT.splinter,
     from = rnd(0, TAU);
   q.t = -Infinity;
@@ -171,7 +175,7 @@ function smash(q) {
 }
 
 /* Runs after updateCarpark, which collects the obstacles anew */
-export function updateCrates(dt) {
+export function updateCrates(dt: number) {
   const { last, w, h, dm, foeDm } = FORKLIFT.crate,
     { p } = game;
   for (const q of game.crates) {
@@ -180,7 +184,7 @@ export function updateCrates(dt) {
     if (q.t > 0) continue;
     if (before > 0) {
       const y = middle(q),
-        under = (o) => hypot(o.x - q.x, o.y - y) < w + o.r * 0.5;
+        under = (o: Body) => hypot(o.x - q.x, o.y - y) < w + o.r * 0.5;
       sfx('thud');
       near(q.x, y, w, (e) => {
         if (!e.f.boss && !e.f.fly && under(e)) hit(e, foeDm, 'crate');
@@ -198,7 +202,7 @@ export function updateCrates(dt) {
 }
 
 /* a is the direction to the player. Returns direction and speed. */
-export function forkliftMove(e, a, v, dt) {
+export function forkliftMove(e: Foe, a: number, v: number, dt: number): Course {
   const { crate, ram, rest } = FORKLIFT;
   if (e.leap) {
     const way = charge(e, a, ram, dt);
@@ -208,13 +212,13 @@ export function forkliftMove(e, a, v, dt) {
         if (q.t <= 0 && hypot(q.x - e.x, middle(q) - e.y) < e.r + crate.w) smash(q);
     }
     if (e.leap.left > 0) return way;
-    e.leap = --e.rams > 0 ? line(ram) : null;
+    e.leap = --e.rams! > 0 ? line(ram) : null;
     if (e.leap) sfx('honk');
     else e.act = rest;
     return way;
   }
-  if (e.load > 0) {
-    if ((e.load -= dt) > 0) return [a, 0];
+  if ((e.load || 0) > 0) {
+    if ((e.load! -= dt) > 0) return [a, 0];
     e.rams = ram.count;
     e.leap = line(ram, a);
     sfx('honk');

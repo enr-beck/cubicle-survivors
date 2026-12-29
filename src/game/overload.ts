@@ -4,11 +4,12 @@ import { PI, TAU, hypot, pick, rnd } from '../util.ts';
 import { DAY, ELITE, LETTERS } from '../data/days.ts';
 import { game, stressValue } from '../state.ts';
 import { sfx } from '../sound.js';
-import { near, shoot, spawn } from './combat.js';
+import { near, shoot, spawn } from './combat.ts';
+import type { Foe } from '../types.ts';
 
-/* An ordinary enemy of this hour, only bigger and tougher. What it leaves behind is in src/game/materials.js. */
+/* An ordinary enemy of this hour, only bigger and tougher. What it leaves behind is in src/game/materials.ts. */
 export function spawnElite() {
-  const kinds = DAY[Math.min(Math.floor(game.T / 60), DAY.length - 1)].filter(
+  const kinds = DAY[Math.min(Math.floor(game.T / 60), DAY.length - 1)]!.filter(
       (k) => !ELITE.never.includes(k),
     ),
     e = spawn(pick(kinds));
@@ -20,7 +21,7 @@ export function spawnElite() {
 }
 
 /* Angles of the letters: evenly around, apart from the gaps to slip through */
-export function ringAngles(turn) {
+export function ringAngles(turn: number) {
   const { n, gaps, wide } = LETTERS,
     part = n / gaps;
   return Array.from({ length: n }, (_, i) => i)
@@ -28,7 +29,7 @@ export function ringAngles(turn) {
     .map((i) => turn + (i / n) * TAU);
 }
 /* Middle of the gaps, for the announcement */
-export const ringGaps = (turn) =>
+export const ringGaps = (turn: number) =>
   Array.from({ length: LETTERS.gaps }, (_, i) => {
     const step = TAU / LETTERS.n;
     return turn + (i / LETTERS.gaps) * TAU + ((LETTERS.wide - 1) / 2) * step;
@@ -37,8 +38,9 @@ export const ringGaps = (turn) =>
 export const RING_HALF = ((LETTERS.wide + 1) / 2 / LETTERS.n) * TAU;
 
 /* Every boss below the given share of its health sends out rings. Members of the board who don't have the floor wait. */
-function updateRing(e, share, dt) {
-  if (!e.f.boss || e.f.part || e.dead || e.guarded || e.under > 0 || e.hp > e.mh * share) return;
+function updateRing(e: Foe, share: number, dt: number) {
+  if (!e.f.boss || e.f.part || e.dead || e.guarded || (e.under || 0) > 0 || e.hp > e.mh * share)
+    return;
   /* the two consultants are one boss */
   if (e.firm && e.firm.members.find((o) => !o.dead) !== e) return;
   if (!e.ring) e.ring = { t: LETTERS.warn + 1, turn: 0, warned: false };
@@ -55,10 +57,10 @@ function updateRing(e, share, dt) {
   Object.assign(q, { t: LETTERS.every, warned: false });
 }
 
-export function updateOverload(dt) {
+export function updateOverload(dt: number) {
   const every = stressValue('elite'),
     share = stressValue('ring');
-  if (every && !game.won && (game.eliteT -= dt) <= 0) {
+  if (every && !game.won && (game.eliteT! -= dt) <= 0) {
     game.eliteT = every;
     spawnElite();
   }

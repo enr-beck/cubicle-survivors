@@ -5,15 +5,16 @@ import { BOARD } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { hurt, shoot, spawn } from './combat.js';
-import { burst } from './debris.js';
-import { toSegment } from './executive.js';
-import { solid } from './map.js';
+import { hurt, shoot, spawn } from './combat.ts';
+import { burst } from './debris.ts';
+import { toSegment } from './executive.ts';
+import { solid } from './map.ts';
+import type { Board, Foe } from '../types.ts';
 
-const alive = (board) => board.members.filter((e) => !e.dead);
+const alive = (board: Board) => board.members.filter((e) => !e.dead);
 
 /* The two others join on the first step */
-function convene(e) {
+function convene(e: Foe) {
   const board = { members: [e], speaker: null, t: 0, swap: null };
   e.board = board;
   for (const k of BOARD.members) {
@@ -24,28 +25,28 @@ function convene(e) {
   }
 }
 
-function giveFloor(board, e, left) {
+function giveFloor(board: Board, e: Foe, left: Foe[]) {
   board.speaker = e;
-  board.t = BOARD.turn[left.length - 1];
+  board.t = BOARD.turn[left.length - 1]!;
   e.act = 0.7;
-  e.say = texts.boardTalk[e.k];
+  e.say = texts.boardTalk[e.k as keyof typeof texts.boardTalk];
   e.sayT = 2;
   sfx('gavel');
 }
 
 /* Runs the meeting: who has the floor, who is shielded, who swaps places. */
-export function updateBoards(dt) {
+export function updateBoards(dt: number) {
   for (const e of [...game.foes])
     if (BOARD.members.includes(e.k) && !e.board && !e.dead) convene(e);
-  for (const board of new Set(game.foes.filter((e) => e.board).map((e) => e.board))) {
+  for (const board of new Set(game.foes.filter((e) => e.board).map((e) => e.board!))) {
     const left = alive(board);
     if (!left.length) continue;
     board.t -= dt;
     if (!board.speaker || board.speaker.dead || (board.t <= 0 && left.length > 1)) {
       const { members } = board,
-        from = members.indexOf(board.speaker);
+        from = members.indexOf(board.speaker!);
       for (let i = 1; i <= members.length; i++) {
-        const next = members[(from + i) % members.length];
+        const next = members[(from + i) % members.length]!;
         if (next.dead) continue;
         giveFloor(board, next, left);
         break;
@@ -58,8 +59,8 @@ export function updateBoards(dt) {
 }
 
 /* Restructuring: everyone moves to the next one's place, and notices fly in circles from all of them */
-function restructure(board) {
-  const { spots } = board.swap;
+function restructure(board: Board) {
+  const { spots } = board.swap!;
   board.swap = null;
   sfx('boom');
   game.shake = max(game.shake, 6);
@@ -73,13 +74,14 @@ function restructure(board) {
 }
 
 /* Where they will jump is fixed with the announcement */
-function announceSwap(e) {
-  const left = alive(e.board),
+function announceSwap(e: Foe) {
+  const board = e.board!,
+    left = alive(board),
     { p } = game;
-  e.board.swap = {
+  board.swap = {
     t: BOARD.warn.swap,
     spots: left.map((o, i) => {
-      const next = left[(i + 1) % left.length],
+      const next = left[(i + 1) % left.length]!,
         a = rnd(0, TAU),
         /* on her own she swaps with a free spot nearby */
         q =
@@ -93,7 +95,7 @@ function announceSwap(e) {
 }
 
 /* Zigzag from the chairwoman through the player */
-function course(e) {
+function course(e: Foe): [number, number][] {
   const { p } = game,
     a = atan2(p.y - e.y, p.x - e.x),
     length = max(420, hypot(p.x - e.x, p.y - e.y) + 220),
@@ -106,13 +108,13 @@ function course(e) {
 }
 
 /* Straight stroke through the player, each in a different direction */
-function stroke(e) {
+function stroke(e: Foe): [number, number][] {
   const { p } = game,
-    a = e.pen + e.serve * (PI / 3);
+    a = e.pen! + e.serve! * (PI / 3);
   return [-1, 1].map((s) => [p.x + cos(a) * s * 520, p.y + sin(a) * s * 520]);
 }
 
-function updateStrikes(dt) {
+function updateStrikes(dt: number) {
   for (const q of game.strikes) {
     const before = q.t;
     q.t -= dt;
@@ -123,7 +125,7 @@ function updateStrikes(dt) {
     if (q.t > 0 || q.hit) continue;
     const { p } = game,
       reach = BOARD.width + p.r * 0.5;
-    if (!q.points.slice(1).some((to, i) => toSegment(p, q.points[i], to) < reach)) continue;
+    if (!q.points.slice(1).some((to, i) => toSegment(p, q.points[i]!, to) < reach)) continue;
     q.hit = true;
     hurt(BOARD.dm[q.k]);
     if (game.state !== 'play') return;
@@ -132,7 +134,7 @@ function updateStrikes(dt) {
 }
 
 /* Only whoever has the floor attacks. a is the direction to the player. */
-function attack(e, a, alone) {
+function attack(e: Foe, a: number, alone: boolean) {
   e.n++;
   const pace = alone ? 0.75 : 1;
   if (e.k === 'ceo') {
@@ -162,13 +164,13 @@ function attack(e, a, alone) {
 }
 
 /* Returns direction and speed. Whoever has the floor comes closer, the others stay beside and behind. */
-export function boardMove(e, a, v, d, dt) {
+export function boardMove(e: Foe, a: number, v: number, d: number, dt: number): [number, number] {
   const { board } = e;
   if (!board) return [a, v];
   const left = alive(board),
     alone = left.length === 1;
-  if (e.serve > 0 && (e.next -= dt) <= 0) {
-    e.serve--;
+  if ((e.serve || 0) > 0 && (e.next! -= dt) <= 0) {
+    e.serve!--;
     e.next = 0.5;
     const pen = e.k === 'cfo';
     game.strikes.push({
@@ -182,7 +184,7 @@ export function boardMove(e, a, v, d, dt) {
     if (e.act <= 0) attack(e, a, alone);
     return [a, v];
   }
-  const q = board.speaker,
+  const q = board.speaker!,
     back = atan2(q.y - game.p.y, q.x - game.p.x),
     side = left.filter((o) => o !== q).indexOf(e) ? 1 : -1,
     x = q.x + cos(back + side * 1.1) * 120 - e.x,

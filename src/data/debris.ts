@@ -1,4 +1,4 @@
-/* What enemies break into when defeated. Only for looks, the behaviour of the pieces is in src/game/debris.js.
+/* What enemies break into when defeated. Only for looks, the behaviour of the pieces is in src/game/debris.ts.
    cut: the drawing itself breaks into pieces. Only for things, never for people and animals.
    Everything else is particles with their colours. */
 import type { Debris, FoeId } from '../types.ts';

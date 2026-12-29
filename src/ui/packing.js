@@ -5,7 +5,7 @@ import { icon } from '../graphics/sprites.js';
 import { WEAP, PACKING } from '../data/weapons.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { S, save } from '../save.ts';
-import { homeLimit, leftAtHome, packable, togglePacked } from '../game/packing.js';
+import { homeLimit, leftAtHome, packable, togglePacked } from '../game/packing.ts';
 import { show } from './screens.js';
 
 /* Entry in the tab Workday */

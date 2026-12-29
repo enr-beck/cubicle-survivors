@@ -7,14 +7,15 @@ import { S, save } from '../save.ts';
 import { extraMaterial, game } from '../state.ts';
 import { sfx } from '../sound.js';
 import { texts } from '../i18n.ts';
-import { txt } from './combat.js';
-import { burst } from './debris.js';
-import { clearSpot } from './map.js';
-import { earn, say } from './messages.js';
+import { txt } from './combat.ts';
+import { burst } from './debris.ts';
+import { clearSpot } from './map.ts';
+import { earn, say } from './messages.ts';
+import type { BossRole, Game, MaterialId } from '../types.ts';
 
 const collecting = () => !game.dailyRun && !game.marathon;
 
-function collect(k, n, x, y) {
+function collect(k: MaterialId, n: number, x: number, y: number) {
   S.materials[k] = (S.materials[k] || 0) + n;
   game.collected[k] = (game.collected[k] || 0) + n;
   save();
@@ -36,7 +37,7 @@ export function findPlace() {
   return null;
 }
 
-export function updateFinds(dt) {
+export function updateFinds(dt: number) {
   if (!collecting()) return;
   for (const o of game.fallen) bossFinds(o);
   game.fallen = [];
@@ -65,15 +66,16 @@ export function updateFinds(dt) {
 }
 
 /* role: boss of the office whom the defeated one stands in for. A second one with stress brings nothing extra. */
-function bossFinds({ role, x, y }) {
+function bossFinds({ role, x, y }: Game['fallen'][number]) {
   if (role === 'elite') {
     collect(PLACES[game.place].material, ELITE_FINDS, x, y - 40);
     return;
   }
-  if (!BOSS_FINDS[role] || game.bossFinds.includes(role)) return;
-  game.bossFinds.push(role);
+  const boss = role as BossRole;
+  if (!BOSS_FINDS[boss] || game.bossFinds.includes(boss)) return;
+  game.bossFinds.push(boss);
   const more = role === 'printer' ? extraMaterial() : 0;
-  collect(PLACES[game.place].material, BOSS_FINDS[role] + more, x, y - 60);
+  collect(PLACES[game.place].material, BOSS_FINDS[boss] + more, x, y - 60);
   const stamps = STAMP_STRESS.filter((n) => game.stress >= n).length;
   if (role === 'manager' && stamps) collect('goldstamp', stamps, x, y - 90);
 }

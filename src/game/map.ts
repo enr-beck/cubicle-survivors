@@ -2,14 +2,15 @@
    mail room, shelves in the archive, marble and revolving doors on the executive floor, lanes in the car park. */
 import { abs, hypot, floor, clamp, max } from '../util.ts';
 import { game } from '../state.ts';
+import type { Body, Block, Cable, Chunk, PlaceId, Point } from '../types.ts';
 
-const chunks = new Map();
+const chunks = new Map<string, Chunk>();
 export const CS = 460;
-const mod = (n, m) => ((n % m) + m) % m;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 /* Server room: staggered rows of racks, with cables in between that are live in a steady rhythm */
-function racks(cx, cy, r) {
-  const a = [];
+function racks(cx: number, cy: number, r: () => number) {
+  const a: Chunk = [];
   a.cables = [];
   for (const v of [-115, 115]) {
     const x = cx * CS + (v > 0 ? 230 : 0),
@@ -23,8 +24,8 @@ function racks(cx, cy, r) {
   return a;
 }
 /* Open-plan office: desks, water coolers and plants, the starting place stays clear */
-function furniture(cx, cy, r) {
-  const a = [];
+function furniture(cx: number, cy: number, r: () => number) {
+  const a: Chunk = [];
   if (!cx && !cy) return a;
   const n = r();
   if (n < 0.62)
@@ -54,8 +55,8 @@ function furniture(cx, cy, r) {
   return a;
 }
 /* Canteen: rows of long dining tables, with wide aisles in between for puddles of soup and lanes on which trays roll */
-function diningHall(cx, cy, r) {
-  const a = [],
+function diningHall(cx: number, cy: number, r: () => number) {
+  const a: Chunk = [],
     X = cx * CS,
     Y = cy * CS,
     start = !cx && !cy;
@@ -81,16 +82,16 @@ function diningHall(cx, cy, r) {
    half is half their width, v is slow enough that everyone can walk against them. */
 export const BELT = { half: 60, v: 70 };
 /* 1 to the right, -1 to the left, 0 without a belt */
-export const beltRow = (cy) => (mod(cy, 2) ? (mod(cy, 4) === 1 ? 1 : -1) : 0);
+export const beltRow = (cy: number) => (mod(cy, 2) ? (mod(cy, 4) === 1 ? 1 : -1) : 0);
 /* Direction of the belt under the feet of o */
-export const beltAt = (o) => {
+export const beltAt = (o: Body) => {
   const y = o.y + o.r * 0.6,
     cy = floor(y / CS + 0.5);
   return abs(y - cy * CS) < BELT.half ? beltRow(cy) : 0;
 };
 /* Nothing stands on the belts, parcels only fall onto them */
-function sortingHall(cx, cy, r) {
-  const a = [],
+function sortingHall(cx: number, cy: number, r: () => number) {
+  const a: Chunk = [],
     X = cx * CS,
     Y = cy * CS,
     belt = !!beltRow(cy);
@@ -118,9 +119,9 @@ export const LAMPS = { x: 520, y: 420, near: 185, last: 6 };
 /* Archive: three staggered rows of shelves per chunk with narrow aisles in between. The end of every shelf
    is open, so there is always a way into the next aisle. Every third row of chunks is a reading room without shelves. */
 export const SHELF = { w: 110, h: 44, rows: 3 };
-export const readingRoom = (cy) => mod(cy, 3) === 0;
-function shelves(cx, cy, r) {
-  const a = [],
+export const readingRoom = (cy: number) => mod(cy, 3) === 0;
+function shelves(cx: number, cy: number, r: () => number) {
+  const a: Chunk = [],
     X = cx * CS,
     Y = cy * CS,
     { w, h, rows } = SHELF;
@@ -152,9 +153,9 @@ function shelves(cx, cy, r) {
 /* Executive floor: marble lanes through the carpet, horizontal in every second row of chunks and
    vertical in every third column. half is half their width. */
 export const MARBLE = { half: 78, rows: 2, columns: 3 };
-export const marbleRow = (cy) => mod(cy, MARBLE.rows) === 1;
-export const marbleColumn = (cx) => mod(cx, MARBLE.columns) === 1;
-export const onMarble = ({ x, y }) => {
+export const marbleRow = (cy: number) => mod(cy, MARBLE.rows) === 1;
+export const marbleColumn = (cx: number) => mod(cx, MARBLE.columns) === 1;
+export const onMarble = ({ x, y }: Point) => {
   const cx = floor(x / CS + 0.5),
     cy = floor(y / CS + 0.5);
   return (
@@ -163,8 +164,8 @@ export const onMarble = ({ x, y }) => {
   );
 };
 /* Only revolving doors stand on the marble, furniture stands next to it on the carpet */
-function boardroom(cx, cy, r) {
-  const a = [],
+function boardroom(cx: number, cy: number, r: () => number) {
+  const a: Chunk = [],
     X = cx * CS,
     Y = cy * CS,
     row = marbleRow(cy),
@@ -190,14 +191,14 @@ function boardroom(cx, cy, r) {
 export const LANE = { half: 56 };
 /* 1 to the right, -1 to the left, 0 without a lane */
 export const laneRow = beltRow;
-export const onLane = (y, more = 0) => {
+export const onLane = (y: number, more = 0) => {
   const cy = floor(y / CS + 0.5);
   return !!laneRow(cy) && abs(y - cy * CS) < LANE.half + more;
 };
 /* Parking bays between the lanes, three per chunk and this far apart, with their lower edge at y */
 export const BAY = { x: CS / 3, y: 84 };
-function parking(cx, cy, r) {
-  const a = [],
+function parking(cx: number, cy: number, r: () => number) {
+  const a: Chunk = [],
     X = cx * CS,
     Y = cy * CS;
   if (laneRow(cy)) {
@@ -212,7 +213,7 @@ function parking(cx, cy, r) {
   if (r() < 0.45) a.push({ k: 'pillar', x: X + BAY.x / 2, y: Y - 120, w: 19, h: 20 });
   return a;
 }
-const LAYOUTS = {
+const LAYOUTS: Record<PlaceId, (cx: number, cy: number, r: () => number) => Chunk> = {
   office: furniture,
   server: racks,
   canteen: diningHall,
@@ -229,12 +230,12 @@ const surgeState = () => {
   return t < SURGE.warn ? 1 : t < SURGE.warn + SURGE.live ? 2 : 0;
 };
 /* 0: off, 1: warning, 2: live. The cables of the server cabinet (own) do not follow the rhythm. */
-export const cableState = (q) => {
+export const cableState = (q: Cable) => {
   const t = q.own ? 0 : (game.T + q.ph) % 6.5;
   return max(surgeState(), t < 3.6 ? 0 : t < 4.9 ? 1 : 2);
 };
 
-export function props(cx, cy) {
+export function props(cx: number, cy: number): Chunk {
   const k = game.place + cx + ',' + cy;
   let a = chunks.get(k);
   if (a) return a;
@@ -252,7 +253,7 @@ export function props(cx, cy) {
 }
 
 /* Pushes o out of the obstacle q. Returns whether the two touched. */
-function pushOut(o, q) {
+function pushOut(o: Body, q: Block) {
   const nx = clamp(o.x, q.x - q.w, q.x + q.w),
     ny = clamp(o.y, q.y - q.h, q.y),
     dx = o.x - nx,
@@ -269,7 +270,7 @@ function pushOut(o, q) {
 }
 
 /* Is there furniture at this point? */
-export function furnitureAt(x, y) {
+export function furnitureAt(x: number, y: number) {
   const cx = floor(x / CS + 0.5),
     cy = floor(y / CS + 0.5);
   for (let i = -1; i < 2; i++)
@@ -281,10 +282,10 @@ export function furnitureAt(x, y) {
 
 /* Is there room for a circle of radius r where you can stay safely? Nothing stands in its middle, and there are
    no cables, puddles, tray lanes, belts, revolving doors or cars in it. Shelves may reach in, the aisles are narrow. */
-export function clearSpot(x, y, r) {
+export function clearSpot(x: number, y: number, r: number) {
   const cx = floor(x / CS + 0.5),
     cy = floor(y / CS + 0.5),
-    inside = (q, more = 0) => hypot(x - q.x, y - q.y) < r + more;
+    inside = (q: Point, more = 0) => hypot(x - q.x, y - q.y) < r + more;
   if (solid({ x, y, r: 20 })) return false;
   if (game.place === 'mailroom' && beltRow(cy) && abs(y - cy * CS) < BELT.half + r) return false;
   if (game.place === 'carpark' && onLane(y, r)) return false;
@@ -299,10 +300,10 @@ export function clearSpot(x, y, r) {
 }
 
 /* Furniture and whatever else stands in the way right now, see blocks in src/state.ts */
-export function solid(o) {
+export function solid(o: Body & { roll?: unknown }) {
   const cx = floor(o.x / CS + 0.5),
     cy = floor(o.y / CS + 0.5);
-  let hit = null;
+  let hit: Block | null = null;
   for (let i = -1; i < 2; i++)
     for (let j = -1; j < 2; j++) for (const q of props(cx + i, cy + j)) if (pushOut(o, q)) hit = q;
   /* a dodge roll gets through the arms of the pay station */
@@ -313,7 +314,7 @@ export function solid(o) {
 }
 
 /* Can the player walk there in a straight line without bumping into anything? */
-export function clearWay(x, y) {
+export function clearWay(x: number, y: number) {
   const { p } = game,
     n = max(1, floor(hypot(x - p.x, y - p.y) / 12));
   for (let i = 1; i <= n; i++)

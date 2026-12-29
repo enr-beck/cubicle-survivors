@@ -3,17 +3,28 @@ import { cos, hypot, max, min, sin } from '../util.ts';
 import { BELL } from '../data/weapons.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { near, hit } from './combat.js';
-import { burst } from './debris.js';
-import { solid } from './map.js';
-import { afflict } from './status.js';
+import { near, hit } from './combat.ts';
+import { burst } from './debris.ts';
+import { solid } from './map.ts';
+import { afflict } from './status.ts';
+import type { Bell, Foe } from '../types.ts';
 
 /* A ring stays visible this long, only for the eye */
 export const RING = 0.3;
 
 /* a: direction, far: distance, at most BELL.throw. d: damage, R: radius of the burst, evo: gong,
    fuse: factor for the time until it bursts, more: how many times more it strikes */
-export function throwBell(a, far, { d, R, evo, fuse = 1, more = 0 }) {
+export function throwBell(
+  a: number,
+  far: number,
+  {
+    d,
+    R,
+    evo,
+    fuse = 1,
+    more = 0,
+  }: { d: number; R: number; evo: boolean; fuse?: number; more?: number },
+) {
   const { x, y } = game.p,
     w = min(far, BELL.throw),
     q = { x: x + cos(a) * w, y: y + sin(a) * w, r: 12 };
@@ -33,8 +44,8 @@ export function throwBell(a, far, { d, R, evo, fuse = 1, more = 0 }) {
 }
 
 /* The nearest bell that an enemy hears, or null */
-export function heard(e) {
-  let nearest = null,
+export function heard(e: Foe) {
+  let nearest: Bell | null = null,
     d = Infinity;
   for (const q of game.bells) {
     if (q.fly > 0 || !q.left) continue;
@@ -44,7 +55,7 @@ export function heard(e) {
   return nearest;
 }
 
-function ring(q) {
+function ring(q: Bell) {
   q.pop = RING;
   q.left--;
   q.t = BELL.again;
@@ -60,7 +71,7 @@ function ring(q) {
   });
 }
 
-export function updateBells(dt) {
+export function updateBells(dt: number) {
   for (const q of game.bells) {
     q.pop = max(0, q.pop - dt);
     if (q.fly > 0) {

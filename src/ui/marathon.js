@@ -5,8 +5,8 @@ import { MARATHON } from '../data/days.ts';
 import { icon } from '../graphics/sprites.js';
 import { S, isUnlocked } from '../save.ts';
 import { audio } from '../sound.js';
-import { MARATHON_BOSSES } from '../game/schedule.js';
-import { reset } from '../game/run.js';
+import { MARATHON_BOSSES } from '../game/schedule.ts';
+import { reset } from '../game/run.ts';
 import { show } from './screens.js';
 
 $('toMarathon').onclick = () => {

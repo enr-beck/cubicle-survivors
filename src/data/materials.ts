@@ -38,7 +38,7 @@ export const TIERS: Tier[] = [
   { price: [15, 15, 0], dmg: 1.3, cd: 0.9, spin: 1.1 },
   { price: [20, 20, 3], dmg: 1.3, cd: 0.9, spin: 1.1 },
 ];
-/* Effects of the highest tier, see src/game/specials.js. nth: every so many uses or defeats, every: seconds. */
+/* Effects of the highest tier, see src/game/specials.ts. nth: every so many uses or defeats, every: seconds. */
 export const SPECIALS = {
   /* every tenth staple pins one enemy down for hold seconds, bosses take boss times the damage instead */
   stapler: { nth: 10, hold: 1.5, boss: 2 },

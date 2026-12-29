@@ -12,7 +12,7 @@ import {
   rangeFactor,
   sizeFactor,
 } from '../state.ts';
-import { variantId, weaponLevel, weaponPause } from '../game/variants.js';
+import { variantId, weaponLevel, weaponPause } from '../game/variants.ts';
 import { formatNumber, texts } from '../i18n.ts';
 
 /* Name of a weapon you carry: that of its variant until it is promoted */
@@ -20,7 +20,7 @@ export const weaponName = (k, evolved = false) =>
   evolved ? texts.weapons[k].evolved : (texts.variants[variantId(k)] || texts.weapons[k]).name;
 
 /* Weapons whose projectiles hit once more with the paper clip chain, and those with a fixed reach,
-   see src/game/attacks.js */
+   see src/game/attacks.ts */
 const CHAINED = ['stapler', 'chair', 'rubberband'],
   FIXED_REACH = ['mugs', 'briefcase'];
 

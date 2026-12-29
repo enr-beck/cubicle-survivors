@@ -4,27 +4,28 @@ import { SNEEZE, GAZE, RACE, AUDIT, COUNCIL, TREAT, TAPE, JUMP } from '../data/f
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game, mealFactor } from '../state.ts';
-import { near, hit, hurt, txt, vigor } from './combat.js';
-import { burst } from './debris.js';
-import { furnitureAt, solid } from './map.js';
+import { near, hit, hurt, txt, vigor } from './combat.ts';
+import { burst } from './debris.ts';
+import { furnitureAt, solid } from './map.ts';
+import type { Course, Foe } from '../types.ts';
 
 /* Shortest way from the angle b to the angle a, from -PI to PI */
-const between = (a, b) => ((((a - b + PI) % TAU) + TAU) % TAU) - PI;
+const between = (a: number, b: number) => ((((a - b + PI) % TAU) + TAU) % TAU) - PI;
 
-function speak(e, words, last) {
+function speak(e: Foe, words: string, last: number) {
   e.say = words;
   e.sayT = last;
 }
 
 /* Where the cloud forms when e sneezes in its direction ang */
-export const cloudSpot = (e) => ({
-  x: e.x + cos(e.ang) * SNEEZE.ahead,
-  y: e.y + sin(e.ang) * SNEEZE.ahead,
+export const cloudSpot = (e: Foe) => ({
+  x: e.x + cos(e.ang!) * SNEEZE.ahead,
+  y: e.y + sin(e.ang!) * SNEEZE.ahead,
 });
 
 /* The colleague with a cold takes a breath, which fixes her direction. Then she sneezes.
    a and d are the direction and distance to the player. Returns whether she is standing still. */
-export function sneeze(e, a, d) {
+export function sneeze(e: Foe, a: number, d: number) {
   if (e.act > 0) return e.inhale;
   if (e.inhale) {
     e.inhale = false;
@@ -44,7 +45,7 @@ export function sneeze(e, a, d) {
 }
 
 /* Clouds hurt the player and all enemies except bosses and the one who sneezed. */
-export function updateClouds(dt) {
+export function updateClouds(dt: number) {
   for (const q of game.clouds) {
     q.t -= dt;
     if (hypot(game.p.x - q.x, game.p.y - q.y) < SNEEZE.r) hurt(SNEEZE.dm * vigor(q.by));
@@ -61,14 +62,14 @@ export function updateClouds(dt) {
 
 /* The micromanager only turns her gaze slowly towards the player, so you can walk around her.
    During a fire alarm and power cut she does not look. */
-export function watch(e, a, d, dt) {
+export function watch(e: Foe, a: number, d: number, dt: number) {
   e.gaze ??= a;
   const turn = between(a, e.gaze);
   e.gaze += max(-GAZE.turn * dt, min(GAZE.turn * dt, turn));
   e.sees = !game.ev && d < GAZE.range && abs(turn) < GAZE.half;
   if (!e.sees) return;
   game.p.watched = 0.12;
-  if (!(e.sayT > 0) && e.t > (e.talk || 0)) {
+  if (!((e.sayT || 0) > 0) && e.t > (e.talk || 0)) {
     e.say = pick(texts.micromanagerTalk);
     e.sayT = 2;
     e.talk = e.t + 6;
@@ -77,28 +78,28 @@ export function watch(e, a, d, dt) {
 
 /* The swivel chair racer rolls back to take a run-up, which fixes the line, and then races along it. Whoever is confused
    or running from the fire alarm loses their momentum. heading is only for the drawing. Returns direction and speed. */
-export function race(e, a, v, d, dt) {
-  if (game.ev?.k === 'fire' || e.confused > 0) {
+export function race(e: Foe, a: number, v: number, d: number, dt: number): Course {
+  if (game.ev?.k === 'fire' || (e.confused || 0) > 0) {
     e.windup = e.race = e.dizzy = 0;
     e.heading = undefined;
     return [a, v];
   }
-  if (e.windup > 0) {
-    if ((e.windup -= dt) <= 0) {
+  if ((e.windup || 0) > 0) {
+    if ((e.windup! -= dt) <= 0) {
       e.race = RACE.last;
       sfx('roll');
     }
-    return [e.ang + PI, RACE.back];
+    return [e.ang! + PI, RACE.back];
   }
-  if (e.race > 0) {
+  if (typeof e.race === 'number' && e.race > 0) {
     if ((e.race -= dt) <= 0) {
       e.dizzy = RACE.rest;
       e.heading = undefined;
     }
-    return [e.ang, RACE.v];
+    return [e.ang!, RACE.v];
   }
-  if (e.dizzy > 0) {
-    e.dizzy -= dt;
+  if ((e.dizzy || 0) > 0) {
+    e.dizzy! -= dt;
     return [a, 0];
   }
   if (e.act > 0 || d > RACE.near) return [a, v];
@@ -109,33 +110,33 @@ export function race(e, a, v, d, dt) {
 }
 
 /* x and y: how far the furniture has pushed the racer away, this is where they bounce off to */
-export function bounceRacer(e, x, y) {
+export function bounceRacer(e: Foe, x: number, y: number) {
   const l = hypot(x, y);
   if (!l) return;
   const u = x / l,
     w = y / l,
-    into = cos(e.ang) * u + sin(e.ang) * w;
+    into = cos(e.ang!) * u + sin(e.ang!) * w;
   if (into >= 0) return;
-  e.ang = e.heading = atan2(sin(e.ang) - 2 * into * w, cos(e.ang) - 2 * into * u);
+  e.ang = e.heading = atan2(sin(e.ang!) - 2 * into * w, cos(e.ang!) - 2 * into * u);
 }
 
 /* The tax auditor only turns the shield slowly towards the player, so you can get behind it */
-export function turnShield(e, a, dt) {
+export function turnShield(e: Foe, a: number, dt: number) {
   e.shield ??= a;
-  if (e.confused > 0) return;
+  if ((e.confused || 0) > 0) return;
   const step = AUDIT.turn * dt;
   e.shield += max(-step, min(step, between(a, e.shield)));
 }
 
-/* Everyone near the works council member is covered, see hit() in combat.js */
-export const protect = (e) =>
+/* Everyone near the works council member is covered, see hit() in combat.ts */
+export const protect = (e: Foe) =>
   near(e.x, e.y, COUNCIL.r, (o) => {
     if (o.f.boss || o === e || hypot(o.x - e.x, o.y - e.y) > COUNCIL.r) return;
     o.covered = 0.2;
   });
 
 /* The birthday colleague puts a piece of cake on the floor next to them */
-export function handOut(e) {
+export function handOut(e: Foe) {
   if (e.act > 0 || e.n >= TREAT.count) return;
   e.n++;
   e.act = TREAT.every;
@@ -147,7 +148,7 @@ export function handOut(e) {
 }
 
 /* Whoever is first gets something out of the cake */
-export function updateTreats(dt) {
+export function updateTreats(dt: number) {
   const { p } = game;
   for (const q of game.treats) {
     q.t -= dt;
@@ -170,14 +171,14 @@ export function updateTreats(dt) {
 }
 
 /* How far the tape reaches from the point x, y in the direction u, w until it meets furniture */
-function reach(x, y, u, w) {
+function reach(x: number, y: number, u: number, w: number) {
   let l = 0;
   while (l < TAPE.reach && !furnitureAt(x + u * l, y + w * l)) l += 6;
   return min(l, TAPE.reach);
 }
 
 /* The system administrator closes off the way the player is walking */
-export function closeOff(e, d) {
+export function closeOff(e: Foe, d: number) {
   if (e.act > 0 || d > TAPE.range) return;
   const { p } = game,
     along = abs(p.dx) >= abs(p.dy),
@@ -207,7 +208,7 @@ export function closeOff(e, d) {
   sfx('tape');
 }
 
-export function updateTapes(dt) {
+export function updateTapes(dt: number) {
   for (const q of game.tapes) {
     if (q.warn > 0) q.warn -= dt;
     else q.t -= dt;
@@ -215,10 +216,10 @@ export function updateTapes(dt) {
   game.tapes = game.tapes.filter((q) => q.t > 0);
 }
 
-/* The queue jumper fixes the direction, then charges like the meeting, see tele and dash in behavior.js */
-export function jumpQueue(e, a, d) {
+/* The queue jumper fixes the direction, then charges like the meeting, see tele and dash in behavior.ts */
+export function jumpQueue(e: Foe, a: number, d: number) {
   if (e.act > 0 || e.tele > 0 || e.dash > 0 || d > JUMP.near) return;
-  if (game.ev?.k === 'fire' || e.confused > 0) return;
+  if (game.ev?.k === 'fire' || (e.confused || 0) > 0) return;
   e.act = JUMP.every;
   e.tele = JUMP.warn;
   e.ang = a;
@@ -226,9 +227,9 @@ export function jumpQueue(e, a, d) {
 }
 
 /* Everyone in the way is pushed aside, away from the line of the charge */
-export function shove(e) {
-  const x = -sin(e.ang),
-    y = cos(e.ang);
+export function shove(e: Foe) {
+  const x = -sin(e.ang!),
+    y = cos(e.ang!);
   near(e.x, e.y, e.r + 10, (o) => {
     if (o === e || o.f.boss || hypot(o.x - e.x, o.y - e.y) > e.r + o.r + 10) return;
     const side = (o.x - e.x) * x + (o.y - e.y) * y < 0 ? -1 : 1;

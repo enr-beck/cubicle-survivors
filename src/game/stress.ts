@@ -4,9 +4,10 @@ import { PLACES, STRESS } from '../data/days.ts';
 import { S } from '../save.ts';
 import { game, stressFactor } from '../state.ts';
 import { texts } from '../i18n.ts';
+import type { PlaceId } from '../types.ts';
 
 /* Highest unlocked level on a floor. The first win there, which brings its achievement, unlocks level 1. */
-export const maxStress = (place) =>
+export const maxStress = (place: PlaceId) =>
   max(S.maxStress[place] || 0, S.achievements.includes(PLACES[place].achievement) ? 1 : 0);
 
 /* The chosen level, as far as it is unlocked on the chosen floor */
@@ -20,25 +21,35 @@ export function raiseStress() {
 
 /* The numbers in the text of a special level, calculated from STRESS */
 const VALUES = {
-  elite: (n) => n,
-  rush: (n) => 1 / n,
-  ring: (n) => n * 100,
-  extra: (hours) =>
+  elite: (n: number) => n,
+  rush: (n: number) => 1 / n,
+  ring: (n: number) => n * 100,
+  extra: (hours: Record<string, unknown>) =>
     Object.keys(hours)
-      .map((m) => clock(m * 60))
+      .map((m) => clock(+m * 60))
       .join(', '),
 };
-const percent = (field, level) => Math.round((stressFactor(field, level) - 1) * 100);
+const percent = (field: 'dm' | 'hp', level: number) =>
+  Math.round((stressFactor(field, level) - 1) * 100);
 /* What all levels up to this one raise together */
-const risen = (level) => texts.stress.rise(percent('dm', level), percent('hp', level));
+const risen = (level: number) => texts.stress.rise(percent('dm', level), percent('hp', level));
 /* What a level brings on top, empty for ordinary ones */
-function special(level) {
-  const { k, ...values } = STRESS[level - 1],
-    { text } = texts.stress.levels[k];
-  return text ? text(...Object.entries(values).map(([field, n]) => VALUES[field](n))) : '';
+function special(level: number) {
+  const { k, ...values } = STRESS[level - 1]!,
+    { text } = texts.stress.levels[k] as {
+      name: string;
+      text?: (...values: (string | number)[]) => string;
+    };
+  return text
+    ? text(
+        ...Object.entries(values).map(([field, n]) =>
+          VALUES[field as keyof typeof VALUES](n as never),
+        ),
+      )
+    : '';
 }
-const sentences = (...parts) => parts.filter(Boolean).join(' ');
-export const drawback = (level) => sentences(risen(level), special(level));
+const sentences = (...parts: string[]) => parts.filter(Boolean).join(' ');
+export const drawback = (level: number) => sentences(risen(level), special(level));
 
 /* All drawbacks of the current run for the pause screen, empty without stress */
 export const stressStatus = () =>

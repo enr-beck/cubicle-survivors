@@ -4,9 +4,10 @@ import { ARCHIVIST } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { LAMPS } from './map.js';
-import { hit, hurt, near, shoot } from './combat.js';
-import { burst } from './debris.js';
+import { LAMPS } from './map.ts';
+import { hit, hurt, near, shoot } from './combat.ts';
+import { burst } from './debris.ts';
+import type { Foe, Point } from '../types.ts';
 
 const FILES = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c'];
 
@@ -22,16 +23,16 @@ const NOTICED = [
   'auditor',
   'council',
 ];
-const noticed = (e) => !e.dead && ((e.f.boss && !e.f.part) || NOTICED.includes(e.role));
+const noticed = (e: Foe) => !e.dead && ((e.f.boss && !e.f.part) || NOTICED.includes(e.role));
 
 /* The archivist while hiding between the false lanterns */
-export const hiding = () => game.foes.find((e) => e.hide > 0 && !e.dead);
+export const hiding = () => game.foes.find((e) => (e.hide || 0) > 0 && !e.dead);
 
 /* The giant moth while it eats the light */
-const eating = () => game.foes.some((e) => e.k === 'moth' && e.swoops > 0 && !e.dead);
+const eating = () => game.foes.some((e) => e.k === 'moth' && (e.swoops || 0) > 0 && !e.dead);
 
 /* The lamps only change what you see, never a rule */
-function updateLamps(dt) {
+function updateLamps(dt: number) {
   for (const q of game.lamps) {
     q.t -= dt;
     q.on += dt;
@@ -53,7 +54,7 @@ function updateLamps(dt) {
 }
 
 /* Index cards fly outwards, stop and return to the archivist */
-function updateCards(dt) {
+function updateCards(dt: number) {
   const { hold, back } = ARCHIVIST.cards;
   for (const b of game.bad) {
     if (!b.due) continue;
@@ -75,7 +76,7 @@ function updateCards(dt) {
 }
 
 /* Is o within the strip that the shelf q covers? */
-export function underShelf(q, o, more = 0) {
+export function underShelf(q: Point & { a: number }, o: Point, more = 0) {
   const { half, length } = ARCHIVIST.topple,
     x = o.x - q.x,
     y = o.y - q.y;
@@ -84,7 +85,7 @@ export function underShelf(q, o, more = 0) {
     abs(y * cos(q.a) - x * sin(q.a)) < half + more
   );
 }
-function updateTopples(dt) {
+function updateTopples(dt: number) {
   const { topple } = ARCHIVIST,
     { p } = game;
   for (const q of game.topples) {
@@ -117,7 +118,7 @@ function updateTopples(dt) {
 }
 
 /* The false lanterns come closer like the real one and burst into cards at the end */
-function updateLanterns(dt) {
+function updateLanterns(dt: number) {
   const { hide, cards } = ARCHIVIST,
     { p } = game;
   for (const q of game.lanterns) {
@@ -138,7 +139,7 @@ function updateLanterns(dt) {
   game.lanterns = game.lanterns.filter((q) => q.t > 0);
 }
 
-export function updateArchive(dt) {
+export function updateArchive(dt: number) {
   if (game.place === 'archive') updateLamps(dt);
   updateCards(dt);
   updateTopples(dt);
@@ -146,31 +147,31 @@ export function updateArchive(dt) {
 }
 
 /* One ring of cards, turned by a */
-function throwCards(e, a) {
+function throwCards(e: Foe, a: number) {
   const { n, v, out, dm } = ARCHIVIST.cards;
   for (let i = 0; i < n; i++) {
     shoot('overdue', e.x, e.y, a + (i / n) * TAU, v, dm);
-    Object.assign(game.bad.at(-1), { t: 9, due: { by: e, t: out } });
+    Object.assign(game.bad.at(-1)!, { t: 9, due: { by: e, t: out } });
   }
   sfx('cards');
 }
 
 /* a is the direction to the player, d the distance. Returns the speed. */
-export function archivistAttack(e, a, v, d, dt) {
+export function archivistAttack(e: Foe, a: number, v: number, d: number, dt: number) {
   const { cards, topple, hide } = ARCHIVIST,
     { p } = game,
-    talk = (text) => {
+    talk = (text: string) => {
       e.say = text;
       e.sayT = 1.8;
     };
-  if (e.rings > 0 && (e.next -= dt) <= 0) {
-    e.rings--;
+  if ((e.rings || 0) > 0 && (e.next! -= dt) <= 0) {
+    e.rings!--;
     e.next = cards.every;
     /* the gaps of the second ring lie behind the cards of the first */
-    throwCards(e, a + (e.rings % 2 ? 0.5 : 0) * (TAU / cards.n));
+    throwCards(e, a + (e.rings! % 2 ? 0.5 : 0) * (TAU / cards.n));
   }
-  if (e.shelves > 0 && (e.next -= dt) <= 0) {
-    e.shelves--;
+  if ((e.shelves || 0) > 0 && (e.next! -= dt) <= 0) {
+    e.shelves!--;
     e.next = topple.every;
     /* always across the aisle, so that the way out is along it */
     game.topples.push({
@@ -181,8 +182,8 @@ export function archivistAttack(e, a, v, d, dt) {
     });
     sfx('creak');
   }
-  if (e.hide > 0) {
-    e.hide -= dt;
+  if ((e.hide || 0) > 0) {
+    e.hide! -= dt;
     return d > hide.stop ? hide.v : 0;
   }
   if (e.act <= 0) {
@@ -215,5 +216,5 @@ export function archivistAttack(e, a, v, d, dt) {
     }
   }
   /* stands still while throwing and pulling the shelves down */
-  return e.rings > 0 || e.shelves > 0 ? 0 : v;
+  return (e.rings || 0) > 0 || (e.shelves || 0) > 0 ? 0 : v;
 }

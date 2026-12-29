@@ -1,31 +1,32 @@
 /* The coffee machine and the appraisal, which come to the open-plan office at 12:00 and 15:00 in turn with the printer
-   and the meeting. Those two and the boss are in behavior.js. */
+   and the meeting. Those two and the boss are in behavior.ts. */
 import { TAU, abs, cos, floor, hypot, max, random, sin } from '../util.ts';
 import { APPRAISAL, COFFEE } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { hit, hurt, near, shoot } from './combat.js';
-import { burst } from './debris.js';
-import { clearWay } from './map.js';
+import { hit, hurt, near, shoot } from './combat.ts';
+import { burst } from './debris.ts';
+import { clearWay } from './map.ts';
+import type { Body, Foe, Jet, Point } from '../types.ts';
 
 const DROPS = ['#6b3d22', '#c98a4a', '#fff'];
 
-const talk = (e, text) => {
+const talk = (e: Foe, text: string) => {
   e.say = text;
   e.sayT = 1.8;
 };
 
 /* Does o have its feet in the puddle q? Puddles are flattened circles. */
-export const inCoffee = (q, o) =>
+export const inCoffee = (q: Point, o: Body) =>
   hypot(o.x - q.x, (o.y + o.r * 0.6 - q.y) / COFFEE.puddle.flat) < COFFEE.puddle.r + o.r * 0.3;
 
 /* Where the jet points. During the announcement it waits at the start. */
-export const jetAngle = (q) => q.from + q.dir * TAU * max(0, q.t / COFFEE.jet.last);
+export const jetAngle = (q: Jet) => q.from + q.dir * TAU * max(0, q.t / COFFEE.jet.last);
 
 /* Does the jet of e hit o? r is how much of o counts */
-export function inJet(e, o, r) {
-  const a = jetAngle(e.jet),
+export function inJet(e: Foe, o: Point, r: number) {
+  const a = jetAngle(e.jet!),
     x = o.x - e.x,
     y = o.y - e.y,
     along = x * cos(a) + y * sin(a);
@@ -35,7 +36,7 @@ export function inJet(e, o, r) {
 }
 
 /* Portions of coffee: announced, then they splash down and stay hot for a while */
-export function updateCoffee(dt) {
+export function updateCoffee(dt: number) {
   const { r, last, splash, foeDm, dm } = COFFEE.puddle,
     { p } = game;
   for (const q of game.brews) {
@@ -56,10 +57,10 @@ export function updateCoffee(dt) {
   game.brews = game.brews.filter((q) => q.t > -last);
 }
 
-function updateJet(e, dt) {
+function updateJet(e: Foe, dt: number) {
   const { last, length, dm, foeDm, push } = COFFEE.jet,
     { p } = game,
-    q = e.jet,
+    q = e.jet!,
     before = q.t;
   q.t += dt;
   if (q.t < 0) return;
@@ -78,12 +79,12 @@ function updateJet(e, dt) {
 }
 
 /* a is the direction to the player. Returns false while it stands still. */
-export function coffeeAttack(e, a, dt) {
+export function coffeeAttack(e: Foe, a: number, dt: number) {
   const { puddle, jet } = COFFEE,
     { p } = game;
-  if (e.pour > 0 && (e.next -= dt) <= 0) {
+  if ((e.pour || 0) > 0 && (e.next! -= dt) <= 0) {
     /* in turn at the player's feet and ahead of them, so that walking straight on does not always help */
-    const ahead = e.pour-- % 2 ? 0 : puddle.ahead;
+    const ahead = e.pour!-- % 2 ? 0 : puddle.ahead;
     e.next = puddle.every;
     game.brews.push({
       x: p.x + p.dx * ahead,
@@ -93,7 +94,7 @@ export function coffeeAttack(e, a, dt) {
     });
   }
   if (e.jet) updateJet(e, dt);
-  if (e.act > 0) return !(e.pour > 0 || e.jet);
+  if (e.act > 0) return !((e.pour || 0) > 0 || e.jet);
   if (++e.n % 2) {
     e.pour = puddle.count;
     e.next = 0;
@@ -112,12 +113,12 @@ export function coffeeAttack(e, a, dt) {
 }
 
 /* Is o in the field q? r is how much of o has to be inside */
-export const inField = (q, o, r = 0) =>
+export const inField = (q: Point, o: Point, r = 0) =>
   abs(o.x - q.x) < APPRAISAL.question.w - r && abs(o.y - q.y) < APPRAISAL.question.h - r;
 
 /* Two places in reach of the player that don't overlap, side by side if possible, because that leaves room for the
    question above them. e must not stand on them. */
-function findFields(e) {
+function findFields(e: Foe) {
   const { away, w, h } = APPRAISAL.question,
     { p } = game,
     spots = Array.from({ length: 16 }, (_, i) => {
@@ -141,7 +142,7 @@ function findFields(e) {
 }
 
 /* The question is only remembered by its number, its text is in texts.appraisal */
-export function ask(e) {
+export function ask(e: Foe) {
   const fields = findFields(e);
   if (!fields) return false;
   const n = texts.appraisal.length;
@@ -162,7 +163,7 @@ export function ask(e) {
 }
 
 /* Only whoever is in the field with the right answer when time is up gets away with it */
-export function updateQuestion(dt) {
+export function updateQuestion(dt: number) {
   const q = game.question,
     { last, w, dm, foeDm, r, push } = APPRAISAL.question,
     { p } = game;
@@ -171,8 +172,8 @@ export function updateQuestion(dt) {
   q.t -= dt;
   if (q.t <= -last) game.question = null;
   if (before <= 0 || q.t > 0) return;
-  const right = q.fields[q.right],
-    wrong = q.fields[1 - q.right];
+  const right = q.fields[q.right]!,
+    wrong = q.fields[1 - q.right]!;
   q.passed = inField(right, p);
   near(wrong.x, wrong.y, w, (e) => {
     if (!e.f.boss && inField(wrong, e)) hit(e, foeDm, 'appraisal');
@@ -196,16 +197,16 @@ export function updateQuestion(dt) {
 }
 
 /* a is the direction to the player. Returns false while it stands still. */
-export function appraisalAttack(e, a, dt) {
+export function appraisalAttack(e: Foe, a: number, dt: number) {
   const { question, fan, ring } = APPRAISAL;
-  if (e.tired > 0) {
-    e.tired -= dt;
+  if ((e.tired || 0) > 0) {
+    e.tired! -= dt;
     return false;
   }
-  if (e.volleys > 0 && (e.next -= dt) <= 0) {
-    const { n, spread, every, v, dm } = e.marks,
+  if ((e.volleys || 0) > 0 && (e.next! -= dt) <= 0) {
+    const { n, spread, every, v, dm } = e.marks!,
       /* the next ring points into the gaps of the one before */
-      shift = --e.volleys % 2 ? 0.5 : 0;
+      shift = --e.volleys! % 2 ? 0.5 : 0;
     e.next = every;
     for (let i = 0; i < n; i++)
       shoot(
@@ -218,7 +219,7 @@ export function appraisalAttack(e, a, dt) {
       );
     sfx('cards');
   }
-  if (e.act > 0) return game.question?.by !== e && !(e.volleys > 0);
+  if (e.act > 0) return game.question?.by !== e && !((e.volleys || 0) > 0);
   /* there can be a second one because of stress, but only one question at a time */
   if (++e.n % 3 === 1 && !game.question && ask(e)) {
     e.act = question.warn + question.rest;

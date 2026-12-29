@@ -1,27 +1,28 @@
-/* Bosses of the canteen at 12:00 and 15:00: dishwasher, vending machine and queue. The head cook is in canteen.js. */
+/* Bosses of the canteen at 12:00 and 15:00: dishwasher, vending machine and queue. The head cook is in canteen.ts. */
 import { TAU, PI, abs, ceil, cos, floor, hypot, max, min, sin, atan2 } from '../util.ts';
 import { field } from '../canvas.ts';
 import { QUEUE, VENDING } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { hit, hurt, near, puddle, shoot, spawn } from './combat.js';
-import { burst } from './debris.js';
-import { solid } from './map.js';
+import { hit, hurt, near, puddle, shoot, spawn } from './combat.ts';
+import { burst } from './debris.ts';
+import { solid } from './map.ts';
+import type { Course, Foe, Game, Point } from '../types.ts';
 
 /* Steam: radius, warning in seconds and damage */
 export const STEAM = { r: 185, warn: 1.3, dm: 14 };
 
-const talk = (e, text) => {
+const talk = (e: Foe, text: string) => {
   e.say = text;
   e.sayT = 1.8;
 };
 
 /* a is the direction to the player. Returns false while the dishwasher stands still for the steam. */
-export function dishwasherAttack(e, a, dt) {
+export function dishwasherAttack(e: Foe, a: number, dt: number) {
   e.puff = (e.puff || 0) - dt;
-  if (e.steam > 0) {
-    if ((e.steam -= dt) > 0) return false;
+  if ((e.steam || 0) > 0) {
+    if ((e.steam! -= dt) > 0) return false;
     e.puff = 0.6;
     burst(e.x, e.y, 24, ['#fff', '#dff3ff', '#b8dcec']);
     sfx('steam');
@@ -48,7 +49,7 @@ export function dishwasherAttack(e, a, dt) {
 }
 
 /* n cans roll off from x, y in a fan around the angle a */
-function rollCans(x, y, a, n, spread) {
+function rollCans(x: number, y: number, a: number, n: number, spread: number) {
   const { v, bounces, last } = VENDING.can;
   for (let i = 0; i < n; i++) {
     const w = a + (i - (n - 1) / 2) * spread;
@@ -66,7 +67,7 @@ function rollCans(x, y, a, n, spread) {
 }
 
 /* Turns a can around that has run into something. u, v points away from the obstacle. */
-function bounce(q, u, v) {
+function bounce(q: Game['cans'][number], u: number, v: number) {
   const into = q.vx * u + q.vy * v;
   if (into >= 0) return;
   q.vx -= 2 * into * u;
@@ -75,7 +76,7 @@ function bounce(q, u, v) {
   sfx('can');
 }
 
-export function updateCans(dt) {
+export function updateCans(dt: number) {
   const { r, dm, foeDm } = VENDING.can,
     { p } = game,
     [A, B] = field();
@@ -110,15 +111,15 @@ export function updateCans(dt) {
 }
 
 /* Is o on the strip that the machine falls onto? r is how much of o counts */
-export function underMachine(e, o, r) {
+export function underMachine(e: Foe, o: Point, r: number) {
   const { length, half } = VENDING.fall,
     x = o.x - e.x,
     y = o.y - e.y,
-    along = x * cos(e.ang) + y * sin(e.ang);
-  return along > 0 && along < length + r && abs(y * cos(e.ang) - x * sin(e.ang)) < half + r;
+    along = x * cos(e.ang!) + y * sin(e.ang!);
+  return along > 0 && along < length + r && abs(y * cos(e.ang!) - x * sin(e.ang!)) < half + r;
 }
 
-function crash(e) {
+function crash(e: Foe) {
   const { length, dm, foeDm, cans, wide } = VENDING.fall,
     { p } = game;
   sfx('boom');
@@ -126,16 +127,16 @@ function crash(e) {
   near(e.x, e.y, length, (o) => {
     if (!o.f.boss && !o.f.fly && underMachine(e, o, o.r * 0.5)) hit(o, foeDm, 'vending');
   });
-  const x = e.x + cos(e.ang) * length,
-    y = e.y + sin(e.ang) * length;
+  const x = e.x + cos(e.ang!) * length,
+    y = e.y + sin(e.ang!) * length;
   burst(x, y, 16, ['#fff', '#6fd0ff', '#c7d0dc']);
-  rollCans(x, y, e.ang, cans, wide);
+  rollCans(x, y, e.ang!, cans, wide);
   if (underMachine(e, p, p.r * 0.5)) hurt(dm);
 }
 
 /* a is the direction to the player. Returns false while the machine topples over and lies on the floor.
    fall: seconds until it hits the floor, below 0 it lies there. */
-export function vendingAttack(e, a, dt) {
+export function vendingAttack(e: Foe, a: number, dt: number) {
   const { can, fall } = VENDING;
   if (e.fall !== undefined) {
     const before = e.fall;
@@ -161,7 +162,7 @@ export function vendingAttack(e, a, dt) {
 }
 
 /* The first time, all guests line up behind the head of the queue. */
-function lineUp(e) {
+function lineUp(e: Foe) {
   e.trail = [];
   e.guests = Array.from({ length: QUEUE.guests }, (_, i) => {
     const o = spawn('guest', e.x, e.y);
@@ -173,7 +174,7 @@ function lineUp(e) {
 }
 
 /* The queue runs in an arc around the player and only steers slowly. Returns direction and speed. */
-export function queueMove(e, a, v, d, dt) {
+export function queueMove(e: Foe, a: number, v: number, d: number, dt: number): Course {
   if (!e.guests) lineUp(e);
   if (e.act <= 0 && e.tele <= 0 && e.dash <= 0) {
     e.n++;
@@ -185,8 +186,8 @@ export function queueMove(e, a, v, d, dt) {
       talk(e, texts.queueTalk.push);
     } else {
       /* every second guest throws their plate at the player */
-      for (const o of e.guests)
-        if (!o.dead && o.place % 2)
+      for (const o of e.guests!)
+        if (!o.dead && o.place! % 2)
           shoot('plate', o.x, o.y, atan2(game.p.y - o.y, game.p.x - o.x), 125, 11);
       e.act = 3.4;
       talk(e, texts.queueTalk.plates);
@@ -204,23 +205,23 @@ export function queueMove(e, a, v, d, dt) {
 }
 
 /* After the head has moved: record the trail, let guests move up, on damage the ones at the back leave. */
-export function queueFollow(e) {
-  const { trail } = e,
+export function queueFollow(e: Foe) {
+  const { trail, guests } = e as Foe & { trail: Point[]; guests: Foe[] },
     last = trail[0];
   /* if the head jumps back to the edge of the screen, everyone lines up there again */
   if (last && hypot(e.x - last.x, e.y - last.y) > 120) trail.length = 0;
-  if (!trail.length || hypot(e.x - trail[0].x, e.y - trail[0].y) >= QUEUE.step)
+  if (!trail.length || hypot(e.x - trail[0]!.x, e.y - trail[0]!.y) >= QUEUE.step)
     trail.unshift({ x: e.x, y: e.y });
   trail.length = min(trail.length, ceil(((QUEUE.guests + 1) * QUEUE.gap) / QUEUE.step));
   const left = ceil((e.hp / e.mh) * QUEUE.guests);
-  for (const o of e.guests) {
+  for (const o of guests) {
     if (o.dead) continue;
-    if (o.place > left) {
+    if (o.place! > left) {
       o.dead = 1;
       burst(o.x, o.y, 10, ['#fff', '#ffd94a', '#5b8fb0']);
       continue;
     }
-    const q = trail[min(trail.length - 1, floor((o.place * QUEUE.gap) / QUEUE.step))];
+    const q = trail[min(trail.length - 1, floor((o.place! * QUEUE.gap) / QUEUE.step))]!;
     /* glides into place, so that moving up does not jerk */
     o.x += (q.x - o.x) * 0.35;
     o.y += (q.y - o.y) * 0.35;
@@ -228,7 +229,7 @@ export function queueFollow(e) {
 }
 
 /* A guest only walks along and hurts on contact. */
-export function guestStep(e, dt) {
+export function guestStep(e: Foe, dt: number) {
   e.t += dt;
   e.fl -= dt;
   e.cup -= dt;

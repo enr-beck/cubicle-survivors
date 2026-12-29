@@ -105,35 +105,35 @@ export function loadCareer(): Career {
     achievements: [],
     winners: [],
     place: 'office',
-    /* chosen stress level and the highest unlocked one per floor, see src/game/stress.js */
+    /* chosen stress level and the highest unlocked one per floor, see src/game/stress.ts */
     stress: 0,
     maxStress: {},
     /* outfits and floor coverings bought, outfit worn, floor covering per floor, companion, chair of the dodge roll, gilding and title.
-       What comes with an achievement is not in owned, see src/game/looks.js. */
+       What comes with an achievement is not in owned, see src/game/looks.ts. */
     looks: { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '', title: '' },
-    /* variants of the starting weapons bought and the one chosen per weapon, see src/game/variants.js */
+    /* variants of the starting weapons bought and the one chosen per weapon, see src/game/variants.ts */
     variants: { owned: [], chosen: {} },
-    /* weapons that are not offered, see src/game/packing.js */
+    /* weapons that are not offered, see src/game/packing.ts */
     leftAtHome: [],
-    /* materials collected, see src/game/materials.js */
+    /* materials collected, see src/game/materials.ts */
     materials: {},
-    /* tier per starting weapon, see src/game/tiers.js */
+    /* tier per starting weapon, see src/game/tiers.ts */
     tiers: {},
     /* Performance target for the next day: target k and stake */
     goal: null,
-    /* runs played for the statistics, see src/game/statistics.js */
+    /* runs played for the statistics, see src/game/statistics.ts */
     rounds: [],
     /* weapons promoted at least once, variants of a starting weapon that have won, and days with a daily shift,
-       see src/game/milestones.js */
+       see src/game/milestones.ts */
     promoted: [],
     variantWins: [],
     shifts: [],
-    /* enemies defeated per floor, see src/game/defeated.js */
+    /* enemies defeated per floor, see src/game/defeated.ts */
     defeated: Object.fromEntries(Object.keys(PLACES).map((k) => [k, {}])) as Career['defeated'],
     shift: null,
     /* best marathon: bosses beaten and seconds */
     marathon: null,
-    /* second ones of two alternating bosses that come on the next workday, see src/game/run.js */
+    /* second ones of two alternating bosses that come on the next workday, see src/game/run.ts */
     alternate: {},
   };
   try {

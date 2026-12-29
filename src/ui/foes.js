@@ -6,7 +6,7 @@ import { FOE } from '../data/foes.ts';
 import { PLACES } from '../data/days.ts';
 import { S } from '../save.ts';
 import { BASE } from '../state.ts';
-import { baseHealth, foesOf } from '../game/defeated.js';
+import { baseHealth, foesOf } from '../game/defeated.ts';
 
 /* Floor shown. Until one is picked, it is the one selected for the next run. */
 let picked = '';

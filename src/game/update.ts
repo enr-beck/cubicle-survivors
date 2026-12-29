@@ -32,49 +32,50 @@ import {
   stressValue,
   levelHeal,
 } from '../state.ts';
-import { CS, SURGE, cableState, props, solid } from './map.js';
-import { say, earn } from './messages.js';
-import { near, hit, hurt, regrid, spawn, enterBoss, txt } from './combat.js';
-import { fire } from './attacks.js';
-import { afflict, scald, updateStatus } from './status.js';
-import { updateNotes } from './sticky.js';
-import { hold, updateGusts } from './fan.js';
-import { updateSwings } from './mop.js';
-import { updateBells } from './bell.js';
-import { inject, updateSplashes } from './syringe.js';
-import { nthUse, scraps, special } from './specials.js';
-import { brain } from './behavior.js';
-import { events } from './events.js';
-import { updateFinds } from './materials.js';
-import { updateBoards } from './board.js';
-import { glide, updateCanteen } from './canteen.js';
-import { updateClouds, updateTapes, updateTreats } from './colleagues.js';
-import { updateSwap } from './server-bosses.js';
-import { carry, updateMailroom } from './mailroom.js';
-import { updateCarpark } from './carpark.js';
-import { updateCarparkBosses } from './carpark-bosses.js';
-import { updateArchive } from './archive.js';
-import { updateArchiveBosses } from './archive-bosses.js';
-import { marbleFactor, revolve } from './executive.js';
-import { updateRoll } from './roll.js';
-import { updateCompanion } from './companion.js';
-import { updateBits } from './debris.js';
-import { checkGoal } from './goals.js';
-import { checkOvertime } from './milestones.js';
-import { updateMarathon } from './marathon.js';
-import { bossAt, bossIn } from './schedule.js';
-import { updateOverload } from './overload.js';
-import { updateCoffee, updateQuestion } from './office-bosses.js';
-import { updateArms } from './server-bosses.js';
-import { updateCans } from './canteen-bosses.js';
-import { updateCrates } from './mailroom-bosses.js';
-import { updateConsultants } from './executive-bosses.js';
+import { CS, SURGE, cableState, props, solid } from './map.ts';
+import { say, earn } from './messages.ts';
+import { near, hit, hurt, regrid, spawn, enterBoss, txt } from './combat.ts';
+import { fire } from './attacks.ts';
+import { afflict, scald, updateStatus } from './status.ts';
+import { updateNotes } from './sticky.ts';
+import { hold, updateGusts } from './fan.ts';
+import { updateSwings } from './mop.ts';
+import { updateBells } from './bell.ts';
+import { inject, updateSplashes } from './syringe.ts';
+import { nthUse, scraps, special } from './specials.ts';
+import { brain } from './behavior.ts';
+import { events } from './events.ts';
+import { updateFinds } from './materials.ts';
+import { updateBoards } from './board.ts';
+import { glide, updateCanteen } from './canteen.ts';
+import { updateClouds, updateTapes, updateTreats } from './colleagues.ts';
+import { updateSwap } from './server-bosses.ts';
+import { carry, updateMailroom } from './mailroom.ts';
+import { updateCarpark } from './carpark.ts';
+import { updateCarparkBosses } from './carpark-bosses.ts';
+import { updateArchive } from './archive.ts';
+import { updateArchiveBosses } from './archive-bosses.ts';
+import { marbleFactor, revolve } from './executive.ts';
+import { updateRoll } from './roll.ts';
+import { updateCompanion } from './companion.ts';
+import { updateBits } from './debris.ts';
+import { checkGoal } from './goals.ts';
+import { checkOvertime } from './milestones.ts';
+import { updateMarathon } from './marathon.ts';
+import { bossAt, bossIn } from './schedule.ts';
+import { updateOverload } from './overload.ts';
+import { updateCoffee, updateQuestion } from './office-bosses.ts';
+import { updateArms } from './server-bosses.ts';
+import { updateCans } from './canteen-bosses.ts';
+import { updateCrates } from './mailroom-bosses.ts';
+import { updateConsultants } from './executive-bosses.ts';
 import { offer } from '../ui/offers.js';
 import { finish } from '../ui/result.js';
 import { input } from '../input.ts';
+import type { BadShot, Body, BossRole, Cable, Foe, Pool, Shot } from '../types.ts';
 
 /* Does o touch the cable q? */
-function touches(q, o) {
+function touches(q: Cable, o: Body) {
   const x = q.x2 - q.x1,
     y = q.y2 - q.y1,
     l = hypot(x, y),
@@ -105,8 +106,8 @@ function updateCables() {
 }
 
 /* A foam dart bounces to the nearest enemy it has not hit yet. */
-function ricochet(s) {
-  let b = null,
+function ricochet(s: Shot) {
+  let b = null as Foe | null,
     d = 200 ** 2;
   near(s.x, s.y, 200, (e) => {
     const q = (e.x - s.x) ** 2 + (e.y - s.y) ** 2;
@@ -122,19 +123,19 @@ function ricochet(s) {
   s.vy = sin(a) * v;
   s.rot = a + PI / 2;
   s.t = max(s.t, 0.4);
-  s.bounce--;
+  s.bounce!--;
   return true;
 }
 
 /* A staple that pins: the first enemy it hits is held in place, bosses take more damage instead. Returns the damage. */
-function pin(s, e) {
-  const { hold: seconds, boss } = special(s.src);
+function pin(s: Shot, e: Foe) {
+  const { hold: seconds, boss } = special(s.src as 'stapler')!;
   s.pins = false;
   return hold(e, seconds, true) || !e.f.boss ? s.d : s.d * boss;
 }
 
 /* Confetti from an enemy that the scrap s has just defeated */
-function scatter(s, e) {
+function scatter(s: Shot, e: Foe) {
   const n = scraps(),
     turn = rnd(0, TAU);
   for (let i = 0; i < n; i++) {
@@ -153,8 +154,8 @@ function scatter(s, e) {
 }
 
 /* A small puddle where somebody was defeated in the puddle o */
-function drip(o, e) {
-  const { size, last, limit } = special('spill');
+function drip(o: Pool, e: Foe) {
+  const { size, last, limit } = special('spill')!;
   if (game.pools.filter((q) => q.small).length >= limit) return;
   game.pools.push({
     ...o,
@@ -171,7 +172,7 @@ function drip(o, e) {
 /* Briefcase: flies more and more slowly to the turning point, then back to the player. It hits
    every enemy once on each way. The wheeled suitcase hits more often and drags enemies along, but only
    on the way out, otherwise it would bring them right to the player's feet. */
-function flyCases(dt) {
+function flyCases(dt: number) {
   const { out, pull, speed, drag } = BOOMERANG;
   for (const c of game.cases) {
     c.t += dt;
@@ -202,7 +203,7 @@ function flyCases(dt) {
         e.x += x * dt * drag;
         e.y += y * dt * drag;
       }
-      if (c.h.get(e) > game.T) return;
+      if ((c.h.get(e) || 0) > game.T) return;
       c.h.set(e, c.evo ? game.T + 0.3 : Infinity);
       /* on the way back it only tells the tax auditor's shield where it comes from */
       const push = c.back ? 1e-6 : 0.25;
@@ -212,17 +213,17 @@ function flyCases(dt) {
 }
 
 /* Golf balls bounce off the edge of the screen */
-function rebound(b) {
+function rebound(b: BadShot) {
   const [A, B] = field(),
     x = b.x - game.p.x,
     y = b.y - game.p.y;
   if (abs(x) > A - 10 && x * b.vx > 0) b.vx *= -1;
   else if (abs(y) > B - 10 && y * b.vy > 0) b.vy *= -1;
   else return;
-  b.bounce--;
+  b.bounce!--;
 }
 
-function walk(ix, iy, dt) {
+function walk(ix: number, iy: number, dt: number) {
   const l = hypot(ix, iy);
   let vx = 0,
     vy = 0;
@@ -244,13 +245,18 @@ function walk(ix, iy, dt) {
 }
 
 /* The workday: messages every hour, bosses and reinforcements */
-function schedule(dt) {
+function schedule(dt: number) {
   const m = floor(game.T / 60);
   if (m !== game.hour) {
     game.hour = m;
     if (m === 3) earn('noon');
     const b = bossAt(m, game.place, game.alternate);
-    if (DAY[m]) say(texts.arrivals[b] || texts.places[game.place].hours?.[m] || texts.hours[m]);
+    const arrivals: Partial<Record<string, string>> = texts.arrivals,
+      { hours } = texts.places[game.place] as {
+        name: string;
+        hours?: Partial<Record<number, string>>;
+      };
+    if (DAY[m]) say(arrivals[b || ''] || hours?.[m] || texts.hours[m]!);
     else if (m > 8) say(texts.messages.overtime(clock(game.T)));
     if (b) {
       for (const { extra } of STRESS.slice(0, game.stress))
@@ -258,16 +264,17 @@ function schedule(dt) {
         if (extra?.[m]) spawn(bossIn(extra[m], game.place, game.alternate)).act += 1;
       enterBoss(
         b === 'random'
-          ? bossIn(pick(['printer', 'meeting', 'manager']), game.place, game.alternate)
+          ? bossIn(pick<BossRole>(['printer', 'meeting', 'manager']), game.place, game.alternate)
           : b,
       );
       /* Only a boss that has shown up gives way to the other one, the daily shift stays out of it */
-      const second = PLACES[game.place].alternates?.[BOSSES[m]];
+      const role = BOSSES[m],
+        second = role && PLACES[game.place].alternates?.[role];
       if (second && !game.dailyRun) S.alternate[second] = !game.alternate[second];
     }
   }
   /* Reinforcements */
-  const kinds = DAY[min(m, 8)],
+  const kinds = DAY[min(m, 8)]!,
     { crowd = 1 } = game.day,
     count = PLACES[game.place].count * crowd,
     want = min(200, 15 + game.T * 0.3) * game.day.count * count;
@@ -297,7 +304,7 @@ function schedule(dt) {
   }
 }
 
-export function update(dt) {
+export function update(dt: number) {
   game.T += dt;
   if (game.winT > 0 && (game.winT -= dt) <= 0) {
     finish(true);
@@ -357,8 +364,8 @@ export function update(dt) {
   updateTapes(dt);
   fire(dt);
   for (let i = 0, n = game.foes.length; i < n; i++)
-    if (!game.foes[i].dead) {
-      brain(game.foes[i], dt);
+    if (!game.foes[i]!.dead) {
+      brain(game.foes[i]!, dt);
       if (game.state !== 'play') return;
     }
   for (const s of game.shots) {
@@ -377,7 +384,7 @@ export function update(dt) {
         hit(e, s.pins ? pin(s, e) : s.d, s.src, (s.vx / q) * 75, (s.vy / q) * 75);
         if (e.dead && s.src === 'punch') scatter(s, e);
         if (s.k === 'syringe') inject(s, e);
-        if (s.bounce > 0 && ricochet(s)) return false;
+        if ((s.bounce || 0) > 0 && ricochet(s)) return false;
         if (s.pc-- <= 0) {
           s.t = 0;
           return false;
@@ -416,7 +423,7 @@ export function update(dt) {
       }
     } else if (abs(c.x - game.p.x) > a + 60 || abs(c.y - game.p.y) > b + 60) c.t = 0;
     near(c.x, c.y, c.r, (e) => {
-      if (c.h.has(e) && c.h.get(e) > game.T) return;
+      if (c.h.has(e) && c.h.get(e)! > game.T) return;
       if (hypot(e.x - c.x, e.y - c.y) < e.r + c.r) {
         c.h.set(e, game.T + 0.6);
         hit(e, c.d, 'chair', c.vx * 0.6, c.vy * 0.6);
@@ -436,7 +443,7 @@ export function update(dt) {
     o.py = o.y;
     o.rot += dt * 14;
     const retarget = () => {
-      let b = null,
+      let b = null as Foe | null,
         d = 52900;
       near(o.x, o.y, 230, (e) => {
         const q = (e.x - o.x) ** 2 + (e.y - o.y) ** 2;
@@ -448,7 +455,7 @@ export function update(dt) {
       o.e = b;
       if (!b) o.t = 0;
     };
-    if (o.e.dead) retarget();
+    if (o.e!.dead) retarget();
     if (!o.e) continue;
     const x = o.e.x - o.x,
       y = o.e.y - o.y,
@@ -479,7 +486,7 @@ export function update(dt) {
     o.tick -= dt;
     o.bite -= dt;
     if (o.tick <= 0) {
-      const c = [];
+      const c: [number, Foe][] = [];
       near(o.x, o.y, o.R, (e) => {
         const d = hypot(e.x - o.x, e.y - o.y);
         if (d < o.R + e.r) c.push([d, e]);
@@ -493,7 +500,7 @@ export function update(dt) {
           o.b.push([e.x, e.y]);
           hit(e, o.d, 'plant', ((o.x - e.x) / (d || 1)) * 30, ((o.y - e.y) / (d || 1)) * 30);
           if (e.dead && nthUse('plant')) {
-            const heal = special('plant').heal;
+            const heal = special('plant')!.heal;
             game.p.hp = min(game.p.mh, game.p.hp + heal);
             txt(o.x, o.y - 40, '+' + Math.round(heal), '#a8f0a0', 20);
           }
@@ -517,8 +524,8 @@ export function update(dt) {
     }
   }
   for (const w of game.waves) {
-    if (w.wait > 0) {
-      w.wait -= dt;
+    if ((w.wait || 0) > 0) {
+      w.wait! -= dt;
       continue;
     }
     w.r += dt * 430;
@@ -558,10 +565,10 @@ export function update(dt) {
       dy = game.p.y - q.y,
       d = hypot(dx, dy) || 1;
     /* thrown out by the paper shredder */
-    if (q.fly > 0) {
-      q.fly -= dt;
-      q.x += q.vx * dt;
-      q.y += q.vy * dt;
+    if ((q.fly || 0) > 0) {
+      q.fly! -= dt;
+      q.x += q.vx! * dt;
+      q.y += q.vy! * dt;
       continue;
     }
     if (d < pr) q.go = max(q.go, 120);

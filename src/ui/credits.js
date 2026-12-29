@@ -8,7 +8,7 @@ import { bossPortrait, icon, portrait } from '../graphics/sprites.js';
 import { drawDrive } from '../graphics/drive.js';
 import { someEffects } from '../graphics/level.js';
 import { calm } from '../canvas.ts';
-import { bossesIn } from '../game/schedule.js';
+import { bossesIn } from '../game/schedule.ts';
 import { S } from '../save.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';

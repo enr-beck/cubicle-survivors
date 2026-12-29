@@ -31,17 +31,18 @@ import {
   stressFactor,
 } from '../state.ts';
 import { texts } from '../i18n.ts';
-import { say, earn } from './messages.js';
-import { bossRole } from './schedule.js';
-import { baseHealth, recordDefeat } from './defeated.js';
-import { finalBossDefeated } from './milestones.js';
-import { flare, shatter, SLOW } from './debris.js';
+import { say, earn } from './messages.ts';
+import { bossRole } from './schedule.ts';
+import { baseHealth, recordDefeat } from './defeated.ts';
+import { finalBossDefeated } from './milestones.ts';
+import { flare, shatter, SLOW } from './debris.ts';
 import { finish } from '../ui/result.js';
+import type { Foe, FoeId, WeaponId } from '../types.ts';
 
 /* This many enemies within 60 seconds unlock the foam blaster */
 export const RUSH_KILLS = 500;
 
-const grid = new Map();
+const grid = new Map<number, Foe[]>();
 
 export function regrid() {
   grid.clear();
@@ -52,7 +53,7 @@ export function regrid() {
   }
 }
 
-export function near(x, y, r, fn) {
+export function near(x: number, y: number, r: number, fn: (e: Foe) => unknown) {
   r += 56;
   for (let i = floor((x - r) / 64); i <= floor((x + r) / 64); i++)
     for (let j = floor((y - r) / 64); j <= floor((y + r) / 64); j++) {
@@ -62,15 +63,15 @@ export function near(x, y, r, fn) {
 }
 
 /* Is the shield of the tax auditor between them and something at the angle a, seen from them? */
-export const shielded = (e, a) =>
+export const shielded = (e: Foe, a: number) =>
   e.shield !== undefined && abs(((((a - e.shield + PI) % TAU) + TAU) % TAU) - PI) < AUDIT.half;
 
 /* The nearest enemy. Whoever would only be hit on the shield comes last. */
 export function target(rng = 560) {
-  let b = null,
+  let b: Foe | null = null,
     bd = Infinity;
   for (const e of game.foes) {
-    if (e.under > 0) continue;
+    if ((e.under || 0) > 0) continue;
     const x = game.p.x - e.x,
       y = game.p.y - e.y;
     let d = x * x + y * y;
@@ -84,7 +85,7 @@ export function target(rng = 560) {
   return b;
 }
 
-export function rim() {
+export function rim(): [number, number] {
   const [a, b] = field(),
     s = floor(rnd(0, 4)),
     m = 50;
@@ -100,37 +101,38 @@ const training = () =>
     : 1 - TRAINING.relief * TRAINING.weapons.filter((k) => !isUnlocked(WEAP[k])).length;
 
 /* Who appears on the current floor instead of the enemy k, see PLACES */
-function localFoe(k) {
+function localFoe(k: FoeId): FoeId {
   let r = random();
   for (const [id, share] of Object.entries(PLACES[game.place].foes?.[k] || {}))
-    if ((r -= share) < 0) return id;
+    if ((r -= share) < 0) return id as FoeId;
   return k;
 }
 
 /* Whose behaviour an enemy has: the data packet, for example, behaves like the email */
-const roleOf = (k) => FOE[k].like || k;
+const roleOf = (k: FoeId) => FOE[k].like || k;
 
-const tooMany = (k) => {
+const tooMany = (k: FoeId) => {
   const { cap, pause } = FOE[k],
     role = roleOf(k);
   return (
     cap &&
     (game.foes.filter((e) => e.role === role && !e.dead).length >= cap ||
-      game.T - game.lastSpawn[role] < pause)
+      game.T - (game.lastSpawn[role] ?? -Infinity) < (pause || 0))
   );
 };
 
 /* by: the copier, if the new enemy is a copy */
-export function spawn(k, x, y, by = null) {
+export function spawn(k: FoeId, x?: number, y?: number, by: Foe | null = null) {
   if (!by) k = localFoe(k);
   if (tooMany(k)) k = localFoe('note');
   const f = FOE[k],
     role = roleOf(k),
     m = game.T / 60;
   game.lastSpawn[role] = game.T;
-  if (texts.foeIntros[k] && !game.seen[k]) {
+  const intro = (texts.foeIntros as Partial<Record<FoeId, string>>)[k];
+  if (intro && !game.seen[k]) {
     game.seen[k] = 1;
-    say(texts.foeIntros[k]);
+    say(intro);
   }
   if (x === undefined) [x, y] = rim();
   /* The marathon has no overtime, its bosses keep their full thousands */
@@ -143,12 +145,12 @@ export function spawn(k, x, y, by = null) {
     (f.boss
       ? (game.marathon ? MARATHON.hp : 1) * (1 + late * 0.4)
       : stressFactor('hp') * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
-  const e = {
+  const e: Foe = {
     k,
     role,
     f,
     x,
-    y,
+    y: y!,
     hp,
     mh: hp,
     r: f.r,
@@ -182,7 +184,7 @@ export function spawn(k, x, y, by = null) {
 }
 
 /* A boss makes its entrance and gets the health bar */
-export function enterBoss(k) {
+export function enterBoss(k: FoeId) {
   game.boss = spawn(k);
   sfx('boss');
   game.shake = 8;
@@ -190,32 +192,33 @@ export function enterBoss(k) {
   game.slowT = SLOW.last;
 }
 
-export function txt(x, y, s, c = '#fff', z = 17) {
+export function txt(x: number, y: number, s: number | string, c = '#fff', z = 17) {
   if (game.texts.length < 70) game.texts.push({ x: x + rnd(-8, 8), y, s, c, z, t: 0.7 });
 }
 
 /* Does the enemy have a status that this weapon benefits from? */
-const weakTo = (e, src) =>
-  Object.keys(STATUS).some((k) => e[k] > 0 && STATUS[k].weapons.includes(src));
+const weakTo = (e: Foe, src: string) =>
+  Object.keys(STATUS).some((k) => (e[k] || 0) > 0 && STATUS[k].weapons.includes(src as WeaponId));
 
 /* Factor for the damage of an enemy to the player, bosses don't get drowsy */
-export const vigor = (e) => (e.drowsy > 0 && !e.f.boss ? STATUS.drowsy.dm : 1);
+export const vigor = (e: Foe) => ((e.drowsy || 0) > 0 && !e.f.boss ? STATUS.drowsy.dm! : 1);
 
 /* Wet enemies slide further, bosses are too heavy for that */
-const slide = (e, src) => (e.wet > 0 && !e.f.boss && src !== STATUS.wet.by ? STATUS.wet.slide : 1);
+const slide = (e: Foe, src: string) =>
+  (e.wet || 0) > 0 && !e.f.boss && src !== STATUS.wet.by ? STATUS.wet.slide! : 1;
 
 /* Does the hit bounce off? The shield of the tax auditor only stops the player's weapons, and those come from where
    they push away from. The works council saves everyone near them once, no matter from what. */
-function bounces(e, src, kx, ky) {
-  if (e.shield !== undefined && WEAP[src] && !AUDIT.through.includes(src))
+function bounces(e: Foe, src: string, kx: number, ky: number) {
+  if (e.shield !== undefined && WEAP[src as WeaponId] && !AUDIT.through.includes(src as WeaponId))
     return shielded(e, kx || ky ? atan2(-ky, -kx) : atan2(game.p.y - e.y, game.p.x - e.x));
-  if (!(e.covered > 0) || e.spared) return false;
+  if (!((e.covered || 0) > 0) || e.spared) return false;
   return (e.spared = true);
 }
 
-export function hit(e, d, src, kx = 0, ky = 0) {
+export function hit(e: Foe, d: number, src: string, kx = 0, ky = 0) {
   /* the pneumatic tube is out of reach in the floor */
-  if (e.dead || e.under > 0) return;
+  if (e.dead || (e.under || 0) > 0) return;
   if (e.head) {
     e.fl = 0.09;
     hit(e.head, d * QUEUE.share, src);
@@ -228,14 +231,14 @@ export function hit(e, d, src, kx = 0, ky = 0) {
     return;
   }
   d *= mulD();
-  if (e.f.boss && WEAP[src]) d *= bossFactor();
-  if (e.hp >= e.mh && WEAP[src]) d *= freshFactor();
+  if (e.f.boss && WEAP[src as WeaponId]) d *= bossFactor();
+  if (e.hp >= e.mh && WEAP[src as WeaponId]) d *= freshFactor();
   /* The board protects every member who does not have the floor */
   if (e.guarded) d *= BOARD.guard;
-  if (e.tired > 0) d *= DOG.tired.dm;
+  if ((e.tired || 0) > 0) d *= DOG.tired.dm;
   const weak = weakTo(e, src);
   if (weak) d *= WEAK_POINT;
-  const cr = random() * 100 < critChance() + (e.marked > 0 ? STATUS.marked.crit : 0);
+  const cr = random() * 100 < critChance() + ((e.marked || 0) > 0 ? STATUS.marked.crit! : 0);
   if (cr) d *= critDamage() / 100;
   /* The boss gets out of the company car before anyone can defeat him, and the consultants part first */
   const keep =
@@ -249,7 +252,7 @@ export function hit(e, d, src, kx = 0, ky = 0) {
   if (e.k === 'update') e.load = max(0, (e.load || 0) - (d / e.mh) * 1.5);
   e.fl = 0.09;
   game.dealt[src] = (game.dealt[src] || 0) + d;
-  const kr = (e.f.boss ? 0.05 : 1) * (WEAP[src] ? pushFactor() : 1) * slide(e, src);
+  const kr = (e.f.boss ? 0.05 : 1) * (WEAP[src as WeaponId] ? pushFactor() : 1) * slide(e, src);
   e.kx += kx * kr;
   e.ky += ky * kr;
   if (d >= 1)
@@ -266,11 +269,11 @@ export function hit(e, d, src, kx = 0, ky = 0) {
 
 /* Returns the new clip, or nothing if there are so many that another one takes its value.
    safe: given back by a thief, no other thief can steal and double it again */
-export function gem(x, y, v, safe = false) {
+export function gem(x: number, y: number, v: number, safe = false) {
   if (game.gems.length > 300) {
     /* only clips have a value, sandwiches, magnets and parcels don't */
     const clips = game.gems.filter((q) => q.v && !q.dead);
-    if (clips.length) pick(clips).v += v;
+    if (clips.length) pick(clips).v! += v;
     return;
   }
   const q = {
@@ -287,10 +290,11 @@ export function gem(x, y, v, safe = false) {
 }
 
 /* Puddle on the floor: soup or dishwater (water), both equally slippery, t is its duration in seconds */
-export const puddle = (x, y, r, t, water = false) => game.soup.push({ x, y, r, t, n: t, water });
+export const puddle = (x: number, y: number, r: number, t: number, water = false) =>
+  game.soup.push({ x, y, r, t, n: t, water });
 
 /* All guests leave together with the head of the queue */
-const disband = (e) => {
+const disband = (e: Foe) => {
   for (const o of e.guests || []) {
     if (o.dead) continue;
     o.dead = 1;
@@ -301,7 +305,7 @@ const disband = (e) => {
 /* With stress a second boss may still be around, the display then shows that one */
 const otherBoss = () => game.foes.find((o) => o.f.boss && !o.f.part && !o.dead) || null;
 
-function die(e) {
+function die(e: Foe) {
   e.dead = 1;
   /* The boss is only defeated with the second consultant */
   const partner = e.firm?.members.find((o) => !o.dead);
@@ -319,15 +323,15 @@ function die(e) {
     if (game.T < CLOSING) game.countedKills++;
     game.killTimes.push(game.T);
     if (game.killTimes.length > RUSH_KILLS) game.killTimes.shift();
-    if (game.killTimes.length === RUSH_KILLS && game.T - game.killTimes[0] <= 60) earn('rush');
+    if (game.killTimes.length === RUSH_KILLS && game.T - game.killTimes[0]! <= 60) earn('rush');
   }
   /* the guard dog gets a bone and trots off, away from the player */
   if (e.k === 'dog') game.strays.push({ x: e.x, y: e.y + e.r, dir: e.x < game.p.x ? -1 : 1, t: 0 });
   shatter(e, e.k === 'dog' ? 14 : e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
   if (e.role === 'xls')
     for (let i = 0, a = rnd(0, TAU); i < 5; i++) {
-      shoot(e.f.shot, e.x, e.y, a + (i / 5) * TAU, 190, 7 * vigor(e));
-      game.bad[game.bad.length - 1].t = 1.25;
+      shoot(e.f.shot!, e.x, e.y, a + (i / 5) * TAU, 190, 7 * vigor(e));
+      game.bad[game.bad.length - 1]!.t = 1.25;
     }
   if (e.f.parts)
     for (let i = 0; i < 3; i++) spawn(e.f.parts, e.x + rnd(-16, 16), e.y + rnd(-16, 16), e.by);
@@ -347,11 +351,11 @@ function die(e) {
     const own = Object.keys(ACHIEVEMENTS).find((k) => ACHIEVEMENTS[k].boss === e.k);
     if (own) earn(own);
     /* On every floor someone else stands in for the bosses of the office */
-    const role = bossRole(e.board ? e.board.members[0].k : e.k);
+    const role = bossRole(e.board ? e.board.members[0]!.k : e.k);
     if (role === 'printer' && e.hits === game.p.hits) earn('paperless');
     /* The paper shredder never keeps any XP */
     for (const { v, safe } of e.belly || [])
-      gem(e.x + rnd(-110, 110), e.y + rnd(-110, 110), v, safe);
+      gem(e.x + rnd(-110, 110), e.y + rnd(-110, 110), v!, safe);
     sfx('boom');
     game.shake = 14;
     flare('bang', e.x, e.y, 0.8);
@@ -360,7 +364,7 @@ function die(e) {
     if (game.boss === e) game.boss = next || otherBoss();
     for (let i = 0; i < 10; i++) gem(e.x + rnd(-60, 60), e.y + rnd(-60, 60), e.f.xp / 10);
     if (next) return;
-    /* what it leaves behind is collected in src/game/materials.js */
+    /* what it leaves behind is collected in src/game/materials.ts */
     if (!game.won) game.fallen.push({ role, x: e.x, y: e.y });
     game.gems.push({ x: e.x, y: e.y, k: 'parcel', t: 0, go: 0 });
     game.bad = [];
@@ -426,7 +430,7 @@ function die(e) {
   }
 }
 
-export function hurt(d) {
+export function hurt(d: number) {
   if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
   if (game.marathon) d *= 1 + MARATHON.rise * game.marathon.beaten;
   d *= armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm');
@@ -452,6 +456,6 @@ export function hurt(d) {
   }
 }
 
-export function shoot(k, x, y, a, v, dm) {
+export function shoot(k: string, x: number, y: number, a: number, v: number, dm: number) {
   game.bad.push({ k, x, y, vx: cos(a) * v, vy: sin(a) * v, dm, t: 5, rot: 0 });
 }

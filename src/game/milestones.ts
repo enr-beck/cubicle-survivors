@@ -5,9 +5,10 @@ import { STAKES } from '../data/goals.ts';
 import { VARIANTS, WEAP } from '../data/weapons.ts';
 import { S } from '../save.ts';
 import { game } from '../state.ts';
-import { foesOf } from './defeated.js';
-import { earn } from './messages.js';
-import { countsAsRun } from './statistics.js';
+import { foesOf } from './defeated.ts';
+import { earn } from './messages.ts';
+import { countsAsRun } from './statistics.ts';
+import type { AchievementId, CurrentGoal, Foe, VariantId, WeaponId } from '../types.ts';
 
 /* Every enemy and boss of the overview once, no matter on which floor each was defeated */
 const everyone = () =>
@@ -25,20 +26,24 @@ const PROGRESS = {
     return [known.filter(Boolean).length, known.length];
   },
   dailyregular: () => [S.shifts.length, DAILY_SHIFTS],
-};
-export const progress = (k) => PROGRESS[k]?.() || null;
-const earnIfReached = (k) => {
-  const [n, needed] = progress(k);
+} satisfies Partial<Record<AchievementId, () => number[]>> as Record<
+  'resume' | 'everyone' | 'dailyregular',
+  () => [number, number]
+>;
+export const progress = (k: AchievementId) =>
+  (PROGRESS as Partial<Record<AchievementId, () => [number, number]>>)[k]?.() || null;
+const earnIfReached = (k: keyof typeof PROGRESS) => {
+  const [n, needed] = PROGRESS[k]();
   if (n >= needed) earn(k);
 };
 
-export function recordPromotion(weapon) {
+export function recordPromotion(weapon: WeaponId) {
   if (!S.promoted.includes(weapon)) S.promoted.push(weapon);
   earnIfReached('resume');
 }
 
 /* The moment a final boss falls, before healing and experience change anything. e: the boss */
-export function finalBossDefeated(e, wins) {
+export function finalBossDefeated(e: Foe, wins: boolean) {
   const { p } = game;
   if (e.rolled === p.rolled) earn('noroll');
   if (wins && p.hp > 0 && p.hp <= CLOSE_CALL) earn('closecall');
@@ -50,13 +55,15 @@ export function checkWin() {
     weapon = game.character.w;
   if (!Object.values(p.w).some((level) => level > 5)) earn('ownsteam');
   if (!Object.keys(p.p).length) earn('minimalist');
-  for (const k in ACHIEVEMENTS) if (stress >= ACHIEVEMENTS[k].stress) earn(k);
+  for (const k of Object.keys(ACHIEVEMENTS))
+    if (stress >= (ACHIEVEMENTS[k].stress ?? Infinity)) earn(k);
   if (variant && !S.variantWins.includes(variant)) S.variantWins.push(variant);
-  if (Object.keys(VARIANTS[weapon]).every((id) => S.variantWins.includes(id))) earn('tinkerer');
+  if ((Object.keys(VARIANTS[weapon]) as VariantId[]).every((id) => S.variantWins.includes(id)))
+    earn('tinkerer');
 }
 
 /* Every end of a run. goal: the performance target that was just settled, if there was one */
-export function checkEnd(win, goal) {
+export function checkEnd(win: boolean, goal: CurrentGoal | null) {
   if (goal?.status === 'done' && goal.stake === STAKES.at(-1)) earn('ambitious');
   earnIfReached('everyone');
   if (!game.dailyRun || !countsAsRun(win)) return;

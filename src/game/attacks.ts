@@ -13,26 +13,28 @@ import {
   extraShots,
   game,
 } from '../state.ts';
-import { variantOf, weaponLevel, weaponPause } from './variants.js';
-import { dazzles, mugReach, nthUse, special, swing } from './specials.js';
-import { solid } from './map.js';
-import { near, target, hit } from './combat.js';
-import { afflict } from './status.js';
-import { throwNote, untagged } from './sticky.js';
-import { blow } from './fan.js';
-import { huntDucks } from './duck.js';
-import { paintTrail } from './paint.js';
-import { swingMop } from './mop.js';
-import { throwBell } from './bell.js';
-import { throwSyringes } from './syringe.js';
-import { shine } from './flashlight.js';
-import { muzzleFlash } from './debris.js';
+import { variantOf, weaponLevel, weaponPause } from './variants.ts';
+import { dazzles, mugReach, nthUse, special, swing } from './specials.ts';
+import { solid } from './map.ts';
+import { near, target, hit } from './combat.ts';
+import { afflict } from './status.ts';
+import { throwNote, untagged } from './sticky.ts';
+import { blow } from './fan.ts';
+import { huntDucks } from './duck.ts';
+import { paintTrail } from './paint.ts';
+import { swingMop } from './mop.ts';
+import { throwBell } from './bell.ts';
+import { throwSyringes } from './syringe.ts';
+import { shine } from './flashlight.ts';
+import { muzzleFlash } from './debris.ts';
+import type { WeaponId } from '../types.ts';
 
-export function fire(dt) {
+export function fire(dt: number) {
   const size = sizeFactor();
   const load = dt * (game.p.watched > 0 ? GAZE.reload : 1);
-  for (const k in game.p.w) {
-    const L = game.p.w[k] - 1,
+  for (const id in game.p.w) {
+    const k = id as WeaponId,
+      L = game.p.w[k]! - 1,
       s = weaponLevel(k, L + 1),
       variant = variantOf(k),
       evo = L === 5,
@@ -221,7 +223,7 @@ export function fire(dt) {
         game.bands.push({
           x: game.p.x,
           y: game.p.y - 8,
-          e: c[i % c.length],
+          e: c[i % c.length]!,
           d: s[1],
           j: s[2] + fromGear('pierce'),
           h: [],
@@ -257,7 +259,7 @@ export function fire(dt) {
       game.p.cd[k] = weaponPause(k, s[3]) * mulC();
     }
     if (k === 'blaster') {
-      const dart = (a) =>
+      const dart = (a: number) =>
         game.shots.push({
           k: 'dart',
           src: k,
@@ -276,7 +278,7 @@ export function fire(dt) {
           h: [],
         });
       if (evo) {
-        const n = (s[0] + extraShots(k)) * (nthUse(k) ? special(k).times : 1);
+        const n = (s[0] + extraShots(k)) * (nthUse(k) ? special(k)!.times : 1);
         game.p.salvo += 0.37;
         const angles = Array.from({ length: n }, (_, i) => game.p.salvo + (i / n) * TAU);
         angles.forEach(dart);
@@ -285,7 +287,7 @@ export function fire(dt) {
       } else {
         /* The darts of a burst follow each other quickly, each in the current walking direction */
         if (game.p.salvo <= 0)
-          game.p.salvo = (s[0] + extraShots(k)) * (nthUse(k) ? special(k).times : 1);
+          game.p.salvo = (s[0] + extraShots(k)) * (nthUse(k) ? special(k)!.times : 1);
         const e = variant.aims && target(),
           a =
             (e ? atan2(e.y - game.p.y, e.x - game.p.x) : atan2(game.p.dy, game.p.dx)) +
@@ -330,7 +332,7 @@ export function fire(dt) {
         continue;
       }
       for (let i = 0; i < s[0]; i++)
-        throwNote(game.p.x, game.p.y - 8, c.length ? c[i % c.length] : e, {
+        throwNote(game.p.x, game.p.y - 8, c.length ? c[i % c.length]! : e, {
           d: s[1],
           R: s[3] * rangeFactor(),
           spread: evo,
@@ -355,7 +357,7 @@ export function fire(dt) {
           R,
           push: s[4],
           evo,
-          freeze: evo ? special(k)?.evo : nthUse(k) ? special(k).freeze : 0,
+          freeze: evo ? special(k)?.evo : nthUse(k) ? special(k)!.freeze : 0,
         },
       );
       sfx('gust');
@@ -387,7 +389,7 @@ export function fire(dt) {
       }
       /* The first one lands towards the nearest enemy, the others are spread evenly in a circle */
       const a = atan2(e.y - game.p.y, e.x - game.p.x),
-        more = nthUse(k) ? special(k).more : 0;
+        more = nthUse(k) ? special(k)!.more : 0;
       for (let i = 0; i < s[0]; i++)
         throwBell(a + (i / s[0]) * TAU, i ? BELL.throw : hypot(e.x - game.p.x, e.y - game.p.y), {
           d: s[1],
@@ -409,13 +411,13 @@ export function fire(dt) {
         heal: s[4],
         splash: evo,
         size: variant.size,
-        booster: nthUse(k) && special(k),
+        booster: nthUse(k) ? special(k) : null,
       });
       sfx('shot');
       game.p.cd[k] = s[2] * mulC();
     }
     if (k === 'mail') {
-      const wave = (d, wait = 0) =>
+      const wave = (d: number, wait = 0) =>
         game.waves.push({
           x: game.p.x,
           y: game.p.y,
@@ -426,7 +428,7 @@ export function fire(dt) {
           h: new Set(),
         });
       wave(s[1]);
-      if (nthUse(k)) wave(s[1] * special(k).dmg, special(k).wait);
+      if (nthUse(k)) wave(s[1] * special(k)!.dmg, special(k)!.wait);
       game.p.cd[k] = s[2] * mulC();
     }
   }

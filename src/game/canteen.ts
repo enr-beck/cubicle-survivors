@@ -3,10 +3,11 @@ import { TAU, PI, abs, floor, hypot, min, max, sin, cos, atan2, clamp, rnd } fro
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { CS, props } from './map.js';
-import { toSegment } from './executive.js';
-import { near, hit, hurt, shoot, puddle } from './combat.js';
-import { burst } from './debris.js';
+import { CS, props } from './map.ts';
+import { toSegment } from './executive.ts';
+import { near, hit, hurt, shoot, puddle } from './combat.ts';
+import { burst } from './debris.ts';
+import type { Body, Foe, Player, Tray } from '../types.ts';
 
 /* grip: how fast the player changes direction in soup, the smaller, the more slippery.
    Enemies slide straight ahead for at most last seconds, faster by the factor speed. */
@@ -19,13 +20,13 @@ export const LADLE = { r: 80, warn: 1, dm: 18 };
 export const SURF = { v: 190, R: 560, thick: 13, gaps: 4, gap: 0.36, dm: 14 };
 
 /* Puddles are flattened circles */
-const within = (q, x, y) => hypot(x - q.x, (y - q.y) / 0.68) < q.r;
+const within = (q: Body, x: number, y: number) => hypot(x - q.x, (y - q.y) / 0.68) < q.r;
 
 /* Half the width of the skid marks of the company car */
 export const SKID = 30;
 
 /* Is o standing in soup or on skid marks with its feet? Fixed puddles always lie completely within their chunk. */
-export function inSoup(o) {
+export function inSoup(o: Body) {
   const y = o.y + o.r * 0.6,
     { soup } = props(floor(o.x / CS + 0.5), floor(y / CS + 0.5));
   return (
@@ -36,7 +37,7 @@ export function inSoup(o) {
 }
 
 /* Velocity of the player: in soup it only changes slowly, otherwise the target applies immediately. */
-export function glide(p, vx, vy, dt) {
+export function glide(p: Player, vx: number, vy: number, dt: number): [number, number] {
   if (!inSoup(p)) {
     p.glide = null;
     return [vx, vy];
@@ -49,7 +50,7 @@ export function glide(p, vx, vy, dt) {
 }
 
 /* Direction and speed of an enemy in soup */
-export function slip(e, a, v, dt) {
+export function slip(e: Foe, a: number, v: number, dt: number): [number, number] {
   if (!inSoup(e)) {
     e.slip = null;
     return [a, v];
@@ -60,7 +61,7 @@ export function slip(e, a, v, dt) {
 }
 
 /* Where is the tray of lane q? pass counts the trips, dir is the direction. */
-export function trayAt(q) {
+export function trayAt(q: Tray) {
   const t = (game.T + q.ph) / TRAY.every,
     pass = floor(t),
     dir = pass % 2 ? -1 : 1,
@@ -76,7 +77,7 @@ export function trayAt(q) {
   };
 }
 
-function updateTrays(dt) {
+function updateTrays(dt: number) {
   const cx = floor(game.p.x / CS + 0.5),
     cy = floor(game.p.y / CS + 0.5);
   for (let i = -3; i < 3; i++)
@@ -107,7 +108,7 @@ function updateTrays(dt) {
       }
 }
 
-function updateLadles(dt) {
+function updateLadles(dt: number) {
   for (const q of game.ladles) {
     q.t -= dt;
     if (q.t > 0) continue;
@@ -122,13 +123,13 @@ function updateLadles(dt) {
 }
 
 /* Is the direction a inside a gap of the wave? */
-export const inGap = (w, a) => {
+export const inGap = (w: { a: number }, a: number) => {
   const part = TAU / SURF.gaps,
     q = (((a - w.a) % part) + part) % part;
   return min(q, part - q) < SURF.gap;
 };
 
-function updateSurf(dt) {
+function updateSurf(dt: number) {
   for (const w of game.surf) {
     w.r += SURF.v * dt;
     const dx = game.p.x - w.x,
@@ -151,7 +152,7 @@ function updateSurf(dt) {
   game.surf = game.surf.filter((w) => w.r < SURF.R);
 }
 
-export function updateCanteen(dt) {
+export function updateCanteen(dt: number) {
   for (const q of game.soup) q.t -= dt;
   game.soup = game.soup.filter((q) => q.t > 0);
   for (const f of [updateTrays, updateLadles, updateSurf]) {
@@ -161,10 +162,10 @@ export function updateCanteen(dt) {
 }
 
 /* a is the direction to the player. */
-export function cookAttack(e, a, dt) {
+export function cookAttack(e: Foe, a: number, dt: number) {
   /* Ladle strike: several times in a row at the spot where the player is right now */
-  if (e.serve > 0 && (e.next -= dt) <= 0) {
-    e.serve--;
+  if ((e.serve || 0) > 0 && (e.next! -= dt) <= 0) {
+    e.serve!--;
     e.next = 0.55;
     game.ladles.push({ x: game.p.x, y: game.p.y + 8, t: LADLE.warn });
   }

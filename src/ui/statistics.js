@@ -2,7 +2,7 @@
 import { $, clock } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.ts';
-import { statistics } from '../game/statistics.js';
+import { statistics } from '../game/statistics.ts';
 
 const share = ({ rounds, wins }) => texts.percent(Math.round((wins / rounds) * 100));
 

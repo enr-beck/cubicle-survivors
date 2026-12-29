@@ -7,9 +7,9 @@ import { CHARACTERS } from '../data/career.ts';
 import { icon, memento, portrait } from '../graphics/sprites.js';
 import { placeScene } from '../graphics/title.js';
 import { MEMENTOS } from '../data/looks.ts';
-import { ownsMemento } from '../game/looks.js';
-import { agreement } from '../game/goals.js';
-import { currentStress } from '../game/stress.js';
+import { ownsMemento } from '../game/looks.ts';
+import { agreement } from '../game/goals.ts';
+import { currentStress } from '../game/stress.ts';
 import { unread } from '../changelog.js';
 import { showStress } from './stress.js';
 

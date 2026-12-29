@@ -372,9 +372,9 @@ const statuses = {
   drowsy: { by: 'syringe', weapons: ['duck'], last: 3, dm: 0.7 },
 } satisfies Record<string, Status>;
 export const STATUS: Record<keyof typeof statuses, Status> = statuses;
-/* Packing list: at most max weapons stay at home, and at least keep unlocked ones come along, see src/game/packing.js */
+/* Packing list: at most max weapons stay at home, and at least keep unlocked ones come along, see src/game/packing.ts */
 export const PACKING = { max: 3, keep: 6 };
-/* Workshop: variants of the starting weapons, see src/game/variants.js. They play differently but are meant to be
+/* Workshop: variants of the starting weapons, see src/game/variants.ts. They play differently but are meant to be
    as strong as the original. Every id exists only once.
    c: colour of the picture. times: factors for the fields of the weapon, plus: what is added to them.
    The rest is independent of the level. size: factor for how big the weapon is drawn and how far it hits,

@@ -4,20 +4,21 @@ import { SORTER } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { BELT, CS, beltAt, props } from './map.js';
-import { hit, hurt, near, shoot } from './combat.js';
-import { burst } from './debris.js';
+import { BELT, CS, beltAt, props } from './map.ts';
+import { hit, hurt, near, shoot } from './combat.ts';
+import { burst } from './debris.ts';
+import type { Body, Chute, Foe, Lane, Point, Scan } from '../types.ts';
 
 /* Every so many seconds a parcel falls out of a chute, its shadow shows for warn seconds beforehand */
 export const CHUTE = { every: 6, warn: 1.2, r: 40, dm: 8, foeDm: 24 };
 const CARDBOARD = ['#d9a066', '#b57f4a', '#fbf6e9'];
 
 /* The four directions of the belts of the sorting machine */
-export const laneAngles = (q) => [0, 1, 2, 3].map((i) => q.a + (i * PI) / 2);
-export const laneRuns = (q) => q.t < SORTER.lane.last;
+export const laneAngles = (q: Lane) => [0, 1, 2, 3].map((i) => q.a + (i * PI) / 2);
+export const laneRuns = (q: Lane) => q.t < SORTER.lane.last;
 
 /* Angle of the belt that o is standing on, undefined next to the belts */
-function laneAt(q, o) {
+function laneAt(q: Lane, o: Point) {
   const x = o.x - q.x,
     y = o.y - q.y;
   return laneAngles(q).find((a) => {
@@ -30,7 +31,7 @@ function laneAt(q, o) {
 
 /* Belts carry the player and enemies along. The ones of the sorting machine take precedence, both
    together could be faster than the player. */
-export function carry(o, dt) {
+export function carry(o: Body, dt: number) {
   for (const q of game.lanes) {
     const a = laneRuns(q) ? laneAt(q, o) : undefined;
     if (a === undefined) continue;
@@ -42,9 +43,9 @@ export function carry(o, dt) {
 }
 
 /* Seconds until the next parcel falls out of the chute q */
-export const chuteWait = (q) => CHUTE.every - ((game.T + q.ph) % CHUTE.every);
+export const chuteWait = (q: Chute) => CHUTE.every - ((game.T + q.ph) % CHUTE.every);
 
-function updateChutes(dt) {
+function updateChutes(dt: number) {
   const { p } = game,
     cx = floor(p.x / CS + 0.5),
     cy = floor(p.y / CS + 0.5);
@@ -53,7 +54,7 @@ function updateChutes(dt) {
       for (const q of props(cx + i, cy + j).chutes || []) {
         /* landed in this time step */
         if (CHUTE.every - chuteWait(q) >= dt) continue;
-        const distance = (o) => hypot(o.x - q.x, o.y - q.y);
+        const distance = (o: Point) => hypot(o.x - q.x, o.y - q.y);
         burst(q.x, q.y, 9, CARDBOARD);
         if (distance(p) < 420) sfx('thud');
         near(q.x, q.y, CHUTE.r, (e) => {
@@ -66,7 +67,7 @@ function updateChutes(dt) {
       }
 }
 
-function updateLanes(dt) {
+function updateLanes(dt: number) {
   const { lane } = SORTER;
   for (const q of game.lanes) {
     const ran = laneRuns(q);
@@ -77,13 +78,13 @@ function updateLanes(dt) {
     q.next = lane.every;
     for (const a of laneAngles(q)) {
       shoot('express', q.x + cos(a) * 50, q.y + sin(a) * 50, a, lane.v, lane.dm);
-      game.bad.at(-1).t = (lane.length - 50) / lane.v;
+      game.bad.at(-1)!.t = (lane.length - 50) / lane.v;
     }
   }
   game.lanes = game.lanes.filter((q) => q.t > 0);
 }
 
-function updateFragile(dt) {
+function updateFragile(dt: number) {
   const { fragile } = SORTER,
     { p } = game;
   for (const q of game.fragile) {
@@ -105,9 +106,10 @@ function updateFragile(dt) {
 }
 
 /* Where the beam points. During the announcement it waits at the start. */
-export const scanAngle = (q) => q.from + q.dir * SORTER.scan.sweep * max(0, q.t / SORTER.scan.last);
+export const scanAngle = (q: Scan) =>
+  q.from + q.dir * SORTER.scan.sweep * max(0, q.t / SORTER.scan.last);
 
-function updateScan(dt) {
+function updateScan(dt: number) {
   const { scan } = SORTER,
     { p } = game,
     q = game.scan;
@@ -132,7 +134,7 @@ function updateScan(dt) {
 
 /* Seconds until a defeated guard dog is out of sight, and how fast it trots */
 export const STRAY = { last: 5, v: 210 };
-function updateStrays(dt) {
+function updateStrays(dt: number) {
   for (const q of game.strays) {
     q.t += dt;
     q.x += q.dir * STRAY.v * dt;
@@ -140,7 +142,7 @@ function updateStrays(dt) {
   game.strays = game.strays.filter((q) => q.t < STRAY.last);
 }
 
-export function updateMailroom(dt) {
+export function updateMailroom(dt: number) {
   for (const f of [updateStrays, updateChutes, updateLanes, updateFragile, updateScan]) {
     f(dt);
     if (game.state !== 'play') return;
@@ -148,18 +150,18 @@ export function updateMailroom(dt) {
 }
 
 /* a is the direction to the player. Returns false while the machine has to stand still. */
-export function sorterAttack(e, a, dt) {
+export function sorterAttack(e: Foe, a: number, dt: number) {
   const { lane, fragile, scan } = SORTER,
     { p } = game,
-    talk = (text) => {
+    talk = (text: string) => {
       e.say = text;
       e.sayT = 1.8;
     };
-  if (e.serve > 0 && (e.next -= dt) <= 0) {
+  if ((e.serve || 0) > 0 && (e.next! -= dt) <= 0) {
     e.next = fragile.every;
-    e.serve--;
+    e.serve!--;
     /* cross and diagonal cross in turn */
-    game.fragile.push({ x: p.x, y: p.y, t: fragile.warn, a: (e.serve % 2) * (PI / 4) });
+    game.fragile.push({ x: p.x, y: p.y, t: fragile.warn, a: (e.serve! % 2) * (PI / 4) });
   }
   if (e.act <= 0) {
     e.n++;

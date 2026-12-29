@@ -3,7 +3,7 @@ import { ceil, hypot, max } from '../util.ts';
 import { ROLL } from '../data/days.ts';
 import { sfx } from '../sound.js';
 import { game, rollFactor } from '../state.ts';
-import { solid } from './map.js';
+import { solid } from './map.ts';
 
 /* Recharge time in seconds, longer with stress, shorter with soft insoles */
 export const rollPause = () => ROLL.every * rollFactor();
@@ -20,7 +20,7 @@ export const rolledJustNow = () => performance.now() - game.rollPress < 1000;
 
 /* Rolls in the walking direction, when standing still in the last one. The direction is then fixed.
    Soup and slowing enemies have no effect during that time. Returns whether a roll is in progress. */
-export function updateRoll(ix, iy, dt) {
+export function updateRoll(ix: number, iy: number, dt: number) {
   const { p } = game;
   p.rollWait = max(0, p.rollWait - dt);
   if (p.rollStart) {

@@ -3,17 +3,19 @@ import { TAU, abs, atan2, cos, hypot, min, sin } from '../util.ts';
 import { DUCK } from '../data/weapons.ts';
 import { game, mulC, rangeFactor } from '../state.ts';
 import { sfx } from '../sound.js';
-import { hit, near, shielded } from './combat.js';
-import { nthUse, special } from './specials.js';
+import { hit, near, shielded } from './combat.ts';
+import { nthUse, special } from './specials.ts';
+import type { Duck, Foe, WeaponValues } from '../types.ts';
 
 /* Nearest enemy to the duck that is close enough to the player. Those another duck is after and those who would only
    be hit on the shield come last. */
-function prey(q) {
+function prey(q: Duck) {
   const taken = new Set(game.ducks.filter((o) => o !== q).map((o) => o.e));
-  let best = null,
+  let best: Foe | null = null,
     least = Infinity;
   for (const e of game.foes) {
-    if (e.dead || e.under > 0 || hypot(e.x - game.p.x, e.y - game.p.y) > DUCK.range) continue;
+    if (e.dead || (e.under || 0) > 0 || hypot(e.x - game.p.x, e.y - game.p.y) > DUCK.range)
+      continue;
     const d =
       hypot(e.x - q.x, e.y - q.y) +
       (taken.has(e) ? DUCK.range : 0) +
@@ -23,10 +25,10 @@ function prey(q) {
   return best;
 }
 
-const lost = (e) =>
-  !e || e.dead || e.under > 0 || hypot(e.x - game.p.x, e.y - game.p.y) > DUCK.range + 60;
+const lost = (e: Foe | null) =>
+  !e || e.dead || (e.under || 0) > 0 || hypot(e.x - game.p.x, e.y - game.p.y) > DUCK.range + 60;
 
-function squeak(q, d, R) {
+function squeak(q: Duck, d: number, R: number) {
   q.quack = DUCK.quack;
   q.R = R;
   near(q.x, q.y, R, (e) => {
@@ -39,7 +41,12 @@ function squeak(q, d, R) {
 
 /* load: time that counts for recharging, it runs more slowly while being watched. fast and size: of the variant.
    Ducks hop over furniture, otherwise they would get stuck in the narrow aisles. */
-export function huntDucks(dt, load, [count, d, cd, reach], { evo, fast = 1, size = 1 }) {
+export function huntDucks(
+  dt: number,
+  load: number,
+  [count, d, cd, reach]: WeaponValues,
+  { evo, fast = 1, size = 1 }: { evo: boolean; fast?: number; size?: number },
+) {
   const { p, ducks } = game;
   while (ducks.length < count)
     ducks.push({ x: p.x, y: p.y, cd: 0.3, look: 0, quack: 0, walk: 0, fx: 1, e: null });
@@ -73,7 +80,7 @@ export function huntDucks(dt, load, [count, d, cd, reach], { evo, fast = 1, size
       if (abs(x) > 4) q.fx = x < 0 ? -1 : 1;
     } else if (!q.e) q.walk = 0;
     if (!q.e || q.cd > 0 || hypot(q.e.x - q.x, q.e.y - q.y) > gap + 6) return;
-    squeak(q, d, reach * rangeFactor() * (nthUse('duck') ? special('duck').reach : 1));
+    squeak(q, d, reach * rangeFactor() * (nthUse('duck') ? special('duck')!.reach : 1));
     q.cd = cd * mulC();
     q.e = null;
     loud = true;

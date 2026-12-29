@@ -3,10 +3,10 @@
 import { TAU, sin, cos, min, max, exp, abs, floor, hypot, ceil } from '../util.ts';
 import { g, calm, cam, shaking, W, Z } from '../canvas.ts';
 import { game } from '../state.ts';
-import { hasGoldenShots } from '../game/looks.js';
+import { hasGoldenShots } from '../game/looks.ts';
 import { putPiece } from './sprites.js';
 import { allEffects, someEffects } from './level.js';
-import { LAMPS } from '../game/map.js';
+import { LAMPS } from '../game/map.ts';
 import { daylight, drawSun } from './daylight.js';
 
 const canvas = (w, h) => {

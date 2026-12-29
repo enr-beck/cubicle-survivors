@@ -3,14 +3,15 @@ import { S } from '../save.ts';
 import { game, shop } from '../state.ts';
 import { DAY_TYPES, PLACES, STRESS } from '../data/days.ts';
 import { TEAM, UPGRADES } from '../data/career.ts';
-import { MARATHON_BOSSES } from './schedule.js';
+import { MARATHON_BOSSES } from './schedule.ts';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.ts';
+import type { Round } from '../types.ts';
 
 /* Quitting shortly after the start just means a change of mind. Quitting later counts as a loss. */
-export const countsAsRun = (win) => win || game.p.hp <= 0 || game.T >= MIN_TIME;
+export const countsAsRun = (win: boolean) => win || game.p.hp <= 0 || game.T >= MIN_TIME;
 
 /* Counts a run only once, at its first end: overtime after a win no longer changes anything. */
-export function recordRound(win) {
+export function recordRound(win: boolean) {
   if (game.recorded) return;
   game.recorded = true;
   if (!countsAsRun(win)) return;
@@ -27,10 +28,13 @@ export function recordRound(win) {
   S.rounds = S.rounds.slice(-ROUND_LIMIT);
 }
 
-const count = (rounds) => ({ rounds: rounds.length, wins: rounds.filter((r) => r.won).length });
+const count = (rounds: Round[]) => ({
+  rounds: rounds.length,
+  wins: rounds.filter((r) => r.won).length,
+});
 
 /* Runs and wins per value of key, in the order of values. Whatever has never occurred is left out. */
-const countBy = (rounds, values, key) =>
+const countBy = <K>(rounds: Round[], values: readonly K[], key: (r: Round) => K | undefined) =>
   values.map((k) => ({ k, ...count(rounds.filter((r) => key(r) === k)) })).filter((o) => o.rounds);
 
 /* The daily shift is counted separately: upgrades do not apply there, but all weapons are included. */
@@ -51,7 +55,7 @@ export function statistics() {
 
 /* Remembers the best marathon: more bosses count first, then the time for all of them. Returns whether it is new. */
 export function recordMarathon() {
-  const { beaten } = game.marathon,
+  const { beaten } = game.marathon!,
     best = S.marathon;
   if (
     !beaten ||

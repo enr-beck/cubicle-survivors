@@ -4,13 +4,14 @@ import { EVENT } from '../data/days.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game, mealFactor } from '../state.ts';
-import { solid } from './map.js';
-import { bossAt } from './schedule.js';
-import { say, earn } from './messages.js';
-import { near, txt } from './combat.js';
-import { burst } from './debris.js';
+import { solid } from './map.ts';
+import { bossAt } from './schedule.ts';
+import { say, earn } from './messages.ts';
+import { near, txt } from './combat.ts';
+import { burst } from './debris.ts';
+import type { Body, EventId } from '../types.ts';
 
-export function event(k) {
+export function event(k?: EventId) {
   if (!k) {
     const q = floor(game.T / 60) + 1;
     if (
@@ -34,13 +35,13 @@ export function event(k) {
       game.evT = 1;
       return;
     }
-    k = game.bag.splice(i, 1)[0];
+    k = game.bag.splice(i, 1)[0]!;
   }
   const o = EVENT[k];
   game.evT = 55 + 20 * game.eventRandom();
   say(texts.events[k].text);
   if (k === 'cake') {
-    const q = { r: 60 };
+    const q = { r: 60 } as Body;
     let n = 0;
     do {
       const a = rnd(0, TAU),
@@ -56,7 +57,7 @@ export function event(k) {
   }
 }
 
-export function events(dt) {
+export function events(dt: number) {
   game.evT -= dt;
   if (game.evT <= 0 && !game.ev && !game.cake) event();
   if (game.ev) {
@@ -71,8 +72,9 @@ export function events(dt) {
   }
   if (game.cake) {
     let n = 0;
+    const { cake } = game;
     near(game.cake.x, game.cake.y, 20, (e) => {
-      if (!e.f.boss && hypot(e.x - game.cake.x, e.y - game.cake.y) < 75) n++;
+      if (!e.f.boss && hypot(e.x - cake.x, e.y - cake.y) < 75) n++;
     });
     game.cake.hp -= min(4, n * 0.5) * dt;
     if (n) game.cake.foe = 1;

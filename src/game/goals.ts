@@ -4,22 +4,24 @@ import { clock, min } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
 import { S, save } from '../save.ts';
 import { game, gearSlots, weaponLimit } from '../state.ts';
-import { say } from './messages.js';
+import { say } from './messages.ts';
+import type { Character, CharacterId, DayType, GoalId } from '../types.ts';
 
-const count = {
+const count: Partial<Record<GoalId, () => number>> &
+  Record<'weapons' | 'gear' | 'promotions', () => number> = {
   weapons: () => Object.keys(game.p.w).length,
   /* every level counts, the same piece twice is two */
   gear: () => Object.values(game.p.p).reduce((sum, level) => sum + level, 0),
   promotions: () => Object.values(game.p.w).filter((level) => level > 5).length,
 };
 /* How often gear may be chosen next to this many weapons. A single weapon is hard enough, so gear is free then. */
-export const gearNextTo = (weapons) => (weapons > 1 ? GOALS.weapons.gear : Infinity);
+export const gearNextTo = (weapons: number) => (weapons > 1 ? GOALS.weapons.gear! : Infinity);
 /* When a target can no longer be hit */
 const broken = {
-  weapons: (limit) => count.weapons() > limit || count.gear() > gearNextTo(limit),
-  gear: (limit) => count.gear() > limit,
-  health: (limit) => game.p.hp < game.p.mh * limit,
-  early: (limit) => game.T >= limit,
+  weapons: (limit: number) => count.weapons() > limit || count.gear() > gearNextTo(limit),
+  gear: (limit: number) => count.gear() > limit,
+  health: (limit: number) => game.p.hp < game.p.mh * limit,
+  early: (limit: number) => game.T >= limit,
   promotions: () => false,
 };
 
@@ -28,14 +30,14 @@ export const agreement = () => (S.goal && S.money >= S.goal.stake ? S.goal : nul
 
 /* Every promotion needs its gear. Whoever carries less of it also has to promote fewer weapons, and nobody can
    promote more than fit. Few weapons are only a challenge if there is room for more. */
-export function goalLimit(k, character = game.character, day = game.day) {
+export function goalLimit(k: GoalId, character = game.character, day = game.day) {
   const { limit } = GOALS[k],
     weapons = weaponLimit(character, day);
   if (k === 'promotions') return min(limit, gearSlots(character), weapons);
   return k === 'weapons' ? min(limit, weapons - 1) : limit;
 }
 
-export function goalText(k, character, day) {
+export function goalText(k: GoalId, character?: Character, day?: DayType) {
   const limit = goalLimit(k, character, day);
   return texts.goals[k].text(
     k === 'health' ? texts.percent(limit * 100) : k === 'early' ? clock(limit) : limit,
@@ -67,7 +69,7 @@ export function checkGoal() {
 }
 
 /* Settles at the first end of the run and returns the target, after that nothing. */
-export function settleGoal(win) {
+export function settleGoal(win: boolean) {
   const { goal } = game;
   if (!goal || goal.settled) return null;
   goal.settled = true;
@@ -79,11 +81,11 @@ export function settleGoal(win) {
 }
 
 /* How many so far and how many are allowed or needed, weapons and gear together if both are limited */
-function progress(k) {
+function progress(k: GoalId): [number, number] {
   const limit = goalLimit(k);
   return k === 'weapons' && limit > 1
     ? [count.weapons() + count.gear(), limit + gearNextTo(limit)]
-    : [count[k](), limit];
+    : [count[k]!(), limit];
 }
 
 /* Progress for the pause menu and the selection when levelling up, empty without an active target */

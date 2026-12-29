@@ -7,8 +7,8 @@ import { texts, formatNumber } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';
 import { game, pl, fromGear, mulD, extraShots } from '../state.ts';
 import { bonusList, statusHints, traitList } from './traits.js';
-import { variantId, weaponLevel } from '../game/variants.js';
-import { weaponTint } from '../game/looks.js';
+import { variantId, weaponLevel } from '../game/variants.ts';
+import { weaponTint } from '../game/looks.ts';
 import { currentBonuses, explainStat, statTable } from './stats.js';
 import { weaponName, weaponRows } from './weapon-stats.js';
 

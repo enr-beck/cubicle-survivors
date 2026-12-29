@@ -7,9 +7,9 @@ import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { NEARBY, STATUS } from '../data/weapons.ts';
 import { foeSpeedFactor, game } from '../state.ts';
-import { solid } from './map.js';
-import { boardMove } from './board.js';
-import { cookAttack, slip } from './canteen.js';
+import { solid } from './map.ts';
+import { boardMove } from './board.ts';
+import { cookAttack, slip } from './canteen.ts';
 import {
   bounceRacer,
   closeOff,
@@ -21,32 +21,33 @@ import {
   sneeze,
   turnShield,
   watch,
-} from './colleagues.js';
+} from './colleagues.ts';
 import {
   dishwasherAttack,
   guestStep,
   queueFollow,
   queueMove,
   vendingAttack,
-} from './canteen-bosses.js';
-import { carry, sorterAttack } from './mailroom.js';
-import { companyCarMove } from './carpark.js';
-import { attendantAttack, paystationAttack, wreckerAttack } from './carpark-bosses.js';
-import { archivistAttack } from './archive.js';
-import { mothMove, privacyAttack, rollshelfAttack } from './archive-bosses.js';
-import { marbleFactor, revolve } from './executive.js';
-import { dogMove, forkliftMove, tubeAttack } from './mailroom-bosses.js';
-import { consultancyMove, golfMove, shredderAttack } from './executive-bosses.js';
-import { appraisalAttack, coffeeAttack } from './office-bosses.js';
-import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.js';
-import { FADE, frozen } from './fan.js';
-import { heard } from './bell.js';
-import { near, rim, spawn, hit, hurt, shoot, vigor } from './combat.js';
-import { burst } from './debris.js';
+} from './canteen-bosses.ts';
+import { carry, sorterAttack } from './mailroom.ts';
+import { companyCarMove } from './carpark.ts';
+import { attendantAttack, paystationAttack, wreckerAttack } from './carpark-bosses.ts';
+import { archivistAttack } from './archive.ts';
+import { mothMove, privacyAttack, rollshelfAttack } from './archive-bosses.ts';
+import { marbleFactor, revolve } from './executive.ts';
+import { dogMove, forkliftMove, tubeAttack } from './mailroom-bosses.ts';
+import { consultancyMove, golfMove, shredderAttack } from './executive-bosses.ts';
+import { appraisalAttack, coffeeAttack } from './office-bosses.ts';
+import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.ts';
+import { FADE, frozen } from './fan.ts';
+import { heard } from './bell.ts';
+import { near, rim, spawn, hit, hurt, shoot, vigor } from './combat.ts';
+import { burst } from './debris.ts';
+import type { Block, Foe, Furniture, Gem } from '../types.ts';
 
 /* Where the thief runs: to the nearest experience on the floor, with loot away from the player.
    They stay within sight and keep the loot until they are defeated. */
-function thiefGoal(e, d, dt) {
+function thiefGoal(e: Foe, d: number, dt: number) {
   const { p } = game,
     [A, B] = field();
   if (e.loot.length && d < THEFT.shy) e.flee = 2.5;
@@ -56,7 +57,7 @@ function thiefGoal(e, d, dt) {
     return { x: 2 * e.x - p.x, y: 2 * e.y - p.y };
   }
   if (e.loot.length >= THEFT.max) return p;
-  let b = null,
+  let b: Gem | null = null,
     bd = 600;
   for (const q of game.gems) {
     if (!q.v || q.go || q.safe || q.dead || q === e.skip) continue;
@@ -69,7 +70,7 @@ function thiefGoal(e, d, dt) {
   if (!b) return p;
   if (bd < e.r + 14) {
     b.dead = 1;
-    e.loot.push(b.v);
+    e.loot.push(b.v!);
     e.say = texts.theft;
     e.sayT = 1.2;
     sfx('steal');
@@ -78,15 +79,15 @@ function thiefGoal(e, d, dt) {
   if (b !== e.aim) {
     e.aim = b;
     e.chase = 0;
-  } else if ((e.chase += dt) > 6) e.skip = b;
+  } else if ((e.chase! += dt) > 6) e.skip = b;
   return b;
 }
 
 /* The copier targets an enemy nearby and shortly afterwards puts a copy next to it. */
-function copy(e) {
-  const inRange = (o) => !o.dead && hypot(o.x - e.x, o.y - e.y) < COPY.range;
+function copy(e: Foe) {
+  const inRange = (o: Foe) => !o.dead && hypot(o.x - e.x, o.y - e.y) < COPY.range;
   if (e.aim) {
-    const o = e.aim;
+    const o = e.aim as Foe;
     e.aim = null;
     e.act = COPY.every;
     if (!inRange(o)) return;
@@ -104,7 +105,7 @@ function copy(e) {
 
 /* The virus mail lies still. If the player gets too close, it is triggered and hits everyone around.
    Destroying it beforehand defuses it. */
-function virus(e, d, dt) {
+function virus(e: Foe, d: number, dt: number) {
   if (e.fuse === undefined) {
     if (d < VIRUS.near) {
       e.fuse = VIRUS.warn;
@@ -126,7 +127,7 @@ function virus(e, d, dt) {
   if (d < VIRUS.r + game.p.r) hurt(e.f.dm * vigor(e) * (1 + game.T / 600));
 }
 
-export function brain(e, dt) {
+export function brain(e: Foe, dt: number) {
   if (e.head) {
     guestStep(e, dt);
     return;
@@ -142,14 +143,14 @@ export function brain(e, dt) {
   const goal = e.role === 'thief' ? thiefGoal(e, d, dt) : game.p;
   let a = atan2(goal.y - e.y, goal.x - e.x),
     v = e.v;
-  const dazzled = e.dazzled > 0 && !e.f.boss;
+  const dazzled = (e.dazzled || 0) > 0 && !e.f.boss;
   if (!dazzled) e.act -= dt;
   e.t += dt;
   if (e.role === 'phone') {
     if (d < 220) v = d < 150 ? -v * 0.7 : 0;
     if (e.act <= 0 && d < 420) {
       e.act = 3.2;
-      shoot(e.f.shot, e.x, e.y - 10, a, 165, 9 * vigor(e));
+      shoot(e.f.shot!, e.x, e.y - 10, a, 165, 9 * vigor(e));
     }
   }
   if (e.role === 'mail') a += sin(e.t * 4) * 0.5;
@@ -163,7 +164,7 @@ export function brain(e, dt) {
     if (d < 62) v = 0;
     if (d < 130) {
       game.p.slow = 0.12;
-      if (!(e.sayT > 0)) {
+      if (!((e.sayT || 0) > 0)) {
         e.say = pick(texts.chatter);
         e.sayT = 2.4;
       }
@@ -195,11 +196,11 @@ export function brain(e, dt) {
     closeOff(e, d);
   }
   if (e.role === 'queuejumper') jumpQueue(e, a, d);
-  if (e.covered > 0) e.covered -= dt;
-  if (e.blocked > 0) e.blocked -= dt;
+  if ((e.covered || 0) > 0) e.covered! -= dt;
+  if ((e.blocked || 0) > 0) e.blocked! -= dt;
   if (d < NEARBY && !e.f.boss) v *= foeSpeedFactor();
-  if (e.haste > 0) {
-    e.haste -= dt;
+  if ((e.haste || 0) > 0) {
+    e.haste! -= dt;
     v *= 1.35;
   }
   if (!e.f.boss) {
@@ -227,11 +228,11 @@ export function brain(e, dt) {
       v = hypot(bell.x - e.x, bell.y - e.y) < e.r + 12 ? 0 : e.v;
     }
   }
-  if (e.confused > 0 && !e.f.boss) {
-    a = e.stray + sin(e.t * 9) * 0.7;
+  if ((e.confused || 0) > 0 && !e.f.boss) {
+    a = e.stray! + sin(e.t * 9) * 0.7;
     v = abs(e.v) * 0.6;
   }
-  if (dazzled) v *= STATUS.dazzled.slow;
+  if (dazzled) v *= STATUS.dazzled.slow!;
   if (e.role === 'sneezer' && sneeze(e, atan2(dy, dx), d)) v = 0;
   if (e.role === 'racer') [a, v] = race(e, a, v, d, dt);
   if (e.flee > 0) v = min(v * 1.25, game.p.v * THEFT.speed);
@@ -324,7 +325,7 @@ export function brain(e, dt) {
     }
     e.act = 2.5;
   }
-  if (e.sayT > 0) e.sayT -= dt;
+  if ((e.sayT || 0) > 0) e.sayT! -= dt;
   if (e.tele > 0) {
     e.tele -= dt;
     v = 0;
@@ -332,7 +333,7 @@ export function brain(e, dt) {
   }
   if (e.dash > 0) {
     e.dash -= dt;
-    a = e.ang;
+    a = e.ang!;
     v = 520;
     if (e.role === 'queuejumper') shove(e);
   }
@@ -340,8 +341,7 @@ export function brain(e, dt) {
     e.turn -= dt;
     if (e.detour == null) a += e.side * 1.25;
     else if (abs(e.detour - e.x) < 6) {
-      const left = e.past - e.y;
-      if (e.past !== undefined && left * e.way > 0) a = (e.way * PI) / 2;
+      if (e.past !== undefined && (e.past - e.y) * e.way! > 0) a = (e.way! * PI) / 2;
       else {
         e.turn = 0;
         e.detour = null;
@@ -365,7 +365,7 @@ export function brain(e, dt) {
   e.fl -= dt;
   e.cup -= dt;
   /* nobody pushes whoever is charging or racing off their line */
-  if (!e.f.boss && !(e.dash > 0 || e.race > 0))
+  if (!e.f.boss && !(e.dash > 0 || (typeof e.race === 'number' && e.race > 0)))
     near(e.x, e.y, e.r - 30, (o) => {
       if (o === e || o.f.boss) return;
       const x = e.x - o.x,
@@ -381,8 +381,8 @@ export function brain(e, dt) {
     });
   if (!e.f.fly && !e.f.boss) {
     const { x, y } = e,
-      q = solid(e);
-    if (q && e.race > 0) bounceRacer(e, e.x - x, e.y - y);
+      q: (Partial<Pick<Furniture, 'wide' | 'narrow'>> & Block) | null = solid(e);
+    if (q && typeof e.race === 'number' && e.race > 0) bounceRacer(e, e.x - x, e.y - y);
     else if (q && e.turn <= 0) {
       if (!q.wide) e.turn = 0.45;
       else if (abs(e.x - q.x) < q.w) {
@@ -402,7 +402,7 @@ export function brain(e, dt) {
     }
   }
   /* the virus mail only does damage through its explosion */
-  if (e.role !== 'virus' && !(e.under > 0) && d < e.r + game.p.r - 2)
+  if (e.role !== 'virus' && !((e.under || 0) > 0) && d < e.r + game.p.r - 2)
     hurt(e.f.dm * (e.elite ? ELITE.dm : 1) * vigor(e) * (1 + game.T / 600));
   if (e.k === 'queue') queueFollow(e);
   const [A, B] = field();

@@ -3,9 +3,10 @@
 import { PI, atan2, cos, hypot, max, min, sin } from '../util.ts';
 import { SYRINGE } from '../data/weapons.ts';
 import { game, sizeFactor } from '../state.ts';
-import { near, hit, shielded, txt } from './combat.js';
-import { burst } from './debris.js';
-import { afflict } from './status.js';
+import { near, hit, shielded, txt } from './combat.ts';
+import { burst } from './debris.ts';
+import { afflict } from './status.ts';
+import type { Foe, Shot } from '../types.ts';
 
 /* A splash stays visible this long, only for the eye */
 export const SPLASH = 0.22;
@@ -14,10 +15,10 @@ export const SPLASH = 0.22;
 function patients() {
   const { x, y } = game.p,
     { range } = SYRINGE,
-    far = (e) =>
+    far = (e: Foe) =>
       hypot(e.x - x, e.y - y) + (shielded(e, atan2(y - e.y, x - e.x)) ? SYRINGE.range : 0);
   return game.foes
-    .filter((e) => !e.dead && !(e.under > 0) && hypot(e.x - x, e.y - y) < range)
+    .filter((e) => !e.dead && !((e.under || 0) > 0) && hypot(e.x - x, e.y - y) < range)
     .map((e) => ({ e, d: far(e) }))
     .sort((a, b) => a.d - b.d)
     .map((o) => o.e);
@@ -26,12 +27,29 @@ function patients() {
 /* n: how many, d: damage, pierce: how many more enemies each one hits, heal: health for the first hit,
    splash: does it splash? size: factor of the variant, booster: values of the highest tier or null.
    Returns whether there was anybody to treat. */
-export function throwSyringes(n, { d, pierce, heal, splash, size = 1, booster }) {
+export function throwSyringes(
+  n: number,
+  {
+    d,
+    pierce,
+    heal,
+    splash,
+    size = 1,
+    booster,
+  }: {
+    d: number;
+    pierce: number;
+    heal: number;
+    splash: boolean;
+    size?: number;
+    booster: { dmg: number; heal: number } | null;
+  },
+) {
   const c = patients();
   if (!c.length) return false;
   const z = sizeFactor() * size;
   for (let i = 0; i < n; i++) {
-    const e = c[i % c.length],
+    const e = c[i % c.length]!,
       /* more syringes than enemies: the others fly past next to them */
       round = Math.floor(i / c.length),
       a = atan2(e.y - game.p.y, e.x - game.p.x) + Math.ceil(round / 2) * (round % 2 ? 0.16 : -0.16);
@@ -58,7 +76,7 @@ export function throwSyringes(n, { d, pierce, heal, splash, size = 1, booster })
 }
 
 /* A syringe has just hit the enemy e */
-export function inject(s, e) {
+export function inject(s: Shot, e: Foe) {
   afflict(e, 'drowsy');
   const { p } = game;
   if (s.heal) {
@@ -83,7 +101,7 @@ export function inject(s, e) {
   });
 }
 
-export function updateSplashes(dt) {
+export function updateSplashes(dt: number) {
   for (const q of game.splashes) q.t = max(0, q.t - dt);
   game.splashes = game.splashes.filter((q) => q.t);
 }

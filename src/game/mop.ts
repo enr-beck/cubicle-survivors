@@ -3,16 +3,27 @@
 import { PI, abs, asin, atan2, cos, hypot, max, sin } from '../util.ts';
 import { MOP } from '../data/weapons.ts';
 import { game } from '../state.ts';
-import { near, hit } from './combat.js';
-import { FADE } from './fan.js';
-import { afflict } from './status.js';
+import { near, hit } from './combat.ts';
+import { FADE } from './fan.ts';
+import { afflict } from './status.ts';
+import type { Swing } from '../types.ts';
 
 /* Where the mop is right now, dir: 1 or -1 */
-export const mopAngle = (w) => w.a + w.dir * w.half * (2 * (w.t / MOP.sweep) - 1);
+export const mopAngle = (w: Swing) => w.a + w.dir * w.half * (2 * (w.t / MOP.sweep) - 1);
 
 /* a: direction of the middle of the swing. d: damage, R: reach, push: how far it shoves in pixels, evo: floor polisher,
    round: does it go all the way round? wet: seconds for which the floor stays wet */
-export function swingMop(a, { d, R, push, evo, round = evo, wet = MOP.wet }) {
+export function swingMop(
+  a: number,
+  {
+    d,
+    R,
+    push,
+    evo,
+    round = evo,
+    wet = MOP.wet,
+  }: { d: number; R: number; push: number; evo: boolean; round?: boolean; wet?: number },
+) {
   /* from left to right and back again */
   game.p.mopSide = game.p.mopSide === 1 ? -1 : 1;
   const { x, y } = game.p;
@@ -21,7 +32,7 @@ export function swingMop(a, { d, R, push, evo, round = evo, wet = MOP.wet }) {
   if (evo) game.wet.push({ x, y, r: R * MOP.wetSize, t: wet, n: wet });
 }
 
-export function updateSwings(dt) {
+export function updateSwings(dt: number) {
   for (const w of game.swings) {
     w.t += dt;
     w.x = game.p.x;
@@ -30,7 +41,7 @@ export function updateSwings(dt) {
       /* how far the mop has come, seen from where it started */
       swept = 2 * half * (w.t / MOP.sweep);
     near(w.x, w.y, w.R, (e) => {
-      if (w.h.has(e) || e.under > 0) return;
+      if (w.h.has(e) || (e.under || 0) > 0) return;
       const x = e.x - w.x,
         y = e.y - w.y,
         l = hypot(x, y) || 1;

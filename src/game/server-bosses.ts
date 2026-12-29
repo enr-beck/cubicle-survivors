@@ -4,27 +4,28 @@ import { TANGLE } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { solid, SURGE } from './map.js';
-import { hit, hurt, near, spawn, shoot } from './combat.js';
-import { burst } from './debris.js';
+import { solid, SURGE } from './map.ts';
+import { hit, hurt, near, spawn, shoot } from './combat.ts';
+import { burst } from './debris.ts';
+import type { Foe, Point } from '../types.ts';
 
 /* How long the hacker announces the swapped controls and how long they then last, in seconds */
 export const SWAP = { warn: 1.6, last: 2.6 };
 /* How long you can see where the hacker is about to appear */
 const TELEPORT = 1;
 
-const talk = (e, text) => {
+const talk = (e: Foe, text: string) => {
   e.say = text;
   e.sayT = 1.8;
 };
 
 /* seven projectiles fanned out in the direction a */
-const fan = (k, e, a, v, dm) => {
+const fan = (k: string, e: Foe, a: number, v: number, dm: number) => {
   for (let i = -3; i < 4; i++) shoot(k, e.x, e.y, a + i * 0.19, v, dm);
 };
 
 /* a is the direction to the player. */
-export function cabinetAttack(e, a) {
+export function cabinetAttack(e: Foe, a: number) {
   if (e.act > 0) return;
   e.n++;
   e.act = 2.1;
@@ -57,7 +58,7 @@ export function cabinetAttack(e, a) {
 }
 
 /* Is o on the line of the arm q? r is how much of o counts */
-export function underArm(q, o, r) {
+export function underArm(q: Point & { a: number }, o: Point, r: number) {
   const { length, half } = TANGLE.arm,
     x = o.x - q.x,
     y = o.y - q.y,
@@ -66,7 +67,7 @@ export function underArm(q, o, r) {
 }
 
 /* Arms lie still on the floor during the announcement, then they lash out once */
-export function updateArms(dt) {
+export function updateArms(dt: number) {
   const { last, length, dm, foeDm, hold } = TANGLE.arm,
     { p } = game;
   p.tied = max(0, p.tied - dt);
@@ -93,25 +94,26 @@ export function updateArms(dt) {
   game.arms = game.arms.filter((q) => q.t > -last);
 }
 
-const reachOut = (e, a) => game.arms.push({ x: e.x, y: e.y, a, t: TANGLE.arm.warn, ph: rnd(0, 6) });
+const reachOut = (e: Foe, a: number) =>
+  game.arms.push({ x: e.x, y: e.y, a, t: TANGLE.arm.warn, ph: rnd(0, 6) });
 
 /* a is the direction to the player. Returns false while the tangle stands still to lash out. */
-export function tangleAttack(e, a, dt) {
+export function tangleAttack(e: Foe, a: number, dt: number) {
   const { arm, whip, star } = TANGLE,
     { p } = game;
-  if (e.whips > 0 && (e.next -= dt) <= 0) {
+  if ((e.whips || 0) > 0 && (e.next! -= dt) <= 0) {
     /* in turn at the player and ahead of them, so that walking straight on does not always help */
-    const ahead = e.whips-- % 2 ? whip.ahead : 0;
+    const ahead = e.whips!-- % 2 ? whip.ahead : 0;
     e.next = whip.every;
     reachOut(e, atan2(p.y + p.dy * ahead - e.y, p.x + p.dx * ahead - e.x));
   }
-  if (e.stars > 0 && (e.next -= dt) <= 0) {
+  if ((e.stars || 0) > 0 && (e.next! -= dt) <= 0) {
     e.next = star.every;
-    for (let i = 0; i < star.arms; i++) reachOut(e, e.ang + (i / star.arms) * TAU);
-    e.ang += PI / star.arms;
-    e.stars--;
+    for (let i = 0; i < star.arms; i++) reachOut(e, e.ang! + (i / star.arms) * TAU);
+    e.ang! += PI / star.arms;
+    e.stars!--;
   }
-  if (e.act > 0) return e.act < e.rest;
+  if (e.act > 0) return e.act < e.rest!;
   e.next = 0;
   if (++e.n % 2) {
     e.whips = whip.count;
@@ -130,7 +132,7 @@ export function tangleAttack(e, a, dt) {
 }
 
 /* Returns false while the hacker stands still. */
-export function hackerAttack(e, a, dt) {
+export function hackerAttack(e: Foe, a: number, dt: number) {
   if (e.port) {
     e.port.t -= dt;
     if (e.port.t > 0) return false;
@@ -171,7 +173,7 @@ export function hackerAttack(e, a, dt) {
   return true;
 }
 
-export function updateSwap(dt) {
+export function updateSwap(dt: number) {
   const q = game.swap;
   if (!q) return;
   if (q.warn > 0) q.warn -= dt;

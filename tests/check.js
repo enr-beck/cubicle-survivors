@@ -128,7 +128,7 @@ const {
   pushFactor,
   rangeFactor,
 } = await import('../src/state.ts');
-const { rollPause } = await import('../src/game/roll.js');
+const { rollPause } = await import('../src/game/roll.ts');
 const { traits } = await import('../src/ui/traits.js');
 const { explain, promotionHint } = await import('../src/ui/equipment.js');
 const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.js');
@@ -150,36 +150,36 @@ const {
   shielded,
   target,
   RUSH_KILLS,
-} = await import('../src/game/combat.js');
-const { heard } = await import('../src/game/bell.js');
-const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.js');
-const { liftDoors } = await import('../src/game/marathon.js');
+} = await import('../src/game/combat.ts');
+const { heard } = await import('../src/game/bell.ts');
+const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.ts');
+const { liftDoors } = await import('../src/game/marathon.ts');
 const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPause } =
-  await import('../src/game/variants.js');
-const { homeLimit, leftAtHome, togglePacked } = await import('../src/game/packing.js');
-const { afflict } = await import('../src/game/status.js');
-const { fire } = await import('../src/game/attacks.js');
+  await import('../src/game/variants.ts');
+const { homeLimit, leftAtHome, togglePacked } = await import('../src/game/packing.ts');
+const { afflict } = await import('../src/game/status.ts');
+const { fire } = await import('../src/game/attacks.ts');
 const { PROMOTION, SLOW, promote, shatter, slowed, updateBits } =
-  await import('../src/game/debris.js');
+  await import('../src/game/debris.ts');
 const { daylight, WINDOWLESS } = await import('../src/graphics/daylight.js');
 const { DEBRIS } = await import('../src/data/debris.ts');
-const { SURGE } = await import('../src/game/map.js');
-const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
-const { maxStress, currentStress, drawback, stressStatus } = await import('../src/game/stress.js');
-const { ask, inCoffee, inField, jetAngle } = await import('../src/game/office-bosses.js');
-const { STEAM, underMachine } = await import('../src/game/canteen-bosses.js');
+const { SURGE } = await import('../src/game/map.ts');
+const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.ts');
+const { maxStress, currentStress, drawback, stressStatus } = await import('../src/game/stress.ts');
+const { ask, inCoffee, inField, jetAngle } = await import('../src/game/office-bosses.ts');
+const { STEAM, underMachine } = await import('../src/game/canteen-bosses.ts');
 const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
-  await import('../src/game/map.js');
-const { furnitureAt, laneRow, onLane, LANE, BAY } = await import('../src/game/map.js');
-const { DOOR } = await import('../src/game/executive.js');
-const { underShelf } = await import('../src/game/archive.js');
-const { startDeadline, startWall } = await import('../src/game/archive-bosses.js');
-const { CHUTE, STRAY, chuteWait } = await import('../src/game/mailroom.js');
+  await import('../src/game/map.ts');
+const { furnitureAt, laneRow, onLane, LANE, BAY } = await import('../src/game/map.ts');
+const { DOOR } = await import('../src/game/executive.ts');
+const { underShelf } = await import('../src/game/archive.ts');
+const { startDeadline, startWall } = await import('../src/game/archive-bosses.ts');
+const { CHUTE, STRAY, chuteWait } = await import('../src/game/mailroom.ts');
 const { TRAFFIC, barrierState, barrierX, carsAround, carsOn, convoyLanes, flashCones, inCone } =
-  await import('../src/game/carpark.js');
-const { gateArms, hookTip, SIDES } = await import('../src/game/carpark-bosses.js');
-const { inSoup } = await import('../src/game/canteen.js');
-const { SWAP, underArm } = await import('../src/game/server-bosses.js');
+  await import('../src/game/carpark.ts');
+const { gateArms, hookTip, SIDES } = await import('../src/game/carpark-bosses.ts');
+const { inSoup } = await import('../src/game/canteen.ts');
+const { SWAP, underArm } = await import('../src/game/server-bosses.ts');
 const {
   FOE,
   THEFT,
@@ -215,7 +215,7 @@ const {
   TUBE,
   DOG,
 } = await import('../src/data/foes.ts');
-const { earn } = await import('../src/game/messages.js');
+const { earn } = await import('../src/game/messages.ts');
 const { GOLD, LOOKS, MEMENTOS } = await import('../src/data/looks.ts');
 const {
   pickLook,
@@ -229,27 +229,27 @@ const {
   weaponTint,
   shotTint,
   shotColor,
-} = await import('../src/game/looks.js');
-const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.js');
+} = await import('../src/game/looks.ts');
+const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.ts');
 const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
   await import('../src/data/materials.ts');
-const { isDazzling, mugReach, special } = await import('../src/game/specials.js');
+const { isDazzling, mugReach, special } = await import('../src/game/specials.ts');
 const { RING_HALF, ringAngles, ringGaps, spawnElite, updateOverload } =
-  await import('../src/game/overload.js');
-const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.js');
-const { findPlace } = await import('../src/game/materials.js');
+  await import('../src/game/overload.ts');
+const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.ts');
+const { findPlace } = await import('../src/game/materials.ts');
 const { GOALS, STAKES } = await import('../src/data/goals.ts');
 const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.ts');
 const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.js');
 const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.js');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
-const { statistics } = await import('../src/game/statistics.js');
-const { progress } = await import('../src/game/milestones.js');
-const { foesOf } = await import('../src/game/defeated.js');
+const { statistics } = await import('../src/game/statistics.ts');
+const { progress } = await import('../src/game/milestones.ts');
+const { foesOf } = await import('../src/game/defeated.ts');
 const { foeName, foeText } = await import('../src/ui/foes.js');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.ts');
-const { goalLimit, goalText } = await import('../src/game/goals.js');
-const { earned: earnedText } = await import('../src/game/messages.js');
+const { goalLimit, goalText } = await import('../src/game/goals.ts');
+const { earned: earnedText } = await import('../src/game/messages.ts');
 const { PAINT_MEMENTO } = await import('../src/graphics/mementos.js');
 const { OUTFITS } = await import('../src/graphics/outfits.js');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.js');

@@ -1,8 +1,9 @@
-/* Packing list: weapons that stay at home are not offered in the next runs. Not in the daily shift, see reset in run.js. */
+/* Packing list: weapons that stay at home are not offered in the next runs. Not in the daily shift, see reset in run.ts. */
 import { clamp } from '../util.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { PACKING, WEAP } from '../data/weapons.ts';
 import { S, isUnlocked } from '../save.ts';
+import type { WeaponId } from '../types.ts';
 
 const ownWeapon = () => CHARACTERS[S.character].w;
 
@@ -17,7 +18,7 @@ export const leftAtHome = () =>
   S.leftAtHome.filter((k) => k !== ownWeapon() && isUnlocked(WEAP[k])).slice(0, homeLimit());
 
 /* Leaves a weapon at home or packs it again. Returns false if that is not possible. */
-export function togglePacked(k) {
+export function togglePacked(k: WeaponId) {
   if (!packable().includes(k) || k === ownWeapon()) return false;
   if (S.leftAtHome.includes(k)) {
     S.leftAtHome = S.leftAtHome.filter((o) => o !== k);

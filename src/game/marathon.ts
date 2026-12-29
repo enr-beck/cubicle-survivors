@@ -4,14 +4,15 @@ import { MARATHON } from '../data/days.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game, clearRoom } from '../state.ts';
-import { enterBoss } from './combat.js';
-import { shatter } from './debris.js';
-import { say } from './messages.js';
-import { MARATHON_BOSSES } from './schedule.js';
+import { enterBoss } from './combat.ts';
+import { shatter } from './debris.ts';
+import { say } from './messages.ts';
+import { MARATHON_BOSSES } from './schedule.ts';
+import type { PlaceId } from '../types.ts';
 
 export function startMarathon() {
   game.marathon = { beaten: 0, wait: MARATHON.pause / 2, moved: true };
-  game.place = MARATHON_BOSSES[0].place;
+  game.place = MARATHON_BOSSES[0]!.place;
   game.p.need = MARATHON.xp;
   game.p.xp = MARATHON.xp * MARATHON.start;
   /* not a workday, so it stays out of the statistics */
@@ -19,7 +20,7 @@ export function startMarathon() {
 }
 
 /* The lift takes the player to the floor of the next boss */
-function move(place) {
+function move(place: PlaceId) {
   clearRoom();
   game.place = place;
   Object.assign(game.p, {
@@ -38,8 +39,8 @@ function move(place) {
   say(texts.marathon.floor(texts.places[place].name));
 }
 
-export function updateMarathon(dt) {
-  const { marathon } = game;
+export function updateMarathon(dt: number) {
+  const marathon = game.marathon!;
   if (game.won || game.boss) return;
   if (marathon.wait <= 0) {
     /* The boss is defeated. Its helpers leave with it, experience and mail come by themselves. */
@@ -59,11 +60,11 @@ export function updateMarathon(dt) {
     marathon.wait = MARATHON.pause;
     marathon.moved = false;
     /* two bosses of the same floor come without a ride in between */
-    marathon.ride = MARATHON_BOSSES[marathon.beaten].place !== game.place;
+    marathon.ride = MARATHON_BOSSES[marathon.beaten]!.place !== game.place;
   }
   if (!marathon.moved) for (const q of game.gems) q.go ||= 300;
   marathon.wait -= dt;
-  const next = MARATHON_BOSSES[marathon.beaten];
+  const next = MARATHON_BOSSES[marathon.beaten]!;
   if (!marathon.moved && marathon.wait <= MARATHON.lift) {
     marathon.moved = true;
     if (marathon.ride) move(next.place);

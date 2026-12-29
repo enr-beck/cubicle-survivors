@@ -4,10 +4,11 @@ import { COMPANY_CAR, FOE } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
-import { CS, laneRow, solid } from './map.js';
-import { hit, hurt, near } from './combat.js';
-import { runOver, steer } from './executive-bosses.js';
-import { burst } from './debris.js';
+import { CS, laneRow, solid } from './map.ts';
+import { hit, hurt, near } from './combat.ts';
+import { runOver, steer } from './executive-bosses.ts';
+import { burst } from './debris.ts';
+import type { Body, Convoy, Foe, Headlights, Point, Race } from '../types.ts';
 
 /* Every so many seconds the barriers of a lane open together for open seconds, a yellow light flashes for warn
    seconds beforehand. The waiting cars, one or two, then drive on to the next barrier, stretch pixels away.
@@ -27,14 +28,14 @@ export const TRAFFIC = {
   dm: 14,
   foeDm: 70,
 };
-const mod = (n, m) => ((n % m) + m) % m;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 /* The barriers stand halfway between two crossings, never at the starting place */
-export const barrierX = (k) => k * TRAFFIC.stretch + CS * 2;
-const phase = (cy) => mod(cy * 3.7, TRAFFIC.every);
+export const barrierX = (k: number) => k * TRAFFIC.stretch + CS * 2;
+const phase = (cy: number) => mod(cy * 3.7, TRAFFIC.every);
 
 /* 0: closed, 1: about to open, 2: open. t: seconds since the start of this state. */
-export function barrierState(cy) {
+export function barrierState(cy: number) {
   const t = (game.T + phase(cy)) % TRAFFIC.every;
   if (t < TRAFFIC.warn) return { state: 1, t };
   if (t < TRAFFIC.warn + TRAFFIC.open) return { state: 2, t: t - TRAFFIC.warn };
@@ -42,7 +43,7 @@ export function barrierState(cy) {
 }
 
 /* Distance driven and speed, u seconds after setting off. One second each to speed up and to brake. */
-function drive(u) {
+function drive(u: number): [number, number] {
   const { v, stretch } = TRAFFIC,
     cruise = stretch / v;
   if (u <= 0) return [0, 0];
@@ -52,11 +53,19 @@ function drive(u) {
   return left > 0 ? [stretch - (v * left * left) / 2, v * left] : [stretch, 0];
 }
 
+/* id: tells the cars apart, so that each hits only once. look: which of the drawings it has */
+export interface Car extends Point {
+  id: string;
+  dir: number;
+  v: number;
+  look: number;
+}
+
 /* All cars on the lane of this row of chunks between the two x. Where they are depends only on the time. */
-export function carsOn(cy, from, to) {
+export function carsOn(cy: number, from: number, to: number) {
   const { every, warn, stop, gap, stretch, w } = TRAFFIC,
     dir = laneRow(cy),
-    list = [];
+    list: Car[] = [];
   if (!dir) return list;
   const t = game.T + phase(cy),
     pass = floor(t / every),
@@ -75,22 +84,22 @@ export function carsOn(cy, from, to) {
 }
 
 /* Rows of chunks around y */
-const rowsAround = (y) => {
+const rowsAround = (y: number) => {
   const cy = floor(y / CS + 0.5);
   return [cy - 2, cy - 1, cy, cy + 1, cy + 2];
 };
-export const carsAround = ({ x, y }, reach = 1100) =>
+export const carsAround = ({ x, y }: Point, reach = 1100): Car[] =>
   game.place === 'carpark' ? rowsAround(y).flatMap((cy) => carsOn(cy, x - reach, x + reach)) : [];
 
-export const touches = (q, o) =>
+export const touches = (q: Point, o: Body) =>
   hypot(max(0, abs(o.x - q.x) - TRAFFIC.w), max(0, abs(o.y - q.y) - TRAFFIC.h)) < o.r * 0.8;
 
 /* Cars below this speed only stand in the way */
 const CRAWL = 60;
 /* Something to walk around, with its feet at y like the furniture */
-const block = (q, w, h) => ({ x: q.x, y: q.y + h, w, h: h * 2 });
+const block = (q: Point, w: number, h: number) => ({ x: q.x, y: q.y + h, w, h: h * 2 });
 
-function updateTraffic(dt) {
+function updateTraffic(dt: number) {
   const { p } = game,
     { w, h, dm, foeDm, look } = TRAFFIC,
     cars = carsAround(p);
@@ -122,20 +131,20 @@ function updateTraffic(dt) {
 }
 
 /* Skid marks of the company car, slippery like soup */
-function updateSkids(dt) {
+function updateSkids(dt: number) {
   for (const q of game.skids) q.t -= dt;
   game.skids = game.skids.filter((q) => q.t > 0);
 }
 
 /* Middle of the lanes of the motorcade, the free one is missing. x is the same for all cars. */
-export const convoyLanes = (q) =>
+export const convoyLanes = (q: Convoy) =>
   Array.from({ length: COMPANY_CAR.convoy.lanes }, (_, i) => i - (COMPANY_CAR.convoy.lanes >> 1))
     .filter((i) => i !== q.free)
     .map((i) => q.y + i * COMPANY_CAR.convoy.gap);
-export const convoyX = (q) =>
+export const convoyX = (q: Convoy) =>
   q.x + q.dir * (max(0, -q.t) * COMPANY_CAR.convoy.v - COMPANY_CAR.convoy.away);
 
-function updateConvoy(dt) {
+function updateConvoy(dt: number) {
   const q = game.convoy,
     { convoy } = COMPANY_CAR,
     { p } = game;
@@ -169,7 +178,7 @@ function updateWreck() {
     if (b.k === 'briefcase' && abs(b.x - q.x) < w && abs(b.y - q.y) < h + 8) b.t = 0;
 }
 
-export function updateCarpark(dt) {
+export function updateCarpark(dt: number) {
   game.blocks = [];
   updateTraffic(dt);
   updateSkids(dt);
@@ -177,27 +186,27 @@ export function updateCarpark(dt) {
   if (game.state === 'play') updateConvoy(dt);
 }
 
-const talk = (e, text) => {
+const talk = (e: Foe, text: string) => {
   e.say = text;
   e.sayT = 1.8;
 };
 
 /* Directions of the two cones of the headlights. The first time the player stands between them, the second time
    one of them points straight at the player. */
-export const flashCones = ({ a, n, side }) => {
+export const flashCones = ({ a, n, side }: Headlights): [number, number] => {
   const { apart } = COMPANY_CAR.flash;
   return n % 2 ? [a, a + side * apart * 2] : [a - apart, a + apart];
 };
-export const inCone = (e, a, o) => {
+export const inCone = (e: Foe, a: number, o: Point) => {
   const { length, half } = COMPANY_CAR.flash,
     x = o.x - e.x,
     y = o.y - e.y,
     w = atan2(y, x) - a;
   return hypot(x, y) < length && abs(atan2(sin(w), cos(w))) < half;
 };
-function flash(e, a, dt) {
+function flash(e: Foe, a: number, dt: number) {
   const { flash } = COMPANY_CAR,
-    q = e.beams,
+    q = e.beams!,
     { p } = game;
   q.t -= dt;
   if (q.t > 0) return;
@@ -205,7 +214,7 @@ function flash(e, a, dt) {
     q.lit = true;
     sfx('flash');
     const cones = flashCones(q),
-      seen = (o) => cones.some((w) => inCone(e, w, o));
+      seen = (o: Point) => cones.some((w) => inCone(e, w, o));
     near(e.x, e.y, flash.length, (o) => {
       if (!o.f.boss && seen(o)) hit(o, flash.foeDm, 'flash');
     });
@@ -218,10 +227,10 @@ function flash(e, a, dt) {
 }
 
 /* One of the lanes next to the player stays free: the one with the least in the way */
-function startConvoy(e) {
+function startConvoy(e: Foe) {
   const { p } = game,
     { convoy } = COMPANY_CAR,
-    trouble = (s) => {
+    trouble = (s: number) => {
       let n = random() * 0.5;
       for (let i = 1; i <= 7; i++)
         if (solid({ x: p.x, y: p.y + (s * i * convoy.gap) / 7, r: p.r })) n++;
@@ -239,7 +248,7 @@ function startConvoy(e) {
 }
 
 /* The engine gives out: the boss continues on foot, and the wreck stays */
-function getOut(e) {
+function getOut(e: Foe) {
   const { r, v } = FOE.manager;
   game.wreck = { x: e.x, y: e.y, dir: cos(e.heading ?? 0) < 0 ? -1 : 1 };
   game.convoy = null;
@@ -264,8 +273,14 @@ function getOut(e) {
 }
 
 /* a is the direction to the player, d the distance. Returns direction and speed. On foot the attacks are those of the
-   boss in the open-plan office, see behavior.js. */
-export function companyCarMove(e, a, v, d, dt) {
+   boss in the open-plan office, see behavior.ts. */
+export function companyCarMove(
+  e: Foe,
+  a: number,
+  v: number,
+  d: number,
+  dt: number,
+): [number, number] {
   if (e.foot) return [a, v];
   const { throttle, flash: beams, convoy, turn, pass, keep } = COMPANY_CAR;
   if (e.hp <= e.mh * keep + 0.01) {
@@ -273,7 +288,7 @@ export function companyCarMove(e, a, v, d, dt) {
     return [a, 0];
   }
   if (e.race) {
-    const q = e.race;
+    const q = e.race as Race;
     if (q.t > 0) {
       e.heading = q.a;
       if ((q.t -= dt) > 0) return [q.a, 0];
@@ -282,7 +297,7 @@ export function companyCarMove(e, a, v, d, dt) {
       sfx('tyres');
     }
     /* the marks grow with the way driven */
-    Object.assign(q.skid, { x2: e.x, y2: e.y, t: throttle.skid });
+    Object.assign(q.skid!, { x2: e.x, y2: e.y, t: throttle.skid });
     runOver(e, throttle.foeDm, 'companycar');
     if ((q.left -= throttle.v * dt) <= 0)
       e.race = --q.runs > 0 ? { runs: q.runs, a, t: throttle.warn, left: throttle.length } : null;

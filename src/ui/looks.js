@@ -8,8 +8,8 @@ import { GOLD, LOOKS } from '../data/looks.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { VARIANTS, WEAP } from '../data/weapons.ts';
 import { S } from '../save.ts';
-import { chosenVariant } from '../game/variants.js';
-import { currentLook, ownsLook, pickLook } from '../game/looks.js';
+import { chosenVariant } from '../game/variants.ts';
+import { currentLook, ownsLook, pickLook } from '../game/looks.ts';
 import { audio, sfx } from '../sound.js';
 
 const PICTURE = {

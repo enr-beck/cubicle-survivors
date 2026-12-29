@@ -370,7 +370,7 @@
 
   /* Plays one workday with 30 steps per second of play.
      smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies.
-     marathon: only bosses, see src/game/marathon.js
+     marathon: only bosses, see src/game/marathon.ts
      watch: called before every step, for tests/endurance.js */
   globalThis.playDay = (smart, untilSecond = 800, marathon = false, watch = null) => {
     test.bot(steering(1.6));
