@@ -3,8 +3,8 @@ import { ACHIEVEMENTS, CLOSE_CALL, DAILY_SHIFTS, OVERTIME } from '../data/career
 import { PLACES } from '../data/days.js';
 import { STAKES } from '../data/goals.js';
 import { VARIANTS, WEAP } from '../data/weapons.js';
-import { S } from '../save.js';
-import { game } from '../state.js';
+import { S } from '../save.ts';
+import { game } from '../state.ts';
 import { foesOf } from './defeated.js';
 import { earn } from './messages.js';
 import { countsAsRun } from './statistics.js';

@@ -1,8 +1,8 @@
 /* Dodge roll: the player rolls a short distance on the office chair and is invulnerable while doing so. */
-import { ceil, hypot, max } from '../util.js';
+import { ceil, hypot, max } from '../util.ts';
 import { ROLL } from '../data/days.js';
 import { sfx } from '../sound.js';
-import { game, rollFactor } from '../state.js';
+import { game, rollFactor } from '../state.ts';
 import { solid } from './map.js';
 
 /* Recharge time in seconds, longer with stress, shorter with soft insoles */

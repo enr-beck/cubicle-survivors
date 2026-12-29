@@ -1,7 +1,7 @@
 /* Fan: gusts blow outwards from the player in a cone and shove enemies away. Those of the air conditioning freeze. */
-import { PI, abs, asin, atan2, cos, hypot, max, min, sin } from '../util.js';
+import { PI, abs, asin, atan2, cos, hypot, max, min, sin } from '../util.ts';
 import { FAN } from '../data/weapons.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { near, hit } from './combat.js';
 import { solid } from './map.js';
 

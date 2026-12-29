@@ -1,11 +1,11 @@
 /* HR office, divided into the tabs Team, Workday, Shop and Achievements. */
-import { $ } from '../util.js';
+import { $ } from '../util.ts';
 import { texts, euro, formatNumber } from '../i18n.js';
 import { icon, badge, portrait } from '../graphics/sprites.js';
 import { WEAP, PASS } from '../data/weapons.js';
 import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.js';
 import { ACHIEVEMENTS, CHARACTERS, TEAM, UPGRADES } from '../data/career.js';
-import { S, dayFrom, dayUnlocked, isUnlocked, upgradeLevel, save } from '../save.js';
+import { S, dayFrom, dayUnlocked, isUnlocked, upgradeLevel, save } from '../save.ts';
 import { audio, sfx } from '../sound.js';
 import { show, choiceText } from './screens.js';
 import { startCredits } from './credits.js';

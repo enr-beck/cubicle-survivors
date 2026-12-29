@@ -1,6 +1,6 @@
 /* Large portraits of the bosses for the moment they appear. Each one fills a square from 0 to 200 and is a
    close-up of the figure in art.js. Bosses without a portrait show that figure instead, see paintBoss. */
-import { TAU, cos, sin, max } from '../util.js';
+import { TAU, cos, sin, max } from '../util.ts';
 import { INK, pen, dot } from './primitives.js';
 import { ART } from './art.js';
 import { form, patch, stroke, band, SHADE, SOFT, GLOW } from './portraits.js';

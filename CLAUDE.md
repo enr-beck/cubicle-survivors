@@ -12,10 +12,11 @@
 ## Files
 - `index.html`: page skeleton, `src/style.css`: styling
 - `src/main.js`: entry point with the game loop
-- `src/state.js`: `game`, the mutable state of the current run, shared by all modules
-- `src/save.js`: load and store the save
-- `src/settings.js`: load and store the settings of the device, the screen for them is `src/ui/settings.js`
-- `src/canvas.js`, `src/input.js`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.js`: canvas, walking direction, keyboard and buttons, controller, sound, helpers
+- `src/types.ts`: types shared by all modules: names, data, save and everything in `game`. `src/ambient.d.ts`: stricter types for `JSON.parse` and `Object.keys`
+- `src/state.ts`: `game`, the mutable state of the current run, shared by all modules
+- `src/save.ts`: load and store the save
+- `src/settings.ts`: load and store the settings of the device, the screen for them is `src/ui/settings.js`
+- `src/canvas.ts`, `src/input.ts`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.ts`: canvas, walking direction, keyboard and buttons, controller, sound, helpers
 - `src/music.js`: turns the tracks from `src/data/music.js` into sound and switches between them during a run
 - `src/changelog.js`: parses `CHANGELOG.md` and `CHANGELOG.de.md` for "What's new?" in the game and knows which versions are unread, the screen for it is `src/ui/changelog.js`
 - `src/lang/`: all game texts, `de.js`, `en.js`, `es.js` and `fr.js` with the same structure, `src/i18n.js`: language choice, numbers, money and dates
@@ -68,8 +69,11 @@ Vite builds the game into `dist/`. `.github/workflows/ci.yml` checks every push 
 The tests control the game through `window.test` (only with `#test` in the address). If you rename something there, adjust the tests too.
 
 ## Rules
+- **TypeScript:** the code is being converted step by step, the order is in `planning/phase-009-typescript.md`. Write new modules in TypeScript and import with the real ending, `.ts` or `.js`, because the tests load the files directly with Node. No `any`, `@ts-ignore`, `enum` or `namespace`, exceptions only as `@ts-expect-error` with a reason. Everything read from storage or the network is `unknown` until it has been checked. No additional objects or checks in drawing code only for the types.
+- **`server/` and `src/game/points.js` stay JavaScript,** because the server loads them directly with Node. The types for `points.js` are in `points.d.ts`, change both together.
+- **New value in `game` or on an enemy:** add it to `src/types.ts` too.
 - **State belongs in `game`** if more than one module changes it. Imported variables cannot be reassigned.
-- **Rules never depend on the camera:** code in `src/game/` uses `field()` from `src/canvas.js`, only drawing uses `vis()`.
+- **Rules never depend on the camera:** code in `src/game/` uses `field()` from `src/canvas.ts`, only drawing uses `vis()`.
 - **No game text outside `src/lang/`,** except for the two changelogs. Always add new texts in all four languages, and fixed labels in `index.html` via `data-text` and `data-label`. Read texts from `texts` only when displaying them and don't store them, otherwise they stay in the old language after switching.
 - **Modules must not import each other in a circle.**
 - **No backward compatibility until the next minor version** (Enrico, 2026-12-26). Save fields, ids, prices and the daily shift may simply change, without converting older saves and without start dates. If something in a current save gets lost, say so in the pull request. Loading must still only discard broken or unknown values, never fail on them.
@@ -79,7 +83,7 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **New game rule, new check** in `tests/check.js`.
 
 ## Checking
-- **After every change to the game or the tests:** `node tests/check.js` (a few seconds) and `npm run format`. After changes to `server/`, `node tests/server.js` as well, `npm test` runs both. CI then checks the formatting, the game rules and the build in the browser.
+- **After every change to the game or the tests:** `npm run typecheck`, `node tests/check.js` (a few seconds) and `npm run format`. After changes to `server/`, `node tests/server.js` as well, `npm test` runs both. CI then checks the formatting, the types, the game rules and the build in the browser.
 - **After changes to enemies, weapons, upgrades or events:** measure the difficulty before and after, for example with `node tests/simulation.js --rounds 100`, and compare it with the reference values in `planning/decisions.md`. Every floor has a target there that it should keep, a new target also goes into `tests/targets.js`. 40 runs take about a minute, small differences are chance.
 - **After changes to visuals or controls:** look at it in the browser with `npm run dev`, also in phone size with touch. Then run `npm run test:browser` (about 20 seconds), once preceded by `npx playwright install chromium`.
 - **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.js`. The leaderboard and the privacy notice need the service and have `tests/browser/ranking.spec.js` for it.

@@ -1,12 +1,12 @@
 /* Displays during the game. */
-import { $, max, min, clamp, clock, duration } from '../util.js';
+import { $, max, min, clamp, clock, duration } from '../util.ts';
 import { texts } from '../i18n.js';
 import { GOALS } from '../data/goals.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { rollPause } from '../game/roll.js';
 import { rollingChair } from '../game/looks.js';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.js';
-import { S } from '../save.js';
+import { S } from '../save.ts';
 import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.js';
 import { showEntrance } from './entrance.js';
 

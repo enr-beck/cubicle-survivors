@@ -1,7 +1,7 @@
 /* Puddles of soup, water and coffee: drawn once, with depth, shine and what floats in them.
    The edge stays a plain ellipse, because that is exactly where the rules say they begin. */
-import { TAU, cos, seededRandom, sin } from '../util.js';
-import { g } from '../canvas.js';
+import { TAU, cos, seededRandom, sin } from '../util.ts';
+import { g } from '../canvas.ts';
 
 /* Radii of the picture and the space around it */
 const RX = 200,

@@ -1,5 +1,5 @@
 /* Current values of the weapons with all bonuses, as cards when pausing. */
-import { TAU } from '../util.js';
+import { TAU } from '../util.ts';
 import { WEAP } from '../data/weapons.js';
 import {
   game,
@@ -11,7 +11,7 @@ import {
   pushFactor,
   rangeFactor,
   sizeFactor,
-} from '../state.js';
+} from '../state.ts';
 import { variantId, weaponLevel, weaponPause } from '../game/variants.js';
 import { formatNumber, texts } from '../i18n.js';
 

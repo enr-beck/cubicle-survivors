@@ -1,6 +1,6 @@
 /* Overview of enemies: who appears on which floor and how often you have defeated them there. */
-import { S } from '../save.js';
-import { game } from '../state.js';
+import { S } from '../save.ts';
+import { game } from '../state.ts';
 import { BOARD, FOE } from '../data/foes.js';
 import { BOSSES, DAY, PLACES, ROLL } from '../data/days.js';
 import { bossesIn } from './schedule.js';

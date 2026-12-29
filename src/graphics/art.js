@@ -1,5 +1,5 @@
 /* All figures and objects as [width, height, drawing function]. Origin at the feet, drawn upwards. */
-import { TAU, PI, sin, cos } from '../util.js';
+import { TAU, PI, sin, cos } from '../util.ts';
 import {
   INK,
   box,

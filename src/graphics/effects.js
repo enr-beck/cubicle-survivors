@@ -1,8 +1,8 @@
 /* Effects for the mood: particles, glow, light in the room, trails and steam. They never show anything
    you need for playing, and can be reduced or turned off in the settings. */
-import { TAU, sin, cos, min, max, exp, abs, floor, hypot, ceil } from '../util.js';
-import { g, calm, cam, shaking, W, Z } from '../canvas.js';
-import { game } from '../state.js';
+import { TAU, sin, cos, min, max, exp, abs, floor, hypot, ceil } from '../util.ts';
+import { g, calm, cam, shaking, W, Z } from '../canvas.ts';
+import { game } from '../state.ts';
 import { hasGoldenShots } from '../game/looks.js';
 import { putPiece } from './sprites.js';
 import { allEffects, someEffects } from './level.js';

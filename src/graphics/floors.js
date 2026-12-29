@@ -1,5 +1,5 @@
 /* Floor coverings to buy or to earn, as seamless tiles. Patterns stay pale, so that nothing looks like a danger. */
-import { TAU, PI, cos, floor, random, sin } from '../util.js';
+import { TAU, PI, cos, floor, random, sin } from '../util.ts';
 import { LOOKS } from '../data/looks.js';
 import { SIZE, bevel, grain, patch, patches, patterns, slope, tile } from './texture.js';
 

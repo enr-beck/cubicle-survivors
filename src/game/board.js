@@ -1,10 +1,10 @@
 /* The board: three bosses who protect each other. Only the one who has the floor attacks and is
    fully vulnerable. Values are in BOARD in src/data/foes.js. */
-import { TAU, PI, atan2, cos, hypot, max, min, rnd, sin } from '../util.js';
+import { TAU, PI, atan2, cos, hypot, max, min, rnd, sin } from '../util.ts';
 import { BOARD } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { hurt, shoot, spawn } from './combat.js';
 import { burst } from './debris.js';
 import { toSegment } from './executive.js';

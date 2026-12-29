@@ -285,7 +285,7 @@ const rising = (total, levels) =>
     (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 5) * 5,
   );
 /* The office shop. The total price of an upgrade depends on its benefit, see planning/decisions.md.
-   n: effect of one level, in percent, points or seconds, see src/state.js. Upgrades without n have a fixed effect.
+   n: effect of one level, in percent, points or seconds, see src/state.ts. Upgrades without n have a fixed effect.
    roll: the dodge roll recharges this many percent sooner per level */
 export const UPGRADES = {
   cushion: { i: 'cushion', p: rising(1900, 10), n: 4 },

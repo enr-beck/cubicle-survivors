@@ -1,9 +1,9 @@
 /* Colleagues with a behaviour of their own: most get in the way through their position. */
-import { abs, atan2, cos, hypot, round, sin, max, min, pick, rnd, PI, TAU } from '../util.js';
+import { abs, atan2, cos, hypot, round, sin, max, min, pick, rnd, PI, TAU } from '../util.ts';
 import { SNEEZE, GAZE, RACE, AUDIT, COUNCIL, TREAT, TAPE, JUMP } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
-import { game, mealFactor } from '../state.js';
+import { game, mealFactor } from '../state.ts';
 import { near, hit, hurt, txt, vigor } from './combat.js';
 import { burst } from './debris.js';
 import { furnitureAt, solid } from './map.js';

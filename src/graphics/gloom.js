@@ -1,7 +1,7 @@
 /* Darkness of the archive. It belongs to the floor, so it looks the same with every effects setting. */
-import { PI, TAU, abs, ceil, hypot, max, min, sin } from '../util.js';
-import { g, cam, calm } from '../canvas.js';
-import { game } from '../state.js';
+import { PI, TAU, abs, ceil, hypot, max, min, sin } from '../util.ts';
+import { g, cam, calm } from '../canvas.ts';
+import { game } from '../state.ts';
 import { LAMPS } from '../game/map.js';
 import { ARCHIVIST } from '../data/foes.js';
 import { hiding } from '../game/archive.js';

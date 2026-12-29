@@ -1,6 +1,6 @@
 /* Statistics: remembers the runs played and counts wins. */
-import { S } from '../save.js';
-import { game, shop } from '../state.js';
+import { S } from '../save.ts';
+import { game, shop } from '../state.ts';
 import { DAY_TYPES, PLACES, STRESS } from '../data/days.js';
 import { TEAM, UPGRADES } from '../data/career.js';
 import { MARATHON_BOSSES } from './schedule.js';

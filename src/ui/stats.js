@@ -33,7 +33,7 @@ import {
   pushFactor,
   bossFactor,
   foeSpeedFactor,
-} from '../state.js';
+} from '../state.ts';
 import { CHARACTERS, SLOTS, UPGRADES } from '../data/career.js';
 import { texts, formatNumber } from '../i18n.js';
 import { bonusList, isGood, percent, signed } from './traits.js';

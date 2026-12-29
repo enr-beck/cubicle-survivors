@@ -1,8 +1,8 @@
 /* Stress levels: which ones are unlocked, which one counts, and their drawbacks as text. */
-import { max, min, clock } from '../util.js';
+import { max, min, clock } from '../util.ts';
 import { PLACES, STRESS } from '../data/days.js';
-import { S } from '../save.js';
-import { game, stressFactor } from '../state.js';
+import { S } from '../save.ts';
+import { game, stressFactor } from '../state.ts';
 import { texts } from '../i18n.js';
 
 /* Highest unlocked level on a floor. The first win there, which brings its achievement, unlocks level 1. */

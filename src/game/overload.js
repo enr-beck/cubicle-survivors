@@ -1,8 +1,8 @@
 /* What the highest stress levels bring besides factors: elite enemies and rings of dismissal letters around bosses.
    Values in ELITE and LETTERS in src/data/days.js. */
-import { PI, TAU, hypot, pick, rnd } from '../util.js';
+import { PI, TAU, hypot, pick, rnd } from '../util.ts';
 import { DAY, ELITE, LETTERS } from '../data/days.js';
-import { game, stressValue } from '../state.js';
+import { game, stressValue } from '../state.ts';
 import { sfx } from '../sound.js';
 import { near, shoot, spawn } from './combat.js';
 

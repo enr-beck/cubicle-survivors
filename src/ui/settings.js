@@ -1,10 +1,10 @@
 /* Settings, reachable from the start screen and from the pause menu. */
-import { $, clamp } from '../util.js';
+import { $, clamp } from '../util.ts';
 import { texts } from '../i18n.js';
-import { game } from '../state.js';
-import { cv, resize, shaking } from '../canvas.js';
+import { game } from '../state.ts';
+import { cv, resize, shaking } from '../canvas.ts';
 import { effectLevel } from '../graphics/level.js';
-import { settings, changeSetting, VOLUME_STEP } from '../settings.js';
+import { settings, changeSetting, VOLUME_STEP } from '../settings.ts';
 import { audio, sound, isMuted, applyVolume, sfx } from '../sound.js';
 import { show } from './screens.js';
 

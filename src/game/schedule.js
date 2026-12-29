@@ -1,5 +1,5 @@
 /* When which boss appears, for the daily schedule and the progress bar. */
-import { floor } from '../util.js';
+import { floor } from '../util.ts';
 import { BOSSES, PLACES } from '../data/days.js';
 
 /* Boss at the start of a minute of play. In overtime a random one comes every two minutes. */

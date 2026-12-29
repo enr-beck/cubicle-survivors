@@ -1,9 +1,9 @@
 /* Performance target: deduct the stake, check the target during the run and pay out at the end. */
 import { GOALS, PAYOUT } from '../data/goals.js';
-import { clock, min } from '../util.js';
+import { clock, min } from '../util.ts';
 import { texts, euro } from '../i18n.js';
-import { S, save } from '../save.js';
-import { game, gearSlots, weaponLimit } from '../state.js';
+import { S, save } from '../save.ts';
+import { game, gearSlots, weaponLimit } from '../state.ts';
 import { say } from './messages.js';
 
 const count = {

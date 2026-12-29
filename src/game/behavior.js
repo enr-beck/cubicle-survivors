@@ -1,12 +1,12 @@
 /* Behaviour of the enemies. */
-import { TAU, min, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.js';
-import { field } from '../canvas.js';
+import { TAU, min, max, abs, sin, cos, atan2, hypot, PI, sqrt, rnd, pick } from '../util.ts';
+import { field } from '../canvas.ts';
 import { ELITE } from '../data/days.js';
 import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.js';
 import { texts } from '../i18n.js';
 import { sfx } from '../sound.js';
 import { NEARBY, STATUS } from '../data/weapons.js';
-import { foeSpeedFactor, game } from '../state.js';
+import { foeSpeedFactor, game } from '../state.ts';
 import { solid } from './map.js';
 import { boardMove } from './board.js';
 import { cookAttack, slip } from './canteen.js';

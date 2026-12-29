@@ -1,10 +1,10 @@
 /* Music and sound effects. */
-import { random, $ } from './util.js';
-import { S, stored } from './save.js';
-import { game } from './state.js';
+import { random, $ } from './util.ts';
+import { S, stored } from './save.ts';
+import { game } from './state.ts';
 import { CREDITS_TRACK } from './data/music.js';
 import { playlist, playNote } from './music.js';
-import { volume } from './settings.js';
+import { volume } from './settings.ts';
 
 let AC = null,
   out = null,

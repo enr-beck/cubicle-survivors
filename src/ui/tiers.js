@@ -1,11 +1,11 @@
 /* Tier of the selected character's starting weapon in the HR office. */
-import { $ } from '../util.js';
+import { $ } from '../util.ts';
 import { texts } from '../i18n.js';
 import { icon } from '../graphics/sprites.js';
 import { TIERS } from '../data/materials.js';
 import { CHARACTERS } from '../data/career.js';
 import { VARIANTS, WEAP } from '../data/weapons.js';
-import { S } from '../save.js';
+import { S } from '../save.ts';
 import { boughtTier, buyTier, tierPrice } from '../game/tiers.js';
 import { earned } from '../game/messages.js';
 import { chosenVariant } from '../game/variants.js';

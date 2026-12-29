@@ -54,7 +54,7 @@ The values are factors on every level, "+" and "−" are added. They are measure
 Counts are rounded and never drop below one, bounces not below zero.
 
 ## Technical side
-- **Data:** `VARIANTS` next to the weapons, with factors per field. One function in `src/state.js` returns the current values of a weapon. Attacks, drawing, level-up cards, sidebar and pause screen read from it instead of from `WEAP` directly, so all numbers in the game are right by themselves.
+- **Data:** `VARIANTS` next to the weapons, with factors per field. One function in `src/state.ts` returns the current values of a weapon. Attacks, drawing, level-up cards, sidebar and pause screen read from it instead of from `WEAP` directly, so all numbers in the game are right by themselves.
 - **New behaviour** only where factors are not enough: spread, range and circle for the hole punch, size for staples and mugs, speed for the office chair, fuse for the sticky notes, aiming for the foam blaster.
 - **Save:** variants bought and the one chosen per character. Unknown values are discarded.
 

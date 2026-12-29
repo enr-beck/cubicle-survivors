@@ -1,8 +1,8 @@
 /* Switching between the screens. */
-import { $ } from '../util.js';
+import { $ } from '../util.ts';
 import { texts, euro } from '../i18n.js';
-import { S } from '../save.js';
-import { game, outsideRun } from '../state.js';
+import { S } from '../save.ts';
+import { game, outsideRun } from '../state.ts';
 import { dayChoice, showTiles } from './tiles.js';
 import { hideTip, showEquipment } from './equipment.js';
 import { stressStatus } from '../game/stress.js';

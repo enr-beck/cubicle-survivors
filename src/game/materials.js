@@ -1,10 +1,10 @@
 /* Materials: find spots during the day and what bosses leave behind. Everything collected is kept, also after a loss.
    Not in the daily shift, in the boss marathon and in overtime. */
-import { TAU, cos, hypot, rnd, sin } from '../util.js';
+import { TAU, cos, hypot, rnd, sin } from '../util.ts';
 import { BOSS_FINDS, ELITE_FINDS, FIND, FINDS, STAMP_STRESS } from '../data/materials.js';
 import { PLACES } from '../data/days.js';
-import { S, save } from '../save.js';
-import { extraMaterial, game } from '../state.js';
+import { S, save } from '../save.ts';
+import { extraMaterial, game } from '../state.ts';
 import { sfx } from '../sound.js';
 import { texts } from '../i18n.js';
 import { txt } from './combat.js';
