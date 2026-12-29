@@ -28,6 +28,9 @@ const get = (page: Page, k: string) =>
 const money = (page: Page) => page.evaluate(() => window.test.S.money);
 /* window.test only exists with #test in the address, which the game leaves alone */
 const openTest = async (page: Page) => {
+  /* Firefox reports fonts that are still loading when the page is left */
+  await expect(page.locator('#start')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
   await page.goto('about:blank');
   await page.goto(ADDRESS + '#test');
 };
