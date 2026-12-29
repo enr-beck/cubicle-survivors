@@ -1,7 +1,7 @@
 /* Displays during the game. */
 import { $, max, min, clamp, clock, duration } from '../util.ts';
-import { texts } from '../i18n.js';
-import { GOALS } from '../data/goals.js';
+import { texts } from '../i18n.ts';
+import { GOALS } from '../data/goals.ts';
 import { game } from '../state.ts';
 import { rollPause } from '../game/roll.js';
 import { rollingChair } from '../game/looks.js';

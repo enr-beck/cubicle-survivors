@@ -1,6 +1,6 @@
 /* Companions from achievements: they walk behind the player and do nothing else. Enemies, weapons and rules ignore them. */
 import { abs, hypot } from '../util.ts';
-import { LOOKS } from '../data/looks.js';
+import { LOOKS } from '../data/looks.ts';
 import { game } from '../state.ts';
 import { currentLook } from './looks.js';
 

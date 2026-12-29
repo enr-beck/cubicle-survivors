@@ -1,8 +1,8 @@
-/* Achievements that look at the whole run or at several runs. The values are in src/data/career.js. */
-import { ACHIEVEMENTS, CLOSE_CALL, DAILY_SHIFTS, OVERTIME } from '../data/career.js';
-import { PLACES } from '../data/days.js';
-import { STAKES } from '../data/goals.js';
-import { VARIANTS, WEAP } from '../data/weapons.js';
+/* Achievements that look at the whole run or at several runs. The values are in src/data/career.ts. */
+import { ACHIEVEMENTS, CLOSE_CALL, DAILY_SHIFTS, OVERTIME } from '../data/career.ts';
+import { PLACES } from '../data/days.ts';
+import { STAKES } from '../data/goals.ts';
+import { VARIANTS, WEAP } from '../data/weapons.ts';
 import { S } from '../save.ts';
 import { game } from '../state.ts';
 import { foesOf } from './defeated.js';

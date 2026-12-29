@@ -1,6 +1,6 @@
 /* Privacy notice and imprint. Name and address of the operator are not in the repository, the leaderboard service has them. */
 import { $ } from '../util.ts';
-import { texts } from '../i18n.js';
+import { texts } from '../i18n.ts';
 import { game } from '../state.ts';
 import { loadImprint } from '../leaderboard.js';
 import { show } from './screens.js';

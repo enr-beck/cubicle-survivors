@@ -1,8 +1,8 @@
 /* Selection when levelling up. */
 import { max, random, seededRandom, $, min } from '../util.ts';
 import { icon } from '../graphics/sprites.js';
-import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.js';
-import { texts } from '../i18n.js';
+import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.ts';
+import { texts } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.js';
 import { pl, extra, game, mealFactor, weaponLimit, gearSlots } from '../state.ts';

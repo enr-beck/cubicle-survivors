@@ -1,8 +1,9 @@
 /* Outfits, floor coverings, companions, chairs, gilding and titles from the HR office. They only change the looks.
    p: price, by: comes with this achievement instead and cannot be bought.
    Names are in src/lang/, drawing happens in src/graphics/outfits.js, src/graphics/floors.js and src/graphics/art.js. */
+import type { AchievementId, Look } from '../types.ts';
 
-export const LOOKS = {
+const looks = {
   outfit: {
     headband: { p: 100 },
     partyhat: { p: 150 },
@@ -64,12 +65,13 @@ export const LOOKS = {
     unshaken: { by: 'resilient' },
     fixture: { by: 'dailyregular' },
   },
-};
+} satisfies Record<string, Record<string, Look>>;
+export const LOOKS: { [K in keyof typeof looks]: Record<keyof (typeof looks)[K], Look> } = looks;
 
 /* Mementos of bosses for the shelf on the start screen, with the achievement they come with. There is nothing
    to choose, whoever has the achievement sees them. The order here is the order on the shelf, floor by floor.
    Drawings are in src/graphics/mementos.js. */
-export const MEMENTOS = {
+const mementos = {
   paperball: 'paperjam',
   coffeepot: 'coffeemaker',
   topmarks: 'appraisal',
@@ -82,7 +84,8 @@ export const MEMENTOS = {
   flipchart: 'consultancy',
   coinstack: 'paystation',
   towhook: 'wrecker',
-};
+} satisfies Record<string, AchievementId>;
+export const MEMENTOS: Record<keyof typeof mementos, AchievementId> = mementos;
 
 /* tint: gives a drawing a coat of gold instead of a plain colour, see src/graphics/sprites.js, color: for lines and areas */
 export const GOLD = { tint: 'gilded', color: '#ffc629' };

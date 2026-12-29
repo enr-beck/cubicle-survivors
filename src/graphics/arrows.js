@@ -1,7 +1,7 @@
 /* Arrows at the edge of the picture. They show where bosses, fast enemies and loot are while you cannot see them. */
 import { TAU, abs, atan2, clamp, cos, floor, hypot, max, min, sin } from '../util.ts';
 import { g, calm, W, H, Z, D, vis } from '../canvas.ts';
-import { MATERIALS } from '../data/materials.js';
+import { MATERIALS } from '../data/materials.ts';
 import { game } from '../state.ts';
 import { ART } from './art.js';
 import { INK, pen, poly } from './primitives.js';

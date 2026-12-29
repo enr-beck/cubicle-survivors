@@ -1,6 +1,8 @@
-/* All game texts in French, same structure as de.js. Apostrophes are typographic (’), and the spaces that French
+/* All game texts in French, same structure as de.ts. Apostrophes are typographic (’), and the spaces that French
    puts before : ; ! ? % € and inside « » are non-breaking. tests/check.js reports normal ones. */
-export default {
+import type { Texts } from './de.ts';
+
+const fr: Texts = {
   name: 'Français',
   locale: 'fr-FR',
   money: (n) => n + ' €',
@@ -1858,3 +1860,4 @@ ${r.points} points, tentative ${r.attempt}`,
     overtime: { name: 'Compte épargne-temps', text: 'Tiens 5 heures sup après une victoire.' },
   },
 };
+export default fr;

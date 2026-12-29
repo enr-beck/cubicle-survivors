@@ -8524,7 +8524,7 @@ export const ART = {
     },
   ],
   /* Pink, so that nobody takes them for the yellow sticky notes among the enemies */
-  /* Materials, see src/data/materials.js */
+  /* Materials, see src/data/materials.ts */
   clips: [
     50,
     46,

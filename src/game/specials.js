@@ -1,7 +1,7 @@
-/* Effects of the highest tier, one per starting weapon, see SPECIALS in src/data/materials.js.
+/* Effects of the highest tier, one per starting weapon, see SPECIALS in src/data/materials.ts.
    game.special counts uses and seconds for them during a run. */
 import { PI, sin } from '../util.ts';
-import { SPECIALS, TIERS } from '../data/materials.js';
+import { SPECIALS, TIERS } from '../data/materials.ts';
 import { game } from '../state.ts';
 import { tierOf } from './variants.js';
 

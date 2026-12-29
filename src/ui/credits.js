@@ -1,8 +1,8 @@
 /* Closing credits after a win in the car park: the text scrolls over the drive home. */
 import { $, max, min } from '../util.ts';
-import { texts, formatNumber } from '../i18n.js';
-import { PLACES, BOSSES } from '../data/days.js';
-import { ACHIEVEMENTS, CHARACTERS } from '../data/career.js';
+import { texts, formatNumber } from '../i18n.ts';
+import { PLACES, BOSSES } from '../data/days.ts';
+import { ACHIEVEMENTS, CHARACTERS } from '../data/career.ts';
 import { OUTFITS } from '../graphics/outfits.js';
 import { bossPortrait, icon, portrait } from '../graphics/sprites.js';
 import { drawDrive } from '../graphics/drive.js';

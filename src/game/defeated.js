@@ -1,8 +1,8 @@
 /* Overview of enemies: who appears on which floor and how often you have defeated them there. */
 import { S } from '../save.ts';
 import { game } from '../state.ts';
-import { BOARD, FOE } from '../data/foes.js';
-import { BOSSES, DAY, PLACES, ROLL } from '../data/days.js';
+import { BOARD, FOE } from '../data/foes.ts';
+import { BOSSES, DAY, PLACES, ROLL } from '../data/days.ts';
 import { bossesIn } from './schedule.js';
 
 export function recordDefeat(k) {

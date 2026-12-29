@@ -6,11 +6,11 @@ import { ART } from './art.js';
 import { INK } from './primitives.js';
 import { putMid } from './sprites.js';
 import { someEffects } from './level.js';
-import { EI, WEAP } from '../data/weapons.js';
+import { EI, WEAP } from '../data/weapons.ts';
 import { PROMOTION, burst } from '../game/debris.js';
 import { weaponTint } from '../game/looks.js';
 import { sfx } from '../sound.js';
-import { texts } from '../i18n.js';
+import { texts } from '../i18n.ts';
 import { game } from '../state.ts';
 
 /* Radius of the seal and size of the picture on it */

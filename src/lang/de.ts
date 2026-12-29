@@ -1,19 +1,35 @@
-/* All game texts in German. en.js has the same structure, tests/check.js compares the two. */
-export default {
+/* All game texts in German. The other languages have the same structure: the type check fails if a text is missing
+   there or has a different name. */
+
+/* The result of a daily shift for copying, everything already as text */
+interface SharedResult {
+  date: string;
+  character: string;
+  place: string;
+  day: string;
+  marks: string;
+  won: boolean;
+  clock: string;
+  kills: string;
+  points: string;
+  attempt: number;
+}
+
+const de = {
   name: 'Deutsch',
   locale: 'de-DE',
-  money: (n) => n + '\u00a0€',
-  date: { day: 'numeric', month: 'numeric', year: 'numeric' },
-  percent: (n) => n + ' %',
-  thousands: (n) => n + ' Tsd.',
+  money: (n: string) => n + '\u00a0€',
+  date: { day: 'numeric', month: 'numeric', year: 'numeric' } as Intl.DateTimeFormatOptions,
+  percent: (n: string | number) => n + ' %',
+  thousands: (n: number) => n + ' Tsd.',
 
   /* Fixed labels, assigned in index.html via data-text and data-label */
   changelog: {
     today: 'Heute',
     yesterday: 'Gestern',
     unread: 'Ungelesen',
-    page: (n, all) => `Seite ${n}\u00a0von\u00a0${all}`,
-    count: (n) => `${n} ungelesen`,
+    page: (n: number, all: number) => `Seite ${n}\u00a0von\u00a0${all}`,
+    count: (n: number) => `${n} ungelesen`,
   },
 
   ui: {
@@ -130,18 +146,19 @@ export default {
   },
 
   settings: {
-    resolution: (width, height) =>
+    resolution: (width: number, height: number) =>
       width + ' × ' + height + ' Pixel. Weniger ist unschärfer, läuft aber flüssiger.',
     fullscreenFailed: 'Vollbild erlaubt der Browser nur mit Maus, Finger oder Tastatur.',
   },
   title: {
-    office: (money) => 'Personalbüro (' + money + ')',
+    office: (money: string) => 'Personalbüro (' + money + ')',
     noBest: 'noch keiner',
-    best: (won, clock, kills) => (won ? 'überstanden, ' : clock + ' Uhr, ') + kills + ' erledigt',
+    best: (won: boolean, clock: string, kills: number) =>
+      (won ? 'überstanden, ' : clock + ' Uhr, ') + kills + ' erledigt',
   },
   hud: {
-    level: (level) => 'Level ' + level,
-    kills: (kills) => kills + ' erledigt',
+    level: (level: number) => 'Level ' + level,
+    kills: (kills: number) => kills + ' erledigt',
     weapons: 'Waffen',
     gear: 'Ausstattung',
     /* Stamp on a super weapon, short */
@@ -150,75 +167,77 @@ export default {
   /* Sidebar when picking and pausing */
   equipment: {
     none: 'Noch keine. Sie kommen mit Ausstattung, Shop und Spielfigur.',
-    title: (name, level) => name + ', ' + level,
+    title: (name: string, level: string) => name + ', ' + level,
     promoted: 'Befördert',
-    damage: (n) => 'Schaden pro Treffer: ' + n,
-    damagePerSecond: (n) => 'Schaden pro Sekunde: ' + n,
-    count: (n) => 'Anzahl: ' + n,
-    promotion: (gear) => 'Beförderbar nach Stufe 5 mit „' + gear + '“.',
-    perLevel: (text) => 'Pro Stufe: ' + text,
+    damage: (n: string) => 'Schaden pro Treffer: ' + n,
+    damagePerSecond: (n: string) => 'Schaden pro Sekunde: ' + n,
+    count: (n: number) => 'Anzahl: ' + n,
+    promotion: (gear: string) => 'Beförderbar nach Stufe 5 mit „' + gear + '“.',
+    perLevel: (text: string) => 'Pro Stufe: ' + text,
   },
   messages: {
-    find: (name) => name + ' in der Nähe! Stell dich zum Einsammeln in den Kreis.',
-    achievement: (name, reward) => 'Erfolg „' + name + '“: ' + reward,
-    unlocked: (weapon) => weapon + ' freigeschaltet!',
-    look: (name, money) => name + ' freigeschaltet, dazu ' + money + ' Prämie!',
-    title: (name, money) => 'Titel „' + name + '“, dazu ' + money + ' Prämie!',
-    memento: (name, money) => 'Andenken „' + name + '“, dazu ' + money + ' Prämie!',
-    bonus: (money) => money + ' Prämie!',
-    evolved: (name, evolved) => name + ' wurde befördert: ' + evolved + '!',
+    find: (name: string) => name + ' in der Nähe! Stell dich zum Einsammeln in den Kreis.',
+    achievement: (name: string, reward: string) => 'Erfolg „' + name + '“: ' + reward,
+    unlocked: (weapon: string) => weapon + ' freigeschaltet!',
+    look: (name: string, money: string) => name + ' freigeschaltet, dazu ' + money + ' Prämie!',
+    title: (name: string, money: string) => 'Titel „' + name + '“, dazu ' + money + ' Prämie!',
+    memento: (name: string, money: string) => 'Andenken „' + name + '“, dazu ' + money + ' Prämie!',
+    bonus: (money: string) => money + ' Prämie!',
+    evolved: (name: string, evolved: string) => name + ' wurde befördert: ' + evolved + '!',
     sicknote: 'Krankenschein eingereicht. Es geht weiter!',
-    overtime: (clock) => 'Überstunden: ' + clock + ' Uhr. Niemand dankt es dir.',
-    newCharacter: (name) => 'Neu im Team: ' + name + '!',
+    overtime: (clock: string) => 'Überstunden: ' + clock + ' Uhr. Niemand dankt es dir.',
+    newCharacter: (name: string) => 'Neu im Team: ' + name + '!',
   },
   offers: {
-    levelUp: (level) => 'Level ' + level + ': Such dir was aus',
+    levelUp: (level: number) => 'Level ' + level + ': Such dir was aus',
     flextime: 'Gleitzeit: Such dir vorab was aus',
     parcel: 'Hauspost für dich',
     newWeapon: 'Neue Waffe',
     newGear: 'Neue Ausstattung',
-    level: (n) => 'Stufe ' + n,
+    level: (n: number) => 'Stufe ' + n,
     evolution: 'Beförderung!',
     instant: 'Sofort',
     extra: 'Kleiner Bonus',
     sandwich: 'Butterbrot',
-    sandwichText: (n) => 'Heilt ' + n + ' Leben.',
-    neededFor: (weapon) => 'Nötig, um „' + weapon + '“ zu befördern.',
+    sandwichText: (n: number) => 'Heilt ' + n + ' Leben.',
+    neededFor: (weapon: string) => 'Nötig, um „' + weapon + '“ zu befördern.',
     /* names: the weapons that benefit, or the one that causes the status */
     causes: {
-      stuck: (names) => 'Festgeklebte Gegner nehmen 25\u00a0% mehr Schaden von: ' + names + '.',
-      scalded: (names) =>
+      stuck: (names: string) =>
+        'Festgeklebte Gegner nehmen 25\u00a0% mehr Schaden von: ' + names + '.',
+      scalded: (names: string) =>
         'Verbrüht Gegner. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
-      confused: (names) =>
+      confused: (names: string) =>
         'Verwirrt Gegner. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
-      dazzled: (names) => 'Geblendete Gegner nehmen 25\u00a0% mehr Schaden von: ' + names + '.',
-      wet: (names) =>
+      dazzled: (names: string) =>
+        'Geblendete Gegner nehmen 25\u00a0% mehr Schaden von: ' + names + '.',
+      wet: (names: string) =>
         'Macht Gegner nass. Sie rutschen dann bei Stößen weiter und nehmen 25\u00a0% mehr Schaden von: ' +
         names +
         '.',
-      stunned: (names) =>
+      stunned: (names: string) =>
         'Betäubt Gegner kurz. Sie nehmen dann 25\u00a0% mehr Schaden von: ' + names + '.',
-      marked: (names) =>
+      marked: (names: string) =>
         'Markiert Gegner. Kritische Treffer sind dann wahrscheinlicher, und sie nehmen 25\u00a0% mehr Schaden von: ' +
         names +
         '.',
-      drowsy: (names) =>
+      drowsy: (names: string) =>
         'Macht Gegner schläfrig. Sie schaden dir dann weniger und nehmen 25\u00a0% mehr Schaden von: ' +
         names +
         '.',
     },
     benefits: {
-      stuck: (names) => '25\u00a0% mehr Schaden an Festgeklebten (' + names + ').',
-      scalded: (names) => '25\u00a0% mehr Schaden an Verbrühten (' + names + ').',
-      confused: (names) => '25\u00a0% mehr Schaden an Verwirrten (' + names + ').',
-      dazzled: (names) => '25\u00a0% mehr Schaden an Geblendeten (' + names + ').',
-      wet: (names) => '25\u00a0% mehr Schaden an Nassen (' + names + ').',
-      stunned: (names) => '25\u00a0% mehr Schaden an Betäubten (' + names + ').',
-      marked: (names) => '25\u00a0% mehr Schaden an Markierten (' + names + ').',
-      drowsy: (names) => '25\u00a0% mehr Schaden an Schläfrigen (' + names + ').',
+      stuck: (names: string) => '25\u00a0% mehr Schaden an Festgeklebten (' + names + ').',
+      scalded: (names: string) => '25\u00a0% mehr Schaden an Verbrühten (' + names + ').',
+      confused: (names: string) => '25\u00a0% mehr Schaden an Verwirrten (' + names + ').',
+      dazzled: (names: string) => '25\u00a0% mehr Schaden an Geblendeten (' + names + ').',
+      wet: (names: string) => '25\u00a0% mehr Schaden an Nassen (' + names + ').',
+      stunned: (names: string) => '25\u00a0% mehr Schaden an Betäubten (' + names + ').',
+      marked: (names: string) => '25\u00a0% mehr Schaden an Markierten (' + names + ').',
+      drowsy: (names: string) => '25\u00a0% mehr Schaden an Schläfrigen (' + names + ').',
     },
-    reroll: (n) => 'Neu mischen (' + n + ' übrig)',
-    veto: (n) => 'Streichen (' + n + ' übrig)',
+    reroll: (n: number) => 'Neu mischen (' + n + ' übrig)',
+    veto: (n: number) => 'Streichen (' + n + ' übrig)',
     cancelVeto: 'Nichts streichen',
     strike: 'Was willst du heute nicht mehr sehen?',
   },
@@ -226,53 +245,53 @@ export default {
   extras: {
     praise: {
       name: 'Fleißsternchen',
-      text: (n) => n + ' % mehr Schaden.',
-      total: (n) => 'Zusammen dann ' + n + ' %.',
+      text: (n: number) => n + ' % mehr Schaden.',
+      total: (n: number) => 'Zusammen dann ' + n + ' %.',
     },
     shortcut: {
       name: 'Kurzer Dienstweg',
-      text: (n) => 'Du läufst ' + n + ' % schneller.',
-      total: (n) => 'Zusammen dann ' + n + ' %.',
+      text: (n: number) => 'Du läufst ' + n + ' % schneller.',
+      total: (n: number) => 'Zusammen dann ' + n + ' %.',
     },
     cookie: {
       name: 'Nervenkeks',
-      text: (n) => n + ' mehr Leben.',
-      total: (n) => 'Zusammen dann ' + n + '.',
+      text: (n: number) => n + ' mehr Leben.',
+      total: (n: number) => 'Zusammen dann ' + n + '.',
     },
   },
   office: {
-    today: (choice) => 'Heute: ' + choice,
+    today: (choice: string) => 'Heute: ' + choice,
     onDuty: 'Heute im Dienst',
     choose: 'Auswählen',
-    needsAchievement: (name) => 'Schaffe zuerst den Erfolg „' + name + '“.',
+    needsAchievement: (name: string) => 'Schaffe zuerst den Erfolg „' + name + '“.',
     tasks: {
-      promote: (weapon) => 'Befördere „' + weapon + '“.',
-      win: (weapon) => 'Befördere „' + weapon + '“ und überstehe den Tag.',
+      promote: (weapon: string) => 'Befördere „' + weapon + '“.',
+      win: (weapon: string) => 'Befördere „' + weapon + '“ und überstehe den Tag.',
     },
-    surviveDay: (day) => 'Erst „' + day + '“ überstehen.',
-    dayReward: (day, money) => 'Arbeitstag „' + day + '“ und ' + money,
+    surviveDay: (day: string) => 'Erst „' + day + '“ überstehen.',
+    dayReward: (day: string, money: string) => 'Arbeitstag „' + day + '“ und ' + money,
     normalPay: 'Normales Gehalt',
-    morePay: (n) => n + ' % mehr Gehalt',
+    morePay: (n: number) => n + ' % mehr Gehalt',
     perLevel: ' pro Stufe',
-    total: (now, next) => 'Jetzt ' + now + (next ? ', danach ' + next : ''),
-    levelOf: (n, max) => 'Stufe ' + n + ' von ' + max,
-    buy: (name) => name + ' kaufen',
+    total: (now: string, next: string | false) => 'Jetzt ' + now + (next ? ', danach ' + next : ''),
+    levelOf: (n: number, max: number) => 'Stufe ' + n + ' von ' + max,
+    buy: (name: string) => name + ' kaufen',
     full: 'Voll',
-    achievements: (n, max) => 'Erfolge (' + n + ' von ' + max + ')',
+    achievements: (n: number, max: number) => 'Erfolge (' + n + ' von ' + max + ')',
     done: 'Geschafft: ',
     reward: 'Belohnung: ',
-    weaponWithGear: (weapon, gear) => weapon + ' mit ' + gear,
+    weaponWithGear: (weapon: string, gear: string) => weapon + ' mit ' + gear,
   },
   /* Workshop: variants of the starting weapon */
   tiers: {
-    title: (weapon) => 'Waffenstufe: ' + weapon,
+    title: (weapon: string) => 'Waffenstufe: ' + weapon,
     hint: 'Mit Material wird die Startwaffe dieser Figur stärker, mit jeder Variante. In der täglichen Schicht zählt das nicht.',
-    now: (n) => (n ? 'Jetzt: Stufe ' + n : 'Jetzt: ohne Stufe'),
+    now: (n: number) => (n ? 'Jetzt: Stufe ' + n : 'Jetzt: ohne Stufe'),
     none: 'Noch keine Verstärkung.',
-    next: (n) => 'Danach: Stufe ' + n,
-    have: (have, need) => have + ' von ' + need,
+    next: (n: number) => 'Danach: Stufe ' + n,
+    have: (have: number, need: number) => have + ' von ' + need,
     buy: 'Aufwerten',
-    full: (n) => 'Höchste Stufe (' + n + ')',
+    full: (n: number) => 'Höchste Stufe (' + n + ')',
     /* what the highest tier adds */
     effects: {
       stapler:
@@ -302,7 +321,7 @@ export default {
   storage: {
     title: 'Material',
     hint: 'Bosse lassen welches zurück, und dreimal am Tag liegt etwas herum: Stell dich kurz in den Kreis. Du behältst es auch, wenn du verlierst. Damit verstärkst du deine Startwaffen. Nicht in der täglichen Schicht und im Boss-Marathon.',
-    stamp: (one, two) => 'Endbosse ab ' + one + ', zwei ab ' + two,
+    stamp: (one: string, two: string) => 'Endbosse ab ' + one + ', zwei ab ' + two,
   },
   materials: {
     clips: 'Büroklammern',
@@ -315,29 +334,29 @@ export default {
     goldstamp: 'Goldene Stempel',
   },
   packing: {
-    hint: (n) =>
+    hint: (n: number) =>
       (n === 1
         ? 'Eine Waffe darf zu Hause bleiben. Sie wird dir dann den ganzen Tag nicht angeboten.'
         : 'Bis zu ' +
           n +
           ' Waffen dürfen zu Hause bleiben. Sie werden dir dann den ganzen Tag nicht angeboten.') +
       ' Gilt nicht in der täglichen Schicht.',
-    locked: (n) => 'Öffnet, sobald du ' + n + ' Waffen freigeschaltet hast.',
-    atHome: (names) => 'Bleibt zu Hause: ' + names,
+    locked: (n: number) => 'Öffnet, sobald du ' + n + ' Waffen freigeschaltet hast.',
+    atHome: (names: string) => 'Bleibt zu Hause: ' + names,
     none: 'Alles kommt mit.',
-    count: (n, max) => n + ' von ' + max + ' zu Hause',
+    count: (n: number, max: number) => n + ' von ' + max + ' zu Hause',
     packed: 'Eingepackt',
     home: 'Bleibt zu Hause',
     own: 'Deine Startwaffe',
   },
   workshop: {
-    title: (weapon) => 'Werkstatt: ' + weapon,
+    title: (weapon: string) => 'Werkstatt: ' + weapon,
     hint: 'Jeder Umbau spielt sich anders, ist aber etwa gleich stark. Er gilt nur für die eigene Startwaffe, nicht in der täglichen Schicht.',
-    locked: (character) =>
+    locked: (character: string) =>
       'Öffnet, sobald du mit dieser Figur einen Tag überstehst: ' + character + '.',
     active: 'Einsatzbereit',
     closed: 'Noch zu',
-    share: (n, unit) => n + ' % ' + unit,
+    share: (n: string, unit: string) => n + ' % ' + unit,
   },
   variants: {
     heavyduty: {
@@ -402,30 +421,31 @@ export default {
   },
   /* Statistics about the runs played */
   statistics: {
-    hint: (limit, clock) =>
+    hint: (limit: number, clock: string) =>
       'Gewonnene Runden, nur auf diesem Gerät gespeichert, höchstens die letzten ' +
       limit +
       '. Brichst du den Tag ab, gilt das als Niederlage, außer vor ' +
       clock +
       ' Uhr.',
     none: 'Noch keine Runde gespielt. Die tägliche Schicht zählt extra.',
-    total: (rounds, wins, share) =>
+    total: (rounds: number, wins: number, share: string) =>
       (rounds === 1 ? '1 Runde' : rounds + ' Runden') +
       ' gespielt, ' +
       wins +
       ' gewonnen (' +
       share +
       ').',
-    wins: (wins, rounds, share) => wins + ' von ' + rounds + ' (' + share + ')',
+    wins: (wins: number, rounds: number, share: string) =>
+      wins + ' von ' + rounds + ' (' + share + ')',
     upgrades: 'Gekaufte Upgrades',
-    upgradeLevels: (from, to) =>
+    upgradeLevels: (from: number, to: number | undefined) =>
       from === 0 ? 'Keine' : to ? from + ' bis ' + to + ' Stufen' : 'Ab ' + from + ' Stufen',
     attempts: 'Alle Versuche',
   },
   /* Overview of enemies per floor */
   foeOverview: {
-    title: (n, max) => 'Gegner (' + n + ' von ' + max + ' besiegt)',
-    progress: (n, max) => n + ' von ' + max,
+    title: (n: number, max: number) => 'Gegner (' + n + ' von ' + max + ' besiegt)',
+    progress: (n: number, max: number) => n + ' von ' + max,
     unknown: '???',
     unknownText: 'Noch nie besiegt.',
     health: 'Leben',
@@ -433,12 +453,12 @@ export default {
     speed: 'Tempo',
     xp: 'Erfahrung',
     from: 'Ab',
-    count: (n, number) => number + '-mal besiegt',
+    count: (n: number, number: string) => number + '-mal besiegt',
     notHere: 'Hier noch nicht besiegt',
   },
   /* Outfits, floor coverings, companions, chairs and gilding */
   looks: {
-    floorTitle: (place) => 'Welcher Boden liegt hier? (' + place + ')',
+    floorTitle: (place: string) => 'Welcher Boden liegt hier? (' + place + ')',
     active: {
       outfit: 'Angezogen',
       floor: 'Verlegt',
@@ -447,16 +467,16 @@ export default {
       gilding: 'Im Einsatz',
       title: 'Steht auf dem Ausweis',
     },
-    earn: (name) => 'Erfolg „' + name + '“',
+    earn: (name: string) => 'Erfolg „' + name + '“',
     /* in the list of achievements */
     reward: {
-      outfit: (name, money) => 'Outfit „' + name + '“ und ' + money,
-      floor: (name, money) => 'Boden „' + name + '“ und ' + money,
-      companion: (name, money) => 'Begleiter „' + name + '“ und ' + money,
-      chair: (name, money) => 'Sitz „' + name + '“ und ' + money,
-      gilding: (name, money) => '„' + name + '“ und ' + money,
-      title: (name, money) => 'Titel „' + name + '“ und ' + money,
-      memento: (name, money) => 'Andenken „' + name + '“ und ' + money,
+      outfit: (name: string, money: string) => 'Outfit „' + name + '“ und ' + money,
+      floor: (name: string, money: string) => 'Boden „' + name + '“ und ' + money,
+      companion: (name: string, money: string) => 'Begleiter „' + name + '“ und ' + money,
+      chair: (name: string, money: string) => 'Sitz „' + name + '“ und ' + money,
+      gilding: (name: string, money: string) => '„' + name + '“ und ' + money,
+      title: (name: string, money: string) => 'Titel „' + name + '“ und ' + money,
+      memento: (name: string, money: string) => 'Andenken „' + name + '“ und ' + money,
     },
     outfit: {
       none: 'Dienstkleidung',
@@ -518,7 +538,7 @@ export default {
       fixture: 'Stammgast',
     },
     /* on the shelf of the start screen */
-    mementos: (n, all) => 'Andenken: ' + n + ' von ' + all,
+    mementos: (n: number, all: number) => 'Andenken: ' + n + ' von ' + all,
     memento: {
       paperball: 'Zerknüllte Seite',
       coffeepot: 'Kaffeekanne',
@@ -537,38 +557,42 @@ export default {
   /* Performance target: stake on a target before the workday */
   goal: {
     hint: 'Setz Geld auf ein Ziel für den nächsten Tag. Schaffst du es und überstehst den Tag, bekommst du das Doppelte zurück. Sonst ist der Einsatz weg, auch wenn du abbrichst oder die Seite schließt.',
-    tooPoor: (money) => 'Dafür brauchst du mindestens ' + money + '.',
+    tooPoor: (money: string) => 'Dafür brauchst du mindestens ' + money + '.',
     none: 'Kein Ziel',
     noneText: 'Einfach nur arbeiten.',
     stake: 'Einsatz',
-    choice: (name, money) => 'Ziel „' + name + '“ für ' + money,
-    started: (name, text) => 'Ziel „' + name + '“: ' + text,
-    failed: (name) => 'Ziel „' + name + '“ verfehlt.',
-    current: (name, text) => 'Ziel „' + name + '“: ' + text,
-    progress: (n, limit) => 'Bisher ' + n + ' von ' + limit + '.',
-    quitHint: (money) => 'Brichst du ab, sind ' + money + ' weg.',
-    result: (done, money) => (done ? 'geschafft, ' : 'verfehlt, ') + money,
+    choice: (name: string, money: string) => 'Ziel „' + name + '“ für ' + money,
+    started: (name: string, text: string) => 'Ziel „' + name + '“: ' + text,
+    failed: (name: string) => 'Ziel „' + name + '“ verfehlt.',
+    current: (name: string, text: string) => 'Ziel „' + name + '“: ' + text,
+    progress: (n: number, limit: number) => 'Bisher ' + n + ' von ' + limit + '.',
+    quitHint: (money: string) => 'Brichst du ab, sind ' + money + ' weg.',
+    result: (done: boolean, money: string) => (done ? 'geschafft, ' : 'verfehlt, ') + money,
   },
   goals: {
     weapons: {
       name: 'Leichtes Gepäck',
-      text: (n, gear) =>
+      text: (n: string | number, gear: number | undefined) =>
         n === 1
           ? 'Höchstens eine Waffe.'
           : 'Höchstens ' + n + ' Waffen, höchstens ' + gear + '-mal Ausstattung wählen.',
     },
     gear: {
       name: 'Sparkurs',
-      text: (n) => 'Höchstens ' + (n === 1 ? 'einmal' : n + '-mal') + ' Ausstattung wählen.',
+      text: (n: string | number) =>
+        'Höchstens ' + (n === 1 ? 'einmal' : n + '-mal') + ' Ausstattung wählen.',
     },
-    health: { name: 'Gesund bleiben', text: (n) => 'Nie unter ' + n + ' Leben fallen.' },
+    health: {
+      name: 'Gesund bleiben',
+      text: (n: string | number) => 'Nie unter ' + n + ' Leben fallen.',
+    },
     early: {
       name: 'Pünktlich raus',
-      text: (clock) => 'Den letzten Boss vor ' + clock + ' Uhr besiegen.',
+      text: (clock: string | number) => 'Den letzten Boss vor ' + clock + ' Uhr besiegen.',
     },
     promotions: {
       name: 'Beförderungsrunde',
-      text: (n) => n + ' Waffen befördern.',
+      text: (n: string | number) => n + ' Waffen befördern.',
     },
   },
   daily: {
@@ -578,7 +602,7 @@ export default {
     place: 'Arbeitsplatz',
     day: 'Arbeitstag',
     best: 'Dein Bestwert heute',
-    points: (n) => n + ' Punkte',
+    points: (n: string) => n + ' Punkte',
     noBest: 'noch keiner',
     start: 'Schicht antreten',
     retry: 'Noch ein Versuch',
@@ -589,17 +613,18 @@ export default {
   ranking: {
     join: 'Mitmachen',
     save: 'Name speichern',
-    playingAs: (name) => 'Du spielst mit als ' + name + '.',
+    playingAs: (name: string) => 'Du spielst mit als ' + name + '.',
     leave: 'Mich löschen',
     leaveSure: 'Wirklich alles löschen?',
     loading: 'Wird geladen …',
     sending: 'wird übertragen …',
     notCounted: 'nicht gewertet',
     notSent: 'nicht gewertet, keine Verbindung',
-    place: (rank, total) => 'Platz ' + rank + ' von ' + total,
-    total: (n, total) => (n === 1 ? 'Bisher ist ' : 'Bisher sind ') + total + ' dabei.',
+    place: (rank: string, total: string) => 'Platz ' + rank + ' von ' + total,
+    total: (n: number, total: string) =>
+      (n === 1 ? 'Bisher ist ' : 'Bisher sind ') + total + ' dabei.',
     empty: 'Heute ist noch niemand dabei.',
-    suggestion: (n) => 'Kollege ' + n,
+    suggestion: (n: number) => 'Kollege ' + n,
     errors: {
       name: '2 bis 16 Zeichen, bitte: Buchstaben, Ziffern, Leerzeichen, Punkt, Strich.',
       limit: 'Das waren gerade zu viele Anfragen. Versuch es in ein paar Minuten noch einmal.',
@@ -638,17 +663,17 @@ export default {
   },
   /* Boss marathon */
   marathon: {
-    floor: (name) => 'Nächster Halt: ' + name + '.',
+    floor: (name: string) => 'Nächster Halt: ' + name + '.',
     won: 'Die ganze Führungsriege, erledigt!',
     wonText: 'Neunundzwanzig Bosse am Stück. Jetzt ist niemand mehr da, der dir Arbeit gibt.',
-    lost: (n, max) => 'Burnout bei Boss ' + n + ' von ' + max,
+    lost: (n: number, max: number) => 'Burnout bei Boss ' + n + ' von ' + max,
     record: 'Neue persönliche Bestleistung!',
     bosses: 'Besiegte Bosse',
-    progress: (n, max) => n + ' von ' + max,
+    progress: (n: number, max: number) => n + ' von ' + max,
     time: 'Zeit',
     best: 'Dein bester Marathon',
     noBest: 'noch keiner',
-    all: (time) => 'alle in ' + time,
+    all: (time: string) => 'alle in ' + time,
     start: 'Marathon starten',
   },
   credits: {
@@ -699,9 +724,9 @@ export default {
     forgotCard: 'Karte vergessen, Überstunden machen',
     won: 'Endlich Feierabend!',
     lostLate: 'Burnout nach Dienstschluss',
-    lost: (clock) => 'Burnout um ' + clock + ' Uhr',
-    stressUnlocked: (level) => ' Neu wählbar: ' + level + '.',
-    dayUnlocked: (day) => ' Neu freigeschaltet: ' + day + '.',
+    lost: (clock: string) => 'Burnout um ' + clock + ' Uhr',
+    stressUnlocked: (level: string) => ' Neu wählbar: ' + level + '.',
+    dayUnlocked: (day: string) => ' Neu freigeschaltet: ' + day + '.',
     comfort: [
       'Die Personalabteilung wünscht gute Besserung.',
       'Deine Zimmerpflanze übernimmt vorerst.',
@@ -712,7 +737,7 @@ export default {
     material: 'Material',
     day: 'Arbeitstag',
     time: 'Uhrzeit',
-    clock: (clock) => clock + ' Uhr',
+    clock: (clock: string) => clock + ' Uhr',
     kills: 'Erledigte Vorgänge',
     level: 'Level',
     achievements: 'Neue Erfolge',
@@ -720,7 +745,7 @@ export default {
     newDay: 'Neuer Arbeitstag',
     points: 'Punkte',
     dailyBest: 'Tagesbestwert',
-    share: (r) =>
+    share: (r: SharedResult) =>
       `Feierabend: Cubicle Survivors
 Tägliche Schicht ${r.date}
 ${r.character}, ${r.place}, ${r.day}
@@ -873,13 +898,13 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
   stress: {
     none: 'Kein Stress',
     noneText: 'So wie immer.',
-    level: (n) => (n ? 'Stress ' + n : 'Kein Stress'),
-    locked: (n) =>
+    level: (n: number) => (n ? 'Stress ' + n : 'Kein Stress'),
+    locked: (n: number) =>
       n === 1
         ? 'Gewinne zuerst in diesem Stockwerk.'
         : 'Gewinne hier zuerst mit Stress ' + (n - 1) + '.',
-    status: (n, drawbacks) => 'Stress ' + n + ': ' + drawbacks,
-    rise: (dm, hp) =>
+    status: (n: number, drawbacks: string) => 'Stress ' + n + ': ' + drawbacks,
+    rise: (dm: number, hp: number) =>
       'Gegner machen ' + dm + ' % mehr Schaden, und außer Bossen halten sie ' + hp + ' % mehr aus.',
     levels: {
       coffee: { name: 'Kaffee ist alle' },
@@ -887,12 +912,12 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       chair: { name: 'Stuhl klemmt' },
       double: {
         name: 'Doppelt besetzt',
-        text: (hours) => 'Zwei Bosse auf einmal (' + hours + ').',
+        text: (hours: string | number) => 'Zwei Bosse auf einmal (' + hours + ').',
       },
       crunch: { name: 'Hochsaison' },
       overachiever: {
         name: 'Streber',
-        text: (n) =>
+        text: (n: string | number) =>
           'Alle ' +
           n +
           ' Sekunden kommt ein zäher Gegner mit goldenem Rand. Er treibt andere an und hinterlässt Material.',
@@ -900,12 +925,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       vacation: { name: 'Urlaubssperre' },
       warning: {
         name: 'Letzte Abmahnung',
-        text: (n) => 'Unter ' + n + ' % Leben verschicken Bosse Kündigungen in alle Richtungen.',
+        text: (n: string | number) =>
+          'Unter ' + n + ' % Leben verschicken Bosse Kündigungen in alle Richtungen.',
       },
       burnout: { name: 'Kurz vorm Burnout' },
       hectic: {
         name: 'So ein Tag',
-        text: (n) => (n === 2 ? 'Doppelt' : n + '-mal') + ' so viele Gegnerwellen.',
+        text: (n: string | number) =>
+          (n === 2 ? 'Doppelt' : n + '-mal') + ' so viele Gegnerwellen.',
       },
     },
   },
@@ -1452,43 +1479,43 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
-    hp: (n) => n + ' Leben',
-    v: (n) => n + ' % Geschwindigkeit',
-    dmg: (n) => n + ' % Schaden',
-    crit: (n) => n + ' % Chance auf kritische Treffer',
-    critDmg: (n) => n + ' % kritischer Schaden',
-    cd: (n) => n + ' % Ladezeit',
-    range: (n) => n + ' % Flächenreichweite',
-    push: (n) => n + ' % Rückstoß',
-    bossDmg: (n) => n + ' % Schaden an Bossen',
-    mag: (n) => n + ' % Sammelweite',
-    xp: (n) => n + ' % Erfahrung',
-    pay: (n) => n + ' % Gehalt',
-    regen: (n) => n + ' Leben pro Sekunde',
-    rolls: (n) => n + ' Mal neu mischen',
-    armor: (n) => n + ' % erlittener Schaden',
-    duration: (n) => n + ' % Wirkdauer',
-    pierce: (n) => n + ' Treffer je Geschoss',
-    blasterShots: (n) => n + ' Schuss (Blaster)',
-    shots: (n) => n + ' Schuss (Tacker, Gummiband)',
-    reach: (n) => n + ' % Reichweite',
-    spin: (n) => n + ' % Drehtempo',
-    bounces: (n) => n + ' Abpraller',
-    jumps: (n) => n + (/^.1$/.test(n) ? ' Sprung' : ' Sprünge'),
-    targets: (n) => n + ' Gegner pro Biss',
-    size: (n) => n + ' % Geschossgröße',
-    meal: (n) => n + ' % Heilung durch Essen',
-    hitPause: (n) => n + ' s unverwundbar nach Treffern',
-    foeSlow: (n) => n + ' % Tempo naher Gegner',
-    heal: (n) => n + ' % Heilung je Spritze',
-    width: (n) => n + ' % Breite des Lichtkegels',
-    levelHeal: (n) => n + ' Heilung beim Levelaufstieg',
-    fresh: (n) => n + ' % Schaden an Unverletzten',
-    vetoes: (n) => n + ' Mal streichen',
-    roll: (n) => n + ' % Ladezeit der Ausweichrolle',
-    weapons: (n) => n + ' Waffenplatz',
-    gear: (n) => n + ' Ausstattungsplatz',
-    material: (n) => n + ' Material vom Boss um 12 Uhr',
+    hp: (n: string) => n + ' Leben',
+    v: (n: string) => n + ' % Geschwindigkeit',
+    dmg: (n: string) => n + ' % Schaden',
+    crit: (n: string) => n + ' % Chance auf kritische Treffer',
+    critDmg: (n: string) => n + ' % kritischer Schaden',
+    cd: (n: string) => n + ' % Ladezeit',
+    range: (n: string) => n + ' % Flächenreichweite',
+    push: (n: string) => n + ' % Rückstoß',
+    bossDmg: (n: string) => n + ' % Schaden an Bossen',
+    mag: (n: string) => n + ' % Sammelweite',
+    xp: (n: string) => n + ' % Erfahrung',
+    pay: (n: string) => n + ' % Gehalt',
+    regen: (n: string) => n + ' Leben pro Sekunde',
+    rolls: (n: string) => n + ' Mal neu mischen',
+    armor: (n: string) => n + ' % erlittener Schaden',
+    duration: (n: string) => n + ' % Wirkdauer',
+    pierce: (n: string) => n + ' Treffer je Geschoss',
+    blasterShots: (n: string) => n + ' Schuss (Blaster)',
+    shots: (n: string) => n + ' Schuss (Tacker, Gummiband)',
+    reach: (n: string) => n + ' % Reichweite',
+    spin: (n: string) => n + ' % Drehtempo',
+    bounces: (n: string) => n + ' Abpraller',
+    jumps: (n: string) => n + (/^.1$/.test(n) ? ' Sprung' : ' Sprünge'),
+    targets: (n: string) => n + ' Gegner pro Biss',
+    size: (n: string) => n + ' % Geschossgröße',
+    meal: (n: string) => n + ' % Heilung durch Essen',
+    hitPause: (n: string) => n + ' s unverwundbar nach Treffern',
+    foeSlow: (n: string) => n + ' % Tempo naher Gegner',
+    heal: (n: string) => n + ' % Heilung je Spritze',
+    width: (n: string) => n + ' % Breite des Lichtkegels',
+    levelHeal: (n: string) => n + ' Heilung beim Levelaufstieg',
+    fresh: (n: string) => n + ' % Schaden an Unverletzten',
+    vetoes: (n: string) => n + ' Mal streichen',
+    roll: (n: string) => n + ' % Ladezeit der Ausweichrolle',
+    weapons: (n: string) => n + ' Waffenplatz',
+    gear: (n: string) => n + ' Ausstattungsplatz',
+    material: (n: string) => n + ' Material vom Boss um 12 Uhr',
   },
   /* Values on the cards of the weapons when pausing */
   weaponStats: {
@@ -1548,14 +1575,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       weapons: 'Waffenplätze',
       gear: 'Ausstattungsplätze',
     },
-    units: { percent: (n) => n + '\u00a0%', seconds: (n) => n + '\u00a0s' },
+    units: { percent: (n: string) => n + '\u00a0%', seconds: (n: string) => n + '\u00a0s' },
     ready: 'bereit',
     base: 'Grundwert',
     from: {
-      character: (name) => 'Figur: ' + name,
-      shop: (name) => 'Shop: ' + name,
-      gear: (name) => 'Ausstattung: ' + name,
-      extra: (name) => 'Bonus: ' + name,
+      character: (name: string) => 'Figur: ' + name,
+      shop: (name: string) => 'Shop: ' + name,
+      gear: (name: string) => 'Ausstattung: ' + name,
+      extra: (name: string) => 'Bonus: ' + name,
     },
     unchanged: 'Bisher verändert nichts diesen Wert.',
     multiplied: 'Figur, Shop, Ausstattung und Bonus werden miteinander multipliziert.',
@@ -1566,38 +1593,38 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     },
   },
   upgrades: {
-    cushion: { name: 'Sitzkissen', text: '4 mehr Leben', total: (n) => n + ' Leben' },
+    cushion: { name: 'Sitzkissen', text: '4 mehr Leben', total: (n: string) => n + ' Leben' },
     insoles: {
       name: 'Weiche Einlagen',
       text: '1 % schneller laufen',
       more: 'Auch die Ausweichrolle ist 2 % früher bereit',
-      total: (n, roll) => n + ' % (Rolle ' + roll + ' %)',
+      total: (n: string, roll: string) => n + ' % (Rolle ' + roll + ' %)',
     },
-    glasses: { name: 'Lesebrille', text: '2 % mehr Schaden', total: (n) => n + ' %' },
+    glasses: { name: 'Lesebrille', text: '2 % mehr Schaden', total: (n: string) => n + ' %' },
     council: {
       name: 'Betriebsrat',
       text: 'Einmal mehr neu mischen',
       more: 'Was davon übrig ist, bringt bei einem Sieg je 10 €',
-      total: (n) => n + ' Mal',
+      total: (n: string) => n + ' Mal',
     },
-    raise: { name: 'Gehaltserhöhung', text: '6 % mehr Gehalt', total: (n) => n + ' %' },
+    raise: { name: 'Gehaltserhöhung', text: '6 % mehr Gehalt', total: (n: string) => n + ' %' },
     sicknote: { name: 'Krankenschein', text: 'Rettet dich einmal pro Tag vor dem Burnout' },
     veto: {
       name: 'Veto',
       text: 'Einmal mehr pro Tag etwas aus den Angeboten streichen',
       more: 'Was davon übrig ist, bringt bei einem Sieg je 10 €',
-      total: (n) => n + ' Mal',
+      total: (n: string) => n + ' Mal',
     },
     thermos: {
       name: 'Thermoskanne',
       text: 'Heilt jede Sekunde 0,05 Leben',
       more: 'Unter 30 % Leben doppelt so viel',
-      total: (n) => n + ' pro Sekunde',
+      total: (n: string) => n + ' pro Sekunde',
     },
     nametag: {
       name: 'Namensschild mit Magnet',
       text: '5 % größere Sammelweite',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
     regular: { name: 'Stammplatz', text: 'Deine Startwaffe beginnt auf Stufe 2' },
     flextime: { name: 'Gleitzeit', text: 'Du darfst dir gleich zu Beginn etwas aussuchen' },
@@ -1605,54 +1632,58 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Fortbildung',
       text: '0,6 % mehr Erfahrung',
       more: 'Ab Stufe 10 bei jedem fünften Levelaufstieg vier Karten zur Wahl',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
     protection: {
       name: 'Kündigungsschutz',
       text: 'Nach einem Treffer 0,01 Sekunden länger unverwundbar',
-      total: (n) => n + ' s',
+      total: (n: string) => n + ' s',
     },
     vouchers: {
       name: 'Essensmarken',
       text: 'Butterbrot und Kuchen heilen 5 % mehr',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
     penny: {
       name: 'Glückspfennig',
       text: '0,3 % mehr Chance auf kritische Treffer',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
     emphasis: {
       name: 'Nachdruck',
       text: '2 % mehr kritischer Schaden',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
     rhetoric: {
       name: 'Rhetorikkurs',
       text: '1 % mehr Schaden an Bossen',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
     extension: {
       name: 'Fristverlängerung',
       text: 'Laser, Pfützen, Pflanzen und Farbe halten 2 % länger',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
     requisition: {
       name: 'Materialschein',
       text: 'Der Boss um 12 Uhr lässt ein Stück Material mehr zurück',
-      total: (n) => n + ' Stück',
+      total: (n: string) => n + ' Stück',
     },
     elbows: {
       name: 'Ellenbogen',
       text: 'Waffen stoßen Gegner 3 % weiter zurück',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
     floorplan: {
       name: 'Lageplan',
       text: 'Waffen mit Flächenwirkung reichen 0,5 % weiter',
-      total: (n) => n + ' %',
+      total: (n: string) => n + ' %',
     },
-    binder: { name: 'Schnellhefter', text: 'Waffen laden 0,3 % schneller', total: (n) => n + ' %' },
+    binder: {
+      name: 'Schnellhefter',
+      text: 'Waffen laden 0,3 % schneller',
+      total: (n: string) => n + ' %',
+    },
   },
   achievements: {
     noon: { name: 'Mittagspause', text: 'Halte bis 12:00 Uhr durch.' },
@@ -1789,3 +1820,5 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     overtime: { name: 'Stundenkonto', text: 'Halte nach einem Sieg 5 Stunden Überstunden durch.' },
   },
 };
+export default de;
+export type Texts = typeof de;

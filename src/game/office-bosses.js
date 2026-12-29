@@ -1,8 +1,8 @@
 /* The coffee machine and the appraisal, which come to the open-plan office at 12:00 and 15:00 in turn with the printer
    and the meeting. Those two and the boss are in behavior.js. */
 import { TAU, abs, cos, floor, hypot, max, random, sin } from '../util.ts';
-import { APPRAISAL, COFFEE } from '../data/foes.js';
-import { texts } from '../i18n.js';
+import { APPRAISAL, COFFEE } from '../data/foes.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
 import { hit, hurt, near, shoot } from './combat.js';

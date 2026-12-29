@@ -1,9 +1,10 @@
 /* Characters, office shop and achievements. Names and descriptions are in src/lang/. */
+import type { Achievement, AchievementValues, Character, CharacterId, Upgrade } from '../types.ts';
 
-/* w: unlocks this weapon, g: reward, about half as much if the achievement also brings something from src/data/looks.js or a workday, see requires in DAY_TYPES (needs a picture in src/graphics/badges.js), after: only counts once this achievement is done,
+/* w: unlocks this weapon, g: reward, about half as much if the achievement also brings something from src/data/looks.ts or a workday, see requires in DAY_TYPES (needs a picture in src/graphics/badges.js), after: only counts once this achievement is done,
    stress: earned by winning at this stress level or a higher one,
    boss: earned by defeating this boss. The final bosses count through achievement in PLACES instead. */
-export const ACHIEVEMENTS = {
+const achievements = {
   noon: { w: 'laser' },
   crowd: { w: 'chair' },
   promoted: { w: 'rubberband' },
@@ -73,7 +74,8 @@ export const ACHIEVEMENTS = {
   dailyregular: { g: 100 },
   ambitious: { g: 125 },
   overtime: { g: 100 },
-};
+} as const satisfies Record<string, AchievementValues>;
+export const ACHIEVEMENTS: Record<keyof typeof achievements, Achievement> = achievements;
 /* "By the skin of your teeth": at most this much health left when the final boss falls */
 export const CLOSE_CALL = 10;
 /* "Regular": daily shifts on this many different days, not necessarily in a row */
@@ -86,7 +88,7 @@ export const OVERTIME = 5;
    unlock: task with the starting weapon, 'promote' promotes it, 'win' defeats the 17:00 boss with it promoted */
 export const SLOTS = 4;
 /* The order here decides who is on duty in the daily shift, so add new ones at the end. The HR office uses TEAM instead. */
-export const CHARACTERS = {
+const characters = {
   hero: {
     c: '#ffd94a',
     w: 'stapler',
@@ -245,9 +247,10 @@ export const CHARACTERS = {
     crit: 5,
     unlock: 'win',
   },
-};
+} satisfies Record<string, Character>;
+export const CHARACTERS: Record<keyof typeof characters, Character> = characters;
 /* Order in the HR office: roughly when their starting weapons are unlocked, floor by floor */
-export const TEAM = [
+export const TEAM: CharacterId[] = [
   /* from the beginning */
   'hero',
   'intern',
@@ -277,9 +280,9 @@ export const TEAM = [
   'designer',
 ];
 /* The characters of the first version. The achievement "Team spirit" only requires these. */
-export const FIRST_TEAM = ['hero', 'intern', 'janitor', 'it'];
+export const FIRST_TEAM: CharacterId[] = ['hero', 'intern', 'janitor', 'it'];
 /* Prices of the levels: each costs the same amount more than the previous one, about total together. Rounded to €5. */
-const rising = (total, levels) =>
+const rising = (total: number, levels: number) =>
   Array.from(
     { length: levels },
     (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 5) * 5,
@@ -287,7 +290,7 @@ const rising = (total, levels) =>
 /* The office shop. The total price of an upgrade depends on its benefit, see planning/decisions.md.
    n: effect of one level, in percent, points or seconds, see src/state.ts. Upgrades without n have a fixed effect.
    roll: the dodge roll recharges this many percent sooner per level */
-export const UPGRADES = {
+const upgrades = {
   cushion: { i: 'cushion', p: rising(1900, 10), n: 4 },
   insoles: { i: 'shoe', p: rising(700, 10), n: 1, roll: 2 },
   glasses: { i: 'glasses', p: rising(3000, 10), n: 2 },
@@ -310,7 +313,8 @@ export const UPGRADES = {
   elbows: { i: 'elbow', p: rising(300, 10), n: 3 },
   floorplan: { i: 'floorplan', p: rising(400, 10), n: 0.5 },
   binder: { i: 'quickfolder', p: rising(500, 10), n: 0.3 },
-};
+} satisfies Record<string, Upgrade>;
+export const UPGRADES: Record<keyof typeof upgrades, Upgrade> = upgrades;
 /* Thermos flask: below this share of health it heals twice as much */
 export const LOW_HEALTH = 0.3;
 /* Training course at its highest level: every so many levels there is one more card to pick from */

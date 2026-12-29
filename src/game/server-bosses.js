@@ -1,7 +1,7 @@
 /* Attacks of the bosses in the server room: server cabinet, cable tangle and hacker. */
 import { PI, TAU, abs, atan2, max, sin, cos, rnd } from '../util.ts';
-import { TANGLE } from '../data/foes.js';
-import { texts } from '../i18n.js';
+import { TANGLE } from '../data/foes.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
 import { solid, SURGE } from './map.js';

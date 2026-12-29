@@ -11,11 +11,11 @@ import { execFile } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import os from 'node:os';
 import load from './environment.js';
-import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.js';
-import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.js';
-import { GOALS, STAKES } from '../src/data/goals.js';
-import { TIERS } from '../src/data/materials.js';
-import { VARIANTS } from '../src/data/weapons.js';
+import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.ts';
+import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.ts';
+import { GOALS, STAKES } from '../src/data/goals.ts';
+import { TIERS } from '../src/data/materials.ts';
+import { VARIANTS } from '../src/data/weapons.ts';
 
 /* src/util.ts takes Math.random when it loads, so it has to come after this */
 let random = Math.random;
@@ -121,7 +121,7 @@ async function playRun({ seed, only: name }) {
   random = seededRandom(`${seed} ${name}`);
   const test = await load();
   await import('./bot.js');
-  const { LANGUAGES, setLanguage } = await import('../src/i18n.js');
+  const { LANGUAGES, setLanguage } = await import('../src/i18n.ts');
   const { marathon, language, smart, save } = draw(name, Object.keys(LANGUAGES));
   let second = 0;
   const report = (o) => process.stdout.write(JSON.stringify({ name, ...o }));

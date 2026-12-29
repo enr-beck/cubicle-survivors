@@ -1,9 +1,9 @@
 /* Bonuses and penalties as text: in general and for the characters, calculated from the game data. */
-import { texts, formatNumber } from '../i18n.js';
-import { STATUS, VARIANTS, WEAP } from '../data/weapons.js';
-import { TIERS } from '../data/materials.js';
+import { texts, formatNumber } from '../i18n.ts';
+import { STATUS, VARIANTS, WEAP } from '../data/weapons.ts';
+import { TIERS } from '../data/materials.ts';
 import { weaponLevel } from '../game/variants.js';
-import { CHARACTERS, SLOTS } from '../data/career.js';
+import { CHARACTERS, SLOTS } from '../data/career.ts';
 
 export const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));
 export const percent = (f) => Math.round((f - 1) * 100);

@@ -2,8 +2,8 @@
    explanation of every icon and value on hover, tap or with the tab key. */
 import { $, clamp, min, max } from '../util.ts';
 import { icon } from '../graphics/sprites.js';
-import { WEAP, PASS, EI } from '../data/weapons.js';
-import { texts, formatNumber } from '../i18n.js';
+import { WEAP, PASS, EI } from '../data/weapons.ts';
+import { texts, formatNumber } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';
 import { game, pl, fromGear, mulD, extraShots } from '../state.ts';
 import { bonusList, statusHints, traitList } from './traits.js';

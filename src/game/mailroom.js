@@ -1,7 +1,7 @@
 /* Mail room: conveyor belts, parcel chutes and the attacks of the parcel sorting machine. */
 import { TAU, PI, abs, cos, floor, hypot, max, sin } from '../util.ts';
-import { SORTER } from '../data/foes.js';
-import { texts } from '../i18n.js';
+import { SORTER } from '../data/foes.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
 import { BELT, CS, beltAt, props } from './map.js';

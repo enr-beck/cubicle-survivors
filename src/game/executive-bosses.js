@@ -1,8 +1,8 @@
 /* Bosses of the executive floor at 12:00 and 15:00: the paper shredder, the management consultants and the
    supervisory board in its golf cart. The executive board is in board.js. */
 import { TAU, PI, abs, atan2, cos, hypot, max, min, rnd, sin } from '../util.ts';
-import { CONSULTANCY, GOLF, SHRED } from '../data/foes.js';
-import { texts } from '../i18n.js';
+import { CONSULTANCY, GOLF, SHRED } from '../data/foes.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
 import { gem, hit, hurt, near, shoot, spawn, txt } from './combat.js';

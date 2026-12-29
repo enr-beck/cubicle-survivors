@@ -1,5 +1,5 @@
 /* Background music: which track is playing and which notes it plays on every sixteenth. */
-import { MUSIC } from './data/music.js';
+import { MUSIC } from './data/music.ts';
 import { floor, max, random } from './util.ts';
 
 /* A track runs for at least this many seconds, after that the next one follows at the end of its melody.

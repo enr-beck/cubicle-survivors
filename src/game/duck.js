@@ -1,6 +1,6 @@
 /* Rubber ducks: companions that waddle to the enemies on their own and squeak there. The squeak hurts everyone around. */
 import { TAU, abs, atan2, cos, hypot, min, sin } from '../util.ts';
-import { DUCK } from '../data/weapons.js';
+import { DUCK } from '../data/weapons.ts';
 import { game, mulC, rangeFactor } from '../state.ts';
 import { sfx } from '../sound.js';
 import { hit, near, shielded } from './combat.js';

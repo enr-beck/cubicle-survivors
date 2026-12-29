@@ -1,8 +1,8 @@
 /* Bosses of the archive at 12:00 and 15:00: the rolling shelf, the giant moth and the data protection officer. The
    forgotten archivist is in archive.js. */
 import { abs, floor, hypot, max, min, random, rnd, sin } from '../util.ts';
-import { MOTH, PRIVACY, ROLLSHELF } from '../data/foes.js';
-import { texts } from '../i18n.js';
+import { MOTH, PRIVACY, ROLLSHELF } from '../data/foes.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
 import { hit, hurt, near, shoot } from './combat.js';

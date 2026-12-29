@@ -1,6 +1,8 @@
 /* Materials that strengthen the starting weapons, see planning/phase-008-materials.md. Names are in src/lang/.
-   Which floor has which one is in PLACES in days.js. The value is the colour of its find spots.
+   Which floor has which one is in PLACES in days.ts. The value is the colour of its find spots.
    Only final bosses with enough stress drop the stamp, on every floor. */
+import type { BossRole, MaterialId, Tier, WeaponId } from '../types.ts';
+
 export const MATERIALS = {
   clips: '#6fd0ff',
   cable: '#ffb27a',
@@ -22,16 +24,16 @@ export const FINDS = [
    end: second of the day at which it is gone at the latest, near and far: distance from the player */
 export const FIND = { r: 75, hold: 2.5, last: 45, end: 480, near: 400, far: 700 };
 /* What the first boss of 12:00, 15:00 and 17:00 brings, by the boss of the office they stand in for */
-export const BOSS_FINDS = { printer: 1, meeting: 1, manager: 2 };
-/* What an elite enemy brings, see ELITE in src/data/days.js */
+export const BOSS_FINDS: Record<BossRole, number> = { printer: 1, meeting: 1, manager: 2 };
+/* What an elite enemy brings, see ELITE in src/data/days.ts */
 export const ELITE_FINDS = 1;
 /* Golden stamps from the final boss: one from the first of these stress levels on, two from the second one on */
-export const STAMP_STRESS = [3, 6];
+export const STAMP_STRESS: [number, number] = [3, 6];
 /* Tiers of the starting weapons, bought one after the other. price: pieces of the first and the second
    material and golden stamps. The highest tier also brings the effect in SPECIALS.
    The factors apply to all levels and replace those of the tier before. dmg: damage, cd: pause between two uses,
    spin: rotation of the mugs, which have no pause. */
-export const TIERS = [
+export const TIERS: Tier[] = [
   { price: [10, 0], dmg: 1.15 },
   { price: [15, 15, 0], dmg: 1.3, cd: 0.9, spin: 1.1 },
   { price: [20, 20, 3], dmg: 1.3, cd: 0.9, spin: 1.1 },
@@ -76,10 +78,10 @@ export const SPECIALS = {
   syringe: { nth: 6, dmg: 2, heal: 4 },
   /* every eighth hit is the high beam with reach times the range and dmg times the damage, visible for show seconds */
   flashlight: { nth: 8, reach: 1.6, dmg: 2, show: 0.25 },
-};
+} satisfies Record<WeaponId, Record<string, number>>;
 /* First and second material of every weapon. The first one comes from the earlier floor, and over all weapons every
    floor's material is needed more than that of the next floor. */
-export const TIER_MATERIALS = {
+export const TIER_MATERIALS: Record<WeaponId, [MaterialId, MaterialId]> = {
   stapler: ['clips', 'cable'],
   mugs: ['clips', 'steel'],
   punch: ['clips', 'tape'],

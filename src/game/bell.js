@@ -1,6 +1,6 @@
 /* Desk bells: they land near the player, ring and lure enemies, then they burst and stun. The gong does so several times. */
 import { cos, hypot, max, min, sin } from '../util.ts';
-import { BELL } from '../data/weapons.js';
+import { BELL } from '../data/weapons.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';
 import { near, hit } from './combat.js';

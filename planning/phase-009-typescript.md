@@ -1,6 +1,6 @@
 # Phase 009: TypeScript
 
-**Status:** commissioned by Enrico on 2026-12-29, the six steps were confirmed on the same day. Step 1 is built.
+**Status:** commissioned by Enrico on 2026-12-29, the six steps were confirmed on the same day. Steps 1 and 2 are built.
 
 A conversion only: behaviour, looks, texts, saves, random sequences and public addresses stay the same. So there is no changelog entry and no new version. Every step is a pull request of its own that runs and can be merged by itself, and the next one starts when the previous one is merged.
 
@@ -18,6 +18,8 @@ A conversion only: behaviour, looks, texts, saves, random sequences and public a
 - **Files are renamed in a commit of their own,** so that their history stays intact.
 - **`src/ambient.d.ts` makes `JSON.parse` return `unknown`** and lets `Object.keys` keep the names of the keys. Both only exist for the type check.
 - **The shapes in `src/types.ts` were measured:** a bot played 37 runs on all floors, and a script recorded which fields every object in `game` really has. What did not occur there comes from reading the code. Modules that are still JavaScript are not checked, so step 3 may correct details.
+- **Names come from the data:** `WeaponId`, `FoeId` and the like are the keys of the tables in `src/data/`. A table is first checked as written (`satisfies`), then exported with the same type for every entry, so that `requires` or `pause` can be read from all of them. This disappears in the build.
+- **Texts:** the type `Texts` comes from `src/lang/de.ts`. A missing or additional text in another language fails the type check.
 - **`game.p` counts as always there** although it is empty before the first run. That is the only `@ts-expect-error`.
 
 ## Checking a step

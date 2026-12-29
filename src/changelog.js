@@ -1,6 +1,6 @@
 /* Parses CHANGELOG.md and CHANGELOG.de.md for "What's new?" in the game.
    Anything players don't notice is dropped, and so are the links to pull requests. */
-import { language } from './i18n.js';
+import { language } from './i18n.ts';
 import { changeSetting, settings } from './settings.ts';
 
 const HEADING = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC - (\S.*)$/;

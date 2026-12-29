@@ -3,7 +3,7 @@ import { PI, TAU, abs, ceil, hypot, max, min, sin } from '../util.ts';
 import { g, cam, calm } from '../canvas.ts';
 import { game } from '../state.ts';
 import { LAMPS } from '../game/map.js';
-import { ARCHIVIST } from '../data/foes.js';
+import { ARCHIVIST } from '../data/foes.ts';
 import { hiding } from '../game/archive.js';
 
 /* Radius around the player that is fully bright and where the darkness is complete, and how dark it gets there.

@@ -1,8 +1,8 @@
 /* Workshop: variants of the starting weapon, buying and choosing them and the values they result in. */
 import { max, round } from '../util.ts';
-import { CHARACTERS } from '../data/career.js';
-import { VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.js';
-import { TIERS } from '../data/materials.js';
+import { CHARACTERS } from '../data/career.ts';
+import { VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.ts';
+import { TIERS } from '../data/materials.ts';
 import { S } from '../save.ts';
 import { game } from '../state.ts';
 

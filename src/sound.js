@@ -2,7 +2,7 @@
 import { random, $ } from './util.ts';
 import { S, stored } from './save.ts';
 import { game } from './state.ts';
-import { CREDITS_TRACK } from './data/music.js';
+import { CREDITS_TRACK } from './data/music.ts';
 import { playlist, playNote } from './music.js';
 import { volume } from './settings.ts';
 

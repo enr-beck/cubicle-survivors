@@ -1,9 +1,9 @@
 /* Packing list: its entry in the HR office and the screen where weapons are left at home. */
 import { $ } from '../util.ts';
-import { texts } from '../i18n.js';
+import { texts } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
-import { WEAP, PACKING } from '../data/weapons.js';
-import { CHARACTERS } from '../data/career.js';
+import { WEAP, PACKING } from '../data/weapons.ts';
+import { CHARACTERS } from '../data/career.ts';
 import { S, save } from '../save.ts';
 import { homeLimit, leftAtHome, packable, togglePacked } from '../game/packing.js';
 import { show } from './screens.js';
