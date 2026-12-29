@@ -6585,7 +6585,7 @@ const CHECKS = {
       ['rollshelf', 'rollshelf'],
       ['rollshelf', 'privacy'],
       ['privacy', 'rollshelf'],
-    ]) {
+    ] as const) {
       const { p, boss } = fight(first, 'archive'),
         other = spawn(second, 500, 100),
         seen = { walls: 0, bars: 0, deadline: 0 };
@@ -6596,7 +6596,8 @@ const CHECKS = {
         /* a shelf sends its two walls from both sides, more than two are from two shelves */
         assert(game.walls.length <= 2, 'one pair of walls');
         assert(!game.walls.length || (!game.bars.length && !game.deadline), 'walls alone');
-        for (const k in seen) if (k === 'deadline' ? game.deadline : game[k].length) seen[k]++;
+        for (const k of Object.keys(seen))
+          if (k === 'deadline' ? game.deadline : game[k].length) seen[k]++;
       }
       assert(seen.walls > 0, first + second);
       if (first !== second) assert(seen.bars > 0 && seen.deadline > 0, first + second);
