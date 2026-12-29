@@ -20,6 +20,7 @@ import type {
   UpgradeId,
   VariantId,
   WeaponId,
+  Wins,
 } from './types.ts';
 
 /* What comes out of browser storage. It can be from another version or damaged, so every value is unknown until it
@@ -33,6 +34,7 @@ interface StoredCareer extends Partial<Record<keyof Career, unknown>> {
   owned?: List;
   achievements?: List;
   winners?: List;
+  wins?: Record<string, Partial<Record<keyof Wins, unknown>> | null> | null;
   goal?: Partial<Record<keyof Goal, unknown>> | null;
   maxStress?: Group;
   defeated?: Record<string, Group> | null;
@@ -80,6 +82,17 @@ const loadRounds = (list: unknown): Round[] =>
     }))
     .slice(-ROUND_LIMIT);
 
+/* Adds a run to what its character has won. Losses and the daily shift change nothing. */
+export function addWin(
+  wins: Career['wins'],
+  { character, day, stress, won, daily }: Omit<Round, 'place' | 'upgrades'>,
+) {
+  if (!won || daily) return;
+  const best = (wins[character] ||= { stress: 0, days: [] });
+  best.stress = max(best.stress, stress);
+  if (!best.days.includes(day)) best.days.push(day);
+}
+
 /* Regular workdays are unlocked one after the other, the others by an achievement */
 export const dayUnlocked = (
   i: number,
@@ -104,6 +117,8 @@ export function loadCareer(): Career {
     maxDay: 0,
     achievements: [],
     winners: [],
+    /* what each character has won, for its card in the HR office */
+    wins: {},
     place: 'office',
     /* chosen stress level and the highest unlocked one per floor, see src/game/stress.ts */
     stress: 0,
@@ -156,6 +171,15 @@ export function loadCareer(): Career {
         if (n) S.maxStress[k] = n;
       }
       S.rounds = loadRounds(o.rounds);
+      for (const k of Object.keys(CHARACTERS)) {
+        const { stress, days } = o.wins?.[k] || {};
+        if (!Array.isArray(days)) continue;
+        for (const day of DAY_TYPES.keys())
+          if (days.includes(day))
+            addWin(S.wins, { character: k, day, stress: level(stress), won: true, daily: false });
+      }
+      /* wins from before they were remembered per character, as far as the statistics still know them */
+      for (const round of S.rounds) addWin(S.wins, round);
       for (const place of Object.keys(PLACES))
         for (const k of Object.keys(FOE)) {
           const n = floor(Number(o.defeated?.[place]?.[k]));

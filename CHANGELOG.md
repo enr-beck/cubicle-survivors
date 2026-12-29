@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.170] - 2026-12-29 22:58 UTC - Progress on the cards
+
+### Added
+- In the HR office, the card of each character shows what you have achieved with them: the highest stress level won, the workdays survived and the tier of their weapon. ([#175](https://github.com/enr-beck/cubicle-survivors/pull/175))
+- The cards of the floors show how far you have unlocked stress there. ([#175](https://github.com/enr-beck/cubicle-survivors/pull/175))
+
 ## [0.1.169] - 2026-12-29 20:06 UTC - A page on softcapgames.com
 
 ### Added

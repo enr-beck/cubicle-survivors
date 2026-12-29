@@ -1,5 +1,5 @@
 /* Statistics: remembers the runs played and counts wins. */
-import { S } from '../save.ts';
+import { S, addWin } from '../save.ts';
 import { game, shop } from '../state.ts';
 import { DAY_TYPES, PLACES, STRESS } from '../data/days.ts';
 import { TEAM, UPGRADES } from '../data/career.ts';
@@ -15,7 +15,7 @@ export function recordRound(win: boolean) {
   if (game.recorded) return;
   game.recorded = true;
   if (!countsAsRun(win)) return;
-  S.rounds.push({
+  const round: Round = {
     character: game.p.k,
     place: game.place,
     day: DAY_TYPES.indexOf(game.day),
@@ -24,7 +24,9 @@ export function recordRound(win: boolean) {
     upgrades: Object.keys(UPGRADES).reduce((sum, k) => sum + shop(k), 0),
     won: win,
     daily: !!game.dailyRun,
-  });
+  };
+  addWin(S.wins, round);
+  S.rounds.push(round);
   S.rounds = S.rounds.slice(-ROUND_LIMIT);
 }
 

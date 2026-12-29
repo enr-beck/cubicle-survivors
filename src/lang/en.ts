@@ -74,6 +74,8 @@ const en: Texts = {
     tabShop: 'Shop',
     tabAchievements: 'Achievements',
     whoWorks: 'Who is working today?',
+    whoWorksHint:
+      'Stress and workdays on the cards show what you have achieved with that character, without the daily shift. You unlock them for everyone together.',
     whereWork: 'Where are you working?',
     whichDay: 'What kind of day will it be?',
     outfitTitle: 'What are you wearing?',
@@ -248,6 +250,10 @@ const en: Texts = {
   },
   office: {
     today: (choice) => 'Today: ' + choice,
+    /* what has been achieved with a character, on its card */
+    progress: { stress: 'Stress', days: 'Workdays', tier: 'Weapon tier' },
+    /* highest stress level that can be chosen, on the card of a floor */
+    stressUnlocked: 'Stress unlocked',
     onDuty: 'On duty today',
     choose: 'Select',
     needsAchievement: (name) => 'Earn the achievement “' + name + '” first.',

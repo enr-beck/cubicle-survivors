@@ -13,6 +13,8 @@ import { traits } from './traits.ts';
 import { GOALS, STAKES } from '../data/goals.ts';
 import { agreement, goalText } from '../game/goals.ts';
 import { progress } from '../game/milestones.ts';
+import { boughtTier } from '../game/tiers.ts';
+import { TIERS } from '../data/materials.ts';
 import { maxStress, currentStress, drawback } from '../game/stress.ts';
 import { lookFrom } from '../game/looks.ts';
 import { showLooks, connectLooks } from './looks.ts';
@@ -73,6 +75,26 @@ function showGoals() {
     ).join('');
 }
 
+/* Progress on a card: name, value reached and the highest one */
+const progressList = (list: [name: string, n: number, most: number][]) =>
+  `<dl>${list
+    .map(
+      ([name, n, most]) =>
+        `<div class="${n === most ? 'full' : ''}"><dt>${name}</dt><dd>${n}/${most}</dd></div>`,
+    )
+    .join('')}</dl>`;
+
+/* What the player has achieved with a character */
+function characterProgress(k: CharacterId) {
+  const t = texts.office.progress,
+    { stress, days } = S.wins[k] || { stress: 0, days: [] };
+  return progressList([
+    [t.stress, stress, STRESS.length],
+    [t.days, days.length, DAY_TYPES.length],
+    [t.tier, boughtTier(CHARACTERS[k].w), TIERS.length],
+  ]);
+}
+
 /* Not every upgrade has all of them. roll: only for the soft insoles */
 interface UpgradeTexts {
   more?: string;
@@ -96,12 +118,12 @@ export function office() {
       list = traits(k)
         .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
         .join('');
-    return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${portrait(k, S.looks.outfit)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
+    return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}"><img src="${portrait(k, S.looks.outfit)}" alt=""><strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}${owned ? characterProgress(k) : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
   }).join('');
   $('places').innerHTML = (Object.entries(PLACES) as [PlaceId, Place][])
     .map(
       ([k, o]) =>
-        `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}><strong>${texts.places[k].name}</strong><span>${isUnlocked(o) ? texts.places[k].text : (texts.places[k] as { locked?: string }).locked}</span><em>${pay(o)}</em></button>`,
+        `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}><strong>${texts.places[k].name}</strong><span>${isUnlocked(o) ? texts.places[k].text : (texts.places[k] as { locked?: string }).locked}</span>${isUnlocked(o) ? progressList([[t.stressUnlocked, maxStress(k), STRESS.length]]) : ''}<em>${pay(o)}</em></button>`,
     )
     .join('');
   $('days').innerHTML = DAY_TYPES.map((o, i) => {
