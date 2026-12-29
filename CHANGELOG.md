@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.161] - 2026-12-28 23:57 UTC - Even stress levels up to 10
+## [0.1.163] - 2026-12-29 00:53 UTC - Even stress levels up to 10
 
 ### Added
 - Stress levels 9 and 10. Level 10 brings twice as many waves of enemies. ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
@@ -14,6 +14,16 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - Only four levels bring something special as well: two bosses at once (4), elite enemies (6), dismissals in every direction (8) and more waves (10). ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
 - Stress no longer reduces healing or slows down the dodge roll. ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
 - The nightly run also measures stress 10 (for development). ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
+
+## [0.1.162] - 2026-12-29 00:29 UTC - New cap in the intro
+
+### Changed
+- The mascot in the intro of Soft Cap Games now wears a cap with controller buttons. ([#162](https://github.com/enr-beck/cubicle-survivors/pull/162))
+
+## [0.1.161] - 2026-12-29 00:09 UTC - Intro of Soft Cap Games
+
+### Added
+- The animated logo of Soft Cap Games appears before the start screen for about three seconds, once per visit. Any key, click, tap or controller button skips it. ([#161](https://github.com/enr-beck/cubicle-survivors/pull/161))
 
 ## [0.1.160] - 2026-12-28 20:37 UTC - Steadier browser test
 

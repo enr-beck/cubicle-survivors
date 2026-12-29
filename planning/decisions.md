@@ -317,7 +317,7 @@ They challenge saves with all upgrades again, without weakening the upgrades (En
 - **Daily shift:** always without stress. A first win there opens level 1, like it opens floors, but no further level. Performance targets stay the same.
 
 ### Even levels, measured
-Smart bot, clerk, stapler, all upgrades, end of quarter, tier III at levels 8 and 10, version 0.1.161, 640 runs each on 2026-12-28 (standard error up to 2 percentage points). In brackets the targets for levels 5 and 8 chosen by Enrico. Half of level 8 for level 10 is an assumption by Claude:
+Smart bot, clerk, stapler, all upgrades, end of quarter, tier III at levels 8 and 10, version 0.1.163, 640 runs each on 2026-12-28 (standard error up to 2 percentage points). In brackets the targets for levels 5 and 8 chosen by Enrico. Half of level 8 for level 10 is an assumption by Claude:
 
 | Place | Stress 5 | Stress 8 | Stress 10 |
 |---|---|---|---|
@@ -1224,6 +1224,12 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - The notice is missing during a run and in the pause menu, because reloading would cost the run and the stake of the performance target. It appears as soon as the run is over.
 - The fonts are in the build instead of on Google Fonts, so that they are there without a network too.
 - **Licenses** (Enrico, 2026-12-28): the build contains the license text and copyright notices of the fonts in `licenses/fonts.txt`, taken from the font packages, because the Open Font License requires it. The game itself has no open source license, the README says "All rights reserved".
+
+## Intro of Soft Cap Games
+- The animated logo runs before the start screen (Enrico, 2026-12-29), once per session and tab, so not again after reloading for a new version. Any input skips it.
+- `public/softcap-splash.js` is an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand). Changes are made there first and then copied.
+- Nothing in the game has to wait for it: no dialog opens by itself, sound only starts with the first run, a run never continues after loading, and the notice about a new version lies below the logo. Only the controller is polled, so `src/main.js` leaves it alone until the logo is gone. Anything new that starts by itself has to wait for `softCapSplash.done`.
+- It stays away in controlled browsers, so that tests and screenshots reach the game directly. `tests/browser/splash.spec.js` pretends to be a normal browser.
 
 ## Tests and publishing
 - Publishing only happens if all checks have passed, and it publishes exactly the build that was checked.

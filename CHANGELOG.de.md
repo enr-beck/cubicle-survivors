@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.js` vergleicht beide.
 
-## [0.1.161] - 2026-12-28 23:57 UTC - Gleichmäßige Stressstufen bis 10
+## [0.1.163] - 2026-12-29 00:53 UTC - Gleichmäßige Stressstufen bis 10
 
 ### Neu
 - Stressstufen 9 und 10. Stufe 10 bringt doppelt so viele Gegnerwellen.
@@ -11,6 +11,16 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Jede Stressstufe erhöht jetzt dieselben Werte gleich stark, auf jedem Stockwerk: Gegner machen 20 % mehr Schaden, und außer Bossen halten sie 10 % mehr aus.
 - Nur vier Stufen bringen zusätzlich etwas Besonderes: zwei Bosse auf einmal (4), Streber (6), Kündigungen in alle Richtungen (8) und mehr Gegnerwellen (10).
 - Stress verringert die Heilung nicht mehr und bremst die Ausweichrolle nicht mehr.
+
+## [0.1.162] - 2026-12-29 00:29 UTC - Neue Mütze im Intro
+
+### Geändert
+- Das Maskottchen im Intro von Soft Cap Games trägt jetzt eine Mütze mit Controller-Knöpfen.
+
+## [0.1.161] - 2026-12-29 00:09 UTC - Intro von Soft Cap Games
+
+### Neu
+- Vor dem Startbildschirm erscheint etwa drei Sekunden lang das animierte Logo von Soft Cap Games, einmal pro Besuch. Jede Taste, jeder Klick, jedes Tippen und jeder Knopf am Controller überspringt es.
 
 ## [0.1.158] - 2026-12-27 09:18 UTC - Fairere Stressstufen
 

@@ -53,6 +53,7 @@
 - `src/ui/credits.js`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.js`: the drive home behind them
 - `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build and puts the licenses of the fonts into `licenses/fonts.txt`
 - `public/`: manifest and app icons, copied into the build unchanged
+- `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
 - `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard
 - `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `.github/workflows/monitor-leaderboard.yml` watches it, `tests/server.js` checks it
