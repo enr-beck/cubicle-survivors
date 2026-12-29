@@ -1,9 +1,11 @@
 /* Light of the day: how the clock colours the picture and where the sun falls through the windows.
    It only depends on the time of the run and the floor, and never on the camera. */
 import { abs, clamp, floor, max } from '../util.ts';
+import type { PlaceId } from '../types.ts';
+import type { Ctx } from './types.ts';
 
 /* Tint of the picture in the morning, at noon, at sunset and at dusk. The picture is multiplied by it. */
-const TINTS = {
+const TINTS: Record<PlaceId, number[][]> = {
   office: [
     [216, 222, 246],
     [247, 246, 243],
@@ -50,11 +52,12 @@ const TINTS = {
 };
 /* Times in the seconds of a run, one is a minute on the clock: 9:00, 12:30, 15:15, 18:00 */
 const TIMES = [0, 210, 375, 540];
-export const WINDOWLESS = ['server', 'archive', 'carpark'];
+export const WINDOWLESS: PlaceId[] = ['server', 'archive', 'carpark'];
 
 /* The sun: time, strength, slant and length of its patches on the floor, colour.
    It comes from the left in the morning, is short at noon and comes from the right in the evening. */
-const SUN = [
+type RGB = [number, number, number];
+const SUN: [number, number, number, number, RGB][] = [
   [0, 0.75, 0.95, 560, [255, 166, 104]],
   [90, 0.9, 0.6, 430, [255, 196, 136]],
   [210, 0.6, 0, 250, [255, 244, 214]],
@@ -64,30 +67,38 @@ const SUN = [
   [540, 0, -1.05, 640, [255, 96, 80]],
 ];
 
-const mix = (a, b, q) => a + (b - a) * q;
-const mixAll = (a, b, q) => a.map((v, i) => mix(v, b[i], q));
+/* The sun at one moment */
+interface Sun {
+  strength: number;
+  slant: number;
+  length: number;
+  color: number[];
+}
+
+const mix = (a: number, b: number, q: number) => a + (b - a) * q;
+const mixAll = (a: number[], b: number[], q: number) => a.map((v, i) => mix(v, b[i]!, q));
 /* Index of the section that t is in, and how far into it, from 0 to 1 */
-function section(times, t) {
-  const at = clamp(t, times[0], times.at(-1)),
+function section(times: number[], t: number): [number, number] {
+  const at = clamp(t, times[0]!, times.at(-1)!),
     i = max(0, times.findIndex((v) => v >= at) - 1);
-  return [i, (at - times[i]) / (times[i + 1] - times[i])];
+  return [i, (at - times[i]!) / (times[i + 1]! - times[i]!)];
 }
 
 /* tint: colour to multiply with, evening: from 0 at 13:00 to 1 at 18:00,
    dim: how much lamps and screens stand out, sun: null without windows or after sunset */
-export function daylight(place, t) {
+export function daylight(place: PlaceId, t: number) {
   const [i, q] = section(TIMES, t),
     evening = clamp((t - 240) / 300, 0, 1),
     dim = max(evening, 0.4 * clamp(1 - t / 180, 0, 1)),
-    tint = mixAll(TINTS[place][i], TINTS[place][i + 1], q);
-  let sun = null;
+    tint = mixAll(TINTS[place][i]!, TINTS[place][i + 1]!, q);
+  let sun: Sun | null = null;
   if (!WINDOWLESS.includes(place) && t < 540) {
     const [k, p] = section(
         SUN.map(([at]) => at),
         t,
       ),
-      [, ...from] = SUN[k],
-      [, ...to] = SUN[k + 1];
+      [, ...from] = SUN[k]!,
+      [, ...to] = SUN[k + 1]!;
     sun = {
       strength: mix(from[0], to[0], p),
       slant: mix(from[1], to[1], p),
@@ -102,7 +113,15 @@ export function daylight(place, t) {
 const WINDOW = { x: 640, y: 700, panes: 4, pane: 40, gap: 62 };
 
 /* Draws the light of the windows into the section of the map x that starts at left and top */
-export function drawSun(x, left, top, w, h, { slant, length, color }, strength) {
+export function drawSun(
+  x: Ctx,
+  left: number,
+  top: number,
+  w: number,
+  h: number,
+  { slant, length, color }: Sun,
+  strength: number,
+) {
   const reach = abs(slant) * length + WINDOW.panes * WINDOW.gap,
     light = x.createLinearGradient(0, 0, 0, length);
   for (const [at, a] of [
@@ -110,7 +129,7 @@ export function drawSun(x, left, top, w, h, { slant, length, color }, strength) 
     [0.12, 1],
     [0.55, 0.75],
     [1, 0],
-  ])
+  ] as const)
     light.addColorStop(at, `rgba(${color},${a * strength})`);
   x.fillStyle = light;
   for (let j = floor((top - length) / WINDOW.y); j <= (top + h) / WINDOW.y; j++)
@@ -132,7 +151,7 @@ export function drawSun(x, left, top, w, h, { slant, length, color }, strength) 
 }
 
 /* Colour that lies over the whole picture when there is no light map: cool in the morning, dusk in the evening */
-export function simpleTint(t) {
+export function simpleTint(t: number) {
   const evening = clamp((t - 240) / 300, 0, 1),
     morning = clamp(1 - t / 180, 0, 1);
   if (evening) return `rgba(52,18,74,${evening * 0.3})`;

@@ -1,7 +1,7 @@
 /* Particles that enemies break into, and short light effects. None of this affects the run. */
 import { TAU, sin, cos, max, min, rnd, pick } from '../util.ts';
 import { DEBRIS } from '../data/debris.ts';
-import { effectLevel, someEffects } from '../graphics/level.js';
+import { effectLevel, someEffects } from '../graphics/level.ts';
 import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import type { Bit, DebrisMaterial, Foe, MinMax, WeaponId } from '../types.ts';
@@ -118,7 +118,7 @@ export function updateBits(dt: number) {
   game.muzzles = game.muzzles.filter((o) => o.t < o.n);
 }
 
-/* Entrance of a super weapon, see src/graphics/promotion.js. In seconds: how long it lasts, from when to when the
+/* Entrance of a super weapon, see src/graphics/promotion.ts. In seconds: how long it lasts, from when to when the
    weapon turns over, when the stamp comes down and when it flies back to the player. */
 export const PROMOTION = { last: 1.9, flip: [0.15, 0.55], stamped: 0.75, leave: 1.6 };
 export function promote(weapon: WeaponId) {
@@ -135,7 +135,7 @@ export const flare = (k: string, x: number, y: number, n: number, weapon?: Weapo
 
 /* Muzzle flash of weapon k in every direction it fires. The next shot replaces it, so that a burst glows
    instead of flickering. It moves along with the player. */
-export function muzzleFlash(k: string, angles: number[]) {
+export function muzzleFlash(k: WeaponId, angles: number[]) {
   if (!someEffects()) return;
   game.muzzles = game.muzzles.filter((o) => o.k !== k);
   game.muzzles.push({ k, angles, t: 0, n: 0.1 });

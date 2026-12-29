@@ -1,9 +1,9 @@
 /* Selection of outfits, floor coverings, companions, chairs, gilding and titles in the HR office. */
 import { $ } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
-import { badge, icon } from '../graphics/sprites.js';
-import { floorPreview } from '../graphics/floors.js';
-import { placePreview } from '../graphics/render.js';
+import { badge, icon } from '../graphics/sprites.ts';
+import { floorPreview } from '../graphics/floors.ts';
+import { placePreview } from '../graphics/render.ts';
 import { GOLD, LOOKS } from '../data/looks.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { VARIANTS, WEAP } from '../data/weapons.ts';
@@ -16,7 +16,7 @@ import type { Look, LookId, LookKind, Variant } from '../types.ts';
 /* What nothing special looks like is drawn for an empty id */
 const PICTURE: { [K in LookKind]: (id: LookId<K> | '') => string } = {
   outfit: (id) => icon(S.character, id),
-  companion: (id) => icon(id ? LOOKS.companion[id].still : S.character),
+  companion: (id) => icon(id ? LOOKS.companion[id].still! : S.character),
   chair: (id) => icon(LOOKS.chair[id as LookId<'chair'>]?.k || 'rollchair'),
   /* on the starting weapon of the selected character */
   gilding: (id) => {
@@ -26,7 +26,7 @@ const PICTURE: { [K in LookKind]: (id: LookId<K> | '') => string } = {
         : (VARIANTS[w] as Partial<Record<string, Variant>>)?.[chosenVariant(w)]?.c;
     return icon(WEAP[w].i, undefined, tint, !!LOOKS.gilding[id as LookId<'gilding'>]?.shots);
   },
-  title: (id) => (id ? badge(LOOKS.title[id].by) : icon(S.character)),
+  title: (id) => (id ? badge(LOOKS.title[id].by!) : icon(S.character)),
   floor: (id) => (id ? floorPreview(id) : placePreview(S.place)),
 };
 

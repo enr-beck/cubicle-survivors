@@ -1,14 +1,17 @@
 /* Basic shapes that all figures are made of. */
 import { TAU, PI, min, max } from '../util.ts';
-import { stride, sway, bounce, eyesShut } from './motion.js';
+import { stride, sway, bounce, eyesShut } from './motion.ts';
+import type { Ctx, Paint, XY } from './types.ts';
 
 export const INK = '#1f1a24';
 
-/* Light from the top left. Only drawings in lit() get it, such as everything in art.js. */
+/* Light from the top left. Only drawings in lit() get it, such as everything in art.ts. */
 let light = false;
 
-export function lit(paint) {
-  const drawing = (...a) => {
+export function lit<T extends unknown[]>(
+  paint: (...a: T) => void,
+): ((...a: T) => void) & { lit?: boolean } {
+  const drawing = (...a: T) => {
     const before = light;
     light = true;
     paint(...a);
@@ -21,7 +24,14 @@ export function lit(paint) {
 /* Fills a shape. With an outline and in the light it gets a shadow edge at the bottom right and
    a light edge at the top left, as wide as suits its size. frame: left, top, width and height,
    across it the light fades into shadow, so that the shape looks rounded instead of flat. */
-function shape(c, path, size, f, line, frame) {
+function shape(
+  c: Ctx,
+  path: Path2D,
+  size: number,
+  f: string,
+  line: boolean,
+  frame?: [number, number, number, number],
+) {
   if (f) {
     c.fillStyle = f;
     c.fill(path);
@@ -46,7 +56,7 @@ function shape(c, path, size, f, line, frame) {
     for (const [q, col] of [
       [d * 0.8, 'rgba(255,255,255,.38)'],
       [-d, 'rgba(42,22,74,.24)'],
-    ]) {
+    ] as const) {
       const edge = new Path2D();
       edge.rect(-500, -500, 1000, 1000);
       edge.addPath(path, { a: 1, b: 0, c: 0, d: 1, e: q, f: q });
@@ -58,22 +68,31 @@ function shape(c, path, size, f, line, frame) {
   if (line) c.stroke(path);
 }
 
-export function box(c, x, y, w, h, r, f, line = true) {
+export function box(
+  c: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  f: string,
+  line = true,
+) {
   const q = new Path2D();
   q.roundRect(x, y, w, h, r);
   shape(c, q, min(w, h), f, line, [x, y, w, h]);
 }
 
-export function poly(c, p, f, line = true) {
+export function poly(c: Ctx, p: readonly XY[], f: string, line = true) {
   const q = new Path2D(),
-    from = (i) => min(...p.map((o) => o[i])),
-    size = (i) => max(...p.map((o) => o[i])) - from(i);
+    from = (i: 0 | 1) => min(...p.map((o) => o[i])),
+    size = (i: 0 | 1) => max(...p.map((o) => o[i])) - from(i);
   p.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)));
   q.closePath();
   shape(c, q, min(size(0), size(1)), f, line, [from(0), from(1), size(0), size(1)]);
 }
 
-export function dot(c, x, y, r, f, line = false, ry = r) {
+export function dot(c: Ctx, x: number, y: number, r: number, f: string, line = false, ry = r) {
   const q = new Path2D();
   q.ellipse(x, y, r, ry, 0, 0, TAU);
   shape(c, q, min(r, ry) * 2, f, line, [x - r, y - ry, r * 2, ry * 2]);
@@ -83,7 +102,7 @@ export function dot(c, x, y, r, f, line = false, ry = r) {
 export const DIM = 'rgba(42,22,74,.34)',
   SHINE = 'rgba(255,255,255,.7)';
 
-export function trace(c, d, col = DIM, w = 1.4) {
+export function trace(c: Ctx, d: string, col = DIM, w = 1.4) {
   c.save();
   c.lineWidth = w;
   c.strokeStyle = col;
@@ -91,7 +110,7 @@ export function trace(c, d, col = DIM, w = 1.4) {
   c.restore();
 }
 
-export function line(c, p, w = 3, col = INK) {
+export function line(c: Ctx, p: readonly XY[], w = 3, col = INK) {
   c.save();
   c.lineWidth = w;
   c.strokeStyle = col;
@@ -109,9 +128,12 @@ export function line(c, p, w = 3, col = INK) {
 }
 
 /* Remembers where the eyes are while drawing, so that they glow exactly there during a power cut. */
-let found = null;
+interface Eye extends Record<'x' | 'y' | 'r' | 'px' | 'py' | 'pr', number> {
+  shut?: boolean;
+}
+let found: Eye[] | null = null;
 
-export function findEyes(paint) {
+export function findEyes(paint: () => void) {
   found = [];
   paint();
   const q = found;
@@ -120,17 +142,19 @@ export function findEyes(paint) {
 }
 
 /* Draws a figure q times as large, the remembered eyes then fit too */
-export const scaled = (q, paint) => (c, f) => {
-  const n = found?.length;
-  c.save();
-  c.scale(q, q);
-  paint(c, f);
-  c.restore();
-  for (const o of found?.slice(n) || []) for (const k in o) o[k] *= q;
-};
+export const scaled =
+  (q: number, paint: Paint): Paint =>
+  (c, f) => {
+    const n = found?.length;
+    c.save();
+    c.scale(q, q);
+    paint(c, f);
+    c.restore();
+    for (const o of found?.slice(n) || []) for (const k in o) o[k as 'x'] *= q;
+  };
 
 /* Moves part of a figure, including the remembered eyes */
-export function moved(c, dx, dy, paint) {
+export function moved(c: Ctx, dx: number, dy: number, paint: () => void) {
   const n = found?.length;
   c.save();
   c.translate(dx, dy);
@@ -145,7 +169,7 @@ export function moved(c, dx, dy, paint) {
 }
 
 /* Swings something hanging from the point x, y, such as a bag or long hair */
-export function hanging(c, x, y, angle, paint) {
+export function hanging(c: Ctx, x: number, y: number, angle: number, paint: () => void) {
   c.save();
   c.translate(x, y);
   c.rotate(angle);
@@ -155,7 +179,7 @@ export function hanging(c, x, y, angle, paint) {
 }
 
 /* One eye: centre and radius, then centre and radius of the pupil */
-export function eye(c, x, y, r, px, py, pr) {
+export function eye(c: Ctx, x: number, y: number, r: number, px: number, py: number, pr: number) {
   if (eyesShut()) {
     const w = r * 0.9;
     trace(c, `M${x - w} ${y}q${w} ${r * 0.8} ${w * 2} 0`, INK, max(2.4, r * 0.32));
@@ -168,7 +192,7 @@ export function eye(c, x, y, r, px, py, pr) {
   found?.push({ x, y, r, px, py, pr });
 }
 
-export function eyes(c, x, y, d, r, mad = 1) {
+export function eyes(c: Ctx, x: number, y: number, d: number, r: number, mad = 1) {
   for (const s of [-1, 1]) {
     eye(c, x + s * d, y, r, x + s * d * 0.8, y + r * 0.15, r * 0.45);
     if (mad)
@@ -183,7 +207,7 @@ export function eyes(c, x, y, d, r, mad = 1) {
   }
 }
 
-export function legs(c, d, f, h = 8, col = INK) {
+export function legs(c: Ctx, d: number, f: number, h = 8, col = INK) {
   for (const s of [-1, 1]) {
     const [x, y] = stride(s, f, 3, h * 0.35);
     line(
@@ -197,23 +221,41 @@ export function legs(c, d, f, h = 8, col = INK) {
     );
   }
 }
-export const curl = (c, f, d) => {
+export const curl = (c: Ctx, f: string, d: string) => {
   /* Size unknown, 20 suits hair, caps and bags */
   shape(c, new Path2D(d), 20, f, true);
 };
 
 /* back: bag that swings, tail: hair hanging behind the head, stiff: hair stays put, for beards and masks
    bald: bald head, the shine is then on the skin instead of the hair, detail: fine lines on the clothes */
-export function person(o) {
+export interface Person {
+  shirt: string;
+  dim: string;
+  skin: string;
+  legs: string;
+  wide?: number;
+  /* rings under the eyes, in this colour */
+  bags?: string;
+  stiff?: boolean;
+  bald?: boolean;
+  back?: Paint;
+  tail?: Paint;
+  front: (c: Ctx) => void;
+  detail?: (c: Ctx) => void;
+  hair: (c: Ctx) => void;
+  hat?: (c: Ctx) => void;
+  top?: (c: Ctx) => void;
+}
+export function person(o: Person): Paint {
   const w = o.wide || 0;
-  /* outfit: from outfits.js, may replace the character's own headgear */
+  /* outfit: from outfits.ts, may replace the character's own headgear */
   return (c, f, outfit) => {
     outfit?.back?.(c, f);
-    if (o.back) hanging(c, -12, -37, sway() * 0.09, () => o.back(c, f));
-    const head = (paint) => moved(c, 0, bounce() * 0.7, paint),
+    if (o.back) hanging(c, -12, -37, sway() * 0.09, () => o.back!(c, f));
+    const head = (paint: () => void) => moved(c, 0, bounce() * 0.7, paint),
       /* Hair moves a bit more than the head it sits on */
-      hair = (paint) => moved(c, sway() * -0.5, bounce() * 0.6, paint);
-    if (o.tail) head(() => hanging(c, 0, -62, sway() * 0.07, () => o.tail(c, f)));
+      hair = (paint: () => void) => moved(c, sway() * -0.5, bounce() * 0.6, paint);
+    if (o.tail) head(() => hanging(c, 0, -62, sway() * 0.07, () => o.tail!(c, f)));
     for (const s of [-1, 1]) {
       const [x, y] = stride(s, f, 5, 4);
       line(
@@ -331,11 +373,11 @@ export function person(o) {
   };
 }
 
-export function clip(c, col) {
+export function clip(c: Ctx, col: string) {
   for (const [w, s] of [
     [5.5, INK],
     [2.6, col],
-  ]) {
+  ] as const) {
     c.save();
     c.lineWidth = w;
     c.strokeStyle = s;
@@ -350,7 +392,7 @@ export function clip(c, col) {
     c.restore();
   }
 }
-export const pen = (c) => {
+export const pen = (c: Ctx) => {
   c.lineWidth = 3;
   c.lineJoin = c.lineCap = 'round';
   c.strokeStyle = INK;

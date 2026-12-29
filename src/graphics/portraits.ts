@@ -1,16 +1,20 @@
 /* Large portraits of the playable characters for the HR office. They use the coordinates of the figures in
-   art.js: the head reaches from -15 to 15 and from about -66 to -35, the eyes sit at -4 and 8. That is why
-   every outfit from outfits.js fits here too, OUTFIT_DETAILS only adds finer lines on top.
-   Portraits of the bosses are in boss-portraits.js. */
-import { INK, dot, box, pen } from './primitives.js';
-import { OUTFITS } from './outfits.js';
+   art.ts: the head reaches from -15 to 15 and from about -66 to -35, the eyes sit at -4 and 8. That is why
+   every outfit from outfits.ts fits here too, OUTFIT_DETAILS only adds finer lines on top.
+   Portraits of the bosses are in boss-portraits.ts. */
+import { INK, dot, box, pen } from './primitives.ts';
+import { OUTFITS } from './outfits.ts';
+import type { CharacterId } from '../types.ts';
+import type { Ctx, Outfit, OutfitId } from './types.ts';
+
+type Part = (c: Ctx) => void;
 
 export const SHADE = 'rgba(42,22,74,.24)',
   SOFT = 'rgba(42,22,74,.13)',
   GLOW = 'rgba(255,255,255,.4)';
 
 /* Fills a shape. inside paints details that must not leave it, the outline comes last. */
-export function form(c, d, fill, inside, width = 1.5) {
+export function form(c: Ctx, d: string, fill: string, inside?: Part | null, width = 1.5) {
   const path = new Path2D(d);
   c.fillStyle = fill;
   c.fill(path);
@@ -30,10 +34,10 @@ export function form(c, d, fill, inside, width = 1.5) {
 }
 
 /* Area without an outline, for shadows, light and patterns */
-export const patch = (c, d, fill) => form(c, d, fill, null, 0);
+export const patch = (c: Ctx, d: string, fill: string) => form(c, d, fill, null, 0);
 
 /* Line without a filling */
-export function stroke(c, d, width = 1.2, color = INK) {
+export function stroke(c: Ctx, d: string, width = 1.2, color = INK) {
   c.save();
   c.lineWidth = width;
   c.strokeStyle = color;
@@ -42,7 +46,7 @@ export function stroke(c, d, width = 1.2, color = INK) {
 }
 
 /* Line with an outline, for straps, cables and frames */
-export function band(c, d, width, color, edge = 2.4) {
+export function band(c: Ctx, d: string, width: number, color: string, edge = 2.4) {
   stroke(c, d, width + edge);
   stroke(c, d, width, color);
 }
@@ -58,8 +62,15 @@ const HEAD = {
 const BODY = 'M-6.5-31.5Q-19-29.5-24-24.5Q-28-19-29.5-5L32-5Q30.5-19 26.5-24.5Q21.5-29.5 9-31.5Z',
   WIDE = 'M-7-32Q-21-31-27-25Q-31-19-32-5L34.5-5Q33.5-19 29.5-25Q23.5-31 9.5-32Z';
 
+interface Eyes {
+  skin: string;
+  iris: string;
+  lid?: number;
+  lashes?: boolean;
+  look?: number;
+}
 /* One eye. lid: how far the upper lid hangs down (0 to 1), look: shift of the iris */
-function portraitEye(c, x, o) {
+function portraitEye(c: Ctx, x: number, o: Eyes) {
   const y = -48.2,
     { iris, lid = 0.15, lashes, skin, look = 0.7 } = o,
     almond = `M${x - 4.6} ${y + 0.4}Q${x - 3.6}${y - 5} ${x}${y - 5}Q${x + 4}${y - 5} ${x + 4.7} ${y + 0.2}Q${x + 3.4} ${y + 4.4} ${x}${y + 4.4}Q${x - 3.6} ${y + 4.4} ${x - 4.6} ${y + 0.4}Z`,
@@ -98,7 +109,7 @@ function portraitEye(c, x, o) {
 }
 
 /* Small star on the badges of the security guard */
-function star(c, x, y) {
+function star(c: Ctx, x: number, y: number) {
   c.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2 - Math.PI / 2,
@@ -113,70 +124,100 @@ function star(c, x, y) {
 /* skin, iris, lid, lashes: face. jaw: key of HEAD, wide: broad shoulders, body: colour of the clothes.
    behind: behind the figure, clothes: inside the outline of the body, front: on top of the clothes,
    face: mouth, wrinkles, freckles, brows: path, hair, hat (left out under bought hats), top: glasses and the like */
-const bust = (o) => (c, outfit) => {
-  outfit?.back?.(c, 0);
-  pen(c);
-  o.behind?.(c);
-  form(c, 'M-6-42L-7-29Q1-22 9.5-29L9-42Z', o.skin, () =>
-    patch(c, 'M-9-40Q1-29 12-38L12-33Q2-25-9-34Z', SHADE),
-  );
-  form(c, o.wide ? WIDE : BODY, o.body, () => {
-    patch(c, 'M22-31Q19-18 20-4L40-4L40-31Z', SOFT);
-    patch(c, 'M28-31Q25-18 26-4L40-4L40-31Z', SOFT);
-    patch(c, 'M-24-27Q-29-20-30-4L-27-4Q-26.5-18-19-28Z', GLOW);
-    /* sleeves */
-    stroke(c, 'M-20.5-17Q-19.5-11-20-4M22.5-17Q21.5-11 22-4', 1.2);
-    stroke(c, 'M-21-20l3.5 2.4M23-20l-3.5 2.4M-22-14l2 1', 0.8, SHADE);
-    o.clothes?.(c);
-  });
-  o.front?.(c);
-  outfit?.front?.(c);
-  /* ears */
-  for (const s of [-1, 1])
-    form(
-      c,
-      s < 0
-        ? 'M-13-52Q-19-54-19.4-48.5Q-19-42.5-13-43Z'
-        : 'M15-51Q19.6-52.6 20-48Q19.6-43 15-43.4Z',
-      o.skin,
-      () =>
-        stroke(c, s < 0 ? 'M-14-50Q-17.6-50-16.4-45' : 'M16-49.6Q18.6-49 17.4-45.6', 0.9, SHADE),
-      1.4,
-    );
-  const jaw = HEAD[o.jaw || 'round'];
-  form(c, jaw, o.skin, () => {
-    /* shadow of the hair, on the right cheek and below the chin, light on the left */
-    patch(c, 'M-18-70H20V-55Q12-59 3-58Q-8-57-18-51Z', SOFT);
-    patch(c, 'M20-62Q13-50 14-44Q12-37 0-35.4Q12-31 20-38Z', SHADE);
-    patch(c, 'M-15-50Q-14-42-9-38.6Q-15-37-18-44Z', 'rgba(255,255,255,.22)');
-    for (const [x, r] of [
-      [-9.5, 3.8],
-      [12.5, 3.2],
-    ]) {
-      dot(c, x, -42, r, 'rgba(226,84,76,.2)', false, r * 0.66);
-      dot(c, x, -42, r * 0.6, 'rgba(226,84,76,.17)', false, r * 0.4);
-    }
-  });
-  o.face(c);
-  patch(c, 'M2.6-43.4Q3.4-41.4 5.8-42.4Q5.6-40.8 3.8-41Q2.4-41.4 2.6-43.4Z', SHADE);
-  stroke(c, 'M3.9-46.4Q6.6-43.4 5.5-42.4Q4.4-41.6 3-42.5', 1.15);
-  for (const x of [-4, 8.5]) portraitEye(c, x, o);
-  o.hair(c);
-  if (o.brows) stroke(c, o.brows, o.browWidth || 2, o.browColor || INK);
-  if (!outfit?.hat) o.hat?.(c);
-  o.top?.(c);
-  if (outfit) {
+interface Bust extends Eyes {
+  jaw?: keyof typeof HEAD;
+  wide?: boolean;
+  body: string;
+  behind?: Part;
+  clothes?: Part;
+  front?: Part;
+  face: Part;
+  brows?: string;
+  browWidth?: number;
+  browColor?: string;
+  hair: Part;
+  hat?: Part;
+  top?: Part;
+  last?: Part;
+}
+/* What a portrait draws on top of an outfit. height: upper edge, back and over: replace the outfit's own back and top, null: none */
+interface OutfitDetails {
+  height?: number;
+  over?: Part | null;
+  back?: Part;
+  front?: Part;
+  detail?: Part;
+}
+/* The outfit together with its details */
+type Dressed = Pick<Outfit, 'hat' | 'back'> &
+  Pick<OutfitDetails, 'front' | 'detail'> & { top?: Outfit['top'] | null };
+type Portrait = (c: Ctx, outfit?: Dressed) => void;
+const bust =
+  (o: Bust): Portrait =>
+  (c, outfit) => {
+    outfit?.back?.(c, 0);
     pen(c);
-    c.lineWidth = 1.8;
-    outfit.top?.(c, 0);
-    c.lineWidth = 1.2;
-    outfit.detail?.(c);
-  }
-  o.last?.(c);
-};
+    o.behind?.(c);
+    form(c, 'M-6-42L-7-29Q1-22 9.5-29L9-42Z', o.skin, () =>
+      patch(c, 'M-9-40Q1-29 12-38L12-33Q2-25-9-34Z', SHADE),
+    );
+    form(c, o.wide ? WIDE : BODY, o.body, () => {
+      patch(c, 'M22-31Q19-18 20-4L40-4L40-31Z', SOFT);
+      patch(c, 'M28-31Q25-18 26-4L40-4L40-31Z', SOFT);
+      patch(c, 'M-24-27Q-29-20-30-4L-27-4Q-26.5-18-19-28Z', GLOW);
+      /* sleeves */
+      stroke(c, 'M-20.5-17Q-19.5-11-20-4M22.5-17Q21.5-11 22-4', 1.2);
+      stroke(c, 'M-21-20l3.5 2.4M23-20l-3.5 2.4M-22-14l2 1', 0.8, SHADE);
+      o.clothes?.(c);
+    });
+    o.front?.(c);
+    outfit?.front?.(c);
+    /* ears */
+    for (const s of [-1, 1])
+      form(
+        c,
+        s < 0
+          ? 'M-13-52Q-19-54-19.4-48.5Q-19-42.5-13-43Z'
+          : 'M15-51Q19.6-52.6 20-48Q19.6-43 15-43.4Z',
+        o.skin,
+        () =>
+          stroke(c, s < 0 ? 'M-14-50Q-17.6-50-16.4-45' : 'M16-49.6Q18.6-49 17.4-45.6', 0.9, SHADE),
+        1.4,
+      );
+    const jaw = HEAD[o.jaw || 'round'];
+    form(c, jaw, o.skin, () => {
+      /* shadow of the hair, on the right cheek and below the chin, light on the left */
+      patch(c, 'M-18-70H20V-55Q12-59 3-58Q-8-57-18-51Z', SOFT);
+      patch(c, 'M20-62Q13-50 14-44Q12-37 0-35.4Q12-31 20-38Z', SHADE);
+      patch(c, 'M-15-50Q-14-42-9-38.6Q-15-37-18-44Z', 'rgba(255,255,255,.22)');
+      for (const [x, r] of [
+        [-9.5, 3.8],
+        [12.5, 3.2],
+      ] as const) {
+        dot(c, x, -42, r, 'rgba(226,84,76,.2)', false, r * 0.66);
+        dot(c, x, -42, r * 0.6, 'rgba(226,84,76,.17)', false, r * 0.4);
+      }
+    });
+    o.face(c);
+    patch(c, 'M2.6-43.4Q3.4-41.4 5.8-42.4Q5.6-40.8 3.8-41Q2.4-41.4 2.6-43.4Z', SHADE);
+    stroke(c, 'M3.9-46.4Q6.6-43.4 5.5-42.4Q4.4-41.6 3-42.5', 1.15);
+    for (const x of [-4, 8.5]) portraitEye(c, x, o);
+    o.hair(c);
+    if (o.brows) stroke(c, o.brows, o.browWidth || 2, o.browColor || INK);
+    if (!outfit?.hat) o.hat?.(c);
+    o.top?.(c);
+    if (outfit) {
+      pen(c);
+      c.lineWidth = 1.8;
+      outfit.top?.(c, 0);
+      c.lineWidth = 1.2;
+      outfit.detail?.(c);
+    }
+    o.last?.(c);
+  };
 
 /* Hair with strands: darker and lighter lines inside the shape */
-const hair = (c, d, color, dark, light) =>
+const hair = (c: Ctx, d: string, color: string, dark?: string | null, light?: string) =>
   form(c, d, color, () => {
     if (dark) stroke(c, dark, 1, 'rgba(20,8,30,.4)');
     if (light) stroke(c, light, 1.3, 'rgba(255,255,255,.3)');
@@ -184,7 +225,7 @@ const hair = (c, d, color, dark, light) =>
 
 const lips = 'rgba(150,40,50,.75)';
 /* Open smile with teeth between two corners */
-const smile = (c, d, teeth) =>
+const smile = (c: Ctx, d: string, teeth: string) =>
   form(
     c,
     d,
@@ -197,7 +238,7 @@ const smile = (c, d, teeth) =>
   );
 
 /* Shirt collar with two points */
-const collar = (c, color = '#fff') => {
+const collar = (c: Ctx, color = '#fff') => {
   form(
     c,
     'M-7.5-34L-10-29L-4-22.5L1.5-28.5Z',
@@ -214,7 +255,7 @@ const collar = (c, color = '#fff') => {
   );
 };
 /* Lapels of a suit, the shirt shows in between */
-const suit = (c, color, light) => {
+const suit = (c: Ctx, color: string, light: string) => {
   patch(c, 'M-9-34L1.5-6L13-34Z', '#fff');
   patch(c, 'M-9-34L1.5-26L13-34L13-30L1.5-20L-9-30Z', SOFT);
   return () => {
@@ -231,7 +272,7 @@ const suit = (c, color, light) => {
     );
   };
 };
-const tie = (c, color, pattern) => {
+const tie = (c: Ctx, color: string, pattern: string) => {
   form(
     c,
     'M-.8-25L4-25L4.6-15L6.4-4H-3L-1.4-15Z',
@@ -245,7 +286,7 @@ const tie = (c, color, pattern) => {
   form(c, 'M-2-29.4H5L4-24.4H-.8Z', color, () => patch(c, 'M2-30H6V-24H2Z', SHADE), 1.3);
 };
 
-export const PORTRAITS = {
+export const PORTRAITS: Record<CharacterId, Portrait> = {
   /* tired, tie loosened, stubble */
   hero: bust({
     skin: '#f3c19b',
@@ -352,7 +393,7 @@ export const PORTRAITS = {
         [12, -43.6],
         [14, -42.6],
         [12.6, -41.6],
-      ])
+      ] as const)
         dot(c, x, y, 0.5, '#9a5a38');
     },
     hair: (c) => {
@@ -403,7 +444,7 @@ export const PORTRAITS = {
       for (const [a, b] of [
         [-9, -18],
         [12, 21],
-      ]) {
+      ] as const) {
         band(c, `M${a}-17L${b}-32`, 4, '#2c5691', 2.2);
         dot(c, a, -16.6, 1.8, '#ffd94a', false);
         dot(c, a, -16.6, 0.7, '#a87412');
@@ -503,7 +544,7 @@ export const PORTRAITS = {
         [-8, -40],
         [-9.4, -38.4],
         [11, -39.6],
-      ])
+      ] as const)
         dot(c, x, y, 0.45, 'rgba(160,60,60,.6)');
     },
     hair: (c) =>
@@ -846,7 +887,7 @@ export const PORTRAITS = {
         [11.6, -41],
         [2, -44],
         [6.8, -44.2],
-      ])
+      ] as const)
         dot(c, x, y, 0.6, '#c98a5f');
       form(c, 'M11-61.6L15.4-58.6L14-56.8L9.6-59.8Z', '#f4dcae', null, 0.7);
     },
@@ -901,7 +942,7 @@ export const PORTRAITS = {
         [28, -7],
         [-17, -9],
         [18, -9],
-      ]) {
+      ] as const) {
         dot(c, x, y, 1.2, 'rgba(255,255,255,.55)');
         dot(c, x, y, 0.5, '#ffd94a');
       }
@@ -916,7 +957,7 @@ export const PORTRAITS = {
       for (const [a, b] of [
         [-8, -14],
         [11, 17],
-      ]) {
+      ] as const) {
         band(c, `M${a}-17L${b}-32`, 3.6, '#4d8a4a', 2.2);
         dot(c, a, -16.4, 1.6, '#ffd94a');
       }
@@ -962,7 +1003,7 @@ export const PORTRAITS = {
         'M-13-55Q-10-60-5-61.4M4-62Q9-61 13-57',
       );
       /* braid over the shoulder */
-      const link = (x, y, r) =>
+      const link = (x: number, y: number, r: number) =>
         form(
           c,
           `M${x - r}${y}Q${x} ${y - 5.4} ${x + r} ${y}Q${x + r * 0.7} ${y + 5} ${x}${y + 5.6}Q${x - r * 0.7} ${y + 5} ${x - r}${y}Z`,
@@ -982,13 +1023,13 @@ export const PORTRAITS = {
         [-20.4, -31, 4.4],
         [-19.4, -37, 4.4],
         [-18, -43, 4],
-      ])
+      ] as const)
         link(x, y, r);
       form(c, 'M-22.6-14Q-20.6-6-18.6-14Z', '#2b1c1a', null, 1);
       stroke(c, 'M-22.8-14.6H-18.6', 2.6, '#dc3a35');
     },
     hat: (c) => {
-      const weave = (d) => stroke(c, d, 0.7, 'rgba(150,95,10,.5)');
+      const weave = (d: string) => stroke(c, d, 0.7, 'rgba(150,95,10,.5)');
       form(c, 'M-31-57Q-18-67 1-66.6Q21-67 34-57Q20-54.4 1-56.4Q-17-54.4-31-57Z', '#f0cf6a', () => {
         weave('M-29-58Q1-66 32-58M-26-57Q1-62 29-57M-20-56.4Q1-59 24-56.4');
         for (let x = -28; x < 34; x += 4) weave(`M${x * 0.6}-67L${x}-54`);
@@ -1156,7 +1197,7 @@ export const PORTRAITS = {
       for (const [x, y, a, color, dark] of [
         [15, -17, 0.12, '#6fd0ff', '#3d8ac4'],
         [-19, -14, -0.14, '#b9e64c', '#7da82a'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(a);
@@ -1192,7 +1233,7 @@ export const PORTRAITS = {
         [11, -43],
         [12.8, -41.6],
         [10, -41.2],
-      ])
+      ] as const)
         dot(c, x, y, 0.5, 'rgba(170,80,40,.55)');
     },
     hair: (c) =>
@@ -1347,7 +1388,7 @@ export const PORTRAITS = {
       for (const [x, s] of [
         [-19.4, -1],
         [21, 1],
-      ]) {
+      ] as const) {
         box(c, x - (s < 0 ? 4 : 3), -56, 7, 15, 3, '#4b4562');
         box(c, x + (s < 0 ? -6 : 1.6), -54.6, 4.4, 12, 2, '#ffd94a');
       }
@@ -1393,7 +1434,7 @@ export const PORTRAITS = {
         [10.6, -16, 1.5, '#ffd94a'],
         [9, -8, 1.8, '#9b6cf0'],
         [11.4, -6.4, 0.8, '#9b6cf0'],
-      ])
+      ] as const)
         dot(c, x, y, r, q);
       band(c, 'M-9-20.6L-13-31', 3.4, '#ff7a5c');
       band(c, 'M12-20.6L16-31', 3.4, '#ff7a5c');
@@ -1496,7 +1537,7 @@ export const PORTRAITS = {
           [10, -64],
           [15.6, -67],
           [17, -60.6],
-        ])
+        ] as const)
           dot(c, x, y, 1.4, '#fff');
         patch(c, 'M12-77Q18-68 16-56H24V-77Z', SHADE);
         stroke(c, 'M-14.6-65Q-13-71-8-73', 1.8, GLOW);
@@ -1549,7 +1590,7 @@ export const PORTRAITS = {
             [-1.4, -28],
             [3.6, -28],
             [8, -30.6],
-          ])
+          ] as const)
             dot(c, x, y, 0.9, '#fff');
         },
         1.3,
@@ -1730,7 +1771,7 @@ export const PORTRAITS = {
 };
 
 /* Finer lines for bought outfits and how far up they reach. back and over replace the simple drawings behind and in front. New ones work without an entry. */
-const OUTFIT_DETAILS = {
+const OUTFIT_DETAILS: Partial<Record<OutfitId | '', OutfitDetails>> = {
   headband: {
     height: -78,
     detail: (c) => {
@@ -1748,7 +1789,7 @@ const OUTFIT_DETAILS = {
         [4, -76, '#8ff0a8'],
         [0, -84.6, '#ff9dae'],
         [7, -68.6, '#8ff0a8'],
-      ])
+      ] as const)
         dot(c, x, y, 1.1, q);
       stroke(
         c,
@@ -1834,7 +1875,7 @@ const OUTFIT_DETAILS = {
         [-3, -76, 3.4],
         [6, -73, 2.4],
         [3, -88, 2.8],
-      ])
+      ] as const)
         patch(
           c,
           `M${x}${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x}${y - r}Z`,
@@ -1852,7 +1893,7 @@ const OUTFIT_DETAILS = {
         [-18, -84.4],
         [0, -90.4],
         [18, -84.4],
-      ]) {
+      ] as const) {
         dot(c, x, y, 2, '#fff3b8', true);
         dot(c, x - 0.6, y - 0.6, 0.6, '#fff');
       }
@@ -1864,7 +1905,7 @@ const OUTFIT_DETAILS = {
     height: -88,
     back: (c) => {
       for (const s of [-1, 1]) {
-        const x = (n) => 1.5 + s * n;
+        const x = (n: number) => 1.5 + s * n;
         form(
           c,
           `M${x(8)}-36Q${x(20)}-66 ${x(38)}-72Q${x(43)}-62 ${x(39)}-55Q${x(41)}-42 ${x(35)}-34L${x(28)}-18L${x(8)}-20Z`,
@@ -1943,7 +1984,7 @@ const OUTFIT_DETAILS = {
 
 /* Draws the portrait of a character so that it fills a square of the given size. The bust ends at the lower
    edge. Tall hats make the figure a little smaller, so that nothing is cut off. */
-export function paintPortrait(c, k, outfit, size) {
+export function paintPortrait(c: Ctx, k: CharacterId, outfit: OutfitId | '', size: number) {
   const bottom = -9,
     own = OUTFITS[outfit],
     { height = own?.hat ? -108 : -82, over = own?.top, ...finer } = OUTFIT_DETAILS[outfit] || {},

@@ -1,18 +1,33 @@
 /* Pre-drawn images of the figures and icons for the interface. */
 import { ceil, clamp, cos, max, min, sin } from '../util.ts';
 import { g, calm, D, Z } from '../canvas.ts';
-import { pen, dot, findEyes } from './primitives.js';
-import { framePose, posed } from './motion.js';
-import { ART } from './art.js';
+import { pen, dot, findEyes } from './primitives.ts';
+import { framePose, posed } from './motion.ts';
+import { ART } from './art.ts';
 import { GOLD } from '../data/looks.ts';
-import { OUTFITS } from './outfits.js';
-import { paintBoss } from './boss-portraits.js';
-import { BADGES, BADGE_SIZE, SIGNS } from './badges.js';
-import { MEMENTO_SIZE, PAINT_MEMENTO } from './mementos.js';
-import { paintPortrait } from './portraits.js';
+import { OUTFITS } from './outfits.ts';
+import { paintBoss } from './boss-portraits.ts';
+import { BADGES, BADGE_SIZE, SIGNS } from './badges.ts';
+import { MEMENTO_SIZE, PAINT_MEMENTO } from './mementos.ts';
+import { paintPortrait } from './portraits.ts';
+import type { AchievementId, Bit, CharacterId, EventId, FoeId, MementoId } from '../types.ts';
+import type { Ctx, OutfitId } from './types.ts';
+
+/* A finished picture and where it belongs, with its shadow and other versions, each only drawn when needed */
+interface Sprite extends Record<'x' | 'y' | 'w' | 'h', number> {
+  a: HTMLCanvasElement;
+  eyes: ReturnType<typeof findEyes>;
+  shadow?: HTMLCanvasElement;
+  white?: HTMLCanvasElement;
+  gold?: HTMLCanvasElement;
+  marked?: HTMLCanvasElement;
+  gray?: HTMLCanvasElement;
+  tint?: string;
+  tinted?: HTMLCanvasElement;
+}
 
 /* Sprites are drawn once per figure, frame and outfit, the first time they are needed */
-let sprites = {},
+let sprites: Record<string, Sprite> = {},
   scale = 0;
 
 export const clearSprites = () => {
@@ -23,15 +38,15 @@ export const clearSprites = () => {
    only the near camera on a sharp screen needs more. */
 const sharpness = () => clamp(ceil(D * Z * 2) / 2, 2, 4);
 
-function canvas(w, h) {
+function canvas(w: number, h: number): [HTMLCanvasElement, Ctx] {
   const c = document.createElement('canvas');
   c.width = ceil(w);
   c.height = ceil(h);
-  return [c, c.getContext('2d')];
+  return [c, c.getContext('2d')!];
 }
 
 /* Light over the whole figure: a little brighter at the top left, darker towards the floor */
-function overall(c, w, h) {
+function overall(c: Ctx, w: number, h: number) {
   const lean = min(w * 0.3, (h * h) / w / 4),
     fade = c.createLinearGradient(-lean, -h, lean, 0);
   fade.addColorStop(0, 'rgba(255,246,224,.12)');
@@ -45,15 +60,15 @@ function overall(c, w, h) {
   c.restore();
 }
 
-/* frame: see frameAt in motion.js */
-function sprite(k, frame = 0, outfit = '') {
+/* frame: see frameAt in motion.ts */
+function sprite(k: string, frame = 0, outfit: OutfitId | '' = ''): Sprite {
   if (scale !== sharpness()) {
     scale = sharpness();
     clearSprites();
   }
   const id = k + '/' + frame + '/' + outfit;
   if (sprites[id]) return sprites[id];
-  const [w, h, fn] = ART[k],
+  const [w, h, fn] = ART[k]!,
     /* Hats extend beyond the figure */
     P = outfit ? 34 : 6,
     [a, c] = canvas((w + P * 2) * scale, (h + P * 2) * scale);
@@ -76,7 +91,7 @@ function sprite(k, frame = 0, outfit = '') {
 /* The shadow a figure casts: its silhouette in the colour of a shadow, blurred and fading towards the head.
    Coarse, because it is blurred anyway, and the same for every step. */
 const BLUR = 5;
-function castShadow(k, outfit) {
+function castShadow(k: string, outfit: OutfitId | '') {
   const s = sprite(k, 0, outfit);
   if (s.shadow) return s.shadow;
   const [shape, d] = canvas(s.w, s.h),
@@ -98,7 +113,14 @@ function castShadow(k, outfit) {
 }
 
 /* On the floor from the feet at x, y to the bottom right, because the light comes from the top left */
-export function putShadow(k, x, y, sx = 1, sy = 1, outfit = '') {
+export function putShadow(
+  k: string,
+  x: number,
+  y: number,
+  sx = 1,
+  sy = 1,
+  outfit: OutfitId | '' = '',
+) {
   const a = castShadow(k, outfit),
     s = sprite(k, 0, outfit);
   g.save();
@@ -112,7 +134,7 @@ export function putShadow(k, x, y, sx = 1, sy = 1, outfit = '') {
 
 /* Shape in one colour: white for the moment of a hit, gold for the rim of elite enemies, the paint of the graphics pen for marked ones. A coarse one is enough. */
 const LOOK_COLORS = { white: '#fff', gold: '#ffc629', marked: '#9b6cf0' };
-function silhouette(s, look = 'white') {
+function silhouette(s: Sprite, look: keyof typeof LOOK_COLORS = 'white') {
   if (s[look]) return s[look];
   const [b, d] = canvas(s.w, s.h);
   d.drawImage(s.a, 0, 0, b.width, b.height);
@@ -123,7 +145,7 @@ function silhouette(s, look = 'white') {
 }
 
 /* Black and white version for the copies made by the copier, only drawn when needed */
-function grayscale(s) {
+function grayscale(s: Sprite) {
   if (s.gray) return s.gray;
   const [c, x] = canvas(s.a.width, s.a.height);
   x.drawImage(s.a, 0, 0);
@@ -136,7 +158,17 @@ function grayscale(s) {
 }
 
 /* look: 'white' when hit, 'gold' for a rim, 'gray' for copies, or the colour of a variant from the workshop */
-export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '') {
+export function put(
+  k: string,
+  f: number,
+  x: number,
+  y: number,
+  rot = 0,
+  sx = 1,
+  sy = 1,
+  look = '',
+  outfit: OutfitId | '' = '',
+) {
   const s = sprite(k, f, outfit);
   g.save();
   g.translate(x, y);
@@ -144,7 +176,7 @@ export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '')
   if (sx !== 1 || sy !== 1) g.scale(sx, sy);
   g.drawImage(
     look in LOOK_COLORS
-      ? silhouette(s, look)
+      ? silhouette(s, look as 'white')
       : look === 'gray'
         ? grayscale(s)
         : look
@@ -158,8 +190,11 @@ export function put(k, f, x, y, rot = 0, sx = 1, sy = 1, look = '', outfit = '')
   g.restore();
 }
 
+/* A particle that is a piece of a drawing */
+export type Piece = Bit & Required<Pick<Bit, 'of' | 'i' | 'j' | 'cells' | 'face'>>;
+
 /* Piece of the drawing of a defeated enemy: one of cells × cells cells that flies away */
-export function putPiece({ of, gray, i, j, cells, x, y, r, t, face }) {
+export function putPiece({ of, gray, i, j, cells, x, y, r, t, face }: Piece) {
   const s = sprite(of),
     img = gray ? grayscale(s) : s.a,
     w = s.w / cells,
@@ -179,7 +214,7 @@ export function putPiece({ of, gray, i, j, cells, x, y, r, t, face }) {
 }
 
 /* only the eyes, glowing and in the same place as with put */
-export function putEyes(k, f, x, y, rot = 0, sx = 1, sy = 1) {
+export function putEyes(k: string, f: number, x: number, y: number, rot = 0, sx = 1, sy = 1) {
   g.save();
   g.translate(x, y);
   g.rotate(rot);
@@ -193,8 +228,8 @@ export function putEyes(k, f, x, y, rot = 0, sx = 1, sy = 1) {
 }
 
 /* In the colour of a variant from the workshop, only drawn when needed */
-function tinted(s, tint) {
-  if (s.tint === tint) return s.tinted;
+function tinted(s: Sprite, tint: string) {
+  if (s.tint === tint) return s.tinted!;
   const [a, c] = canvas(s.a.width, s.a.height);
   c.drawImage(s.a, 0, 0);
   recolor(c, tint);
@@ -203,8 +238,8 @@ function tinted(s, tint) {
 }
 
 /* rotated around the centre, for projectiles and icons */
-export function putMid(k, x, y, rot, s = 1, tint) {
-  const h = ART[k][1];
+export function putMid(k: string, x: number, y: number, rot: number, s = 1, tint?: string) {
+  const h = ART[k]![1];
   g.save();
   g.translate(x, y);
   g.rotate(rot);
@@ -213,31 +248,31 @@ export function putMid(k, x, y, rot, s = 1, tint) {
   g.drawImage(tint ? tinted(q, tint) : q.a, q.x, q.y + h / 2, q.w, q.h);
   g.restore();
 }
-const icons = {};
+const icons: Record<string, string> = {};
 
 /* Square image for the interface, drawn once and then remembered */
-function picture(id, w, h, paint) {
+function picture(id: string, w: number, h: number, paint: (c: Ctx, f: number) => void) {
   if (icons[id]) return icons[id];
   const c = document.createElement('canvas');
   c.width = c.height = 152;
-  const x = c.getContext('2d'),
+  const x = c.getContext('2d')!,
     s = 138 / max(w, h);
   x.translate(76, 76 + (h * s) / 2);
   x.scale(s, s);
   pen(x);
-  paint(x);
+  paint(x, 0);
   return (icons[id] = c.toDataURL());
 }
 
 /* With outfit there is room above the head for a hat, even if it is empty. sparkling: with stars around it */
-export function icon(k, outfit, tint, sparkling = false) {
-  const [w, h, fn] = ART[k];
+export function icon(k: string, outfit?: OutfitId | '', tint?: string, sparkling = false) {
+  const [w, h, fn] = ART[k]!;
   return picture(
     k + '/' + outfit + '/' + tint + '/' + sparkling,
     w,
     h + (outfit === undefined ? 0 : 28),
-    (c) => {
-      fn(c, 0, OUTFITS[outfit]);
+    (c: Ctx) => {
+      fn(c, 0, OUTFITS[outfit || '']);
       if (tint) recolor(c, tint);
       if (sparkling) sparkles(c);
     },
@@ -245,20 +280,20 @@ export function icon(k, outfit, tint, sparkling = false) {
 }
 
 /* Gives a finished picture another colour: strong colours change completely, white parts a little, outlines stay */
-function recolor(c, tint) {
+function recolor(c: Ctx, tint: string) {
   if (tint === GOLD.tint) return gild(c);
   const { canvas } = c,
     shape = document.createElement('canvas');
   shape.width = canvas.width;
   shape.height = canvas.height;
-  shape.getContext('2d').drawImage(canvas, 0, 0);
+  shape.getContext('2d')!.drawImage(canvas, 0, 0);
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.fillStyle = tint;
   for (const [mode, alpha] of [
     ['color', 1],
     ['multiply', 0.45],
-  ]) {
+  ] as const) {
     c.globalCompositeOperation = mode;
     c.globalAlpha = alpha;
     c.fillRect(0, 0, canvas.width, canvas.height);
@@ -270,13 +305,13 @@ function recolor(c, tint) {
 }
 
 /* Coat of gold over a finished picture: brightness stays, so outlines and details do too, plus a shine across it */
-function gild(c) {
+function gild(c: Ctx) {
   const { canvas } = c,
     { width: w, height: h } = canvas,
     shape = document.createElement('canvas');
   shape.width = w;
   shape.height = h;
-  shape.getContext('2d').drawImage(canvas, 0, 0);
+  shape.getContext('2d')!.drawImage(canvas, 0, 0);
   const metal = c.createLinearGradient(0, 0, w * 0.35, h);
   metal.addColorStop(0, '#fff3a6');
   metal.addColorStop(0.45, '#ffcb2e');
@@ -291,7 +326,7 @@ function gild(c) {
     [0.54, 0.45],
     [0.57, 0.45],
     [0.6, 0],
-  ])
+  ] as const)
     shine.addColorStop(at, `rgba(255,255,255,${a})`);
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -302,7 +337,7 @@ function gild(c) {
     ['multiply', metal],
     ['overlay', shine],
     ['destination-in', null],
-  ]) {
+  ] as const) {
     c.globalCompositeOperation = mode;
     if (fill) {
       c.fillStyle = fill;
@@ -313,7 +348,7 @@ function gild(c) {
 }
 
 /* Stars around the picture of an icon, which has 152 pixels */
-function sparkles(c) {
+function sparkles(c: Ctx) {
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
   for (const [x, y, r] of [
@@ -321,17 +356,17 @@ function sparkles(c) {
     [130, 48, 14],
     [122, 126, 20],
     [28, 118, 12],
-  ])
+  ] as const)
     glint(c, x, y, r);
   c.restore();
 }
 
 /* Star with four points, for gold */
-export function glint(c, x, y, r) {
+export function glint(c: Ctx, x: number, y: number, r: number) {
   for (const [q, color] of [
     [r * 1.35, '#a86a08'],
     [r, '#fff6c4'],
-  ]) {
+  ] as const) {
     c.fillStyle = color;
     c.beginPath();
     c.moveTo(x, y - q);
@@ -345,25 +380,28 @@ export function glint(c, x, y, r) {
 
 /* Large picture of a character for the HR office. Only those with the current outfit are kept,
    otherwise trying on every outfit would pile up pictures. */
-const portraits = {};
-export function portrait(k, outfit = '') {
-  if (portraits[k]?.outfit === outfit) return portraits[k].url;
+const portraits: Partial<Record<CharacterId, { outfit: string; url: string }>> = {};
+export function portrait(k: CharacterId, outfit: OutfitId | '' = '') {
+  if (portraits[k]?.outfit === outfit) return portraits[k]!.url;
   const c = document.createElement('canvas');
   c.width = c.height = 400;
-  paintPortrait(c.getContext('2d'), k, outfit, 400);
+  paintPortrait(c.getContext('2d')!, k, outfit, 400);
   return (portraits[k] = { outfit, url: c.toDataURL() }).url;
 }
 
 /* Picture of an achievement with a reward */
-const bossPortraits = {};
-export function bossPortrait(k) {
+const bossPortraits: Partial<Record<FoeId, string>> = {};
+export function bossPortrait(k: FoeId) {
   if (bossPortraits[k]) return bossPortraits[k];
   const c = document.createElement('canvas');
   c.width = c.height = 144;
-  paintBoss(c.getContext('2d'), k, 144);
+  paintBoss(c.getContext('2d')!, k, 144);
   return (bossPortraits[k] = c.toDataURL());
 }
 
-export const badge = (k) => picture('badge/' + k, BADGE_SIZE, BADGE_SIZE, BADGES[k]);
-export const memento = (k) => picture('memento/' + k, MEMENTO_SIZE, MEMENTO_SIZE, PAINT_MEMENTO[k]);
-export const eventSign = (k) => picture('sign/' + k, BADGE_SIZE, BADGE_SIZE, SIGNS[k] || BADGES[k]);
+export const badge = (k: AchievementId) =>
+  picture('badge/' + k, BADGE_SIZE, BADGE_SIZE, BADGES[k]!);
+export const memento = (k: MementoId) =>
+  picture('memento/' + k, MEMENTO_SIZE, MEMENTO_SIZE, PAINT_MEMENTO[k]!);
+export const eventSign = (k: EventId) =>
+  picture('sign/' + k, BADGE_SIZE, BADGE_SIZE, SIGNS[k] || BADGES[k as 'cake']!);

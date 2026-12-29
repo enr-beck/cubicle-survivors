@@ -4,8 +4,8 @@ import { $, clamp } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
 import { S } from '../save.ts';
 import { CHARACTERS } from '../data/career.ts';
-import { icon, memento, portrait } from '../graphics/sprites.js';
-import { placeScene } from '../graphics/title.js';
+import { icon, memento, portrait } from '../graphics/sprites.ts';
+import { placeScene } from '../graphics/title.ts';
 import { MEMENTOS } from '../data/looks.ts';
 import { ownsMemento } from '../game/looks.ts';
 import { agreement } from '../game/goals.ts';
@@ -154,7 +154,7 @@ export function showTiles() {
   showStress();
   showMementos();
   for (const img of $('title').querySelectorAll<HTMLImageElement>('[data-icon]'))
-    img.src = icon(img.dataset.icon);
+    img.src = icon(img.dataset.icon!);
   $('titleMoney').textContent = euro(S.money);
   const news = unread().length;
   $('unread').hidden = !news;

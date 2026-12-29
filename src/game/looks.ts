@@ -58,5 +58,5 @@ export const weaponTint = (weapon: WeaponId) =>
 export const shotTint = (weapon: WeaponId) =>
   hasGoldenShots(weapon) ? GOLD.tint : variantOf(weapon).c;
 /* Colour for lines and areas of a weapon */
-export const shotColor = (weapon: WeaponId, color: string) =>
+export const shotColor = <T extends string | undefined>(weapon: WeaponId, color: T) =>
   hasGoldenShots(weapon) ? GOLD.color : color;

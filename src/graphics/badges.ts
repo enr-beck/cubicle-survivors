@@ -2,11 +2,13 @@
    a weapon show the weapon instead. All are 56 x 56, x from -28 to 28,
    y from -56 to 0. */
 import { TAU, PI } from '../util.ts';
-import { INK, box, poly, dot, line, curl, trace } from './primitives.js';
+import { INK, box, poly, dot, line, curl, trace } from './primitives.ts';
+import type { AchievementId, EventId } from '../types.ts';
+import type { Ctx, Paint } from './types.ts';
 
 export const BADGE_SIZE = 56;
 
-const star = (c, x, y, r) =>
+const star = (c: Ctx, x: number, y: number, r: number) =>
   poly(
     c,
     Array.from({ length: 10 }, (_, i) => {
@@ -18,7 +20,7 @@ const star = (c, x, y, r) =>
   );
 
 /* Four-pointed twinkle on something clean */
-const sparkle = (c, x, y, r) =>
+const sparkle = (c: Ctx, x: number, y: number, r: number) =>
   poly(
     c,
     Array.from({ length: 8 }, (_, i) => {
@@ -30,7 +32,15 @@ const sparkle = (c, x, y, r) =>
   );
 
 /* Head with shoulders, hair is a path around the centre of the head */
-const colleague = (c, x, y, shirt, skin, color, hair) => {
+const colleague = (
+  c: Ctx,
+  x: number,
+  y: number,
+  shirt: string,
+  skin: string,
+  color: string,
+  hair: string,
+) => {
   c.save();
   c.translate(x, y);
   c.lineWidth = 2.5;
@@ -41,7 +51,7 @@ const colleague = (c, x, y, shirt, skin, color, hair) => {
   c.restore();
 };
 
-export const BADGES = {
+export const BADGES: Partial<Record<AchievementId, Paint>> = {
   /* Healthy heart with a pulse */
   fit: (c) => {
     curl(
@@ -170,7 +180,7 @@ export const BADGES = {
     for (const [w, color] of [
       [9, INK],
       [5, '#dc3a35'],
-    ]) {
+    ] as const) {
       line(
         c,
         [
@@ -236,7 +246,7 @@ export const BADGES = {
     for (const [w, color] of [
       [8, INK],
       [3.5, '#5b6488'],
-    ]) {
+    ] as const) {
       c.save();
       c.lineWidth = w;
       c.strokeStyle = color;
@@ -264,7 +274,7 @@ export const BADGES = {
     for (const [w, color] of [
       [10, INK],
       [5, '#3d6fd0'],
-    ])
+    ] as const)
       for (const r of [18, 9]) {
         c.save();
         c.lineWidth = w;
@@ -287,7 +297,7 @@ export const BADGES = {
     for (const [w, color] of [
       [9, INK],
       [4.5, '#5cae5a'],
-    ]) {
+    ] as const) {
       c.save();
       c.lineWidth = w;
       c.strokeStyle = color;
@@ -325,12 +335,12 @@ export const BADGES = {
       [-4, -25],
       [3, -31],
       [4, -23],
-    ])
+    ] as const)
       dot(c, x, y, 1.6, '#a8672f');
     for (const [w, color] of [
       [6.5, INK],
       [2.5, '#c9d3e0'],
-    ]) {
+    ] as const) {
       line(
         c,
         [
@@ -421,16 +431,18 @@ export const BADGES = {
   rollshelf: (c) => {
     box(c, -26, -54, 52, 49, 3, '#7d8794');
     for (const y of [-49, -27]) box(c, -21, y, 42, 18, 1, '#3b4a6b');
-    [
-      ['#dc3a35', -20, -48],
-      ['#ffd94a', -10, -48],
-      ['#8ccf8a', 0, -48],
-      ['#3d8ac4', 10, -48],
-      ['#3d8ac4', -20, -26],
-      ['#8ccf8a', -10, -26],
-      ['#dc3a35', 0, -26],
-      ['#ffd94a', 10, -26],
-    ].forEach(([color, x, y]) => box(c, x, y, 9.5, 17, 1, color));
+    (
+      [
+        ['#dc3a35', -20, -48],
+        ['#ffd94a', -10, -48],
+        ['#8ccf8a', 0, -48],
+        ['#3d8ac4', 10, -48],
+        ['#3d8ac4', -20, -26],
+        ['#8ccf8a', -10, -26],
+        ['#dc3a35', 0, -26],
+        ['#ffd94a', 10, -26],
+      ] as const
+    ).forEach(([color, x, y]) => box(c, x, y, 9.5, 17, 1, color));
   },
   /* Light bulb with a small moth that got its light back */
   moth: (c) => {
@@ -452,7 +464,7 @@ export const BADGES = {
       [-39, 18],
       [-31, 28],
       [-23, 14],
-    ])
+    ] as const)
       box(c, -15, y, w, 5, 0, INK, false);
     dot(c, 13, -15, 12, '#dc3a35', true);
     for (const s of [-1, 1])
@@ -483,7 +495,7 @@ export const BADGES = {
     for (const [w, color] of [
       [5.5, INK],
       [2.4, '#c7d0dc'],
-    ]) {
+    ] as const) {
       c.save();
       c.lineWidth = w;
       c.strokeStyle = color;
@@ -564,7 +576,7 @@ export const BADGES = {
     for (const [w, color] of [
       [13, INK],
       [7, '#c7d0dc'],
-    ]) {
+    ] as const) {
       c.save();
       c.lineWidth = w;
       c.strokeStyle = color;
@@ -708,11 +720,13 @@ export const BADGES = {
     box(c, -27, -48, 54, 38, 7, '#ffd94a');
     box(c, -27, -21, 54, 6, 0, '#dc3a35', false);
     box(c, -27, -48, 54, 38, 7, 'transparent');
-    [
-      ['#f3c19b', '#5a3825'],
-      ['#c98a5f', '#d5542b'],
-      ['#f0c9a4', '#28202f'],
-    ].forEach(([skin, hair], i) => {
+    (
+      [
+        ['#f3c19b', '#5a3825'],
+        ['#c98a5f', '#d5542b'],
+        ['#f0c9a4', '#28202f'],
+      ] as const
+    ).forEach(([skin, hair], i) => {
       const x = -22 + i * 15.5;
       box(c, x, -42, 13, 17, 2, '#bfe6fb', false);
       dot(c, x + 6.5, -30, 5, skin);
@@ -824,7 +838,7 @@ export const BADGES = {
       [9, -38],
       [-9, -16],
       [9, -16],
-    ])
+    ] as const)
       star(c, x, y, 7.5);
     c.restore();
   },
@@ -942,7 +956,7 @@ export const BADGES = {
       for (const [w, color] of [
         [6, INK],
         [2.6, '#c9d3e0'],
-      ]) {
+      ] as const) {
         c.save();
         c.lineWidth = w;
         c.strokeStyle = color;
@@ -972,7 +986,7 @@ export const BADGES = {
       '#ff8a3c',
       'M0-3C-17-3-24-14-21-27C-19-35-13-37-12-46C-5-43-3-39-2-35C2-41 4-47 2-55C15-49 24-35 22-21C20-9 13-3 0-3Z',
     );
-    curl(c, '#ffd94a', 'M0-5C-9-5-13-10-12-17C-8-15-4-19-1-25C6-20 13-17 12-12C11-7 6-5 0-5Z', 0);
+    curl(c, '#ffd94a', 'M0-5C-9-5-13-10-12-17C-8-15-4-19-1-25C6-20 13-17 12-12C11-7 6-5 0-5Z');
     for (const s of [-1, 1]) box(c, s * 9 - 8, -31, 16, 10, 4, INK, false);
     line(
       c,
@@ -1147,7 +1161,7 @@ export const BADGES = {
 };
 
 /* Pictures of events for their door sign, same size. The cake is in BADGES. */
-export const SIGNS = {
+export const SIGNS: Partial<Record<EventId, Paint>> = {
   /* Ringing alarm bell */
   fire: (c) => {
     trace(c, 'M-22-39Q-27-28-22-17M22-39Q27-28 22-17', '#d93833', 3);

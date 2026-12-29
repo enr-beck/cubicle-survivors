@@ -1,7 +1,7 @@
 /* Screen of the daily shift. */
 import { $ } from '../util.ts';
 import { texts, formatNumber, formatDate } from '../i18n.ts';
-import { icon } from '../graphics/sprites.js';
+import { icon } from '../graphics/sprites.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { S } from '../save.ts';
 import { audio } from '../sound.ts';

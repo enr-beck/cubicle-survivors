@@ -2,26 +2,27 @@
    on a golden seal, gets stamped and disappears into the player. Only for the eye, times in PROMOTION. */
 import { TAU, sin, cos, min, max, abs, clamp } from '../util.ts';
 import { g, calm, H, Z } from '../canvas.ts';
-import { ART } from './art.js';
-import { INK } from './primitives.js';
-import { putMid } from './sprites.js';
-import { someEffects } from './level.js';
+import { ART } from './art.ts';
+import { INK } from './primitives.ts';
+import { putMid } from './sprites.ts';
+import { someEffects } from './level.ts';
 import { EI, WEAP } from '../data/weapons.ts';
 import { PROMOTION, burst } from '../game/debris.ts';
 import { weaponTint } from '../game/looks.ts';
 import { sfx } from '../sound.ts';
 import { texts } from '../i18n.ts';
 import { game } from '../state.ts';
+import type { Point } from '../types.ts';
 
 /* Radius of the seal and size of the picture on it */
 const SEAL = 44,
   PICTURE = 58,
   STAMP = '#c4262e';
 
-const part = (t, from, to) => clamp((t - from) / (to - from), 0, 1);
-const smooth = (q) => q * q * (3 - 2 * q);
+const part = (t: number, from: number, to: number) => clamp((t - from) / (to - from), 0, 1);
+const smooth = (q: number) => q * q * (3 - 2 * q);
 
-function disc(r, color) {
+function disc(r: number, color: string) {
   g.fillStyle = color;
   g.beginPath();
   g.arc(0, 0, r, 0, TAU);
@@ -65,7 +66,7 @@ function plain() {
   disc(SEAL - 5, '#e4dcc8');
 }
 
-function stamp(q) {
+function stamp(q: number) {
   const text = texts.hud.promoted.toUpperCase();
   g.save();
   g.translate(0, 34);
@@ -90,12 +91,14 @@ function stamp(q) {
 }
 
 /* Above the player, in low windows to the right, otherwise the message would cover it */
-const spot = ({ x, y }) => (H / 2 - 190 * Z > 215 ? [x, y - 136] : [x + 122, y - 20]);
+const spot = ({ x, y }: Point): [number, number] =>
+  H / 2 - 190 * Z > 215 ? [x, y - 136] : [x + 122, y - 20];
 
 export function drawPromotion() {
   const o = game.flares.find((q) => q.k === 'promotion');
   if (!o || !someEffects()) return;
-  const { flip, stamped, leave } = PROMOTION,
+  const { stamped, leave } = PROMOTION,
+    flip = PROMOTION.flip as [number, number],
     { t, n, weapon } = o,
     turn = smooth(part(t, ...flip)),
     away = part(t, leave, n) ** 2,
@@ -108,8 +111,8 @@ export function drawPromotion() {
     out = calm ? 1 : up,
     x = p.x + (u - p.x) * out,
     y = p.y - 14 + (v - p.y + 14) * out,
-    k = (evolved && EI[weapon]) || WEAP[weapon].i,
-    [w, h] = ART[k];
+    k = (evolved && EI[weapon!]) || WEAP[weapon!].i,
+    [w, h] = ART[k]!;
   if (t >= stamped && !o.stamped) {
     o.stamped = true;
     sfx('stamp');
@@ -127,7 +130,7 @@ export function drawPromotion() {
   g.lineWidth = 6;
   if (evolved) seal();
   else plain();
-  putMid(k, 0, 0, 0, PICTURE / max(w, h), weaponTint(weapon));
+  putMid(k, 0, 0, 0, PICTURE / max(w, h), weaponTint(weapon!));
   g.restore();
   if (t > stamped - 0.1) stamp(part(t, stamped - 0.1, stamped));
   g.restore();

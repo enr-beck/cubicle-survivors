@@ -4,12 +4,15 @@ import { TAU, sin, cos, min, max, exp, abs, floor, hypot, ceil } from '../util.t
 import { g, calm, cam, shaking, W, Z } from '../canvas.ts';
 import { game } from '../state.ts';
 import { hasGoldenShots } from '../game/looks.ts';
-import { putPiece } from './sprites.js';
-import { allEffects, someEffects } from './level.js';
+import { putPiece } from './sprites.ts';
+import type { Piece } from './sprites.ts';
+import { allEffects, someEffects } from './level.ts';
 import { LAMPS } from '../game/map.ts';
-import { daylight, drawSun } from './daylight.js';
+import { daylight, drawSun } from './daylight.ts';
+import type { Bit, Body, Foe, FoeId, Game, PlaceId, Point } from '../types.ts';
+import type { XY } from './types.ts';
 
-const canvas = (w, h) => {
+const canvas = (w: number, h: number) => {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -17,21 +20,21 @@ const canvas = (w, h) => {
 };
 
 /* '#fff' written out, so that the opacity can be appended */
-const full = (color) => (color.length === 4 ? color.replace(/[^#]/g, '$&$&') : color);
+const full = (color: string) => (color.length === 4 ? color.replace(/[^#]/g, '$&$&') : color);
 
 /* Soft spot in one colour, drawn once and then remembered */
-const spots = {};
-function spot(color) {
+const spots: Record<string, HTMLCanvasElement> = {};
+function spot(color: string) {
   if (spots[color]) return spots[color];
   const c = canvas(128, 128),
-    x = c.getContext('2d'),
+    x = c.getContext('2d')!,
     r = x.createRadialGradient(64, 64, 0, 64, 64, 64);
   for (const [at, a] of [
     [0, 1],
     [0.25, 0.62],
     [0.55, 0.2],
     [1, 0],
-  ]) {
+  ] as const) {
     x.globalAlpha = 1;
     r.addColorStop(
       at,
@@ -48,7 +51,7 @@ function spot(color) {
 
 /* ---- Particles ---- */
 
-const SHAPES = {
+const SHAPES: Record<string, (q: Bit) => void> = {
   /* Sheets turn as they fall, so you see them wide at times and narrow at others */
   paper(q) {
     g.scale(1, 0.25 + 0.75 * abs(sin(q.r * 1.7)));
@@ -91,14 +94,14 @@ export function drawBits() {
       continue;
     }
     if (q.k === 'piece') {
-      putPiece(q);
+      putPiece(q as Piece);
       continue;
     }
     g.save();
     g.translate(q.x, q.y);
     g.rotate(q.r);
     g.fillStyle = q.c;
-    if (q.k) SHAPES[q.k](q);
+    if (q.k) SHAPES[q.k]!(q);
     else g.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * 0.7);
     g.restore();
   }
@@ -108,13 +111,13 @@ export function drawBits() {
 /* ---- Muzzle flashes ---- */
 
 /* Distance from the player, length, colours from outside to inside, light */
-const MUZZLES = {
+const MUZZLES: Record<string, { from: number; size: number; colors: string[]; glow: string }> = {
   stapler: { from: 25, size: 30, colors: ['#ffb02e', '#ffe98a', '#fff'], glow: '#ffd98a' },
   blaster: { from: 27, size: 33, colors: ['#ff7a2e', '#ffc44a', '#fff6d0'], glow: '#ffa85a' },
   gold: { from: 26, size: 36, colors: ['#e89a12', '#ffd94a', '#fffbe0'], glow: '#ffd94a' },
 };
 /* Outline of a flash that points to the right: a long tip in front, short ones at the sides */
-const FLASH = [
+const FLASH: XY[] = [
   [-0.12, 0],
   [0.02, -0.2],
   [0.2, -0.5],
@@ -131,7 +134,7 @@ const FLASH = [
 
 export function drawMuzzles() {
   for (const { k, angles, t, n } of game.muzzles) {
-    const { from, size, colors, glow } = MUZZLES[hasGoldenShots(k) ? 'gold' : k],
+    const { from, size, colors, glow } = MUZZLES[hasGoldenShots(k) ? 'gold' : k]!,
       q = 1 - t / n,
       /* many at once are smaller and further out, so that the player stays visible */
       many = angles.length > 1,
@@ -159,10 +162,11 @@ export function drawMuzzles() {
 
 /* ---- Trails ---- */
 
-const paths = new WeakMap();
+type Step = Point & { rot: number };
+const paths = new WeakMap<object, Step[]>();
 
 /* Remembers the path of o and draws it as a trail of fading images */
-export function trail(o, color, ghost) {
+export function trail(o: Body & { rot: number }, color: string, ghost: (q: Step) => void) {
   if (!someEffects()) return;
   let a = paths.get(o);
   if (!a) paths.set(o, (a = []));
@@ -175,13 +179,13 @@ export function trail(o, color, ghost) {
     g.globalAlpha = (i / a.length) * 0.32;
     g.lineWidth = (i / a.length) * o.r * 1.1;
     g.beginPath();
-    g.moveTo(a[i - 1].x, a[i - 1].y);
-    g.lineTo(a[i].x, a[i].y);
+    g.moveTo(a[i - 1]!.x, a[i - 1]!.y);
+    g.lineTo(a[i]!.x, a[i]!.y);
     g.stroke();
   }
   for (let i = 2; i < a.length - 1; i += 3) {
     g.globalAlpha = (i / a.length) * 0.35;
-    ghost(a[i]);
+    ghost(a[i]!);
   }
   g.globalAlpha = 1;
 }
@@ -189,7 +193,7 @@ export function trail(o, color, ghost) {
 /* ---- Steam ---- */
 
 /* Three wisps that get wider as they rise and then drift away */
-export function steam(x, y, t, size = 1, strength = 1) {
+export function steam(x: number, y: number, t: number, size = 1, strength = 1) {
   if (!someEffects()) return;
   const c = spot('#ffffff');
   for (let i = 0; i < 3; i++) {
@@ -210,7 +214,9 @@ export function steam(x, y, t, size = 1, strength = 1) {
 /* ---- Light ---- */
 
 /* Where furniture glows: distance from the base, radius and colour. Steam rises above the mugs. */
-const SHINING = {
+/* x, y, radius, colour */
+type Glow = [number, number, number, string];
+const SHINING: Record<string, { lights: Glow[]; mug?: XY }> = {
   desk: { lights: [[0, -88, 78, '#8fdcff']], mug: [49, -62] },
   desk2: {
     lights: [
@@ -229,7 +235,7 @@ const SHINING = {
   readingtable: { lights: [[-42, -84, 80, '#d8ffb0']] },
   cooler: { lights: [[0, -58, 44, '#8fd8ff']] },
 };
-const FOE_LIGHTS = {
+const FOE_LIGHTS: Partial<Record<FoeId, Glow>> = {
   microwave: [-6, -26, 44, '#ffc44a'],
   doorbell: [0, -20, 34, '#ffd94a'],
   caralarm: [0, -50, 38, '#ff8a3c'],
@@ -252,7 +258,7 @@ const FOE_LIGHTS = {
   printer: [0, -60, 80, '#8ff0a8'],
   coffeemaker: [0, -70, 80, '#ffb35c'],
 };
-const LAMP = {
+const LAMP: Record<PlaceId, string> = {
   office: '#fff0c4',
   server: '#c4d4ff',
   canteen: '#ffe2a8',
@@ -262,23 +268,24 @@ const LAMP = {
   carpark: '#dfeaf0',
 };
 /* Lights of this frame: x, y, radius, colour, strength */
-let lights = [];
-export const light = (x, y, r, color, a = 0.4) => {
+type Light = [number, number, number, string, number];
+let lights: Light[] = [];
+export const light = (x: number, y: number, r: number, color: string, a = 0.4) => {
   if (allEffects()) lights.push([x, y, r, color, a]);
 };
 
-export function furnitureEffects(k, x, y, t) {
+export function furnitureEffects(k: string, x: number, y: number, t: number) {
   const o = SHINING[k];
   if (!o) return;
   for (const [u, v, r, c] of o.lights) light(x + u, y + v, r, c, 0.3);
   if (o.mug) steam(x + o.mug[0], y + o.mug[1], t, 0.5, 0.8);
 }
-export function foeLight(e) {
+export function foeLight(e: Foe) {
   const o = FOE_LIGHTS[e.k];
   if (o && !e.by) light(e.x + o[0], e.y + e.r + o[1], o[2], o[3], 0.26);
 }
 /* Glow along a line, for example for the laser pointer */
-export function beam([x1, y1], [x2, y2], width, color) {
+export function beam([x1, y1]: XY, [x2, y2]: XY, width: number, color: string) {
   if (!allEffects()) return;
   g.save();
   g.globalCompositeOperation = 'lighter';
@@ -288,7 +295,7 @@ export function beam([x1, y1], [x2, y2], width, color) {
     [5, 0.08],
     [3.2, 0.12],
     [1.9, 0.18],
-  ]) {
+  ] as const) {
     g.globalAlpha = a;
     g.lineWidth = width * w;
     g.beginPath();
@@ -303,11 +310,11 @@ export function beam([x1, y1], [x2, y2], width, color) {
 }
 
 /* Cone of a ceiling lamp, narrow at the top and ending at the bottom in the bright spot on the floor */
-const cones = {};
-function cone(color) {
+const cones: Record<string, HTMLCanvasElement> = {};
+function cone(color: string) {
   if (cones[color]) return cones[color];
   const c = canvas(256, 256),
-    x = c.getContext('2d');
+    x = c.getContext('2d')!;
   /* several inside each other, so that the edge gets soft */
   for (let i = 0; i < 12; i++) {
     const w = 1 - i * 0.055,
@@ -329,12 +336,12 @@ function cone(color) {
 }
 
 const map = canvas(1, 1),
-  m = map.getContext('2d');
+  m = map.getContext('2d')!;
 const SCALE = 0.17;
 
 /* All light at once, after the figures: first darken where no light falls, then make things glow.
    Returns false if the simple tint should be drawn instead. */
-export function drawLight(a, b, t) {
+export function drawLight(a: number, b: number, t: number) {
   if (!allEffects()) return false;
   g.save();
   try {
@@ -347,7 +354,7 @@ export function drawLight(a, b, t) {
   }
   return true;
 }
-function paintLight(a, b, t) {
+function paintLight(a: number, b: number, t: number) {
   const { tint, evening, dim, sun } = daylight(game.place, game.T),
     dark = game.ev?.k === 'dark',
     left = cam.x - a - 12,
@@ -358,8 +365,8 @@ function paintLight(a, b, t) {
     boss = game.flares.find((o) => o.k === 'boss');
   /* after a boss has appeared, the lamps slowly swing out */
   const swing = boss && shaking() ? sin(boss.t * 6.5) * exp(-boss.t * 1.3) * 46 : 0;
-  const lamps = [];
-  if (game.place === 'archive') lamps.push(...game.lamps.map((q) => [q.x, q.y]));
+  const lamps: XY[] = [];
+  if (game.place === 'archive') lamps.push(...game.lamps.map((q): XY => [q.x, q.y]));
   else if (!dark)
     for (let i = floor(left / LAMPS.x); i <= (left + w) / LAMPS.x + 1; i++)
       for (let j = floor(top / LAMPS.y); j <= (top + h) / LAMPS.y + 1; j++)
@@ -417,23 +424,23 @@ function paintLight(a, b, t) {
       g.globalAlpha = min(1, q.t * 4) * 0.5;
       g.drawImage(spot(q.c), q.x - 11, q.y - 11, 22, 22);
     }
-  for (const o of game.flares) if (o.k !== 'boss') FLARES[o.k](o, t);
+  for (const o of game.flares) if (o.k !== 'boss') FLARES[o.k]!(o, t);
   g.restore();
 }
 
-/* Light sources of the last frame as a small map, for the bloom on the graphics card (post.js) */
-let shown = [];
-export function drawGlowMap(c, w, h) {
+/* Light sources of the last frame as a small map, for the bloom on the graphics card (post.ts) */
+let shown: Light[] = [];
+export function drawGlowMap(c: HTMLCanvasElement, w: number, h: number) {
   c.width = w;
   c.height = h;
-  const x = c.getContext('2d');
+  const x = c.getContext('2d')!;
   x.fillStyle = '#000';
   x.fillRect(0, 0, w, h);
   if (game.ev?.k === 'dark') return;
   const s = (w / W) * Z;
   x.setTransform(s, 0, 0, s, w / 2 - cam.x * s, h / 2 - cam.y * s);
   x.globalCompositeOperation = 'lighter';
-  const add = (u, v, r, color, a) => {
+  const add = (u: number, v: number, r: number, color: string, a: number) => {
     x.globalAlpha = a;
     x.drawImage(spot(color), u - r, v - r, r * 2, r * 2);
   };
@@ -446,7 +453,7 @@ export function drawGlowMap(c, w, h) {
 }
 
 /* Dust floating through the cone of light */
-function dust(x, y, t) {
+function dust(x: number, y: number, t: number) {
   const s = calm ? 0 : t;
   g.fillStyle = '#fff';
   for (let i = 0; i < 9; i++) {
@@ -457,7 +464,7 @@ function dust(x, y, t) {
   }
 }
 
-const FLARES = {
+const FLARES: Record<string, (o: Game['flares'][number], t: number) => void> = {
   bang({ x, y, t, n }) {
     const q = t / n,
       r = 90 + 190 * (1 - (1 - q) ** 3);
@@ -489,7 +496,7 @@ const FLARES = {
   },
 };
 
-const ring = (x, y, r, w, color, a) => {
+const ring = (x: number, y: number, r: number, w: number, color: string, a: number) => {
   g.strokeStyle = color;
   /* three strokes on top of each other look soft */
   for (const q of [1, 0.6, 0.25]) {

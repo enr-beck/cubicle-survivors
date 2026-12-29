@@ -8,7 +8,7 @@ import { near, hit } from './combat.ts';
 import { burst } from './debris.ts';
 import type { Foe, Note } from '../types.ts';
 
-/* Drawings of the notes, see art.js. Before the promotion all are pink. */
+/* Drawings of the notes, see art.ts. Before the promotion all are pink. */
 const COLORS: Record<string, string> = {
   pinknote: '#ff7ab8',
   bluenote: '#6fd0ff',

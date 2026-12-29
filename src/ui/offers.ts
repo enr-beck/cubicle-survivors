@@ -1,6 +1,6 @@
 /* Selection when levelling up. */
 import { max, random, seededRandom, $, min } from '../util.ts';
-import { icon } from '../graphics/sprites.js';
+import { icon } from '../graphics/sprites.ts';
 import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.ts';
 import { texts } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';

@@ -1,17 +1,18 @@
-/* Outfits that every character can wear. Coordinates as in art.js: the head reaches
+/* Outfits that every character can wear. Coordinates as in art.ts: the head reaches
    from -15 to 15 and from -63 to -36.
    hat: replaces the character's own headgear, back: behind the figure, top: in front of it */
-import { INK, box, poly, dot, line, curl, trace } from './primitives.js';
+import { INK, box, poly, dot, line, curl, trace } from './primitives.ts';
+import type { Ctx, Outfit, OutfitId } from './types.ts';
 
 /* Piece of cable, d is an SVG path */
-const cable = (c, d, color, w = 4) => {
+const cable = (c: Ctx, d: string, color: string, w = 4) => {
   trace(c, d, INK, w + 3);
   trace(c, d, color, w);
   trace(c, d, 'rgba(255,255,255,.3)', w * 0.25);
 };
 
 /* One wing of the giant moth, s: side -1 or 1, w: beat */
-const wing = (c, s, w) => {
+const wing = (c: Ctx, s: number, w: number) => {
   curl(
     c,
     '#b8925c',
@@ -26,7 +27,8 @@ const wing = (c, s, w) => {
   dot(c, s * 32, -43 - w * 1.5, 3.6, '#ffb52e');
 };
 
-export const OUTFITS = {
+/* Nothing for '', that is without an outfit */
+export const OUTFITS: Record<OutfitId, Outfit> & { ''?: undefined } = {
   headband: {
     hat: true,
     top: (c, f) => {
@@ -68,7 +70,7 @@ export const OUTFITS = {
       for (const [x, y, w] of [
         [-7, -70, 15],
         [-3, -79, 8],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -180,7 +182,7 @@ export const OUTFITS = {
         [-3, -76, 2.6],
         [6, -73, 1.8],
         [3, -88, 2.2],
-      ])
+      ] as const)
         dot(c, x, y, r, '#ffd94a');
     },
   },
@@ -213,7 +215,7 @@ export const OUTFITS = {
         [-9, -70, '#dc3a35'],
         [0, -72, '#3d8ac4'],
         [9, -70, '#dc3a35'],
-      ])
+      ] as const)
         dot(c, x, y, 2.6, f);
     },
   },

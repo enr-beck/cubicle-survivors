@@ -59,7 +59,7 @@ They inherit from the original like the enemies in the server room, see "Enemies
 ## Pull requests
 Every state of `main` goes live immediately. So the canteen can only be selected once a whole day in it is playable.
 
-1. **Floors as data:** Bosses, final boss, floor, surroundings, unlock condition and texts come from `PLACES` and `src/lang/` for each floor. Furniture and floor are in `LAYOUTS` (`map.ts`) and `FLOORS` (`render.js`). Plus the achievement "Update postponed" for winning in the server room. Nothing else changes in the game.
+1. **Floors as data:** Bosses, final boss, floor, surroundings, unlock condition and texts come from `PLACES` and `src/lang/` for each floor. Furniture and floor are in `LAYOUTS` (`map.ts`) and `FLOORS` (`render.ts`). Plus the achievement "Update postponed" for winning in the server room. Nothing else changes in the game.
 2. **Canteen playable:** surroundings, head cook, selection in the HR office, sound and texts in both languages. For now, printer and meeting come at 12:00 and 15:00.
 3. **Its own bosses:** dishwasher and queue, then the first measurement.
 4. **Its own enemies:** the eight counterparts from the table above, then the second measurement.

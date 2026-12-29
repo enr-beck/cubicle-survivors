@@ -7,7 +7,7 @@ import { rollPause } from '../game/roll.ts';
 import { rollingChair } from '../game/looks.ts';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.ts';
 import { S } from '../save.ts';
-import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.js';
+import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.ts';
 import { showEntrance } from './entrance.ts';
 import type { Foe } from '../types.ts';
 
