@@ -1,20 +1,21 @@
 /* Installed app: starting without a network and switching to a new version. */
 import { cp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { test, expect } from './fixtures.js';
-import { findTextProblems } from './readability.js';
-import { DIST } from './server.js';
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
+import { findTextProblems } from './readability.ts';
+import { DIST } from './server.ts';
 
-const waitForWorker = (page) =>
+const waitForWorker = (page: Page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
 /* This is how the browser reports that the app comes back from the background */
-const comeBack = (page) =>
+const comeBack = (page: Page) =>
   page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
 /* Copy of the build that differs in title and version */
-async function buildNewVersion(folder) {
+async function buildNewVersion(folder: string) {
   await cp(DIST, folder, { recursive: true });
-  const replace = async (name, search, replacement) => {
+  const replace = async (name: string, search: RegExp, replacement: string) => {
     const file = path.join(folder, name);
     const source = await readFile(file, 'utf8');
     expect(source).toMatch(search);
@@ -76,7 +77,7 @@ test('App starts without a network and takes over a new version', async ({
   await press(page.locator('#end .toshop'));
   await press(page.locator('#back'));
   const [bar, title] = [await notice.boundingBox(), await page.locator('#title').boundingBox()];
-  expect(title.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  expect(title!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
   await comeBack(page);
   await expect(page).not.toHaveTitle('New version');
   await press(page.locator('#reload'));
@@ -97,9 +98,9 @@ test('Notice about a new version appears by itself and can be reached with the c
 }, testInfo) => {
   await page.clock.install();
   await page.addInitScript(() => {
-    const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0] };
+    const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0] } as typeof window.pad;
     pad.buttons = Array.from({ length: 17 }, () => ({ pressed: false }));
-    navigator.getGamepads = () => [pad];
+    navigator.getGamepads = () => [pad as unknown as Gamepad];
     window.pad = pad;
   });
   await page.goto(server.url);
@@ -115,9 +116,12 @@ test('Notice about a new version appears by itself and can be reached with the c
   await expect(notice).toBeVisible();
 
   /* The controller leads up to the notice */
-  const tap = async (button) => {
+  const tap = async (button: number) => {
     for (const pressed of [true, false]) {
-      await page.evaluate(([i, on]) => (window.pad.buttons[i].pressed = on), [button, pressed]);
+      await page.evaluate(([i, on]) => (window.pad.buttons[i]!.pressed = on), [
+        button,
+        pressed,
+      ] as const);
       await page.clock.runFor(100);
     }
   };

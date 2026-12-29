@@ -53,24 +53,24 @@
 - `src/ui/`: screens and displays, `tiles.ts` the picture cards of the start screen, `controls-help.ts` the screen for the controls
 - `src/leaderboard.ts`: connection to the leaderboard, `src/ui/ranking.ts`: its screen, `src/ui/legal.ts`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
 - `src/ui/credits.ts`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.ts`: the drive home behind them
-- `src/pwa.ts`, `src/service-worker.ts`: installable app, offline use and updates. The service worker has its own type check in `tsconfig.worker.json`. `vite.config.js` translates the service worker during the build, inserts the file list and puts the licenses of the fonts into `licenses/fonts.txt`
+- `src/pwa.ts`, `src/service-worker.ts`: installable app, offline use and updates. The service worker has its own type check in `tsconfig.worker.json`. `vite.config.ts` translates the service worker during the build, inserts the file list and puts the licenses of the fonts into `licenses/fonts.txt`
 - `public/`: manifest and app icons, copied into the build unchanged
 - `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
 - `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard
-- `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `.github/workflows/monitor-leaderboard.yml` watches it, `tests/server.js` checks it
-- `tests/check.js`: fast checks of the game rules. For the bot's full workdays it starts `tests/day.js` in a separate process per floor
-- `tests/simulation.js`: measures difficulty, using the bot from `tests/bot.js`
-- `tests/endurance.js`: the bot plays every character on every floor at every stress level and looks for crashes, invalid values and runs that never end, `tests/difficulty.js`: compares measured win rates with the targets in `tests/targets.js`. Both run every night in `.github/workflows/nightly.yml`
-- `tests/environment.js`: loads the game in Node, with stand-ins for screen, sound and storage
-- `tests/browser/`: Playwright tests for the build in a real browser, in desktop and phone size (`playwright.config.js`). At night they also run in Firefox and WebKit, and `tests/live/` opens the published game (`playwright.nightly.config.js`)
+- `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `.github/workflows/monitor-leaderboard.yml` watches it, `tests/server.ts` checks it
+- `tests/check.ts`: fast checks of the game rules. For the bot's full workdays it starts `tests/day.ts` in a separate process per floor
+- `tests/simulation.ts`: measures difficulty, using the bot from `tests/bot.ts`
+- `tests/endurance.ts`: the bot plays every character on every floor at every stress level and looks for crashes, invalid values and runs that never end, `tests/difficulty.ts`: compares measured win rates with the targets in `tests/targets.ts`. Both run every night in `.github/workflows/nightly.yml`
+- `tests/environment.ts`: loads the game in Node, with stand-ins for screen, sound and storage
+- `tests/browser/`: Playwright tests for the build in a real browser, in desktop and phone size (`playwright.config.ts`). At night they also run in Firefox and WebKit, and `tests/live/` opens the published game (`playwright.nightly.config.ts`)
 
 Vite builds the game into `dist/`. `.github/workflows/ci.yml` checks every push that changes more than Markdown files (the two changelogs count, the game shows them) and, on `main`, publishes exactly the build that was checked. The game itself uses no libraries.
 
 The tests control the game through `window.test` (only with `#test` in the address). If you rename something there, adjust the tests too.
 
 ## Rules
-- **TypeScript:** the code is being converted step by step, the order is in `planning/phase-009-typescript.md`. Write new modules in TypeScript and import with the real ending, `.ts` or `.js`, because the tests load the files directly with Node. No `any`, `@ts-ignore`, `enum` or `namespace`, exceptions only as `@ts-expect-error` with a reason. Everything read from storage or the network is `unknown` until it has been checked. No additional objects or checks in drawing code only for the types.
+- **TypeScript:** game, tests and configuration are TypeScript, the decisions are in `planning/phase-009-typescript.md`. Import with the real ending, `.ts` or `.js`, because Node loads the files directly. No `any`, `@ts-ignore`, `enum` or `namespace`, exceptions only as `@ts-expect-error` with a reason. Everything read from storage or the network is `unknown` until it has been checked. No additional objects or checks in drawing code only for the types.
 - **`server/` and `src/game/points.js` stay JavaScript,** because the server loads them directly with Node. The types for `points.js` are in `points.d.ts`, change both together.
 - **New entry in `src/data/`:** the names of weapons, enemies and so on are derived from the tables there, a name that does not exist fails the type check. Every new enemy also needs an entry in `DEBRIS`.
 - **New value in `game` or on an enemy:** add it to `src/types.ts` too.
@@ -82,13 +82,13 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **The daily shift is the same for everyone.** Character, floor, workday, events and upgrade offers depend only on the date. Randomness for them comes from `seededRandom`, never from `Math.random`. Enemies may appear at random.
 - **Shop purchases don't count in the daily shift**, but all weapons are available there.
 - **Stakes for performance targets** are deducted when clocking in and settled only once, at the first end of the run.
-- **New game rule, new check** in `tests/check.js`.
+- **New game rule, new check** in `tests/check.ts`.
 
 ## Checking
-- **After every change to the game or the tests:** `npm run typecheck`, `node tests/check.js` (a few seconds) and `npm run format`. After changes to `server/`, `node tests/server.js` as well, `npm test` runs both. CI then checks the formatting, the types, the game rules and the build in the browser.
-- **After changes to enemies, weapons, upgrades or events:** measure the difficulty before and after, for example with `node tests/simulation.js --rounds 100`, and compare it with the reference values in `planning/decisions.md`. Every floor has a target there that it should keep, a new target also goes into `tests/targets.js`. 40 runs take about a minute, small differences are chance.
+- **After every change to the game or the tests:** `npm run typecheck`, `node tests/check.ts` (a few seconds) and `npm run format`. After changes to `server/`, `node tests/server.ts` as well, `npm test` runs both. CI then checks the formatting, the types, the game rules and the build in the browser.
+- **After changes to enemies, weapons, upgrades or events:** measure the difficulty before and after, for example with `node tests/simulation.ts --rounds 100`, and compare it with the reference values in `planning/decisions.md`. Every floor has a target there that it should keep, a new target also goes into `tests/targets.ts`. 40 runs take about a minute, small differences are chance.
 - **After changes to visuals or controls:** look at it in the browser with `npm run dev`, also in phone size with touch. Then run `npm run test:browser` (about 20 seconds), once preceded by `npx playwright install chromium`.
-- **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.js`. The leaderboard and the privacy notice need the service and have `tests/browser/ranking.spec.js` for it.
+- **New screen:** add it to the test "All screens are readable" in `tests/browser/game.spec.ts`. The leaderboard and the privacy notice need the service and have `tests/browser/ranking.spec.ts` for it.
 - **After changes to the service worker:** run `npm run test:browser` and look at it with `npm run build` and `npm run preview`, it is off during development.
 
 ## Planning
@@ -105,6 +105,6 @@ The tests control the game through `window.test` (only with `#test` in the addre
 - **Version and changelog:** Every pull request gets its own entry at the top of `CHANGELOG.md` with the next patch version (`0.1.26` → `0.1.27`), as in forge-table and quadrant-reign. The heading is `## [0.1.27] - 2026-12-25 22:52 UTC - Short title`: the time is when you write the entry, in UTC (`date -u '+%F %H:%M'`), and the title names in a few words what matters most in it. The game shows it in the player's time zone. Anything players don't notice ends with "(for development)". A new minor version only if Enrico asks for it. The number appears only in the changelogs, not in `package.json`.
 - **German changelog:** The game shows the entries under "What's new?". Anything players notice therefore also goes into `CHANGELOG.de.md` in German, with the same version, the same time, a German title and the same number of entries per group (Neu, Geändert, Behoben, Entfernt for Added, Changed, Fixed, Removed), without a link to the pull request. Entries marked "(for development)" are left out there.
 - **Pictures in the changelog:** Big new things such as characters, bosses, enemies or floors show one or two pictures next to the title. For them, put `<!-- pictures: character cleaner, boss hacker -->` directly below the heading, only in `CHANGELOG.md`. Kinds are `character`, `boss`, `place` and `icon` (any drawing from `src/graphics/art.ts`, for example enemies and weapons).
-- `tests/check.js` checks headings and pictures and reports differences between the two files.
+- `tests/check.ts` checks headings and pictures and reports differences between the two files.
 - **Several open pull requests:** Write the entry as the last step, with the next free number after the current `main`. Whoever is merged first keeps their number. The others then fetch `main`, leave other entries unchanged and put their own above them with a new number and a new time. Don't reserve numbers of other open pull requests, there should be no gaps.
 - Keep `README.md` and `planning/` up to date in the same pull request: delete implemented ideas from the backlog, add new decisions and measurements to `decisions.md`.

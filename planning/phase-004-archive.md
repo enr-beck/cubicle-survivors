@@ -82,7 +82,7 @@ Every state of `main` goes live immediately. So the archive can only be selected
 3. **Its own enemies and completion (done):** the eight counterparts from the table, inclusion in the daily shift, picture in the README and the final measurement.
 
 ## Checks
-- **`tests/check.js`:**
+- **`tests/check.ts`:**
   - order of unlocking: mail room, archive, executive floor
   - distribution in the daily shift
   - from every aisle there is a way into the next one, wide enough for the player and the largest normal enemy
@@ -92,5 +92,5 @@ Every state of `main` goes live immediately. So the archive can only be selected
   - the circle of the deletion deadline can always be reached in time, even by the slowest character while slowed down
   - only the real archivist can be hit during "Lights out"
   - a whole day with the bot
-- **`tests/simulation.js`:** add `--place archive`.
+- **`tests/simulation.ts`:** add `--place archive`.
 - **Browser:** floor selection with six entries in desktop and phone size, the darkness with effects "off", "low" and "full".

@@ -1,9 +1,29 @@
 /* Shared setup of the browser tests. */
 import { test as base, expect } from '@playwright/test';
-import { startServer } from './server.js';
+import type { Locator } from '@playwright/test';
+import type { Language } from '../../src/i18n.ts';
+import { startServer } from './server.ts';
+
+/* What the tests put into the page themselves */
+declare global {
+  var graphicsCard: (() => void) | undefined;
+  /* stand-in for a controller */
+  var pad: {
+    connected: boolean;
+    mapping: string;
+    axes: number[];
+    buttons: { pressed: boolean }[];
+  };
+}
+
+export interface Fixtures {
+  server: Awaited<ReturnType<typeof startServer>>;
+  press(locator: Locator): Promise<void>;
+  chooseLanguage(k: Language): Promise<void>;
+}
 
 export { expect };
-export const test = base.extend({
+export const test = base.extend<Fixtures>({
   /* a server for each test, so that disconnecting the network does not disturb other tests */
   server: async ({}, use) => {
     const server = await startServer();
@@ -18,11 +38,15 @@ export const test = base.extend({
       await page.addInitScript(() => {
         const { getContext } = HTMLCanvasElement.prototype;
         window.graphicsCard = () => (HTMLCanvasElement.prototype.getContext = getContext);
-        HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
-          return type.startsWith('webgl') ? null : getContext.call(this, type, ...rest);
-        };
+        HTMLCanvasElement.prototype.getContext = function (
+          this: HTMLCanvasElement,
+          type: string,
+          ...rest: unknown[]
+        ) {
+          return type.startsWith('webgl') ? null : getContext.call(this, type as '2d', ...rest);
+        } as typeof getContext;
       });
-    const errors = [];
+    const errors: string[] = [];
     page.on('pageerror', (e) => {
       /* WebKit reports it here when it looks for a new version without a network, although the game catches that */
       if (!server.online && /service-worker\.js due to access control/.test(e.message)) return;

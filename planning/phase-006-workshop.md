@@ -64,10 +64,10 @@ Counts are rounded and never drop below one, bounces not below zero.
 
 ## Difficulty
 - **Target:** at most 8 percentage points more or less often than the original, with the same character, on the normal day in the open-plan office without purchases.
-- **Measuring:** `tests/simulation.js` gets `--variant`. 60 runs per variant at first, 160 for those that stand out and after every adjustment. The original is measured at the same time.
+- **Measuring:** `tests/simulation.ts` gets `--variant`. 60 runs per variant at first, 160 for those that stand out and after every adjustment. The original is measured at the same time.
 - **Order:** The difficulty of the floors is being measured right now and may change. Final measurements start once that is on `main`.
 - **Limits of the bot:** It does not aim the hole punch or the foam blaster like a human. There Enrico's impression counts more than the number.
 
 ## Checks
-- **`tests/check.js`:** every weapon has two variants with texts in all languages, buying and switching, locked without a win, the original in the daily shift and for other characters, no invalid values at any level, a run with every variant.
+- **`tests/check.ts`:** every weapon has two variants with texts in all languages, buying and switching, locked without a win, the original in the daily shift and for other characters, no invalid values at any level, a run with every variant.
 - **Browser:** Team tab in desktop and phone size, with the controller too, and every variant once in the game.

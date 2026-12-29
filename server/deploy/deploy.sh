@@ -10,7 +10,7 @@ set -euo pipefail
 VERSION=${1:?usage: deploy.sh <version> <archive>}
 ARCHIVE=${2:?missing archive}
 APP=cubicle-survivors
-# DEPLOY_TEST_*: only for the dry run in tests/server.js
+# DEPLOY_TEST_*: only for the dry run in tests/server.ts
 APP_DIR=${DEPLOY_TEST_ROOT:-}/opt/$APP
 CURRENT=$APP_DIR/current
 PORT=${DEPLOY_TEST_PORT:-8795}

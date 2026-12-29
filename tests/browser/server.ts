@@ -2,10 +2,11 @@
    Unlike with "vite preview", the network can be disconnected and a new version published. */
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 
 const BASE = '/cubicle-survivors/';
-const TYPES = {
+const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -20,7 +21,7 @@ export async function startServer() {
   const state = { root: DIST, online: true };
   const server = createServer(async (request, response) => {
     if (!state.online) return request.socket.destroy();
-    const { pathname } = new URL(request.url, 'http://localhost');
+    const { pathname } = new URL(request.url!, 'http://localhost');
     try {
       if (!pathname.startsWith(BASE)) throw new Error('outside the subpath');
       const file = decodeURIComponent(pathname.slice(BASE.length)) || 'index.html';
@@ -31,9 +32,9 @@ export async function startServer() {
       response.writeHead(404).end();
     }
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   return Object.assign(state, {
-    url: `http://127.0.0.1:${server.address().port}${BASE}`,
+    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}${BASE}`,
     stop() {
       server.closeAllConnections();
       return new Promise((resolve) => server.close(resolve));

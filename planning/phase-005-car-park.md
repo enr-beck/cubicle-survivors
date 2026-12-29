@@ -87,7 +87,7 @@ Every state of `main` goes live immediately. So the car park can only be selecte
 4. **Closing credits (done):** scene, text, music and the button in the HR office.
 
 ## Checks
-- **`tests/check.js`:**
+- **`tests/check.ts`:**
   - unlocking, also with an earlier win on the executive floor
   - distribution in the daily shift
   - no furniture on the lanes and at the start
@@ -99,5 +99,5 @@ Every state of `main` goes live immediately. So the car park can only be selecte
   - the boss gets out exactly once, and the day is only won after both parts
   - pay and achievements are settled once, before the credits, whether they are skipped or not
   - a whole day with the bot
-- **`tests/simulation.js`:** add `--place carpark`.
+- **`tests/simulation.ts`:** add `--place carpark`.
 - **Browser:** floor selection with seven entries and the credits in desktop and phone size, skipping with keyboard, touch and controller.

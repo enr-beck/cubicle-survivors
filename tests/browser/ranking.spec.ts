@@ -6,10 +6,20 @@ import { createApp } from '../../server/app.js';
 import { readConfig } from '../../server/config.js';
 import { openStore } from '../../server/store.js';
 import { LANGUAGES } from '../../src/i18n.ts';
-import { test as base, expect } from './fixtures.js';
-import { findTextProblems } from './readability.js';
+import type { Page } from '@playwright/test';
+import type { AddressInfo } from 'node:net';
+import { test as base, expect } from './fixtures.ts';
+import { findTextProblems } from './readability.ts';
 
-const test = base.extend({
+/* The service and how much its clock is ahead, in milliseconds */
+interface Service {
+  store: ReturnType<typeof openStore>;
+  ahead: number;
+  url: string;
+  stop(): Promise<unknown>;
+}
+
+const test = base.extend<{ service: Service; open(): Promise<void> }>({
   service: async ({ server }, use) => {
     const dir = mkdtempSync(path.join(tmpdir(), 'ranking-')),
       imprint = path.join(dir, 'imprint.json');
@@ -22,7 +32,7 @@ const test = base.extend({
       }),
     );
     const store = openStore(':memory:'),
-      state = { store, ahead: 0 },
+      state = { store, ahead: 0 } as Service,
       app = createApp({
         store,
         config: readConfig({
@@ -31,8 +41,8 @@ const test = base.extend({
         }),
         now: () => Date.now() + state.ahead,
       });
-    await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
-    state.url = `http://127.0.0.1:${app.address().port}`;
+    await new Promise<void>((ok) => app.listen(0, '127.0.0.1', ok));
+    state.url = `http://127.0.0.1:${(app.address() as AddressInfo).port}`;
     state.stop = () => {
       app.closeAllConnections();
       return new Promise((ok) => app.close(ok));
@@ -54,7 +64,7 @@ const test = base.extend({
 });
 
 /* Ends the current run after this time and with these enemies. The clock of the service moves along. */
-const finishRun = async (page, service, time, kills) => {
+const finishRun = async (page: Page, service: Service, time: number, kills: number) => {
   service.ahead += time * 1000;
   await page.evaluate(
     ([time, kills]) => {
@@ -62,11 +72,11 @@ const finishRun = async (page, service, time, kills) => {
       window.test.setCountedKills(kills);
       window.test.finish(false);
     },
-    [time, kills],
+    [time, kills] as const,
   );
 };
 /* Other players on the board of today */
-const addPlayers = (page, service, players) =>
+const addPlayers = (page: Page, service: Service, players: [name: string, points: number][]) =>
   page
     .evaluate(() => window.test.dailyShift())
     .then(({ d, character, place, day }) =>
@@ -99,7 +109,7 @@ test('Leaderboard: join, play, see the own place, rename and delete everything',
   /* P and M are shortcuts of the game, in a name they are letters */
   await page.locator('#playerName').fill('');
   await page.locator('#playerName').pressSequentially('<Pam>');
-  /* The browser reports the refusal in the console, there it is no error for once, see fixtures.js */
+  /* The browser reports the refusal in the console, there it is no error for once, see fixtures.ts */
   server.online = false;
   await press(page.locator('#join'));
   await expect(page.locator('#joinError')).toContainText('2 bis 16 Zeichen');
@@ -147,7 +157,7 @@ test('Leaderboard: without a name nothing is sent, without the service the game 
   open,
   press,
 }) => {
-  const requests = [];
+  const requests: string[] = [];
   page.on('request', (r) => r.url().startsWith(service.url) && requests.push(r.url()));
   await open();
   await press(page.locator('#title .todaily'));
@@ -160,7 +170,7 @@ test('Leaderboard: without a name nothing is sent, without the service the game 
   await press(page.locator('#join'));
   await expect(page.locator('#member')).toBeVisible();
   await press(page.locator('#rankingBack'));
-  /* loading errors are expected from here on, see fixtures.js */
+  /* loading errors are expected from here on, see fixtures.ts */
   server.online = false;
   await service.stop();
   await press(page.locator('#again'));
@@ -192,7 +202,7 @@ for (const [language, texts] of Object.entries(LANGUAGES))
     press,
     chooseLanguage,
   }) => {
-    const readable = async (selector, text) => {
+    const readable = async (selector: string, text: string) => {
       await expect(page.locator(selector)).toContainText(text);
       expect.soft(await page.evaluate(findTextProblems, selector), selector).toEqual([]);
     };
@@ -201,7 +211,7 @@ for (const [language, texts] of Object.entries(LANGUAGES))
     await readable('#title', texts.ui.legal);
     await press(page.locator('#title .tolegal'));
     await expect(page.locator('#imprint')).toContainText('kontakt@example.org');
-    await readable('#legal', texts.legal.privacy[3].title);
+    await readable('#legal', texts.legal.privacy[3]!.title);
     await press(page.locator('#legalBack'));
 
     /* The own place is below the 50 of the list */

@@ -3,11 +3,12 @@
    so only use it in a process of its own. */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { TestAccess } from '../src/main.ts';
 
 const noop = () => {};
 /* As in the browser: an invalid colour in a gradient aborts the drawing */
 const gradient = {
-  addColorStop(at, color) {
+  addColorStop(at: number, color: string) {
     if (!/^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|rgba?\([^)]+\)|[a-z]+)$/i.test(color))
       throw new SyntaxError('Invalid colour ' + color);
   },
@@ -15,7 +16,7 @@ const gradient = {
 const ctx = new Proxy(
   {},
   {
-    get: (_, k) =>
+    get: (_, k: string) =>
       k.endsWith?.('Gradient')
         ? () => gradient
         : k === 'measureText'
@@ -25,8 +26,8 @@ const ctx = new Proxy(
   },
 );
 
-function element(children = []) {
-  const values = {
+function element(children: unknown[] = []): unknown {
+  const values: Record<PropertyKey, unknown> = {
     style: { setProperty: noop },
     dataset: {},
     classList: { add: noop, remove: noop, toggle: noop },
@@ -41,7 +42,7 @@ function element(children = []) {
   return new Proxy(noop, {
     get(_, k) {
       if (k in values) return values[k];
-      if (relatives.includes(k)) return element();
+      if (relatives.includes(k as string)) return element();
       /* the door sign of the boss writes into the two children of its paragraph */
       if (k === 'querySelector') return () => element([element(), element()]);
       if (k === Symbol.toPrimitive) return () => 0;
@@ -56,9 +57,9 @@ function element(children = []) {
 
 export default async (
   file = path.join(import.meta.dirname, '..', 'src', 'main.ts'),
-  storage = {},
-) => {
-  const elements = {};
+  storage: Record<string, string> = {},
+): Promise<TestAccess> => {
+  const elements: Record<string, unknown> = {};
   const global = {
     window: globalThis,
     self: globalThis,
@@ -73,7 +74,7 @@ export default async (
     devicePixelRatio: 1,
     location: { hash: '#test' },
     document: {
-      getElementById: (id) => elements[id] || (elements[id] = element()),
+      getElementById: (id: string) => elements[id] || (elements[id] = element()),
       createElement: () => element(),
       querySelectorAll: () => [],
       addEventListener: noop,
@@ -81,8 +82,8 @@ export default async (
       hidden: false,
     },
     localStorage: {
-      getItem: (k) => (k in storage ? storage[k] : null),
-      setItem: (k, v) => {
+      getItem: (k: string) => (k in storage ? storage[k] : null),
+      setItem: (k: string, v: string) => {
         storage[k] = v;
       },
     },

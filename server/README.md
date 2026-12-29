@@ -20,7 +20,7 @@ Only uses what Node.js brings along (22.13 or later), including SQLite. The poin
 
 ## Locally
 
-`npm run leaderboard` starts it on `http://127.0.0.1:8795` with the database `leaderboard.db` in the current folder. `node tests/server.js` checks it, `npm test` includes that.
+`npm run leaderboard` starts it on `http://127.0.0.1:8795` with the database `leaderboard.db` in the current folder. `node tests/server.ts` checks it, `npm test` includes that.
 
 ## Requests
 

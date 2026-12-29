@@ -68,12 +68,12 @@ Every state of `main` goes live immediately. So the canteen can only be selected
 **Order with other work:** Pull request 1 starts as soon as "Server cabinet and hacker" is merged, because the same places for the bosses are created there (done). Balancing only happens once characters, paper clip thief, copier and foam blaster are merged too.
 
 ## Checks
-- **`tests/check.js`:**
+- **`tests/check.ts`:**
   - unlocking
   - distribution in the daily shift
   - sliding, and trays that hit the player and enemies
   - victory over the head cook
   - bosses in the progress bar
   - a whole day with the bot
-- **`tests/simulation.js`:** add `--place canteen`.
+- **`tests/simulation.ts`:** add `--place canteen`.
 - **Browser:** floor selection with three entries in desktop and phone size.

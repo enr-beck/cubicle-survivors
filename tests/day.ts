@@ -1,11 +1,13 @@
-/* The bot plays a workday to the end, tests/check.js starts this for each floor in a process of its own:
-   node tests/day.js <floor> <language> */
+/* The bot plays a workday to the end, tests/check.ts starts this for each floor in a process of its own:
+   node tests/day.ts <floor> <language> */
 import assert from 'node:assert';
-import load from './environment.js';
+import type { Language } from '../src/i18n.ts';
+import type { PlaceId } from '../src/types.ts';
+import load from './environment.ts';
 
-const [place, language] = process.argv.slice(2);
+const [place, language] = process.argv.slice(2) as [PlaceId, Language];
 const test = await load();
-await import('./bot.js');
+await import('./bot.ts');
 const { setLanguage } = await import('../src/i18n.ts');
 
 setLanguage(language);

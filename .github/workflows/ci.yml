@@ -46,7 +46,7 @@ jobs:
       # A failure on one size should not hide the result of the other
       fail-fast: false
       matrix:
-        # The projects from playwright.config.js. A new one has to be added here too.
+        # The projects from playwright.config.ts. A new one has to be added here too.
         size: [desktop, phone]
     runs-on: ubuntu-latest
     timeout-minutes: 10

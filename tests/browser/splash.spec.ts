@@ -1,20 +1,24 @@
 /* The logo of Soft Cap Games before the start screen. In all other tests it stays away, because the browser is controlled. */
-import { test, expect } from './fixtures.js';
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
+
+/* How a page is loaded, for the first time or again */
+type Load = (options?: Parameters<Page['reload']>[0]) => Promise<unknown>;
 
 /* The first moment of the logo cannot be skipped */
 const LOCKED = 400;
 /* Long before the logo would end by itself */
 const SKIPPED = { timeout: 1500 };
 
-const splash = (page) => page.locator('#softcap-splash');
-const soundOn = (page) => page.locator('#soundSwitch [data-value=on]');
-const ended = (page) => page.evaluate(() => window.softCapSplash.done);
+const splash = (page: Page) => page.locator('#softcap-splash');
+const soundOn = (page: Page) => page.locator('#soundSwitch [data-value=on]');
+const ended = (page: Page) => page.evaluate(() => window.softCapSplash!.done);
 
-async function appears(page, load) {
+async function appears(page: Page, load: Load) {
   await load({ waitUntil: 'commit' });
   await expect(splash(page)).toBeVisible();
 }
-const again = (page) => async (options) => {
+const again = (page: Page) => async (options?: Parameters<Page['reload']>[0]) => {
   await page.evaluate(() => sessionStorage.clear());
   await page.reload(options);
 };
@@ -41,7 +45,7 @@ test('The logo covers the page, ends by itself and does not come back after a re
   await expect(page.locator('#title')).toBeVisible();
 
   await page.reload();
-  expect(await page.evaluate(() => window.softCapSplash.active)).toBe(false);
+  expect(await page.evaluate(() => window.softCapSplash!.active)).toBe(false);
   await expect(splash(page)).toHaveCount(0);
 });
 
@@ -68,7 +72,7 @@ test('A click or tap skips the logo without reaching the button below', async ({
   await page.waitForLoadState();
   await page.waitForTimeout(LOCKED);
   const box = await page.locator('#start').boundingBox();
-  const point = [box.x + box.width / 2, box.y + box.height / 2];
+  const point: [number, number] = [box!.x + box!.width / 2, box!.y + box!.height / 2];
   const press = () => (hasTouch ? page.touchscreen.tap(...point) : page.mouse.click(...point));
   await press();
   /* the second one hits the logo while it fades */
@@ -82,12 +86,13 @@ test('A click or tap skips the logo without reaching the button below', async ({
 
 test('A controller button skips the logo without reaching the game', async ({ page, server }) => {
   await page.addInitScript(() => {
-    const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0] };
+    const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0] } as typeof window.pad;
     pad.buttons = Array.from({ length: 17 }, () => ({ pressed: false }));
     window.pad = pad;
-    navigator.getGamepads = () => [pad];
+    navigator.getGamepads = () => [pad as unknown as Gamepad];
   });
-  const hold = (pressed) => page.evaluate((on) => (window.pad.buttons[0].pressed = on), pressed);
+  const hold = (pressed: boolean) =>
+    page.evaluate((on) => (window.pad.buttons[0]!.pressed = on), pressed);
   await appears(page, (options) => page.goto(server.url, options));
   await page.waitForLoadState();
   await page.waitForTimeout(LOCKED);

@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 const URL = 'https://enr-beck.github.io/cubicle-survivors/';
 
 test('The published game loads and starts a run without errors', async ({ page }) => {
-  const problems = [];
+  const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
   page.on('requestfailed', (r) => problems.push(`${r.url()}: ${r.failure()?.errorText}`));

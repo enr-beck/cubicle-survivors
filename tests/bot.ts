@@ -1,9 +1,45 @@
-/* Bot that plays whole workdays. Runs in Node (see simulation.js) and in the browser:
+/* Bot that plays whole workdays. Runs in Node (see simulation.ts) and in the browser:
    start npm run dev, open the address with #test and enter in the console:
-   await import('/tests/bot.js'); playDay(true) */
+   await import('/tests/bot.ts'); playDay(true) */
+import type { TestAccess } from '../src/main.ts';
+import type { Foe, GearId, GoalId, Player, Point, Race, WeaponId } from '../src/types.ts';
+
+type State = TestAccess['s'];
+type Offer = TestAccess['deal'][number];
+type Direction = [number, number];
+/* A line that hurts */
+interface Line {
+  points: [number, number][];
+}
+interface Danger extends Point {
+  r: number;
+}
+/* What playDay reports about a run */
+export interface Played {
+  ended: boolean;
+  won: boolean;
+  seconds: number;
+  goal: string | undefined;
+  beaten: number | undefined;
+  level: number;
+  weapons: Player['w'];
+  damage: State['dealt'];
+  events: string[];
+}
+declare global {
+  /* both are there once the game and the bot are loaded */
+  var test: TestAccess;
+  var playDay: (
+    smart: boolean,
+    untilSecond?: number,
+    marathon?: boolean,
+    watch?: ((step: number) => void) | null,
+  ) => Played;
+}
+
 (() => {
   /* Which gear belongs to which weapon: the two together make the promotion. */
-  const ACCESSORIES = {
+  const ACCESSORIES: Record<WeaponId, GearId> = {
     stapler: 'caffeine',
     mugs: 'thickskin',
     punch: 'tiepin',
@@ -40,13 +76,13 @@
      the headlights and to the free lane of the motorcade, but it does not read the barriers. */
 
   /* Belts and scanner beam of the sorting machine count as lines too. It looks a little ahead of the beam. */
-  const ray = (q, a, length) => ({
+  const ray = (q: Point, a: number, length: number): Line => ({
     points: [
       [q.x, q.y],
       [q.x + Math.cos(a) * length, q.y + Math.sin(a) * length],
     ],
   });
-  const lines = (s) => [
+  const lines = (s: State): Line[] => [
     ...(s.strikes || []),
     ...(s.lanes || []).flatMap((q) =>
       [0, 1, 2, 3].map((i) => ray(q, q.a + (i * Math.PI) / 2, 430)),
@@ -54,13 +90,13 @@
     ...(s.foes || [])
       .filter((e) => e.jet)
       .map(({ x, y, jet }) =>
-        ray({ x, y }, jet.from + jet.dir * 2 * Math.PI * (Math.max(0, jet.t / 3.6) + 0.05), 280),
+        ray({ x, y }, jet!.from + jet!.dir * 2 * Math.PI * (Math.max(0, jet!.t / 3.6) + 0.05), 280),
       ),
     ...(s.arms || []).map((q) => ray(q, q.a, 350)),
-    ...(s.foes || []).filter((e) => e.fall > 0).map((e) => ray(e, e.ang, 190)),
+    ...(s.foes || []).filter((e) => (e.fall || 0) > 0).map((e) => ray(e, e.ang!, 190)),
     ...(s.foes || [])
       .filter((e) => e.hook && !e.hook.back)
-      .map((e) => ray(e, e.hook.a, e.hook.len)),
+      .map((e) => ray(e, e.hook!.a, e.hook!.len)),
     ...(s.scan
       ? [
           ray(
@@ -78,14 +114,19 @@
       .filter((q) => q.v > 60)
       .map((q) => ray({ x: q.x - q.dir * 74, y: q.y }, q.dir > 0 ? 0 : Math.PI, 150 + q.v)),
     ...(s.tows || []).map((q) => ray({ x: s.p.x - 500, y: q.y }, 0, q.hit ? 0 : 1000)),
-    ...(s.foes || []).filter((e) => e.race?.left).map((e) => ray(e, e.race.a, e.race.left)),
     ...(s.foes || [])
-      .filter((e) => e.windup > 0 || e.race > 0 || (e.role === 'queuejumper' && e.tele > 0))
-      .map((e) => ray(e, e.ang, 330)),
-    ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap.a, e.leap.left)),
+      .filter((e) => (e.race as Race | null | undefined)?.left)
+      .map((e) => ray(e, (e.race as Race).a, (e.race as Race).left)),
+    ...(s.foes || [])
+      .filter(
+        (e) =>
+          (e.windup || 0) > 0 || (e.race as number) > 0 || (e.role === 'queuejumper' && e.tele > 0),
+      )
+      .map((e) => ray(e, e.ang!, 330)),
+    ...(s.foes || []).filter((e) => e.leap?.a != null).map((e) => ray(e, e.leap!.a!, e.leap!.left)),
   ];
   /* Where coffee, parcels, coins and wheel clamps land and the pneumatic tube may come out */
-  const landing = (s) => [
+  const landing = (s: State): Point[] => [
     ...(s.brews || []),
     ...(s.fragile || []).filter((q) => q.t > 0),
     ...(s.coins || []).filter((q) => q.t > 0),
@@ -93,17 +134,25 @@
     ...(s.crates || []).filter((q) => q.t > 0),
     ...(s.charts || []).filter((q) => q.t > 0),
     ...(s.towed || []).filter((q) => q.t > 0),
-    ...s.foes.filter((e) => e.slam > 0),
-    ...s.foes.flatMap((e) => (e.under > 0 ? e.holes : [])),
+    ...s.foes.filter((e) => (e.slam || 0) > 0),
+    ...s.foes.flatMap((e) => ((e.under || 0) > 0 ? e.holes! : [])),
   ];
 
   /* Way to the place where it is safe, or null if it is already there: the circle of the deletion deadline or the
      gap of the next shelf wall that has not passed yet, in the car park the free lane, the way out of the
      headlights or the open side of the gate */
-  const shelter = ({ p, deadline, question, walls = [], convoy, gate, foes }) => {
+  const shelter = ({
+    p,
+    deadline,
+    question,
+    walls = [],
+    convoy,
+    gate,
+    foes,
+  }: State): Direction | null => {
     /* like a human, it needs a moment to read the answers */
     if (question && question.t > 0 && question.t < 2.7) {
-      const q = question.fields[question.right],
+      const q = question.fields[question.right]!,
         x = q.x - p.x,
         y = q.y - p.y,
         d = Math.hypot(x, y);
@@ -114,7 +163,7 @@
         y = p.y - gate.y;
       if (Math.max(Math.abs(x), Math.abs(y)) < 150) {
         const a = (gate.open * Math.PI) / 2,
-          w = [Math.cos(a) * 170 - x, Math.sin(a) * 170 - y],
+          w: Direction = [Math.cos(a) * 170 - x, Math.sin(a) * 170 - y],
           l = Math.hypot(...w);
         return [w[0] / l, w[1] / l];
       }
@@ -125,7 +174,7 @@
     }
     const { firm } = foes.find((e) => e.firm?.link) || {};
     if (firm) {
-      const [one, two] = firm.members,
+      const [one, two] = firm.members as [Foe, Foe],
         x = (one.x + two.x) / 2 - p.x,
         y = (one.y + two.y) / 2 - p.y,
         d = Math.hypot(x, y) || 1;
@@ -133,7 +182,7 @@
     }
     const car = foes.find((e) => e.beams);
     if (car) {
-      const { a, n, side } = car.beams,
+      const { a, n, side } = car.beams!,
         /* the middle of the gap, seen from the car */
         w = n % 2 ? a - side * 0.5 : a,
         now = Math.atan2(p.y - car.y, p.x - car.x),
@@ -154,10 +203,10 @@
   };
 
   /* Points along the announced lines of the board, close enough to treat them as circles */
-  const linePoints = (s) =>
-    lines(s).flatMap(({ points }) =>
+  const linePoints = (list: Line[]): Danger[] =>
+    list.flatMap(({ points }) =>
       points.slice(1).flatMap(([x2, y2], i) => {
-        const [x1, y1] = points[i],
+        const [x1, y1] = points[i]!,
           n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 24);
         return Array.from({ length: n }, (_, j) => ({
           x: x1 + ((x2 - x1) * j) / n,
@@ -166,17 +215,17 @@
         }));
       }),
     );
-  function steering(caution) {
-    let memory = null,
-      dangerSince = null,
-      swappedAt = null;
-    const walk = () => {
+  function steering(caution: number) {
+    let memory: { x: number; y: number; t: number; until: number; angle: number } | null = null,
+      dangerSince: number | null = null,
+      swappedAt: number | null = null;
+    const walk = (): Direction => {
       const s = test.s,
         p = s.p;
       let x = 0,
         y = 0;
       for (const e of s.foes) {
-        if (e.under > 0) continue;
+        if ((e.under || 0) > 0) continue;
         const dx = p.x - e.x,
           dy = p.y - e.y,
           centerDist = Math.hypot(dx, dy),
@@ -206,7 +255,11 @@
         }
       }
       /* it walks out of the circles shown for the ladle strike and virus mail */
-      for (const q of [...(s.ladles || []), ...landing(s), ...s.foes.filter((e) => e.fuse > 0)]) {
+      for (const q of [
+        ...(s.ladles || []),
+        ...landing(s),
+        ...s.foes.filter((e) => (e.fuse || 0) > 0),
+      ]) {
         const dx = p.x - q.x || 0.1,
           dy = p.y - q.y,
           d = Math.hypot(dx, dy);
@@ -217,9 +270,9 @@
       }
       /* takes the shortest way out of every line of the board and the sorting machine */
       for (const strike of lines(s)) {
-        let closest = null,
+        let closest: Danger | null = null,
           l = 65;
-        for (const q of linePoints({ strikes: [strike] })) {
+        for (const q of linePoints([strike])) {
           const d = Math.hypot(p.x - q.x, p.y - q.y);
           if (d < l) [closest, l] = [q, d];
         }
@@ -232,7 +285,7 @@
         x += safe[0] * caution * 14;
         y += safe[1] * caution * 14;
       }
-      let goal = null,
+      let goal: Point | null = null,
         nearest = 1e9;
       /* it also fetches the cake of the birthday colleague, but does not see the barrier tape */
       for (const g of [...s.gems, ...(s.treats || [])]) {
@@ -277,19 +330,20 @@
     /* Like a human, only rolls when things get tight, and after a short reaction time: with several
        enemies close around it, a boss nearby or in an announced danger. Returns the
        direction with the most space at the end, otherwise null. */
-    const dodge = () => {
+    const dodge = (): Direction | null => {
       const s = test.s,
         { p } = s;
-      /* Older versions of the game that simulation.js can compare with have no roll */
+      /* Older versions of the game that simulation.ts can compare with have no roll */
       if (!test.roll || p.roll || p.rollWait > 0) return null;
-      const gap = (o, x = p.x, y = p.y) => Math.hypot(o.x - x, o.y - y) - (o.r || 0) - p.r,
-        foes = s.foes.filter((e) => e.role !== 'virus' && !(e.under > 0) && gap(e) < 300),
+      const gap = (o: Point & { r?: number }, x = p.x, y = p.y) =>
+          Math.hypot(o.x - x, o.y - y) - (o.r || 0) - p.r,
+        foes = s.foes.filter((e) => e.role !== 'virus' && !((e.under || 0) > 0) && gap(e) < 300),
         zones = [
           ...(s.clouds || []).map((q) => ({ x: q.x, y: q.y, r: 64 })),
           ...(s.ladles || []).map((q) => ({ x: q.x, y: q.y, r: 80 })),
           ...landing(s).map((q) => ({ x: q.x, y: q.y, r: 46 })),
-          ...linePoints(s),
-          ...s.foes.filter((e) => e.fuse > 0).map((e) => ({ x: e.x, y: e.y, r: 95 })),
+          ...linePoints(lines(s)),
+          ...s.foes.filter((e) => (e.fuse || 0) > 0).map((e) => ({ x: e.x, y: e.y, r: 95 })),
         ],
         danger =
           foes.filter((e) => gap(e) < 28).length >= 3 ||
@@ -301,7 +355,7 @@
       }
       dangerSince ??= s.T;
       if (s.T - dangerSince < 0.2) return null;
-      let best = null,
+      let best: number | null = null,
         most = -Infinity;
       for (let i = 0; i < 16; i++) {
         const a = (i / 16) * 2 * Math.PI,
@@ -310,19 +364,19 @@
         let room = 0;
         for (const o of [...foes, ...zones, ...s.bad, ...(s.cans || [])]) {
           const d = gap(o, x, y);
-          if (d < 90) room -= (o.f?.boss ? 5 : 1) / Math.max(d, 8);
+          if (d < 90) room -= ((o as Foe).f?.boss ? 5 : 1) / Math.max(d, 8);
         }
         if (room > most) [best, most] = [a, room];
       }
-      return [Math.cos(best), Math.sin(best)];
+      return [Math.cos(best!), Math.sin(best!)];
     };
     /* When the hacker swaps the controls, the bot, like a human, needs a moment to adapt. */
-    const bot = () => {
+    const bot = (): Direction => {
       const { swap, T } = test.s,
         away = dodge(),
         [x, y] = away || walk();
       if (away) test.roll();
-      if (!(swap?.warn <= 0)) swappedAt = null;
+      if (!(swap && swap.warn <= 0)) swappedAt = null;
       else swappedAt ??= T;
       return swappedAt !== null && T - swappedAt > 0.6 ? [-x, -y] : [x, y];
     };
@@ -331,51 +385,53 @@
   }
 
   /* New weapon or gear of any level that would miss the performance target */
-  function overLimit(o, p) {
+  function overLimit(o: Offer, p: Player) {
     const { goal } = test.s;
     if (o.x || o.evo || goal?.status !== 'open') return false;
     if (o.ps) {
-      const limit = { gear: goal.limit, weapons: goal.gear }[goal.k] ?? Infinity;
+      const limit =
+        ({ gear: goal.limit, weapons: goal.gear } as Partial<Record<GoalId, number>>)[goal.k] ??
+        Infinity;
       return Object.values(p.p).reduce((sum, level) => sum + level, 0) >= limit;
     }
-    return goal.k === 'weapons' && !p.w[o.k] && Object.keys(p.w).length >= goal.limit;
+    return goal.k === 'weapons' && !p.w[o.k as WeaponId] && Object.keys(p.w).length >= goal.limit;
   }
 
   /* Rates a sticky note when levelling up. */
-  function score(o, p, smart) {
+  function score(o: Offer, p: Player, smart: boolean) {
     if (o.evo) return 99;
     if (!smart) return Math.random();
     if (o.ps) {
       const weapon = Object.keys(ACCESSORIES).find((k) => ACCESSORIES[k] === o.k);
-      return (p.w[weapon] ? 3 : 1) - (p.p[o.k] || 0) * 0.4 + Math.random();
+      return (p.w[weapon!] ? 3 : 1) - (p.p[o.k as GearId] || 0) * 0.4 + Math.random();
     }
     /* The sandwich is only worth it at low health, small bonuses always are */
     if (o.x) return o.k === 'bread' && p.hp > p.mh / 2 ? 0 : Math.random();
     const fresh = Object.keys(p.w).length < 3 ? 3 : 1.5;
-    return (p.w[o.k] ? 2.5 + p.w[o.k] * 0.2 : fresh) + Math.random();
+    return (p.w[o.k as WeaponId] ? 2.5 + p.w[o.k as WeaponId]! * 0.2 : fresh) + Math.random();
   }
 
   /* Dismisses new things that suit none of its weapons, once it has three weapons. Returns the card or -1. */
-  function unwanted(deal, p) {
+  function unwanted(deal: Offer[], p: Player) {
     if (Object.keys(p.w).length < 3) return -1;
     return deal.findIndex(
       (o) =>
         !o.evo &&
         !o.x &&
         (o.ps
-          ? !p.p[o.k] && !Object.keys(p.w).some((weapon) => ACCESSORIES[weapon] === o.k)
-          : !p.w[o.k]),
+          ? !p.p[o.k as GearId] && !Object.keys(p.w).some((weapon) => ACCESSORIES[weapon] === o.k)
+          : !p.w[o.k as WeaponId]),
     );
   }
 
   /* Plays one workday with 30 steps per second of play.
      smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies.
      marathon: only bosses, see src/game/marathon.ts
-     watch: called before every step, for tests/endurance.js */
+     watch: called before every step, for tests/endurance.ts */
   globalThis.playDay = (smart, untilSecond = 800, marathon = false, watch = null) => {
     test.bot(steering(1.6));
     test.reset(null, marathon);
-    const events = [];
+    const events: string[] = [];
     let lastEvent = '';
     for (let i = 0; i < 60000; i++) {
       watch?.(i);
@@ -401,7 +457,7 @@
       }
     }
     if (test.s.state === 'credits') {
-      test.credits.t = 1;
+      test.credits!.t = 1;
       test.skipCredits();
     }
     /* false if the run was still going at the limit */
@@ -410,8 +466,8 @@
     const s = test.s;
     return {
       ended,
-      /* Older versions of the game that simulation.js can compare with only report the win as text */
-      won: s.won ?? document.getElementById('eh').textContent.includes('Endlich'),
+      /* Older versions of the game that simulation.ts can compare with only report the win as text */
+      won: s.won ?? document.getElementById('eh')!.textContent.includes('Endlich'),
       seconds: Math.round(s.T),
       goal: s.goal?.status,
       beaten: s.marathon?.beaten,

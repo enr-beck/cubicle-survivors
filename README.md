@@ -81,7 +81,7 @@ Open ideas are in the [backlog](planning/backlog.md), past decisions and measure
 
 ## Technology
 
-HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. The code is being converted to TypeScript step by step, see [phase 009](planning/phase-009-typescript.md). Graphics are drawn with Canvas 2D, with WebGL post-processing at full effects, sounds with Web Audio. Saves are kept in the browser's `localStorage`. The fonts (Barlow, Barlow Condensed and Kalam) come into the build via [Fontsource](https://fontsource.org), so the game loads nothing from third-party servers. The build puts their licenses into `licenses/fonts.txt`.
+HTML, CSS and TypeScript without libraries, split into ES modules under `src/`. Only the leaderboard in `server/` and `src/game/points.js`, which it shares with the game, are JavaScript. Graphics are drawn with Canvas 2D, with WebGL post-processing at full effects, sounds with Web Audio. Saves are kept in the browser's `localStorage`. The fonts (Barlow, Barlow Condensed and Kalam) come into the build via [Fontsource](https://fontsource.org), so the game loads nothing from third-party servers. The build puts their licenses into `licenses/fonts.txt`.
 
 | Location | Content |
 |---|---|
@@ -118,12 +118,12 @@ Every push is checked. On `main` the build is then published to GitHub Pages, bu
 
 ## Testing
 
-- `node tests/check.js` checks important game rules in a few seconds, for example that the daily shift is the same for everyone.
-- `node tests/server.js` checks the [leaderboard service](server/README.md) in about a second.
+- `node tests/check.ts` checks important game rules in a few seconds, for example that the daily shift is the same for everyone.
+- `node tests/server.ts` checks the [leaderboard service](server/README.md) in about a second.
 - `npm run test:browser` builds the game and operates it in a real browser, in desktop and phone size: starting a run, levelling up, reloading, all screens in all languages (does text stick out, is it covered, too small or too pale?) as well as starting offline and updating the app. The browser for this is downloaded once with `npx playwright install chromium`.
-- `node tests/simulation.js` measures the difficulty: a bot plays 40 workdays, and the output gives the share of runs won. `--rounds 100 --place server --bot random` changes the number of runs, the floor and the play style, further options are listed at the top of the file.
+- `node tests/simulation.ts` measures the difficulty: a bot plays 40 workdays, and the output gives the share of runs won. `--rounds 100 --place server --bot random` changes the number of runs, the floor and the play style, further options are listed at the top of the file.
 
-- `node tests/endurance.js --rounds 40` lets the bot play 40 randomly chosen combinations of character, floor and stress level and looks for crashes, invalid values and runs that never end. Without `--rounds` it plays all of them, which takes about half an hour.
+- `node tests/endurance.ts --rounds 40` lets the bot play 40 randomly chosen combinations of character, floor and stress level and looks for crashes, invalid values and runs that never end. Without `--rounds` it plays all of them, which takes about half an hour.
 
 The commands with `node` also work without `npm install`.
 
