@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.168] - 2026-12-29 19:02 UTC - Spielstand mitnehmen
+
+### Neu
+- „Spielstand mitnehmen“ in den Einstellungen macht aus Karriere, Einstellungen und deinem Namen in der Rangliste einen Code für ein anderes Gerät. Auf iPhone und iPad kommen sie damit auch von Safari in die App auf dem Home-Bildschirm.
+
 ## [0.1.167] - 2026-12-29 17:57 UTC - Das Büro zieht um
 
 ### Geändert

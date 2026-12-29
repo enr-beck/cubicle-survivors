@@ -114,6 +114,13 @@ const en: Texts = {
     ranking: 'Leaderboard',
     rankingHint:
       'Choose a name, then every daily shift you start from now on counts. Everyone can see your name and your best result of the day.',
+    transfer: 'Take your save along',
+    transferGive:
+      'Copy this code and paste it here on the other device. Keep it to yourself: it also contains your name on the leaderboard. On iPhone and iPad, the app on the home screen has a save of its own, apart from Safari.',
+    transferTake: 'Do you have a code from another device? Paste it here.',
+    ownCode: 'Your code',
+    pastedCode: 'Paste a code',
+    takeCode: 'Take over',
     playerName: 'Your name',
     rename: 'Change name',
     legal: 'Privacy and imprint',
@@ -582,6 +589,13 @@ const en: Texts = {
     },
   },
   /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  transfer: {
+    copy: 'Copy the code',
+    copied: 'Copied',
+    wrong: 'This code is wrong or not complete. Copy all of it once more.',
+    replace:
+      'There already is a career on this device. It will be lost if you take over the code. Take it over anyway?',
+  },
   move: {
     title: 'Your office has moved',
     text: 'The game now has an address of its own. Your career, your settings and your place on the leaderboard come along.',
@@ -590,7 +604,7 @@ const en: Texts = {
     go: 'Pack the boxes and move',
     plain: 'To the game',
     again: 'Take this save along once more',
-    app: 'Have you installed the game as an app? Then install it again at the new address and remove the old app.',
+    app: 'Have you installed the game as an app? Then install it again at the new address and remove the old app. On iPhone and iPad, the career only arrives in Safari. Bring it into the app with “Take your save along” in the settings.',
     replace: 'There already is a career here. Should the one from the old address replace it?',
     imprint: 'Imprint',
     privacy: 'Privacy',

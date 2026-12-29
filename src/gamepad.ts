@@ -42,6 +42,7 @@ const FIRST: Partial<Record<Screen, string>> = {
   end: '#again',
   ranking: '#rankingBack',
   legal: '#legalBack',
+  transfer: '#transferBack',
 };
 
 /* Was the controller used last? Then the selection has a clear outline and the mouse pointer is hidden. */

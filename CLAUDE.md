@@ -54,6 +54,7 @@
 - `src/leaderboard.ts`: connection to the leaderboard, `src/ui/ranking.ts`: its screen, `src/ui/legal.ts`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
 - `src/ui/credits.ts`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.ts`: the drive home behind them
 - `src/pwa.ts`, `src/service-worker.ts`: installable app, offline use and updates. The service worker has its own type check in `tsconfig.worker.json`. `vite.config.ts` translates the service worker during the build, inserts the file list and puts the licenses of the fonts into `licenses/fonts.txt`
+- `src/transfer.ts`: the whole save as one text, for the link from the old address and as a code for other devices, the screen for the code is `src/ui/transfer.ts`. A new storage key goes into its lists
 - `src/address.ts`: address of the game and the save in the link from the old one, `src/arrival.ts`: takes it over, has to stay the first import of `src/main.ts`, `src/move/`: page at the old address, built by `vite.move.config.ts` into `dist-move/`
 - `deploy/`: setup and publishing of the game on the server, `tests/deploy.ts` checks it. No scripts within a page, the server blocks them
 - `public/`: manifest and app icons, copied into the build unchanged

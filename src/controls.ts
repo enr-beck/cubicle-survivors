@@ -13,6 +13,7 @@ import { closeRanking } from './ui/ranking.ts';
 import { closeLegal } from './ui/legal.ts';
 import { closePacking } from './ui/packing.ts';
 import { closeSettings, toggleSound } from './ui/settings.ts';
+import { closeTransfer } from './ui/transfer.ts';
 import { keys } from './input.ts';
 
 export const toggle = () => {
@@ -25,6 +26,7 @@ export const toggle = () => {
 export const back = () => {
   if (game.state === 'level') cancelVeto();
   else if (game.state === 'settings') closeSettings();
+  else if (game.state === 'transfer') closeTransfer();
   else if (game.state === 'ranking') closeRanking();
   else if (game.state === 'legal') closeLegal();
   else if (game.state === 'packing') closePacking();
@@ -34,8 +36,8 @@ export const back = () => {
 /* Space bar still held down from the dodge roll */
 let rollKey = false;
 addEventListener('keydown', (e) => {
-  /* While typing a name, letters are only letters */
-  if ((e.target as Partial<Element>).matches?.('input')) {
+  /* While typing a name or code, letters are only letters */
+  if ((e.target as Partial<Element>).matches?.('input, textarea')) {
     if (e.code === 'Escape') back();
     return;
   }

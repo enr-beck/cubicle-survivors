@@ -114,6 +114,13 @@ const es: Texts = {
     ranking: 'Clasificación',
     rankingHint:
       'Elige un nombre y contará cada turno diario que empieces a partir de ahora. Todo el mundo puede ver tu nombre y tu mejor resultado del día.',
+    transfer: 'Llevarte la partida',
+    transferGive:
+      'Copia este código y pégalo aquí en el otro dispositivo. No se lo des a nadie: también contiene tu nombre en la clasificación. En iPhone y iPad, la aplicación de la pantalla de inicio tiene su propia partida, separada de Safari.',
+    transferTake: '¿Tienes un código de otro dispositivo? Pégalo aquí.',
+    ownCode: 'Tu código',
+    pastedCode: 'Pegar un código',
+    takeCode: 'Usar este código',
     playerName: 'Tu nombre',
     rename: 'Cambiar nombre',
     legal: 'Privacidad y aviso legal',
@@ -612,6 +619,13 @@ const es: Texts = {
     },
   },
   /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  transfer: {
+    copy: 'Copiar el código',
+    copied: 'Copiado',
+    wrong: 'Este código es incorrecto o está incompleto. Cópialo entero otra vez.',
+    replace:
+      'En este dispositivo ya hay una carrera. Se perderá si usas el código. ¿Quieres usarlo de todos modos?',
+  },
   move: {
     title: 'Tu oficina se ha mudado',
     text: 'El juego tiene ahora su propia dirección. Tu carrera, tus ajustes y tu puesto en la clasificación se van contigo.',
@@ -620,7 +634,7 @@ const es: Texts = {
     go: 'Hacer las cajas y mudarse',
     plain: 'Ir al juego',
     again: 'Llevar esta partida otra vez',
-    app: '¿Has instalado el juego como aplicación? Instálalo de nuevo en la nueva dirección y elimina la aplicación antigua.',
+    app: '¿Has instalado el juego como aplicación? Instálalo de nuevo en la nueva dirección y elimina la aplicación antigua. En iPhone y iPad, la carrera solo llega a Safari. Pásala a la aplicación con «Llevarte la partida» en los ajustes.',
     replace: 'Aquí ya hay una carrera. ¿Quieres sustituirla por la de la dirección antigua?',
     imprint: 'Aviso legal',
     privacy: 'Privacidad',

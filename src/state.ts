@@ -272,7 +272,16 @@ export function outsideRun() {
   if (state === 'legal') state = game.legalFrom;
   if (state === 'ranking') state = game.rankingFrom;
   if (state === 'settings') state = game.settingsFrom;
-  return ['title', 'changelog', 'controls', 'shop', 'packing', 'daily', 'marathon'].includes(state);
+  return [
+    'title',
+    'changelog',
+    'controls',
+    'transfer',
+    'shop',
+    'packing',
+    'daily',
+    'marathon',
+  ].includes(state);
 }
 export const pl = (k: GearId) => game.p.p[k] || 0;
 /* Sum of a small bonus, see EXTRAS */

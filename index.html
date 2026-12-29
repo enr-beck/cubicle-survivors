@@ -247,6 +247,7 @@
           </div>
         </div>
         <p id="settingsStatus" role="status"></p>
+        <button class="alt" id="toTransfer" data-text="transfer"></button>
         <button class="alt" id="settingsBack" data-text="back"></button>
       </div>
     </div>
@@ -474,6 +475,31 @@
         <div class="links">
           <button class="tolegal" data-text="legal"></button>
         </div>
+      </div>
+    </div>
+
+    <div class="over" id="transfer" hidden>
+      <div class="card">
+        <h2 data-text="transfer"></h2>
+        <div id="giveCode">
+          <p data-text="transferGive"></p>
+          <textarea id="ownCode" rows="2" readonly data-label="ownCode"></textarea>
+          <button class="go" id="copyCode"></button>
+        </div>
+        <form id="takeForm">
+          <p data-text="transferTake"></p>
+          <textarea
+            id="pastedCode"
+            rows="2"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-label="pastedCode"
+          ></textarea>
+          <button class="alt" id="takeCode" data-text="takeCode"></button>
+        </form>
+        <p id="transferStatus" role="status"></p>
+        <button class="alt" id="transferBack" data-text="back"></button>
       </div>
     </div>
 

@@ -129,6 +129,13 @@ const de = {
     ranking: 'Rangliste',
     rankingHint:
       'Wähle einen Namen, dann zählt jede tägliche Schicht, die du ab jetzt antrittst. Dein Name und dein bestes Ergebnis des Tages sind für alle sichtbar.',
+    transfer: 'Spielstand mitnehmen',
+    transferGive:
+      'Kopiere diesen Code und füge ihn auf dem anderen Gerät hier ein. Behalte ihn für dich: Auch dein Name in der Rangliste steckt darin. Auf iPhone und iPad hat die App auf dem Home-Bildschirm einen eigenen Spielstand, getrennt von Safari.',
+    transferTake: 'Hast du einen Code von einem anderen Gerät? Füge ihn hier ein.',
+    ownCode: 'Dein Code',
+    pastedCode: 'Code einfügen',
+    takeCode: 'Übernehmen',
     playerName: 'Dein Name',
     rename: 'Name ändern',
     legal: 'Datenschutz und Impressum',
@@ -632,6 +639,14 @@ const de = {
     },
   },
   /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  /* Screen for taking the save to another device, its fixed labels are in ui */
+  transfer: {
+    copy: 'Code kopieren',
+    copied: 'Kopiert',
+    wrong: 'Dieser Code ist falsch oder nicht vollständig. Kopiere ihn noch einmal ganz.',
+    replace:
+      'Auf diesem Gerät gibt es schon eine Karriere. Sie geht verloren, wenn du den Code übernimmst. Trotzdem übernehmen?',
+  },
   /* The page at the old address, see src/move, and the question on arrival */
   move: {
     title: 'Dein Büro ist umgezogen',
@@ -641,7 +656,7 @@ const de = {
     go: 'Kisten packen und umziehen',
     plain: 'Zum Spiel',
     again: 'Diesen Stand noch einmal mitnehmen',
-    app: 'Hast du das Spiel als App installiert? Dann installiere es am neuen Ort noch einmal und entferne die alte App.',
+    app: 'Hast du das Spiel als App installiert? Dann installiere es am neuen Ort noch einmal und entferne die alte App. Auf iPhone und iPad kommt die Karriere dort nur in Safari an. In die App bringst du sie über Einstellungen und „Spielstand mitnehmen“.',
     replace: 'Hier gibt es schon eine Karriere. Soll die von der alten Adresse sie ersetzen?',
     imprint: 'Impressum',
     privacy: 'Datenschutz',
