@@ -1,12 +1,12 @@
 /* Starts the built game in a real browser and operates it like a human.
    tests/check.js checks game rules, this is about startup, controls, storage and display. */
 import { test, expect } from './fixtures.js';
-import { CHARACTERS } from '../../src/data/career.js';
-import { VARIANTS, WEAP } from '../../src/data/weapons.js';
-import de from '../../src/lang/de.js';
-import en from '../../src/lang/en.js';
-import es from '../../src/lang/es.js';
-import fr from '../../src/lang/fr.js';
+import { CHARACTERS } from '../../src/data/career.ts';
+import { VARIANTS, WEAP } from '../../src/data/weapons.ts';
+import de from '../../src/lang/de.ts';
+import en from '../../src/lang/en.ts';
+import es from '../../src/lang/es.ts';
+import fr from '../../src/lang/fr.ts';
 import { findTextProblems } from './readability.js';
 
 /* Characters whose starting weapon has variants in the workshop */

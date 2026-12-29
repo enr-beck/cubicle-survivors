@@ -1,10 +1,10 @@
 /* Bosses of the car park at 12:00 and 15:00: the pay station, the tow truck and the parking attendant. The
    company car is in carpark.js. */
-import { abs, atan2, clamp, cos, hypot, max, min, random, rnd, sin, TAU } from '../util.js';
-import { ATTENDANT, PAYSTATION, WRECKER } from '../data/foes.js';
-import { texts } from '../i18n.js';
+import { abs, atan2, clamp, cos, hypot, max, min, random, rnd, sin, TAU } from '../util.ts';
+import { ATTENDANT, PAYSTATION, WRECKER } from '../data/foes.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { hit, hurt, near, shoot } from './combat.js';
 import { carsAround, touches } from './carpark.js';
 import { burst } from './debris.js';

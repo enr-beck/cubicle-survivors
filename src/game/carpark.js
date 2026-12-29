@@ -1,9 +1,9 @@
 /* Underground car park: moving cars that wait at barriers, and the attacks of the boss's company car. */
-import { abs, atan2, cos, floor, hypot, max, min, random, sin } from '../util.js';
-import { COMPANY_CAR, FOE } from '../data/foes.js';
-import { texts } from '../i18n.js';
+import { abs, atan2, cos, floor, hypot, max, min, random, sin } from '../util.ts';
+import { COMPANY_CAR, FOE } from '../data/foes.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { CS, laneRow, solid } from './map.js';
 import { hit, hurt, near } from './combat.js';
 import { runOver, steer } from './executive-bosses.js';

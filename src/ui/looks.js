@@ -1,13 +1,13 @@
 /* Selection of outfits, floor coverings, companions, chairs, gilding and titles in the HR office. */
-import { $ } from '../util.js';
-import { texts, euro } from '../i18n.js';
+import { $ } from '../util.ts';
+import { texts, euro } from '../i18n.ts';
 import { badge, icon } from '../graphics/sprites.js';
 import { floorPreview } from '../graphics/floors.js';
 import { placePreview } from '../graphics/render.js';
-import { GOLD, LOOKS } from '../data/looks.js';
-import { CHARACTERS } from '../data/career.js';
-import { VARIANTS, WEAP } from '../data/weapons.js';
-import { S } from '../save.js';
+import { GOLD, LOOKS } from '../data/looks.ts';
+import { CHARACTERS } from '../data/career.ts';
+import { VARIANTS, WEAP } from '../data/weapons.ts';
+import { S } from '../save.ts';
 import { chosenVariant } from '../game/variants.js';
 import { currentLook, ownsLook, pickLook } from '../game/looks.js';
 import { audio, sfx } from '../sound.js';

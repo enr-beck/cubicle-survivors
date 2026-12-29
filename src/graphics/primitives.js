@@ -1,5 +1,5 @@
 /* Basic shapes that all figures are made of. */
-import { TAU, PI, min, max } from '../util.js';
+import { TAU, PI, min, max } from '../util.ts';
 import { stride, sway, bounce, eyesShut } from './motion.js';
 
 export const INK = '#1f1a24';

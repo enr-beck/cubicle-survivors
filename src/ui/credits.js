@@ -1,17 +1,17 @@
 /* Closing credits after a win in the car park: the text scrolls over the drive home. */
-import { $, max, min } from '../util.js';
-import { texts, formatNumber } from '../i18n.js';
-import { PLACES, BOSSES } from '../data/days.js';
-import { ACHIEVEMENTS, CHARACTERS } from '../data/career.js';
+import { $, max, min } from '../util.ts';
+import { texts, formatNumber } from '../i18n.ts';
+import { PLACES, BOSSES } from '../data/days.ts';
+import { ACHIEVEMENTS, CHARACTERS } from '../data/career.ts';
 import { OUTFITS } from '../graphics/outfits.js';
 import { bossPortrait, icon, portrait } from '../graphics/sprites.js';
 import { drawDrive } from '../graphics/drive.js';
 import { someEffects } from '../graphics/level.js';
-import { calm } from '../canvas.js';
+import { calm } from '../canvas.ts';
 import { bossesIn } from '../game/schedule.js';
-import { S } from '../save.js';
+import { S } from '../save.ts';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { show } from './screens.js';
 
 /* Times in seconds. scroll: from the first line below the edge until the last one stands in the middle.

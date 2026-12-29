@@ -1,9 +1,9 @@
-/* Boss marathon: only bosses, one after the other, each on its own floor. Values are in MARATHON in src/data/days.js. */
-import { abs, clamp } from '../util.js';
-import { MARATHON } from '../data/days.js';
-import { texts } from '../i18n.js';
+/* Boss marathon: only bosses, one after the other, each on its own floor. Values are in MARATHON in src/data/days.ts. */
+import { abs, clamp } from '../util.ts';
+import { MARATHON } from '../data/days.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
-import { game, clearRoom } from '../state.js';
+import { game, clearRoom } from '../state.ts';
 import { enterBoss } from './combat.js';
 import { shatter } from './debris.js';
 import { say } from './messages.js';

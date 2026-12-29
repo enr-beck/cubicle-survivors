@@ -1,11 +1,11 @@
 /* Overview of enemies in the HR office, one floor at a time. Whoever has never been defeated stays a shadow. */
-import { $, clock } from '../util.js';
-import { texts, formatNumber } from '../i18n.js';
+import { $, clock } from '../util.ts';
+import { texts, formatNumber } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
-import { FOE } from '../data/foes.js';
-import { PLACES } from '../data/days.js';
-import { S } from '../save.js';
-import { BASE } from '../state.js';
+import { FOE } from '../data/foes.ts';
+import { PLACES } from '../data/days.ts';
+import { S } from '../save.ts';
+import { BASE } from '../state.ts';
 import { baseHealth, foesOf } from '../game/defeated.js';
 
 /* Floor shown. Until one is picked, it is the one selected for the next run. */

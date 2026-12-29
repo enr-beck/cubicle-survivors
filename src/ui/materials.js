@@ -1,10 +1,10 @@
 /* Materials collected so far, in the HR office. */
-import { $ } from '../util.js';
-import { formatNumber, texts } from '../i18n.js';
+import { $ } from '../util.ts';
+import { formatNumber, texts } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
-import { MATERIALS, STAMP_STRESS } from '../data/materials.js';
-import { PLACES } from '../data/days.js';
-import { S } from '../save.js';
+import { MATERIALS, STAMP_STRESS } from '../data/materials.ts';
+import { PLACES } from '../data/days.ts';
+import { S } from '../save.ts';
 
 /* Where a material comes from */
 function origin(k) {

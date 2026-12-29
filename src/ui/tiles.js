@@ -1,12 +1,12 @@
 /* Start screen: the four pictures on the desk that show what clocking in starts with, the shelf with mementos
    and the buttons around them. */
-import { $, clamp } from '../util.js';
-import { texts, euro } from '../i18n.js';
-import { S } from '../save.js';
-import { CHARACTERS } from '../data/career.js';
+import { $, clamp } from '../util.ts';
+import { texts, euro } from '../i18n.ts';
+import { S } from '../save.ts';
+import { CHARACTERS } from '../data/career.ts';
 import { icon, memento, portrait } from '../graphics/sprites.js';
 import { placeScene } from '../graphics/title.js';
-import { MEMENTOS } from '../data/looks.js';
+import { MEMENTOS } from '../data/looks.ts';
 import { ownsMemento } from '../game/looks.js';
 import { agreement } from '../game/goals.js';
 import { currentStress } from '../game/stress.js';

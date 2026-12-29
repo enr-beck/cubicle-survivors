@@ -62,7 +62,7 @@ Older measurements, before the new cards:
 - **Archive, first measurement:** With shelves 280 pixels long the bot won only 14 of 160 (9%), because it kept getting stuck on them. With 220 pixels it was 30 of 160 (19%), and with slightly less damage and fewer enemies (1.37 and 1.32, as in the mail room) 29 of 160 (18%). The target is 24%. The bot does not notice the darkness.
 - **Archive with its own bosses:** With the same values the bot won 40 of 160 (25%), so nothing was adjusted. With the status effects from version 0.1.90 it was 39 of 160 (24%). It walks to the gaps in the shelf walls and into the circle of the deletion deadline.
 - **Archive with its own enemies:** They have the same values as those of the office. Still, 320 runs gave only 62 wins (19%), together with the 160 before it is 101 of 480 (21%). With damage 1.32 it was 71 of 320 (22%), a difference that can be chance. So the damage stays, also because no floor should deal less than the one before (`tests/check.js`). If the archive turns out too hard for people, 1.32 is the first thing to try. Measured at the same time: mail room 48 of 160 (30%), executive floor 37 of 160 (23%). So the bot finds the archive about as hard as the executive floor. With 160 to 320 runs the order of the two cannot be shown.
-- **Where the values are:** `dm` and `count` per floor in `PLACES` in `src/data/days.js`. They also apply in the daily shift. `dm` covers all damage to the player, including bosses, cables and trays.
+- **Where the values are:** `dm` and `count` per floor in `PLACES` in `src/data/days.ts`. They also apply in the daily shift. `dm` covers all damage to the player, including bosses, cables and trays.
 - **More enemies, same experience:** 30% more enemies alone changed nothing in the server room (57 of 100), presumably because they also bring more experience. So experience is divided by `count` when it is collected. With that it was 43 of 100. This also applies to the experience of bosses.
 - **Not only damage:** With 30% more damage alone, the bot won 32 of 100 runs in the server room, but many ended before 13:00.
 - **Health:** stays as it is, more of it would mainly make the runs drag on.
@@ -77,7 +77,7 @@ Older measurements, before the new cards:
 - **Display:** The yellow ring under the character fills up again and briefly flashes white at the end, on a phone the button fills up too.
 - **Not to be confused with the weapon:** The chair of the roll is orange, stands upright, and the character sits on it. The chairs of the weapon are blue and spin.
 - **No accidental picks:** Space bar and A also confirm the selection in menus. So anyone who rolled in the last second before levelling up or losing cannot pick anything for a short time (0.9 seconds).
-- **Balancing:** Enemies can take 18% more, in the open-plan office only 8% until version 0.1.158, in the server room nothing extra since version 0.1.110 and in the archive since 0.1.147 (`foeHp` in `ROLL` in `src/data/days.js`), bosses stay at their full thousands. More damage from enemies hardly helped.
+- **Balancing:** Enemies can take 18% more, in the open-plan office only 8% until version 0.1.158, in the server room nothing extra since version 0.1.110 and in the archive since 0.1.147 (`foeHp` in `ROLL` in `src/data/days.ts`), bosses stay at their full thousands. More damage from enemies hardly helped.
 - **How the bot plays:** After 0.2 seconds of reaction time it rolls to where there is most space, if three enemies are close around it, a boss is very near or it is standing in an announced danger.
 
 Measured on 2026-12-26 with version 0.1.47, office clerk, normal day in the open-plan office, all weapons, without upgrades, smart bot. The upgrades have not been measured again with the roll yet:
@@ -136,7 +136,7 @@ Measured on 2026-12-27 with the smart bot and the office clerk on the normal day
 Enrico commissioned it on 2026-12-27. The number of weapons, where it counts and the wording are suggestions by Claude.
 
 - **What it does:** Weapons left at home are not offered during the run, as if they had been dismissed right at the start. It costs no dismissal. The list stays until it is changed, and the other new weapons move up, so new weapons don't come less often overall. Gear is not affected, the counterparts of these weapons are still offered.
-- **How many:** three at most, and at least six unlocked weapons always come along (`PACKING` in `src/data/weapons.js`). So the list opens with the seventh weapon and allows all three from the ninth on. The sales rep can carry five weapons and still has a choice.
+- **How many:** three at most, and at least six unlocked weapons always come along (`PACKING` in `src/data/weapons.ts`). So the list opens with the seventh weapon and allows all three from the ninth on. The sales rep can carry five weapons and still has a choice.
 - **Starting weapon:** always comes along. If it is on the list of another character, the entry is only ignored, until a new one needs its place.
 - **Where it counts:** on workdays and in the boss marathon. Not in the daily shift, where everyone has the same conditions, so the leaderboard is not affected.
 - **Where it is:** a screen of its own, opened from the tab Workday in the HR office.
@@ -183,7 +183,7 @@ With all upgrades, the bot won 56 of 60 runs at the end of quarter in the server
 ### Extra effects for weak upgrades
 Enrico wanted weak upgrades to become more useful without making the game much easier, and accepted these on 2026-12-26. Prices stay the same.
 
-- **Works council and Veto:** Every bought reshuffle or dismissal that is left pays €10 after a win (`UNUSED_PAY` in `src/data/career.js`). It is a fixed amount without the factors for floor, workday, stress and pay rise. Nothing after a loss, otherwise quitting right away would bring money. The ones everyone has don't count.
+- **Works council and Veto:** Every bought reshuffle or dismissal that is left pays €10 after a win (`UNUSED_PAY` in `src/data/career.ts`). It is a fixed amount without the factors for floor, workday, stress and pay rise. Nothing after a loss, otherwise quitting right away would bring money. The ones everyone has don't count.
 - **Training course:** At level 10 there are four cards to pick from at every fifth level (`EXTRA_CARD`).
 - **Soft insoles:** The dodge roll is ready 2% sooner per level, so after 4.8 instead of 6 seconds at the most.
 - **Thermos flask:** Its own healing counts twice below 30% health (`LOW_HEALTH`). The sidebar shows the value without that.
@@ -282,7 +282,7 @@ With all six upgrades of that time, the bot already won the normal day 95 out of
 So the weakening changes little: anyone who has bought everything has it easy even on the hardest day. Further upgrades should therefore not add any more strength.
 
 ## Workdays from achievements
-Two workdays come with an achievement instead of a win on the day before (Enrico, 2026-12-27). Names, pay and values are suggestions by Claude and stand in `DAY_TYPES` in `src/data/days.js`.
+Two workdays come with an achievement instead of a win on the day before (Enrico, 2026-12-27). Names, pay and values are suggestions by Claude and stand in `DAY_TYPES` in `src/data/days.ts`.
 
 | Workday | Comes with | Rule | Pay | Won | Pay per win |
 |---|---|---|---|---|---|
@@ -301,7 +301,7 @@ Measured on 2026-12-27 with the smart bot and the office clerk in the open-plan 
 - **Daily shift:** never draws the two days, so nothing changes for the leaderboard.
 
 ## Stress levels
-They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.js`.
+They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.ts`.
 
 - **Name:** not "overtime", that already means playing on after the win.
 - **Even levels plus a few special ones** (Enrico, 2026-12-28): he did not like that every level had an effect of its own. Every level now adds 20% enemy damage and 10% health of all enemies but bosses, counted from the value without stress and the same on every floor (`STRESS_RISE`). Which values rise and how much is a suggestion by Claude.
@@ -417,7 +417,7 @@ The first run of the nightly measurement with these values, 640 runs each (stand
 - **Other levels change too:** 2 to 4 with the damage of level 2, 6 and 7 as well. They have no targets.
 
 ## Boss marathon
-A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.js`.
+A mode of its own in which only bosses come, one after the other (Enrico, 2026-12-26). Everything below is a suggestion by Claude. The values stand in `MARATHON` in `src/data/days.ts`.
 
 - **Order:** first the fourteen bosses of 12:00, then 15:00, then 17:00. The list comes from `PLACES` (`MARATHON_BOSSES`), so bosses of new floors join by themselves. Only the texts say "twenty-nine", `tests/check.js` reports that.
 - **Floors:** Every boss fights on its own floor. Lift doors close in between and hide the change. Only two bosses that take turns come one after the other, without a ride.
@@ -460,7 +460,7 @@ Without upgrades, most runs of the first measurement ended at the ninth boss, th
 They should show whether the difficulty is right for real players, the bot alone does not tell. They are at the top of the achievements, with the details collapsed so that the achievements stay within reach.
 
 - **Individual runs instead of counters:** Stored are character, floor, workday, shop levels bought and win or loss (`rounds` in the save). This way, combinations can also be evaluated later. The last 500 runs are kept.
-- **Upgrades:** They strongly affect the win rate, so there are groups by levels bought (`UPGRADE_GROUPS` in `src/data/statistics.js`).
+- **Upgrades:** They strongly affect the win rate, so there are groups by levels bought (`UPGRADE_GROUPS` in `src/data/statistics.ts`).
 - **What counts:** the first end of the run, overtime no longer changes anything. Quitting counts as a loss, otherwise the rate would look too good. Only before 10:00 does it not count, because by then people have usually just changed their mind. Anyone who closes the page in the middle of a run does not show up.
 - **Daily shift:** counted separately, because upgrades don't apply there and all weapons are included.
 
@@ -473,7 +473,7 @@ Shows who appears on which floor and whom you have already defeated there (Enric
 - **Nothing to maintain:** The list is derived from `DAY`, `BOSSES` and `PLACES` (`src/game/defeated.js`). New enemies only need a name and text in `foes` in every language. Bosses use their name from `bosses`, and a hint in `foeIntros` can replace the text. `tests/check.js` reports what is missing.
 
 ## Coffee machine
-At 12:00 in the open-plan office, the coffee machine takes turns with the printer (Enrico, 2026-12-26). How they take turns and all values are suggestions by Claude, the values stand in `COFFEE` in `src/data/foes.js`.
+At 12:00 in the open-plan office, the coffee machine takes turns with the printer (Enrico, 2026-12-26). How they take turns and all values are suggestions by Claude, the values stand in `COFFEE` in `src/data/foes.ts`.
 
 - **Taking turns:** strictly in turn, not at random, and the printer comes first. Only a boss that has shown up gives way to the other one, so a run that ends before 12:00 does not count. The save remembers whose turn it is (`alternate`), for every pair on its own. Which boss takes turns with which is in `alternates` in `PLACES`, so other floors could have pairs too.
 - **Daily shift:** The date alone decides, and it does not change whose turn it is.
@@ -485,7 +485,7 @@ At 12:00 in the open-plan office, the coffee machine takes turns with the printe
 - **Difficulty:** the same as with the printer. In 320 runs each, the smart bot won 183 with the printer (57%) and 182 with the coffee machine (57%). Its first version was too easy with 223 of 320 (70%), so its puddles and jet hit harder, the puddles grew and the breaks became shorter. The printer figure is above the target of 50% for the office, probably because of the status effects from version 0.1.90.
 
 ## Alternating bosses
-Every floor has a second boss at 12:00, the open-plan office also at 15:00 (Enrico, 2026-12-27). Names, attacks and values are suggestions by Claude, the values stand in `TANGLE`, `VENDING`, `FORKLIFT`, `MOTH`, `APPRAISAL`, `CONSULTANCY` and `WRECKER` in `src/data/foes.js`. They take turns like the [coffee machine](#coffee-machine) and the printer.
+Every floor has a second boss at 12:00, the open-plan office also at 15:00 (Enrico, 2026-12-27). Names, attacks and values are suggestions by Claude, the values stand in `TANGLE`, `VENDING`, `FORKLIFT`, `MOTH`, `APPRAISAL`, `CONSULTANCY` and `WRECKER` in `src/data/foes.ts`. They take turns like the [coffee machine](#coffee-machine) and the printer.
 
 - **One turn per pair:** `alternate` in the save lists the second bosses whose turn it is, so no pair changes another, not even the two in the office. In the daily shift the date draws every pair on its own. Saves from before start with the first boss again.
 - **Cable tangle, in turn with the server cabinet:** Four arms lash out one after the other, in turn at the player and ahead of them, then two stars of eight arms, the second one into the gaps of the first. Whoever is hit is tied up for 0.9 seconds. A dodge roll gets free at once, and no other arm hits in the meantime.
@@ -519,7 +519,7 @@ Every floor has a second boss at 12:00, the open-plan office also at 15:00 (Enri
 Every boss has an achievement of its own (Enrico, 2026-12-26). Names and rewards are suggestions by Claude.
 
 - **Final bosses** already had one through winning on their floor (`achievement` in `PLACES`), nothing changes there. The three members of the board count as one boss.
-- **Bosses at 12:00 and 15:00** have an entry with `boss` in `ACHIEVEMENTS` (`src/data/career.js`) and earn it wherever they are defeated, also in the boss marathon and the daily shift.
+- **Bosses at 12:00 and 15:00** have an entry with `boss` in `ACHIEVEMENTS` (`src/data/career.ts`) and earn it wherever they are defeated, also in the boss marathon and the daily shift.
 - **Only their own:** "Paper jam cleared" now needs the printer and "Meeting adjourned" the meeting. Before, the bosses of the other floors counted too. The mass email therefore only unlocks with the meeting, which everyone meets on the first floor.
 - **"Paperless"** still counts for every boss at 12:00.
 - **Reward:** €100 times the pay factor of the floor at 12:00, €25 more at 15:00 from the server room on. The eleven new ones bring €1,975 in total, about as much as three wins on a normal day. The cable tangle, vending machine and forklift bring another €450, the giant moth €200, the appraisal €125, the management consultants €225 and the tow truck €250. Since 2026-12-27, five of them bring about half as much and an outfit instead, see [looks from achievements](#looks-from-achievements), and the other twelve a [memento](#mementos-and-titles).
@@ -550,7 +550,7 @@ Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-
 - **Measured with few runs** in the open-plan office, smart bot, clerk, before the seven newer upgrades: without gear it won 3 of 22 with all upgrades and 0 of 4 without, without promotions 6 of 7 and 0 of 8. Five hours of overtime worked in 4 of 5. Only a rough check that they are possible.
 
 ## Bosses in the server room
-- **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.js`.
+- **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.ts`.
 - **Achievement pictures:** Those that unlock a weapon show the weapon. All others have a picture of their own matching the name (`src/graphics/badges.js`) instead of a banknote, the reward is in the text (Enrico, 2026-12-25).
 - **Swapped controls:** 1.6 seconds of warning, then 2.6 seconds swapped, with a ring, arrows and text at the character. The hacker stands still meanwhile. The bot adapts after 0.6 seconds.
 - **Difficulty:** stayed the same. The smart bot won 180 of 400 runs with the printer and meeting, 95 of 200 with the new bosses. Together with the thief and copier it was then 108 of 200.
@@ -558,7 +558,7 @@ Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-
 ## Enemies in the server room
 The server room should not have the same enemies as the office (Enrico, 2026-12-26). Each has a counterpart there: error message, data packet, hard drive, router, pop-up window, log file, data octopus and backup drive. Only the consultant, chatty colleague, micromanager and colleague with a cold appear everywhere.
 
-- **Same values, same behaviour:** Counterparts inherit both from the original (`like` in `src/data/foes.js`). Behaviour in the code asks for `e.role`, meaning whom someone stands in for, drawing and hint ask for `e.k`. Shares per floor are in `PLACES` in `src/data/days.js`.
+- **Same values, same behaviour:** Counterparts inherit both from the original (`like` in `src/data/foes.ts`). Behaviour in the code asks for `e.role`, meaning whom someone stands in for, drawing and hint ask for `e.k`. Shares per floor are in `PLACES` in `src/data/days.ts`.
 - **No more sticky notes:** Previously the error message replaced only 60% of them, now all.
 - **Virus mail:** From 11:00 it replaces a quarter of the hard drives, at most five lie around at the same time. If you get too close, it explodes after one second and also hits enemies. Shooting it beforehand defuses it. Whatever it blows up itself counts as dealt with, but then it does not count itself.
 - **Difficulty:** stayed the same. The smart bot won 172 of 320 runs before and 176 after. It dodges a triggered virus mail, but hardly a dormant one. Nothing changes for the open-plan office.
@@ -594,7 +594,7 @@ Measured with the office clerk on the normal day. The bot dodges the cloud, but 
 | Canteen | smart | 98 of 200 | 101 of 200 |
 
 ## New enemies with behaviour of their own
-Seven enemies from the backlog (commissioned by Enrico, 2026-12-26). The values are in `REPORT`, `RACE`, `AUDIT`, `COUNCIL`, `TREAT`, `TAPE` and `JUMP` in `src/data/foes.js`. The details are suggestions by Claude.
+Seven enemies from the backlog (commissioned by Enrico, 2026-12-26). The values are in `REPORT`, `RACE`, `AUDIT`, `COUNCIL`, `TREAT`, `TAPE` and `JUMP` in `src/data/foes.ts`. The details are suggestions by Claude.
 
 | Enemy | From | Where | At once |
 |---|---|---|---|
@@ -632,7 +632,7 @@ The runs date from before the fan was merged. No floor changed by more than chan
 - **Rubber band:** promote a weapon. **Potted plant:** survive the day in the open-plan office. **Foam blaster:** 500 enemies in one minute, but only after the first win. Previously the printer and level 20 were enough for the rubber band and potted plant, so almost everything came in one run.
 - **Spread over the floors** (Enrico, 2026-12-27): the briefcase comes with the win in the archive, the graphics pen with the win on the executive floor, and "Fully equipped" for the sticky notes only counts after the first win. Gear and characters move along. In return "Clean bill of health" brings €200 and "Clean plate" €300, the wins in the archive and on the executive floor no longer bring money. The car park still brings only money, because no floor follows.
 - **Rewards swapped:** "Career ladder" and "Quitting time" now unlock weapons. Their €100 and €200 are now given for "Paper jam cleared" and "Green thumb" instead.
-- **Training period:** As long as the office chair or mass email is locked, enemies take 20% less per locked weapon, except in the daily shift. This way the four starting weapons and the later game stay unchanged. The strength is defined as `TRAINING` in `src/data/days.js`.
+- **Training period:** As long as the office chair or mass email is locked, enemies take 20% less per locked weapon, except in the daily shift. This way the four starting weapons and the later game stay unchanged. The strength is defined as `TRAINING` in `src/data/days.ts`.
 
 Measured on the first run, so without purchases and without achievements (`--weapons start`):
 
@@ -680,7 +680,7 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Difficulty:** stayed the same. The smart bot won 59 of 100 runs in the open-plan office before and 55 after. On a normal day it collects at most seven bonuses and usually none at all, there are only more in overtime.
 
 ## Workshop
-Two variants of every starting weapon that play differently but are about as strong (Enrico, 2026-12-26). The full plan with all values is in [phase 006](phase-006-workshop.md), the values stand in `VARIANTS` in `src/data/weapons.js`.
+Two variants of every starting weapon that play differently but are about as strong (Enrico, 2026-12-26). The full plan with all values is in [phase 006](phase-006-workshop.md), the values stand in `VARIANTS` in `src/data/weapons.ts`.
 
 - **Opening:** per character, by surviving a day with them. Each variant costs €300 once, switching is free.
 - **Where it counts:** only for the own starting weapon, on workdays and in the boss marathon. The daily shift always uses the original.
@@ -716,7 +716,7 @@ The other nine weapons were measured on 2026-12-27 in the same way, with version
 - **Repeat** with `node tests/simulation.js --rounds 100 --character intern --variant jumbo`.
 
 ## Materials
-Every floor has a material that strengthens the starting weapons (Enrico, 2026-12-27). The full plan is in [phase 008](phase-008-materials.md), the values stand in `src/data/materials.js`.
+Every floor has a material that strengthens the starting weapons (Enrico, 2026-12-27). The full plan is in [phase 008](phase-008-materials.md), the values stand in `src/data/materials.ts`.
 
 - **Confirmed by Enrico:** only for the own starting weapon, material is kept after a loss, it comes from bosses and find spots instead of ordinary enemies, nothing in the daily shift.
 - **Find spots:** 1, 2 and 3 pieces at 10:30, 13:30 and 16:30, so that quitting early is not the fastest way. The circle needs 2.5 seconds inside, walking around in it is fine. That way "No stopping" of the parking attendant does not get in the way.
@@ -732,7 +732,7 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Achievements:** six for materials and tiers (idea by Enrico, 2026-12-27, names, conditions and rewards are suggestions by Claude): first find spot €100, material from every floor €400, first golden stamp €300, first tier I €100, first tier III €500, all weapons at tier III €1,000. Used up materials stay in the save with 0, so they still count for "Stocktaking".
 
 ## Floors
-- **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.js`. The code does not ask for individual floors, except for the open-plan office as the normal case.
+- **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.ts`. The code does not ask for individual floors, except for the open-plan office as the normal case.
 - **Winning in the server room:** It brings the achievement "Update postponed", which unlocks the [fan](#fan) and the canteen.
 - **Canteen:** Dining tables, soup, trays and the head cook are finished, the dishwasher and queue replace the printer and meeting. It pays 50% more and appears in about 10% of the daily shifts. Soup does no damage, but makes the player and enemies slide. Trays hit both. Every normal enemy has a counterpart with the same values, only the soup tureen additionally leaves a small puddle.
 - **Difficulty of the canteen:** With the first values, the smart bot won 55 of 160 runs, with fewer tables, less damage and a weaker head cook 46 of 105. With the dishwasher and queue it stayed at 46 of 108, with its own enemies it was 104 of 200 (56 and 48 of 100 each). With 19,500 instead of 17,500 health for the head cook it is 98 of 200, so about 6 percentage points less than in the server room (176 of 320). The bot does not dodge the soup wave, puddles and trays, but it does dodge the ladle strike.
@@ -792,7 +792,7 @@ Measured in the open-plan office with all weapons, office clerk:
 | plus the colleague with a cold and micromanager | 43 of 70 | not measured |
 
 ## Sticky notes
-Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The constants are in `STICKY` in `src/data/weapons.js`.
+Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The constants are in `STICKY` in `src/data/weapons.ts`.
 
 - **What they do:** Each note flies to another enemy, preferably one without a note, slows it down and bursts after 1.2 seconds. The burst also hits everyone nearby. If the enemy is defeated beforehand, the note bursts right away, so no shot is wasted.
 - **Bosses:** are hurt but not slowed down, otherwise they would be slow all the time. Several notes can stick to one.
@@ -815,7 +815,7 @@ Measured with the smart bot and the office clerk, all weapons, without purchases
 The run in the open-plan office still had the first values, with 4 to 9% more damage at levels 1 to 3. With them and with 90 health and 10% critical hits, the project manager won 50 of 80 runs. Built in with 85 health and 8%, it is 69 of 120 (57%), between office clerk and janitor.
 
 ## Fan
-Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The constants are in `FAN` in `src/data/weapons.js`.
+Commissioned by Enrico on 2026-12-26, values and details chosen by Claude. The constants are in `FAN` in `src/data/weapons.ts`.
 
 - **What it does:** Every gust is a cone that starts at the player and runs outwards. The first one blows at the nearest enemy, further ones are spread evenly in a circle. It hits everyone in it once and shoves them away. Gusts of one volley share whom they hit, otherwise an enemy right in front of the player would get all of them at once.
 - **Bosses:** are hurt, but hardly shoved, as with every weapon.
@@ -835,7 +835,7 @@ Measured with the smart bot, all weapons, without purchases. The differences are
 | Executive floor | Office clerk | 37 of 160 (23%), earlier measurement | 35 of 160 (22%) |
 
 ## Rubber duck and graphics pen
-Commissioned by Enrico on 2026-12-27 together with the developer and the graphic designer, values and details chosen by Claude. The constants are in `DUCK` and `PAINT` in `src/data/weapons.js`.
+Commissioned by Enrico on 2026-12-27 together with the developer and the graphic designer, values and details chosen by Claude. The constants are in `DUCK` and `PAINT` in `src/data/weapons.ts`.
 
 - **Rubber Duck:** the first companion. Each duck picks an enemy near the player, preferably one no other duck is after, and squeaks when it gets there. The squeak hurts everyone around. Ducks hop over furniture, otherwise they would get stuck in the aisles of the archive. If they fall too far behind, they are brought back.
 - **Graphics Pen:** the way you walk decides about the damage. The whole trail hurts at the same moment and everyone in it once, so overlapping paint is not stronger. It also slows down, because without that the bot died early (13 of 80 wins).
@@ -864,7 +864,7 @@ Tier III of the pen shows no gain over a whole day, which is within about one st
 The difference for the office clerk is within chance, so the floors stay as they are. The other floors have not been measured again.
 
 ## Mop and desk bell
-Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The constants are in `MOP` and `BELL` in `src/data/weapons.js`.
+Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The constants are in `MOP` and `BELL` in `src/data/weapons.ts`.
 
 - **Mop:** the first real melee weapon. It swings in a half circle towards the nearest enemy, hits everyone in it once and shoves them away. Its reach is short, so it deals more damage per hit than the fan.
 - **Floor Polisher:** goes all the way round and leaves a wet spot that slows down whoever walks through it, except for bosses and flying enemies.
@@ -888,7 +888,7 @@ Measured on 2026-12-27 with the smart bot in the open-plan office on the normal 
 - **Tier III of both weapons** has not been measured.
 
 ## Syringe and flashlight
-Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The constants are in `SYRINGE` and `LIGHT` in `src/data/weapons.js`.
+Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The constants are in `SYRINGE` and `LIGHT` in `src/data/weapons.ts`.
 
 - **Syringe:** every one flies to another enemy, the nearest first, and goes through one or two more. It heals 0.2 to 0.3 health on its first hit, so more enemies in its way don't heal more. The player sees a green number once 2 health have added up.
 - **Jet Injector:** four syringes in quick succession, and the vaccine hits everyone within 62 pixels of an enemy hit for half the damage.
@@ -913,7 +913,7 @@ Measured on 2026-12-27 with the smart bot in the open-plan office on the normal 
 - **Not measured:** tier III of both weapons, the other floors, and all floors with the appraisal and the giant moth. No floor was adjusted, all of them will be in a separate step.
 
 ## Status effects
-Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.js`.
+Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.ts`.
 
 | Status | Caused by | What it does | 25% more damage from |
 |---|---|---|---|
@@ -949,11 +949,11 @@ With the last five, the office clerk won 84 of 160 (53%) in the open-plan office
 The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after, now about as often as the office clerk. The bot does not pick matching weapons on purpose. Players who do will probably gain more, which is not measured. Stress levels, the boss marathon and the performance targets have not been measured again either.
 
 ## Characters
-- **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.js`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
+- **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.ts`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
 - **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
 - **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the eleven others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
-- **Order in the HR office** (Enrico, 2026-12-27): roughly as their starting weapons are unlocked, floor by floor, in the cards and in the statistics. It is `TEAM` in `src/data/career.js`, a new character has to be put in there. The order of `CHARACTERS` stays the one in which they were added, because it decides who is on duty in the daily shift.
-- **Bonuses and penalties:** The displayed values are calculated from `src/data/career.js`, compared with the office clerk.
+- **Order in the HR office** (Enrico, 2026-12-27): roughly as their starting weapons are unlocked, floor by floor, in the cards and in the statistics. It is `TEAM` in `src/data/career.ts`, a new character has to be put in there. The order of `CHARACTERS` stays the one in which they were added, because it decides who is on duty in the daily shift.
+- **Bonuses and penalties:** The displayed values are calculated from `src/data/career.ts`, compared with the office clerk.
 - **Achievements:** "Team spirit" still only requires the first four characters, "Company outing" all of them. If a character is added, anyone who already has it keeps it, everyone else needs the new one too.
 
 The smart bot won in the open-plan office on the normal day without shop purchases:
@@ -1007,7 +1007,7 @@ Weapons and gear are at the bottom left in two labelled groups (without labels o
 - **Values when pausing:** Enrico wanted to see the actual values of the character, weapons and gear instead of only the differences (2026-12-26). The table comes from `STATS` in `src/ui/stats.js`, a new value there also appears among the bonuses when picking. Explanations list character, shop, gear and small bonuses separately. The cards of the weapons are in `src/ui/weapon-stats.js`, `tests/check.js` compares them with the real attacks. Green and red compare with the values without bonuses. Drawbacks from stress, workday and events are not included.
 - **Sidebar when picking:** It shows the same icons and below them the sum of all bonuses from character, shop, gear and small bonuses. The comparison is with the office clerk without purchases. Workday and events are not included. Below a width of 1000 pixels it is placed under the cards, the values when pausing under the buttons.
 - **Explanation per icon:** on hover, on a phone when tapped. Damage and count are the values with all current bonuses.
-- **Cards when levelling up:** Enrico wanted exact values instead of "More damage" (2026-12-26). Up to level 5 the card only shows what changes compared to the current level, for new weapons the description and for a promotion both. The values are created in `weaponChanges` from `s` and `fields` in `src/data/weapons.js`. Percentages apply to the value of the weapon, bonuses do not change that. Downsides are shown in red, for example −7% damage for the second laser beam. Not shown is that plants that live longer are also placed correspondingly less often.
+- **Cards when levelling up:** Enrico wanted exact values instead of "More damage" (2026-12-26). Up to level 5 the card only shows what changes compared to the current level, for new weapons the description and for a promotion both. The values are created in `weaponChanges` from `s` and `fields` in `src/data/weapons.ts`. Percentages apply to the value of the weapon, bonuses do not change that. Downsides are shown in red, for example −7% damage for the second laser beam. Not shown is that plants that live longer are also placed correspondingly less often.
 - **Hints about promotions:** Enrico missed them on most gear (2026-12-27). Until the weapon is promoted, every card of a weapon or piece of gear names its counterpart, highlighted if you carry it, otherwise paler. Whatever is still locked appears as "???", except in the daily shift, where everything is available. Cards and explanations share `promotionHint` in `src/ui/equipment.js`.
 - **Effect of gear:** given as a number per level in `PASS` under `gives`. The game and the display calculate with the same values.
 
@@ -1017,7 +1017,7 @@ Enrico wanted more "cool" effects that can be turned off in the settings (2026-1
 - **Levels:** "Full" is the default. "Low" leaves out light, glow, shockwave and slow motion and applies by itself if the device asks for reduced motion. "Off" looks as before.
 - **Only for the eye:** No effect changes rules, values or the randomness of the daily shift. The slow motion when a boss appears only shortens the time steps in the game loop (`src/main.js`). The clock, result and bot are not affected.
 - **No flashing:** Nothing flickers quickly or brightly over large areas. The lamps swing out slowly when a boss appears, but only with screen shake.
-- **Breaking apart:** Things break into pieces of their own drawing, people and animals never do. They lose paper, drops or crumbs. New enemies need an entry in `src/data/debris.js`.
+- **Breaking apart:** Things break into pieces of their own drawing, people and animals never do. They lose paper, drops or crumbs. New enemies need an entry in `src/data/debris.ts`.
 - **Muzzle flashes:** Stapler and foam blaster only, including their super weapons, from "Low" on. Small, without an outline and gone after 0.1 seconds, so that nobody takes them for a projectile. The next shot replaces the flash, so a burst glows instead of flickering.
 - **Promotion of a weapon** (commissioned by Enrico on 2026-12-27, details chosen by Claude): the weapon turns over like a coin, comes back as the super weapon on a golden seal, is stamped and flies into the player. It takes 1.9 seconds of play and works for every weapon through its icons in `WEAP` and `EI`, a new weapon needs nothing extra. It appears above the player, or to the right if the message would cover it. Shots are drawn on top of it. "Low" leaves out the slow motion and the rays, "off" leaves only the message. With reduced motion the seal does not turn.
 - **Avoiding confusion:** The shockwave is pale and wide, so that nobody takes it for an attack.
@@ -1042,15 +1042,15 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 - **Volume:** music and sound effects separately in steps of ten, 100% is the previous volume. The music plays in the settings, so that you can hear the difference.
 - **Screen shake:** off without an explicit choice if the device asks for reduced motion.
 - **Camera, far, medium or close** (close confirmed by Enrico on 2026-12-26, the size as a choice on 2026-12-27): far is the default and shows the most. Close enlarges the picture by 30 %, so details are easier to see, but enemies come into view later. Medium is halfway, on a phone that is the size it had before 2026-12-27.
-- **Phones show more:** Enrico saw too little to the left and right in portrait (2026-12-27). Below 500 pixels in one direction, the standard view shows 320 units towards the narrow sides, about as much as on a desktop, instead of around 280. Figures are about 12 % smaller for it. Values in `PHONE` in `src/canvas.js`. On a 390 × 844 screen the bot won 52 of 100 days in the office, 51 before. Laptops and desktops are unchanged.
-- **The camera changes no rule:** where enemies appear, where chairs bounce and how far thieves run always follows the far view (`field()` in `src/canvas.js`), only drawing uses `vis()`. No camera shows more than that, so nothing pops up inside the picture, and the setting is allowed in the daily shift. The bot does not look at the picture, so it cannot measure how much harder close is for people. In exchange, chairs bounce slightly outside the close picture.
+- **Phones show more:** Enrico saw too little to the left and right in portrait (2026-12-27). Below 500 pixels in one direction, the standard view shows 320 units towards the narrow sides, about as much as on a desktop, instead of around 280. Figures are about 12 % smaller for it. Values in `PHONE` in `src/canvas.ts`. On a 390 × 844 screen the bot won 52 of 100 days in the office, 51 before. Laptops and desktops are unchanged.
+- **The camera changes no rule:** where enemies appear, where chairs bounce and how far thieves run always follows the far view (`field()` in `src/canvas.ts`), only drawing uses `vis()`. No camera shows more than that, so nothing pops up inside the picture, and the setting is allowed in the daily shift. The bot does not look at the picture, so it cannot measure how much harder close is for people. In exchange, chairs bounce slightly outside the close picture.
 - **Less zoom in small windows:** at least 235 units stay visible in every direction, because copiers, consultants and phones stop up to 230 away.
 - **Full screen is not stored,** because browsers only allow it after a click, tap or key press. A button on the controller does not necessarily count, in which case a hint appears. Where the browser does not support full screen, the row is missing.
 
 ## Music
 - **Five tracks per floor:** calm and jazzy in the open-plan office, electronic in the server room, dances such as polka, waltz and mambo in the canteen, busy and a bit clattery in the mail room, slow and dusty in the archive, laid-back with a drive in the car park. Enrico likes the first track in the open-plan office, it stays the same note for note, `tests/check.js` checks that.
 - **Switching:** The tracks are reshuffled in every run (Enrico's wish). Each runs for around a minute and a half until the end of its melody, all five get their turn on one workday. The order is random in the daily shift too, because music changes nothing about the game.
-- **Notes instead of audio files:** The tracks are written as notes in `src/data/music.js` and are generated while playing. This keeps the download small, and every track can run faster during a boss.
+- **Notes instead of audio files:** The tracks are written as notes in `src/data/music.ts` and are generated while playing. This keeps the download small, and every track can run faster during a boss.
 - **Volume:** measured and matched, the tracks are at most about 1 LU apart. It has not been tuned by ear yet.
 
 ## Finer graphics
@@ -1118,7 +1118,7 @@ Some achievements that only brought money now also unlock something for the look
 
 - **Only earned:** they are not for sale. The HR office shows them from the beginning, with the achievement they come with.
 - **Money cut, not gone:** about half, €3,175 less in total. Small achievements from the first runs stay as they are, because the money is needed for the shop at the beginning.
-- **Also for earlier achievements:** nothing about owning them is saved, whoever has the achievement has the item (`by` in `src/data/looks.js`).
+- **Also for earlier achievements:** nothing about owning them is saved, whoever has the achievement has the item (`by` in `src/data/looks.ts`).
 - **Companions:** walk exactly where the player walked and sit down when the player stands still. Enemies, weapons and rules ignore them. One at a time, also in the daily shift.
 - **Seats for the dodge roll:** all of them are orange and upright like the first one, so that nobody takes them for the blue chairs of the weapon.
 - **Gold:** only on the starting weapon at tier 3, so never in the daily shift. It covers the colour of a workshop variant. It is put on right away when earned and can be taken off in the HR office, everything else has to be chosen there.
@@ -1156,7 +1156,7 @@ Twenty more achievements that only brought money now bring something of their ow
 - **Shelf:** on large screens it stands on the desk above "Clock in", on phones it is at the bottom of the clipboard, so that nothing else moves down. It only appears with the first memento. Every memento has its own place, so the gaps show what is still missing. A tap leads to the achievements.
 - **Titles** are chosen in the HR office under Team, one at a time. They stand below the name on the staff badge, on the start screen and in the closing credits. The small badge on phones has no room for a name or a title.
 - **Money:** €2,025 less in total. The bosses of the open-plan office and "Smoke-free break" keep theirs, because the money is needed at the beginning.
-- **Every boss leaves something:** a weapon, a look or a memento. `tests/check.js` demands that of new bosses too. A new memento needs an entry in `MEMENTOS` in `src/data/looks.js` and a drawing in `src/graphics/mementos.js`.
+- **Every boss leaves something:** a weapon, a look or a memento. `tests/check.js` demands that of new bosses too. A new memento needs an entry in `MEMENTOS` in `src/data/looks.ts` and a drawing in `src/graphics/mementos.js`.
 
 ## Performance target
 Before the workday you stake €100, €250 or €500 on a target. If you hit it and survive the day, you get double back. This way money stays useful once everything is bought.
@@ -1167,7 +1167,7 @@ Before the workday you stake €100, €250 or €500 on a target. If you hit it
 - **Daily shift:** without a performance target, because it is the same for everyone. One that is already selected stays for the next normal day.
 - **No target "without healing":** You pick up sandwiches by accident while walking, that would be annoying instead of hard.
 
-This is how often the smart bot managed the target and the day, measured with the office clerk on the normal day in the open-plan office with all weapons, on version 0.1.156 with all 22 upgrades (2026-12-27). The aim is 50 to 70% with all upgrades. New upgrades shift the right column upwards, in that case check the limits in `src/data/goals.js`. From 50% the stake pays off on average:
+This is how often the smart bot managed the target and the day, measured with the office clerk on the normal day in the open-plan office with all weapons, on version 0.1.156 with all 22 upgrades (2026-12-27). The aim is 50 to 70% with all upgrades. New upgrades shift the right column upwards, in that case check the limits in `src/data/goals.ts`. From 50% the stake pays off on average:
 
 | Target | Without upgrades | All upgrades |
 |---|---|---|
@@ -1203,7 +1203,7 @@ Until a language is chosen in the game, it starts in the first preferred languag
 **Spanish and French** (commissioned by Enrico on 2026-12-26, the details are suggestions by Claude):
 - **Wording:** Informal like in German, only strangers such as the parking attendant are formal. Jokes are rewritten where a literal translation would not work. The Spanish is from Spain.
 - **The boss and the bosses:** Spanish has the same word for both, so the one at 17:00 is "el Jefazo" and the others are "jefes". In French he is "le Patron" and the others are "boss".
-- **Choosing:** The title shows only the current language and opens a list with full names, because more than two buttons do not fit next to the heading. The settings show all of them side by side. Both are built from `LANGUAGES` in `src/i18n.js`, so a new language only needs its file and one entry there.
+- **Choosing:** The title shows only the current language and opens a list with full names, because more than two buttons do not fit next to the heading. The settings show all of them side by side. Both are built from `LANGUAGES` in `src/i18n.ts`, so a new language only needs its file and one entry there.
 - **"What's new?"** stays in English for them. A further changelog would have to be written with every pull request.
 - **Typography:** The spaces before % and €, and in French also before : ; ! ? and inside « », are non-breaking, so no sign starts a line alone. `tests/check.js` reports normal ones.
 

@@ -1,8 +1,8 @@
 /* Start of a new run. */
-import { random, seededRandom } from '../util.js';
-import { DAY_TYPES, PLACES } from '../data/days.js';
-import { CHARACTERS } from '../data/career.js';
-import { S } from '../save.js';
+import { random, seededRandom } from '../util.ts';
+import { DAY_TYPES, PLACES } from '../data/days.ts';
+import { CHARACTERS } from '../data/career.ts';
+import { S } from '../save.ts';
 import {
   shop,
   fromShop,
@@ -12,9 +12,9 @@ import {
   extraVetoes,
   stressValue,
   BASE,
-} from '../state.js';
+} from '../state.ts';
 import { startRun } from '../leaderboard.js';
-import { texts } from '../i18n.js';
+import { texts } from '../i18n.ts';
 import { show } from '../ui/screens.js';
 import { offer } from '../ui/offers.js';
 import { slots } from '../ui/equipment.js';

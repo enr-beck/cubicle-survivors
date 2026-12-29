@@ -1,7 +1,7 @@
 /* Statistics in the HR office: runs and wins. */
-import { $, clock } from '../util.js';
-import { texts } from '../i18n.js';
-import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';
+import { $, clock } from '../util.ts';
+import { texts } from '../i18n.ts';
+import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.ts';
 import { statistics } from '../game/statistics.js';
 
 const share = ({ rounds, wins }) => texts.percent(Math.round((wins / rounds) * 100));

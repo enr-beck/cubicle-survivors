@@ -1,11 +1,11 @@
 /* Selection when levelling up. */
-import { max, random, seededRandom, $, min } from '../util.js';
+import { max, random, seededRandom, $, min } from '../util.ts';
 import { icon } from '../graphics/sprites.js';
-import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.js';
-import { texts } from '../i18n.js';
-import { isUnlocked } from '../save.js';
+import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.ts';
+import { texts } from '../i18n.ts';
+import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.js';
-import { pl, extra, game, mealFactor, weaponLimit, gearSlots } from '../state.js';
+import { pl, extra, game, mealFactor, weaponLimit, gearSlots } from '../state.ts';
 import { rolledJustNow } from '../game/roll.js';
 import { promote } from '../game/debris.js';
 import { say, earn } from '../game/messages.js';

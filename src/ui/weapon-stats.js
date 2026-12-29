@@ -1,6 +1,6 @@
 /* Current values of the weapons with all bonuses, as cards when pausing. */
-import { TAU } from '../util.js';
-import { WEAP } from '../data/weapons.js';
+import { TAU } from '../util.ts';
+import { WEAP } from '../data/weapons.ts';
 import {
   game,
   durationFactor,
@@ -11,9 +11,9 @@ import {
   pushFactor,
   rangeFactor,
   sizeFactor,
-} from '../state.js';
+} from '../state.ts';
 import { variantId, weaponLevel, weaponPause } from '../game/variants.js';
-import { formatNumber, texts } from '../i18n.js';
+import { formatNumber, texts } from '../i18n.ts';
 
 /* Name of a weapon you carry: that of its variant until it is promoted */
 export const weaponName = (k, evolved = false) =>

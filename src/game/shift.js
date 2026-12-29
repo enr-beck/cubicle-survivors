@@ -1,7 +1,7 @@
 /* Conditions of the daily shift. */
-import { floor, seededRandom } from '../util.js';
-import { CHARACTERS } from '../data/career.js';
-import { PLACES } from '../data/days.js';
+import { floor, seededRandom } from '../util.ts';
+import { CHARACTERS } from '../data/career.ts';
+import { PLACES } from '../data/days.ts';
 
 /* Day for an ID like 2026-12-25, at noon, so that daylight saving time does not shift it */
 export const shiftDate = (d) => new Date(d + 'T12:00');

@@ -1,7 +1,7 @@
 /* Drive home behind the closing credits: out of the car park, up the ramp and into the sunset.
    Everything follows from the seconds t, so any moment can be drawn on its own. */
-import { abs, ceil, clamp, floor, max, min, sin } from '../util.js';
-import { g, W, H, D } from '../canvas.js';
+import { abs, ceil, clamp, floor, max, min, sin } from '../util.ts';
+import { g, W, H, D } from '../canvas.ts';
 import { DIM, INK, SHINE, box, dot, line, lit, pen, poly, trace } from './primitives.js';
 import { ART } from './art.js';
 import { posed, poseAt } from './motion.js';

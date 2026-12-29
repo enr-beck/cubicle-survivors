@@ -1,12 +1,23 @@
 /* State of the current run and values calculated from it. */
-import { random, ceil, min } from './util.js';
-import { DAY_TYPES, STRESS, STRESS_RISE } from './data/days.js';
-import { CHARACTERS, SLOTS, UPGRADES, LOW_HEALTH, EXTRA_CARD, UNUSED_PAY } from './data/career.js';
-import { EXTRAS, PASS, GEAR_TOP } from './data/weapons.js';
-import { upgradeLevel } from './save.js';
+import { random, ceil, min } from './util.ts';
+import { DAY_TYPES, STRESS, STRESS_RISE } from './data/days.ts';
+import { CHARACTERS, SLOTS, UPGRADES, LOW_HEALTH, EXTRA_CARD, UNUSED_PAY } from './data/career.ts';
+import { EXTRAS, PASS, GEAR_TOP } from './data/weapons.ts';
+import { upgradeLevel } from './save.ts';
+import type {
+  Character,
+  DayType,
+  ExtraId,
+  Game,
+  GearField,
+  GearId,
+  StressLevel,
+  UpgradeId,
+  WeaponId,
+} from './types.ts';
 
 /* Everything that changes during the running game. The modules share this one object. */
-export const game = {
+export const game: Game = {
   state: 'title',
   /* where the settings were opened from, going back leads there */
   settingsFrom: 'title',
@@ -17,6 +28,9 @@ export const game = {
   /* closing credits: seconds t, character and what comes afterwards, see src/ui/credits.js */
   credits: null,
   T: 0,
+  /* There is no player before the first run. Everything that reads it only runs from then on, the few places that
+     also run before that check for it. */
+  // @ts-expect-error see above, otherwise every single access would need a check that can never fail
   p: null,
   foes: [],
   shots: [],
@@ -146,7 +160,7 @@ export const game = {
   recorded: false,
   character: CHARACTERS.hero,
   characterId: 'hero',
-  day: DAY_TYPES[0],
+  day: DAY_TYPES[0]!,
   place: 'office',
   /* Variant of the starting weapon, empty for the original, see src/game/variants.js */
   variant: '',
@@ -231,7 +245,7 @@ export function clearRoom() {
     'bands',
     'plants',
     'litter',
-  ])
+  ] as const)
     game[k] = [];
   for (const k of [
     'boss',
@@ -248,7 +262,7 @@ export function clearRoom() {
     'cake',
     'find',
     'companion',
-  ])
+  ] as const)
     game[k] = null;
 }
 /* Start screen and everything that opens from there. The title picture lies behind it. */
@@ -260,31 +274,30 @@ export function outsideRun() {
   if (state === 'settings') state = game.settingsFrom;
   return ['title', 'changelog', 'controls', 'shop', 'packing', 'daily', 'marathon'].includes(state);
 }
-export const pl = (k) => game.p.p[k] || 0;
+export const pl = (k: GearId) => game.p.p[k] || 0;
 /* Sum of a small bonus, see EXTRAS */
-export const extra = (k) => (game.p.extras[k] || 0) * EXTRAS[k].n;
-export const shop = (k) => (game.dailyRun ? 0 : upgradeLevel(k));
+export const extra = (k: ExtraId) => (game.p.extras[k] || 0) * EXTRAS[k].n;
+export const shop = (k: UpgradeId) => (game.dailyRun ? 0 : upgradeLevel(k));
 /* Sum of an upgrade from the shop, see n in UPGRADES */
-export const fromShop = (k) => shop(k) * UPGRADES[k].n;
+export const fromShop = (k: UpgradeId) => shop(k) * UPGRADES[k].n!;
 /* Sum of an effect from the gear, see PASS. Half shots are rounded up: the stapler and rubber band
    only get one at levels 1, 3 and 5, otherwise the day gets too easy. */
-export const fromGear = (field, gear = game.p.p) =>
-  Object.entries(gear).reduce(
-    (sum, [k, level]) =>
+export const fromGear = (field: GearField, gear = game.p.p) =>
+  Object.entries(gear).reduce((sum, [k, level]) => {
+    const { gives, top } = PASS[k as GearId];
+    return (
       sum +
-      roundUp(
-        field,
-        (PASS[k].gives?.[field] || 0) * level + ((level >= GEAR_TOP && PASS[k].top?.[field]) || 0),
-      ),
-    0,
-  );
-const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
-const gearFactor = (field) => 1 + fromGear(field) / 100;
+      roundUp(field, (gives?.[field] || 0) * level + ((level >= GEAR_TOP && top?.[field]) || 0))
+    );
+  }, 0);
+const roundUp = (field: GearField, n: number) => (field === 'shots' ? ceil(n) : n);
+const gearFactor = (field: GearField) => 1 + fromGear(field) / 100;
 
 /* Factor for the damage (dm) or health (hp) of enemies at a stress level, by default that of the run */
-export const stressFactor = (field, level = game.stress) => 1 + level * STRESS_RISE[field];
+export const stressFactor = (field: keyof typeof STRESS_RISE, level = game.stress) =>
+  1 + level * STRESS_RISE[field];
 /* What a special stress level brings, undefined if the stress is too low for it */
-export const stressValue = (field) =>
+export const stressValue = <K extends keyof StressLevel>(field: K) =>
   STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
 
 /* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
@@ -318,7 +331,7 @@ export const payFactor = () => (game.character.pay || 1) * (1 + fromShop('raise'
 export const extraRolls = () => fromShop('council') + (game.character.rolls || 0);
 export const durationFactor = () => gearFactor('duration') * (1 + fromShop('extension') / 100);
 /* additional shots per burst, 0 for other weapons */
-export const extraShots = (k) =>
+export const extraShots = (k: WeaponId) =>
   k === 'blaster'
     ? fromGear('blasterShots')
     : ['stapler', 'rubberband'].includes(k)
@@ -340,7 +353,7 @@ export const experienceFactor = () =>
 export const hitPause = () => BASE.hitPause + fromShop('protection') + fromGear('hitPause');
 /* Soft insoles and energy drink: the dodge roll recharges sooner */
 export const rollFactor = () =>
-  (1 - (shop('insoles') * UPGRADES.insoles.roll) / 100) * gearFactor('roll');
+  (1 - (shop('insoles') * UPGRADES.insoles.roll!) / 100) * gearFactor('roll');
 /* Wet floor sign: speed of enemies near the player */
 export const foeSpeedFactor = () => gearFactor('foeSlow');
 /* Security camera: more damage to enemies nobody has hurt yet */
@@ -350,7 +363,7 @@ export const levelHeal = () => BASE.levelHeal + fromGear('levelHeal');
 /* Dismissals on top of the one everyone has */
 export const extraVetoes = () => shop('veto') + (game.character.vetoes || 0);
 /* Cards to pick from when reaching this level */
-export const cardsAt = (level) =>
+export const cardsAt = (level: number) =>
   shop('course') === UPGRADES.course.p.length && level % EXTRA_CARD === 0 ? 4 : 3;
 /* Pay for bought reshuffles and dismissals that are left. The ones everyone has don't count. */
 export const unusedPay = () =>
@@ -364,10 +377,10 @@ export const pushFactor = () =>
 export const bossFactor = () => gearFactor('bossDmg') * (1 + fromShop('rhetoric') / 100);
 /* Requisition slip: additional pieces of material from the 12:00 boss */
 export const extraMaterial = () => fromShop('requisition');
-export const weaponSlots = (character = game.character) => character.weapons || SLOTS;
+export const weaponSlots = (character: Character = game.character) => character.weapons || SLOTS;
 /* Slots for weapons in this run, some workdays have fewer. The values when pausing show those of the character. */
-export const weaponLimit = (character = game.character, day = game.day) =>
+export const weaponLimit = (character: Character = game.character, day: DayType = game.day) =>
   min(weaponSlots(character), day.weapons ?? Infinity);
-export const gearSlots = (character = game.character) => character.gear || SLOTS;
+export const gearSlots = (character: Character = game.character) => character.gear || SLOTS;
 export const rangeFactor = () =>
   gearFactor('range') * (1 + fromShop('floorplan') / 100) * (game.character.range || 1);

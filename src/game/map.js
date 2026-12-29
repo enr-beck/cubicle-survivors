@@ -1,7 +1,7 @@
 /* Furniture per floor, plus cables in the server room, puddles and tray lanes in the canteen, belts and chutes in the
    mail room, shelves in the archive, marble and revolving doors on the executive floor, lanes in the car park. */
-import { abs, hypot, floor, clamp, max } from '../util.js';
-import { game } from '../state.js';
+import { abs, hypot, floor, clamp, max } from '../util.ts';
+import { game } from '../state.ts';
 
 const chunks = new Map();
 export const CS = 460;
@@ -298,7 +298,7 @@ export function clearSpot(x, y, r) {
   return true;
 }
 
-/* Furniture and whatever else stands in the way right now, see blocks in src/state.js */
+/* Furniture and whatever else stands in the way right now, see blocks in src/state.ts */
 export function solid(o) {
   const cx = floor(o.x / CS + 0.5),
     cy = floor(o.y / CS + 0.5);

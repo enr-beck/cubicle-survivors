@@ -3,6 +3,7 @@
    Whatever exceeds that appears as a sticky note.
    shot: what it shoots with, parts: what it falls apart into,
    spill: radius of the puddle it leaves behind */
+import type { FoeId, FoeKind, FoeValues, WeaponId } from '../types.ts';
 
 /* Enemies of the open-plan office. On other floors counterparts stand in for them, see below. */
 const OFFICE = {
@@ -47,12 +48,17 @@ const OFFICE = {
   council: { hp: 52, v: 58, dm: 6, r: 15, xp: 6, cap: 1, pause: 12 },
   /* open-plan office only */
   birthday: { hp: 48, v: 60, dm: 6, r: 15, xp: 6, cap: 1, pause: 14 },
-};
+} satisfies Record<string, FoeValues>;
+export type OfficeFoe = keyof typeof OFFICE;
 /* Counterparts take over the values and behaviour of the original (like), only looks and hints are their own.
-   Which one appears where is defined in PLACES in days.js. */
-const like = (k, own) => ({ ...OFFICE[k], like: k, ...own });
+   Which one appears where is defined in PLACES in days.ts. */
+const like = (k: OfficeFoe, own?: Partial<FoeValues>): FoeKind => ({
+  ...OFFICE[k],
+  like: k,
+  ...own,
+});
 
-export const FOE = {
+const foes = {
   ...OFFICE,
   /* Server room */
   error: like('note', { v: 70 }),
@@ -166,7 +172,8 @@ export const FOE = {
   attendant: { hp: 4000, v: 66, dm: 21, r: 40, xp: 80, boss: true },
   companycar: { hp: 20000, v: 125, dm: 24, r: 50, xp: 120, boss: true },
   manager: { hp: 20000, v: 62, dm: 26, r: 42, xp: 120, boss: true },
-};
+} satisfies Record<string, FoeKind>;
+export const FOE: Record<keyof typeof foes, FoeKind> = foes;
 /* Paper clip thief: carries at most max clips, flees when closer than shy and is
    never faster than the share speed of the player while doing so. Once defeated, back times as much is returned. */
 export const THEFT = { max: 6, shy: 240, speed: 0.85, back: 2 };
@@ -196,7 +203,7 @@ export const REPORT = { size: 0.5, haste: 1.3 };
 export const RACE = { near: 330, warn: 0.9, back: 55, v: 390, last: 2.3, rest: 1.6 };
 /* Tax auditor: half the angle that the shield covers and how fast it turns towards the player, in radians.
    At close range you run around it faster than that. through: weapons that get past it. */
-export const AUDIT = { half: 1.2, turn: 0.9, through: ['spill', 'plant', 'pen'] };
+export const AUDIT = { half: 1.2, turn: 0.9, through: ['spill', 'plant', 'pen'] as WeaponId[] };
 /* Works council member: the first hit on every enemy within the radius r bounces off, once per enemy */
 export const COUNCIL = { r: 135 };
 /* Birthday colleague: puts down at most count pieces of cake, one every so many seconds. After last seconds a piece
@@ -542,7 +549,7 @@ export const COMPANY_CAR = {
    turn: how long a member keeps the floor while one, two or three are left. warn: announcement,
    live: how long a strike can hit, both in seconds. width is half the width of price line and pen stroke. */
 export const BOARD = {
-  members: ['ceo', 'cfo', 'chro'],
+  members: ['ceo', 'cfo', 'chro'] as FoeId[],
   guard: 0.25,
   turn: [Infinity, 4.5, 7],
   warn: { strike: 1, swap: 1.4 },

@@ -6,7 +6,7 @@ import load from './environment.js';
 const [place, language] = process.argv.slice(2);
 const test = await load();
 await import('./bot.js');
-const { setLanguage } = await import('../src/i18n.js');
+const { setLanguage } = await import('../src/i18n.ts');
 
 setLanguage(language);
 Object.assign(test.S, {

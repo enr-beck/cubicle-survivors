@@ -1,10 +1,10 @@
 /* Messages and achievements. */
-import { $ } from '../util.js';
-import { texts, euro } from '../i18n.js';
-import { ACHIEVEMENTS } from '../data/career.js';
-import { dayFrom, save, S } from '../save.js';
+import { $ } from '../util.ts';
+import { texts, euro } from '../i18n.ts';
+import { ACHIEVEMENTS } from '../data/career.ts';
+import { dayFrom, save, S } from '../save.ts';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { lookFrom } from './looks.js';
 
 /* Messages wait for each other, so that none is overwritten immediately */

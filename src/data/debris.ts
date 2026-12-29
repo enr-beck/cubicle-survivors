@@ -1,13 +1,15 @@
 /* What enemies break into when defeated. Only for looks, the behaviour of the pieces is in src/game/debris.js.
    cut: the drawing itself breaks into pieces. Only for things, never for people and animals.
    Everything else is particles with their colours. */
+import type { Debris, FoeId } from '../types.ts';
+
 const PAPER = ['#fff', '#fbf6e9', '#dfe6ee'];
 const SPARK = ['#ffd94a', '#fff3b0', '#ff9a3c'];
 const CAKE = ['#e0a35c', '#ff9dae', '#fbf6e9'];
 /* People only lose their papers */
-const worker = (...colors) => ({ paper: [...PAPER, ...colors] });
+const worker = (...colors: string[]): Debris => ({ paper: [...PAPER, ...colors] });
 
-export const DEBRIS = {
+export const DEBRIS: Record<FoeId, Debris> = {
   note: { cut: true, paper: ['#ffd94a', '#ffe98a'] },
   mail: { cut: true, paper: PAPER },
   binder: { cut: true, paper: PAPER, shard: ['#3d6fd0', '#28324a'] },

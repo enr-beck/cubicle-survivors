@@ -1,7 +1,7 @@
 /* Language switch and fixed labels from index.html. */
-import { $ } from '../util.js';
-import { LANGUAGES, language, setLanguage, texts } from '../i18n.js';
-import { game } from '../state.js';
+import { $ } from '../util.ts';
+import { LANGUAGES, language, setLanguage, texts } from '../i18n.ts';
+import { game } from '../state.ts';
 import { slots } from './equipment.js';
 import { labels } from './screens.js';
 import { showBest } from './result.js';

@@ -11,11 +11,12 @@
    drums     kick, snare, hat and bell: sixteenths within the bar
 
    v is the volume, d the duration in seconds, soft the attack time. */
+import type { PlaceId, Track } from '../types.ts';
 
 const REST = '-:16';
 
 /* For the closing credits. Twenty-two bars, then the last line has been read, see CREDITS in src/ui/credits.js */
-export const CREDITS_TRACK = {
+export const CREDITS_TRACK: Track = {
   id: 'way-home',
   volume: 0.88,
   step: 0.14,
@@ -78,7 +79,7 @@ export const CREDITS_TRACK = {
   drums: { v: 0.4, kick: [0, 8], snare: [4, 12], hat: [2, 6, 10, 14] },
 };
 
-export const MUSIC = {
+export const MUSIC: Record<PlaceId, Track[]> = {
   office: [
     {
       id: 'bossa',

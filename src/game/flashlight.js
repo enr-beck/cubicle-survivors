@@ -1,8 +1,8 @@
 /* Flashlight: shines in a cone the way you walk, hurts and dazzles everyone in it. The floodlight also shines backwards.
    Dazzled enemies are slower and their attacks don't get ready. */
-import { PI, abs, asin, atan2, cos, hypot, max, min, sin } from '../util.js';
-import { LIGHT } from '../data/weapons.js';
-import { game, mulC, rangeFactor } from '../state.js';
+import { PI, abs, asin, atan2, cos, hypot, max, min, sin } from '../util.ts';
+import { LIGHT } from '../data/weapons.ts';
+import { game, mulC, rangeFactor } from '../state.ts';
 import { near, hit } from './combat.js';
 import { nthUse, special } from './specials.js';
 import { afflict } from './status.js';

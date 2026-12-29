@@ -1,9 +1,9 @@
 /* With "Effects: full" the finished picture also goes through the graphics card. That adds what Canvas 2D cannot do:
    real bloom on bright spots and distortions from shockwave, heat and hacker.
    Drawing still happens with Canvas 2D, without WebGL its picture simply stays. */
-import { $, min, max, sin, ceil, TAU } from '../util.js';
-import { cv, calm, cam, W, H, Z } from '../canvas.js';
-import { game } from '../state.js';
+import { $, min, max, sin, ceil, TAU } from '../util.ts';
+import { cv, calm, cam, W, H, Z } from '../canvas.ts';
+import { game } from '../state.ts';
 import { allEffects } from './level.js';
 import { drawGlowMap } from './effects.js';
 

@@ -33,9 +33,9 @@ import {
   pushFactor,
   bossFactor,
   foeSpeedFactor,
-} from '../state.js';
-import { CHARACTERS, SLOTS, UPGRADES } from '../data/career.js';
-import { texts, formatNumber } from '../i18n.js';
+} from '../state.ts';
+import { CHARACTERS, SLOTS, UPGRADES } from '../data/career.ts';
+import { texts, formatNumber } from '../i18n.ts';
 import { bonusList, isGood, percent, signed } from './traits.js';
 
 /* base and value: number for the office clerk on the first day and right now. factor instead: 1 is 100%.

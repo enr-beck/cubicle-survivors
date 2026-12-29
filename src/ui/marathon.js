@@ -1,9 +1,9 @@
 /* Screen of the boss marathon. */
-import { $, duration } from '../util.js';
-import { texts } from '../i18n.js';
-import { MARATHON } from '../data/days.js';
+import { $, duration } from '../util.ts';
+import { texts } from '../i18n.ts';
+import { MARATHON } from '../data/days.ts';
 import { icon } from '../graphics/sprites.js';
-import { S, isUnlocked } from '../save.js';
+import { S, isUnlocked } from '../save.ts';
 import { audio } from '../sound.js';
 import { MARATHON_BOSSES } from '../game/schedule.js';
 import { reset } from '../game/run.js';

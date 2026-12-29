@@ -1,7 +1,7 @@
 /* Small items on the floor, only decoration and no obstacle: pale and without an outline, so that nobody takes them
    for an enemy, experience or danger. Fixed for each chunk, depending only on its position. */
-import { TAU, floor, seededRandom } from '../util.js';
-import { g } from '../canvas.js';
+import { TAU, floor, seededRandom } from '../util.ts';
+import { g } from '../canvas.ts';
 import { CS, beltAt, onLane, props } from '../game/map.js';
 
 const SCALE = 2,

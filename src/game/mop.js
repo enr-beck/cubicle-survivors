@@ -1,8 +1,8 @@
 /* Mop: swings in a half circle around the player, shoves enemies away and makes them wet. The floor polisher goes all the way round
    and leaves a wet floor on which enemies are slower. */
-import { PI, abs, asin, atan2, cos, hypot, max, sin } from '../util.js';
-import { MOP } from '../data/weapons.js';
-import { game } from '../state.js';
+import { PI, abs, asin, atan2, cos, hypot, max, sin } from '../util.ts';
+import { MOP } from '../data/weapons.ts';
+import { game } from '../state.ts';
 import { near, hit } from './combat.js';
 import { FADE } from './fan.js';
 import { afflict } from './status.js';

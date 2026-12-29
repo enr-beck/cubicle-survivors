@@ -1,9 +1,9 @@
 /* Particles that enemies break into, and short light effects. None of this affects the run. */
-import { TAU, sin, cos, max, min, rnd, pick } from '../util.js';
-import { DEBRIS } from '../data/debris.js';
+import { TAU, sin, cos, max, min, rnd, pick } from '../util.ts';
+import { DEBRIS } from '../data/debris.ts';
 import { effectLevel, someEffects } from '../graphics/level.js';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 
 const LIMIT = { off: 260, low: 260, full: 360 };
 

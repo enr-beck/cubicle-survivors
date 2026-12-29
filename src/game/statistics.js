@@ -1,10 +1,10 @@
 /* Statistics: remembers the runs played and counts wins. */
-import { S } from '../save.js';
-import { game, shop } from '../state.js';
-import { DAY_TYPES, PLACES, STRESS } from '../data/days.js';
-import { TEAM, UPGRADES } from '../data/career.js';
+import { S } from '../save.ts';
+import { game, shop } from '../state.ts';
+import { DAY_TYPES, PLACES, STRESS } from '../data/days.ts';
+import { TEAM, UPGRADES } from '../data/career.ts';
 import { MARATHON_BOSSES } from './schedule.js';
-import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.js';
+import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.ts';
 
 /* Quitting shortly after the start just means a change of mind. Quitting later counts as a loss. */
 export const countsAsRun = (win) => win || game.p.hp <= 0 || game.T >= MIN_TIME;

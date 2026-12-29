@@ -1,7 +1,7 @@
 /* Sticky notes: they fly to an enemy, stick to it, slow it down and burst after a moment. */
-import { TAU, atan2, cos, sin, hypot, max, pick, rnd } from '../util.js';
-import { STICKY } from '../data/weapons.js';
-import { game } from '../state.js';
+import { TAU, atan2, cos, sin, hypot, max, pick, rnd } from '../util.ts';
+import { STICKY } from '../data/weapons.ts';
+import { game } from '../state.ts';
 import { special } from './specials.js';
 import { afflict } from './status.js';
 import { near, hit } from './combat.js';

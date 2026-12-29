@@ -14,8 +14,8 @@ import {
   hypot,
   clamp,
   max,
-} from '../util.js';
-import { g, calm, shaking, cam, W, H, Z, D, vis } from '../canvas.js';
+} from '../util.ts';
+import { g, calm, shaking, cam, W, H, Z, D, vis } from '../canvas.ts';
 import { pen, line, INK, poly, box } from './primitives.js';
 import { ART } from './art.js';
 import { OUTFITS } from './outfits.js';
@@ -70,10 +70,10 @@ import {
   VENDING,
   VIRUS,
   WRECKER,
-} from '../data/foes.js';
-import { ELITE, LETTERS, ROLL } from '../data/days.js';
-import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, WEAP } from '../data/weapons.js';
-import { FIND, MATERIALS } from '../data/materials.js';
+} from '../data/foes.ts';
+import { ELITE, LETTERS, ROLL } from '../data/days.ts';
+import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, WEAP } from '../data/weapons.ts';
+import { FIND, MATERIALS } from '../data/materials.ts';
 import { variantOf, weaponLevel } from '../game/variants.js';
 import {
   hasGoldenShots,
@@ -85,9 +85,9 @@ import {
 } from '../game/looks.js';
 import { RING_HALF, ringGaps } from '../game/overload.js';
 import { isDazzling, mugReach } from '../game/specials.js';
-import { texts } from '../i18n.js';
-import { S } from '../save.js';
-import { game, outsideRun, rangeFactor } from '../state.js';
+import { texts } from '../i18n.ts';
+import { S } from '../save.ts';
+import { game, outsideRun, rangeFactor } from '../state.ts';
 import {
   BAY,
   BELT,
@@ -122,7 +122,7 @@ import { teeAngles } from '../game/executive-bosses.js';
 import { drawPromotion } from './promotion.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
 import { LADLE, SKID, SURF, trayAt } from '../game/canteen.js';
-import { GOLD, LOOKS } from '../data/looks.js';
+import { GOLD, LOOKS } from '../data/looks.ts';
 import { companionWaits } from '../game/companion.js';
 import { cloudSpot } from '../game/colleagues.js';
 import { jetAngle } from '../game/office-bosses.js';

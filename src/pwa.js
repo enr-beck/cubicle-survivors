@@ -1,6 +1,6 @@
 /* Installable app: registers the service worker, looks for new versions and points them out. */
-import { $ } from './util.js';
-import { game } from './state.js';
+import { $ } from './util.ts';
+import { game } from './state.ts';
 import { showUpdate } from './ui/screens.js';
 
 /* How often an open game checks, in milliseconds */

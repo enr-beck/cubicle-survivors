@@ -1,5 +1,5 @@
 /* All figures and objects as [width, height, drawing function]. Origin at the feet, drawn upwards. */
-import { TAU, PI, sin, cos } from '../util.js';
+import { TAU, PI, sin, cos } from '../util.ts';
 import {
   INK,
   box,
@@ -8524,7 +8524,7 @@ export const ART = {
     },
   ],
   /* Pink, so that nobody takes them for the yellow sticky notes among the enemies */
-  /* Materials, see src/data/materials.js */
+  /* Materials, see src/data/materials.ts */
   clips: [
     50,
     46,

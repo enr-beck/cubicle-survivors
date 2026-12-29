@@ -1,7 +1,7 @@
 /* Movement of all figures. A drawing gets f, the swing of a step from -1 to 1. Everything else that moves
    (lifted feet, bags, hair, eyelids) reads the current pose from here, so new figures built from person(),
    legs() and eyes() move without extra work. */
-import { TAU, sin, cos, max, round } from '../util.js';
+import { TAU, sin, cos, max, round } from '../util.ts';
 
 /* Drawings per walking cycle of two steps. More look smoother but cost memory. */
 export const STEPS = 12;

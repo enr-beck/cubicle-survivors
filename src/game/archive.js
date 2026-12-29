@@ -1,9 +1,9 @@
 /* Basement archive: ceiling lamps with motion detectors and the attacks of the forgotten archivist. */
-import { TAU, PI, abs, cos, hypot, max, rnd, sin, floor, random } from '../util.js';
-import { ARCHIVIST } from '../data/foes.js';
-import { texts } from '../i18n.js';
+import { TAU, PI, abs, cos, hypot, max, rnd, sin, floor, random } from '../util.ts';
+import { ARCHIVIST } from '../data/foes.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
-import { game } from '../state.js';
+import { game } from '../state.ts';
 import { LAMPS } from './map.js';
 import { hit, hurt, near, shoot } from './combat.js';
 import { burst } from './debris.js';

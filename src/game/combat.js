@@ -1,7 +1,7 @@
 /* Finding, hitting and spawning enemies. */
 import { CLOSING } from './points.js';
-import { floor, rnd, max, random, TAU, PI, sin, cos, atan2, abs, pick, min } from '../util.js';
-import { field } from '../canvas.js';
+import { floor, rnd, max, random, TAU, PI, sin, cos, atan2, abs, pick, min } from '../util.ts';
+import { field } from '../canvas.ts';
 import {
   FOE,
   THEFT,
@@ -12,11 +12,11 @@ import {
   COMPANY_CAR,
   CONSULTANCY,
   AUDIT,
-} from '../data/foes.js';
-import { ACHIEVEMENTS } from '../data/career.js';
-import { MARATHON, PLACES, TRAINING } from '../data/days.js';
-import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.js';
-import { isUnlocked } from '../save.js';
+} from '../data/foes.ts';
+import { ACHIEVEMENTS } from '../data/career.ts';
+import { MARATHON, PLACES, TRAINING } from '../data/days.ts';
+import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.ts';
+import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.js';
 import {
   game,
@@ -29,8 +29,8 @@ import {
   pushFactor,
   hitPause,
   stressFactor,
-} from '../state.js';
-import { texts } from '../i18n.js';
+} from '../state.ts';
+import { texts } from '../i18n.ts';
 import { say, earn } from './messages.js';
 import { bossRole } from './schedule.js';
 import { baseHealth, recordDefeat } from './defeated.js';

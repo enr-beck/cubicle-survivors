@@ -1,9 +1,9 @@
 /* Fire alarm, power cut and birthday cake. */
-import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.js';
-import { EVENT } from '../data/days.js';
-import { texts } from '../i18n.js';
+import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.ts';
+import { EVENT } from '../data/days.ts';
+import { texts } from '../i18n.ts';
 import { sfx } from '../sound.js';
-import { game, mealFactor } from '../state.js';
+import { game, mealFactor } from '../state.ts';
 import { solid } from './map.js';
 import { bossAt } from './schedule.js';
 import { say, earn } from './messages.js';

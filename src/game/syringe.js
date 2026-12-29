@@ -1,8 +1,8 @@
 /* Syringe: every one flies to another enemy heals the player a little when it hits and makes drowsy. The vaccine of the jet injector
    splashes onto the neighbours. */
-import { PI, atan2, cos, hypot, max, min, sin } from '../util.js';
-import { SYRINGE } from '../data/weapons.js';
-import { game, sizeFactor } from '../state.js';
+import { PI, atan2, cos, hypot, max, min, sin } from '../util.ts';
+import { SYRINGE } from '../data/weapons.ts';
+import { game, sizeFactor } from '../state.ts';
 import { near, hit, shielded, txt } from './combat.js';
 import { burst } from './debris.js';
 import { afflict } from './status.js';

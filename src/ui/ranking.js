@@ -1,7 +1,7 @@
 /* Leaderboard of the daily shift: choosing a name, the best of the day and the own place. */
-import { $, floor, rnd } from '../util.js';
-import { texts, formatNumber, formatDate } from '../i18n.js';
-import { game } from '../state.js';
+import { $, floor, rnd } from '../util.ts';
+import { texts, formatNumber, formatDate } from '../i18n.ts';
+import { game } from '../state.ts';
 import { dailyShift, shiftDate } from '../game/shift.js';
 import { join, leave, loadBoard, memberName, service } from '../leaderboard.js';
 import { show } from './screens.js';

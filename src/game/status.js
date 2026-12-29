@@ -1,8 +1,8 @@
 /* Status effects of the enemies: seconds left in e.stuck, e.scalded and so on, see STATUS.
    The extra damage of matching weapons, critical hits and knockback are in hit() in combat.js. */
-import { TAU, max, rnd } from '../util.js';
-import { STATUS } from '../data/weapons.js';
-import { game } from '../state.js';
+import { TAU, max, rnd } from '../util.ts';
+import { STATUS } from '../data/weapons.ts';
+import { game } from '../state.ts';
 import { hit } from './combat.js';
 
 /* Guests of the queue pass everything on to its head, the status too */

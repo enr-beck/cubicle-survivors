@@ -1,7 +1,7 @@
 /* Pictures of achievements with a reward, under the ID of the achievement. Achievements that unlock
    a weapon show the weapon instead. All are 56 x 56, x from -28 to 28,
    y from -56 to 0. */
-import { TAU, PI } from '../util.js';
+import { TAU, PI } from '../util.ts';
 import { INK, box, poly, dot, line, curl, trace } from './primitives.js';
 
 export const BADGE_SIZE = 56;

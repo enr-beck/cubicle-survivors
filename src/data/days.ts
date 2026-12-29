@@ -1,7 +1,18 @@
 /* Daily schedule, bosses, floors, events and workdays. Their texts are in src/lang/. */
+import type {
+  AchievementId,
+  BossRole,
+  DayType,
+  EventId,
+  FoeId,
+  Place,
+  PlaceId,
+  StressLevel,
+  WeaponId,
+} from '../types.ts';
 
 /* Which enemies appear in which hour. The birthday colleague and the report have others standing in for them on some floors. */
-export const DAY = [
+export const DAY: FoeId[][] = [
   ['note'],
   ['note', 'note', 'mail'],
   ['note', 'note', 'mail', 'mail', 'binder', 'report'],
@@ -12,7 +23,11 @@ export const DAY = [
   ['cal', 'report', 'council', 'racer', 'phone', 'xls', 'consultant'],
   ['cal', 'binder', 'copier', 'micromanager', 'auditor', 'xls', 'council', 'birthday'],
 ];
-export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
+export const BOSSES: Partial<Record<number, BossRole>> = {
+  3: 'printer',
+  6: 'meeting',
+  8: 'manager',
+};
 /* Floors. money: pay, achievement: achievement for winning here, requires: achievement needed to unlock it,
    bosses: who stands in here for the bosses of the open-plan office,
    alternates: who comes instead of a boss on every other workday, see game.alternate,
@@ -20,7 +35,7 @@ export const BOSSES = { 3: 'printer', 6: 'meeting', 8: 'manager' };
    otherwise more enemies would only make the player stronger.
    foes: who appears here instead of an enemy of the open-plan office, and for what share. Whatever is missing up to 1 stays the original.
    Furniture is in src/game/map.js, the floor in src/graphics/render.js. */
-export const PLACES = {
+const places = {
   office: {
     money: 1,
     material: 'clips',
@@ -126,7 +141,7 @@ export const PLACES = {
     count: 1.48,
     achievement: 'executive',
     requires: 'archive',
-    /* the chairwoman brings the two others along, see BOARD in foes.js */
+    /* the chairwoman brings the two others along, see BOARD in foes.ts */
     bosses: { printer: 'shredder', meeting: 'golfcart', manager: 'ceo' },
     alternates: { printer: 'consultancy' },
     foes: {
@@ -165,8 +180,9 @@ export const PLACES = {
       copier: { charger: 1 },
     },
   },
-};
-export const EVENT = {
+} satisfies Record<string, Place>;
+export const PLACES: Record<keyof typeof places, Place> = places;
+export const EVENT: Record<EventId, { t: number }> = {
   fire: { t: 12 },
   dark: { t: 14 },
   cake: {
@@ -178,7 +194,7 @@ export const EVENT = {
    never draws them. weapons: slots for weapons, at most those of the character,
    crowd: how many enemies come, in reinforcements and waves. Like count in PLACES it does not change the experience
    they bring together, only xp does. */
-export const DAY_TYPES = [
+export const DAY_TYPES: DayType[] = [
   { hp: 1, dm: 1, count: 1, v: 1, money: 1 },
   {
     hp: 1.18,
@@ -206,7 +222,7 @@ export const REGULAR_DAYS = DAY_TYPES.filter((o) => !o.requires).length;
    extra: who joins the boss at which hour, elite: seconds between two elite enemies, see ELITE,
    ring: share of their health below which bosses send out rings of letters, see LETTERS,
    rush: factor for the pause between two waves. */
-export const STRESS = [
+export const STRESS: StressLevel[] = [
   { k: 'coffee' },
   { k: 'pressure' },
   { k: 'chair' },
@@ -223,7 +239,13 @@ export const STRESS_RISE = { dm: 0.2, hp: 0.1 };
 /* Elite enemies: hp and dm: factors for health and damage, size: factor for how big they are,
    reach: enemies this close to them hurry,
    never: whose behaviour does not suit it */
-export const ELITE = { hp: 8, dm: 2, size: 1.35, reach: 170, never: ['thief', 'copier'] };
+export const ELITE = {
+  hp: 8,
+  dm: 2,
+  size: 1.35,
+  reach: 170,
+  never: ['thief', 'copier'] as FoeId[],
+};
 /* Ring of dismissal letters: every so many seconds, warn: announcement before, n: letters if there were no gaps,
    gaps: how many, wide: letters missing in each, v: speed, dm: damage */
 export const LETTERS = { every: 4.5, warn: 1, n: 30, gaps: 3, wide: 4, v: 170, dm: 16 };
@@ -244,7 +266,7 @@ export const ROLL = {
     archive: 0.9,
     executive: 1.18,
     carpark: 1.18,
-  },
+  } satisfies Record<PlaceId, number>,
 };
 /* Boss marathon: only bosses, one after the other, first those of 12:00, then 15:00, then 17:00.
    Each fights on its own floor. Workday and stress don't apply.
@@ -253,7 +275,7 @@ export const ROLL = {
    rise: how much more damage the player takes with every boss defeated, as a share,
    pause: seconds between two bosses, lift: the lift changes the floor this many seconds before the next one. */
 export const MARATHON = {
-  requires: 'manager',
+  requires: 'manager' as AchievementId,
   money: 0.6,
   start: 15,
   xp: 25,
@@ -264,4 +286,4 @@ export const MARATHON = {
 };
 /* Training period: enemies take less by this share, for each weapon named here that is still locked.
    Without it, the first runs without the office chair and mass email would be much harder. */
-export const TRAINING = { relief: 0.2, weapons: ['chair', 'mail'] };
+export const TRAINING = { relief: 0.2, weapons: ['chair', 'mail'] as WeaponId[] };
