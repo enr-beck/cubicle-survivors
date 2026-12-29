@@ -8,7 +8,7 @@ A survivors game, because it runs in the browser without a server, works with ke
 ## Difficulty
 Every floor should be harder than the one before, so that the upper ones really need upgrades (Enrico, 2026-12-26). The targets are for the smart bot on a normal day without shop purchases. After every change to enemies, weapons or events, it is measured again. New weapons are matched to the strength of the existing ones.
 
-Current win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
+The newest win rates, 640 runs each with version 0.1.164, are under [Even levels, measured](#even-levels-measured). Win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
 
 | Open-plan office | Server room | Canteen | Mail room | Archive | Executive floor | Car park |
 |---|---|---|---|---|---|---|
@@ -317,6 +317,24 @@ They challenge saves with all upgrades again, without weakening the upgrades (En
 - **Daily shift:** always without stress. A first win there opens level 1, like it opens floors, but no further level. Performance targets stay the same.
 
 ### Even levels, measured
+Enrico asked to adjust the difficulty of the levels (2026-12-29). They stay the same on every floor, only the floors and the rings of letters changed. Smart bot, clerk, stapler, all upgrades and end of quarter with stress, tier III at levels 8 and 10, version 0.1.164, 640 runs each (standard error up to 2 percentage points). In brackets the targets, those of level 10 are an assumption by Claude (half of level 8):
+
+| Place | No stress | Stress 5 | Stress 8 | Stress 10 |
+|---|---|---|---|---|
+| Open-plan office | 45.2% (50%) | 49.7% (50%) | 29.8% (25%) | 18.3% (12 to 13%) |
+| Server room | 41.6% (40%) | 38.6% (40%) | 16.2% (20%) | 8.0% (10%) |
+| Canteen | 28.4% (30%) | 34.2% (30%) | 13.8% (15%) | 5.9% (7 to 8%) |
+| Mail room | 28.1% (25%) | 27.5% (25%) | 12.2% (12 to 13%) | 6.6% (6 to 7%) |
+| Archive | 25.6% (24%) | 17.0% (24%) | 5.5% (12%) | 3.4% (6%) |
+| Executive floor | 19.2% (20 to 25%) | 19.5% (20 to 25%) | 8.8% (10 to 13%) | 4.7% (5 to 7%) |
+| Car park | 15.5% (18%) | 17.0% (18%) | 7.8% (9%) | 3.4% (4 to 5%) |
+
+- **Archive:** The second boss made it unfair: two rolling shelves sent walls with different gaps at the same time, or walls met the bars and the deadline of the data protection officer. Now whoever comes later attacks differently until the way is clear, a check watches over it. Its enemies also have 10% less health (`foeHp` in `ROLL`).
+- **Server room:** enemies have 8% less health. With 15% less, the bot won 47% at level 5.
+- **Rings of letters:** 10 instead of 16 damage (`LETTERS`). Without any rings, the bot won 16 of 192 runs in the archive at level 8, with them 8 of 199. Elite enemies made no difference (12 of 192 with, 12 of 199 without).
+- **What is left:** the archive is still too hard at levels 5 and 8, and the open-plan office is easier than its target from level 8 on. Easier rings help every floor, the office too. The open-plan office without stress stays below its target, as before.
+
+#### Before the adjustment
 Smart bot, clerk, stapler, all upgrades, end of quarter, tier III at levels 8 and 10, version 0.1.163, 640 runs each on 2026-12-28 (standard error up to 2 percentage points). In brackets the targets for levels 5 and 8 chosen by Enrico. Half of level 8 for level 10 is an assumption by Claude:
 
 | Place | Stress 5 | Stress 8 | Stress 10 |
@@ -744,7 +762,7 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Archive:** Three staggered rows of shelves per 460 pixels leave aisles of about 110 pixels, every third row of the map is a reading room without shelves. It pays twice as much as the open-plan office and opens with a win in the mail room. It appears in about 10% of the daily shifts, and every normal enemy has a counterpart with the same values. Details are in [phase 004](phase-004-archive.md).
 - **Light in the archive:** It is always bright around the player, further away enemies remain visible as outlines with glowing eyes. Ceiling lamps switch on for the player, the paper clip thief, the copier, the four colleagues and bosses, never for ordinary enemies. The darkness changes no rule, looks the same with every effects setting, and all warnings are drawn on top of it (`src/graphics/gloom.ts`).
 - **Enemies in narrow aisles:** They walk all the way past a shelf (`narrow` in `src/game/map.ts`). Otherwise they turned back too early, and 20 of 144 never reached a player who stood still. With the current shelves it is 5 of 144. In the server room it is still 22 of 144, because the change would make that floor harder.
-- **Rolling shelf:** Replaces the printer. Two shelf walls come one after the other from both sides, with the gap once above and once below the middle. The gap always overlaps the player's aisle, so no shelf blocks the way to it, and the time between the walls is enough for the slowest character while slowed down.
+- **Rolling shelf:** Replaces the printer. Two shelf walls come one after the other from both sides, with the gap once above and once below the middle. The gap always overlaps the player's aisle, so no shelf blocks the way to it, and the time between the walls is enough for the slowest character while slowed down. With a second boss because of stress, walls never come together with other walls, bars or the deadline.
 - **Data protection officer:** Replaces the meeting. Black bars hurt whoever touches them for three seconds. During the deletion deadline only the green circle is safe. It lies in the player's aisle with nothing in the way, if possible on the side facing away from the boss, who stands still meanwhile, and only comes once the last bar is gone. A dodge roll at the right moment also saves you, as with every other attack.
 - **Forgotten archivist:** Index cards fly out and come back, shelves fall across the aisle so that the way out is along it, and during "Lights out" only the real lantern swings and can be hit.
 - **Where new floors go:** wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
