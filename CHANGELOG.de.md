@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.170] - 2026-12-29 22:58 UTC - Fortschritt auf den Karten
+
+### Neu
+- Im Personalbüro zeigt die Karte jeder Figur, was du mit ihr geschafft hast: die höchste gewonnene Stressstufe, die überstandenen Arbeitstage und die Stufe ihrer Waffe.
+- Die Karten der Stockwerke zeigen, wie weit du den Stress dort freigeschaltet hast.
+
 ## [0.1.168] - 2026-12-29 19:02 UTC - Spielstand mitnehmen
 
 ### Neu

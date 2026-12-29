@@ -342,6 +342,12 @@ export interface ShiftResult {
   run: { t: number; k: number; won: boolean; n: number };
 }
 
+/* What a character has won outside the daily shift: highest stress level and the different workdays */
+export interface Wins {
+  stress: number;
+  days: number[];
+}
+
 /* The save, see loadCareer in src/save.ts */
 export interface Career {
   money: number;
@@ -352,6 +358,7 @@ export interface Career {
   maxDay: number;
   achievements: AchievementId[];
   winners: CharacterId[];
+  wins: Partial<Record<CharacterId, Wins>>;
   place: PlaceId;
   stress: number;
   maxStress: Partial<Record<PlaceId, number>>;

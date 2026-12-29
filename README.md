@@ -73,6 +73,7 @@ Controls:
 - Pause screen with the current values of the character, every weapon and every piece of gear, and where they come from
 - Statistics with runs and wins per floor, workday, stress level, character and upgrades bought, stored only on your own device
 - Overview of all enemies per floor with their values and how often you defeated them, unknown ones stay a shadow
+- Progress per character on the cards in the HR office: highest stress level won, workdays survived and weapon tier. The cards of the floors show the stress level unlocked there
 - Large portraits of the characters in the HR office, also in the bought outfit, and of each boss when it appears
 - Progress bar that shows when the bosses appear
 - Boss marathon: all twenty-nine bosses one after the other, each on its own floor

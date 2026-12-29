@@ -75,6 +75,8 @@ const fr: Texts = {
     tabShop: 'Boutique',
     tabAchievements: 'Succès',
     whoWorks: 'Qui travaille aujourd’hui ?',
+    whoWorksHint:
+      'Le stress et les journées sur les cartes montrent ce que tu as réussi avec ce personnage, hors service du jour. Ils se débloquent pour tout le monde à la fois.',
     whereWork: 'Où travaille-t-on ?',
     whichDay: 'Quel genre de journée ce sera ?',
     outfitTitle: 'Que vas-tu porter ?',
@@ -256,6 +258,10 @@ const fr: Texts = {
   },
   office: {
     today: (choice) => 'Aujourd’hui : ' + choice,
+    /* what has been achieved with a character, on its card */
+    progress: { stress: 'Stress', days: 'Journées', tier: 'Rang de l’arme' },
+    /* highest stress level that can be chosen, on the card of a floor */
+    stressUnlocked: 'Stress débloqué',
     onDuty: 'En poste aujourd’hui',
     choose: 'Choisir',
     needsAchievement: (name) => 'Obtiens d’abord le succès « ' + name + ' ».',

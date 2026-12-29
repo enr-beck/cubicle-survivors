@@ -341,6 +341,9 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
         S.achievements = achievements as AchievementId[];
         S.owned = characters as CharacterId[];
         for (const k of upgrades as UpgradeId[]) S.upgrades[k] = 1;
+        /* a card with everything achieved */
+        S.wins = { hero: { stress: 10, days: [0, 1, 2, 3, 4] } };
+        S.tiers = { stapler: 3 };
         /* every character, floor, workday and group of upgrades in the statistics */
         S.rounds = Array.from({ length: 500 }, (_, i) => ({
           character: characters![i % characters!.length] as CharacterId,
@@ -373,6 +376,10 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#variant-none'));
     await expect(page.locator('#variant-none')).toHaveAttribute('aria-pressed', 'true');
     await readable('#materials', texts.materials.goldstamp);
+    await page.evaluate(() => {
+      window.test.S.tiers = {};
+      window.test.office();
+    });
     /* Tier: too little material, then all tiers one after the other */
     await readable('#tier', texts.tiers.none);
     await expect(page.locator('#buyTier')).toBeDisabled();

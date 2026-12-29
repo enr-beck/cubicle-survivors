@@ -122,6 +122,7 @@ const SAVE: Career = {
     'team',
   ],
   winners: ['hero', 'intern'],
+  wins: { hero: { stress: 2, days: [0, 1] } },
   place: 'server',
   looks: { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '', title: '' },
   variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
@@ -3425,6 +3426,70 @@ const CHECKS = {
       { k: 0, rounds: 1, wins: 0 },
       { k: 1, rounds: 1, wins: 1 },
     ]);
+  },
+  'Characters: the cards show the highest stress won, the different workdays and the weapon tier'() {
+    Object.assign(test.S, { rounds: [], wins: {}, owned: ['hero', 'intern'], tiers: {} });
+    const play = (win: boolean, day: number, stress: number, shift?: Shift | null) => {
+      const p = startAs('intern', { day, stress, maxStress: { office: 10 } }, shift);
+      if (!win) p.hp = 0;
+      test.finish(win);
+    };
+    play(true, 1, 4);
+    play(true, 1, 2);
+    play(true, 0, 0);
+    /* neither losses nor the daily shift count */
+    play(false, 2, 9);
+    play(true, 0, 0, test.dailyShift(new Date(2026, 11, 26)));
+    assert.deepStrictEqual(test.S.wins, { intern: { stress: 4, days: [1, 0] } });
+    test.S.tiers = { [CAREER.CHARACTERS.intern.w]: 2 };
+    test.office();
+    const cards = document.getElementById('people')!.innerHTML.split('<button').slice(1),
+      values = (k: CharacterId) =>
+        Array.from(
+          cards.find((card) => card.includes(`id="character-${k}"`))!.matchAll(/<dd>(.*?)<\/dd>/g),
+          (m) => m[1],
+        );
+    assert.deepStrictEqual(values('intern'), ['4/10', '2/5', '2/3']);
+    assert.deepStrictEqual(values('hero'), ['0/10', '0/5', '0/3']);
+    assert.deepStrictEqual(values('it'), [], 'locked');
+  },
+  'Stress: the card of an unlocked floor shows how far it is unlocked there'() {
+    const { office, server } = DAYS.PLACES;
+    Object.assign(test.S, { achievements: [office.achievement], maxStress: { office: 4 } });
+    const values = () => {
+      test.office();
+      return document
+        .getElementById('places')!
+        .innerHTML.split('<button')
+        .slice(1, 4)
+        .map((card) => card.match(/<dd>(.*?)<\/dd>/)?.[1]);
+    };
+    assert.deepStrictEqual(values(), ['4/10', '0/10', undefined]);
+    /* the first win brings level 1 */
+    test.S.achievements.push(server.achievement);
+    assert.deepStrictEqual(values(), ['4/10', '1/10', '0/10']);
+  },
+  'Characters: what they have won survives loading, broken values do not'() {
+    const load = (career: object) =>
+        loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, rounds: [], ...career }) }).wins,
+      hero = { stress: 3, days: [0, 4] };
+    assert.deepStrictEqual(load({ wins: { hero } }), { hero });
+    assert.deepStrictEqual(
+      load({
+        wins: { hero: { stress: 'x', days: [2, 9, 'y'] }, it: null, intern: { days: 5 }, x: hero },
+      }),
+      { hero: { stress: 0, days: [2] } },
+    );
+    for (const wins of [undefined, null, 5, 'abc']) assert.deepStrictEqual(load({ wins }), {});
+    /* wins that only the statistics know */
+    const run = { character: 'it', place: 'office', day: 2, stress: 5, won: true };
+    assert.deepStrictEqual(
+      load({
+        wins: {},
+        rounds: [run, { ...run, day: 1, won: false }, { ...run, day: 0, daily: true }],
+      }),
+      { it: { stress: 5, days: [2] } },
+    );
   },
   'Statistics: quitting counts as a loss, but not shortly after the start'() {
     test.S.rounds = [];
