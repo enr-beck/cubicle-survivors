@@ -238,10 +238,10 @@ export const ROLL = {
   every: 6,
   foeHp: {
     office: 1.18,
-    server: 1,
+    server: 0.85,
     canteen: 1.18,
     mailroom: 1.18,
-    archive: 1,
+    archive: 0.9,
     executive: 1.18,
     carpark: 1.18,
   },
