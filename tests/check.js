@@ -6419,6 +6419,28 @@ const CHECKS = {
     assert.deepStrictEqual([game.walls, game.bad], [[], []]);
     assert(test.S.achievements.includes('rollshelf'));
   },
+  'Archive bosses: walls, bars and deadline of two bosses at once never overlap, but all of them still come'() {
+    for (const [first, second] of [
+      ['rollshelf', 'rollshelf'],
+      ['rollshelf', 'privacy'],
+      ['privacy', 'rollshelf'],
+    ]) {
+      const { p, boss } = fight(first, 'archive'),
+        other = spawn(second, 500, 100),
+        seen = { walls: 0, bars: 0, deadline: 0 };
+      for (let i = 0; i < 30 * 90; i++) {
+        Object.assign(p, { inv: 1e9, hp: p.mh });
+        for (const e of [boss, other]) e.hp = e.mh;
+        step();
+        /* a shelf sends its two walls from both sides, more than two are from two shelves */
+        assert(game.walls.length <= 2, 'one pair of walls');
+        assert(!game.walls.length || (!game.bars.length && !game.deadline), 'walls alone');
+        for (const k in seen) if (k === 'deadline' ? game.deadline : game[k].length) seen[k]++;
+      }
+      assert(seen.walls > 0, first + second);
+      if (first !== second) assert(seen.bars > 0 && seen.deadline > 0, first + second);
+    }
+  },
   'Giant moth: it eats the light first, swoops along the lines shown, and then the light comes back'() {
     const { swoop, fade } = MOTH,
       { p, boss } = fight('moth', 'archive');

@@ -248,7 +248,7 @@ export const ELITE = {
 };
 /* Ring of dismissal letters: every so many seconds, warn: announcement before, n: letters if there were no gaps,
    gaps: how many, wide: letters missing in each, v: speed, dm: damage */
-export const LETTERS = { every: 4.5, warn: 1, n: 30, gaps: 3, wide: 4, v: 170, dm: 16 };
+export const LETTERS = { every: 4.5, warn: 1, n: 30, gaps: 3, wide: 4, v: 170, dm: 10 };
 /* Extra pay per stress level */
 export const STRESS_PAY = 0.1;
 /* Dodge roll: distance in pixels, duration and recharge time in seconds, recharging runs from the start of the roll.
@@ -260,10 +260,10 @@ export const ROLL = {
   every: 6,
   foeHp: {
     office: 1.18,
-    server: 1,
+    server: 0.92,
     canteen: 1.18,
     mailroom: 1.18,
-    archive: 1,
+    archive: 0.9,
     executive: 1.18,
     carpark: 1.18,
   } satisfies Record<PlaceId, number>,

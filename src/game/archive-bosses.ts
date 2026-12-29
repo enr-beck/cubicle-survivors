@@ -72,6 +72,14 @@ function updateWalls(dt: number) {
   game.walls = game.walls.filter((q) => q.left > 0);
 }
 
+/* With stress there can be a second shelf or the officer. Walls with different gaps, or walls together with bars or
+   the deadline, could leave no way out, so whoever comes later attacks differently in the meantime. */
+const wallsClear = () =>
+  !game.walls.length &&
+  !game.bars.length &&
+  !game.deadline &&
+  !game.foes.some((e) => (e.walls || 0) > 0 || (e.bars || 0) > 0);
+
 /* a is the direction to the player. Returns false while it stands still. */
 export function rollshelfAttack(e: Foe, a: number, dt: number) {
   const { wall, fan } = ROLLSHELF;
@@ -84,8 +92,8 @@ export function rollshelfAttack(e: Foe, a: number, dt: number) {
     e.up! *= -1;
   }
   if (e.act > 0) return !((e.walls || 0) > 0);
-  e.n++;
-  if (e.n % 3 === 1) {
+  if (e.n % 3 === 0 && wallsClear()) {
+    e.n++;
     e.walls = wall.count;
     e.next = 0;
     e.from = random() < 0.5 ? -1 : 1;
@@ -94,6 +102,8 @@ export function rollshelfAttack(e: Foe, a: number, dt: number) {
     talk(e, texts.rollshelfTalk);
     return false;
   }
+  /* walls that have to wait are due next time */
+  if (e.n % 3) e.n++;
   for (let i = 0; i < fan.n; i++)
     shoot('file', e.x, e.y, a + (i - (fan.n - 1) / 2) * fan.spread, fan.v, fan.dm);
   sfx('cards');
@@ -215,6 +225,11 @@ export function privacyAttack(e: Foe, dt: number) {
     });
   }
   if (e.act > 0) return !((e.bars || 0) > 0 || game.deadline);
+  /* bars and deadline wait for the walls of a shelf, see wallsClear */
+  if (game.walls.length || game.foes.some((o) => (o.walls || 0) > 0)) {
+    e.act = 0.3;
+    return true;
+  }
   if (++e.n % 2) {
     e.bars = bar.count;
     e.next = 0;
