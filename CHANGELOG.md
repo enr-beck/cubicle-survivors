@@ -4,6 +4,17 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.163] - 2026-12-29 00:53 UTC - Even stress levels up to 10
+
+### Added
+- Stress levels 9 and 10. Level 10 brings twice as many waves of enemies. ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
+
+### Changed
+- Every stress level now raises the same values by the same amount, on every floor: enemies deal 20% more damage and all but bosses can take 10% more. ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
+- Only four levels bring something special as well: two bosses at once (4), elite enemies (6), dismissals in every direction (8) and more waves (10). ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
+- Stress no longer reduces healing or slows down the dodge roll. ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
+- The nightly run also measures stress 10 (for development). ([#160](https://github.com/enr-beck/cubicle-survivors/pull/160))
+
 ## [0.1.162] - 2026-12-29 00:29 UTC - New cap in the intro
 
 ### Changed

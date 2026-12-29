@@ -1,6 +1,6 @@
 /* State of the current run and values calculated from it. */
 import { random, ceil, min } from './util.js';
-import { DAY_TYPES, STRESS } from './data/days.js';
+import { DAY_TYPES, STRESS, STRESS_RISE } from './data/days.js';
 import { CHARACTERS, SLOTS, UPGRADES, LOW_HEALTH, EXTRA_CARD, UNUSED_PAY } from './data/career.js';
 import { EXTRAS, PASS, GEAR_TOP } from './data/weapons.js';
 import { upgradeLevel } from './save.js';
@@ -281,16 +281,11 @@ export const fromGear = (field, gear = game.p.p) =>
 const roundUp = (field, n) => (field === 'shots' ? ceil(n) : n);
 const gearFactor = (field) => 1 + fromGear(field) / 100;
 
-/* A value of a drawback that can differ from floor to floor, see STRESS */
-export const onFloor = (n, place) => n[place] ?? n;
-/* Combined factor of all drawbacks up to the current stress level */
-export const stressFactor = (field) =>
-  STRESS.slice(0, game.stress).reduce((n, o) => n * onFloor(o[field] ?? 1, game.place), 1);
-/* What is left of n points of healing. Bonuses in the sidebar don't include it. */
-/* The value of a drawback that is not a factor, undefined if the stress is too low for it */
+/* Factor for the damage (dm) or health (hp) of enemies at a stress level, by default that of the run */
+export const stressFactor = (field, level = game.stress) => 1 + level * STRESS_RISE[field];
+/* What a special stress level brings, undefined if the stress is too low for it */
 export const stressValue = (field) =>
   STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
-export const healed = (n) => n * stressFactor('heal');
 
 /* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
 /* Values without any bonus: speed, healing per second, pickup range, seconds without damage after a hit

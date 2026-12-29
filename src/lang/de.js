@@ -96,7 +96,7 @@ export default {
     lessStress: 'Weniger Stress',
     moreStress: 'Mehr Stress',
     stressHint:
-      'Jede Stufe behält die Nachteile der vorigen. Ein Sieg öffnet die nächste, in jedem Stockwerk einzeln.',
+      'Jede Stufe macht Gegner gleich viel stärker. Manche bringen noch etwas Besonderes, das bleibt. Ein Sieg öffnet die nächste, in jedem Stockwerk einzeln.',
     goalTitle: 'Zielvereinbarung',
     packing: 'Packliste',
     choosePacking: 'Waffen auswählen',
@@ -878,19 +878,18 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       n === 1
         ? 'Gewinne zuerst in diesem Stockwerk.'
         : 'Gewinne hier zuerst mit Stress ' + (n - 1) + '.',
-    status: (n, drawbacks) => 'Stress ' + n + ': ' + drawbacks.join(' '),
+    status: (n, drawbacks) => 'Stress ' + n + ': ' + drawbacks,
+    rise: (dm, hp) =>
+      'Gegner machen ' + dm + ' % mehr Schaden, und außer Bossen halten sie ' + hp + ' % mehr aus.',
     levels: {
-      coffee: { name: 'Kaffee ist alle', text: (n) => n + ' % weniger Heilung.' },
-      pressure: { name: 'Druck von oben', text: (n) => 'Gegner machen ' + n + ' % mehr Schaden.' },
-      chair: { name: 'Stuhl klemmt', text: (n) => 'Die Rolle lädt ' + n + ' % länger.' },
+      coffee: { name: 'Kaffee ist alle' },
+      pressure: { name: 'Druck von oben' },
+      chair: { name: 'Stuhl klemmt' },
       double: {
         name: 'Doppelt besetzt',
         text: (hours) => 'Zwei Bosse auf einmal (' + hours + ').',
       },
-      crunch: {
-        name: 'Hochsaison',
-        text: (n) => 'Gegner halten ' + n + ' % mehr aus, Bosse nicht.',
-      },
+      crunch: { name: 'Hochsaison' },
       overachiever: {
         name: 'Streber',
         text: (n) =>
@@ -898,22 +897,15 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
           n +
           ' Sekunden kommt ein zäher Gegner mit goldenem Rand. Er treibt andere an und hinterlässt Material.',
       },
-      hectic: {
-        name: 'So ein Tag',
-        text: (n, dm) =>
-          (n === 2 ? 'Doppelt' : n + '-mal') +
-          ' so viele Gegnerwellen, und Gegner machen ' +
-          dm +
-          ' % mehr Schaden.',
-      },
+      vacation: { name: 'Urlaubssperre' },
       warning: {
         name: 'Letzte Abmahnung',
-        text: (n, dm) =>
-          'Unter ' +
-          n +
-          ' % Leben verschicken Bosse Kündigungen in alle Richtungen. Gegner machen ' +
-          dm +
-          ' % mehr Schaden.',
+        text: (n) => 'Unter ' + n + ' % Leben verschicken Bosse Kündigungen in alle Richtungen.',
+      },
+      burnout: { name: 'Kurz vorm Burnout' },
+      hectic: {
+        name: 'So ein Tag',
+        text: (n) => (n === 2 ? 'Doppelt' : n + '-mal') + ' so viele Gegnerwellen.',
       },
     },
   },

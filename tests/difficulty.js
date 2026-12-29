@@ -8,8 +8,8 @@ import { PLACES } from '../src/data/days.js';
 import en from '../src/lang/en.js';
 import { TARGETS } from './targets.js';
 
-/* From this many standard errors on, a floor counts as too easy or too hard. With 21 measurements, chance alone
-   is reported about every eighteenth night. */
+/* From this many standard errors on, a floor counts as too easy or too hard. With 28 measurements, chance alone
+   is reported about every thirteenth night. */
 const CLEAR = 3;
 
 /* The verdict for one floor: win rate and standard error in percent, and what is wrong with it, if anything */

@@ -1,6 +1,7 @@
 /* Share of runs the smart bot should win on each floor in percent, from and to: office clerk, all weapons.
    options are passed on to tests/simulation.js. Decided by Enrico, see "Difficulty" and "Stress levels"
-   in planning/decisions.md: stress 5 with all upgrades like a normal day without purchases, stress 8 half of that. */
+   in planning/decisions.md: stress 5 with all upgrades like a normal day without purchases, stress 8 half of that. Stress 10 half of
+   stress 8 is an assumption by Claude. */
 export const TARGETS = [
   {
     stress: 0,
@@ -42,6 +43,20 @@ export const TARGETS = [
       archive: [12, 12],
       executive: [10, 13],
       carpark: [9, 9],
+    },
+  },
+  {
+    stress: 10,
+    about: 'Stress 10, end of quarter, all upgrades, starting weapon at tier III',
+    options: '--stress 10 --day 2 --upgrades all --tier 3',
+    places: {
+      office: [12, 13],
+      server: [10, 10],
+      canteen: [7, 8],
+      mailroom: [6, 7],
+      archive: [6, 6],
+      executive: [5, 7],
+      carpark: [4, 5],
     },
   },
 ];

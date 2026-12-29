@@ -2,7 +2,7 @@
 import { max, min, clock } from '../util.js';
 import { PLACES, STRESS } from '../data/days.js';
 import { S } from '../save.js';
-import { game, onFloor } from '../state.js';
+import { game, stressFactor } from '../state.js';
 import { texts } from '../i18n.js';
 
 /* Highest unlocked level on a floor. The first win there, which brings its achievement, unlocks level 1. */
@@ -18,12 +18,8 @@ export function raiseStress() {
     S.maxStress[game.place] = min(STRESS.length, game.stress + 1);
 }
 
-/* The numbers each drawback shows, calculated from STRESS */
+/* The numbers in the text of a special level, calculated from STRESS */
 const VALUES = {
-  heal: (n) => Math.round((1 - n) * 100),
-  dm: (n) => Math.round((n - 1) * 100),
-  hp: (n) => Math.round((n - 1) * 100),
-  roll: (n) => Math.round((n - 1) * 100),
   elite: (n) => n,
   rush: (n) => 1 / n,
   ring: (n) => n * 100,
@@ -32,17 +28,26 @@ const VALUES = {
       .map((m) => clock(m * 60))
       .join(', '),
 };
-export function drawback(level, place = S.place) {
+const percent = (field, level) => Math.round((stressFactor(field, level) - 1) * 100);
+/* What all levels up to this one raise together */
+const risen = (level) => texts.stress.rise(percent('dm', level), percent('hp', level));
+/* What a level brings on top, empty for ordinary ones */
+function special(level) {
   const { k, ...values } = STRESS[level - 1],
-    numbers = Object.entries(values).map(([field, n]) => VALUES[field](onFloor(n, place)));
-  return texts.stress.levels[k].text(...numbers);
+    { text } = texts.stress.levels[k];
+  return text ? text(...Object.entries(values).map(([field, n]) => VALUES[field](n))) : '';
 }
+const sentences = (...parts) => parts.filter(Boolean).join(' ');
+export const drawback = (level) => sentences(risen(level), special(level));
 
 /* All drawbacks of the current run for the pause screen, empty without stress */
 export const stressStatus = () =>
   game.stress
     ? texts.stress.status(
         game.stress,
-        STRESS.slice(0, game.stress).map((_, i) => drawback(i + 1, game.place)),
+        sentences(
+          risen(game.stress),
+          ...STRESS.slice(0, game.stress).map((_, i) => special(i + 1)),
+        ),
       )
     : '';

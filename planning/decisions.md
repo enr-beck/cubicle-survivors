@@ -304,13 +304,37 @@ Measured on 2026-12-27 with the smart bot and the office clerk in the open-plan 
 They challenge saves with all upgrades again, without weakening the upgrades (Enrico, 2026-12-26). Names and values are suggestions by Claude and stand in `STRESS` in `src/data/days.js`.
 
 - **Name:** not "overtime", that already means playing on after the win.
-- **Drawbacks add up:** 1 half the healing, 2 enemies deal 43 to 75% more damage depending on the floor, 3 the dodge roll takes 50% longer to recharge, 4 a second boss at 12, 3 and 5 o'clock, 5 enemies have 50% more health, 6 an elite enemy every minute that makes others around it hurry, 7 twice as many waves of enemies and 15 to 50% more damage depending on the floor, 8 bosses below 75% health send out rings of letters and enemies deal another 10% more damage. Bosses keep their full thousands.
+- **Even levels plus a few special ones** (Enrico, 2026-12-28): he did not like that every level had an effect of its own. Every level now adds 20% enemy damage and 10% health of all enemies but bosses, counted from the value without stress and the same on every floor (`STRESS_RISE`). Which values rise and how much is a suggestion by Claude.
+- **Special levels** stay from then on: 4 a second boss at 12, 3 and 5 o'clock, 6 an elite enemy every minute that makes others around it hurry, 8 bosses below 75% health send out rings of letters, 10 twice as many waves of enemies. Which ones is a suggestion by Claude.
+- **Ten levels** instead of eight (Enrico asked on 2026-12-28 whether that is possible). "Burnout? Never heard of it" still needs level 8.
+- **Gone:** half the healing, the longer recharge of the dodge roll and damage that differed from floor to floor.
+- **Texts:** a level names the sum of all levels up to it and what it brings itself. The pause screen lists the sum once and everything special so far.
 - **Second boss:** the noon boss once more at 12, the noon boss next to the 3 o'clock boss at 3, the 3 o'clock boss next to the final boss at 5. Only the final boss ends the day. The roles come from `PLACES`, so new floors need nothing extra.
 - **Unlocking:** per floor. The first win there opens level 1, a win at the highest open level the next one, on any workday. Floor achievements count as the first win.
 - **Pay:** 10% more per level, multiplied with floor and workday. Deliberately little, so buying all upgrades does not become much faster.
 - **On the title screen:** a bar of its own with minus and plus instead of a fifth card (Enrico, 2026-12-27). It shows level, newest drawback, pay and one box per level, locked ones are faint. The middle leads to all levels in the HR office. The bar appears once any level is unlocked. On phones the introduction then disappears, so that "Clock in" stays in view.
 - **Sidebar:** shows bonuses without stress, just as the workday does not count there. The drawbacks are on the pause screen.
 - **Daily shift:** always without stress. A first win there opens level 1, like it opens floors, but no further level. Performance targets stay the same.
+
+### Even levels, measured
+Smart bot, clerk, stapler, all upgrades, end of quarter, tier III at levels 8 and 10, version 0.1.163, 640 runs each on 2026-12-28 (standard error up to 2 percentage points). In brackets the targets for levels 5 and 8 chosen by Enrico. Half of level 8 for level 10 is an assumption by Claude:
+
+| Place | Stress 5 | Stress 8 | Stress 10 |
+|---|---|---|---|
+| Open-plan office | 48.0% (50%) | 29.5% (25%) | 18.0% (12 to 13%) |
+| Server room | 31.6% (40%) | 13.0% (20%) | 5.0% (10%) |
+| Canteen | 36.9% (30%) | 13.0% (15%) | 6.7% (7 to 8%) |
+| Mail room | 29.4% (25%) | 11.1% (12 to 13%) | 6.1% (6 to 7%) |
+| Archive | 14.8% (24%) | 2.5% (12%) | 2.7% (6%) |
+| Executive floor | 17.8% (20 to 25%) | 6.7% (10 to 13%) | 4.1% (5 to 7%) |
+| Car park | 17.0% (18%) | 6.2% (9%) | 4.1% (4 to 5%) |
+
+- **Close to the targets on most floors** without values per floor. The server room and the archive are clearly too hard at levels 5 and 8, the canteen is a little too easy at level 5. Damage per floor would fix that, but then a level would again mean something different on every floor.
+- **Level 10** can be won everywhere, about half as often as level 8. In the archive the bot wins level 8 no more often than level 10.
+- **Other levels** and other starting weapons have not been measured.
+
+### Older measurements
+Everything below was measured with the earlier levels, in which each had a drawback of its own: 1 half the healing, 2 more damage, 3 a slower dodge roll, 4 two bosses, 5 more health, 6 elite enemies, 7 more waves and damage, 8 rings of letters and damage.
 
 Measured with the smart bot, clerk, all upgrades, end of quarter, 40 runs each (standard error up to 8 percentage points). The aim for level 5 was the difficulty of a normal day without purchases:
 
@@ -387,7 +411,7 @@ The first run of the nightly measurement with these values, 640 runs each (stand
 | Executive floor | 18.9% | 16.3% | 9.5% |
 | Car park | 18.6% | 17.2% | 9.7% |
 
-- **Damage per floor:** With the same values everywhere, level 8 was almost impossible on the upper floors and easy in the open-plan office. So `dm` of levels 2 and 7 in `STRESS` differs from floor to floor. The texts name the value of the chosen floor.
+- **Damage per floor** (replaced by the even levels): With the same values everywhere, level 8 was almost impossible on the upper floors and easy in the open-plan office. So `dm` of levels 2 and 7 differed from floor to floor.
 - **Level 8 itself** adds 10 instead of 20% damage, its drawback is mostly the rings of letters.
 - **Server room at stress 8** was measured with 47% from level 2 and 30% from level 7, together the same damage.
 - **Other levels change too:** 2 to 4 with the damage of level 2, 6 and 7 as well. They have no targets.
@@ -866,7 +890,7 @@ Measured on 2026-12-27 with the smart bot in the open-plan office on the normal 
 ## Syringe and flashlight
 Commissioned by Enrico on 2026-12-27, values and details chosen by Claude. The constants are in `SYRINGE` and `LIGHT` in `src/data/weapons.js`.
 
-- **Syringe:** every one flies to another enemy, the nearest first, and goes through one or two more. It heals 0.2 to 0.3 health on its first hit, so more enemies in its way don't heal more. Stress reduces it like all healing. The player sees a green number once 2 health have added up.
+- **Syringe:** every one flies to another enemy, the nearest first, and goes through one or two more. It heals 0.2 to 0.3 health on its first hit, so more enemies in its way don't heal more. The player sees a green number once 2 health have added up.
 - **Jet Injector:** four syringes in quick succession, and the vaccine hits everyone within 62 pixels of an enemy hit for half the damage.
 - **Flashlight:** always on, shines the way you walk and turns along quickly. Whoever is in the cone takes damage several times a second and is dazzled: they walk at 55% speed, and their next attack does not get any closer. Bosses take the damage but keep their speed and their attacks.
 - **Floodlight:** a second cone behind you, wider and further.
@@ -1224,7 +1248,7 @@ Enrico wanted daily test runs that find mistakes early (2026-12-27). `.github/wo
 
 - **Bot plays everything** (`tests/endurance.js`): every character on every floor at every stress level, and the marathon. Everything else is drawn at random. It reports crashes, invalid numbers and texts, and runs that never end. Every run has a process of its own and depends only on the seed, so the command in the report repeats it exactly on the same version.
 - **First finds:** With more than 300 clips on the floor, new experience could end up in a sandwich, a magnet or a parcel and was lost. The dishwasher counted with an invalid number until its first steam, which had no effect.
-- **Difficulty** (`tests/difficulty.js`): 640 runs per floor without stress, at stress 5 and at stress 8 against the targets in `tests/targets.js`. A floor stands out from 3 standard errors on. That finds the 15% on the executive floor instead of 20%, and chance alone is reported about every eighteenth night. It is only a report and never turns the run red.
+- **Difficulty** (`tests/difficulty.js`): 640 runs per floor without stress and at stress 5, 8 and 10 against the targets in `tests/targets.js`. A floor stands out from 3 standard errors on. That finds the 15% on the executive floor instead of 20%, and chance alone is reported about every thirteenth night. It is only a report and never turns the run red.
 - **Other browsers:** the same browser tests in Firefox, WebKit and WebKit in iPhone size. WebKit is the engine of Safari, but not Safari itself.
 - **Published game:** loads completely and starts a run.
 - **Failure:** the run turns red and GitHub sends an email to whoever last changed the schedule.

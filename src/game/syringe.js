@@ -2,7 +2,7 @@
    splashes onto the neighbours. */
 import { PI, atan2, cos, hypot, max, min, sin } from '../util.js';
 import { SYRINGE } from '../data/weapons.js';
-import { game, healed, sizeFactor } from '../state.js';
+import { game, sizeFactor } from '../state.js';
 import { near, hit, shielded, txt } from './combat.js';
 import { burst } from './debris.js';
 import { afflict } from './status.js';
@@ -63,7 +63,7 @@ export function inject(s, e) {
   const { p } = game;
   if (s.heal) {
     const before = p.hp;
-    p.hp = min(p.mh, p.hp + healed(s.heal));
+    p.hp = min(p.mh, p.hp + s.heal);
     s.heal = 0;
     /* small amounts are only shown once they add up */
     p.dosed += p.hp - before;

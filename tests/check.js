@@ -121,7 +121,7 @@ const {
   critDamage,
   durationFactor,
   game,
-  healed,
+  stressFactor,
   healing,
   mulC,
   mulD,
@@ -165,7 +165,7 @@ const { daylight, WINDOWLESS } = await import('../src/graphics/daylight.js');
 const { DEBRIS } = await import('../src/data/debris.js');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
-const { maxStress, currentStress, drawback } = await import('../src/game/stress.js');
+const { maxStress, currentStress, drawback, stressStatus } = await import('../src/game/stress.js');
 const { ask, inCoffee, inField, jetAngle } = await import('../src/game/office-bosses.js');
 const { STEAM, underMachine } = await import('../src/game/canteen-bosses.js');
 const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
@@ -1559,7 +1559,7 @@ const CHECKS = {
       assert.deepStrictEqual([requires, WEAPONS.PASS[mate].requires], [achievement, achievement]);
     }
   },
-  'Syringe: every one flies to another enemy and heals once, less with stress and never above full health'() {
+  'Syringe: every one flies to another enemy and heals once and never above full health'() {
     const p = startAs('hero');
     p.w = { syringe: 3 };
     p.inv = 1e6;
@@ -1577,7 +1577,7 @@ const CHECKS = {
       const before = p.hp;
       let own = 0;
       while (game.shots.length) {
-        own += healed(healing() * 0.05);
+        own += healing() * 0.05;
         test.update(0.05);
       }
       return p.hp - before - own;
@@ -1590,11 +1590,6 @@ const CHECKS = {
     );
     /* a critical hit deals twice the damage */
     assert(foes[0].hp >= 1e6 - 2 * dmg - 1e-6);
-    game.stress = DAYS.STRESS.findIndex((o) => o.heal) + 1;
-    assert(game.stress > 0);
-    assert(Math.abs(treat() - healed(count * heal)) < 1e-6);
-    assert(healed(1) < 1);
-    game.stress = 0;
     p.hp = p.mh;
     treat();
     assert.strictEqual(p.hp, p.mh);
@@ -2013,7 +2008,7 @@ const CHECKS = {
     /* the daily shift has no stress */
     assert.deepStrictEqual(earned({ ...promoted, stress: 8, shift: day(2026, 12, 25) }), []);
     const { resilient, burnout } = CAREER.ACHIEVEMENTS;
-    assert.strictEqual(burnout.stress, DAYS.STRESS.length);
+    assert(burnout.stress <= DAYS.STRESS.length);
     for (const { achievements } of Object.values(LANGUAGES)) {
       assert(achievements.resilient.text.includes(resilient.stress));
       assert(achievements.burnout.text.includes(burnout.stress));
@@ -3473,66 +3468,75 @@ const CHECKS = {
     test.finish(true);
     assert.strictEqual(S.maxStress.office, 2);
   },
-  'Stress: Each level adds its drawback, keeps the previous ones and pays more'() {
-    const at = (stress) => {
-      const p = startAs('hero', { stress, maxStress: { office: 5 }, money: 0 });
+  'Stress: Every level raises damage, health and pay by the same amount, on every floor'() {
+    const highest = DAYS.STRESS.length,
+      { dm, hp } = DAYS.STRESS_RISE,
+      places = Object.keys(DAYS.PLACES);
+    const at = (place, stress) => {
+      const p = startAs('hero', { place, stress, maxStress: { [place]: highest }, money: 0 });
       p.w = {};
       p.hp = 50;
       step();
       const heal = p.hp - 50;
-      p.hp = 100;
+      p.hp = p.mh = 1e4;
       p.inv = 0;
       hurt(10);
-      const damage = 100 - p.hp;
+      const damage = 1e4 - p.hp;
       test.roll();
       step();
       const note = spawn('note', 900, 900).hp,
-        boss = spawn('printer', 900, 900).hp;
-      const wait = p.rollWait;
+        boss = spawn('printer', 900, 900).hp,
+        wait = p.rollWait;
       game.T = 480;
       game.kills = 0;
       test.finish(true);
       return { heal, damage, wait, note, boss, money: game.paid };
     };
-    const base = at(0),
-      close = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max(1, b), `${a} instead of ${b}`);
-    const [coffee, pressure, chair, , crunch] = DAYS.STRESS;
-    for (let n = 1; n <= 5; n++) {
-      const now = at(n);
-      close(now.heal, base.heal * coffee.heal);
-      close(now.damage, base.damage * (n >= 2 ? pressure.dm.office : 1));
-      close(now.wait, base.wait * (n >= 3 ? chair.roll : 1));
-      close(now.note, base.note * (n >= 5 ? crunch.hp : 1));
-      close(now.boss, base.boss);
-      assert(Math.abs(now.money - base.money * (1 + n * DAYS.STRESS_PAY)) <= 1, 'pay ' + n);
-      assert(drawback(n));
-    }
-  },
-  'Stress: Damage differs from floor to floor, and the text names the value of the floor'() {
-    const places = Object.keys(DAYS.PLACES);
-    for (const [i, { dm }] of DAYS.STRESS.entries()) {
-      if (typeof dm !== 'object') continue;
-      assert.deepStrictEqual(Object.keys(dm), places);
-      for (const place of places) {
-        assert(dm[place] > 1, place);
-        const numbers = drawback(i + 1, place).match(/\d+/g);
-        assert(numbers.includes(String(Math.round((dm[place] - 1) * 100))), place);
+    const close = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max(1, b), `${a} instead of ${b}`);
+    for (const place of places) {
+      const base = at(place, 0);
+      for (let n = 1; n <= highest; n++) {
+        const now = at(place, n);
+        close(now.damage, base.damage * (1 + n * dm));
+        close(now.note, base.note * (1 + n * hp));
+        /* the same as without stress */
+        for (const k of ['boss', 'heal', 'wait']) close(now[k], base[k]);
+        /* both are rounded, and the factor makes the difference of the first one bigger */
+        const factor = 1 + n * DAYS.STRESS_PAY;
+        assert(Math.abs(now.money - base.money * factor) <= (1 + factor) / 2, 'pay ' + n);
       }
     }
-    const factor = (place, stress) => {
-      const p = startAs('hero', { place, stress, maxStress: { [place]: 8 } });
-      p.hp = p.mh = 1e4;
-      p.inv = 0;
-      hurt(10);
-      return (1e4 - p.hp) / 10 / DAYS.PLACES[place].dm;
-    };
-    const [, pressure, , , , , hectic, warning] = DAYS.STRESS;
-    for (const place of places) {
-      assert(Math.abs(factor(place, 5) - pressure.dm[place]) < 1e-9, place);
-      const all = pressure.dm[place] * hectic.dm[place] * warning.dm;
-      assert(Math.abs(factor(place, 8) - all) < 1e-9, place);
-    }
     Object.assign(test.S, { stress: 0, maxStress: {}, place: 'office' });
+  },
+  'Stress: The texts name the sum of all levels, and special levels say what they bring'() {
+    const { dm, hp } = DAYS.STRESS_RISE,
+      rise = (n) => texts.stress.rise(Math.round(n * dm * 100), Math.round(n * hp * 100));
+    let special = 0;
+    for (const [i, { k, ...values }] of DAYS.STRESS.entries()) {
+      const isSpecial = Object.keys(values).length > 0,
+        text = drawback(i + 1);
+      assert(text.startsWith(rise(i + 1)), text);
+      assert.strictEqual(text.length > rise(i + 1).length, isSpecial, k);
+      assert.strictEqual(!!texts.stress.levels[k].text, isSpecial, k);
+      special += isSpecial;
+      game.stress = i + 1;
+      const status = stressStatus();
+      /* the sum only once, and one sentence or more for every special level so far */
+      assert(status.includes(rise(i + 1)) && !status.includes(rise(i)), status);
+      for (const [j] of DAYS.STRESS.slice(0, i + 1).entries())
+        assert(
+          status.includes(
+            drawback(j + 1)
+              .slice(rise(j + 1).length)
+              .trim(),
+          ),
+          status,
+        );
+    }
+    assert(special < DAYS.STRESS.length / 2);
+    assert.strictEqual(stressFactor('dm', 0), 1);
+    game.stress = 0;
+    assert.strictEqual(stressStatus(), '');
   },
   'Stress: From level 4 on, a second boss comes along, and only the final boss ends the day'() {
     for (const place of Object.keys(DAYS.PLACES))
@@ -3615,17 +3619,17 @@ const CHECKS = {
     }
     Object.assign(S, { stress: 0, maxStress: {}, materials: {} });
   },
-  'Stress 7: waves of enemies come twice as often'() {
+  'Stress 10: waves of enemies come twice as often'() {
     const pause = (stress) => {
-      startAs('hero', { stress, maxStress: { office: 8 } });
+      startAs('hero', { stress, maxStress: { office: 10 } });
       game.rushT = 0;
       step();
       return game.rushT;
     };
-    assert(Math.abs(pause(7) / pause(6) - 0.5) < 1e-9);
+    assert(Math.abs(pause(10) / pause(9) - 0.5) < 1e-9);
     Object.assign(test.S, { stress: 0, maxStress: {} });
   },
-  'Stress 8: bosses below half their health send out rings of letters with gaps to slip through'() {
+  'Stress 8: bosses below three quarters of their health send out rings of letters with gaps to slip through'() {
     const { n, gaps, wide, every, warn } = DAYS.LETTERS;
     const angles = ringAngles(0);
     assert.strictEqual(angles.length, n - gaps * wide);

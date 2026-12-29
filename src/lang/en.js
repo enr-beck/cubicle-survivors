@@ -95,7 +95,7 @@ export default {
     lessStress: 'Less stress',
     moreStress: 'More stress',
     stressHint:
-      'Each level keeps the drawbacks of the previous ones. A win unlocks the next, separately on each floor.',
+      'Each level makes enemies stronger by the same amount. Some also bring something special that stays. A win unlocks the next, separately on each floor.',
     goalTitle: 'Performance target',
     packing: 'Packing list',
     choosePacking: 'Choose weapons',
@@ -849,22 +849,15 @@ ${r.points} points on attempt ${r.attempt}`,
     level: (n) => (n ? 'Stress ' + n : 'No stress'),
     locked: (n) =>
       n === 1 ? 'Win on this floor first.' : 'Win here with stress ' + (n - 1) + ' first.',
-    status: (n, drawbacks) => 'Stress ' + n + ': ' + drawbacks.join(' '),
+    status: (n, drawbacks) => 'Stress ' + n + ': ' + drawbacks,
+    rise: (dm, hp) =>
+      'Enemies deal ' + dm + '% more damage, and all but bosses can take ' + hp + '% more.',
     levels: {
-      coffee: { name: 'Out of coffee', text: (n) => n + '% less healing.' },
-      pressure: {
-        name: 'Pressure from above',
-        text: (n) => 'Enemies deal ' + n + '% more damage.',
-      },
-      chair: {
-        name: 'Chair is stuck',
-        text: (n) => 'The roll takes ' + n + '% longer to recharge.',
-      },
+      coffee: { name: 'Out of coffee' },
+      pressure: { name: 'Pressure from above' },
+      chair: { name: 'Chair is stuck' },
       double: { name: 'Double-booked', text: (hours) => 'Two bosses at once (' + hours + ').' },
-      crunch: {
-        name: 'Peak season',
-        text: (n) => 'Enemies can take ' + n + '% more, bosses don’t.',
-      },
+      crunch: { name: 'Peak season' },
       overachiever: {
         name: 'Overachievers',
         text: (n) =>
@@ -872,22 +865,15 @@ ${r.points} points on attempt ${r.attempt}`,
           n +
           ' seconds a tough enemy with a golden rim shows up. It drives others on and leaves material behind.',
       },
-      hectic: {
-        name: 'One of those days',
-        text: (n, dm) =>
-          (n === 2 ? 'Twice' : n + ' times') +
-          ' as many waves of enemies, and enemies deal ' +
-          dm +
-          '% more damage.',
-      },
+      vacation: { name: 'No time off' },
       warning: {
         name: 'Final warning',
-        text: (n, dm) =>
-          'Below ' +
-          n +
-          '% health, bosses send out dismissals in every direction. Enemies deal ' +
-          dm +
-          '% more damage.',
+        text: (n) => 'Below ' + n + '% health, bosses send out dismissals in every direction.',
+      },
+      burnout: { name: 'Close to burnout' },
+      hectic: {
+        name: 'One of those days',
+        text: (n) => (n === 2 ? 'Twice' : n + ' times') + ' as many waves of enemies.',
       },
     },
   },

@@ -96,7 +96,7 @@ export default {
     lessStress: 'Moins de stress',
     moreStress: 'Plus de stress',
     stressHint:
-      'Chaque niveau garde les inconvénients des précédents. Une victoire ouvre le suivant, séparément à chaque étage.',
+      'Chaque niveau renforce autant les ennemis. Certains apportent en plus un effet spécial qui reste. Une victoire ouvre le suivant, séparément à chaque étage.',
     goalTitle: 'Objectif de performance',
     packing: 'Liste de bagages',
     choosePacking: 'Choisir les armes',
@@ -901,22 +901,19 @@ ${r.points} points, tentative ${r.attempt}`,
     level: (n) => (n ? 'Stress ' + n : 'Pas de stress'),
     locked: (n) =>
       n === 1 ? 'Gagne d’abord à cet étage.' : 'Gagne d’abord ici avec stress ' + (n - 1) + '.',
-    status: (n, drawbacks) => 'Stress ' + n + ' : ' + drawbacks.join(' '),
+    status: (n, drawbacks) => 'Stress ' + n + ' : ' + drawbacks,
+    rise: (dm, hp) =>
+      'Les ennemis infligent ' +
+      dm +
+      ' % de dégâts en plus et, sauf les boss, encaissent ' +
+      hp +
+      ' % de plus.',
     levels: {
-      coffee: { name: 'Plus de café', text: (n) => n + ' % de soins en moins.' },
-      pressure: {
-        name: 'Pression d’en haut',
-        text: (n) => 'Les ennemis infligent ' + n + ' % de dégâts en plus.',
-      },
-      chair: {
-        name: 'Chaise coincée',
-        text: (n) => 'La roulade met ' + n + ' % plus longtemps à se recharger.',
-      },
+      coffee: { name: 'Plus de café' },
+      pressure: { name: 'Pression d’en haut' },
+      chair: { name: 'Chaise coincée' },
       double: { name: 'Surréservation', text: (hours) => 'Deux boss à la fois (' + hours + ').' },
-      crunch: {
-        name: 'Haute saison',
-        text: (n) => 'Les ennemis encaissent ' + n + ' % de plus, pas les boss.',
-      },
+      crunch: { name: 'Haute saison' },
       overachiever: {
         name: 'Fayots',
         text: (n) =>
@@ -924,22 +921,18 @@ ${r.points} points, tentative ${r.attempt}`,
           n +
           ' secondes arrive un ennemi coriace au contour doré. Il pousse les autres et laisse du matériel.',
       },
-      hectic: {
-        name: 'Quelle journée',
-        text: (n, dm) =>
-          (n === 2 ? 'Deux' : n) +
-          ' fois plus de vagues d’ennemis, et ils infligent ' +
-          dm +
-          ' % de dégâts en plus.',
-      },
+      vacation: { name: 'Congés refusés' },
       warning: {
         name: 'Dernier avertissement',
-        text: (n, dm) =>
+        text: (n) =>
           'Sous ' +
           n +
-          ' % de vie, les boss envoient des licenciements dans toutes les directions. Les ennemis infligent ' +
-          dm +
-          ' % de dégâts en plus.',
+          ' % de vie, les boss envoient des licenciements dans toutes les directions.',
+      },
+      burnout: { name: 'Au bord du burn-out' },
+      hectic: {
+        name: 'Quelle journée',
+        text: (n) => (n === 2 ? 'Deux' : n) + ' fois plus de vagues d’ennemis.',
       },
     },
   },
