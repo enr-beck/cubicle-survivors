@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithOxc } from 'vite';
 
 /* Puts the licenses of all fonts that src/style.css loads into the build. The Open Font License requires its text
    and the copyright notice to come with every copy of the fonts. */
@@ -22,17 +22,20 @@ const fontLicenses = {
 };
 
 /* Puts the service worker into the build, with the list of all files and a version made from their content.
-   The same version is in the page, so that it notices when it is outdated (src/pwa.js). */
+   The same version is in the page, so that it notices when it is outdated (src/pwa.ts). */
 const serviceWorker = {
   name: 'service-worker',
   apply: 'build',
-  writeBundle({ dir }) {
+  async writeBundle({ dir }) {
     const files = readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
       .map((file) => file.split(path.sep).join('/'))
       .sort();
-    const source = readFileSync(path.join(import.meta.dirname, 'src/service-worker.js'), 'utf8');
+    const worker = path.join(import.meta.dirname, 'src/service-worker.ts');
+    const { code: source } = await transformWithOxc(readFileSync(worker, 'utf8'), worker, {
+      sourcemap: false,
+    });
     const hash = createHash('sha256').update(source);
     for (const file of files) hash.update(file).update(readFileSync(path.join(dir, file)));
     const version = hash.digest('hex').slice(0, 12);

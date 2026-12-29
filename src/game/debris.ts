@@ -2,7 +2,7 @@
 import { TAU, sin, cos, max, min, rnd, pick } from '../util.ts';
 import { DEBRIS } from '../data/debris.ts';
 import { effectLevel, someEffects } from '../graphics/level.js';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import type { Bit, DebrisMaterial, Foe, MinMax, WeaponId } from '../types.ts';
 

@@ -5,7 +5,7 @@ import { BOSS_FINDS, ELITE_FINDS, FIND, FINDS, STAMP_STRESS } from '../data/mate
 import { PLACES } from '../data/days.ts';
 import { S, save } from '../save.ts';
 import { extraMaterial, game } from '../state.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { texts } from '../i18n.ts';
 import { txt } from './combat.ts';
 import { burst } from './debris.ts';

@@ -3,7 +3,7 @@
 import { TAU, PI, atan2, cos, hypot, max, min, rnd, sin } from '../util.ts';
 import { BOARD } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { hurt, shoot, spawn } from './combat.ts';
 import { burst } from './debris.ts';

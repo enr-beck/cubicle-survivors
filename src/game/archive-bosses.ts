@@ -3,7 +3,7 @@
 import { abs, floor, hypot, max, min, random, rnd, sin } from '../util.ts';
 import { MOTH, PRIVACY, ROLLSHELF } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { hit, hurt, near, shoot } from './combat.ts';
 import { burst } from './debris.ts';

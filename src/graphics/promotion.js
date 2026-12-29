@@ -9,7 +9,7 @@ import { someEffects } from './level.js';
 import { EI, WEAP } from '../data/weapons.ts';
 import { PROMOTION, burst } from '../game/debris.ts';
 import { weaponTint } from '../game/looks.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { texts } from '../i18n.ts';
 import { game } from '../state.ts';
 

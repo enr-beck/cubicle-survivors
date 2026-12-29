@@ -12,3 +12,15 @@ interface ObjectConstructor {
   hasOwn<T extends object>(o: T, k: unknown): k is keyof T;
   keys<K extends string>(o: Partial<Record<K, unknown>>): K[];
 }
+
+/* The animated logo, see public/softcap-splash.js. test only exists at the address with #test, see src/main.ts. */
+interface Window {
+  softCapSplash?: { active: boolean };
+  test?: object;
+  /* older versions of Safari */
+  webkitAudioContext?: typeof AudioContext;
+}
+/* Not in all browsers */
+interface Navigator {
+  keyboard?: { lock?(keys: string[]): Promise<void> };
+}

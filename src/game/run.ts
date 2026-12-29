@@ -13,11 +13,11 @@ import {
   stressValue,
   BASE,
 } from '../state.ts';
-import { startRun } from '../leaderboard.js';
+import { startRun } from '../leaderboard.ts';
 import { texts } from '../i18n.ts';
-import { show } from '../ui/screens.js';
-import { offer } from '../ui/offers.js';
-import { slots } from '../ui/equipment.js';
+import { show } from '../ui/screens.ts';
+import { offer } from '../ui/offers.ts';
+import { slots } from '../ui/equipment.ts';
 import { chosenVariant } from './variants.ts';
 import { leftAtHome } from './packing.ts';
 import { boughtTier } from './tiers.ts';

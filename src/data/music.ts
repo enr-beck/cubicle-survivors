@@ -1,4 +1,4 @@
-/* Background music: several tracks per floor, turned into sound in src/music.js.
+/* Background music: several tracks per floor, turned into sound in src/music.ts.
 
    chords    one chord per bar, bass note first
    step      seconds per sixteenth, bar: sixteenths per bar (16 if missing)
@@ -15,7 +15,7 @@ import type { PlaceId, Track } from '../types.ts';
 
 const REST = '-:16';
 
-/* For the closing credits. Twenty-two bars, then the last line has been read, see CREDITS in src/ui/credits.js */
+/* For the closing credits. Twenty-two bars, then the last line has been read, see CREDITS in src/ui/credits.ts */
 export const CREDITS_TRACK: Track = {
   id: 'way-home',
   volume: 0.88,

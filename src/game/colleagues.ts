@@ -2,7 +2,7 @@
 import { abs, atan2, cos, hypot, round, sin, max, min, pick, rnd, PI, TAU } from '../util.ts';
 import { SNEEZE, GAZE, RACE, AUDIT, COUNCIL, TREAT, TAPE, JUMP } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game, mealFactor } from '../state.ts';
 import { near, hit, hurt, txt, vigor } from './combat.ts';
 import { burst } from './debris.ts';

@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "test": "node tests/check.js && node tests/server.js",
     "test:browser": "npm run build && playwright test",
     "leaderboard": "node server/main.js",

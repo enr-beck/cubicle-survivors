@@ -3,7 +3,7 @@ import { texts } from '../i18n.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { WEAP } from '../data/weapons.ts';
 import { S, isUnlocked, save } from '../save.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { say } from './messages.ts';
 import type { Character, CharacterId } from '../types.ts';

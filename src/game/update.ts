@@ -20,7 +20,7 @@ import { BOSSES, DAY, MARATHON, PLACES, STRESS } from '../data/days.ts';
 import { BOOMERANG } from '../data/weapons.ts';
 import { texts } from '../i18n.ts';
 import { S } from '../save.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import {
   game,
   speedFactor,
@@ -69,8 +69,8 @@ import { updateArms } from './server-bosses.ts';
 import { updateCans } from './canteen-bosses.ts';
 import { updateCrates } from './mailroom-bosses.ts';
 import { updateConsultants } from './executive-bosses.ts';
-import { offer } from '../ui/offers.js';
-import { finish } from '../ui/result.js';
+import { offer } from '../ui/offers.ts';
+import { finish } from '../ui/result.ts';
 import { input } from '../input.ts';
 import type { BadShot, Body, BossRole, Cable, Foe, Pool, Shot } from '../types.ts';
 

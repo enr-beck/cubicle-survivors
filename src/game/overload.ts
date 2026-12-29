@@ -3,7 +3,7 @@
 import { PI, TAU, hypot, pick, rnd } from '../util.ts';
 import { DAY, ELITE, LETTERS } from '../data/days.ts';
 import { game, stressValue } from '../state.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { near, shoot, spawn } from './combat.ts';
 import type { Foe } from '../types.ts';
 

@@ -2,7 +2,7 @@
 import { abs, clamp } from '../util.ts';
 import { MARATHON } from '../data/days.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game, clearRoom } from '../state.ts';
 import { enterBoss } from './combat.ts';
 import { shatter } from './debris.ts';

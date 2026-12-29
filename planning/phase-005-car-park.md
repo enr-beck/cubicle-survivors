@@ -69,7 +69,7 @@ Every normal enemy gets a counterpart with the same values and the same behaviou
 - **Target:** 18% for the smart bot without purchases, the executive floor stays at 21%. The targets of the other floors stay too.
 - **Values:** in the end `dm` 1.66, to start with `dm` 1.52, `count` 1.4 and `foeHp` 1.18, as on the executive floor. Adjustments are made through damage and number of enemies, boss health stays in full thousands.
 - **Measuring:** 160 runs after each step, 320 at the end. The standard error is then about 2 percentage points, so the order of the last three floors can only be shown roughly. Also stress 5 with all upgrades at the end of quarter.
-- **Bot:** It has to see moving cars, the barrier arms and coins of the pay station, wheel clamps, the tow truck and all attacks of the company car, and it has to keep moving during "No stopping". New attacks must be passed on in `test.s` in `src/main.js`.
+- **Bot:** It has to see moving cars, the barrier arms and coins of the pay station, wheel clamps, the tow truck and all attacks of the company car, and it has to keep moving during "No stopping". New attacks must be passed on in `test.s` in `src/main.ts`.
 - **Cross-check:** Where shared code changes, the other floors are measured again.
 
 ## Daily shift

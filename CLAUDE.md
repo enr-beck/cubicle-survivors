@@ -11,14 +11,14 @@
 
 ## Files
 - `index.html`: page skeleton, `src/style.css`: styling
-- `src/main.js`: entry point with the game loop
+- `src/main.ts`: entry point with the game loop
 - `src/types.ts`: types shared by all modules: names, data, save and everything in `game`. `src/ambient.d.ts`: stricter types for `JSON.parse` and `Object.keys`
 - `src/state.ts`: `game`, the mutable state of the current run, shared by all modules
 - `src/save.ts`: load and store the save
-- `src/settings.ts`: load and store the settings of the device, the screen for them is `src/ui/settings.js`
-- `src/canvas.ts`, `src/input.ts`, `src/controls.js`, `src/gamepad.js`, `src/sound.js`, `src/util.ts`: canvas, walking direction, keyboard and buttons, controller, sound, helpers
-- `src/music.js`: turns the tracks from `src/data/music.ts` into sound and switches between them during a run
-- `src/changelog.js`: parses `CHANGELOG.md` and `CHANGELOG.de.md` for "What's new?" in the game and knows which versions are unread, the screen for it is `src/ui/changelog.js`
+- `src/settings.ts`: load and store the settings of the device, the screen for them is `src/ui/settings.ts`
+- `src/canvas.ts`, `src/input.ts`, `src/controls.ts`, `src/gamepad.ts`, `src/sound.ts`, `src/util.ts`: canvas, walking direction, keyboard and buttons, controller, sound, helpers
+- `src/music.ts`: turns the tracks from `src/data/music.ts` into sound and switches between them during a run
+- `src/changelog.ts`: parses `CHANGELOG.md` and `CHANGELOG.de.md` for "What's new?" in the game and knows which versions are unread, the screen for it is `src/ui/changelog.ts`
 - `src/lang/`: all game texts, `de.ts`, `en.ts`, `es.ts` and `fr.ts` with the same structure, the type `Texts` comes from `de.ts`, `src/i18n.ts`: language choice, numbers, money and dates
 - `src/data/`: weapons, enemies, daily schedule, floors, characters, shop, outfits, floor coverings, companions, performance targets, limits for the statistics, music tracks, achievements and what enemies break into (`debris.ts`), as plain data
 - `src/game/`: game logic, `update.ts` is one time step
@@ -37,22 +37,22 @@
 - `src/game/companion.ts`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.ts`
 - `src/game/mop.ts`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.ts`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.ts`
 - `src/game/syringe.ts`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.ts`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.ts`
-- `src/game/variants.ts`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
-- `src/game/materials.ts`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.js`
-- `src/game/tiers.ts`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.js`. Pauses that are the same at every level are read through `weaponPause`
+- `src/game/variants.ts`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.ts`. During a run, read the values of a weapon only through `weaponLevel`
+- `src/game/materials.ts`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.ts`
+- `src/game/tiers.ts`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.ts`. Pauses that are the same at every level are read through `weaponPause`
 - `src/game/specials.ts`: effects of the highest tier, one per starting weapon, values in `SPECIALS` in `src/data/materials.ts`
 - `src/game/status.ts`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
 - `src/game/roll.ts`: dodge roll, values in `ROLL` in `src/data/days.ts`
-- `src/game/packing.ts`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.js`
+- `src/game/packing.ts`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.ts`
 - `src/game/stress.ts`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.ts`. `src/game/overload.ts`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
 - `src/game/milestones.ts`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.ts`
 - `src/game/marathon.ts`: boss marathon, values in `MARATHON` in `src/data/days.ts`
 - `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), pictures for achievements and events (`badges.js`), mementos of bosses for the shelf on the start screen (`mementos.js`), floor coverings to buy (`floors.js`), grounds of the workplaces (`ground.js`), structure shared by both (`texture.js`), puddles (`puddles.js`), title picture (`title.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), daylight that follows the clock (`daylight.js`), entrance of a super weapon (`promotion.js`), arrows at the edge of the picture (`arrows.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
 - `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
-- `src/ui/`: screens and displays, `tiles.js` the picture cards of the start screen, `controls-help.js` the screen for the controls
-- `src/leaderboard.js`: connection to the leaderboard, `src/ui/ranking.js`: its screen, `src/ui/legal.js`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
-- `src/ui/credits.js`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.js`: the drive home behind them
-- `src/pwa.js`, `src/service-worker.js`: installable app, offline use and updates. `vite.config.js` inserts the file list during the build and puts the licenses of the fonts into `licenses/fonts.txt`
+- `src/ui/`: screens and displays, `tiles.ts` the picture cards of the start screen, `controls-help.ts` the screen for the controls
+- `src/leaderboard.ts`: connection to the leaderboard, `src/ui/ranking.ts`: its screen, `src/ui/legal.ts`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
+- `src/ui/credits.ts`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.js`: the drive home behind them
+- `src/pwa.ts`, `src/service-worker.ts`: installable app, offline use and updates. The service worker has its own type check in `tsconfig.worker.json`. `vite.config.js` translates the service worker during the build, inserts the file list and puts the licenses of the fonts into `licenses/fonts.txt`
 - `public/`: manifest and app icons, copied into the build unchanged
 - `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
 - `docs/images/`: pictures for the README, not part of the game and not included in the build

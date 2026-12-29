@@ -3,7 +3,7 @@ import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.ts
 import { field } from '../canvas.ts';
 import { GAZE } from '../data/foes.ts';
 import { BELL, STICKY, SYRINGE } from '../data/weapons.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import {
   fromGear,
   mulC,

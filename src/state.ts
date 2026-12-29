@@ -23,9 +23,9 @@ export const game: Game = {
   settingsFrom: 'title',
   rankingFrom: 'daily',
   legalFrom: 'title',
-  /* There is a newer version than the one that is open, see src/pwa.js */
+  /* There is a newer version than the one that is open, see src/pwa.ts */
   outdated: false,
-  /* closing credits: seconds t, character and what comes afterwards, see src/ui/credits.js */
+  /* closing credits: seconds t, character and what comes afterwards, see src/ui/credits.ts */
   credits: null,
   T: 0,
   /* There is no player before the first run. Everything that reads it only runs from then on, the few places that
@@ -300,7 +300,7 @@ export const stressFactor = (field: keyof typeof STRESS_RISE, level = game.stres
 export const stressValue = <K extends keyof StressLevel>(field: K) =>
   STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
 
-/* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.js */
+/* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.ts */
 /* Values without any bonus: speed, healing per second, pickup range, seconds without damage after a hit
    chance of a critical hit and its damage in percent, health for reaching a level */
 export const BASE = {

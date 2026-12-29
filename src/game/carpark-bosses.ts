@@ -3,7 +3,7 @@
 import { abs, atan2, clamp, cos, hypot, max, min, random, rnd, sin, TAU } from '../util.ts';
 import { ATTENDANT, PAYSTATION, WRECKER } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
-import { sfx } from '../sound.js';
+import { sfx } from '../sound.ts';
 import { game } from '../state.ts';
 import { hit, hurt, near, shoot } from './combat.ts';
 import { carsAround, touches } from './carpark.ts';
