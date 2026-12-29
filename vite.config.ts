@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
 
 /* Puts the licenses of all fonts that src/style.css loads into the build. The Open Font License requires its text
    and the copyright notice to come with every copy of the fonts. */
-const fontLicenses: Plugin = {
+export const fontLicenses: Plugin = {
   name: 'font-licenses',
   apply: 'build',
   generateBundle() {

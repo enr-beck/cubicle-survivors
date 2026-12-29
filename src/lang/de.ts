@@ -632,6 +632,20 @@ const de = {
     },
   },
   /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  /* The page at the old address, see src/move, and the question on arrival */
+  move: {
+    title: 'Dein Büro ist umgezogen',
+    text: 'Das Spiel hat jetzt eine eigene Adresse. Deine Karriere, die Einstellungen und dein Platz in der Rangliste kommen mit.',
+    moved: 'Du bist schon umgezogen. Am neuen Ort geht es weiter.',
+    fresh: 'Das Spiel hat jetzt eine eigene Adresse.',
+    go: 'Kisten packen und umziehen',
+    plain: 'Zum Spiel',
+    again: 'Diesen Stand noch einmal mitnehmen',
+    app: 'Hast du das Spiel als App installiert? Dann installiere es am neuen Ort noch einmal und entferne die alte App.',
+    replace: 'Hier gibt es schon eine Karriere. Soll die von der alten Adresse sie ersetzen?',
+    imprint: 'Impressum',
+    privacy: 'Datenschutz',
+  },
   legal: {
     missing: 'Die Angaben sind gerade nicht erreichbar.',
     privacy: [
@@ -641,11 +655,11 @@ const de = {
       },
       {
         title: 'Aufruf des Spiels',
-        text: 'Die Seite liegt bei GitHub Pages, einem Dienst der GitHub Inc. in den USA. GitHub verarbeitet dabei technische Daten wie deine IP-Adresse, um die Seite auszuliefern und zu schützen. Grundlage ist das berechtigte Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).',
+        text: 'Die Seite liegt auf einem Server der Hetzner Online GmbH in Finnland. Dein Browser überträgt dabei technische Daten wie deine IP-Adresse, damit die Seite ausgeliefert werden kann. Zugriffsprotokolle werden nicht gespeichert. Unter der alten Adresse enr-beck.github.io verarbeitet stattdessen GitHub Pages, ein Dienst der GitHub Inc. in den USA, diese Daten. Grundlage ist das berechtigte Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).',
       },
       {
         title: 'In deinem Browser',
-        text: 'Spielstand, Einstellungen, Sprache und der Schlüssel für die Rangliste liegen im Speicher deines Browsers. Sie sind nötig, damit das Spiel funktioniert. Löschst du die Daten der Seite im Browser, sind sie weg.',
+        text: 'Spielstand, Einstellungen, Sprache und der Schlüssel für die Rangliste liegen im Speicher deines Browsers. Sie sind nötig, damit das Spiel funktioniert. Löschst du die Daten der Seite im Browser, sind sie weg. Beim Umzug von der alten Adresse stehen sie in einem Teil des Links, den dein Browser an keinen Server sendet.',
       },
       {
         title: 'Rangliste',

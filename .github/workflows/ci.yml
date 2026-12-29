@@ -1,7 +1,10 @@
 name: CI
 
-# Checks every push, except those that only change Markdown files. On main, exactly the build that was checked is then published
-# at https://enr-beck.github.io/cubicle-survivors/
+# Checks every push, except those that only change Markdown files. On main, exactly the build that was checked is then published,
+# see "Publishing" in README.md. It takes these settings (Settings → Secrets and variables → Actions), besides those of the
+# leaderboard. Without GAME_ON_SERVER, the game is only on GitHub Pages.
+#   variable GAME_ON_SERVER  true: also publishes the game on the server of the leaderboard
+#   variable MOVED           true: GitHub Pages shows the page about the move instead of the game
 on:
   push:
     branches: ['**']
@@ -38,6 +41,19 @@ jobs:
         run: npm run typecheck
       - name: Check game rules
         run: npm test
+      - name: Get Caddy
+        env:
+          CADDY_VERSION: 2.6.2 # the version on the server (Ubuntu package)
+          CADDY_SHA512: ae18c0facae7c8ee872492a1ba63a4c7608915d6d9fe267aef4f869cf65ebd4b7f9ff57f609aff2bd52db98c761d877b574aea2c0c9ddc2ec53d0d5e174cb542
+        run: |
+          archive="$RUNNER_TEMP/caddy.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/caddyserver/caddy/releases/download/v$CADDY_VERSION/caddy_${CADDY_VERSION}_linux_amd64.tar.gz"
+          echo "$CADDY_SHA512  $archive" | sha512sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" caddy
+      - name: Check publishing
+        run: |
+          shellcheck deploy/*.sh
+          CADDY="$RUNNER_TEMP/caddy" npm run test:deploy
 
   # Jobs of their own, so that they run at the same time as the game rules
   browser:
@@ -74,15 +90,54 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       # Both sizes check the same build, one of them hands it on
-      - name: Save build for publishing
+      - name: Save build for GitHub Pages
         if: github.ref == 'refs/heads/main' && matrix.size == 'desktop'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: ${{ vars.MOVED == 'true' && vars.GAME_ON_SERVER == 'true' && 'dist-move' || 'dist' }}
+      - name: Save build for the server
+        if: github.ref == 'refs/heads/main' && matrix.size == 'desktop' && vars.GAME_ON_SERVER == 'true'
+        run: |
+          echo "$GITHUB_SHA" > dist/version.txt
+          tar -czf release.tgz -C dist .
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && matrix.size == 'desktop' && vars.GAME_ON_SERVER == 'true'
+        with:
+          name: release
+          path: release.tgz
+          retention-days: 1
 
-  deploy:
-    if: github.ref == 'refs/heads/main'
+  server:
+    if: github.ref == 'refs/heads/main' && vars.GAME_ON_SERVER == 'true'
     needs: [check, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Has the settings of the leaderboard, whose user also publishes the game
+    environment: leaderboard
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Upload and switch over
+        env:
+          HOST: deploy-cubicle@${{ vars.LEADERBOARD_HOST }}
+          SSH_KEY: ${{ secrets.LEADERBOARD_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.LEADERBOARD_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          archive="incoming/$GITHUB_SHA.tgz"
+          scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
+          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$GITHUB_SHA" "$archive" < deploy/deploy.sh
+      - name: Check from outside
+        run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://cubicle-survivors.softcapgames.com/version.txt)" = "$GITHUB_SHA"
+
+  # After the server, so that the page about the move never leads to nowhere
+  deploy:
+    if: ${{ !failure() && !cancelled() && github.ref == 'refs/heads/main' }}
+    needs: [check, browser, server]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

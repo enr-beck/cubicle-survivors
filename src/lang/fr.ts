@@ -629,6 +629,19 @@ const fr: Texts = {
     },
   },
   /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  move: {
+    title: 'Ton bureau a déménagé',
+    text: 'Le jeu a maintenant sa propre adresse. Ta carrière, tes réglages et ta place au classement te suivent.',
+    moved: 'Tu as déjà déménagé. Le jeu continue à la nouvelle adresse.',
+    fresh: 'Le jeu a maintenant sa propre adresse.',
+    go: 'Faire les cartons et déménager',
+    plain: 'Vers le jeu',
+    again: 'Emporter encore une fois cette partie',
+    app: 'Tu as installé le jeu comme application ? Installe-le de nouveau à la nouvelle adresse, puis supprime l’ancienne application.',
+    replace: 'Il y a déjà une carrière ici. Faut-il la remplacer par celle de l’ancienne adresse ?',
+    imprint: 'Mentions légales',
+    privacy: 'Confidentialité',
+  },
   legal: {
     missing: 'Les informations sont injoignables pour le moment.',
     privacy: [
@@ -638,11 +651,11 @@ const fr: Texts = {
       },
       {
         title: 'À l’ouverture du jeu',
-        text: 'La page est hébergée par GitHub Pages, un service de GitHub Inc. aux États-Unis. GitHub traite des données techniques comme ton adresse IP pour afficher et protéger la page. La base est l’intérêt légitime à un fonctionnement sûr (art. 6, par. 1, point f du RGPD).',
+        text: 'La page se trouve sur un serveur de Hetzner Online GmbH en Finlande. Ton navigateur transmet des données techniques comme ton adresse IP pour que la page puisse s’afficher. Aucun journal d’accès n’est conservé. À l’ancienne adresse enr-beck.github.io, c’est GitHub Pages, un service de GitHub Inc. aux États-Unis, qui traite ces données. La base est l’intérêt légitime à un fonctionnement sûr (art. 6, par. 1, point f du RGPD).',
       },
       {
         title: 'Dans ton navigateur',
-        text: 'La sauvegarde, les réglages, la langue et la clé du classement se trouvent dans le stockage de ton navigateur. Le jeu en a besoin pour fonctionner. Si tu effaces les données de cette page dans le navigateur, elles disparaissent.',
+        text: 'La sauvegarde, les réglages, la langue et la clé du classement se trouvent dans le stockage de ton navigateur. Le jeu en a besoin pour fonctionner. Si tu effaces les données de cette page dans le navigateur, elles disparaissent. Quand tu déménages depuis l’ancienne adresse, elles se trouvent dans une partie du lien que ton navigateur n’envoie à aucun serveur.',
       },
       {
         title: 'Classement',

@@ -612,6 +612,19 @@ const es: Texts = {
     },
   },
   /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  move: {
+    title: 'Tu oficina se ha mudado',
+    text: 'El juego tiene ahora su propia dirección. Tu carrera, tus ajustes y tu puesto en la clasificación se van contigo.',
+    moved: 'Ya te has mudado. El juego sigue en la nueva dirección.',
+    fresh: 'El juego tiene ahora su propia dirección.',
+    go: 'Hacer las cajas y mudarse',
+    plain: 'Ir al juego',
+    again: 'Llevar esta partida otra vez',
+    app: '¿Has instalado el juego como aplicación? Instálalo de nuevo en la nueva dirección y elimina la aplicación antigua.',
+    replace: 'Aquí ya hay una carrera. ¿Quieres sustituirla por la de la dirección antigua?',
+    imprint: 'Aviso legal',
+    privacy: 'Privacidad',
+  },
   legal: {
     missing: 'No se puede acceder a los datos en este momento.',
     privacy: [
@@ -621,11 +634,11 @@ const es: Texts = {
       },
       {
         title: 'Al abrir el juego',
-        text: 'La página está alojada en GitHub Pages, un servicio de GitHub Inc. en Estados Unidos. GitHub trata datos técnicos como tu dirección IP para mostrar y proteger la página. La base es el interés legítimo en un funcionamiento seguro (art. 6.1.f del RGPD).',
+        text: 'La página está en un servidor de Hetzner Online GmbH en Finlandia. Tu navegador transmite datos técnicos como tu dirección IP para que se pueda mostrar la página. No se guardan registros de acceso. En la dirección antigua, enr-beck.github.io, es GitHub Pages, un servicio de GitHub Inc. en Estados Unidos, quien trata estos datos. La base es el interés legítimo en un funcionamiento seguro (art. 6.1.f del RGPD).',
       },
       {
         title: 'En tu navegador',
-        text: 'La partida, los ajustes, el idioma y la clave de la clasificación están en el almacenamiento de tu navegador. El juego los necesita para funcionar. Si borras los datos de esta página en el navegador, desaparecen.',
+        text: 'La partida, los ajustes, el idioma y la clave de la clasificación están en el almacenamiento de tu navegador. El juego los necesita para funcionar. Si borras los datos de esta página en el navegador, desaparecen. Al mudarte desde la dirección antigua, van en una parte del enlace que tu navegador no envía a ningún servidor.',
       },
       {
         title: 'Clasificación',

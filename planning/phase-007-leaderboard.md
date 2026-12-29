@@ -43,3 +43,6 @@ Planned for after the opening of Vega and Altair. Enrico moved it forward on 202
 2. Enrico runs `server/deploy/setup.sh` once as root and stores the settings in GitHub, see [server/README.md](../server/README.md).
 3. First deployment, then the build of the game gets the address through the variable `LEADERBOARD_URL`. The changelog announces the leaderboard to players at that point.
 4. Afterwards: `monitor-leaderboard.yml` checks `/health`, and Enrico's PC keeps encrypted copies of the backups for 14 days, both in [server/README.md](../server/README.md). The copies start only after the privacy notice names them.
+
+## New address
+Since the game moves to `cubicle-survivors.softcapgames.com`, the leaderboard is offered there too, so both have the same address. The key of the player is part of the save that comes along, so everyone keeps their name and results. The first address stays for older versions of the game.

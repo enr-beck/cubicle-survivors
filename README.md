@@ -24,7 +24,7 @@ Each of the nineteen characters starts with a weapon of their own:
 
 ## Playing
 
-**<https://enr-beck.github.io/cubicle-survivors/>**
+**<https://cubicle-survivors.softcapgames.com/>**
 
 Saves stay in the browser you play in and only apply to the address you played at.
 
@@ -95,6 +95,8 @@ HTML, CSS and TypeScript without libraries, split into ES modules under `src/`. 
 | `src/graphics/` | Figures and drawing |
 | `src/ui/` | Screens and displays |
 | `server/` | Service for the leaderboard of the daily shift |
+| `src/address.ts`, `src/arrival.ts`, `src/move/` | New address, taking over the save there, and the page at the old one |
+| `deploy/` | Setup of the server for the game, and publishing there |
 | `public/` | Manifest and icons of the installable app, intro of Soft Cap Games |
 | `src/pwa.ts`, `src/service-worker.ts` | Offline use and notice about new versions |
 
@@ -110,16 +112,17 @@ This requires [Node.js](https://nodejs.org) 22.18 or later, which runs TypeScrip
 
 - `npm install` sets up [Vite](https://vite.dev), [Prettier](https://prettier.io), [Playwright](https://playwright.dev) and the fonts, needed once.
 - `npm run dev` starts the game locally and shows changes immediately.
-- `npm run build` builds the finished page into `dist/`, `npm run preview` shows it. The service worker only runs there, it stays off during development.
+- `npm run build` builds the finished page into `dist/` and the page for the old address into `dist-move/`, `npm run preview` shows it. The service worker only runs there, it stays off during development.
 - `npm run typecheck` checks the types.
 - `npm run format` formats the code.
 
-Every push is checked. On `main` the build is then published to GitHub Pages, but only if all checks have passed.
+Every push is checked. On `main` the build is then published, but only if all checks have passed, see [Publishing](#publishing).
 
 ## Testing
 
 - `node tests/check.ts` checks important game rules in a few seconds, for example that the daily shift is the same for everyone.
 - `node tests/server.ts` checks the [leaderboard service](server/README.md) in about a second.
+- `npm run test:deploy` checks publishing on the server, also with Caddy if `CADDY` is the path to it.
 - `npm run test:browser` builds the game and operates it in a real browser, in desktop and phone size: starting a run, levelling up, reloading, all screens in all languages (does text stick out, is it covered, too small or too pale?) as well as starting offline and updating the app. The browser for this is downloaded once with `npx playwright install chromium`.
 - `node tests/simulation.ts` measures the difficulty: a bot plays 40 workdays, and the output gives the share of runs won. `--rounds 100 --place server --bot random` changes the number of runs, the floor and the play style, further options are listed at the top of the file.
 
@@ -131,8 +134,28 @@ Every night, [a workflow](.github/workflows/nightly.yml) plays all of these comb
 
 Individual simulation results vary a lot. To compare before and after a change, use at least 100 runs for each. The bot does not avoid the cables in the server room, so it does worse there than a human.
 
+## Publishing
+
+The game runs at <https://cubicle-survivors.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign) on the same server as its leaderboard. The old address <https://enr-beck.github.io/cubicle-survivors/> shows the page from `src/move`. It hands the save over in the link, in a part that is not sent to any server.
+
+Setting it up, once, after the [leaderboard](server/README.md). The game uses the same user and the same key:
+
+1. **DNS:** `cubicle-survivors.softcapgames.com` has an A record with the address of the server.
+2. **Server:** `deploy/setup.sh` as root. It also lets the leaderboard accept the new address, and restarts it if that is new.
+3. **GitHub**, under Settings → Secrets and variables → Actions:
+
+   | Name | Kind | Content |
+   |---|---|---|
+   | `GAME_ON_SERVER` | variable | `true` publishes the game on the server too |
+   | `LEADERBOARD_URL` | variable | `https://cubicle-survivors.softcapgames.com`, as soon as the game works there |
+   | `MOVED` | variable | `true`, at the same time. Until then, the game also stays at the old address |
+
+4. Actions → CI → Run workflow, after each change to these settings.
+
+The previous address of the leaderboard, `cubicle-survivors.5-222-85-223.sslip.io`, stays for older versions of the game that are still installed.
+
 ## License
 
 © 2026 enr-beck. All rights reserved. The source code is public to read, but there is no open source license: copying, changing or redistributing the game or parts of it needs permission.
 
-The fonts are not covered by this. Barlow, Barlow Condensed and Kalam are under the [SIL Open Font License 1.1](https://openfontlicense.org), the published game contains [its text and the copyright notices](https://enr-beck.github.io/cubicle-survivors/licenses/fonts.txt).
+The fonts are not covered by this. Barlow, Barlow Condensed and Kalam are under the [SIL Open Font License 1.1](https://openfontlicense.org), the published game contains [its text and the copyright notices](https://cubicle-survivors.softcapgames.com/licenses/fonts.txt).
