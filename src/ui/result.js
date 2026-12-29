@@ -1,13 +1,13 @@
 /* End of a run: pay, best values and result to share. */
 import { $, clock, duration, max, pick } from '../util.ts';
-import { texts, euro, formatNumber, formatDate } from '../i18n.js';
+import { texts, euro, formatNumber, formatDate } from '../i18n.ts';
 import { finishRun } from '../leaderboard.js';
 import { dailyPoints } from '../game/points.js';
 import { dailyShift, shiftDate } from '../game/shift.js';
-import { PAYOUT } from '../data/goals.js';
-import { WEAP } from '../data/weapons.js';
-import { MARATHON, PLACES, DAY_TYPES, REGULAR_DAYS, STRESS_PAY } from '../data/days.js';
-import { CHARACTERS, FIRST_TEAM } from '../data/career.js';
+import { PAYOUT } from '../data/goals.ts';
+import { WEAP } from '../data/weapons.ts';
+import { MARATHON, PLACES, DAY_TYPES, REGULAR_DAYS, STRESS_PAY } from '../data/days.ts';
+import { CHARACTERS, FIRST_TEAM } from '../data/career.ts';
 import { dayFrom, stored, save, S } from '../save.ts';
 import { sfx } from '../sound.js';
 import { payFactor, unusedPay, shop, game } from '../state.ts';

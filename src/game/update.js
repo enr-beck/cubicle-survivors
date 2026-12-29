@@ -16,9 +16,9 @@ import {
   clock,
 } from '../util.ts';
 import { field } from '../canvas.ts';
-import { BOSSES, DAY, MARATHON, PLACES, STRESS } from '../data/days.js';
-import { BOOMERANG } from '../data/weapons.js';
-import { texts } from '../i18n.js';
+import { BOSSES, DAY, MARATHON, PLACES, STRESS } from '../data/days.ts';
+import { BOOMERANG } from '../data/weapons.ts';
+import { texts } from '../i18n.ts';
 import { S } from '../save.ts';
 import { sfx } from '../sound.js';
 import {

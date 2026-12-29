@@ -89,7 +89,7 @@ HTML, CSS and JavaScript without libraries, split into ES modules under `src/`. 
 | `src/main.js` | Entry point with the game loop |
 | `src/state.ts`, `src/save.ts`, `src/settings.ts` | State of the current run, save and settings |
 | `src/types.ts` | Types shared by all modules |
-| `src/lang/`, `src/i18n.js` | Game texts in German (`de.js`), English (`en.js`), Spanish (`es.js`) and French (`fr.js`), language choice |
+| `src/lang/`, `src/i18n.ts` | Game texts in German (`de.ts`), English (`en.ts`), Spanish (`es.ts`) and French (`fr.ts`), language choice |
 | `src/data/` | Values for weapons, enemies, daily schedule, characters, shop and achievements, music tracks |
 | `src/game/` | Game logic |
 | `src/graphics/` | Figures and drawing |

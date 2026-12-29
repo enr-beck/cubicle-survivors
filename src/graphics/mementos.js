@@ -1,4 +1,4 @@
-/* Mementos of defeated bosses for the shelf on the start screen, under the IDs from src/data/looks.js.
+/* Mementos of defeated bosses for the shelf on the start screen, under the IDs from src/data/looks.ts.
    All are 56 x 56, x from -28 to 28, y from -56 to 0, and stand on y = 0. */
 import { INK, box, poly, dot, line, curl, trace, lit } from './primitives.js';
 

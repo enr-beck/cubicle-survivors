@@ -1,6 +1,6 @@
 /* "What's new?": the versions from the changelog, page by page and grouped by day. */
 import { $, ceil, clamp } from '../util.ts';
-import { language, formatDate, texts } from '../i18n.js';
+import { language, formatDate, texts } from '../i18n.ts';
 import { entryHtml, markRead, picturesOf, unread, versions } from '../changelog.js';
 import { bossPortrait, icon, portrait } from '../graphics/sprites.js';
 import { placeScene } from '../graphics/title.js';

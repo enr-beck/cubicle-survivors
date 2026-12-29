@@ -1,6 +1,6 @@
 /* Tiers of the starting weapons, paid with materials. They count for the original and both variants of the workshop,
    see tierOf in src/game/variants.js. */
-import { TIERS, TIER_MATERIALS } from '../data/materials.js';
+import { TIERS, TIER_MATERIALS } from '../data/materials.ts';
 import { S } from '../save.ts';
 import { earn } from './messages.js';
 

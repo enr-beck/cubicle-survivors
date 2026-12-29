@@ -1,8 +1,8 @@
 /* Screen of the daily shift. */
 import { $ } from '../util.ts';
-import { texts, formatNumber, formatDate } from '../i18n.js';
+import { texts, formatNumber, formatDate } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
-import { CHARACTERS } from '../data/career.js';
+import { CHARACTERS } from '../data/career.ts';
 import { S } from '../save.ts';
 import { audio } from '../sound.js';
 import { dailyShift, shiftDate } from '../game/shift.js';

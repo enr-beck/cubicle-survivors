@@ -1,7 +1,7 @@
 /* Packing list: weapons that stay at home are not offered in the next runs. Not in the daily shift, see reset in run.js. */
 import { clamp } from '../util.ts';
-import { CHARACTERS } from '../data/career.js';
-import { PACKING, WEAP } from '../data/weapons.js';
+import { CHARACTERS } from '../data/career.ts';
+import { PACKING, WEAP } from '../data/weapons.ts';
 import { S, isUnlocked } from '../save.ts';
 
 const ownWeapon = () => CHARACTERS[S.character].w;

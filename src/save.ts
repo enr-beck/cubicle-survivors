@@ -1,23 +1,21 @@
 /* Save in browser storage. */
 import { max, floor, clamp } from './util.ts';
-import { DAY_TYPES, PLACES, REGULAR_DAYS, STRESS } from './data/days.js';
-import { ACHIEVEMENTS, CHARACTERS, DAILY_SHIFTS, UPGRADES } from './data/career.js';
-import { FOE } from './data/foes.js';
-import { PACKING, VARIANTS, WEAP } from './data/weapons.js';
-import { MATERIALS, TIERS, TIER_MATERIALS } from './data/materials.js';
-import { LOOKS } from './data/looks.js';
-import { GOALS, STAKES } from './data/goals.js';
-import { ROUND_LIMIT } from './data/statistics.js';
+import { DAY_TYPES, PLACES, REGULAR_DAYS, STRESS } from './data/days.ts';
+import { ACHIEVEMENTS, CHARACTERS, DAILY_SHIFTS, UPGRADES } from './data/career.ts';
+import { FOE } from './data/foes.ts';
+import { PACKING, VARIANTS, WEAP } from './data/weapons.ts';
+import { MATERIALS, TIERS, TIER_MATERIALS } from './data/materials.ts';
+import { LOOKS } from './data/looks.ts';
+import { GOALS, STAKES } from './data/goals.ts';
+import { ROUND_LIMIT } from './data/statistics.ts';
 import type {
   AchievementId,
   Career,
   CharacterId,
-  DayType,
   Goal,
   Look,
   LookId,
   LookKind,
-  Place,
   Round,
   UpgradeId,
   VariantId,
@@ -87,7 +85,7 @@ export const dayUnlocked = (
   i: number,
   { maxDay, achievements }: Pick<Career, 'maxDay' | 'achievements'> = S,
 ) => {
-  const requires = (DAY_TYPES as DayType[])[i]?.requires;
+  const requires = DAY_TYPES[i]?.requires;
   return requires ? achievements.includes(requires) : i >= 0 && i <= maxDay;
 };
 
@@ -217,7 +215,7 @@ export function loadCareer(): Career {
       const { beaten, t } = (o.marathon || {}) as { beaten: number; t: number };
       if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
         S.marathon = { beaten, t };
-      for (const { alternates } of Object.values(PLACES) as Place[])
+      for (const { alternates } of Object.values(PLACES))
         for (const k of Object.values(alternates || {}))
           if (o.alternate?.[k] === true) S.alternate[k] = true;
       S.winners = Object.keys(CHARACTERS).filter((k) => o.winners?.includes(k));
@@ -226,7 +224,7 @@ export function loadCareer(): Career {
   try {
     const o = JSON.parse(stored('career')) as StoredCareer | null;
     if (o && Object.hasOwn(PLACES, o.place)) {
-      const { requires } = PLACES[o.place] as Place;
+      const { requires } = PLACES[o.place];
       if (!requires || S.achievements.includes(requires)) S.place = o.place;
     }
     const h = o?.shift,

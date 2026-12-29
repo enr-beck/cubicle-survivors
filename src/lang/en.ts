@@ -1,5 +1,7 @@
-/* All game texts in English, same structure as de.js. */
-export default {
+/* All game texts in English, same structure as de.ts. */
+import type { Texts } from './de.ts';
+
+const en: Texts = {
   name: 'English',
   locale: 'en-GB',
   money: (n) => '€' + n,
@@ -1733,3 +1735,4 @@ ${r.points} points on attempt ${r.attempt}`,
     overtime: { name: 'Time in lieu', text: 'Hold out for 5 hours of overtime after a win.' },
   },
 };
+export default en;

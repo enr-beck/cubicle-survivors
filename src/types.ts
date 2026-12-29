@@ -1,13 +1,12 @@
 /* Types that several modules share: names, rules and data, the save, and everything that exists during a run.
    Values belong into src/data/, their explanations are there too. */
-import type { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.js';
-import type { PLACES, STRESS } from './data/days.js';
-import type { FOE } from './data/foes.js';
-import type { GOALS } from './data/goals.js';
-import type { LOOKS, MEMENTOS } from './data/looks.js';
-import type { MATERIALS } from './data/materials.js';
-import type { EXTRAS, PASS, STATUS, VARIANTS, WEAP } from './data/weapons.js';
-import type { LANGUAGES } from './i18n.js';
+import type { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.ts';
+import type { PLACES } from './data/days.ts';
+import type { FOE, OfficeFoe } from './data/foes.ts';
+import type { GOALS } from './data/goals.ts';
+import type { LOOKS, MEMENTOS } from './data/looks.ts';
+import type { MATERIALS } from './data/materials.ts';
+import type { EXTRAS, PASS, STATUS, VARIANTS, WEAP } from './data/weapons.ts';
 
 /* ---------- Names ---------- */
 
@@ -15,7 +14,17 @@ export type AchievementId = keyof typeof ACHIEVEMENTS;
 export type CharacterId = keyof typeof CHARACTERS;
 export type UpgradeId = keyof typeof UPGRADES;
 export type PlaceId = keyof typeof PLACES;
-export type StressId = (typeof STRESS)[number]['k'];
+export type StressId =
+  | 'coffee'
+  | 'pressure'
+  | 'chair'
+  | 'double'
+  | 'crunch'
+  | 'overachiever'
+  | 'vacation'
+  | 'warning'
+  | 'burnout'
+  | 'hectic';
 export type FoeId = keyof typeof FOE;
 export type GoalId = keyof typeof GOALS;
 export type MaterialId = keyof typeof MATERIALS;
@@ -24,7 +33,6 @@ export type WeaponId = keyof typeof WEAP;
 export type GearId = keyof typeof PASS;
 export type ExtraId = keyof typeof EXTRAS;
 export type StatusId = keyof typeof STATUS;
-export type Language = keyof typeof LANGUAGES;
 
 export type LookKind = keyof typeof LOOKS;
 export type LookId<K extends LookKind = LookKind> = K extends LookKind
@@ -60,12 +68,18 @@ export type Screen =
 
 /* ---------- Rules and data ---------- */
 
-export interface Achievement {
-  w?: WeaponId;
+/* The names of weapons and achievements depend on this table and the other way round. So its values are first checked
+   with simple strings, and then with the real names. */
+export interface AchievementValues {
+  w?: string;
   g?: number;
   boss?: FoeId;
-  after?: AchievementId;
+  after?: string;
   stress?: number;
+}
+export interface Achievement extends AchievementValues {
+  w?: WeaponId;
+  after?: AchievementId;
 }
 
 export interface Character {
@@ -171,22 +185,27 @@ export interface Gear {
   requires?: AchievementId;
 }
 
-export interface FoeKind {
+/* What enemies like the calendar fall apart into */
+export type FoePart = 'mini' | 'miniad' | 'slice' | 'orgbox' | 'letter' | 'leaf' | 'tyre';
+
+export interface FoeValues {
   hp: number;
   v: number;
   dm: number;
   r: number;
   xp: number;
-  /* whose values and behaviour it has */
-  like?: FoeId;
   fly?: boolean | number;
   cap?: number;
   pause?: number;
   shot?: string;
-  parts?: FoeId;
+  parts?: FoePart;
   spill?: number;
   boss?: boolean;
   part?: boolean;
+}
+export interface FoeKind extends FoeValues {
+  /* whose values and behaviour it has */
+  like?: OfficeFoe;
 }
 
 export interface Place {
@@ -214,11 +233,59 @@ export interface DayType {
 }
 
 export interface StressLevel {
-  k: string;
+  k: StressId;
   extra?: Record<number, BossRole>;
   elite?: number;
   ring?: number;
   rush?: number;
+}
+
+/* A status effect of the enemies, see STATUS in src/data/weapons.ts */
+export interface Status {
+  by: WeaponId;
+  weapons: WeaponId[];
+  last: number;
+  burn?: number;
+  every?: number;
+  slow?: number;
+  slide?: number;
+  immune?: number;
+  crit?: number;
+  dm?: number;
+}
+
+export interface Tier {
+  price: number[];
+  dmg: number;
+  cd?: number;
+  spin?: number;
+}
+
+/* What an enemy breaks into: its own drawing and particles in these colours */
+export type DebrisMaterial = 'paper' | 'shard' | 'spark' | 'drop' | 'crumb';
+export interface Debris extends Partial<Record<DebrisMaterial, string[]>> {
+  cut?: boolean;
+}
+
+/* Voices of a track, see src/data/music.ts */
+export interface Voice {
+  v: number;
+  d: number;
+  type?: OscillatorType;
+  soft?: number;
+}
+export interface Track {
+  id: string;
+  volume?: number;
+  step: number;
+  bar?: number;
+  swing?: number;
+  chords: string[];
+  bass?: Voice & { at: Record<number, number> };
+  hits?: Voice & { at: number[] };
+  arp?: Voice & { at: number[]; odd?: boolean; up?: number };
+  lines?: (Omit<Voice, 'd'> & { notes: string[] })[];
+  drums?: { v: number; kick?: number[]; snare?: number[]; hat?: number[]; bell?: number[] };
 }
 
 export interface Look {

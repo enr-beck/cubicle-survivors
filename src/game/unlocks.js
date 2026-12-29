@@ -1,7 +1,7 @@
 /* Unlocking characters through tasks with their starting weapon. */
-import { texts } from '../i18n.js';
-import { CHARACTERS } from '../data/career.js';
-import { WEAP } from '../data/weapons.js';
+import { texts } from '../i18n.ts';
+import { CHARACTERS } from '../data/career.ts';
+import { WEAP } from '../data/weapons.ts';
 import { S, isUnlocked, save } from '../save.ts';
 import { sfx } from '../sound.js';
 import { game } from '../state.ts';

@@ -1,6 +1,6 @@
 /* Controls, reachable from the start screen. */
 import { $ } from '../util.ts';
-import { texts } from '../i18n.js';
+import { texts } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
 import { rollingChair } from '../game/looks.js';
 import { show } from './screens.js';

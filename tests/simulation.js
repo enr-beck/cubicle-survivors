@@ -6,28 +6,28 @@
                             [--leave pen,bell,mop]
                             [--boss turns|first|second|appraisal|...]
                             [--file src/main.js] [--processes 2] [--output text|json]
-   --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.js.
+   --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.ts.
    With --boss appraisal only this one comes instead of its counterpart.
    --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
-   --variant rebuilds the starting weapon of the character in the workshop, see VARIANTS in src/data/weapons.js.
-   --tier strengthens the starting weapon of the character, see TIERS in src/data/materials.js.
-   --leave leaves weapons at home, see PACKING in src/data/weapons.js.
+   --variant rebuilds the starting weapon of the character in the workshop, see VARIANTS in src/data/weapons.ts.
+   --tier strengthens the starting weapon of the character, see TIERS in src/data/materials.ts.
+   --leave leaves weapons at home, see PACKING in src/data/weapons.ts.
    --processes is how many runs are played at the same time, by default half as many as there are processor cores.
    --output json only prints floor, stress, runs and wins, for the nightly report in tests/difficulty.js.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
    how much more often the bot won with it. This way every run measures all upgrades at once.
-   All characters and upgrades are in src/data/career.js, all targets in src/data/goals.js. */
+   All characters and upgrades are in src/data/career.ts, all targets in src/data/goals.ts. */
 import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import load from './environment.js';
-import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.js';
-import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.js';
-import { TIERS } from '../src/data/materials.js';
-import { PACKING, VARIANTS, WEAP } from '../src/data/weapons.js';
-import { GOALS, STAKES } from '../src/data/goals.js';
+import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.ts';
+import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.ts';
+import { TIERS } from '../src/data/materials.ts';
+import { PACKING, VARIANTS, WEAP } from '../src/data/weapons.ts';
+import { GOALS, STAKES } from '../src/data/goals.ts';
 
 const DEFAULTS = {
   rounds: '40',

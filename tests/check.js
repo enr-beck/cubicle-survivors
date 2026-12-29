@@ -108,7 +108,7 @@ const storage = {};
 const test = await load(undefined, storage);
 const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.ts');
 const { loadCareer } = await import('../src/save.ts');
-const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.js');
+const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.ts');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.ts');
 const { conditions } = await import('../src/leaderboard.js');
 const { checkConditions, checkName } = await import('../server/rules.js');
@@ -137,9 +137,9 @@ const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
 const { weaponChanges, variantChanges, tierBonuses } = await import('../src/ui/traits.js');
 const { MATCHING_GEAR, MAXED_GEAR } = await import('../src/ui/offers.js');
 const { shareText } = await import('../src/ui/result.js');
-const WEAPONS = await import('../src/data/weapons.js');
-const CAREER = await import('../src/data/career.js');
-const DAYS = await import('../src/data/days.js');
+const WEAPONS = await import('../src/data/weapons.ts');
+const CAREER = await import('../src/data/career.ts');
+const DAYS = await import('../src/data/days.ts');
 const { MARATHON } = DAYS;
 const {
   gem: dropGem,
@@ -162,7 +162,7 @@ const { fire } = await import('../src/game/attacks.js');
 const { PROMOTION, SLOW, promote, shatter, slowed, updateBits } =
   await import('../src/game/debris.js');
 const { daylight, WINDOWLESS } = await import('../src/graphics/daylight.js');
-const { DEBRIS } = await import('../src/data/debris.js');
+const { DEBRIS } = await import('../src/data/debris.ts');
 const { SURGE } = await import('../src/game/map.js');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.js');
 const { maxStress, currentStress, drawback, stressStatus } = await import('../src/game/stress.js');
@@ -214,9 +214,9 @@ const {
   SORTER,
   TUBE,
   DOG,
-} = await import('../src/data/foes.js');
+} = await import('../src/data/foes.ts');
 const { earn } = await import('../src/game/messages.js');
-const { GOLD, LOOKS, MEMENTOS } = await import('../src/data/looks.js');
+const { GOLD, LOOKS, MEMENTOS } = await import('../src/data/looks.ts');
 const {
   pickLook,
   currentLook,
@@ -232,14 +232,14 @@ const {
 } = await import('../src/game/looks.js');
 const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.js');
 const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
-  await import('../src/data/materials.js');
+  await import('../src/data/materials.ts');
 const { isDazzling, mugReach, special } = await import('../src/game/specials.js');
 const { RING_HALF, ringAngles, ringGaps, spawnElite, updateOverload } =
   await import('../src/game/overload.js');
 const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.js');
 const { findPlace } = await import('../src/game/materials.js');
-const { GOALS, STAKES } = await import('../src/data/goals.js');
-const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.js');
+const { GOALS, STAKES } = await import('../src/data/goals.ts');
+const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.ts');
 const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.js');
 const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.js');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.js');
@@ -247,7 +247,7 @@ const { statistics } = await import('../src/game/statistics.js');
 const { progress } = await import('../src/game/milestones.js');
 const { foesOf } = await import('../src/game/defeated.js');
 const { foeName, foeText } = await import('../src/ui/foes.js');
-const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.js');
+const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.ts');
 const { goalLimit, goalText } = await import('../src/game/goals.js');
 const { earned: earnedText } = await import('../src/game/messages.js');
 const { PAINT_MEMENTO } = await import('../src/graphics/mementos.js');
@@ -5356,7 +5356,7 @@ const CHECKS = {
   },
   'Languages: Spanish and French keep signs together with the word next to them'() {
     /* A normal space there could start a new line with the sign alone. Only the texts count, not the code around them */
-    const read = (k) => readFileSync(new URL(`../src/lang/${k}.js`, import.meta.url), 'utf8');
+    const read = (k) => readFileSync(new URL(`../src/lang/${k}.ts`, import.meta.url), 'utf8');
     const strings = (k) => read(k).match(/'(?:\\.|[^'\\\n])*'/g);
     for (const [k, wrong] of [
       ['es', / [%€]/],

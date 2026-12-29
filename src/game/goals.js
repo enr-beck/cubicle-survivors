@@ -1,7 +1,7 @@
 /* Performance target: deduct the stake, check the target during the run and pay out at the end. */
-import { GOALS, PAYOUT } from '../data/goals.js';
+import { GOALS, PAYOUT } from '../data/goals.ts';
 import { clock, min } from '../util.ts';
-import { texts, euro } from '../i18n.js';
+import { texts, euro } from '../i18n.ts';
 import { S, save } from '../save.ts';
 import { game, gearSlots, weaponLimit } from '../state.ts';
 import { say } from './messages.js';

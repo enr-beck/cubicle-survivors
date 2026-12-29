@@ -1,7 +1,7 @@
 /* Graphics pen: whoever walks leaves a trail of paint that hurts and marks enemies. With the fill tool, a closed loop fills up
    and hits everyone inside. */
 import { abs, floor, hypot, max, min } from '../util.ts';
-import { PAINT } from '../data/weapons.js';
+import { PAINT } from '../data/weapons.ts';
 import { durationFactor, game, mulC, rangeFactor } from '../state.ts';
 import { sfx } from '../sound.js';
 import { hit, near } from './combat.js';

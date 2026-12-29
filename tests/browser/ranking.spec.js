@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createApp } from '../../server/app.js';
 import { readConfig } from '../../server/config.js';
 import { openStore } from '../../server/store.js';
-import { LANGUAGES } from '../../src/i18n.js';
+import { LANGUAGES } from '../../src/i18n.ts';
 import { test as base, expect } from './fixtures.js';
 import { findTextProblems } from './readability.js';
 

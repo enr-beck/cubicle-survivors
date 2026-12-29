@@ -1,5 +1,7 @@
-/* All game texts in Spanish, same structure as de.js. Spaces before % and € are non-breaking. */
-export default {
+/* All game texts in Spanish, same structure as de.ts. Spaces before % and € are non-breaking. */
+import type { Texts } from './de.ts';
+
+const es: Texts = {
   name: 'Español',
   locale: 'es-ES',
   money: (n) => n + ' €',
@@ -1826,3 +1828,4 @@ ${r.points} puntos en el intento ${r.attempt}`,
     overtime: { name: 'Bolsa de horas', text: 'Aguanta 5 horas extra después de ganar.' },
   },
 };
+export default es;

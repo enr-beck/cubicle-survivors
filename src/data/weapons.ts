@@ -7,8 +7,9 @@
    pause: seconds between two uses that are the same at every level, for the laser from going out to coming on.
    pauseShare: the same as a share of the duration.
    perSecond: the damage applies per second instead of per hit. */
+import type { Gear, Status, Variant, Weapon, WeaponId } from '../types.ts';
 
-export const WEAP = {
+const weapons = {
   stapler: {
     i: 'stapler',
     mate: 'caffeine',
@@ -288,8 +289,9 @@ export const WEAP = {
       [2, 48, 0.3, 280, 100],
     ],
   },
-};
-export const EI = {
+} satisfies Record<string, Weapon>;
+export const WEAP: Record<keyof typeof weapons, Weapon> = weapons;
+export const EI: Partial<Record<WeaponId, string>> = {
   mugs: 'thermo',
   chair: 'throne',
   laser: 'beamer',
@@ -359,7 +361,7 @@ export const LIGHT = { turn: 9, push: 25 };
    start again, otherwise nobody would ever move. crit: percentage points more chance of a critical hit.
    dm: factor for the damage the enemy does to the player. */
 export const WEAK_POINT = 1.25;
-export const STATUS = {
+const statuses = {
   stuck: { by: 'sticky', weapons: ['stapler', 'punch'], last: 0.1 },
   scalded: { by: 'spill', weapons: ['plant', 'laser'], last: 2, burn: 0.3, every: 0.5 },
   confused: { by: 'mail', weapons: ['rubberband', 'chair'], last: 1 },
@@ -368,7 +370,8 @@ export const STATUS = {
   stunned: { by: 'bell', weapons: ['briefcase'], last: 0.5, immune: 1 },
   marked: { by: 'pen', weapons: ['blaster'], last: 2, crit: 15 },
   drowsy: { by: 'syringe', weapons: ['duck'], last: 3, dm: 0.7 },
-};
+} satisfies Record<string, Status>;
+export const STATUS: Record<keyof typeof statuses, Status> = statuses;
 /* Packing list: at most max weapons stay at home, and at least keep unlocked ones come along, see src/game/packing.js */
 export const PACKING = { max: 3, keep: 6 };
 /* Workshop: variants of the starting weapons, see src/game/variants.js. They play differently but are meant to be
@@ -379,7 +382,7 @@ export const PACKING = { max: 3, keep: 6 };
    speed: factor for how fast the chair rolls, aims: the bursts go to the nearest enemy instead of the way you walk,
    fuse: factor for the seconds until a note bursts, fast: factor for the speed of the ducks. */
 export const VARIANT_PRICE = 300;
-export const VARIANTS = {
+const variants = {
   stapler: {
     heavyduty: { c: '#5b8bd0', times: { dmg: 2.2, cd: 2 }, plus: { pierce: 2 }, size: 1.5 },
     plier: { c: '#5fb573', times: { dmg: 0.58, cd: 0.6 }, size: 0.8 },
@@ -481,7 +484,10 @@ export const VARIANTS = {
     headlamp: { c: '#5fb573', times: { width: 1.7, reach: 0.8, dmg: 0.85 } },
     longtorch: { c: '#d0584a', times: { reach: 1.35, width: 0.6, dmg: 1.35 } },
   },
-};
+} satisfies Partial<Record<WeaponId, Record<string, Variant>>>;
+export const VARIANTS: {
+  [K in keyof typeof variants]: Record<keyof (typeof variants)[K], Variant>;
+} = variants;
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
    push (knockback of all weapons), roll (recharging the dodge roll), bossDmg (damage to bosses), crit (chance),
    critDmg (damage of critical hits)
@@ -490,7 +496,7 @@ export const VARIANTS = {
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band.
    top: effect that only comes with the last level, GEAR_TOP, on top of gives */
 export const GEAR_TOP = 5;
-export const PASS = {
+const gear = {
   caffeine: { i: 'pills', gives: { cd: -8 } },
   tiepin: { i: 'pin', gives: { dmg: 12 } },
   sneakers: { i: 'shoe', gives: { v: 8 } },
@@ -563,14 +569,16 @@ export const PASS = {
     gives: { fresh: 20 },
     requires: 'dog',
   },
-};
+} satisfies Record<string, Gear>;
+export const PASS: Record<keyof typeof gear, Gear> = gear;
 /* Wet floor sign: enemies this close to the player are slower, bosses are not */
 export const NEARBY = 170;
 
 /* Small bonuses without a limit for when weapons and gear have nothing left to offer.
    n: effect of each one, in percent or as health */
-export const EXTRAS = {
+const extras = {
   praise: { i: 'star', n: 2 },
   shortcut: { i: 'shortcut', n: 1 },
   cookie: { i: 'cookie', n: 5 },
-};
+} satisfies Record<string, { i: string; n: number }>;
+export const EXTRAS: Record<keyof typeof extras, { i: string; n: number }> = extras;

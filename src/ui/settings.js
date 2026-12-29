@@ -1,6 +1,6 @@
 /* Settings, reachable from the start screen and from the pause menu. */
 import { $, clamp } from '../util.ts';
-import { texts } from '../i18n.js';
+import { texts } from '../i18n.ts';
 import { game } from '../state.ts';
 import { cv, resize, shaking } from '../canvas.ts';
 import { effectLevel } from '../graphics/level.js';

@@ -4,7 +4,7 @@ import { g, calm, D, Z } from '../canvas.ts';
 import { pen, dot, findEyes } from './primitives.js';
 import { framePose, posed } from './motion.js';
 import { ART } from './art.js';
-import { GOLD } from '../data/looks.js';
+import { GOLD } from '../data/looks.ts';
 import { OUTFITS } from './outfits.js';
 import { paintBoss } from './boss-portraits.js';
 import { BADGES, BADGE_SIZE, SIGNS } from './badges.js';

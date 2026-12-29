@@ -4,8 +4,8 @@
    Only reports and never fails because of a win rate, because a deviation can be chance. */
 import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { PLACES } from '../src/data/days.js';
-import en from '../src/lang/en.js';
+import { PLACES } from '../src/data/days.ts';
+import en from '../src/lang/en.ts';
 import { TARGETS } from './targets.js';
 
 /* From this many standard errors on, a floor counts as too easy or too hard. With 28 measurements, chance alone

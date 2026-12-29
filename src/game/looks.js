@@ -1,6 +1,6 @@
 /* Buying, earning and selecting outfits, floor coverings, companions, chairs, gilding and titles, and mementos of bosses. */
-import { GOLD, LOOKS, MEMENTOS } from '../data/looks.js';
-import { TIERS } from '../data/materials.js';
+import { GOLD, LOOKS, MEMENTOS } from '../data/looks.ts';
+import { TIERS } from '../data/materials.ts';
 import { S } from '../save.ts';
 import { tierOf, variantOf } from './variants.js';
 

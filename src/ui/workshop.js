@@ -1,9 +1,9 @@
 /* Workshop in the HR office: variants of the starting weapon of the selected character. */
 import { $ } from '../util.ts';
-import { texts, euro } from '../i18n.js';
+import { texts, euro } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
-import { VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.js';
-import { CHARACTERS } from '../data/career.js';
+import { VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.ts';
+import { CHARACTERS } from '../data/career.ts';
 import { S } from '../save.ts';
 import { chosenVariant, ownsVariant, pickVariant, workshopOpen } from '../game/variants.js';
 import { audio, sfx } from '../sound.js';
