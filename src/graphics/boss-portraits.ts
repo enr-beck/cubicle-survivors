@@ -1,24 +1,36 @@
 /* Large portraits of the bosses for the moment they appear. Each one fills a square from 0 to 200 and is a
-   close-up of the figure in art.js. Bosses without a portrait show that figure instead, see paintBoss. */
+   close-up of the figure in art.ts. Bosses without a portrait show that figure instead, see paintBoss. */
 import { TAU, cos, sin, max } from '../util.ts';
-import { INK, pen, dot } from './primitives.js';
-import { ART } from './art.js';
-import { form, patch, stroke, band, SHADE, SOFT, GLOW } from './portraits.js';
+import { INK, pen, dot } from './primitives.ts';
+import { ART } from './art.ts';
+import { form, patch, stroke, band, SHADE, SOFT, GLOW } from './portraits.ts';
+import type { FoeId } from '../types.ts';
+import type { Ctx, XY } from './types.ts';
 
-const part = (c, d, fill, inside, width = 4) => form(c, d, fill, inside, width);
-const rect = (x, y, w, h, r = 4) =>
+const part = (c: Ctx, d: string, fill: string, inside?: ((c: Ctx) => void) | null, width = 4) =>
+  form(c, d, fill, inside, width);
+const rect = (x: number, y: number, w: number, h: number, r = 4) =>
   `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
-const round = (x, y, r, q = r) =>
+const round = (x: number, y: number, r: number, q = r) =>
   `M${x - r} ${y}A${r} ${q} 0 1 1 ${x + r} ${y}A${r} ${q} 0 1 1 ${x - r} ${y}Z`;
 
 /* Angry eye. side: -1 left, 1 right, 0 without a brow. color: iris, brow: colour for dark faces */
-function eye(c, x, y, r, side, color, look = [0, 0], brow = INK) {
+function eye(
+  c: Ctx,
+  x: number,
+  y: number,
+  r: number,
+  side: number,
+  color: string,
+  look: XY = [0, 0],
+  brow = INK,
+) {
   part(
     c,
     round(x, y, r),
     '#fff',
     () => {
-      const [u, v] = [x - side * r * 0.16 + look[0], y + r * 0.12 + look[1]];
+      const [u, v] = [x - side * r * 0.16 + look[0], y + r * 0.12 + look[1]] as const;
       dot(c, u, v, r * 0.6, INK);
       dot(c, u, v, r * 0.52, color);
       for (let i = 0; i < 12; i++) {
@@ -54,7 +66,7 @@ function eye(c, x, y, r, side, color, look = [0, 0], brow = INK) {
 }
 
 /* Background: rays from the middle */
-function rays(c, color, light) {
+function rays(c: Ctx, color: string, light: string) {
   c.fillStyle = color;
   c.fillRect(0, 0, 200, 200);
   for (let i = 0; i < 12; i++) {
@@ -69,10 +81,15 @@ function rays(c, color, light) {
 }
 
 /* Chewed-up sheet of paper with lines */
-const paper = (c, d, lines) =>
+const paper = (c: Ctx, d: string, lines: string) =>
   part(c, d, '#fff', () => stroke(c, lines, 2.4, 'rgba(90,80,110,.5)'), 3);
 
-const PORTRAITS = {
+interface BossPortrait {
+  /* colours of the background and its rays */
+  back: [string, string];
+  paint: (c: Ctx) => void;
+}
+const PORTRAITS: Partial<Record<FoeId, BossPortrait>> = {
   printer: {
     back: ['#e0843c', '#eb9c57'],
     paint: (c) => {
@@ -99,7 +116,7 @@ const PORTRAITS = {
           [26, 58],
           [174, 58],
           [174, 188],
-        ]) {
+        ] as const) {
           dot(c, x, y, 2.8, '#8c8494');
           stroke(c, `M${x - 1.6} ${y - 1.6}l3.2 3.2`, 1);
         }
@@ -118,7 +135,7 @@ const PORTRAITS = {
         [106, '#5cae5a'],
         [122, '#ffd94a'],
         [138, '#8c98a6'],
-      ])
+      ] as const)
         part(c, rect(x, 57, 12, 13, 3), q, () => patch(c, `M${x} 57h12v4h-12Z`, GLOW), 2.4);
       dot(c, 170, 65, 14, 'rgba(255,70,50,.35)');
       part(c, round(170, 65, 8), '#ff4a3d', () => dot(c, 167, 62, 2.6, '#fff'), 3);
@@ -159,7 +176,7 @@ const PORTRAITS = {
           [82, 40, 0.1],
           [102, 41, -0.2],
           [121, 40, 0.4],
-        ]) {
+        ] as const) {
           c.save();
           c.translate(x, y);
           c.rotate(w);
@@ -197,7 +214,7 @@ const PORTRAITS = {
       for (const [x, q] of [
         [34, '#5cae5a'],
         [52, '#ffd94a'],
-      ])
+      ] as const)
         part(c, round(x, 58, 6.5), q, () => dot(c, x - 2, 56, 2, 'rgba(255,255,255,.8)'), 2.8);
       /* pressure gauge far in the red */
       part(
@@ -254,7 +271,7 @@ const PORTRAITS = {
         [186, 172, 11],
         [176, 184, 9],
         [194, 188, 10],
-      ])
+      ] as const)
         dot(c, x, y, r, 'rgba(255,255,255,.6)');
     },
   },
@@ -277,7 +294,7 @@ const PORTRAITS = {
           for (const [x, y] of [
             [20, 148],
             [182, 150],
-          ])
+          ] as const)
             for (const r of [5, 10, 16])
               stroke(
                 c,
@@ -296,7 +313,7 @@ const PORTRAITS = {
         [100, 66, 16, 0, '#a8405a'],
         [139, 38, 20, 1, '#d9822b'],
         [175, 68, 14, 0, '#5b3f9b'],
-      ]) {
+      ] as const) {
         band(c, `M${x} ${y + r}Q${x - 4} ${y + r + 14} ${x} 102`, 7, '#c98a5f', 5);
         eye(c, x, y, r, side, q, side ? [0, 0] : [(100 - x) * 0.05, 2]);
       }
@@ -464,7 +481,7 @@ const PORTRAITS = {
           [78, 72, 8],
           [88, 62, 6],
           [84, 50, 4.5],
-        ])
+        ] as const)
           dot(c, 100 + s * x, y, r, 'rgba(255,255,255,.75)');
     },
   },
@@ -472,7 +489,7 @@ const PORTRAITS = {
   appraisal: {
     back: ['#3f8a86', '#4f9b96'],
     paint: (c) => {
-      const star = (x, y, r, fill) =>
+      const star = (x: number, y: number, r: number, fill: string) =>
         part(
           c,
           Array.from({ length: 10 }, (_, i) => {
@@ -538,7 +555,7 @@ const PORTRAITS = {
         ['M24 110Q-14 120 6 158T-6 206', '#dc3a35'],
         ['M176 104Q214 116 192 152T206 206', '#ffd94a'],
         ['M172 126Q196 138 178 170T188 206', '#6fd0ff'],
-      ]) {
+      ] as const) {
         band(c, d, 7, q, 5);
         stroke(c, d, 1.6, 'rgba(255,255,255,.4)');
       }
@@ -546,7 +563,7 @@ const PORTRAITS = {
         [52, 12, 11],
         [68, 4, 14],
         [88, 10, 10],
-      ])
+      ] as const)
         dot(c, x, y, r, 'rgba(60,50,70,.55)');
       part(c, rect(22, 14, 156, 210, 12), '#474d6b', () => {
         patch(c, 'M156 10H182V210H156Z', '#363b56');
@@ -560,7 +577,7 @@ const PORTRAITS = {
         for (const y of [24, 188]) dot(c, 167, y, 3, '#8087a8');
       });
       part(c, rect(36, 26, 116, 200, 6), '#1d2033', null, 3.4);
-      const slot = (y, color, seed) =>
+      const slot = (y: number, color: string, seed: number) =>
         part(
           c,
           rect(43, y, 102, 17, 3),
@@ -572,7 +589,7 @@ const PORTRAITS = {
                 53 + i * 9,
                 y + 8.5,
                 3,
-                ['#8ff0a8', '#ffd94a', '#dc3a35', '#8ff0a8'][(i + seed) % 4],
+                ['#8ff0a8', '#ffd94a', '#dc3a35', '#8ff0a8'][(i + seed) % 4]!,
               );
             stroke(c, `M94 ${y + 6}h42M94 ${y + 11}h42`, 2.2, 'rgba(255,255,255,.25)');
             stroke(c, `M44 ${y + 2}h100`, 1.4, 'rgba(255,255,255,.22)');
@@ -615,14 +632,14 @@ const PORTRAITS = {
   tangle: {
     back: ['#5a4a8c', '#6b5aa0'],
     paint: (c) => {
-      const cord = (d, color, w = 15) => {
+      const cord = (d: string, color: string, w = 15) => {
         band(c, d, w, color, 7);
         c.save();
         c.translate(-w * 0.14, -w * 0.2);
         stroke(c, d, w * 0.2, 'rgba(255,255,255,.4)');
         c.restore();
       };
-      const plug = (x, y, a) => {
+      const plug = (x: number, y: number, a: number) => {
         c.save();
         c.translate(x, y);
         c.rotate(a);
@@ -756,7 +773,7 @@ const PORTRAITS = {
       for (const [x, y] of [
         [-6, 2],
         [6, 12],
-      ])
+      ] as const)
         part(
           c,
           rect(x, y, 186, 170, 10),
@@ -785,7 +802,7 @@ const PORTRAITS = {
         [134, '#cbd3dd'],
         [152, '#cbd3dd'],
         [170, '#8c8494'],
-      ])
+      ] as const)
         part(c, rect(x, 32, 14, 14, 3), q, null, 2.4);
       stroke(c, 'M138 42h6M155 36h8v6h-8Z', 2);
       stroke(c, 'M174 36l6 6M180 36l-6 6', 2, '#d9dde6');
@@ -840,7 +857,7 @@ const PORTRAITS = {
         [36, '#dc3a35'],
         [54, '#ffd94a'],
         [72, '#5cae5a'],
-      ])
+      ] as const)
         part(c, round(x, 45, 7), q, () => dot(c, x - 2, 43, 2, 'rgba(255,255,255,.8)'), 2.8);
       part(
         c,
@@ -896,7 +913,7 @@ const PORTRAITS = {
         [58, 24, 8],
         [150, 20, 10],
         [166, 26, 7],
-      ])
+      ] as const)
         part(
           c,
           round(x, y, r),
@@ -912,7 +929,7 @@ const PORTRAITS = {
         [14, 70, 5],
         [190, 112, 6],
         [120, 20, 4],
-      ]) {
+      ] as const) {
         dot(c, x, y, r, 'rgba(255,255,255,.35)');
         dot(c, x - r * 0.3, y - r * 0.3, r * 0.3, '#fff');
       }
@@ -933,7 +950,7 @@ const PORTRAITS = {
           [62, '#dc3a35'],
           [92, '#5cae5a'],
           [122, '#ffb52e'],
-        ]) {
+        ] as const) {
           part(c, rect(x, 17, 17, 23, 4), '#c7d0dc', null, 2.6);
           patch(c, `M${x + 1} 22h15v13h-15Z`, q);
           stroke(c, `M${x + 4} 21v14`, 2.4, 'rgba(255,255,255,.7)');
@@ -1022,7 +1039,7 @@ const PORTRAITS = {
         [178, 78, 0.42, '#eeb08c', '#b9b2a4', '#6fae7d'],
         [24, 84, 0.5, '#a9704a', '#2b2430', '#c96f8e'],
         [156, 96, 0.62, '#f3c19b', '#c9822e', '#7a9fd4'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.scale(s, s);
@@ -1105,7 +1122,7 @@ const PORTRAITS = {
             [72, 164],
             [80, 169],
             [68, 171],
-          ])
+          ] as const)
             dot(c, x, y, 2.6, '#7f9c38');
         },
         2.6,
@@ -1199,7 +1216,7 @@ const PORTRAITS = {
         [182, 30, '#ffd94a'],
         [8, 168, '#ff9dae'],
         [186, 176, '#fff'],
-      ]) {
+      ] as const) {
         stroke(c, `M${x} ${y}q9-9 4 5t2 17`, 8);
         stroke(c, `M${x} ${y}q9-9 4 5t2 17`, 4, q);
       }
@@ -1216,7 +1233,7 @@ const PORTRAITS = {
           [10, 14, '#dc3a35'],
           [22, 26, '#ffb52e'],
           [34, 40, '#5cae5a'],
-        ])
+        ] as const)
           part(c, rect(x, 79 - h, 9, h, 1), q, null, 2);
         stroke(c, 'M8 58L22 46L32 50L50 24M41 25L50 24L49 33', 3.4, '#2f9e5b');
       });
@@ -1336,7 +1353,7 @@ const PORTRAITS = {
       for (const [x, y] of [
         [12, 40],
         [30, 26],
-      ]) {
+      ] as const) {
         stroke(c, `M40 170L${x} ${y}`, 8);
         stroke(c, `M40 170L${x} ${y}`, 4, '#c7d0dc');
         part(c, rect(x - 12, y - 9, 26, 15, 6), '#8c9bb0', null, 3);
@@ -1348,7 +1365,7 @@ const PORTRAITS = {
       for (const [x, y, s, skin, suit, hair, iris] of [
         [66, 92, 0.8, '#d99a72', '#3a3550', '#8c8494', '#5b7d3a'],
         [132, 98, 0.92, '#f0b795', '#2f4f7a', '#fff', '#2f6fa8'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.scale(s, s);
@@ -1427,7 +1444,7 @@ const PORTRAITS = {
           [174, 127],
           [181, 124],
           [169, 129],
-        ])
+        ] as const)
           dot(c, x, y, 1.6, '#a3aebd');
       });
     },
@@ -1440,12 +1457,12 @@ const PORTRAITS = {
       for (const [d, q] of [
         ['M-10 34H46Q62 34 62 50V206', '#8c9bb0'],
         ['M210 22H168Q152 22 152 40V206', '#8c9bb0'],
-      ])
+      ] as const)
         band(c, d, 20, q, 7);
       for (const [x, y] of [
         [6, 20],
         [180, 8],
-      ])
+      ] as const)
         part(c, rect(x, y, 12, 28, 4), '#c9862e', null, 3);
       /* capsule on its way out */
       part(c, rect(80, -16, 40, 56, 16), '#3d6fd0', () => {
@@ -1491,7 +1508,7 @@ const PORTRAITS = {
       for (const [x, y, a] of [
         [14, 116, -0.4],
         [166, 172, 0.3],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(a);
@@ -1609,7 +1626,7 @@ const PORTRAITS = {
           [102, 9, 13],
           [112, 10, 16],
           [126, 14, 30],
-        ])
+        ] as const)
           part(c, `M${x} 108H${x + w}L${x + w / 2} ${112 + h}Z`, '#fff', null, 2.4);
         for (const x of [66, 122])
           part(c, `M${x} 176H${x + 13}L${x + 6.5} 152Z`, '#efe8dc', null, 2.4);
@@ -1625,7 +1642,7 @@ const PORTRAITS = {
               [24, 110],
               [32, 116],
               [36, 107],
-            ])
+            ] as const)
               dot(c, 100 + s * x, y, 1.8, 'rgba(255,255,255,.35)');
           patch(c, 'M124 84Q142 104 136 130H160V84Z', SHADE);
         },
@@ -1642,7 +1659,7 @@ const PORTRAITS = {
           [76, 189],
           [124, 189],
           [144, 182],
-        ])
+        ] as const)
           dot(c, x, y, 3, '#c7d6ef');
       });
       part(
@@ -1698,7 +1715,7 @@ const PORTRAITS = {
       for (const [y, q] of [
         [96, '#dc3a35'],
         [114, '#5cae5a'],
-      ])
+      ] as const)
         part(c, round(170, y, 7), q, () => dot(c, 168, y - 2, 2, '#fff'), 2.8);
       eye(c, 62, 102, 23, -1, '#3f6fa8');
       eye(c, 122, 102, 23, 1, '#3f6fa8');
@@ -1711,7 +1728,7 @@ const PORTRAITS = {
         for (let i = 0; i < 8; i++)
           part(
             c,
-            rect(29 + i * 16, 130, 14, [44, 38, 31, 27, 28, 33, 40, 46][i], 3),
+            rect(29 + i * 16, 130, 14, [44, 38, 31, 27, 28, 33, 40, 46][i]!, 3),
             i % 2 ? '#5b6488' : '#4b5474',
             () => patch(c, `M${31 + i * 16} 130h3v50h-3Z`, 'rgba(255,255,255,.2)'),
             2.6,
@@ -1727,7 +1744,7 @@ const PORTRAITS = {
     back: ['#4a3f63', '#574b73'],
     paint: (c) => {
       for (const s of [-1, 1]) {
-        const x = (q) => 100 + s * q;
+        const x = (q: number) => 100 + s * q;
         part(
           c,
           `M${x(18)} 130Q${x(50)} 40 ${x(112)} 34V190Q${x(60)} 206 ${x(18)} 160Z`,
@@ -1747,7 +1764,7 @@ const PORTRAITS = {
               [50, 172],
               [92, 74],
               [60, 82],
-            ])
+            ] as const)
               dot(c, x(u), v, 4, 'rgba(110,66,26,.4)');
           },
         );
@@ -1795,7 +1812,7 @@ const PORTRAITS = {
         [70, 180, 0.4],
         [136, 184, -0.5],
         [58, 194, 0.9],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(w);
@@ -1816,7 +1833,7 @@ const PORTRAITS = {
               patch(
                 c,
                 `M${x + 9 + j * 12} ${52 + i * 40}h9v24h-9Z`,
-                ['#8c6a4e', '#5e7286', '#8a5048'][(i + j) % 3],
+                ['#8c6a4e', '#5e7286', '#8a5048'][(i + j) % 3]!,
               );
         });
       part(c, rect(20, 8, 150, 210, 10), '#8b95a2', () => {
@@ -1827,15 +1844,17 @@ const PORTRAITS = {
       });
       /* board with files above the face */
       part(c, rect(32, 34, 118, 40, 4), '#2f3442', () => {
-        for (const [i, [w, h, q]] of [
-          [15, 32, '#c9966a'],
-          [12, 26, '#fbf6e9'],
-          [17, 34, '#8fa8bd'],
-          [13, 29, '#b9665a'],
-          [16, 33, '#d8c8a0'],
-          [12, 27, '#8a9a72'],
-          [15, 32, '#9a7f9c'],
-        ].entries()) {
+        for (const [i, [w, h, q]] of (
+          [
+            [15, 32, '#c9966a'],
+            [12, 26, '#fbf6e9'],
+            [17, 34, '#8fa8bd'],
+            [13, 29, '#b9665a'],
+            [16, 33, '#d8c8a0'],
+            [12, 27, '#8a9a72'],
+            [15, 32, '#9a7f9c'],
+          ] as const
+        ).entries()) {
           const x = 35 + i * 16.2;
           patch(c, `M${x} ${74 - h}h${w}v${h}h${-w}Z`, q);
           patch(c, `M${x + 3} ${82 - h}h${w - 6}v9h${6 - w}Z`, 'rgba(255,255,255,.75)');
@@ -1851,7 +1870,7 @@ const PORTRAITS = {
           part(
             c,
             rect(x, 132, 13, 22 + ((i * 5) % 9), 2),
-            ['#fbf6e9', '#d9b98a', '#fff', '#e6d3b0'][i % 4],
+            ['#fbf6e9', '#d9b98a', '#fff', '#e6d3b0'][i % 4]!,
             null,
             2,
           );
@@ -1865,7 +1884,7 @@ const PORTRAITS = {
       for (const [w, q] of [
         [17, INK],
         [9, '#dc3a35'],
-      ]) {
+      ] as const) {
         c.save();
         c.lineWidth = w;
         c.strokeStyle = q;
@@ -1880,7 +1899,7 @@ const PORTRAITS = {
       for (const [x, y, a] of [
         [18, 182, -0.4],
         [26, 24, 0.5],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(a);
@@ -1956,7 +1975,7 @@ const PORTRAITS = {
       for (const [w, q] of [
         [9, INK],
         [4, '#c7d0dc'],
-      ])
+      ] as const)
         stroke(c, 'M42 184V174Q42 164 52 164Q62 164 62 174V184', w, q);
       part(c, rect(34, 180, 36, 26, 5), '#ffd94a', () => {
         dot(c, 52, 190, 4, INK);
@@ -1993,7 +2012,7 @@ const PORTRAITS = {
           patch(
             c,
             `M${i * 16 + 1} ${y + 6 + ((i * 5) % 4) * 3}h13V${y + 50}h-13Z`,
-            ['#6b5140', '#4a5868', '#6b3f3c', '#6a6250'][(i * 3 + y) & 3],
+            ['#6b5140', '#4a5868', '#6b3f3c', '#6a6250'][(i * 3 + y) & 3]!,
           );
         patch(c, `M0 ${y + 50}H200v7H0Z`, '#5d6672');
       }
@@ -2133,7 +2152,7 @@ const PORTRAITS = {
         [184, 100, 17],
         [178, 164, 13],
         [16, 176, 12],
-      ]) {
+      ] as const) {
         part(
           c,
           round(x, y, r),
@@ -2246,7 +2265,7 @@ const PORTRAITS = {
       for (const [x, s] of [
         [52, -1],
         [148, 1],
-      ])
+      ] as const)
         part(c, round(x + s * 3, 96, 9, 13), '#eeb08c', null, 3.4);
       eye(c, 79, 92, 16, -1, '#5b8a4a');
       eye(c, 121, 92, 16, 1, '#5b8a4a');
@@ -2407,7 +2426,7 @@ const PORTRAITS = {
       for (const [x, skin, suit] of [
         [34, '#d99a72', '#2f6b4f'],
         [168, '#8f5f45', '#7a55b0'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, 78);
         c.scale(0.66, 0.66);
@@ -2640,19 +2659,19 @@ const PORTRAITS = {
   },
 };
 
-export const hasPortrait = (k) => k in PORTRAITS;
+export const hasPortrait = (k: string) => k in PORTRAITS;
 
 /* Draws a boss into a square of the given size. New bosses without a portrait appear as their figure
    from the game, large and in front of the same rays. */
-export function paintBoss(c, k, size) {
+export function paintBoss(c: Ctx, k: FoeId, size: number) {
   c.save();
   c.scale(size / 200, size / 200);
   pen(c);
   const own = PORTRAITS[k];
-  rays(c, ...(own?.back || ['#c04a3c', '#d05f4c']));
+  rays(c, ...(own?.back || (['#c04a3c', '#d05f4c'] as const)));
   if (own) own.paint(c);
   else {
-    const [w, h, figure] = ART[k],
+    const [w, h, figure] = ART[k]!,
       s = 184 / max(w, h);
     c.translate(100, 100 + (h * s) / 2);
     c.scale(s, s);

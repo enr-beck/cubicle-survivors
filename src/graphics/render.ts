@@ -1,4 +1,36 @@
 /* Draws the title picture and the playing field. */
+import type {
+  Bell,
+  Block,
+  Board,
+  Body,
+  Cable,
+  Chute,
+  Companion,
+  Convoy,
+  Firm,
+  Foe,
+  FoeId,
+  Furniture,
+  Game,
+  Gust,
+  Hook,
+  Jet,
+  Lane,
+  LookId,
+  PlaceId,
+  Plant,
+  Player,
+  Point,
+  RevolvingDoor,
+  Scan,
+  Skid,
+  Swing,
+  Tray,
+  WeaponId,
+} from '../types.ts';
+import type { Car } from '../game/carpark.ts';
+import type { XY } from './types.ts';
 import {
   random,
   TAU,
@@ -16,18 +48,18 @@ import {
   max,
 } from '../util.ts';
 import { g, calm, shaking, cam, W, H, Z, D, vis } from '../canvas.ts';
-import { pen, line, INK, poly, box } from './primitives.js';
-import { ART } from './art.js';
-import { OUTFITS } from './outfits.js';
-import { floorPattern } from './floors.js';
-import { ground } from './ground.js';
-import { titleCast } from './title.js';
-import { simpleTint } from './daylight.js';
-import { drawDecor } from './decor.js';
-import { drawPuddle } from './puddles.js';
-import { drawArrows } from './arrows.js';
-import { glint, put, putEyes, putMid, putShadow, clearSprites } from './sprites.js';
-import { blinks, frameAt, poseAt, posed } from './motion.js';
+import { pen, line, INK, poly, box } from './primitives.ts';
+import { ART } from './art.ts';
+import { OUTFITS } from './outfits.ts';
+import { floorPattern } from './floors.ts';
+import { ground } from './ground.ts';
+import { titleCast } from './title.ts';
+import { simpleTint } from './daylight.ts';
+import { drawDecor } from './decor.ts';
+import { drawPuddle } from './puddles.ts';
+import { drawArrows } from './arrows.ts';
+import { glint, put, putEyes, putMid, putShadow, clearSprites } from './sprites.ts';
+import { blinks, frameAt, poseAt, posed } from './motion.ts';
 import {
   beam,
   drawBits,
@@ -39,8 +71,8 @@ import {
   light,
   steam,
   trail,
-} from './effects.js';
-import { someEffects } from './level.js';
+} from './effects.ts';
+import { someEffects } from './level.ts';
 import {
   AUDIT,
   BOARD,
@@ -119,8 +151,8 @@ import {
 } from '../game/carpark.ts';
 import { gateArms, hookTip, SIDES, towedMiddle, towX } from '../game/carpark-bosses.ts';
 import { teeAngles } from '../game/executive-bosses.ts';
-import { drawPromotion } from './promotion.js';
-import { drawGloom, inLight, lampPower } from './gloom.js';
+import { drawPromotion } from './promotion.ts';
+import { drawGloom, inLight, lampPower } from './gloom.ts';
 import { LADLE, SKID, SURF, trayAt } from '../game/canteen.ts';
 import { GOLD, LOOKS } from '../data/looks.ts';
 import { companionWaits } from '../game/companion.ts';
@@ -133,13 +165,43 @@ import { POP } from '../game/sticky.ts';
 import { dabRadius } from '../game/paint.ts';
 import { SWAP } from '../game/server-bosses.ts';
 
+type Gate = NonNullable<Game['gate']>;
+type Question = NonNullable<Game['question']>;
+type Beam = Game['beams'][number];
+type TrayPosition = ReturnType<typeof trayAt>;
+/* Everything that drives on a lane. k: its drawing, otherwise look says which car it is */
+type Vehicle = Omit<Car, 'id' | 'look'> & { look?: number; k?: string };
+/* Swing of a step, place, rotation and size of an enemy */
+type Placement = [number, number, number, number, number, number];
+/* What stands on the floor, from back to front: its lower edge, its kind and itself */
+type Standing =
+  | [number, 1, Furniture]
+  | [number, 2, Foe]
+  | [number, 3, Player]
+  | [number, 4, NonNullable<Game['cake']>]
+  | [number, 5, Plant]
+  | [number, 6, TrayPosition]
+  | [number, 7 | 8, RevolvingDoor]
+  | [number, 9, Game['fragile'][number]]
+  | [number, 10, Game['strays'][number]]
+  | [number, 11, Point]
+  | [number, 12, Vehicle]
+  | [number, 13, [number, number]]
+  | [number, 14, NonNullable<Game['wreck']>]
+  | [number, 15, Block]
+  | [number, 16, Game['tapes'][number]]
+  | [number, 17, Game['crates'][number]]
+  | [number, 18, Game['towed'][number]]
+  | [number, 19, Game['charts'][number]]
+  | [number, 20, Companion];
+
 /* Conveyor belt running to the right: rubber with arrows between two rails, as high as the belt */
-const beltImage = (half, rail) => {
+const beltImage = (half: number, rail: string) => {
   const c = document.createElement('canvas'),
     h = half * 2;
   c.width = 64;
   c.height = h;
-  const x = c.getContext('2d');
+  const x = c.getContext('2d')!;
   x.fillStyle = '#474c60';
   x.fillRect(0, 0, 64, h);
   x.fillStyle = 'rgba(20,18,34,.35)';
@@ -155,19 +217,25 @@ const beltImage = (half, rail) => {
   for (const [y, w, col] of [
     [0, 9, '#1f1a24'],
     [1.5, 6, rail],
-  ]) {
+  ] as const) {
     x.fillStyle = col;
     x.fillRect(0, y, 64, w);
     x.fillRect(0, h - y - w, 64, w);
   }
-  return g.createPattern(c, 'repeat');
+  return g.createPattern(c, 'repeat')!;
 };
 const BELTS = {
   room: beltImage(BELT.half, '#c99a35'),
   sorter: beltImage(SORTER.lane.half, '#dc3a35'),
 };
 /* Draws a belt of the given length along the x-axis, moving by shift */
-function drawBelt(pattern, from, length, half, shift) {
+function drawBelt(
+  pattern: CanvasPattern,
+  from: number,
+  length: number,
+  half: number,
+  shift: number,
+) {
   g.save();
   const s = ((shift % 64) + 64) % 64;
   g.translate(s, -half);
@@ -175,7 +243,7 @@ function drawBelt(pattern, from, length, half, shift) {
   g.fillRect(from - s, 0, length, half * 2);
   g.restore();
 }
-function drawBelts(a, b) {
+function drawBelts(a: number, b: number) {
   for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
     const dir = beltRow(j);
     if (!dir) continue;
@@ -190,7 +258,7 @@ function drawBelts(a, b) {
   }
 }
 /* Marked spot below a chute, with the growing shadow of the next parcel */
-function drawChute(q) {
+function drawChute(q: Chute) {
   const { r } = CHUTE,
     wait = chuteWait(q);
   g.strokeStyle = 'rgba(255,217,74,.75)';
@@ -207,7 +275,7 @@ function drawChute(q) {
   if (wait < CHUTE.warn) drawMark(q.x, q.y, r, r * 0.75, 1 - wait / CHUTE.warn);
 }
 /* Belts of the sorting machine: outlined in red during the announcement, then running towards it */
-function drawSorterLanes(q) {
+function drawSorterLanes(q: Lane) {
   const { half, length, warn, last, pull } = SORTER.lane,
     run = laneRuns(q);
   for (const a of laneAngles(q)) {
@@ -234,10 +302,10 @@ function drawSorterLanes(q) {
   }
 }
 /* Openings the pneumatic tube may come out of, brighter and brighter */
-function drawHoles(e, t) {
+function drawHoles(e: Foe, t: number) {
   const { r, warn } = TUBE,
-    k = 1 - e.under / warn;
-  for (const q of e.holes) {
+    k = 1 - e.under! / warn;
+  for (const q of e.holes!) {
     drawMark(q.x, q.y, r, r * 0.75, k);
     dotE(q.x, q.y, r * 0.72, r * 0.5, '#5b6488');
     dotE(q.x, q.y, r * 0.6, r * 0.4, '#17131d');
@@ -253,7 +321,8 @@ function drawHoles(e, t) {
   }
 }
 /* Where the guard dog is about to leap, the forklift to charge or the giant moth to swoop, with an arrow at the end */
-function drawLeap({ x, y, r, leap: q }) {
+function drawLeap({ x, y, r, leap }: Foe) {
+  const q = leap!;
   if (q.a === null) return;
   const k = 1 - max(0, q.t) / q.warn;
   g.save();
@@ -276,17 +345,17 @@ function drawLeap({ x, y, r, leap: q }) {
   g.restore();
 }
 /* Cone of the bark: outlined during the announcement, then sound waves */
-function drawBark(e, t) {
+function drawBark(e: Foe, t: number) {
   const { range, half, warn, last } = DOG.bark,
-    on = e.bark <= last;
+    on = e.bark! <= last;
   g.save();
   g.translate(e.x, e.y);
-  g.rotate(e.ang);
+  g.rotate(e.ang!);
   g.beginPath();
   g.moveTo(0, 0);
   g.arc(0, 0, range, -half, half);
   g.closePath();
-  g.globalAlpha = on ? 0.3 : 0.14 + 0.16 * (1 - (e.bark - last) / warn);
+  g.globalAlpha = on ? 0.3 : 0.14 + 0.16 * (1 - (e.bark! - last) / warn);
   g.fillStyle = '#ffd94a';
   g.fill();
   g.globalAlpha = 0.9;
@@ -308,26 +377,26 @@ function drawBark(e, t) {
   g.restore();
 }
 /* What the bosses at 12:00 and 15:00 announce, also visible during a power cut */
-function drawMailroomMarks(e, t) {
-  if (e.under > 0) drawHoles(e, t);
+function drawMailroomMarks(e: Foe, t: number) {
+  if (e.under && e.under > 0) drawHoles(e, t);
   if (e.leap) drawLeap(e);
-  if (e.bark > 0) drawBark(e, t);
-  if (e.fall > 0) {
+  if (e.bark && e.bark > 0) drawBark(e, t);
+  if (e.fall && e.fall > 0) {
     const { length, half, warn } = VENDING.fall;
-    drawStrip(e.x, e.y, e.ang, length, half, 1 - e.fall / warn);
+    drawStrip(e.x, e.y, e.ang!, length, half, 1 - e.fall / warn);
   }
-  if (e.hook?.t > 0)
+  if (e.hook && e.hook.t > 0)
     drawStrip(e.x, e.y, e.hook.a, e.hook.len, WRECKER.hook.r + 6, 1 - e.hook.t / WRECKER.hook.warn);
-  if (e.slam > 0)
+  if (e.slam && e.slam > 0)
     drawMark(e.x, e.y, WRECKER.slam.r, WRECKER.slam.r, 1 - e.slam / WRECKER.slam.warn);
 }
 /* Where a towed car is about to land */
-function drawTowedMark(q) {
+function drawTowedMark(q: Game['towed'][number]) {
   const { w, warn } = WRECKER.cars;
   if (q.t > 0) drawMark(q.x, towedMiddle(q), w + 6, w * 0.8, 1 - q.t / warn);
 }
 /* Rope of the tow truck from the top of its crane to the hook, or straight down while it does not need it */
-function drawHook(e, t) {
+function drawHook(e: Foe, t: number) {
   const side = facing(e),
     x = e.x - side * 84,
     y = e.y + e.r - 152,
@@ -335,17 +404,17 @@ function drawHook(e, t) {
     /* it swings over the truck until it comes down */
     swing = calm ? 0 : sin(t * 3 + e.x * 0.02) * 0.12,
     tip =
-      e.slam > 0
+      e.slam && e.slam > 0
         ? { x: e.x, y: e.y - 190 + max(0, 0.2 - e.slam) * 900 }
         : out
-          ? hookTip(e)
+          ? hookTip(e as Foe & { hook: Hook })
           : { x: x + sin(swing) * 40, y: y + cos(swing) * 40 },
     a = atan2(tip.y - y, tip.x - x);
   g.lineCap = 'round';
   for (const [w, c, dash] of [
     [7, INK, []],
     [3.4, '#c7d0dc', [7, 5]],
-  ]) {
+  ] as const) {
     g.setLineDash(dash);
     line(
       g,
@@ -363,22 +432,22 @@ function drawHook(e, t) {
     'towhook',
     tip.x,
     tip.y,
-    out ? a - PI / 2 : e.slam > 0 ? 0 : -swing,
-    e.slam > 0 ? 1.7 : 1.05,
+    out ? a - PI / 2 : e.slam && e.slam > 0 ? 0 : -swing,
+    e.slam && e.slam > 0 ? 1.7 : 1.05,
   );
 }
 /* Bar of the consultants' chart: marked on the floor, then it shoots up for a moment */
 const BAR_COLORS = ['#dc3a35', '#ff9a3c', '#ffd94a', '#9fce63', '#5cae5a'];
-function drawChartMark(q) {
+function drawChartMark(q: Game['charts'][number]) {
   if (q.t > 0) drawMark(q.x, q.y, q.r, q.r * CONSULTANCY.chart.flat, 1 - q.t / q.n);
 }
-function drawChartBar(q) {
+function drawChartBar(q: Game['charts'][number]) {
   const { last, flat } = CONSULTANCY.chart,
     k = -q.t / last,
     /* out quickly, back slowly */
     h = (46 + q.i * 24) * (k < 0.2 ? k * 5 : 1 - ((k - 0.2) / 0.8) ** 3),
     w = q.r * 0.9,
-    color = BAR_COLORS[q.i % BAR_COLORS.length];
+    color = BAR_COLORS[q.i % BAR_COLORS.length]!;
   g.lineWidth = 4;
   g.strokeStyle = INK;
   g.fillStyle = color;
@@ -400,9 +469,10 @@ function drawChartBar(q) {
   g.stroke();
 }
 /* Line between the two consultants: thin and dashed first, then their health flows along it */
-function drawLink({ members: [one, two], link }, t) {
-  const on = link.t <= 0,
-    way = [
+function drawLink({ members, link }: Firm, t: number) {
+  const [one, two] = members as [Foe, Foe],
+    on = link!.t <= 0,
+    way: XY[] = [
       [one.x, one.y],
       [two.x, two.y],
     ];
@@ -425,8 +495,8 @@ function drawLink({ members: [one, two], link }, t) {
       for (const [s, c] of [
         [9, INK],
         [4.5, '#fff'],
-      ]) {
-        const plus = (u, v) =>
+      ] as const) {
+        const plus = (u: number, v: number) =>
           line(
             g,
             [
@@ -443,24 +513,24 @@ function drawLink({ members: [one, two], link }, t) {
   }
   g.restore();
 }
-const drawLinks = (t) => {
+const drawLinks = (t: number) => {
   for (const firm of new Set(game.foes.map((e) => e.firm))) if (firm?.link) drawLink(firm, t);
 };
 /* Where a crate of the forklift is about to land */
-function drawCrateMark(q) {
+function drawCrateMark(q: Game['crates'][number]) {
   const { w, h, warn } = FORKLIFT.crate;
   if (q.t > 0) drawMark(q.x, q.y - h / 2, w + 6, h * 0.7, 1 - q.t / warn);
 }
 /* Where a fragile parcel is about to land */
-function drawFragileMark(q) {
+function drawFragileMark(q: Game['fragile'][number]) {
   const { r, warn } = SORTER.fragile;
   if (q.t > 0) drawMark(q.x, q.y, r, r * 0.75, 1 - q.t / warn);
 }
 /* Scanner: the area it will sweep, then the beam */
-function drawScan(q) {
+function drawScan(q: Scan) {
   const { sweep, length, warn } = SORTER.scan,
     to = q.from + q.dir * sweep,
-    wedge = (from) => {
+    wedge = (from: number) => {
       g.beginPath();
       g.moveTo(q.x, q.y);
       g.arc(q.x, q.y, length, from, to, q.dir < 0);
@@ -480,7 +550,7 @@ function drawScan(q) {
   }
   g.globalAlpha = q.t < 0 ? 0.35 + 0.4 * (1 + q.t / warn) : 1;
   const a = scanAngle(q),
-    ends = [
+    ends: [XY, XY] = [
       [q.x, q.y - 20],
       [q.x + cos(a) * length, q.y + sin(a) * length],
     ];
@@ -493,10 +563,10 @@ function drawScan(q) {
   g.globalAlpha = 1;
 }
 /* Visible marble lanes, with a golden trim towards the carpet */
-function drawMarble(a, b) {
+function drawMarble(a: number, b: number) {
   const w = MARBLE.half,
-    rows = [],
-    columns = [];
+    rows: number[] = [],
+    columns: number[] = [];
   for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++)
     if (marbleRow(j)) rows.push(j * CS);
   for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
@@ -506,14 +576,14 @@ function drawMarble(a, b) {
     [7, 'rgba(40,14,28,.5)'],
     [4, '#b58d45'],
     [0, ground('marble')],
-  ]) {
+  ] as const) {
     g.fillStyle = fill;
     for (const y of rows) g.fillRect(cam.x - a, y - w - extra, a * 2, (w + extra) * 2);
     for (const x of columns) g.fillRect(x - w - extra, cam.y - b, (w + extra) * 2, b * 2);
   }
 }
 /* Lanes with their direction and stop lines, and the parking bays in between */
-function drawRoads(a, b) {
+function drawRoads(a: number, b: number) {
   const left = cam.x - a,
     from = floor(left / CS),
     to = (cam.x + a) / CS + 1;
@@ -551,7 +621,7 @@ function drawRoads(a, b) {
         [-48, 6],
         [14, 6],
         [14, 19],
-      ])
+      ] as const)
         g.lineTo(x + u * dir, y + v);
       g.fill();
     }
@@ -561,7 +631,7 @@ function drawRoads(a, b) {
   }
 }
 /* Light of the headlights on the ground. It reaches as far as the car gets until it can no longer be avoided. */
-function drawHeadlights({ x, y, dir, v }) {
+function drawHeadlights({ x, y, dir, v }: Vehicle) {
   const from = x + dir * TRAFFIC.w,
     l = 90 + v * TRAFFIC.look,
     c = g.createLinearGradient(from, 0, from + dir * l, 0);
@@ -576,7 +646,7 @@ function drawHeadlights({ x, y, dir, v }) {
   g.lineTo(from, y + 14);
   g.fill();
 }
-function drawCar(q, t, k = CARS[q.look]) {
+function drawCar(q: Vehicle, t: number, k = CARS[q.look!]!) {
   g.fillStyle = 'rgba(12,16,30,.38)';
   g.beginPath();
   g.ellipse(q.x, q.y + 18, 80, 17, 0, 0, TAU);
@@ -587,13 +657,13 @@ function drawCar(q, t, k = CARS[q.look]) {
 const CARS = ['car', 'car2', 'car3'];
 const TOWED = ['parkedcar', 'parkedcar2', 'parkedcar3'];
 /* Barrier with its light, the arm swings up from the post at the back */
-function drawBarrier(x, cy, t) {
+function drawBarrier(x: number, cy: number, t: number) {
   const { state, t: since } = barrierState(cy),
     y = cy * CS - LANE.half - 8,
     up = state === 2 ? min(1, since * 3) : state === 0 ? max(0, 1 - since * 3) : 0,
     w = (up * PI) / 2.2,
     l = LANE.half * 2 + 12,
-    at = (k) => [x + sin(w) * k * 0.22, y - 30 + cos(w) * l * k - sin(w) * l * k],
+    at = (k: number): XY => [x + sin(w) * k * 0.22, y - 30 + cos(w) * l * k - sin(w) * l * k],
     blink = state === 1 && (calm || sin(t * 16) > -0.2);
   shade(x, y + 2, 17);
   g.lineCap = 'round';
@@ -614,7 +684,7 @@ function drawBarrier(x, cy, t) {
   if (blink) light(x, y - 48, 90, '#ffd94a', 0.9);
 }
 /* Skid marks of the company car, shiny because they are slippery */
-function drawSkid(q) {
+function drawSkid(q: Skid) {
   const l = hypot(q.x2 - q.x1, q.y2 - q.y1) || 1,
     u = ((q.y2 - q.y1) / l) * 17,
     v = ((q.x1 - q.x2) / l) * 17;
@@ -633,7 +703,7 @@ function drawSkid(q) {
     for (const [w, c] of [
       [13, 'rgba(24,20,34,.8)'],
       [3, 'rgba(200,225,240,.55)'],
-    ])
+    ] as const)
       line(
         g,
         [
@@ -646,9 +716,9 @@ function drawSkid(q) {
   g.globalAlpha = 1;
 }
 /* What the company car announces: its line, the cones of the headlights and the lanes of the motorcade */
-function drawCompanyCarMarks(e) {
+function drawCompanyCarMarks(e: Foe) {
   const { throttle, flash } = COMPANY_CAR;
-  if (e.race?.t > 0) {
+  if (typeof e.race === 'object' && e.race && e.race.t > 0) {
     const k = 1 - e.race.t / throttle.warn,
       half = e.r * 0.9;
     g.save();
@@ -668,7 +738,7 @@ function drawCompanyCarMarks(e) {
     const { t } = e.beams,
       k = 1 - max(0, t) / flash.warn;
     for (const a of flashCones(e.beams)) {
-      const cone = (r) => {
+      const cone = (r: number) => {
         g.beginPath();
         g.moveTo(e.x, e.y);
         g.arc(e.x, e.y, r, a - flash.half, a + flash.half);
@@ -691,9 +761,9 @@ function drawCompanyCarMarks(e) {
   }
 }
 /* Gate of the pay station: dashed while it follows the player, then the way out is marked in green */
-function drawGateFloor(q) {
+function drawGateFloor(q: Gate) {
   const { half } = PAYSTATION.gate,
-    corner = SIDES.map(([u, v]) => [q.x + (u - v) * half, q.y + (v + u) * half]);
+    corner = SIDES.map(([u, v]): XY => [q.x + (u - v) * half, q.y + (v + u) * half]);
   g.save();
   g.globalAlpha = q.t > 0 ? 0.16 : 0.1;
   g.fillStyle = '#ffd94a';
@@ -703,14 +773,14 @@ function drawGateFloor(q) {
   if (q.t > 0) {
     g.setLineDash([16, 13]);
     corner.forEach((to, i) => {
-      const from = corner[(i + 3) % 4];
+      const from = corner[(i + 3) % 4]!;
       if (i !== q.open) line(g, [from, to], 6, '#ffd94a');
     });
     g.setLineDash([]);
   }
   if (q.open !== null) {
-    const [u, v] = SIDES[q.open];
-    line(g, [corner[(q.open + 3) % 4], corner[q.open]], 7, '#8ff0a8');
+    const [u, v] = SIDES[q.open]!;
+    line(g, [corner[(q.open + 3) % 4]!, corner[q.open]!], 7, '#8ff0a8');
     g.fillStyle = '#8ff0a8';
     g.translate(q.x + u * (half + 4), q.y + v * (half + 4));
     g.rotate(atan2(v, u));
@@ -721,7 +791,7 @@ function drawGateFloor(q) {
         [17, 0],
         [0, 17],
         [7, 0],
-      ])
+      ] as const)
         g.lineTo(x + m, n);
       g.fill();
     }
@@ -729,10 +799,10 @@ function drawGateFloor(q) {
   g.restore();
 }
 /* One arm of the gate, lying on two short posts */
-function drawGateArm({ x, y, w, h, upright }) {
-  const drop = min(1, -game.gate.t * 7),
+function drawGateArm({ x, y, w, h, upright }: Block) {
+  const drop = min(1, -game.gate!.t * 7),
     up = 26 + (1 - drop) * 40,
-    ends = upright
+    ends: [XY, XY] = upright
       ? [
           [x, y - h - up],
           [x, y - up],
@@ -741,7 +811,7 @@ function drawGateArm({ x, y, w, h, upright }) {
           [x - w, y - h / 2 - up],
           [x + w, y - h / 2 - up],
         ],
-    at = (k) => ends[0].map((o, i) => o + (ends[1][i] - o) * k);
+    at = (k: number) => ends[0].map((o, i) => o + (ends[1][i]! - o) * k) as [number, number];
   for (const [u, v] of ends) {
     shade(u, v + up, 13);
     line(
@@ -768,7 +838,7 @@ function drawGateArm({ x, y, w, h, upright }) {
   g.lineCap = 'butt';
   for (let i = 0; i < 6; i++) line(g, [at(i / 6 + 0.03), at(i / 6 + 0.11)], 8.5, '#dc3a35');
 }
-function drawCoin(q, flying) {
+function drawCoin(q: Game['coins'][number], flying: boolean) {
   const { r, warn, last } = PAYSTATION.coin,
     k = 1 - q.t / warn;
   if (!flying) {
@@ -780,7 +850,7 @@ function drawCoin(q, flying) {
   putMid('coin', q.x, y - 4, 0, 1.9);
   g.globalAlpha = 1;
 }
-function drawClamp(q) {
+function drawClamp(q: Game['clamps'][number]) {
   const { fly, r } = ATTENDANT.clamp,
     k = 1 - q.t / fly;
   if (q.t <= 0) {
@@ -797,7 +867,7 @@ function drawClamp(q) {
   );
 }
 /* No stopping: the sign hangs above the player, the ring shows how long they have been standing still */
-function drawNoStopping({ t, still }) {
+function drawNoStopping({ t, still }: NonNullable<Game['noStopping']>) {
   const { x, y } = game.p,
     { warn, last } = ATTENDANT.stop,
     on = t <= 0,
@@ -826,7 +896,7 @@ function drawNoStopping({ t, still }) {
     [10, INK, 1],
     [5, '#8ff0a8', left],
     [5, '#dc3a35', still / ATTENDANT.stop.still],
-  ]) {
+  ] as const) {
     if (end <= 0) continue;
     g.lineWidth = w;
     g.strokeStyle = c;
@@ -836,7 +906,7 @@ function drawNoStopping({ t, still }) {
   }
   g.restore();
 }
-function drawTowMark(q, a) {
+function drawTowMark(q: Game['tows'][number], a: number) {
   if (q.t <= 0) return;
   const k = 1 - q.t / ATTENDANT.tow.warn,
     h = ATTENDANT.tow.h + 11;
@@ -848,7 +918,7 @@ function drawTowMark(q, a) {
   g.fillStyle = '#fff';
   for (const s of [-1, 1]) g.fillRect(cam.x - a, q.y + s * h - 1.5, a * 2, 3);
 }
-function drawConvoyMark(q, a) {
+function drawConvoyMark(q: Convoy, a: number) {
   if (q.t <= 0) return;
   const k = 1 - q.t / COMPANY_CAR.convoy.warn,
     h = TRAFFIC.h + 12;
@@ -863,10 +933,10 @@ function drawConvoyMark(q, a) {
   }
 }
 /* Picture of the floor that comes with the game, for the selection in the HR office */
-export function placePreview(place) {
+export function placePreview(place: PlaceId) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
-  const x = c.getContext('2d');
+  const x = c.getContext('2d')!;
   x.fillStyle = ground(place);
   x.fillRect(0, 0, 256, 256);
   return c.toDataURL();
@@ -874,7 +944,7 @@ export function placePreview(place) {
 const lamp = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
-  const x = c.getContext('2d'),
+  const x = c.getContext('2d')!,
     r = x.createRadialGradient(128, 128, 10, 128, 128, 128);
   r.addColorStop(0, 'rgba(226,255,226,.23)');
   r.addColorStop(1, 'rgba(226,255,226,0)');
@@ -883,7 +953,7 @@ const lamp = (() => {
   return c;
 })();
 
-function drawFloor(a, b, t) {
+function drawFloor(a: number, b: number, t: number) {
   const place = outsideRun() ? S.place : game.place,
     bought = S.looks.floors[place];
   g.fillStyle = bought ? floorPattern(bought) : ground(place);
@@ -892,7 +962,7 @@ function drawFloor(a, b, t) {
   if (!outsideRun() && place === 'mailroom') drawBelts(a, b);
   if (!outsideRun() && place === 'carpark') drawRoads(a, b);
   if (!outsideRun()) drawDecor(place, cam.x, cam.y, a, b, bought);
-  const spot = (x, y) => g.drawImage(lamp, x - 270, y - 190, 540, 380);
+  const spot = (x: number, y: number) => g.drawImage(lamp, x - 270, y - 190, 540, 380);
   if (!outsideRun() && place === 'archive')
     for (const q of game.lamps) {
       g.globalAlpha = lampPower(q);
@@ -908,15 +978,16 @@ function drawFloor(a, b, t) {
   g.globalAlpha = 1;
 }
 /* Which of the three desks stands here depends only on the place. */
-const deskAt = ({ x, y }) => ['desk', 'desk2', 'desk3'][floor(abs(x * 3 + y * 7)) % 3];
-const parkedAt = ({ x, y }) =>
-  ['parkedcar', 'parkedcar2', 'parkedcar3'][floor(abs(x * 3 + y * 7) / 9) % 3];
-const furnitureAt = (o) => (o.k === 'desk' ? deskAt(o) : o.k === 'parkedcar' ? parkedAt(o) : o.k);
+const deskAt = ({ x, y }: Point) => ['desk', 'desk2', 'desk3'][floor(abs(x * 3 + y * 7)) % 3]!;
+const parkedAt = ({ x, y }: Point) =>
+  ['parkedcar', 'parkedcar2', 'parkedcar3'][floor(abs(x * 3 + y * 7) / 9) % 3]!;
+const furnitureAt = (o: Furniture) =>
+  o.k === 'desk' ? deskAt(o) : o.k === 'parkedcar' ? parkedAt(o) : o.k;
 /* Soft shadow right under a figure */
 const contact = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
-  const x = c.getContext('2d'),
+  const x = c.getContext('2d')!,
     r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, 'rgba(10,20,32,.52)');
   r.addColorStop(0.55, 'rgba(10,20,32,.4)');
@@ -925,19 +996,19 @@ const contact = (() => {
   x.fillRect(0, 0, 64, 64);
   return c;
 })();
-const shade = (x, y, r) => {
+const shade = (x: number, y: number, r: number) => {
   const q = r * 1.25;
   g.drawImage(contact, x - q, y - q * 0.38, q * 2, q * 0.76);
 };
 
-export function drawTitle(t) {
+export function drawTitle(t: number) {
   g.setTransform(D * Z, 0, 0, D * Z, (W * D) / 2, (H * D) / 2);
   cam.x = cam.y = 0;
   drawFloor(W / 2 / Z, H / 2 / Z, t);
   const wide = W > 700,
     /* On large screens the figures stand behind the desk, otherwise next to the clipboard or above it */
     desk = $('desk').offsetHeight,
-    ch = wide ? desk : $('title').lastElementChild.offsetHeight + 16,
+    ch = wide ? desk : ($('title').lastElementChild as HTMLElement).offsetHeight + 16,
     aw = !wide ? W : desk ? W * 0.62 : W - min(440, W * 0.5) - W * 0.06,
     ah = H - ch,
     s = min(aw / 430, ah / 440);
@@ -952,8 +1023,8 @@ export function drawTitle(t) {
   pen(g);
   for (const [i, { k, role, x, y, q }] of titleCast(S.place).entries()) {
     const alive = role in FOE || role === 'hero' || role === 'companion',
-      flies = FOE[role]?.fly;
-    shade(x, y, ART[k][0] * 0.38 * q);
+      flies = FOE[role as FoeId]?.fly;
+    shade(x, y, ART[k]![0] * 0.38 * q);
     const phase = calm || !alive ? null : t * (flies ? 14 : 5) + i * 2,
       shut = !calm && blinks(t + i * 1.7);
     g.save();
@@ -961,12 +1032,12 @@ export function drawTitle(t) {
     g.scale(q, q);
     const outfit = role === 'hero' ? OUTFITS[S.looks.outfit] : undefined;
     if (alive && !calm) g.rotate(sin(t * 2.4 + i) * 0.03);
-    posed(poseAt(phase, { shut, size: 0.6 }), (f) => ART[k][2](g, f, outfit));
+    posed(poseAt(phase, { shut, size: 0.6 }), (f) => ART[k]![2](g, f, outfit));
     g.restore();
   }
 }
 
-function drawCable(q, t, liveOnly) {
+function drawCable(q: Cable, t: number, liveOnly?: boolean) {
   const s = cableState(q),
     n = 8,
     l = hypot(q.x2 - q.x1, q.y2 - q.y1),
@@ -974,7 +1045,7 @@ function drawCable(q, t, liveOnly) {
     u = (q.y2 - q.y1) / l,
     v = (q.x1 - q.x2) / l;
   if (liveOnly && !s) return;
-  const pt = [];
+  const pt: XY[] = [];
   for (let i = 0; i <= n; i++) {
     const w = sin(i * 1.7 + q.ph) * 9;
     pt.push([q.x1 + ((q.x2 - q.x1) * i) / n + u * w, q.y1 + ((q.y2 - q.y1) * i) / n + v * w]);
@@ -985,9 +1056,9 @@ function drawCable(q, t, liveOnly) {
     line(g, pt, 4.5, s ? '#ffd94a' : '#8c8494');
   }
   if (s === 1 && (calm || sin(t * 22) > 0))
-    for (let i = 1; i < n; i += 2) dotE(pt[i][0], pt[i][1], 5, 5, '#fff');
+    for (let i = 1; i < n; i += 2) dotE(pt[i]![0], pt[i]![1], 5, 5, '#fff');
   if (s === 2) {
-    const z = pt.map(([x, y], i) => {
+    const z = pt.map(([x, y], i): XY => {
       const w = calm ? (i % 2 ? 7 : -7) : rnd(-11, 11);
       return [x + u * w, y + v * w];
     });
@@ -1000,18 +1071,18 @@ function drawCable(q, t, liveOnly) {
 }
 
 /* Soup is green with a dark rim, so that it is not confused with the coffee of your own weapon */
-function drawSoup(q) {
-  const s = q.n ? min(1, (q.n - q.t) * 6) : 1,
+function drawSoup(q: Body & { t?: number; n?: number; water?: boolean }) {
+  const s = q.n ? min(1, (q.n - q.t!) * 6) : 1,
     r = q.r * s;
-  g.globalAlpha = q.n ? min(1, q.t * 2) : 1;
+  g.globalAlpha = q.n ? min(1, q.t! * 2) : 1;
   drawPuddle(q.water ? 'water' : floor(abs(q.x)) % 2 ? 'soup' : 'soup2', q.x, q.y, r, r * 0.68);
   g.globalAlpha = 1;
 }
 
 /* Steam of the dishwasher: first a circle that fills up, then clouds */
-function drawSteam(o, t) {
+function drawSteam(o: Foe, t: number) {
   const { r } = STEAM;
-  if (o.steam > 0) {
+  if (o.steam && o.steam > 0) {
     const k = 1 - o.steam / STEAM.warn;
     g.globalAlpha = 0.28;
     dotE(o.x, o.y, r, r, '#dff3ff');
@@ -1024,11 +1095,11 @@ function drawSteam(o, t) {
     g.arc(o.x, o.y, r, 0, TAU);
     g.stroke();
   } else {
-    g.globalAlpha = min(1, o.puff * 2.2) * 0.75;
+    g.globalAlpha = min(1, o.puff! * 2.2) * 0.75;
     for (let i = 0; i < 14; i++) {
       const q = i * 2.4,
         l = r * (0.35 + ((i * 37) % 60) / 100);
-      dotE(o.x + cos(q) * l, o.y + sin(q) * l - (0.6 - o.puff) * 30, 40, 34, '#fff');
+      dotE(o.x + cos(q) * l, o.y + sin(q) * l - (0.6 - o.puff!) * 30, 40, 34, '#fff');
     }
     g.globalAlpha = 1;
   }
@@ -1036,7 +1107,7 @@ function drawSteam(o, t) {
 
 /* Portion of the coffee machine: a mark until it lands, then a hot puddle. The glowing rim and the light crema
    tell it from the coffee of your own weapon. */
-function drawBrew(q, t) {
+function drawBrew(q: Game['brews'][number], t: number) {
   const { r, flat, warn, last } = COFFEE.puddle;
   if (q.t > 0) {
     drawMark(q.x, q.y, r, r * flat, 1 - q.t / warn);
@@ -1065,7 +1136,7 @@ function drawBrew(q, t) {
 }
 
 /* The coffee flies in an arc from the machine to its mark */
-function drawPour(q) {
+function drawPour(q: Game['brews'][number]) {
   const { warn } = COFFEE.puddle;
   for (let i = 0; i < 5; i++) {
     const k = 1 - q.t / warn - i * 0.045;
@@ -1079,7 +1150,7 @@ function drawPour(q) {
 }
 
 /* How far the steam jet reaches and which way it turns */
-function drawJetReach({ x, y, jet }) {
+function drawJetReach({ x, y, jet }: Foe & { jet: Jet }) {
   const { length, warn } = COFFEE.jet,
     a = jetAngle(jet);
   g.strokeStyle = '#fff';
@@ -1104,7 +1175,7 @@ function drawJetReach({ x, y, jet }) {
     for (const [width, color] of [
       [11, INK],
       [6, '#ffd94a'],
-    ])
+    ] as const)
       line(
         g,
         [
@@ -1121,15 +1192,15 @@ function drawJetReach({ x, y, jet }) {
 }
 
 /* Steam jet of the coffee machine, thin while it is announced. The puffs show exactly the width that hurts. */
-function drawJet(e, t) {
+function drawJet(e: Foe, t: number) {
   const { length, half } = COFFEE.jet,
-    a = jetAngle(e.jet),
-    on = e.jet.t >= 0;
+    a = jetAngle(e.jet!),
+    on = e.jet!.t >= 0;
   g.save();
   g.translate(e.x, e.y);
   g.rotate(a);
   g.lineCap = 'round';
-  const ends = [
+  const ends: [XY, XY] = [
     [50, 0],
     [length - half, 0],
   ];
@@ -1155,7 +1226,7 @@ function drawJet(e, t) {
 }
 
 /* Lane of a tray, blinks shortly before it starts rolling */
-function drawLane(q, t) {
+function drawLane(q: Tray, t: number) {
   const { state } = trayAt(q),
     on = state === 1 && (calm || sin(t * 20) > -0.2);
   g.lineCap = 'round';
@@ -1171,8 +1242,8 @@ function drawLane(q, t) {
 }
 
 /* Suction of the paper shredder: rings that shrink towards it, thin during the announcement */
-function drawSuction(e, t) {
-  const on = e.suck <= SHRED.last;
+function drawSuction(e: Foe, t: number) {
+  const on = e.suck! <= SHRED.last;
   g.save();
   g.globalAlpha = on ? 0.16 : 0.1;
   dotE(e.x, e.y, SHRED.r, SHRED.r, '#28324a');
@@ -1201,16 +1272,16 @@ function drawSuction(e, t) {
 }
 
 /* Where the golf balls are about to fly */
-function drawTeeLines(e) {
+function drawTeeLines(e: Foe) {
   g.save();
   g.lineCap = 'round';
   g.setLineDash([4, 18]);
-  const l = 420 * (1 - e.tee / GOLF.warn) + 80;
+  const l = 420 * (1 - e.tee! / GOLF.warn) + 80;
   for (const a of teeAngles(e))
     for (const [w, c] of [
       [10, 'rgba(31,26,36,.55)'],
       [6, '#fff'],
-    ])
+    ] as const)
       line(
         g,
         [
@@ -1223,14 +1294,14 @@ function drawTeeLines(e) {
   g.restore();
 }
 
-const drawTray = (o, t) => {
+const drawTray = (o: TrayPosition, t: number) => {
   const shaky = o.state === 1 && !calm ? sin(t * 50) * 2.5 : 0;
   shade(o.x, o.y + 16, 28);
   put('tray', 0, o.x + shaky, o.y + 18, o.state === 2 ? o.dir * 0.06 : 0, o.dir);
 };
 
 /* Soup wave with gaps to slip through */
-function drawSurf(w) {
+function drawSurf(w: Game['surf'][number]) {
   g.lineCap = 'round';
   g.globalAlpha = min(1, (SURF.R - w.r) / 90);
   for (const [width, c] of [
@@ -1238,7 +1309,7 @@ function drawSurf(w) {
     [SURF.thick * 2 + 5, '#4f6420'],
     [SURF.thick * 2, '#8fae3c'],
     [9, '#c9e07a'],
-  ]) {
+  ] as const) {
     g.lineWidth = width;
     g.strokeStyle = c;
     for (let i = 0; i < SURF.gaps; i++) {
@@ -1254,10 +1325,11 @@ function drawSurf(w) {
 }
 
 /* Where the ladle is about to strike */
-const drawLadleMark = (q) => drawMark(q.x, q.y, LADLE.r, LADLE.r * 0.68, 1 - q.t / LADLE.warn);
+const drawLadleMark = (q: Game['ladles'][number]) =>
+  drawMark(q.x, q.y, LADLE.r, LADLE.r * 0.68, 1 - q.t / LADLE.warn);
 
 /* Circle on the floor that fills up until the impact, k runs from 0 to 1 */
-function drawMark(x, y, rx, ry, k) {
+function drawMark(x: number, y: number, rx: number, ry: number, k: number) {
   g.globalAlpha = 0.35;
   dotE(x, y, rx, ry, '#dc3a35');
   g.globalAlpha = 0.5;
@@ -1271,7 +1343,7 @@ function drawMark(x, y, rx, ry, k) {
 }
 
 /* Strip onto which a shelf is about to fall */
-function drawToppleMark(q) {
+function drawToppleMark(q: Game['topples'][number]) {
   const { length, half, warn } = ARCHIVIST.topple,
     k = 1 - q.t / warn;
   g.save();
@@ -1288,7 +1360,7 @@ function drawToppleMark(q) {
   g.restore();
 }
 /* Fallen shelf with its files strewn around */
-function drawFallenShelf(q) {
+function drawFallenShelf(q: Game['topples'][number]) {
   const { length, half, rest } = ARCHIVIST.topple;
   g.save();
   g.globalAlpha = min(1, (rest + q.t) * 2.5);
@@ -1307,7 +1379,7 @@ function drawFallenShelf(q) {
     g.save();
     g.translate(-length / 2 + 14 + i * 21.5, sin(i * 5.1) * half * 0.55);
     g.rotate(sin(i * 3.7) * 0.7);
-    g.fillStyle = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c', '#a9b98a'][i % 5];
+    g.fillStyle = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c', '#a9b98a'][i % 5]!;
     g.lineWidth = 2;
     g.fillRect(-w / 2, -15, w, 30);
     g.strokeRect(-w / 2, -15, w, 30);
@@ -1316,7 +1388,7 @@ function drawFallenShelf(q) {
   g.restore();
 }
 /* Way of a rolling shelf wall: red strips above and below the gap, arrows show where it is heading */
-function drawWallMark(q) {
+function drawWallMark(q: Game['walls'][number]) {
   const { warn, length, half, gap } = ROLLSHELF.wall,
     k = 1 - max(0, q.t) / warn,
     x = q.side > 0 ? q.x - q.left - half : q.x - half,
@@ -1326,7 +1398,7 @@ function drawWallMark(q) {
   for (const [y, h] of [
     [top, q.gap - gap / 2 - top],
     [q.gap + gap / 2, top + length - q.gap - gap / 2],
-  ]) {
+  ] as const) {
     g.fillStyle = '#dc3a35';
     g.globalAlpha = q.t > 0 ? 0.18 : 0.14;
     g.fillRect(x, y, w, h);
@@ -1350,7 +1422,7 @@ function drawWallMark(q) {
   g.restore();
 }
 /* The wall itself from above: two shelves full of files with the gap in between */
-function drawWall(q) {
+function drawWall(q: Game['walls'][number]) {
   const { length, half, gap } = ROLLSHELF.wall,
     top = q.y - length / 2;
   g.save();
@@ -1358,7 +1430,7 @@ function drawWall(q) {
   for (const [y, h] of [
     [top, q.gap - gap / 2 - top],
     [q.gap + gap / 2, top + length - q.gap - gap / 2],
-  ]) {
+  ] as const) {
     g.fillStyle = 'rgba(12,10,22,.4)';
     g.fillRect(-half + 6, y + 8, half * 2, h);
     pen(g);
@@ -1368,7 +1440,7 @@ function drawWall(q) {
     g.fillStyle = '#2f3442';
     g.fillRect(-half + 5, y + 5, half * 2 - 10, h - 10);
     for (let i = 0, v = y + 7; v < y + h - 12; i++) {
-      g.fillStyle = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c', '#a9b98a'][(i * 3) % 5];
+      g.fillStyle = ['#d9b98a', '#fbf6e9', '#8fb4d8', '#c9705c', '#a9b98a'][(i * 3) % 5]!;
       g.fillRect(-half + 7 + (i % 3), v, half * 2 - 15, 7);
       v += 8.5;
     }
@@ -1378,7 +1450,7 @@ function drawWall(q) {
   g.restore();
 }
 /* Black bar, like on a redacted document. Only its outline during the announcement. */
-function drawBar(q, bright) {
+function drawBar(q: Game['bars'][number], bright: boolean) {
   const { length, half, warn, last } = PRIVACY.bar,
     x = q.x - length / 2,
     y = q.y - half;
@@ -1405,7 +1477,7 @@ function drawBar(q, bright) {
   g.restore();
 }
 /* Circle of the deletion deadline: green inside, the ring runs down, outside it gets redder and redder */
-function drawDeadline(q, a, b) {
+function drawDeadline(q: Point & { t: number }, a: number, b: number) {
   const { r, warn } = PRIVACY.deadline,
     k = clamp(q.t / warn, 0, 1);
   g.save();
@@ -1423,7 +1495,7 @@ function drawDeadline(q, a, b) {
     [12, INK, 1],
     [6, 'rgba(255,255,255,.55)', 1],
     [6, '#8ff0a8', k],
-  ]) {
+  ] as const) {
     g.lineWidth = w;
     g.strokeStyle = c;
     g.beginPath();
@@ -1433,7 +1505,7 @@ function drawDeadline(q, a, b) {
   g.restore();
 }
 /* Splits a text into lines that are at most width wide, in the current font */
-function wrapped(text, width) {
+function wrapped(text: string, width: number) {
   const lines = [''];
   for (const word of text.split(' ')) {
     const longer = (lines.at(-1) + ' ' + word).trim();
@@ -1443,7 +1515,7 @@ function wrapped(text, width) {
   return lines;
 }
 /* The two fields of the appraisal, both look the same until time is up */
-function drawFields(q) {
+function drawFields(q: Question) {
   const { w, h, warn, last } = APPRAISAL.question,
     k = clamp(q.t / warn, 0, 1),
     over = q.t <= 0;
@@ -1478,9 +1550,9 @@ function drawFields(q) {
 }
 /* The question above the fields and the answers in them, on top of everything so that the crowd covers no text.
    a and b: half the width and height of the visible section */
-function drawQuestion(q, a, b) {
+function drawQuestion(q: Question, a: number, b: number) {
   const { w, h, last } = APPRAISAL.question,
-    [question, right, wrong] = texts.appraisal[q.i],
+    [question, right, wrong] = texts.appraisal[q.i] as [string, string, string],
     over = q.t <= 0;
   g.save();
   g.globalAlpha = over ? clamp((last + q.t) * 4, 0, 1) : 1;
@@ -1500,7 +1572,7 @@ function drawQuestion(q, a, b) {
     if (over) {
       const y = f.y - h;
       g.lineCap = 'round';
-      const sign =
+      const sign: XY[] =
         i === q.right
           ? [
               [f.x - 15, y],
@@ -1523,7 +1595,7 @@ function drawQuestion(q, a, b) {
     const text = wrapped(question, min(420, a * 2 - 60)),
       half = max(...text.map((s) => g.measureText(s).width)) / 2 + 18,
       high = text.length * 28 + 16,
-      [f, o] = q.fields,
+      [f, o] = q.fields as [Point, Point],
       above = min(f.y, o.y) - h - high - 14,
       x = clamp((f.x + o.x) / 2, cam.x - a + half + 8, cam.x + a - half - 8),
       /* below the fields if there is no room above them because of the clock and the messages. It is measured from where
@@ -1537,7 +1609,7 @@ function drawQuestion(q, a, b) {
   g.restore();
 }
 /* Strip on the floor that fills up until the impact, k runs from 0 to 1 */
-function drawStrip(x, y, a, length, half, k) {
+function drawStrip(x: number, y: number, a: number, length: number, half: number, k: number) {
   g.save();
   g.translate(x, y);
   g.rotate(a);
@@ -1553,13 +1625,13 @@ function drawStrip(x, y, a, length, half, k) {
 }
 /* Arm of the cable tangle: lies on its strip until it lashes out. The plug at its end shows how far it reaches. */
 const ARM_COLORS = ['#ffd94a', '#dc3a35', '#5cae5a', '#3d6fd0'];
-function drawArm(q, t) {
+function drawArm(q: Game['arms'][number], t: number) {
   const { warn, last, length, half } = TANGLE.arm,
     on = q.t <= 0,
     out = on ? 1 : 0.25 + 0.2 * (1 - q.t / warn),
     end = (length - 14) * out,
-    color = ARM_COLORS[floor(q.ph) % ARM_COLORS.length],
-    pt = [];
+    color = ARM_COLORS[floor(q.ph) % ARM_COLORS.length]!,
+    pt: XY[] = [];
   if (!on) drawStrip(q.x, q.y, q.a, length, half, 1 - q.t / warn);
   for (let i = 0; i <= 14; i++) {
     const k = i / 14,
@@ -1575,13 +1647,13 @@ function drawArm(q, t) {
   if (on) {
     g.save();
     g.globalAlpha *= 0.35;
-    line(g, [pt[0], [end, 0]], half * 2, '#fff');
+    line(g, [pt[0]!, [end, 0]], half * 2, '#fff');
     g.restore();
   }
   line(g, pt, 14);
   line(g, pt, 8.5, color);
   line(g, pt, 2, 'rgba(255,255,255,.5)');
-  g.translate(...pt.at(-1));
+  g.translate(...pt.at(-1)!);
   g.lineWidth = 3;
   g.strokeStyle = INK;
   for (const v of [-6, 3]) box(g, 9, v, 12, 4, 1, '#c7d0dc');
@@ -1589,14 +1661,14 @@ function drawArm(q, t) {
   g.restore();
 }
 /* Cable around the player until they get free, front: the part before them */
-function drawTied(p, y, front) {
+function drawTied(p: Player, y: number, front: boolean) {
   g.save();
   g.lineCap = 'round';
   for (const [i, color] of ['#ffd94a', '#3d6fd0', '#dc3a35'].entries())
     for (const [w, c] of [
       [10, INK],
       [5.5, color],
-    ]) {
+    ] as const) {
       g.lineWidth = w;
       g.strokeStyle = c;
       g.beginPath();
@@ -1615,7 +1687,7 @@ function drawTied(p, y, front) {
 }
 /* How far the vending machine has toppled over: 0 stands, 1 lies on the floor */
 const TOPPLE = 0.24;
-const toppled = ({ fall }) =>
+const toppled = ({ fall }: Foe) =>
   fall === undefined
     ? 0
     : fall > 0
@@ -1623,7 +1695,7 @@ const toppled = ({ fall }) =>
       : clamp((VENDING.fall.last + fall) / TOPPLE, 0, 1);
 const CAN_COLORS = ['#dc3a35', '#ffb52e', '#5cae5a', '#3d6fd0'];
 /* Can rolling on its side: it lies across its way, the print runs over it */
-function drawCan(q, t) {
+function drawCan(q: Game['cans'][number], t: number) {
   const { r } = VENDING.can,
     turn = calm ? 0.5 : (t * 2.6 + q.look * 0.3) % 1;
   g.save();
@@ -1632,7 +1704,7 @@ function drawCan(q, t) {
   g.lineWidth = 3;
   g.strokeStyle = INK;
   box(g, -r + 1, -r - 3, r * 2 - 2, r * 2 + 6, 4, '#c7d0dc');
-  g.fillStyle = CAN_COLORS[q.look % CAN_COLORS.length];
+  g.fillStyle = CAN_COLORS[q.look % CAN_COLORS.length]!;
   g.fillRect(-r + 2.5, -r + 1, r * 2 - 5, r * 2 - 2);
   g.globalAlpha = sin(turn * PI);
   g.fillStyle = '#fff';
@@ -1642,10 +1714,10 @@ function drawCan(q, t) {
   g.restore();
 }
 /* Red area in front of a boss that is about to charge */
-function drawCharge(o) {
+function drawCharge(o: Foe) {
   g.save();
   g.translate(o.x, o.y);
-  g.rotate(o.ang);
+  g.rotate(o.ang!);
   g.globalAlpha = 0.4;
   g.fillStyle = '#dc3a35';
   g.fillRect(0, -o.r * 0.7, 360, o.r * 1.4);
@@ -1653,7 +1725,7 @@ function drawCharge(o) {
 }
 
 /* Golden rim of an elite enemy, see src/game/overload.ts */
-function drawRim(o, [f, x, y, ...rest]) {
+function drawRim(o: Foe, [f, x, y, ...rest]: Placement) {
   light(x, y - o.r, o.r * 2.6, '#ffd94a', 0.5);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * TAU;
@@ -1663,8 +1735,8 @@ function drawRim(o, [f, x, y, ...rest]) {
 
 /* Outline of a marked enemy in the colour of the graphics pen, thinner than the golden rim, so that both are visible.
    It fades at the end. */
-function drawMarked(o, [f, x, y, ...rest]) {
-  g.globalAlpha = min(1, o.marked * 2);
+function drawMarked(o: Foe, [f, x, y, ...rest]: Placement) {
+  g.globalAlpha = min(1, o.marked! * 2);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU;
     put(o.look || o.k, f, x + cos(a) * 3, y + sin(a) * 3, ...rest, 'marked');
@@ -1673,7 +1745,7 @@ function drawMarked(o, [f, x, y, ...rest]) {
 }
 
 /* Announcement of a ring of letters: red arcs where they will fly, open where the gaps are */
-function drawRingMark(e) {
+function drawRingMark(e: Foe) {
   const q = e.ring;
   if (!q?.warned || e.dead) return;
   const w = 1 - clamp(q.t / LETTERS.warn, 0, 1),
@@ -1682,7 +1754,7 @@ function drawRingMark(e) {
   for (const [color, width] of [
     [INK, 11],
     ['#dc3a35', 6],
-  ]) {
+  ] as const) {
     g.strokeStyle = color;
     g.lineWidth = width;
     g.globalAlpha = 0.45 + 0.55 * w;
@@ -1698,13 +1770,13 @@ function drawRingMark(e) {
 }
 
 /* Where the colleague with a cold is about to sneeze */
-function drawSneezeMark(e) {
+function drawSneezeMark(e: Foe) {
   const { x, y } = cloudSpot(e);
   drawMark(x, y, SNEEZE.r, SNEEZE.r, 1 - clamp(e.act / SNEEZE.warn, 0, 1));
 }
 
 /* Dashed circle around someone who has an effect on everyone near them */
-function drawReach({ x, y }, r, color) {
+function drawReach({ x, y }: Point, r: number, color: string) {
   g.globalAlpha = 0.14;
   dotE(x, y, r, r, color);
   g.globalAlpha = 0.55;
@@ -1719,15 +1791,15 @@ function drawReach({ x, y }, r, color) {
 }
 
 /* Side of the tax auditor that nothing gets through */
-function drawShieldArc(e) {
+function drawShieldArc(e: Foe) {
   g.save();
   g.lineCap = 'round';
   g.beginPath();
-  g.arc(e.x, e.y, e.r + 22, e.shield - AUDIT.half, e.shield + AUDIT.half);
+  g.arc(e.x, e.y, e.r + 22, e.shield! - AUDIT.half, e.shield! + AUDIT.half);
   for (const [w, c] of [
     [8, 'rgba(31,26,36,.55)'],
-    [4, e.blocked > 0 ? '#fff' : '#8fc7ea'],
-  ]) {
+    [4, e.blocked && e.blocked > 0 ? '#fff' : '#8fc7ea'],
+  ] as const) {
     g.lineWidth = w;
     g.strokeStyle = c;
     g.stroke();
@@ -1735,14 +1807,23 @@ function drawShieldArc(e) {
   g.restore();
 }
 /* The files themselves, seen from the front or narrow from the side */
-function drawShield(e, y) {
-  const x = e.x + cos(e.shield) * 25,
-    wide = 0.4 + 0.6 * abs(sin(e.shield));
-  put('fileshield', 0, x, y + 3 + sin(e.shield) * 9, 0, wide, 1, e.blocked > 0 ? 'white' : '');
+function drawShield(e: Foe, y: number) {
+  const x = e.x + cos(e.shield!) * 25,
+    wide = 0.4 + 0.6 * abs(sin(e.shield!));
+  put(
+    'fileshield',
+    0,
+    x,
+    y + 3 + sin(e.shield!) * 9,
+    0,
+    wide,
+    1,
+    e.blocked && e.blocked > 0 ? 'white' : '',
+  );
 }
 
 /* Piece of cake of the birthday colleague. The ring shows how long is left and how far it reaches. */
-function drawTreat(q, t) {
+function drawTreat(q: Game['treats'][number], t: number) {
   const left = clamp(q.t / TREAT.last, 0, 1);
   g.globalAlpha = 0.1 + 0.14 * (1 - left);
   dotE(q.x, q.y, TREAT.r, TREAT.r, '#8ff0a8');
@@ -1758,7 +1839,7 @@ function drawTreat(q, t) {
 }
 
 /* Find spot with its material. The ring fills up while you stay inside, the inner circle shrinks until it disappears. */
-function drawFind(q, t) {
+function drawFind(q: NonNullable<Game['find']>, t: number) {
   const color = MATERIALS[q.k],
     held = clamp(q.held / FIND.hold, 0, 1);
   g.globalAlpha = q.inside ? 0.3 : 0.18;
@@ -1771,7 +1852,7 @@ function drawFind(q, t) {
     [9, INK, 1],
     [4, color, 1],
     [9, '#8ff0a8', held],
-  ]) {
+  ] as const) {
     g.lineWidth = w;
     g.strokeStyle = c;
     g.setLineDash(share === 1 && c !== INK && !held ? [16, 10] : []);
@@ -1785,7 +1866,7 @@ function drawFind(q, t) {
 }
 
 /* Barrier tape in stripes between two posts, before that only its line */
-function drawTape(q) {
+function drawTape(q: Game['tapes'][number]) {
   const [x1, y1, x2, y2] = q.upright
       ? [q.x, q.y - q.h, q.x, q.y]
       : [q.x - q.w, q.y - TAPE.half, q.x + q.w, q.y - TAPE.half],
@@ -1807,7 +1888,7 @@ function drawTape(q) {
   }
   /* it flutters away at the end */
   g.globalAlpha = min(1, q.t * 3);
-  const post = (x, y) => {
+  const post = (x: number, y: number) => {
     shade(x, y + 2, 9);
     line(
       g,
@@ -1832,7 +1913,7 @@ function drawTape(q) {
     [15, INK, []],
     [10, '#ffd94a', []],
     [10, '#1f1a24', [9, 11]],
-  ]) {
+  ] as const) {
     g.lineCap = 'butt';
     g.lineWidth = w;
     g.strokeStyle = c;
@@ -1848,14 +1929,14 @@ function drawTape(q) {
 }
 
 /* Cloud made of little balls, first all the edges, then the filling */
-function drawCloud(q, t) {
+function drawCloud(q: Game['clouds'][number], t: number) {
   const grow = min(1, (SNEEZE.last - q.t) * 7),
     fade = min(1, q.t * 2.5);
   g.save();
   for (const [extra, c, alpha] of [
     [3, '#5d7a2a', 0.45],
     [0, '#d6e87a', 0.32],
-  ]) {
+  ] as const) {
     g.globalAlpha = alpha * fade;
     g.fillStyle = c;
     g.beginPath();
@@ -1883,12 +1964,12 @@ function drawCloud(q, t) {
 }
 
 /* Field of view of the micromanager, stronger while she sees the player */
-function drawGaze(e) {
+function drawGaze(e: Foe) {
   g.save();
   g.fillStyle = g.strokeStyle = e.sees ? '#ff9dae' : '#fff';
   g.beginPath();
   g.moveTo(e.x, e.y);
-  g.arc(e.x, e.y, GAZE.range, e.gaze - GAZE.half, e.gaze + GAZE.half);
+  g.arc(e.x, e.y, GAZE.range, e.gaze! - GAZE.half, e.gaze! + GAZE.half);
   g.closePath();
   g.globalAlpha = e.sees ? 0.24 : 0.13;
   g.fill();
@@ -1900,7 +1981,7 @@ function drawGaze(e) {
 }
 
 /* Eye above the player: someone is watching, the weapons reload more slowly */
-function watchedSign({ x, y }) {
+function watchedSign({ x, y }: Point) {
   g.save();
   g.translate(x, y - 76);
   pen(g);
@@ -1918,7 +1999,7 @@ function watchedSign({ x, y }) {
 }
 
 /* Revolving door: disc on the floor, then the rear wings, then the front ones. Whoever is inside stands between them. */
-function drawDoorFloor(q) {
+function drawDoorFloor(q: RevolvingDoor) {
   dotE(q.x, q.y, DOOR.r + 5, DOOR.r + 5, INK);
   dotE(q.x, q.y, DOOR.r + 2, DOOR.r + 2, '#d9a93f');
   dotE(q.x, q.y, DOOR.r - 5, DOOR.r - 5, '#6f6677');
@@ -1935,7 +2016,7 @@ function drawDoorFloor(q) {
   }
 }
 const GLASS = 74;
-function drawDoorWings(q, front) {
+function drawDoorWings(q: RevolvingDoor, front: boolean) {
   for (let i = 0; i < 4; i++) {
     const a = doorAngle(q) + (i / 4) * TAU,
       x = q.x + cos(a) * (DOOR.r - 5),
@@ -1961,7 +2042,7 @@ function drawDoorWings(q, front) {
   for (const [w, c] of [
     [11, INK],
     [6, '#d9a93f'],
-  ])
+  ] as const)
     line(
       g,
       [
@@ -1974,18 +2055,18 @@ function drawDoorWings(q, front) {
 }
 
 /* Share price and red pencil: first a warning that fills from start to end, then the strike */
-function drawStrike({ k, points, t }) {
+function drawStrike({ k, points, t }: Game['strikes'][number]) {
   const w = BOARD.width * 2;
   g.lineCap = g.lineJoin = 'round';
   if (t > 0) {
     const part = (1 - t / BOARD.warn.strike) * (points.length - 1),
       n = floor(part),
-      to = points[n + 1] || points[n],
-      done = [
+      to = points[n + 1] || points[n]!,
+      done: XY[] = [
         ...points.slice(0, n + 1),
         [
-          points[n][0] + (to[0] - points[n][0]) * (part - n),
-          points[n][1] + (to[1] - points[n][1]) * (part - n),
+          points[n]![0] + (to[0] - points[n]![0]) * (part - n),
+          points[n]![1] + (to[1] - points[n]![1]) * (part - n),
         ],
       ];
     g.globalAlpha = 0.75;
@@ -2000,8 +2081,8 @@ function drawStrike({ k, points, t }) {
   line(g, points, w + 3, k === 'pen' ? '#dc3a35' : '#ffd94a');
   line(g, points, w * 0.35, '#fff');
   if (k === 'course') {
-    const [x, y] = points.at(-1),
-      [u, v] = points.at(-2),
+    const [x, y] = points.at(-1)!,
+      [u, v] = points.at(-2)!,
       a = atan2(y - v, x - u);
     g.save();
     g.translate(x, y);
@@ -2022,7 +2103,7 @@ function drawStrike({ k, points, t }) {
 }
 
 /* Links between the board members and a circle below the one who has the floor */
-function drawBoard(board, t) {
+function drawBoard(board: Board, t: number) {
   const left = board.members.filter((e) => !e.dead),
     { speaker, swap } = board;
   if (!speaker) return;
@@ -2034,7 +2115,7 @@ function drawBoard(board, t) {
       for (const [w, c] of [
         [7, 'rgba(31,26,36,.5)'],
         [3.5, '#ffd94a'],
-      ])
+      ] as const)
         line(
           g,
           [
@@ -2059,7 +2140,7 @@ function drawBoard(board, t) {
 }
 
 /* Golden shield over everyone who is protected right now */
-function drawUmbrella(x, y) {
+function drawUmbrella(x: number, y: number) {
   g.save();
   g.translate(x, y - 58);
   g.beginPath();
@@ -2084,7 +2165,7 @@ function drawUmbrella(x, y) {
 }
 
 /* Virus mail: dashed, how close you may get to it, once triggered the range of the explosion */
-function drawVirusMark(e) {
+function drawVirusMark(e: Foe) {
   if (e.fuse !== undefined) {
     drawMark(e.x, e.y, VIRUS.r, VIRUS.r, 1 - max(0, e.fuse) / VIRUS.warn);
     return;
@@ -2100,7 +2181,7 @@ function drawVirusMark(e) {
   g.globalAlpha = 1;
 }
 
-let drawnPlayer = null,
+let drawnPlayer: Player | null = null,
   drawnPlace = '';
 /* Doors of the lift between two bosses of the marathon, over the whole picture */
 function drawLift() {
@@ -2121,7 +2202,7 @@ function drawLift() {
 }
 
 /* -1 if an enemy looks to the left */
-function facing(o) {
+function facing(o: Foe) {
   if (o.leap) return cos(o.leap.a ?? 0) < 0 ? -1 : 1;
   /* the tow truck turns its crane towards the player */
   if (o.hook) return cos(o.hook.a) < 0 ? 1 : -1;
@@ -2131,7 +2212,7 @@ function facing(o) {
   return o.x > game.p.x !== o.flee > 0 ? -1 : 1;
 }
 
-export function draw(t) {
+export function draw(t: number) {
   /* If a frame stops with an error, the next one should still start normally. If 'lighter', for example,
      stayed set, the playing field would get brighter with every frame until it is completely white. */
   g.globalAlpha = 1;
@@ -2177,7 +2258,7 @@ export function draw(t) {
     g.stroke();
   }
   drawShockwaves();
-  const trays = [];
+  const trays: TrayPosition[] = [];
   for (let i = floor((cam.x - a) / CS) - 2; i <= (cam.x + a) / CS + 1; i++)
     for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
       const { soup = [], trays: lanes = [] } = props(i, j);
@@ -2188,8 +2269,8 @@ export function draw(t) {
       for (const q of soup) drawSoup(q);
     }
   for (const q of game.soup) drawSoup(q);
-  const doors = [],
-    chutes = [];
+  const doors: RevolvingDoor[] = [],
+    chutes: Chute[] = [];
   for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
     for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
       doors.push(...(props(i, j).doors || []));
@@ -2209,8 +2290,8 @@ export function draw(t) {
     if (game.deadline) drawDeadline(game.deadline, a, b);
   }
   for (const q of game.skids) drawSkid(q);
-  const cars = [],
-    barriers = [];
+  const cars: Vehicle[] = [],
+    barriers: [number, number][] = [];
   if (game.place === 'carpark')
     for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++) {
       if (!laneRow(j)) continue;
@@ -2227,9 +2308,9 @@ export function draw(t) {
     if (q.t <= 0) cars.push({ x: towX(q), y: q.y, dir: q.dir, v: 99, k: 'towtruck' });
   }
   if (game.convoy) drawConvoyMark(game.convoy, a + 12);
-  const convoy = game.convoy?.t <= 0 ? convoyLanes(game.convoy) : [];
+  const convoy = game.convoy && game.convoy.t <= 0 ? convoyLanes(game.convoy) : [];
   for (const y of convoy)
-    cars.push({ x: convoyX(game.convoy), y, dir: game.convoy.dir, v: 99, k: 'convoycar' });
+    cars.push({ x: convoyX(game.convoy!), y, dir: game.convoy!.dir, v: 99, k: 'convoycar' });
   for (const q of game.strikes) drawStrike(q);
   for (const q of game.ladles) drawLadleMark(q);
   for (const q of game.brews) drawBrew(q, t);
@@ -2247,16 +2328,16 @@ export function draw(t) {
     if (e.gaze !== undefined && !game.ev && !gloomy) drawGaze(e);
     if (e.shield !== undefined && !gloomy) drawShieldArc(e);
     if (e.inhale) drawSneezeMark(e);
-    if (e.suck > 0) drawSuction(e, t);
-    if (e.tee > 0) drawTeeLines(e);
+    if (e.suck && e.suck > 0) drawSuction(e, t);
+    if (e.tee && e.tee > 0) drawTeeLines(e);
     drawCompanyCarMarks(e);
-    if (e.jet) drawJetReach(e);
+    if (e.jet) drawJetReach(e as Foe & { jet: Jet });
     drawMailroomMarks(e, t);
   }
   /* Barrier rope through the queue, so that you can spot it in the crowd */
   for (const e of game.foes)
     if (e.guests) {
-      const rope = [e, ...e.guests.filter((o) => !o.dead)].map((o) => [o.x, o.y + o.r - 6]);
+      const rope = [e, ...e.guests.filter((o) => !o.dead)].map((o): XY => [o.x, o.y + o.r - 6]);
       g.lineCap = g.lineJoin = 'round';
       line(g, rope, 13);
       line(g, rope, 7, '#dc3a35');
@@ -2284,7 +2365,7 @@ export function draw(t) {
   }
   g.globalAlpha = 1;
   for (const w of game.waves) {
-    if (w.wait > 0) continue;
+    if (w.wait && w.wait > 0) continue;
     g.globalAlpha = 1 - (w.r / w.R) * 0.75;
     g.strokeStyle = shotColor('mail', '#dff3ff');
     g.lineWidth = 9;
@@ -2300,7 +2381,7 @@ export function draw(t) {
     }
     g.globalAlpha = 1;
   }
-  const inV = (o, m = 70) => abs(o.x - cam.x) < a + m && abs(o.y - cam.y) < b + m;
+  const inV = (o: Point, m = 70) => abs(o.x - cam.x) < a + m && abs(o.y - cam.y) < b + m;
   for (const q of game.gems)
     if (inV(q)) {
       const y = q.y + sin(q.t * 4) * 2;
@@ -2308,7 +2389,7 @@ export function draw(t) {
       if (q.k === 'parcel') light(q.x, y, 70, '#ffd94a', 0.5);
       putMid(q.k, q.x, y, q.v ? 0.3 : 0, q.v ? 1.05 : 1);
     }
-  const visibleCables = [];
+  const visibleCables: Cable[] = [];
   for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
     for (let j = floor((cam.y - b) / CS) - 1; j <= (cam.y + b) / CS + 1; j++)
       for (const q of props(i, j).cables || [])
@@ -2320,8 +2401,8 @@ export function draw(t) {
     visibleCables.push(q);
     drawCable(q, t);
   }
-  const poses = [];
-  const L = [];
+  const poses: [Foe, Placement][] = [];
+  const L: Standing[] = [];
   for (let i = floor((cam.x - a) / CS); i <= (cam.x + a) / CS + 1; i++)
     for (let j = floor((cam.y - b) / CS); j <= (cam.y + b) / CS + 1; j++)
       for (const q of props(i, j)) L.push([q.y, 1, q]);
@@ -2339,7 +2420,7 @@ export function draw(t) {
   for (const q of game.lanterns) L.push([q.y + 40, 11, q]);
   for (const q of cars) L.push([q.y + 21, 12, q]);
   for (const q of barriers) L.push([q[1] * CS - LANE.half, 13, q]);
-  if (game.gate?.t <= 0)
+  if (game.gate && game.gate.t <= 0)
     for (const q of gateArms(game.gate)) L.push([q.upright ? q.y - 2 : q.y, 15, q]);
   if (game.wreck) L.push([game.wreck.y + 24, 14, game.wreck]);
   L.push([game.p.y + 14, 3, game.p]);
@@ -2357,7 +2438,13 @@ export function draw(t) {
     for (const [y, k, o] of L)
       if (k === 1) putShadow(furnitureAt(o), o.x, o.y - 3);
       else if (k === 3 && !o.roll) putShadow(game.p.k, o.x, y, o.fx, 1, S.looks.outfit);
-      else if (k === 2 && !o.f.fly && !(o.under > 0) && !(o.hide > 0) && !toppled(o))
+      else if (
+        k === 2 &&
+        !o.f.fly &&
+        !(o.under && o.under > 0) &&
+        !(o.hide && o.hide > 0) &&
+        !toppled(o)
+      )
         putShadow(o.look || o.k, o.x, y - 2, facing(o) * (o.size || 1), o.size || 1);
   }
   for (const [y, k, o] of L) {
@@ -2403,7 +2490,7 @@ export function draw(t) {
     } else if (k === 18) {
       const left = WRECKER.cars.last + o.t;
       shade(o.x, y - 4, 46);
-      put(TOWED[o.look], 0, o.x, y + 5, left < 1 && !calm ? sin(t * 40) * 0.03 : 0);
+      put(TOWED[o.look]!, 0, o.x, y + 5, left < 1 && !calm ? sin(t * 40) * 0.03 : 0);
     } else if (k === 17) {
       /* wobbles before it breaks apart */
       const left = FORKLIFT.crate.last + o.t;
@@ -2435,7 +2522,7 @@ export function draw(t) {
       shade(o.x, y, 30);
       put('fragile', 0, o.x, y, 0, size, size);
     } else if (k >= 7) {
-      drawDoorWings(o, k === 8);
+      drawDoorWings(o as RevolvingDoor, k === 8);
     } else if (k === 6) {
       drawTray(o, t);
     } else if (k === 5) {
@@ -2449,7 +2536,7 @@ export function draw(t) {
       g.globalAlpha = 1;
       shade(o.x, y, 16);
       if (o.bite > 0)
-        for (const [x, u] of o.b) {
+        for (const [x, u] of o.b!) {
           pen(g);
           line(
             g,
@@ -2493,7 +2580,7 @@ export function draw(t) {
       g.fillRect(o.x - 31, y - 107, 62 * clamp(o.hp / 60, 0, 1), 5);
     } else if (k === 2) {
       /* the pneumatic tube sinks into the floor quickly and pops out again */
-      const out = o.under > 0 ? clamp(1 - (TUBE.warn - o.under) * 6, 0, 1) : 1,
+      const out = o.under && o.under > 0 ? clamp(1 - (TUBE.warn - o.under) * 6, 0, 1) : 1,
         rise = min(out, o.up ? 0.35 + (game.T - o.up) * 5 : 1);
       if (rise <= 0) continue;
       if (o.role === 'consultant') drawReach(o, 150, '#ffd94a');
@@ -2504,11 +2591,12 @@ export function draw(t) {
         f = frameAt(o.f.v ? o.t * (o.f.boss ? 7 : 11) : null, !calm && blinks(o.t)),
         up = o.f.fly ? 12 + sin(o.t * 5) * 4 : 0;
       shade(o.x, y, o.r * 0.95);
-      if (o.tele > 0 || o.windup > 0) drawCharge(o);
-      if (o.race > 0 || (o.dash > 0 && !o.f.boss)) trail(o, '#fff', () => {});
-      const j = o.tele > 0 || o.fall > TOPPLE ? rnd(-3, 3) : 0,
+      if (o.tele > 0 || (o.windup && o.windup > 0)) drawCharge(o);
+      if ((typeof o.race === 'number' && o.race > 0) || (o.dash > 0 && !o.f.boss))
+        trail(o as Foe & { rot: number }, '#fff', () => {});
+      const j = o.tele > 0 || (o.fall && o.fall > TOPPLE) ? rnd(-3, 3) : 0,
         size = o.size || 1;
-      const pose = [
+      const pose: Placement = [
         f,
         o.x + j,
         y - up,
@@ -2519,12 +2607,12 @@ export function draw(t) {
       const lying = toppled(o);
       if (lying) {
         /* it turns around its feet until it points along the strip */
-        pose[1] = o.x + cos(o.ang) * 20 * lying;
-        pose[2] = y - (y - o.y - sin(o.ang) * 20) * lying;
-        pose[3] = atan2(cos(o.ang), -sin(o.ang)) * lying;
+        pose[1] = o.x + cos(o.ang!) * 20 * lying;
+        pose[2] = y - (y - o.y - sin(o.ang!) * 20) * lying;
+        pose[3] = atan2(cos(o.ang!), -sin(o.ang!)) * lying;
         pose[5] = 1 + 0.12 * lying;
       }
-      if (o.steam > 0 || o.puff > 0) drawSteam(o, t);
+      if ((o.steam && o.steam > 0) || (o.puff && o.puff > 0)) drawSteam(o, t);
       if (o.role === 'copier' && o.aim) {
         g.globalAlpha = 0.25 + 0.5 * (1 - o.act / COPY.warn);
         g.lineCap = 'round';
@@ -2567,18 +2655,19 @@ export function draw(t) {
         g.globalAlpha = 0.25 + 0.75 * q;
       }
       /* between the false lanterns, only the way it swings gives the archivist away */
-      if (o.hide > 0) {
+      if (o.hide && o.hide > 0) {
         drawLantern(o, y, t, true);
         continue;
       }
-      if (o.k === 'dog') o.look = o.tired > 0 ? 'tireddog' : '';
+      if (o.k === 'dog') o.look = o.tired && o.tired > 0 ? 'tireddog' : '';
       if (o.shield !== undefined && sin(o.shield) < 0) drawShield(o, y);
       if (o.elite) drawRim(o, pose);
-      if (o.marked > 0) drawMarked(o, pose);
+      if (o.marked && o.marked > 0) drawMarked(o, pose);
       put(o.look || o.k, ...pose, o.fl > 0 ? 'white' : o.by ? 'gray' : '');
       if (o.shield !== undefined && sin(o.shield) >= 0) drawShield(o, y);
       g.globalAlpha = 1;
-      if (o.covered > 0 && !o.spared) put('paragraph', 0, o.x + o.r * 0.8, y - o.r * 2 - 2);
+      if (o.covered && o.covered > 0 && !o.spared)
+        put('paragraph', 0, o.x + o.r * 0.8, y - o.r * 2 - 2);
       poses.push([o, pose]);
       foeLight(o);
       drawStatus(o, y, t);
@@ -2592,35 +2681,36 @@ export function draw(t) {
         g.fillStyle = '#fff';
         g.fillText(texts.percent(floor(u * 100)), o.x + j, y - 44);
       }
-      if (o.sayT > 0)
+      if (o.sayT && o.sayT > 0)
         bubble(
           o.x + (o.f.boss ? 0 : o.x < game.p.x ? -45 : 45),
           y - (o.f.boss ? 176 : 78),
-          o.say,
+          o.say!,
           o.f.boss ? 19 : 14,
         );
     } else {
-      shade(o.x, y, 15);
-      drawRing(o, y);
-      const f = frameAt(o.walk || null, !calm && blinks(t));
-      if (o.tied > 0) drawTied(o, y, false);
-      if (o.roll) drawRoll(o, y);
-      else if (!(o.inv > 0 && !o.door && o.hurt <= 0 && floor(t * 18) % 2 && !calm)) {
+      const p = o as Player;
+      shade(p.x, y, 15);
+      drawRing(p, y);
+      const f = frameAt(p.walk || null, !calm && blinks(t));
+      if (p.tied > 0) drawTied(p, y, false);
+      if (p.roll) drawRoll(p, y);
+      else if (!(p.inv > 0 && !p.door && p.hurt <= 0 && floor(t * 18) % 2 && !calm)) {
         put(
           game.p.k,
           f,
-          o.x,
-          y - (o.walk ? abs(sin(o.walk)) * 3 : 0),
-          o.walk ? sin(o.walk) * 0.05 : 0,
-          o.fx,
+          p.x,
+          y - (p.walk ? abs(sin(p.walk)) * 3 : 0),
+          p.walk ? sin(p.walk) * 0.05 : 0,
+          p.fx,
           1,
-          o.hurt > 0.1 ? 'white' : '',
+          p.hurt > 0.1 ? 'white' : '',
           S.looks.outfit,
         );
-        drawHeld(o, y);
+        drawHeld(p, y);
       }
-      if (o.tied > 0) drawTied(o, y, true);
-      if (o.clamped > 0) putMid('clamp', o.x, y + 1, 0, 0.8);
+      if (p.tied > 0) drawTied(p, y, true);
+      if (p.clamped > 0) putMid('clamp', p.x, y + 1, 0, 0.8);
     }
   }
   for (const q of game.coins) drawCoin(q, true);
@@ -2634,7 +2724,7 @@ export function draw(t) {
   for (const q of game.crates)
     if (q.t > 0 && q.t < 0.35) put('palletbox', 0, q.x, q.y + 3 - (q.t / 0.35) * 300, q.t);
   for (const q of game.towed)
-    if (q.t > 0 && q.t < 0.35) put(TOWED[q.look], 0, q.x, q.y + 5 - (q.t / 0.35) * 340, q.t * 0.6);
+    if (q.t > 0 && q.t < 0.35) put(TOWED[q.look]!, 0, q.x, q.y + 5 - (q.t / 0.35) * 340, q.t * 0.6);
   drawLinks(t);
   for (const e of game.foes) if (e.k === 'wrecker') drawHook(e, t);
   for (const q of game.cans) {
@@ -2642,8 +2732,8 @@ export function draw(t) {
     drawCan(q, t);
   }
   for (const [q, left, k] of [
-    ...chutes.map((q) => [q, chuteWait(q), 'express']),
-    ...game.fragile.map((q) => [q, q.t, 'fragile']),
+    ...chutes.map((q) => [q, chuteWait(q), 'express'] as const),
+    ...game.fragile.map((q) => [q, q.t, 'fragile'] as const),
   ])
     if (left > 0 && left < 0.35) put(k, 0, q.x, q.y + 16 - (left / 0.35) * 300, left * 2);
   if (game.p.w.mugs) {
@@ -2680,7 +2770,7 @@ export function draw(t) {
       dazzling = isDazzling();
     for (let i = 0; i < q[0]; i++) {
       const c = game.p.las + (i / q[0]) * TAU,
-        m = [
+        m: [XY, XY] = [
           [game.p.x + cos(c) * 14, game.p.y - 6 + sin(c) * 14],
           [game.p.x + cos(c) * R, game.p.y + sin(c) * R],
         ];
@@ -2757,7 +2847,7 @@ export function draw(t) {
   for (const s of game.shots)
     if (s.k === 'dot') {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
-      dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, shotColor('punch', s.c));
+      dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, shotColor('punch', s.c!));
       dotE(s.x - s.size, s.y - 1.2 * s.size, 1.2 * s.size, 1.2 * s.size, 'rgba(255,255,255,.75)');
     } else {
       if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
@@ -2813,7 +2903,8 @@ export function draw(t) {
     g.globalAlpha = q;
     for (const [e, pose] of poses) if (!inLight(e) && !lit(e)) putEyes(e.look || e.k, ...pose);
     for (const e of game.foes) if (e.shield !== undefined) drawShieldArc(e);
-    for (const e of game.foes) if (e.windup > 0 || (e.tele > 0 && !e.f.boss)) drawCharge(e);
+    for (const e of game.foes)
+      if ((e.windup && e.windup > 0) || (e.tele > 0 && !e.f.boss)) drawCharge(e);
     for (const q of game.treats) drawTreat(q, t);
     if (game.find) drawFind(game.find, t);
     for (const q of game.tapes) drawTape(q);
@@ -2845,7 +2936,7 @@ export function draw(t) {
     for (const q of game.charts) drawChartMark(q);
     for (const q of game.towed) drawTowedMark(q);
     drawLinks(t);
-    for (const e of game.foes) if (e.hook?.t <= 0) drawHook(e, t);
+    for (const e of game.foes) if (e.hook && e.hook.t <= 0) drawHook(e, t);
     for (const q of game.arms) drawArm(q, t);
     for (const q of game.cans) drawCan(q, t);
     for (const e of game.foes) {
@@ -2869,9 +2960,10 @@ export function draw(t) {
     g.font = `700 ${q.z}px "Barlow Condensed",sans-serif`;
     g.lineWidth = 4;
     g.strokeStyle = INK;
-    g.strokeText(q.s, q.x, q.y);
+    /* the canvas also writes numbers */
+    g.strokeText(q.s as string, q.x, q.y);
     g.fillStyle = q.c;
-    g.fillText(q.s, q.x, q.y);
+    g.fillText(q.s as string, q.x, q.y);
   }
   g.globalAlpha = 1;
   if (game.swap) swapSign(t);
@@ -2889,7 +2981,7 @@ export function draw(t) {
 }
 
 /* Lantern in the dark with a hooded shape behind it. The real one swings. */
-function drawLantern(o, y, t, real) {
+function drawLantern(o: Point, y: number, t: number, real: boolean) {
   shade(o.x, y, 30);
   g.globalAlpha = 0.35;
   const side = o.x > game.p.x ? -1 : 1;
@@ -2906,16 +2998,16 @@ function drawLantern(o, y, t, real) {
    sound waves ring next to stunned ones and a Z rises above drowsy ones. Whoever is stuck wears the note itself, marked
    ones have an outline, see drawMarked.
    Guests of the queue have the status at its head, the drawing only appears there. */
-function drawStatus(e, y, t) {
-  const top = y - ART[e.k][1] - 4;
-  if (e.scalded > 0)
+function drawStatus(e: Foe, y: number, t: number) {
+  const top = y - ART[e.k]![1] - 4;
+  if (e.scalded && e.scalded > 0)
     for (const s of [-1, 1]) {
       const w = calm ? 0.4 : (t * 1.4 + s * 0.25 + 1) % 1;
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
-  if (e.frozen > 0) e.pinned ? drawPin(e, y) : drawIce(e, y);
-  if (e.dazzled > 0) drawDazzle(e, top);
-  if (e.wet > 0)
+  if (e.frozen && e.frozen > 0) e.pinned ? drawPin(e, y) : drawIce(e, y);
+  if (e.dazzled && e.dazzled > 0) drawDazzle(e, top);
+  if (e.wet && e.wet > 0)
     for (const s of [-1, 1]) {
       const w = calm ? 0.5 : (t * 0.9 + s * 0.25 + 1) % 1;
       drop(
@@ -2925,22 +3017,22 @@ function drawStatus(e, y, t) {
         '#7fd4ff',
       );
     }
-  if (e.stunned > 0) drawStun(e, top);
-  if (e.drowsy > 0) drawSleep(e, top, t);
-  if (e.confused > 0 || e.dizzy > 0)
+  if (e.stunned && e.stunned > 0) drawStun(e, top);
+  if (e.drowsy && e.drowsy > 0) drawSleep(e, top, t);
+  if ((e.confused && e.confused > 0) || (e.dizzy && e.dizzy > 0))
     for (let i = 0; i < 3; i++) {
       const q = (calm ? 0 : t * 5) + (i / 3) * TAU;
       star(e.x + cos(q) * e.r * 0.8, top + sin(q) * 5);
     }
 }
 /* Sound waves of the desk bell on both sides of the head */
-function drawStun(e, top) {
-  g.globalAlpha = min(1, e.stunned * 6);
+function drawStun(e: Foe, top: number) {
+  g.globalAlpha = min(1, e.stunned! * 6);
   g.lineCap = 'round';
   for (const [color, width] of [
     [INK, 6],
     ['#ffd94a', 3],
-  ]) {
+  ] as const) {
     g.strokeStyle = color;
     g.lineWidth = width;
     for (const side of [0, PI])
@@ -2953,33 +3045,33 @@ function drawStun(e, top) {
   g.globalAlpha = 1;
 }
 /* Two letters Z that rise to the upper right */
-function drawSleep(e, top, t) {
+function drawSleep(e: Foe, top: number, t: number) {
   g.lineCap = g.lineJoin = 'round';
   for (const i of [0, 0.5]) {
     const w = calm ? 0.2 + i : (t * 0.6 + i) % 1,
       s = 3 + w * 4,
       x = e.x + e.r * 0.4 + w * 14,
       y = top + 6 - w * 20,
-      z = [
+      z: XY[] = [
         [x - s, y - s],
         [x + s, y - s],
         [x - s, y + s],
         [x + s, y + s],
       ];
-    g.globalAlpha = min(1, e.drowsy * 2) * (1 - w * w);
+    g.globalAlpha = min(1, e.drowsy! * 2) * (1 - w * w);
     line(g, z, 6);
     line(g, z, 2.6, '#8ff0c8');
   }
   g.globalAlpha = 1;
 }
 /* Two big staples across an enemy that is pinned down, they fade at the end */
-function drawPin(e, y) {
+function drawPin(e: Foe, y: number) {
   const w = e.r + 6,
-    h = min(ART[e.k][1], e.r * 3);
-  g.globalAlpha = min(1, e.frozen * 4);
+    h = min(ART[e.k]![1], e.r * 3);
+  g.globalAlpha = min(1, e.frozen! * 4);
   g.lineCap = g.lineJoin = 'round';
   for (const v of [0.3, 0.68]) {
-    const staple = [
+    const staple: XY[] = [
       [e.x - w, y - h * v + 9],
       [e.x - w, y - h * v],
       [e.x + w, y - h * v],
@@ -2991,10 +3083,10 @@ function drawPin(e, y) {
   g.globalAlpha = 1;
 }
 /* Block of ice around a frozen enemy, it melts at the end */
-function drawIce(e, y) {
+function drawIce(e: Foe, y: number) {
   const w = e.r + 9,
-    h = min(ART[e.k][1] + 4, e.r * 3.6);
-  g.globalAlpha = min(1, e.frozen * 4);
+    h = min(ART[e.k]![1] + 4, e.r * 3.6);
+  g.globalAlpha = min(1, e.frozen! * 4);
   g.beginPath();
   g.moveTo(e.x - w, y + 4);
   g.lineTo(e.x - w * 0.94, y - h * 0.78);
@@ -3012,7 +3104,7 @@ function drawIce(e, y) {
   for (const [x, v, l] of [
     [-0.62, 0.72, 0.3],
     [-0.3, 0.8, 0.16],
-  ])
+  ] as const)
     line(
       g,
       [
@@ -3024,12 +3116,12 @@ function drawIce(e, y) {
     );
   g.globalAlpha = 1;
 }
-function drop(x, y, alpha, color = '#ff5a3c') {
+function drop(x: number, y: number, alpha: number, color = '#ff5a3c') {
   g.globalAlpha = alpha;
   for (const [r, c] of [
     [6.5, INK],
     [4.2, color],
-  ]) {
+  ] as const) {
     g.fillStyle = c;
     g.beginPath();
     g.moveTo(x, y - r * 1.8);
@@ -3039,11 +3131,11 @@ function drop(x, y, alpha, color = '#ff5a3c') {
   }
   g.globalAlpha = 1;
 }
-function star(x, y) {
+function star(x: number, y: number) {
   for (const [r, c] of [
     [8, INK],
     [4.8, '#c9a2ff'],
-  ]) {
+  ] as const) {
     g.fillStyle = c;
     g.beginPath();
     for (let i = 0; i < 8; i++) {
@@ -3056,7 +3148,7 @@ function star(x, y) {
 }
 
 /* Gust of the fan: curved lines run outwards in the cone, see src/game/fan.ts */
-function drawGust(w) {
+function drawGust(w: Gust) {
   const q = w.r / w.R,
     cold = w.freeze > 0,
     golden = hasGoldenShots('fan');
@@ -3071,7 +3163,7 @@ function drawGust(w) {
     [0, 7],
     [26, 5],
     [50, 3],
-  ]) {
+  ] as const) {
     const r = w.r - back;
     if (r < 16) continue;
     g.globalAlpha = (1 - q * 0.75) * (1 - back / 90);
@@ -3097,20 +3189,20 @@ function drawGust(w) {
 
 /* Smaller than the player, so that nobody takes it for an enemy */
 const COMPANION = 0.85;
-function drawCompanion(o, y, t) {
-  const kind = LOOKS.companion[S.looks.companion];
+function drawCompanion(o: Companion, y: number, t: number) {
+  const kind = LOOKS.companion[S.looks.companion as LookId<'companion'>];
   if (!kind) return;
   const waits = companionWaits(o),
     f = frameAt(waits ? null : o.walk, !calm && blinks(t + 1.3));
   shade(o.x, y, 13);
-  put(waits ? kind.still : kind.k, f, o.x, y, 0, o.fx * COMPANION, COMPANION);
+  put(waits ? kind.still! : kind.k!, f, o.x, y, 0, o.fx * COMPANION, COMPANION);
 }
 
 /* Rubber ducks waddle and hop, a ring shows how far the squeak reaches */
 function drawDucks() {
   const { size = 1 } = variantOf('duck'),
     tint = weaponTint('duck'),
-    k = game.p.w.duck > 5 ? 'coolduck' : 'duck';
+    k = game.p.w.duck! > 5 ? 'coolduck' : 'duck';
   for (const q of game.ducks) {
     if (q.quack > 0) {
       const w = 1 - q.quack / DUCK.quack;
@@ -3118,7 +3210,7 @@ function drawDucks() {
       g.strokeStyle = '#ffe88f';
       g.lineWidth = 6 * (1 - w) + 1;
       g.beginPath();
-      g.arc(q.x, q.y, q.R * (0.35 + 0.65 * w), 0, TAU);
+      g.arc(q.x, q.y, q.R! * (0.35 + 0.65 * w), 0, TAU);
       g.stroke();
       g.globalAlpha = 1;
     }
@@ -3159,10 +3251,10 @@ function drawPaint() {
   }
   const colors = hasGoldenShots('pen')
       ? GOLDEN_PAINT
-      : game.p.w.pen > 5
+      : game.p.w.pen! > 5
         ? RAINBOW
         : [variantOf('pen').c || PAINT_COLOR],
-    blob = (list, wider) => {
+    blob = (list: Game['ink'], wider: number) => {
       g.beginPath();
       for (const o of list) {
         const r = dabRadius(o) + wider;
@@ -3183,7 +3275,7 @@ function drawPaint() {
     );
   });
   /* the strong hit of the highest tier */
-  if (game.special.flash > 0) {
+  if (game.special.flash && game.special.flash > 0) {
     g.globalAlpha = 0.7;
     g.fillStyle = '#fff';
     blob(ink, 0);
@@ -3202,7 +3294,7 @@ function drawPaint() {
   g.globalAlpha = 1;
 }
 /* Swing of the mop: a wiped trail that fades behind it, see src/game/mop.ts */
-function drawSwing(w) {
+function drawSwing(w: Swing) {
   const now = mopAngle(w),
     c = weaponTint('mop'),
     length = min(1.7, w.t * 12);
@@ -3228,7 +3320,7 @@ function drawSwing(w) {
   }
 }
 /* Wet floor behind the floor polisher */
-function drawWet(q) {
+function drawWet(q: Game['wet'][number]) {
   const a = min(1, q.t * 1.5, (q.n - q.t) * 6);
   g.globalAlpha = a * 0.3;
   dotE(q.x, q.y, q.r, q.r * 0.68, '#6fc4e8');
@@ -3242,7 +3334,7 @@ function drawWet(q) {
   g.globalAlpha = 1;
 }
 /* How far the burst of a desk bell reaches, sound waves run outwards as far as enemies hear it */
-function drawBellArea(q, t) {
+function drawBellArea(q: Bell, t: number) {
   const calm = !someEffects();
   if (q.fly <= 0 && q.left) {
     g.globalAlpha = 0.1;
@@ -3271,7 +3363,7 @@ function drawBellArea(q, t) {
   g.globalAlpha = 1;
 }
 /* The bell flies in an arc and shakes while ringing. It is drawn above the enemies that crowd around it. */
-function drawBell(q, t) {
+function drawBell(q: Bell, t: number) {
   const landed = q.fly <= 0,
     way = landed ? 1 : 1 - q.fly / BELL.fly,
     x = q.from.x + (q.x - q.from.x) * way,
@@ -3289,15 +3381,15 @@ function drawBell(q, t) {
 }
 
 /* Outline of a cone of the flashlight, added to the current path */
-function sector(q) {
+function sector(q: Beam) {
   const half = (q.width * PI) / 360;
   g.moveTo(game.p.x, game.p.y);
   g.arc(game.p.x, game.p.y, q.R, q.a - half, q.a + half);
   g.closePath();
 }
-const lit = (e) => game.beams.some((q) => inBeam(q, e.x, e.y));
+const lit = (e: Foe) => game.beams.some((q) => inBeam(q, e.x, e.y));
 /* Cone of the flashlight on the floor, brighter near the player. The high beam is white. */
-function drawBeam(q) {
+function drawBeam(q: Beam) {
   const { x, y, highBeam } = game.p,
     c = g.createRadialGradient(x, y, 10, x, y, q.R),
     color = hasGoldenShots('flashlight') ? '255,190,40' : highBeam ? '255,255,255' : '255,236,140',
@@ -3320,7 +3412,7 @@ function drawBeam(q) {
 function drawTorch() {
   if (!game.beams.length) return;
   const { x, y } = game.p,
-    [{ a, R }] = game.beams,
+    [{ a, R }] = game.beams as [Beam],
     tint = weaponTint('flashlight');
   for (const q of game.beams)
     light(x + cos(q.a) * R * 0.45, y + sin(q.a) * R * 0.45, R * 0.6, '#ffe98a', 0.35);
@@ -3328,12 +3420,12 @@ function drawTorch() {
   else putMid('flashlight', x + cos(a) * 26, y - 4 + sin(a) * 20, a + PI / 2, 0.6, tint);
 }
 /* Bright rays in front of the eyes of whoever is dazzled */
-function drawDazzle(e, top) {
-  g.globalAlpha = min(1, e.dazzled * 4);
+function drawDazzle(e: Foe, top: number) {
+  g.globalAlpha = min(1, e.dazzled! * 4);
   g.lineCap = 'round';
   for (const s of [-1, 0, 1]) {
     const x = e.x + s * 9,
-      ray = [
+      ray: XY[] = [
         [x, top + 2 + abs(s) * 2],
         [x + s * 5, top - 6 + abs(s) * 3],
       ];
@@ -3343,7 +3435,7 @@ function drawDazzle(e, top) {
   g.globalAlpha = 1;
 }
 /* Vaccine of the jet injector that hits the neighbours */
-function drawSplash(q) {
+function drawSplash(q: Game['splashes'][number]) {
   const w = 1 - q.t / SPLASH,
     r = SYRINGE.splash * (0.45 + 0.55 * w);
   g.globalAlpha = (1 - w) * 0.45;
@@ -3385,9 +3477,9 @@ function drawNotes() {
 
 /* Ring under the player. While the dodge roll recharges, it fills up again and flashes briefly at the end. */
 const FLASH = 0.25;
-function drawRing(p, y) {
+function drawRing(p: Player, y: number) {
   const left = p.rollWait,
-    arc = (from, part, color, width) => {
+    arc = (from: number, part: number, color: string, width: number) => {
       g.strokeStyle = color;
       g.lineWidth = width;
       g.beginPath();
@@ -3402,16 +3494,26 @@ function drawRing(p, y) {
 }
 
 /* Weapons that can be seen in the room anyway. Of the others there are only shots, so once golden the player holds them. */
-const VISIBLE = ['mugs', 'chair', 'briefcase', 'plant', 'fan', 'duck', 'mop', 'bell', 'flashlight'];
-function drawHeld(p, y) {
+const VISIBLE: WeaponId[] = [
+  'mugs',
+  'chair',
+  'briefcase',
+  'plant',
+  'fan',
+  'duck',
+  'mop',
+  'bell',
+  'flashlight',
+];
+function drawHeld(p: Player, y: number) {
   const { w } = game.character;
   if (!p.w[w] || VISIBLE.includes(w) || !isGolden(w)) return;
   const k = (p.w[w] > 5 && EI[w]) || WEAP[w].i,
-    [width, height] = ART[k];
+    [width, height] = ART[k]!;
   putMid(k, p.x + p.fx * 17, y - 17, p.fx * 0.15, 26 / max(width, height), GOLD.tint);
 }
 /* Star that flashes now and then on a golden weapon that is thrown or placed as a whole, when its shots are golden too */
-function twinkle(weapon, x, y, t) {
+function twinkle(weapon: WeaponId, x: number, y: number, t: number) {
   if (!hasGoldenShots(weapon)) return;
   light(x, y, 46, '#ffd94a', 0.4);
   const q = calm ? 0.5 : (t * 1.3) % 1;
@@ -3419,8 +3521,8 @@ function twinkle(weapon, x, y, t) {
 }
 
 /* Player on the chair of the dodge roll, with speed lines behind */
-function drawRoll(p, y) {
-  const { x: dx, y: dy, t } = p.roll;
+function drawRoll(p: Player, y: number) {
+  const { x: dx, y: dy, t } = p.roll!;
   g.strokeStyle = '#fff';
   g.lineWidth = 4;
   g.lineCap = 'round';
@@ -3429,7 +3531,7 @@ function drawRoll(p, y) {
     [-20, 40, 78],
     [0, 46, 100],
     [20, 40, 78],
-  ]) {
+  ] as const) {
     const x = p.x - dy * side,
       z = y - 24 + dx * side;
     g.beginPath();
@@ -3444,8 +3546,8 @@ function drawRoll(p, y) {
 }
 
 /* Swapped controls: ring around the player. It fills up as a warning and then runs down. */
-function swapSign(t) {
-  const { warn, t: left } = game.swap,
+function swapSign(t: number) {
+  const { warn, t: left } = game.swap!,
     on = warn <= 0,
     color = on ? '#ff9dae' : '#ffd94a',
     { x, y } = game.p,
@@ -3454,7 +3556,7 @@ function swapSign(t) {
   for (const [w, c] of [
     [10, INK],
     [5, color],
-  ]) {
+  ] as const) {
     g.lineWidth = w;
     g.strokeStyle = c;
     g.beginPath();
@@ -3482,14 +3584,14 @@ function swapSign(t) {
   g.fillText(text, x, y - 80);
 }
 
-function dotE(x, y, r, s, f) {
+function dotE(x: number, y: number, r: number, s: number, f: string) {
   g.fillStyle = f;
   g.beginPath();
   g.ellipse(x, y, r, s, 0, 0, TAU);
   g.fill();
 }
 
-function bubble(x, y, s, z = 19) {
+function bubble(x: number, y: number, s: string, z = 19) {
   g.font = '700 ' + z + 'px Kalam,cursive';
   g.textAlign = 'center';
   const w = g.measureText(s).width + 26;

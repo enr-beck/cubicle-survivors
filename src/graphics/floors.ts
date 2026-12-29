@@ -1,10 +1,12 @@
 /* Floor coverings to buy or to earn, as seamless tiles. Patterns stay pale, so that nothing looks like a danger. */
 import { TAU, PI, cos, floor, random, sin } from '../util.ts';
 import { LOOKS } from '../data/looks.ts';
-import { SIZE, bevel, grain, patch, patches, patterns, slope, tile } from './texture.js';
+import { SIZE, bevel, grain, patch, patches, patterns, slope, tile } from './texture.ts';
+import type { LookId } from '../types.ts';
+import type { Ctx, XY } from './types.ts';
 
 /* Draws something that sticks out at the edge of the tile again on the other side */
-const wrapped = (x, paint) => {
+const wrapped = (x: Ctx, paint: () => void) => {
   for (const s of [-SIZE, 0, SIZE])
     for (const t of [-SIZE, 0, SIZE]) {
       x.save();
@@ -13,17 +15,24 @@ const wrapped = (x, paint) => {
       x.restore();
     }
 };
-const disc = (x, u, v, r, color, ry = r) => {
+const disc = (x: Ctx, u: number, v: number, r: number, color: string, ry = r) => {
   x.fillStyle = color;
   x.beginPath();
   x.ellipse(u, v, r, ry, 0, 0, TAU);
   x.fill();
 };
 
-const PAINT = {
+const PAINT: Record<LookId<'floor'>, (x: Ctx, colors: readonly [string, string]) => void> = {
   /* Floorboards with staggered joints, grain and a few knots */
   parquet(x, [a, b]) {
-    const board = (u, v, color, strokes, knot, shade) => {
+    const board = (
+      u: number,
+      v: number,
+      color: string,
+      strokes: (readonly [number, number, number, number, number, string])[],
+      knot: XY | false,
+      shade: string,
+    ) => {
       x.save();
       x.beginPath();
       x.rect(u, v, 256, 64);
@@ -66,15 +75,19 @@ const PAINT = {
     for (let i = 0; i < 8; i++)
       for (let j = 0; j < 2; j++) {
         const u = j * 256 + ((i * 96) % 256),
-          strokes = Array.from({ length: 34 }, (_, n) => [
-            random() * 256 - 40,
-            4 + random() * 56,
-            40 + random() * 130,
-            random() * 8 - 4,
-            0.8 + random() * 1.3,
-            n % 3 ? 'rgba(34,20,18,.12)' : 'rgba(255,236,206,.09)',
-          ]),
-          knot = (i * 3 + j) % 5 === 2 && [60 + random() * 130, 22 + random() * 20],
+          strokes = Array.from(
+            { length: 34 },
+            (_, n) =>
+              [
+                random() * 256 - 40,
+                4 + random() * 56,
+                40 + random() * 130,
+                random() * 8 - 4,
+                0.8 + random() * 1.3,
+                n % 3 ? 'rgba(34,20,18,.12)' : 'rgba(255,236,206,.09)',
+              ] as const,
+          ),
+          knot = (i * 3 + j) % 5 === 2 && ([60 + random() * 130, 22 + random() * 20] as const),
           shade = random() < 0.5 ? 'rgba(255,230,200,.05)' : 'rgba(30,16,20,.05)';
         /* boards that stick out on the right continue on the left */
         for (const s of [0, -SIZE])
@@ -150,7 +163,7 @@ const PAINT = {
         v = 10 + random() * (SIZE - 12),
         up = floor(u / 128) % 2 ? 1 : -1,
         l = 5 + random() * 5;
-      x.strokeStyle = greens[n % 4];
+      x.strokeStyle = greens[n % 4]!;
       x.lineWidth = 1 + random() * 0.7;
       x.beginPath();
       x.moveTo(u, v);
@@ -182,7 +195,7 @@ const PAINT = {
     for (const [u, v, w, h] of [
       [130, 130, 350, 140],
       [130, 330, 150, 150],
-    ]) {
+    ] as const) {
       x.fillStyle = 'rgba(190,240,190,.1)';
       x.beginPath();
       x.roundRect(u, v, w, h, 26);
@@ -242,7 +255,7 @@ const PAINT = {
       [170, 375],
       [225, 430],
       [240, 365],
-    ]) {
+    ] as const) {
       disc(x, u + 4, v + 5, 19, 'rgba(12,40,32,.2)');
       for (let k = 0; k < 7; k++) {
         const q = (k / 7) * TAU + u;
@@ -252,7 +265,7 @@ const PAINT = {
       disc(x, u - 5, v - 6, 7, 'rgba(180,230,180,.15)');
     }
     /* Roads with kerbs */
-    const road = (color, w) => {
+    const road = (color: string, w: number) => {
       x.fillStyle = color;
       x.fillRect(55 - w, 0, w * 2, SIZE);
       x.fillRect(0, 55 - w, SIZE, w * 2);
@@ -284,7 +297,7 @@ const PAINT = {
   stars(x, [a, b]) {
     x.fillStyle = a;
     x.fillRect(0, 0, SIZE, SIZE);
-    const star = (u, v, r, turn) => {
+    const star = (u: number, v: number, r: number, turn: number) => {
       x.beginPath();
       for (let k = 0; k < 10; k++) {
         const q = (k / 10) * TAU + turn,
@@ -302,7 +315,7 @@ const PAINT = {
         [128, 128, 92, 0.4],
         [384, 150, 78, 2.6],
         [250, 380, 104, 4.4],
-      ]) {
+      ] as const) {
         x.beginPath();
         x.arc(u, v, r, q, q + PI * 1.1);
         x.stroke();
@@ -337,7 +350,7 @@ const PAINT = {
           for (const [q, w, c] of [
             [24, 7, 'rgba(24,18,60,.25)'],
             [12, 4, 'rgba(24,18,60,.17)'],
-          ]) {
+          ] as const) {
             x.strokeStyle = c;
             x.lineWidth = w;
             x.beginPath();
@@ -353,7 +366,7 @@ const PAINT = {
       x.rotate(i * 1.7);
       x.fillStyle = ['rgba(255,196,226,.17)', 'rgba(176,226,255,.16)', 'rgba(255,236,170,.15)'][
         i % 3
-      ];
+      ]!;
       x.fillRect(-3.5, -1.3, 7, 2.6);
       x.restore();
     }
@@ -381,12 +394,14 @@ const PAINT = {
     const colors = ['255,157,174', '255,226,130', '150,232,180', '160,206,255', '214,180,255'];
     x.lineCap = 'round';
     wrapped(x, () => {
-      for (const [i, [u, v, turn]] of [
-        [90, 110, 0.4],
-        [340, 60, 2.2],
-        [430, 330, 4],
-        [180, 380, 5.3],
-      ].entries()) {
+      for (const [i, [u, v, turn]] of (
+        [
+          [90, 110, 0.4],
+          [340, 60, 2.2],
+          [430, 330, 4],
+          [180, 380, 5.3],
+        ] as const
+      ).entries()) {
         x.save();
         x.translate(u, v);
         x.rotate(turn);
@@ -447,7 +462,7 @@ const PAINT = {
             [58, 8],
             [8, 58],
             [58, 58],
-          ])
+          ] as const)
             disc(x, u + p, v + q, 3.4, 'rgba(255,240,206,.2)');
         }
         slope(x, u, v, 64, 0.1, 0.1);
@@ -487,7 +502,7 @@ const PAINT = {
     for (const [u, v] of [
       [128, 86],
       [384, 250],
-    ]) {
+    ] as const) {
       x.beginPath();
       x.moveTo(u - 12, v + 26);
       x.lineTo(u - 12, v - 24);
@@ -555,9 +570,10 @@ const PAINT = {
   },
 };
 
-const paint = (x, k) => PAINT[k](x, LOOKS.floor[k].c);
+const paint = (x: Ctx, k: LookId<'floor'>) => PAINT[k](x, LOOKS.floor[k].c as [string, string]);
 export const floorPattern = patterns(paint);
 
 /* Picture for the selection in the HR office */
-const previews = {};
-export const floorPreview = (k) => (previews[k] ??= tile((x) => paint(x, k)).toDataURL());
+const previews: Partial<Record<LookId<'floor'>, string>> = {};
+export const floorPreview = (k: LookId<'floor'>) =>
+  (previews[k] ??= tile((x) => paint(x, k)).toDataURL());

@@ -1,7 +1,7 @@
 /* Characters, office shop and achievements. Names and descriptions are in src/lang/. */
 import type { Achievement, AchievementValues, Character, CharacterId, Upgrade } from '../types.ts';
 
-/* w: unlocks this weapon, g: reward, about half as much if the achievement also brings something from src/data/looks.ts or a workday, see requires in DAY_TYPES (needs a picture in src/graphics/badges.js), after: only counts once this achievement is done,
+/* w: unlocks this weapon, g: reward, about half as much if the achievement also brings something from src/data/looks.ts or a workday, see requires in DAY_TYPES (needs a picture in src/graphics/badges.ts), after: only counts once this achievement is done,
    stress: earned by winning at this stress level or a higher one,
    boss: earned by defeating this boss. The final bosses count through achievement in PLACES instead. */
 const achievements = {

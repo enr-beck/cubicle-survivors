@@ -1,16 +1,22 @@
-/* Floor covering that comes with each floor. The ones to buy are in floors.js. */
+/* Floor covering that comes with each floor. The ones to buy are in floors.ts. */
 import { TAU, PI, cos, random, sin } from '../util.ts';
-import { SIZE, bevel, crack, grain, patch, patches, patterns, slope } from './texture.js';
+import { SIZE, bevel, crack, grain, patch, patches, patterns, slope } from './texture.ts';
+import type { PlaceId } from '../types.ts';
+import type { Ctx } from './types.ts';
 
 /* paint: slabs of 512 / count each, receives corner, column and row. after: the whole tile */
-const slabs = (count, paint, after) => (x) => {
-  const size = SIZE / count;
-  for (let i = 0; i < count; i++)
-    for (let j = 0; j < count; j++) paint(x, i * size, j * size, i, j);
-  after?.(x);
-};
+type Tile = (x: Ctx) => void;
+type Slab = (x: Ctx, u: number, v: number, i: number, j: number) => void;
+const slabs =
+  (count: number, paint: Slab, after?: Tile): Tile =>
+  (x) => {
+    const size = SIZE / count;
+    for (let i = 0; i < count; i++)
+      for (let j = 0; j < count; j++) paint(x, i * size, j * size, i, j);
+    after?.(x);
+  };
 
-const PAINT = {
+const PAINT: Record<PlaceId | 'marble', Tile> = {
   /* Carpet tiles, laid with alternating rotation, with a dense pile in several shades */
   office: slabs(
     4,
@@ -24,7 +30,7 @@ const PAINT = {
           'rgba(120,220,200,.055)',
           'rgba(8,26,52,.07)',
         ],
-        l = [9, 0];
+        l = [9, 0] as const;
       grain(x, u, v, 128, 900, pile, turned ? 3 : 1.2, turned ? 1.2 : 3, turned ? l : [0, 9]);
       /* a few loops catch the light */
       grain(x, u, v, 128, 60, ['rgba(214,255,240,.13)', 'rgba(6,24,34,.16)'], 1.6, 1.6);
@@ -178,7 +184,7 @@ const PAINT = {
           l = 5 + random() * 9;
         x.strokeStyle = ['rgba(30,24,30,.06)', 'rgba(255,240,210,.05)', 'rgba(110,70,40,.06)'][
           n % 3
-        ];
+        ]!;
         x.lineWidth = 3 + random() * 6;
         x.beginPath();
         x.moveTo(a, b);
@@ -216,7 +222,7 @@ const PAINT = {
     (x, u, v, i, j) => {
       x.fillStyle = (i + j) % 2 ? '#74414f' : '#6d3c4a';
       x.fillRect(u, v, 64, 64);
-      const frame = (r) => {
+      const frame = (r: number) => {
         x.beginPath();
         x.moveTo(u + 32, v + 32 - r);
         x.lineTo(u + 32 + r, v + 32);
@@ -230,7 +236,7 @@ const PAINT = {
       for (const [r, w, a] of [
         [26, 2, 0.24],
         [21, 1, 0.16],
-      ]) {
+      ] as const) {
         x.strokeStyle = `rgba(232,190,120,${a})`;
         x.lineWidth = w;
         frame(r);
@@ -254,7 +260,7 @@ const PAINT = {
         [61, 3],
         [3, 61],
         [61, 61],
-      ]) {
+      ] as const) {
         x.beginPath();
         x.arc(u + a, v + b, 2.2, 0, TAU);
         x.fill();
@@ -284,7 +290,7 @@ const PAINT = {
     x.lineCap = 'round';
     x.lineJoin = 'round';
     /* Veins get thinner on the way and branch off */
-    const vein = (a, b, w, angle, color) => {
+    const vein = (a: number, b: number, w: number, angle: number, color: string) => {
       while (w > 0.35 && b < v + 134) {
         const q = angle + (random() - 0.5) * 1.3,
           l = 7 + random() * 9;
@@ -319,4 +325,4 @@ const PAINT = {
   }),
 };
 
-export const ground = patterns((x, k) => PAINT[k](x));
+export const ground = patterns((x, k: PlaceId | 'marble') => PAINT[k](x));

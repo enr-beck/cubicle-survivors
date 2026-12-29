@@ -3,8 +3,8 @@
 import { $, hypot } from '../util.ts';
 import { Z, cam } from '../canvas.ts';
 import { game } from '../state.ts';
-import { someEffects } from '../graphics/level.js';
-import { paintBoss } from '../graphics/boss-portraits.js';
+import { someEffects } from '../graphics/level.ts';
+import { paintBoss } from '../graphics/boss-portraits.ts';
 import type { Foe, Game, Point } from '../types.ts';
 
 const box = $('entrance'),
@@ -44,7 +44,7 @@ export function showEntrance() {
   if (flare !== current) {
     current = flare;
     gone = false;
-    paintBoss(picture.getContext('2d'), boss.k, picture.width);
+    paintBoss(picture.getContext('2d')!, boss.k, picture.width);
     /* On touch screens the button for the dodge roll is on the right, so the portrait stays on the left */
     box.classList.toggle('right', boss.x < cam.x && !matchMedia('(pointer: coarse)').matches);
   }

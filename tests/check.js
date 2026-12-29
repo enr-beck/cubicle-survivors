@@ -161,7 +161,7 @@ const { afflict } = await import('../src/game/status.ts');
 const { fire } = await import('../src/game/attacks.ts');
 const { PROMOTION, SLOW, promote, shatter, slowed, updateBits } =
   await import('../src/game/debris.ts');
-const { daylight, WINDOWLESS } = await import('../src/graphics/daylight.js');
+const { daylight, WINDOWLESS } = await import('../src/graphics/daylight.ts');
 const { DEBRIS } = await import('../src/data/debris.ts');
 const { SURGE } = await import('../src/game/map.ts');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.ts');
@@ -241,7 +241,7 @@ const { findPlace } = await import('../src/game/materials.ts');
 const { GOALS, STAKES } = await import('../src/data/goals.ts');
 const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.ts');
 const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.ts');
-const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.js');
+const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.ts');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.ts');
 const { statistics } = await import('../src/game/statistics.ts');
 const { progress } = await import('../src/game/milestones.ts');
@@ -250,18 +250,18 @@ const { foeName, foeText } = await import('../src/ui/foes.ts');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.ts');
 const { goalLimit, goalText } = await import('../src/game/goals.ts');
 const { earned: earnedText } = await import('../src/game/messages.ts');
-const { PAINT_MEMENTO } = await import('../src/graphics/mementos.js');
-const { OUTFITS } = await import('../src/graphics/outfits.js');
-const { BADGES, SIGNS } = await import('../src/graphics/badges.js');
+const { PAINT_MEMENTO } = await import('../src/graphics/mementos.ts');
+const { OUTFITS } = await import('../src/graphics/outfits.ts');
+const { BADGES, SIGNS } = await import('../src/graphics/badges.ts');
 const { GOAL_ICONS } = await import('../src/ui/tiles.ts');
-const { ART } = await import('../src/graphics/art.js');
-const { PORTRAITS, paintPortrait } = await import('../src/graphics/portraits.js');
-const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.js');
-const { draw } = await import('../src/graphics/render.js');
-const { FAST, arrows } = await import('../src/graphics/arrows.js');
-const { titleCast } = await import('../src/graphics/title.js');
-const { findEyes } = await import('../src/graphics/primitives.js');
-const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.js');
+const { ART } = await import('../src/graphics/art.ts');
+const { PORTRAITS, paintPortrait } = await import('../src/graphics/portraits.ts');
+const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.ts');
+const { draw } = await import('../src/graphics/render.ts');
+const { FAST, arrows } = await import('../src/graphics/arrows.ts');
+const { titleCast } = await import('../src/graphics/title.ts');
+const { findEyes } = await import('../src/graphics/primitives.ts');
+const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.ts');
 
 /* Loads the save as if only these entries were in browser storage. */
 const loadSave = (entries) => {
@@ -6892,7 +6892,7 @@ const CHECKS = {
   },
   'Drawings: no name is used twice, otherwise the second silently replaces the first'() {
     for (const file of ['art', 'badges', 'outfits', 'mementos']) {
-      const url = new URL(`../src/graphics/${file}.js`, import.meta.url),
+      const url = new URL(`../src/graphics/${file}.ts`, import.meta.url),
         names = [...readFileSync(url, 'utf8').matchAll(/^ {2}(\w+)(?:: |\(.*\) \{$)/gm)].map(
           (m) => m[1],
         );

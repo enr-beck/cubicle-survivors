@@ -19,17 +19,18 @@ import {
   trace,
   DIM,
   SHINE,
-} from './primitives.js';
-import { bounce, stride } from './motion.js';
+} from './primitives.ts';
+import { bounce, stride } from './motion.ts';
+import type { Ctx, Figure, Paint, XY } from './types.ts';
 
 /* Coloured area without an outline, d is an SVG path */
-function plain(c, f, d) {
+function plain(c: Ctx, f: string, d: string) {
   c.fillStyle = f;
   c.fill(new Path2D(d));
 }
 
 /* Tray with a plate, as carried by the guests in the queue */
-const servingTray = (c) => {
+const servingTray = (c: Ctx) => {
   box(c, -17, -25, 34, 7, 3, '#5b8fb0');
   dot(c, -4, -27, 9, '#fff', true, 4);
   dot(c, -5, -28, 4.5, '#a9c653', false, 1.6);
@@ -38,7 +39,7 @@ const servingTray = (c) => {
 };
 
 /* Head of the office cat with its tie, the chin is at x, y + 9 */
-const catHead = (c, x, y, fur) => {
+const catHead = (c: Ctx, x: number, y: number, fur: string) => {
   for (const s of [-1, 1])
     poly(
       c,
@@ -69,7 +70,7 @@ const catHead = (c, x, y, fur) => {
 };
 
 /* Rubber duck, swimming to the right */
-const rubberDuck = (c, color, dark) => {
+const rubberDuck = (c: Ctx, color: string, dark: string) => {
   curl(c, color, 'M-19-19Q-20-26-15-25Q-10-19-3-20L14-19Q20-17 18-9Q15-2 2-2L-6-2Q-18-3-19-19Z');
   curl(c, dark, 'M-9-14Q-2-18 6-14Q4-7-3-7Q-9-8-9-14Z');
   poly(
@@ -88,7 +89,7 @@ const rubberDuck = (c, color, dark) => {
 };
 
 /* Oil lantern, hanging from the point x, y */
-const oilLantern = (c, x, y) => {
+const oilLantern = (c: Ctx, x: number, y: number) => {
   c.save();
   c.lineWidth = 2.4;
   c.beginPath();
@@ -106,7 +107,7 @@ const oilLantern = (c, x, y) => {
 };
 
 /* Car from the side, driving to the right. color and dark: paint, long: pixels it is longer than the small ones */
-const wheel = (c, x, f) => {
+const wheel = (c: Ctx, x: number, f: number) => {
   dot(c, x, -13, 13.5, INK);
   dot(c, x, -13, 7.5, '#c7d0dc', true);
   c.save();
@@ -115,164 +116,170 @@ const wheel = (c, x, f) => {
   trace(c, 'M-5.5 0H5.5M0-5.5V5.5', '#5b6488', 2);
   c.restore();
 };
-const sideCar = (color, dark) => (c, f) => {
-  const y = f * 0.8;
-  curl(
-    c,
-    color,
-    `M-72 ${-14 + y}V${-34 + y}Q-72 ${-41 + y}-62 ${-42 + y}L-46 ${-44 + y}L-30 ${-63 + y}Q-27 ${-67 + y}-20 ${-67 + y}H14Q20 ${-67 + y} 25 ${-62 + y}L42 ${-44 + y}L62 ${-39 + y}Q73 ${-36 + y} 73 ${-26 + y}V${-14 + y}Z`,
-  );
-  /* windows */
-  poly(
-    c,
-    [
-      [-37, -44 + y],
-      [-24, -60 + y],
-      [-6, -60 + y],
-      [-6, -44 + y],
-    ],
-    '#bfe3f2',
-  );
-  poly(
-    c,
-    [
-      [0, -44 + y],
-      [0, -60 + y],
-      [15, -60 + y],
-      [32, -44 + y],
-    ],
-    '#bfe3f2',
-  );
-  trace(c, `M-26 ${-50 + y}l7-7M10 ${-49 + y}l7-7`, SHINE, 2.4);
-  box(c, -72, -22 + y, 145, 8, 3, dark);
-  trace(c, `M-3 ${-42 + y}V${-23 + y}M8 ${-36 + y}h8M-30 ${-36 + y}h8`, INK, 2);
-  box(c, 63, -35 + y, 10, 9, 3, '#fff3b0');
-  box(c, -73, -36 + y, 7, 10, 2, '#dc3a35');
-  for (const x of [-44, 44]) wheel(c, x, f);
-};
-/* The boss's company car, long, black and with a flag. broken: what is left of it after the fight */
-const limousine = (broken) => (c, f) => {
-  const y = broken ? 5 : f * 1.2;
-  if (broken)
-    /* open bonnet */
-    curl(c, '#3a3550', 'M46-60L92-104Q98-108 100-100L62-56Z');
-  else {
-    line(
-      c,
-      [
-        [84, -52 + y],
-        [84, -86 + y],
-      ],
-      4,
-    );
+const sideCar =
+  (color: string, dark: string): Paint =>
+  (c, f) => {
+    const y = f * 0.8;
     curl(
       c,
-      '#dc3a35',
-      `M84 ${-86 + y}Q74 ${-92 + y} 66 ${-85 + y}Q58 ${-79 + y} 52 ${-84 + y}V${-70 + y}Q60 ${-65 + y} 67 ${-71 + y}Q75 ${-77 + y} 84 ${-71 + y}Z`,
+      color,
+      `M-72 ${-14 + y}V${-34 + y}Q-72 ${-41 + y}-62 ${-42 + y}L-46 ${-44 + y}L-30 ${-63 + y}Q-27 ${-67 + y}-20 ${-67 + y}H14Q20 ${-67 + y} 25 ${-62 + y}L42 ${-44 + y}L62 ${-39 + y}Q73 ${-36 + y} 73 ${-26 + y}V${-14 + y}Z`,
     );
-  }
-  curl(
-    c,
-    '#3a3550',
-    `M-104 ${-18 + y}V${-44 + y}Q-104 ${-54 + y}-92 ${-55 + y}L-68 ${-58 + y}L-50 ${-88 + y}Q-46 ${-94 + y}-38 ${-94 + y}H24Q32 ${-94 + y} 37 ${-88 + y}L58 ${-58 + y}L92 ${-52 + y}Q105 ${-49 + y} 105 ${-36 + y}V${-18 + y}Z`,
-  );
-  poly(
-    c,
-    [
-      [-56, -58 + y],
-      [-42, -85 + y],
-      [-14, -85 + y],
-      [-14, -58 + y],
-    ],
-    '#28324a',
-  );
-  poly(
-    c,
-    [
-      [-4, -58 + y],
-      [-4, -85 + y],
-      [25, -85 + y],
-      [46, -58 + y],
-    ],
-    broken ? '#28324a' : '#bfe3f2',
-  );
-  if (!broken) {
-    /* the boss at the wheel */
-    c.save();
-    c.beginPath();
-    c.rect(-2, -84 + y, 45, 25);
-    c.clip();
-    box(c, 0, -70 + y, 24, 20, 6, '#443d63');
-    c.restore();
-    box(c, 1, -84 + y, 23, 22, 8, '#eeb08c');
-    trace(c, `M1 ${-72 + y}Q-1 ${-79 + y} 4 ${-80 + y}`, '#8c8494', 4);
-    eye(c, 11, -74 + y, 4, 12.4, -73.6 + y, 1.9);
-    eye(c, 20, -74 + y, 4, 21.4, -73.6 + y, 1.9);
-    trace(c, `M7 ${-80.5 + y}l7 2.5M24 ${-80.5 + y}l-6 2.5M12 ${-66 + y}q4-2.5 8 0`, INK, 2.4);
-    line(
+    /* windows */
+    poly(
       c,
       [
-        [33, -58 + y],
-        [28, -68 + y],
+        [-37, -44 + y],
+        [-24, -60 + y],
+        [-6, -60 + y],
+        [-6, -44 + y],
       ],
-      4,
+      '#bfe3f2',
     );
-  }
-  trace(c, `M-48 ${-66 + y}l12-14`, 'rgba(255,255,255,.35)', 4);
-  box(c, -104, -30 + y, 209, 11, 4, '#c7d0dc');
-  trace(
-    c,
-    `M-9 ${-57 + y}V${-31 + y}M2 ${-48 + y}h11M-46 ${-48 + y}h11`,
-    'rgba(255,255,255,.5)',
-    2.4,
-  );
-  box(c, 92, -48 + y, 13, 12, 4, broken ? '#8c8494' : '#fff3b0');
-  box(c, -105, -48 + y, 8, 13, 2, '#dc3a35');
-  /* number plate */
-  box(c, 60, -24 + y, 34, 11, 2, '#fff');
-  trace(c, `M66 ${-18.5 + y}h5M74 ${-18.5 + y}h5M82 ${-18.5 + y}h6`, INK, 3);
-  for (const x of [-64, 62]) {
-    c.save();
-    c.translate(x, 0);
-    if (broken && x > 0) {
-      c.rotate(0.12);
-      c.scale(1.1, 0.8);
+    poly(
+      c,
+      [
+        [0, -44 + y],
+        [0, -60 + y],
+        [15, -60 + y],
+        [32, -44 + y],
+      ],
+      '#bfe3f2',
+    );
+    trace(c, `M-26 ${-50 + y}l7-7M10 ${-49 + y}l7-7`, SHINE, 2.4);
+    box(c, -72, -22 + y, 145, 8, 3, dark);
+    trace(c, `M-3 ${-42 + y}V${-23 + y}M8 ${-36 + y}h8M-30 ${-36 + y}h8`, INK, 2);
+    box(c, 63, -35 + y, 10, 9, 3, '#fff3b0');
+    box(c, -73, -36 + y, 7, 10, 2, '#dc3a35');
+    for (const x of [-44, 44]) wheel(c, x, f);
+  };
+/* The boss's company car, long, black and with a flag. broken: what is left of it after the fight */
+const limousine =
+  (broken: boolean): Paint =>
+  (c, f) => {
+    const y = broken ? 5 : f * 1.2;
+    if (broken)
+      /* open bonnet */
+      curl(c, '#3a3550', 'M46-60L92-104Q98-108 100-100L62-56Z');
+    else {
+      line(
+        c,
+        [
+          [84, -52 + y],
+          [84, -86 + y],
+        ],
+        4,
+      );
+      curl(
+        c,
+        '#dc3a35',
+        `M84 ${-86 + y}Q74 ${-92 + y} 66 ${-85 + y}Q58 ${-79 + y} 52 ${-84 + y}V${-70 + y}Q60 ${-65 + y} 67 ${-71 + y}Q75 ${-77 + y} 84 ${-71 + y}Z`,
+      );
     }
-    c.scale(1.28, 1.28);
-    wheel(c, 0, broken ? 0 : f);
-    c.restore();
-  }
-};
+    curl(
+      c,
+      '#3a3550',
+      `M-104 ${-18 + y}V${-44 + y}Q-104 ${-54 + y}-92 ${-55 + y}L-68 ${-58 + y}L-50 ${-88 + y}Q-46 ${-94 + y}-38 ${-94 + y}H24Q32 ${-94 + y} 37 ${-88 + y}L58 ${-58 + y}L92 ${-52 + y}Q105 ${-49 + y} 105 ${-36 + y}V${-18 + y}Z`,
+    );
+    poly(
+      c,
+      [
+        [-56, -58 + y],
+        [-42, -85 + y],
+        [-14, -85 + y],
+        [-14, -58 + y],
+      ],
+      '#28324a',
+    );
+    poly(
+      c,
+      [
+        [-4, -58 + y],
+        [-4, -85 + y],
+        [25, -85 + y],
+        [46, -58 + y],
+      ],
+      broken ? '#28324a' : '#bfe3f2',
+    );
+    if (!broken) {
+      /* the boss at the wheel */
+      c.save();
+      c.beginPath();
+      c.rect(-2, -84 + y, 45, 25);
+      c.clip();
+      box(c, 0, -70 + y, 24, 20, 6, '#443d63');
+      c.restore();
+      box(c, 1, -84 + y, 23, 22, 8, '#eeb08c');
+      trace(c, `M1 ${-72 + y}Q-1 ${-79 + y} 4 ${-80 + y}`, '#8c8494', 4);
+      eye(c, 11, -74 + y, 4, 12.4, -73.6 + y, 1.9);
+      eye(c, 20, -74 + y, 4, 21.4, -73.6 + y, 1.9);
+      trace(c, `M7 ${-80.5 + y}l7 2.5M24 ${-80.5 + y}l-6 2.5M12 ${-66 + y}q4-2.5 8 0`, INK, 2.4);
+      line(
+        c,
+        [
+          [33, -58 + y],
+          [28, -68 + y],
+        ],
+        4,
+      );
+    }
+    trace(c, `M-48 ${-66 + y}l12-14`, 'rgba(255,255,255,.35)', 4);
+    box(c, -104, -30 + y, 209, 11, 4, '#c7d0dc');
+    trace(
+      c,
+      `M-9 ${-57 + y}V${-31 + y}M2 ${-48 + y}h11M-46 ${-48 + y}h11`,
+      'rgba(255,255,255,.5)',
+      2.4,
+    );
+    box(c, 92, -48 + y, 13, 12, 4, broken ? '#8c8494' : '#fff3b0');
+    box(c, -105, -48 + y, 8, 13, 2, '#dc3a35');
+    /* number plate */
+    box(c, 60, -24 + y, 34, 11, 2, '#fff');
+    trace(c, `M66 ${-18.5 + y}h5M74 ${-18.5 + y}h5M82 ${-18.5 + y}h6`, INK, 3);
+    for (const x of [-64, 62]) {
+      c.save();
+      c.translate(x, 0);
+      if (broken && x > 0) {
+        c.rotate(0.12);
+        c.scale(1.1, 0.8);
+      }
+      c.scale(1.28, 1.28);
+      wheel(c, 0, broken ? 0 : f);
+      c.restore();
+    }
+  };
 /* Parked car seen from the front */
-const frontCar = (color, dark) => (c) => {
-  for (const x of [-31, 31]) box(c, x - 8, -14, 16, 13, 3, INK);
-  curl(c, dark, 'M-29-50L-23-76Q-21-82-14-82H14Q21-82 23-76L29-50Z');
-  poly(
-    c,
-    [
-      [-24, -51],
-      [-18, -75],
-      [18, -75],
-      [24, -51],
-    ],
-    '#bfe3f2',
-  );
-  trace(c, 'M-14-56l12-15M-4-56l8-10', SHINE, 2.6);
-  for (const s of [-1, 1]) box(c, s * 36 - 5, -56, 10, 8, 3, color);
-  curl(c, color, 'M-42-10V-36Q-42-52-28-53H28Q42-52 42-36V-10Z');
-  trace(c, 'M-24-46Q0-50 24-46', 'rgba(255,255,255,.55)', 2.4);
-  for (const s of [-1, 1]) dot(c, s * 29, -34, 7.5, '#fff3b0', true);
-  box(c, -17, -39, 34, 9, 3, dark);
-  box(c, -42, -21, 84, 11, 4, '#c7d0dc');
-  box(c, -14, -21, 28, 10, 2, '#fff');
-  trace(c, 'M-9-16h4M-2-16h4M5-16h4', INK, 2.6);
-};
+const frontCar =
+  (color: string, dark: string): Paint =>
+  (c) => {
+    for (const x of [-31, 31]) box(c, x - 8, -14, 16, 13, 3, INK);
+    curl(c, dark, 'M-29-50L-23-76Q-21-82-14-82H14Q21-82 23-76L29-50Z');
+    poly(
+      c,
+      [
+        [-24, -51],
+        [-18, -75],
+        [18, -75],
+        [24, -51],
+      ],
+      '#bfe3f2',
+    );
+    trace(c, 'M-14-56l12-15M-4-56l8-10', SHINE, 2.6);
+    for (const s of [-1, 1]) box(c, s * 36 - 5, -56, 10, 8, 3, color);
+    curl(c, color, 'M-42-10V-36Q-42-52-28-53H28Q42-52 42-36V-10Z');
+    trace(c, 'M-24-46Q0-50 24-46', 'rgba(255,255,255,.55)', 2.4);
+    for (const s of [-1, 1]) dot(c, s * 29, -34, 7.5, '#fff3b0', true);
+    box(c, -17, -39, 34, 9, 3, dark);
+    box(c, -42, -21, 84, 11, 4, '#c7d0dc');
+    box(c, -14, -21, 28, 10, 2, '#fff');
+    trace(c, 'M-9-16h4M-2-16h4M5-16h4', INK, 2.6);
+  };
 
 /* Spines of the files on a shelf: x from the left, height, width, colour */
 const SPINES = ['#c9966a', '#8fa8bd', '#b9665a', '#d8c8a0', '#8a9a72', '#9a7f9c'];
 
 /* Sticky note with a curled corner. The gummed edge is on top. */
-const stickyNote = (color, dark) => [
+const stickyNote = (color: string, dark: string): Figure => [
   26,
   26,
   (c) => {
@@ -294,118 +301,120 @@ const stickyNote = (color, dark) => [
 ];
 
 /* Guard dog, facing right. mood: 'angry', 'tired' or 'bone' */
-const guardDog = (mood) => (c, f) => {
-  const angry = mood === 'angry',
-    head = mood === 'tired' ? 9 : 0,
-    leg = (x, s, col) => {
-      const [u, w] = stride(s, f, 9, 7);
-      line(
-        c,
-        [
-          [x, -34],
-          [x + u, -6 + w],
-        ],
-        17,
-      );
-      line(
-        c,
-        [
-          [x, -34],
-          [x + u, -6 + w],
-        ],
-        11,
-        col,
-      );
-      box(c, x + u - 7, -11 + w, 19, 10, 5, col);
-    };
-  leg(-32, 1, '#a86f42');
-  leg(27, -1, '#a86f42');
-  /* tail up when angry or happy, down when out of breath */
-  curl(
-    c,
-    '#4b3a35',
-    mood === 'tired'
-      ? 'M-46-62Q-68-58-70-30Q-62-22-58-32Q-56-46-42-50Z'
-      : `M-46-62Q-${66 + f * 3}-74-${70 + f * 5}-104Q-${60 + f * 5}-110-${56 + f * 3}-96Q-52-78-38-72Z`,
-  );
-  box(c, -54, -76, 104, 46, 22, '#c98a52');
-  /* dark saddle */
-  curl(c, '#4b3a35', 'M-50-62Q-46-77-22-78L22-78Q38-76 34-62Q18-52 0-57Q-24-50-50-62Z');
-  leg(-42, -1, '#c98a52');
-  leg(36, 1, '#c98a52');
-  c.save();
-  c.translate(0, head);
-  /* ears */
-  poly(
-    c,
-    [
-      [24, -104],
-      [22, -138],
-      [44, -118],
-    ],
-    '#4b3a35',
-  );
-  poly(
-    c,
-    [
-      [50, -118],
-      [62, -140],
-      [68, -108],
-    ],
-    '#4b3a35',
-  );
-  /* collar with a badge */
-  box(c, 20, -82, 42, 15, 7, '#3d6fd0');
-  dot(c, 50, -67, 7, '#ffd94a', true);
-  box(c, 20, -122, 54, 46, 20, '#c98a52');
-  /* muzzle */
-  if (mood !== 'bone') {
-    curl(
-      c,
-      '#6b1f2e',
-      angry ? 'M50-92L88-90Q86-72 62-74Q50-76 50-92Z' : 'M50-90L86-90Q82-74 62-75Q50-78 50-90Z',
-    );
-    if (angry)
-      for (const x of [58, 68, 78])
-        poly(
+const guardDog =
+  (mood: string): Paint =>
+  (c, f) => {
+    const angry = mood === 'angry',
+      head = mood === 'tired' ? 9 : 0,
+      leg = (x: number, s: number, col: string) => {
+        const [u, w] = stride(s, f, 9, 7);
+        line(
           c,
           [
-            [x, -91],
-            [x + 8, -91],
-            [x + 4, -82],
+            [x, -34],
+            [x + u, -6 + w],
           ],
-          '#fff',
-          false,
+          17,
         );
-    else curl(c, '#ff9dae', `M62-84Q76-88 80-78L${80 + f}-58Q74-50 67-58Z`);
-  }
-  box(c, 48, -106, 46, 20, 9, '#4b3a35');
-  dot(c, 90, -103, 7, INK);
-  dot(c, 88, -105, 2, '#fff');
-  if (mood === 'bone') {
-    for (const x of [54, 96]) for (const y of [-89, -80]) dot(c, x, y, 6.5, '#fbf6e9', true);
-    box(c, 54, -89, 42, 9, 3, '#fbf6e9');
-    box(c, 55, -88, 40, 7, 2, '#fbf6e9', false);
-  }
-  c.restore();
-  eye(c, 42, -106 + head, 7.5, 44, -105 + head, 3.6);
-  eye(c, 60, -107 + head, 7.5, 62, -106 + head, 3.6);
-  if (angry)
-    for (const p of [
+        line(
+          c,
+          [
+            [x, -34],
+            [x + u, -6 + w],
+          ],
+          11,
+          col,
+        );
+        box(c, x + u - 7, -11 + w, 19, 10, 5, col);
+      };
+    leg(-32, 1, '#a86f42');
+    leg(27, -1, '#a86f42');
+    /* tail up when angry or happy, down when out of breath */
+    curl(
+      c,
+      '#4b3a35',
+      mood === 'tired'
+        ? 'M-46-62Q-68-58-70-30Q-62-22-58-32Q-56-46-42-50Z'
+        : `M-46-62Q-${66 + f * 3}-74-${70 + f * 5}-104Q-${60 + f * 5}-110-${56 + f * 3}-96Q-52-78-38-72Z`,
+    );
+    box(c, -54, -76, 104, 46, 22, '#c98a52');
+    /* dark saddle */
+    curl(c, '#4b3a35', 'M-50-62Q-46-77-22-78L22-78Q38-76 34-62Q18-52 0-57Q-24-50-50-62Z');
+    leg(-42, -1, '#c98a52');
+    leg(36, 1, '#c98a52');
+    c.save();
+    c.translate(0, head);
+    /* ears */
+    poly(
+      c,
       [
-        [32, -120],
-        [47, -112],
+        [24, -104],
+        [22, -138],
+        [44, -118],
       ],
+      '#4b3a35',
+    );
+    poly(
+      c,
       [
-        [69, -121],
-        [56, -113],
+        [50, -118],
+        [62, -140],
+        [68, -108],
       ],
-    ])
-      line(c, p, 4.5);
-};
+      '#4b3a35',
+    );
+    /* collar with a badge */
+    box(c, 20, -82, 42, 15, 7, '#3d6fd0');
+    dot(c, 50, -67, 7, '#ffd94a', true);
+    box(c, 20, -122, 54, 46, 20, '#c98a52');
+    /* muzzle */
+    if (mood !== 'bone') {
+      curl(
+        c,
+        '#6b1f2e',
+        angry ? 'M50-92L88-90Q86-72 62-74Q50-76 50-92Z' : 'M50-90L86-90Q82-74 62-75Q50-78 50-90Z',
+      );
+      if (angry)
+        for (const x of [58, 68, 78])
+          poly(
+            c,
+            [
+              [x, -91],
+              [x + 8, -91],
+              [x + 4, -82],
+            ],
+            '#fff',
+            false,
+          );
+      else curl(c, '#ff9dae', `M62-84Q76-88 80-78L${80 + f}-58Q74-50 67-58Z`);
+    }
+    box(c, 48, -106, 46, 20, 9, '#4b3a35');
+    dot(c, 90, -103, 7, INK);
+    dot(c, 88, -105, 2, '#fff');
+    if (mood === 'bone') {
+      for (const x of [54, 96]) for (const y of [-89, -80]) dot(c, x, y, 6.5, '#fbf6e9', true);
+      box(c, 54, -89, 42, 9, 3, '#fbf6e9');
+      box(c, 55, -88, 40, 7, 2, '#fbf6e9', false);
+    }
+    c.restore();
+    eye(c, 42, -106 + head, 7.5, 44, -105 + head, 3.6);
+    eye(c, 60, -107 + head, 7.5, 62, -106 + head, 3.6);
+    if (angry)
+      for (const p of [
+        [
+          [32, -120],
+          [47, -112],
+        ],
+        [
+          [69, -121],
+          [56, -113],
+        ],
+      ] as const)
+        line(c, p, 4.5);
+  };
 
 /* Desk: top, back panel and drawer unit */
-const desktop = (c) => {
+const desktop = (c: Ctx) => {
   box(c, -70, -52, 140, 50, 4, '#8e5a38');
   trace(c, 'M-64-20Q-40-24-14-20T26-19M-64-12Q-30-9 0-13T28-11');
   box(c, 28, -29, 38, 26, 3, '#a86d45');
@@ -422,7 +431,7 @@ const desktop = (c) => {
   dot(c, 60, -63, 3, '#7b4527', false, 2);
 };
 /* Screen with windows and reflection, w is the width */
-const monitor = (c, x, w, screen = '#8fd3cf') => {
+const monitor = (c: Ctx, x: number, w: number, screen = '#8fd3cf') => {
   const dark = screen === '#28324a',
     X = x + 6,
     W = w - 12;
@@ -452,7 +461,7 @@ const monitor = (c, x, w, screen = '#8fd3cf') => {
   /* Note at the edge */
   box(c, x - 3, -78, 9, 9, 1, '#ffd94a', false);
 };
-const keyboard = (c, x) => {
+const keyboard = (c: Ctx, x: number) => {
   box(c, x, -53, 40, 12, 3, '#efe9da');
   trace(
     c,
@@ -462,7 +471,7 @@ const keyboard = (c, x) => {
   );
   dot(c, x + 48, -46, 4, '#efe9da', true, 5);
 };
-const papers = (c) => {
+const papers = (c: Ctx) => {
   poly(
     c,
     [
@@ -485,13 +494,14 @@ const papers = (c) => {
   );
   trace(c, 'M-55-56l11-2M-54-52l11-2M-53-48l7-1', '#8c8494');
 };
-const mugOnDesk = (c, x, col = '#dc3a35', y = -46) => {
+const mugOnDesk = (c: Ctx, x: number, col = '#dc3a35', y = -46) => {
   trace(c, `M${x + 13} ${y - 10}q7 0 6 4t-6 4`, INK, 3);
   box(c, x, y - 14, 13, 14, 3, col);
   dot(c, x + 6.5, y - 13, 4.5, '#6b3d22', false, 1.6);
 };
 
-export const ART = {
+/* The names of the drawings also come from the data as plain strings, tests/check.js looks whether each one exists. */
+export const ART: Record<string, Figure> = {
   hero: [
     60,
     74,
@@ -842,7 +852,7 @@ export const ART = {
         for (const [a, b] of [
           [-9, -1],
           [4, 12],
-        ])
+        ] as const)
           line(
             c,
             [
@@ -901,7 +911,7 @@ export const ART = {
           [-11, -42],
           [-8, -40],
           [12, -41],
-        ])
+        ] as const)
           dot(c, x, y, 1.1, '#c98a5f');
       },
     }),
@@ -1449,7 +1459,7 @@ export const ART = {
         for (const [x, r] of [
           [-25, -0.5],
           [-18, 0.3],
-        ]) {
+        ] as const) {
           c.save();
           c.translate(x, -36);
           c.rotate(r);
@@ -1551,7 +1561,7 @@ export const ART = {
         [-9, -14],
         [8, -30],
         [4, -9.5],
-      ])
+      ] as const)
         dot(c, x, y, 1.1, '#5d9a34');
       eyes(c, 0, -23, 6, 4.4);
       line(
@@ -1655,7 +1665,7 @@ export const ART = {
         [-10, -35],
         [2, -34.5],
         [11, -35.5],
-      ])
+      ] as const)
         dot(c, x, y, 1.2, '#ff8a3c');
       eyes(c, 0, -24, 8, 4.8);
     },
@@ -1779,7 +1789,7 @@ export const ART = {
       for (const [y, w] of [
         [-24, 9],
         [-19, 5],
-      ]) {
+      ] as const) {
         line(
           c,
           [
@@ -2003,14 +2013,14 @@ export const ART = {
         [-6, '#5cae5a'],
         [6, '#ffd94a'],
         [18, '#8c98a6'],
-      ])
+      ] as const)
         box(c, x - 4, -86, 8, 7, 2, col);
       for (const [x, y] of [
         [-52, -90],
         [-52, -19],
         [50, -21],
         [50, -72],
-      ])
+      ] as const)
         dot(c, x, y, 1.8, '#8c8494');
       trace(c, 'M39.5-84.5l2-1.5', SHINE, 2.4);
       eyes(c, 0, -58, 18, 11);
@@ -2070,13 +2080,15 @@ export const ART = {
           8,
         );
       }
-      [
-        [-62, -78, 9],
-        [-30, -86, 11],
-        [4, -80, 9],
-        [36, -88, 12],
-        [68, -78, 8],
-      ].forEach((q) => {
+      (
+        [
+          [-62, -78, 9],
+          [-30, -86, 11],
+          [4, -80, 9],
+          [36, -88, 12],
+          [68, -78, 8],
+        ] as const
+      ).forEach((q) => {
         line(
           c,
           [
@@ -2142,7 +2154,7 @@ export const ART = {
       for (const [x, q] of [
         [36, '#cbd3dd'],
         [56, '#8c8494'],
-      ])
+      ] as const)
         box(c, x - 7, -135, 14, 14, 2, q);
       line(
         c,
@@ -2186,7 +2198,7 @@ export const ART = {
         for (const [w, q] of [
           [9, INK],
           [4.5, s < 0 ? '#dc3a35' : '#ffd94a'],
-        ]) {
+        ] as const) {
           c.save();
           c.lineWidth = w;
           c.strokeStyle = q;
@@ -2387,7 +2399,7 @@ export const ART = {
       for (const [x, y] of [
         [4, -57],
         [2, -59],
-      ])
+      ] as const)
         box(c, -20 + x, y, 40, 49, 2, '#dfe6ee');
       box(c, -20, -62, 40, 52, 3, '#fff');
       box(c, -20, -62, 40, 11, 3, '#8fb4d8');
@@ -2407,7 +2419,7 @@ export const ART = {
       for (const [y, w] of [
         [-23, 21],
         [-18, 14],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -2576,7 +2588,7 @@ export const ART = {
           [-2, -22, '#6fd0ff'],
           [4, -31, '#fff'],
           [-8, -19, '#fff'],
-        ])
+        ] as const)
           dot(c, x, y, 1.7, q);
       },
       hair: (c) => {
@@ -2658,7 +2670,7 @@ export const ART = {
             [14, -56],
             [5, -52],
           ],
-        ])
+        ] as const)
           line(c, s, 3);
       },
     }),
@@ -2671,7 +2683,7 @@ export const ART = {
         [-25, 0, '#3d6fd0', '#2f56a8'],
         [-8, -3, '#5cae5a', '#458f45'],
         [9, 0, '#dc3a35', '#b52a2a'],
-      ]) {
+      ] as const) {
         box(c, x, -39 + y, 16, 37, 2, q);
         box(c, x + 11, -37 + y, 4, 33, 1, d, false);
         box(c, x + 3, -34 + y, 7, 11, 1, '#fff', false);
@@ -2883,7 +2895,7 @@ export const ART = {
       for (const [w, q] of [
         [6, INK],
         [3, '#6fd0ff'],
-      ]) {
+      ] as const) {
         c.lineWidth = w;
         c.strokeStyle = q;
         for (const r of [6, 13]) {
@@ -2960,14 +2972,14 @@ export const ART = {
         [-14, '#dc3a35'],
         [-9, '#ffd94a'],
         [-4, '#5cae5a'],
-      ])
+      ] as const)
         dot(c, x, -49, 1.7, q);
       for (const [y, a, q] of [
         [-41, 9, '#8ff0a8'],
         [-22, 13, '#8ff0a8'],
         [-17.5, 4, '#ff9dae'],
         [-13, 10, '#8ff0a8'],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -2994,7 +3006,7 @@ export const ART = {
         for (const [w, q] of [
           [10, INK],
           [5.5, '#8a5cc0'],
-        ]) {
+        ] as const) {
           c.save();
           c.lineWidth = w;
           c.strokeStyle = q;
@@ -3011,7 +3023,7 @@ export const ART = {
       for (const [s, q] of [
         [-1, '#6fd0ff'],
         [1, '#ffd94a'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(s * 29, -32 + f * s * 2);
         clip(c, q);
@@ -3026,7 +3038,7 @@ export const ART = {
           [9, -8],
           [21, -11],
           [27, -24],
-        ])
+        ] as const)
           dot(c, s * x, y, 1.3, '#d9bdf7');
       trace(c, 'M-16-50Q-15-61-6-64', 'rgba(255,255,255,0.5)', 3);
       trace(c, 'M-14-27Q0-19 14-27', 'rgba(42,22,74,.28)', 2);
@@ -3102,7 +3114,7 @@ export const ART = {
         [-8, -32, 2],
         [7, -34, 1.6],
         [1, -35, 1.2],
-      ])
+      ] as const)
         dot(c, x, y, r, '#d3f07c');
       eyes(c, 0, -26, 5.5, 4.2);
       poly(
@@ -3181,14 +3193,14 @@ export const ART = {
           10,
           4,
           1,
-          ['#ffd94a', '#8fc7ea', '#ff9dae'][i % 3],
+          ['#ffd94a', '#8fc7ea', '#ff9dae'][i % 3]!,
           false,
         );
       }
       for (let i = 0; i < 4; i++) {
         c.save();
         c.lineWidth = 3;
-        c.strokeStyle = ['#dc3a35', '#ffd94a', '#3d8ac4', '#5cae5a'][i];
+        c.strokeStyle = ['#dc3a35', '#ffd94a', '#3d8ac4', '#5cae5a'][i]!;
         c.beginPath();
         c.moveTo(-120 + i * 70, -78);
         c.quadraticCurveTo(-90 + i * 70, -60, -60 + i * 70, -76);
@@ -3449,7 +3461,7 @@ export const ART = {
       for (const [w, col] of [
         [11, INK],
         [6, '#c7d0dc'],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -3491,7 +3503,7 @@ export const ART = {
         [-13, -129],
         [2, -129],
         [14, -130],
-      ]) {
+      ] as const) {
         dot(c, x, y + f, 5.5, '#8a4f2c', false, 4);
         trace(c, `M${x - 3} ${y + f}q3 -2 6 0`, '#3d2013', 1.4);
       }
@@ -3506,7 +3518,7 @@ export const ART = {
       for (const [x, q] of [
         [-44, '#5cae5a'],
         [-31, '#ffd94a'],
-      ])
+      ] as const)
         dot(c, x, -110, 4.5, q, true);
       /* pressure gauge in the red */
       dot(c, 40, -110, 8, '#fff', true);
@@ -3529,7 +3541,7 @@ export const ART = {
       for (const [x, y] of [
         [-49, -26],
         [47, -26],
-      ])
+      ] as const)
         dot(c, x, y, 2, '#7c1f1c');
       /* splashes, it badly needs descaling */
       trace(c, 'M-47-54q4 5 1 11M46-60q-4 6 0 12', '#6b3d22', 3);
@@ -3547,7 +3559,7 @@ export const ART = {
         [-42, '#dc3a35'],
         [-28, '#ffd94a'],
         [-14, '#5cae5a'],
-      ])
+      ] as const)
         dot(c, x, -110, 4.5, q, true);
       box(c, 8, -116, 38, 12, 3, '#1f3a44');
       /* Display, screws, vents and shine */
@@ -3578,7 +3590,7 @@ export const ART = {
       for (const [x, y] of [
         [-36, -14],
         [30, -15],
-      ])
+      ] as const)
         dot(c, x, y, 2, '#d5f0fa', false, 3);
     },
   ],
@@ -3614,7 +3626,7 @@ export const ART = {
       for (const [w, q] of [
         [25, INK],
         [19, '#fff'],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -3682,7 +3694,7 @@ export const ART = {
       for (const [w, q] of [
         [25, INK],
         [19, '#fff'],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -3725,7 +3737,7 @@ export const ART = {
       for (const [x, y] of [
         [60, -161],
         [70, -159],
-      ])
+      ] as const)
         dot(c, x, y + f * 5, 1.8, '#ff8a3c');
     },
   ],
@@ -3802,7 +3814,7 @@ export const ART = {
         [-15, -16],
         [15, -16],
         [15, -43],
-      ])
+      ] as const)
         dot(c, x, y, 1.5, '#454d6e');
       eyes(c, 0, -34, 8, 5.2);
       /* wheel lock as a mouth */
@@ -3848,7 +3860,7 @@ export const ART = {
       for (const [x, y] of [
         [-13, -13],
         [13, -13],
-      ])
+      ] as const)
         for (const u of [-3, 0, 3]) dot(c, x + u, y, 1.1, '#a79fae');
       box(c, -7, -39, 14, 6, 1.5, '#8ff0a8');
       trace(c, 'M-4-36l5 0', '#235140', 1.6);
@@ -3874,7 +3886,7 @@ export const ART = {
       for (const [x, q] of [
         [-19, '#6fd0ff'],
         [19, '#8ff0a8'],
-      ]) {
+      ] as const) {
         box(c, x - 11, -24, 22, 16, 3, q);
         trace(c, `M${x - 6}-18l12 0M${x - 6}-14l7 0`, 'rgba(31,26,36,.5)', 1.8);
       }
@@ -3927,7 +3939,7 @@ export const ART = {
       for (const [y, w] of [
         [-25, 13],
         [-19.5, 8],
-      ]) {
+      ] as const) {
         dot(c, -17, y, 1.9, '#e0843c');
         trace(c, `M-13 ${y}l${w} 0`, '#8c8494', 2);
       }
@@ -3943,13 +3955,13 @@ export const ART = {
       for (const [w, q] of [
         [12, INK],
         [7, '#e0788c'],
-      ])
+      ] as const)
         for (const [x, l] of [
           [-15, f],
           [-3, -f],
           [6, f],
           [18, -f],
-        ])
+        ] as const)
           line(
             c,
             [
@@ -4114,7 +4126,7 @@ export const ART = {
       for (const [w, q] of [
         [8, INK],
         [4.4, '#fff'],
-      ])
+      ] as const)
         trace(c, 'M-12-7q6-8 12-2t12-2', q, w);
       trace(c, 'M-7-9l3-1M3-7l3 0', '#8c8494', 1.4);
     },
@@ -4125,7 +4137,7 @@ export const ART = {
     170,
     (c, f) => {
       const lift = f * 1.5,
-        wheel = (x) => {
+        wheel = (x: number) => {
           dot(c, x, -16, 16, INK);
           dot(c, x, -16, 8, '#c7d0dc', true);
           c.save();
@@ -4139,7 +4151,7 @@ export const ART = {
         [-74, -112],
         [-66, -120],
         [-58, -113],
-      ]) {
+      ] as const) {
         line(
           c,
           [
@@ -4175,7 +4187,7 @@ export const ART = {
       for (const [x, skin, suit, hair] of [
         [-20, '#d99a72', '#3a3550', '#8c8494'],
         [18, '#f0b795', '#2f4f7a', '#fff'],
-      ]) {
+      ] as const) {
         box(c, x - 18, -78 + lift, 34, 38, 10, suit);
         poly(
           c,
@@ -4253,7 +4265,7 @@ export const ART = {
         [3, -11],
         [-1, -9],
         [-5, -10],
-      ])
+      ] as const)
         dot(c, x, y, 1.1, '#a3aebd');
     },
   ],
@@ -4263,7 +4275,7 @@ export const ART = {
     46,
     (c, f) => {
       legs(c, 8, f);
-      const edge = [];
+      const edge: XY[] = [];
       for (let i = 0; i < 6; i++) edge.push([-18 + i * 6, -40], [-15 + i * 6, -37.5]);
       for (let i = 0; i < 5; i++) edge.push([18, -40 + i * 6], [15.5, -37 + i * 6]);
       for (let i = 0; i < 6; i++) edge.push([18 - i * 6, -9], [15 - i * 6, -11.5]);
@@ -4341,7 +4353,7 @@ export const ART = {
         [13, -46],
         [-13, -11],
         [13, -11],
-      ])
+      ] as const)
         dot(c, x, y, 1.5, '#7a4a1a');
       eyes(c, 0, -36, 7, 4.8);
       dot(c, 0, -23, 6.5, '#fff', true);
@@ -4367,7 +4379,7 @@ export const ART = {
         [-9, -0.3, '#fff'],
         [9, 0.25, '#ffe6a6'],
         [0, -0.02, '#dff3ff'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, -54 + f * (x ? 1 : -1));
         c.rotate(a);
@@ -4412,7 +4424,7 @@ export const ART = {
         [-3.5, 1.2],
         [-0.5, 2],
         [3, 1.2],
-      ])
+      ] as const)
         box(c, x, -24, w, 10, 0, INK, false);
       dot(c, 12, -18, 5, 'rgba(220,58,53,.85)');
       trace(c, 'M9.5-18l2 2 3-4', '#fff', 1.6);
@@ -4431,7 +4443,7 @@ export const ART = {
         [1, 1.2],
         [4, 2.4],
         [8.5, 1.4],
-      ])
+      ] as const)
         box(c, x, -15, w, 9, 0, INK, false);
     },
   ],
@@ -4703,7 +4715,7 @@ export const ART = {
         [-37, -26, 50, '#d9b98a'],
         [-47, -23, 47, '#c9705c'],
         [-56, -21, 43, '#fbf6e9'],
-      ])
+      ] as const)
         box(c, x, y, w, 10, 2, q);
       trace(c, 'M16-55V-8', '#7a4a1a', 3);
       trace(c, 'M16-57q-10-9-9-2t9 2q10-9 9-2t-9 2', '#7a4a1a', 2.6);
@@ -4750,7 +4762,7 @@ export const ART = {
       for (const [x, d, q] of [
         [-9, 'l2 2 4-5', '#3f8f4f'],
         [2, 'l2 2 4-5', '#3f8f4f'],
-      ])
+      ] as const)
         trace(c, `M${x}-22${d}`, q, 2.4);
       trace(c, 'M-9-15l5 5m0-5l-5 5M2-12.5h9', '#dc3a35', 2.2);
     },
@@ -4848,13 +4860,13 @@ export const ART = {
         [18, -23, 13 + w * 0.4, '#7d7889'],
         [-7, -35 - w * 0.4, 13, '#8c8796'],
         [9, -34, 12, '#8c8796'],
-      ])
+      ] as const)
         dot(c, x, y, r, q, true);
       dot(c, 0, -25, 16, '#8c8796', false);
       for (const [x, y] of [
         [-9, -40],
         [9, -39],
-      ])
+      ] as const)
         dot(c, x, y, 4, 'rgba(255,255,255,.3)', false);
       eyes(c, 0, -28, 7.5, 5.2);
       trace(c, 'M-5-16q5-4 10 0', INK, 2.6);
@@ -4918,7 +4930,7 @@ export const ART = {
         [1, -23],
         [-2, -39],
         [2, -55],
-      ]) {
+      ] as const) {
         box(c, x - 26, y, 52, 16, 8, '#4a4458');
         for (let i = 0; i < 6; i++)
           trace(c, `M${x - 19 + i * 7.6} ${y + 11}l2.5 3`, 'rgba(12,8,20,.7)', 2.4);
@@ -4997,7 +5009,7 @@ export const ART = {
       for (const [s, x] of [
         [-1, -14],
         [1, 10],
-      ]) {
+      ] as const) {
         const [u, v] = stride(s, f, 5, 3);
         line(
           c,
@@ -5075,13 +5087,13 @@ export const ART = {
       for (const [y, h] of [
         [-139, 34],
         [-46, 30],
-      ]) {
+      ] as const) {
         box(c, -46, y, 86, h, 2, '#2f3442');
         for (let i = 0, x = -43; x < 30; i++) {
           const w = 8 + ((i * 5 + h) % 6),
             top = 5 + ((i * 7 + h) % 8);
           if (x + w < 39) {
-            box(c, x, y + top, w, h - top - 1, 1, SPINES[(i * 5 + h) % 6], false);
+            box(c, x, y + top, w, h - top - 1, 1, SPINES[(i * 5 + h) % 6]!, false);
             box(c, x + 2, y + top + 4, w - 4, 7, 0.5, '#fbf6e9', false);
           }
           x += w + 1.4;
@@ -5159,7 +5171,7 @@ export const ART = {
             [-26.5, 8],
             [-22, 13],
             [-17.5, 10],
-          ])
+          ] as const)
             box(c, -27, y, w, 2.8, 0, '#17131d', false);
           /* padlock on the lapel */
           c.save();
@@ -5225,7 +5237,7 @@ export const ART = {
             [-27, '#fbf6e9'],
             [-21, '#ffe2a8'],
             [-15, '#fbf6e9'],
-          ])
+          ] as const)
             box(c, x, -34, 9, 9, 1, col);
           box(c, -29, -28, 27, 14, 2, '#9a6a44');
           box(c, -20, -24, 9, 5, 1, '#ffd94a', false);
@@ -5288,7 +5300,7 @@ export const ART = {
         [-94, 40, 13, '#c9966a'],
         [-22, 30, 9, '#fbf6e9'],
         [42, 46, 14, '#b98458'],
-      ]) {
+      ] as const) {
         box(c, x, -57 - h, w, h, 2, col);
         box(c, x + w * 0.35, -54 - h, w * 0.3, 5, 1, '#fff', false);
       }
@@ -5299,7 +5311,7 @@ export const ART = {
           const w = 6 + ((i * 5 + j * 3) % 5),
             h = 26 + ((i * 3 + j * 7) % 9);
           if ((i * 3 + j) % 9 !== 6 && u + w < x + 64) {
-            box(c, u, -8 - h, w, h, 1, SPINES[(i * 2 + j * 5) % 6], false);
+            box(c, u, -8 - h, w, h, 1, SPINES[(i * 2 + j * 5) % 6]!, false);
             box(c, u + 1.5, -4 - h, w - 3, 6, 0.5, '#fbf6e9', false);
           }
           u += w + 1.2;
@@ -5528,7 +5540,7 @@ export const ART = {
               5,
               21 - ((q + i) % 2) * 4,
               1,
-              ['#fff', '#ffe2a8', '#b8d8f2', '#ff9dae'][(i + q + j) % 4],
+              ['#fff', '#ffe2a8', '#b8d8f2', '#ff9dae'][(i + q + j) % 4]!,
               false,
             );
         }
@@ -5578,7 +5590,7 @@ export const ART = {
       for (const [x, y, q] of [
         [-14, -72, '#fff'],
         [4, -76, '#b8d8f2'],
-      ])
+      ] as const)
         box(c, x, y, 17, 14, 1, q);
       box(c, -32, -48, 64, 34, 5, '#3f6fa8');
       trace(c, 'M-26-42L20-42', 'rgba(255,255,255,.5)', 2.4);
@@ -5634,7 +5646,7 @@ export const ART = {
             [0, -31.8],
             [3, -32.5],
             [6, -34.5],
-          ])
+          ] as const)
             dot(c, x, y, 1.6, '#ffd94a');
           box(c, 14, -31, 16, 13, 2, '#28324a');
           trace(c, 'M17-22l3-4 3 2 4-5', '#8ff0a8', 1.8);
@@ -5908,7 +5920,7 @@ export const ART = {
         [11, -50],
         [-6, -39],
         [6, -39],
-      ])
+      ] as const)
         dot(c, x, y, 1.8, '#3f2018');
       trace(c, 'M-15-57Q0-61 13-57', 'rgba(255,220,190,.5)', 2.2);
       box(c, -21, -30, 42, 22, 7, '#855039');
@@ -5956,7 +5968,7 @@ export const ART = {
       for (const [x, q] of [
         [-28, '#dc3a35'],
         [-15, '#5cae5a'],
-      ])
+      ] as const)
         dot(c, x, -72, 5, q, true);
       box(c, 2, -80, 24, 15, 2, '#c7d0dc');
       trace(c, 'M14-77V-68', INK, 3.4);
@@ -6134,7 +6146,7 @@ export const ART = {
       for (const [x, y] of [
         [12, -6],
         [-13, 0],
-      ]) {
+      ] as const) {
         box(c, x - 14, y - 7, 28, 6, 2, '#c4532c');
         poly(
           c,
@@ -6220,7 +6232,7 @@ export const ART = {
       for (const [x, y, q] of [
         [-54, -60, '#a9c653'],
         [4, -58, '#e9b04a'],
-      ]) {
+      ] as const) {
         box(c, x - 23, y - 14, 46, 28, 4, '#5b8fb0');
         dot(c, x - 5, y, 12, '#fff', true, 9);
         dot(c, x - 5, y, 7.5, q, false, 5);
@@ -6245,7 +6257,7 @@ export const ART = {
         [38, -47],
         [44, -45],
         [-76, -62],
-      ])
+      ] as const)
         dot(c, x, y, 1.1, '#c08a4e');
       trace(c, 'M-65-65Q-63-68-59-68M-7-63Q-5-66-1-66', '#b9cad6', 1.4);
       box(c, 50, -70, 9, 15, 3, '#fff');
@@ -6269,7 +6281,7 @@ export const ART = {
       box(c, -25, -84, 50, 76, 4, '#8c9bb0');
       for (let i = 0; i < 4; i++) {
         box(c, -20, -76 + i * 17, 40, 12, 2, '#4b5568');
-        box(c, -18, -70 + i * 17, 36, 5, 2, ['#5b8fb0', '#dc3a35', '#5b8fb0', '#e9b04a'][i]);
+        box(c, -18, -70 + i * 17, 36, 5, 2, ['#5b8fb0', '#dc3a35', '#5b8fb0', '#e9b04a'][i]!);
       }
       /* Handles, edge and shine of the wheels */
       trace(c, 'M-22-80L-22-12', 'rgba(255,255,255,0.45)', 2);
@@ -6499,7 +6511,7 @@ export const ART = {
         [2, -80, 2.4],
         [7, -87, 1.6],
         [4, -70, 1.8],
-      ])
+      ] as const)
         dot(c, x, y, r, 'rgba(255,255,255,.65)');
       box(c, -8, -47, 5, 5, 1, '#3d8ac4', false);
       box(c, 1, -47, 5, 5, 1, '#dc3a35', false);
@@ -7133,7 +7145,7 @@ export const ART = {
           [8, -67],
           [13, -62],
           [2, -64.5],
-        ])
+        ] as const)
           dot(c, x, y, 1.7, '#fff');
       },
     }),
@@ -7213,7 +7225,7 @@ export const ART = {
         for (const [w, color] of [
           [5, INK],
           [2.4, '#4b4562'],
-        ]) {
+        ] as const) {
           c.save();
           c.lineWidth = w;
           c.strokeStyle = color;
@@ -7351,7 +7363,7 @@ export const ART = {
         [-10, -1, '#ff9dae'],
         [14, -2, '#fff'],
         [25, -9, '#9fe0d0'],
-      ])
+      ] as const)
         dot(c, q[0], q[1], 3.4, q[2], true);
     },
   ],
@@ -7366,7 +7378,7 @@ export const ART = {
       c.save();
       c.translate(-4, -14);
       c.rotate(-1.1);
-      ART.mug[2](c);
+      ART.mug![2](c, 0);
       c.restore();
     },
   ],
@@ -7573,7 +7585,7 @@ export const ART = {
     54,
     52,
     (c) => {
-      const points = Array.from({ length: 10 }, (_, i) => {
+      const points = Array.from({ length: 10 }, (_, i): XY => {
         const a = (i * Math.PI) / 5 - Math.PI / 2,
           r = i % 2 ? 10 : 22;
         return [cos(a) * r, sin(a) * r - 24];
@@ -7620,7 +7632,7 @@ export const ART = {
         [-2, -20, 3],
         [-11, -17, 2.6],
         [3, -10, 3.2],
-      ])
+      ] as const)
         dot(c, x, y, r, '#5a3524');
     },
   ],
@@ -7716,7 +7728,7 @@ export const ART = {
       for (const [w, q] of [
         [10, INK],
         [5, '#ff9dae'],
-      ]) {
+      ] as const) {
         c.save();
         c.lineWidth = w;
         c.strokeStyle = q;
@@ -7730,7 +7742,7 @@ export const ART = {
       for (const [q, color] of [
         [-1.3, 'rgba(255,255,255,.75)'],
         [1.4, 'rgba(170,50,86,.55)'],
-      ]) {
+      ] as const) {
         c.strokeStyle = color;
         c.beginPath();
         c.ellipse(0, -20 + q, 17, 11, -0.35, q < 0 ? 2.9 : -0.3, q < 0 ? 5.6 : 2.6);
@@ -7835,7 +7847,7 @@ export const ART = {
         [-15, -2, '#eef3f8'],
         [0, -14, '#6fd0ff'],
         [15, -26, '#ffd94a'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(0.7);
@@ -8067,7 +8079,7 @@ export const ART = {
       for (const [w, color] of [
         [11, INK],
         [6, '#dc3a35'],
-      ]) {
+      ] as const) {
         line(
           c,
           [
@@ -8115,7 +8127,7 @@ export const ART = {
       for (const [y, x] of [
         [-22, 20],
         [-14, 12],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -8133,7 +8145,7 @@ export const ART = {
       box(c, -16, -9, 32, 6, 3, '#8c8494');
       box(c, -4, -18, 8, 12, 0, '#8c8494');
       box(c, -27, -50, 54, 34, 5, '#dc3a35');
-      const star = [];
+      const star: XY[] = [];
       for (let i = 0; i < 10; i++) {
         const a = (i * PI) / 5 - PI / 2,
           r = i % 2 ? 5 : 12;
@@ -8169,7 +8181,7 @@ export const ART = {
         [-42, 18],
         [-34, 18],
         [-26, 2],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -8257,7 +8269,7 @@ export const ART = {
         [5, -33],
         [-5, -24],
         [5, -24],
-      ])
+      ] as const)
         dot(c, x, y, 5, '#4fae63');
       trace(c, 'M-15-41Q-9-47-2-47.5', SHINE, 3);
     },
@@ -8460,7 +8472,7 @@ export const ART = {
         [18, -30],
         [-18, -8],
         [18, -8],
-      ])
+      ] as const)
         dot(c, x, y, 1.4, '#ffd94a');
     },
   ],
@@ -8515,7 +8527,7 @@ export const ART = {
         [-12, 26, '#dc3a35'],
         [-2, 30, '#3d8ac4'],
         [8, 24, '#ffd94a'],
-      ]) {
+      ] as const) {
         box(c, x, -15 - h, 10, h, 2, f);
         box(c, x + 3, -10 - h, 4, 7, 1, '#fff', false);
       }
@@ -8533,7 +8545,7 @@ export const ART = {
         [-13, -20, -0.45, '#6fd0ff'],
         [13, -20, 0.45, '#ff8d80'],
         [0, -24, 0, '#ffd94a'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(a);
@@ -8549,7 +8561,7 @@ export const ART = {
       for (const [w, q] of [
         [10, INK],
         [5.5, '#d9763a'],
-      ])
+      ] as const)
         for (const r of [17, 9]) {
           c.save();
           c.lineWidth = w;
@@ -8571,7 +8583,7 @@ export const ART = {
         [-24, -19],
         [-2, -19],
         [-13, -35],
-      ]) {
+      ] as const) {
         box(c, x, y, 25, 15, 3, '#b9cad6');
         box(c, x + 4, y + 3.5, 14, 3, 1, '#f4fafd', false);
       }
@@ -8607,7 +8619,7 @@ export const ART = {
         [-4, -15, -0.25, '#d9a520'],
         [2, -20, 0.05, '#ffd94a'],
         [5, -26, 0.3, '#ffe88f'],
-      ])
+      ] as const)
         hanging(c, x, y, a, () => box(c, x - 14, y - 12, 28, 24, 1, q));
       trace(c, 'M-2-32l7 2M0-26l12 3', '#fffbe0', 2);
     },
@@ -8697,7 +8709,7 @@ export const ART = {
         [-12, -15, 0.3, '#ffd94a'],
         [16, -16, -0.3, '#6fd0ff'],
         [1, -29, 0.08, '#ff7ab8'],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(a);
@@ -8786,7 +8798,7 @@ export const ART = {
         for (const [w, color] of [
           [6.5, INK],
           [3, '#6fd0ff'],
-        ]) {
+        ] as const) {
           c.save();
           c.lineWidth = w;
           c.strokeStyle = color;
@@ -8802,7 +8814,7 @@ export const ART = {
       for (const [w, color] of [
         [9, INK],
         [4.5, '#ff8a3c'],
-      ]) {
+      ] as const) {
         c.save();
         c.lineWidth = w;
         c.strokeStyle = color;
@@ -8839,12 +8851,12 @@ export const ART = {
         [-6, -1],
         [6, -1],
         [12, 1],
-      ]) {
+      ] as const) {
         const [dx, dy] = stride(s, f, 4, 3),
           leg = [
             [x, -10],
             [x + dx, -2 + dy],
-          ];
+          ] as const;
         line(c, leg, 7);
         line(c, leg, 3.6, s > 0 ? fur : '#6f687a');
       }
@@ -8876,7 +8888,7 @@ export const ART = {
         [-0.75, '#5cae5a'],
         [0.75, '#3f8f4f'],
         [0, '#7cc66a'],
-      ])
+      ] as const)
         hanging(c, 0, -32, a + bounce() * 0.05, () => {
           curl(c, color, 'M0-31Q-9-43 0-55Q9-43 0-31Z');
           trace(c, 'M0-34V-49', 'rgba(20,60,36,.45)');
@@ -8946,7 +8958,7 @@ export const ART = {
         [-15, -24, 0.72],
         [15, -26, 0.72],
         [0, -1, 1],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.scale(q, q);
@@ -9151,7 +9163,7 @@ export const ART = {
       for (const [w, color] of [
         [7, INK],
         [3, '#dc3a35'],
-      ]) {
+      ] as const) {
         c.save();
         c.lineWidth = w;
         c.strokeStyle = color;
@@ -9709,7 +9721,7 @@ export const ART = {
     170,
     150,
     (c, f) => {
-      const cord = (d, color, w = 8) => {
+      const cord = (d: string, color: string, w = 8) => {
         trace(c, d, INK, w + 5);
         trace(c, d, color, w);
         c.save();
@@ -9723,7 +9735,7 @@ export const ART = {
         [-12, '#dc3a35', -1],
         [12, '#5cae5a', 1],
         [34, '#ffd94a', -1],
-      ]) {
+      ] as const) {
         cord(`M${x * 0.8}-34Q${x * 1.25}-22 ${x + s * f * 3}-8`, color);
         box(c, x + s * f * 3 - 8, -10, 16, 9, 3, '#4b4562');
       }
@@ -9733,7 +9745,7 @@ export const ART = {
       for (const [x, y, r] of [
         [-68, -112 - f * 6, -0.2],
         [70, -104 + f * 6, 0.25],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(r);
@@ -9784,7 +9796,7 @@ export const ART = {
       trace(c, 'M-40-147l0 10M-32-147l0 10M30-147l0 10M38-147l0 10', '#c98f2c', 2.4);
       /* window with cans on two shelves */
       box(c, -46, -124, 66, 76, 5, '#17303d');
-      for (const [y, colors] of [[-64, ['#dc3a35', '#ffb52e', '#5cae5a', '#6fd0ff']]])
+      for (const [y, colors] of [[-64, ['#dc3a35', '#ffb52e', '#5cae5a', '#6fd0ff']]] as const)
         colors.forEach((q, i) => {
           box(c, -42 + i * 15, y - 2, 12, 15, 3, q);
           trace(c, `M${-39 + i * 15} ${y + 1}l0 9`, 'rgba(255,255,255,.6)', 2);
@@ -9839,7 +9851,7 @@ export const ART = {
     168,
     (c, f) => {
       const y = f * 1.2,
-        wheel = (x, r) => {
+        wheel = (x: number, r: number) => {
           dot(c, x, -r, r, INK);
           dot(c, x, -r, r * 0.52, '#c7d0dc', true);
           c.save();
@@ -9862,7 +9874,7 @@ export const ART = {
       for (const [u, v] of [
         [-52, -46],
         [18, 24],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -9935,7 +9947,7 @@ export const ART = {
         [21, -51],
         [-21, -14],
         [21, -14],
-      ])
+      ] as const)
         dot(c, x, y, 1.7, '#5b3a1e');
       trace(c, 'M-14-52L10-52', SHINE, 2.4);
     },
@@ -10021,7 +10033,7 @@ export const ART = {
       for (const [u, v] of [
         [-8, -90],
         [-10, -27],
-      ])
+      ] as const)
         dot(c, u, v + y, 2.8, '#6b4c2a', true);
       /* collar, shirt and tie of the one on top */
       poly(
@@ -10188,7 +10200,7 @@ export const ART = {
             [16, -19],
             [19, -19],
             [22, -19],
-          ])
+          ] as const)
             dot(c, x, y, 1, '#fff');
         },
         detail: (c) => trace(c, 'M-10-36L-2-22M10-36L2-22', 'rgba(255,255,255,.3)', 1.5),
@@ -10224,7 +10236,7 @@ export const ART = {
     184,
     (c, f) => {
       const y = f * 1.3,
-        tyre = (x) => {
+        tyre = (x: number) => {
           dot(c, x, -18, 18.5, INK);
           dot(c, x, -18, 10, '#fbf6e9', true);
           dot(c, x, -18, 4, '#dc3a35', true);
@@ -10238,7 +10250,7 @@ export const ART = {
       for (const [w, q] of [
         [17, INK],
         [11, '#fbf6e9'],
-      ])
+      ] as const)
         line(
           c,
           [
@@ -10331,7 +10343,7 @@ export const ART = {
       for (const [w, q] of [
         [12, INK],
         [6.5, '#c7d0dc'],
-      ]) {
+      ] as const) {
         c.save();
         c.lineWidth = w;
         c.strokeStyle = q;
@@ -10347,4 +10359,4 @@ export const ART = {
 };
 
 /* Everything is drawn in the light, from the boss to the paper clip */
-for (const k in ART) ART[k][2] = lit(ART[k][2]);
+for (const k in ART) ART[k]![2] = lit(ART[k]![2]);

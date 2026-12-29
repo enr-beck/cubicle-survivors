@@ -4,13 +4,38 @@
 import { $, min, max, sin, ceil, TAU } from '../util.ts';
 import { cv, calm, cam, W, H, Z } from '../canvas.ts';
 import { game } from '../state.ts';
-import { allEffects } from './level.js';
-import { drawGlowMap } from './effects.js';
+import { allEffects } from './level.ts';
+import { drawGlowMap } from './effects.ts';
+import type { Point } from '../types.ts';
 
-const screen = $('gl');
-let gl = null,
+interface Program {
+  p: WebGLProgram;
+  /* place of one of its values */
+  at: (k: string) => WebGLUniformLocation | null;
+}
+/* A picture that a program draws into, with its size */
+interface Target {
+  t: WebGLTexture;
+  f: WebGLFramebuffer;
+  w: number;
+  h: number;
+}
+interface Tools {
+  bright: Program;
+  blur: Program;
+  final: Program;
+  image: WebGLTexture;
+  glow: WebGLTexture;
+  map: HTMLCanvasElement;
+  near: [Target, Target];
+  far: [Target, Target];
+}
+
+const screen = $<HTMLCanvasElement>('gl');
+/* Both exist from start() on, everything else here runs only after it */
+let gl: WebGLRenderingContext,
   failed = false,
-  tools = null;
+  tools: Tools;
 
 const VERTEX = `attribute vec2 p; varying vec2 uv;
 void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
@@ -70,24 +95,24 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-function program(fragment) {
+function program(fragment: string): Program {
   const p = gl.createProgram();
   for (const [kind, source] of [
     [gl.VERTEX_SHADER, VERTEX],
     [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const s = gl.createShader(kind);
+  ] as const) {
+    const s = gl.createShader(kind)!;
     gl.shaderSource(s, source);
     gl.compileShader(s);
     gl.attachShader(p, s);
   }
   gl.bindAttribLocation(p, 0, 'p');
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  const places = {};
-  return { p, at: (k) => (places[k] ??= gl.getUniformLocation(p, k)) };
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)!);
+  const places: Record<string, WebGLUniformLocation | null> = {};
+  return { p, at: (k: string) => (places[k] ??= gl.getUniformLocation(p, k)) };
 }
-function texture() {
+function texture(): WebGLTexture {
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
   for (const [k, v] of [
@@ -95,20 +120,21 @@ function texture() {
     [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
     [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-  ])
+  ] as const)
     gl.texParameteri(gl.TEXTURE_2D, k, v);
   return t;
 }
-const target = () => ({ t: texture(), f: gl.createFramebuffer(), w: 0, h: 0 });
+const target = (): Target => ({ t: texture(), f: gl.createFramebuffer(), w: 0, h: 0 });
 
 function start() {
-  gl = screen.getContext('webgl', {
+  const context = screen.getContext('webgl', {
     alpha: false,
     antialias: false,
     depth: false,
     failIfMajorPerformanceCaveat: true,
   });
-  if (!gl) throw new Error('no WebGL');
+  if (!context) throw new Error('no WebGL');
+  gl = context;
   /* Where only the processor imitates a graphics card, it would be too slow. Not every browser refuses that by itself. */
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   if (
@@ -133,15 +159,15 @@ function start() {
   };
 }
 
-const bind = (unit, t) => {
+const bind = (unit: number, t: WebGLTexture) => {
   gl.activeTexture(gl.TEXTURE0 + unit);
   gl.bindTexture(gl.TEXTURE_2D, t);
 };
-const upload = (t, source) => {
+const upload = (t: WebGLTexture, source: HTMLCanvasElement) => {
   bind(0, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
 };
-function resize(o, w, h) {
+function resize(o: Target, w: number, h: number) {
   if (o.w !== w || o.h !== h) {
     Object.assign(o, { w, h });
     bind(0, o.t);
@@ -151,7 +177,12 @@ function resize(o, w, h) {
   }
 }
 /* Draws the result of a program full-frame into o or onto the screen */
-function pass({ p, at }, o, textures, set) {
+function pass(
+  { p, at }: Program,
+  o: Target | null,
+  textures: Record<string, WebGLTexture>,
+  set?: (at: Program['at']) => void,
+) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, o ? o.f : null);
   gl.viewport(0, 0, o ? o.w : screen.width, o ? o.h : screen.height);
   gl.useProgram(p);
@@ -162,7 +193,7 @@ function pass({ p, at }, o, textures, set) {
   set?.(at);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
-function blur([a, b], w, h, source) {
+function blur([a, b]: [Target, Target], w: number, h: number, source: WebGLTexture) {
   resize(a, w, h);
   resize(b, w, h);
   pass(tools.blur, b, { image: source }, (at) => gl.uniform2f(at('dir'), 1 / w, 0));
@@ -171,9 +202,17 @@ function blur([a, b], w, h, source) {
 
 /* Distortions of the moment. With reduced motion there are none. */
 function disturbances() {
-  const o = { waves: new Float32Array(12), heat: 0, storm: 0, hacker: [0, 0, 1, 0] };
+  const o = {
+    waves: new Float32Array(12),
+    heat: 0,
+    storm: 0,
+    hacker: [0, 0, 1, 0] as [number, number, number, number],
+  };
   if (calm) return o;
-  const page = (q) => [(q.x - cam.x) * Z + W / 2, (q.y - cam.y) * Z + H / 2];
+  const page = (q: Point): [number, number] => [
+    (q.x - cam.x) * Z + W / 2,
+    (q.y - cam.y) * Z + H / 2,
+  ];
   game.flares
     .filter((q) => q.k !== 'promotion')
     .slice(-3)
@@ -194,7 +233,7 @@ function disturbances() {
 }
 
 /* Call after every frame of the run. t is the time in seconds. */
-export function post(t, active) {
+export function post(t: number, active: boolean) {
   const on = active && allEffects() && !failed;
   if (screen.hidden === on) screen.hidden = !on;
   if (!on) return;

@@ -3,7 +3,7 @@ import { $, clamp } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { game } from '../state.ts';
 import { cv, resize, shaking } from '../canvas.ts';
-import { effectLevel } from '../graphics/level.js';
+import { effectLevel } from '../graphics/level.ts';
 import { settings, changeSetting, VOLUME_STEP } from '../settings.ts';
 import { audio, sound, isMuted, applyVolume, sfx } from '../sound.ts';
 import { show } from './screens.ts';

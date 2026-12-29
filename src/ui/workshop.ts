@@ -1,7 +1,7 @@
 /* Workshop in the HR office: variants of the starting weapon of the selected character. */
 import { $ } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
-import { icon } from '../graphics/sprites.js';
+import { icon } from '../graphics/sprites.ts';
 import { VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { S } from '../save.ts';

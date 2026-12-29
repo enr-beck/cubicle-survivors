@@ -1,7 +1,7 @@
 /* Tier of the selected character's starting weapon in the HR office. */
 import { $ } from '../util.ts';
 import { texts } from '../i18n.ts';
-import { icon } from '../graphics/sprites.js';
+import { icon } from '../graphics/sprites.ts';
 import { TIERS } from '../data/materials.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { VARIANTS, WEAP } from '../data/weapons.ts';

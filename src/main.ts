@@ -1,10 +1,10 @@
 /* Entry point: starts the game loop. */
 import { min, floor } from './util.ts';
-import { drawTitle, draw } from './graphics/render.js';
-import { allEffects } from './graphics/level.js';
+import { drawTitle, draw } from './graphics/render.ts';
+import { allEffects } from './graphics/level.ts';
 import { calm } from './canvas.ts';
 import { settings } from './settings.ts';
-import { post } from './graphics/post.js';
+import { post } from './graphics/post.ts';
 import { S } from './save.ts';
 import { game, outsideRun } from './state.ts';
 import { dailyShift } from './game/shift.ts';

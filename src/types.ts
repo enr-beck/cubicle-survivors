@@ -970,8 +970,8 @@ export interface Game {
   pools: Pool[];
   gems: Gem[];
   bits: Bit[];
-  flares: (Timed & { k: string; n: number; weapon?: WeaponId })[];
-  muzzles: { k: string; angles: number[]; t: number; n: number }[];
+  flares: (Timed & { k: string; n: number; weapon?: WeaponId; stamped?: boolean })[];
+  muzzles: { k: WeaponId; angles: number[]; t: number; n: number }[];
   texts: (Timed & { s: number | string; c: string; z: number })[];
   waves: Wave[];
   chairs: Chair[];

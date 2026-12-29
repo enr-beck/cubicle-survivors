@@ -1,7 +1,7 @@
 /* HR office, divided into the tabs Team, Workday, Shop and Achievements. */
 import { $ } from '../util.ts';
 import { texts, euro, formatNumber } from '../i18n.ts';
-import { icon, badge, portrait } from '../graphics/sprites.js';
+import { icon, badge, portrait } from '../graphics/sprites.ts';
 import { WEAP, PASS } from '../data/weapons.ts';
 import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.ts';
 import { ACHIEVEMENTS, CHARACTERS, TEAM, UPGRADES } from '../data/career.ts';

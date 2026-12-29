@@ -2,6 +2,7 @@
    The edge stays a plain ellipse, because that is exactly where the rules say they begin. */
 import { TAU, cos, seededRandom, sin } from '../util.ts';
 import { g } from '../canvas.ts';
+import type { Ctx } from './types.ts';
 
 /* Radii of the picture and the space around it */
 const RX = 200,
@@ -10,7 +11,8 @@ const RX = 200,
 
 /* border: light line around it, otherwise the puddle gets lost on the bought lawn.
    Then the edge, the liquid from the rim to the middle and the drawing of what floats in it */
-const LOOKS = {
+type Look = [string | null, string, [string, string, string], (c: Ctx, r: () => number) => void];
+const LOOKS: Record<string, Look> = {
   soup: ['rgba(251,246,233,.75)', '#4f6420', ['#7f9d33', '#95b641', '#b2cd5c'], vegetables],
   soup2: ['rgba(251,246,233,.75)', '#4f6420', ['#7f9d33', '#95b641', '#b2cd5c'], vegetables],
   water: ['rgba(251,246,233,.75)', '#2f6f8f', ['#62aecb', '#8dcde3', '#c3ebf5'], bubbles],
@@ -18,26 +20,35 @@ const LOOKS = {
   gold: [null, '#7a4a08', ['#d08a14', '#efb024', '#ffd552'], crema],
 };
 
-const ellipse = (c, x, y, rx, ry, a = 0, from = 0, to = TAU) => {
+const ellipse = (
+  c: Ctx,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  a = 0,
+  from = 0,
+  to = TAU,
+) => {
   c.beginPath();
   c.ellipse(x, y, rx, ry, a, from, to);
 };
 /* n places spread inside the puddle, as angle and distance from 0 to 1 */
-const spread = (r, n, far) =>
-  Array.from({ length: n }, (_, i) => {
+const spread = (r: () => number, n: number, far: number) =>
+  Array.from({ length: n }, (_, i): [number, number, number] => {
     const a = i * 2.4 + r() * 0.9,
       q = far * (0.3 + 0.7 * r());
     return [cos(a) * RX * q, sin(a) * RY * q, r() * TAU];
   });
 
-function vegetables(c, r) {
+function vegetables(c: Ctx, r: () => number) {
   /* Cream, stirred in */
   c.lineCap = 'round';
   for (const [k, w] of [
     [0.62, 9],
     [0.4, 7],
     [0.2, 5],
-  ]) {
+  ] as const) {
     c.strokeStyle = 'rgba(240,246,196,.3)';
     c.lineWidth = w;
     ellipse(c, 8, 6, RX * k, RY * k, 0, k * 9, k * 9 + 3.6);
@@ -63,7 +74,7 @@ function vegetables(c, r) {
   }
 }
 
-function bubbles(c, r) {
+function bubbles(c: Ctx, r: () => number) {
   /* Light refracted on the floor */
   c.lineWidth = 4;
   for (const [x, y, a] of spread(r, 9, 0.66)) {
@@ -85,7 +96,7 @@ function bubbles(c, r) {
   }
 }
 
-function crema(c, r) {
+function crema(c: Ctx, r: () => number) {
   c.lineCap = 'round';
   for (const k of [0.7, 0.48, 0.26]) {
     c.strokeStyle = 'rgba(196,138,84,.32)';
@@ -100,12 +111,12 @@ function crema(c, r) {
   }
 }
 
-const images = {};
-function image(k) {
+const images: Record<string, HTMLCanvasElement> = {};
+function image(k: string) {
   if (images[k]) return images[k];
-  const [border, edge, [rim, base, middle], floating] = LOOKS[k],
+  const [border, edge, [rim, base, middle], floating] = LOOKS[k]!,
     a = document.createElement('canvas'),
-    c = a.getContext('2d');
+    c = a.getContext('2d')!;
   a.width = (RX + EDGE) * 2;
   a.height = (RY + EDGE) * 2;
   c.translate(RX + EDGE, RY + EDGE);
@@ -151,7 +162,7 @@ function image(k) {
 }
 
 /* rx and ry: the radii within which it counts */
-export function drawPuddle(k, x, y, rx, ry) {
+export function drawPuddle(k: string, x: number, y: number, rx: number, ry: number) {
   const w = (rx / RX) * (RX + EDGE),
     h = (ry / RY) * (RY + EDGE);
   g.drawImage(image(k), x - w, y - h, w * 2, h * 2);

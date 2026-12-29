@@ -3,13 +3,15 @@ import { TAU, min } from '../util.ts';
 import { LOOKS } from '../data/looks.ts';
 import { S } from '../save.ts';
 import { bossIn, foeIn } from '../game/schedule.ts';
-import { ART } from './art.js';
-import { floorPattern } from './floors.js';
-import { ground } from './ground.js';
-import { pen } from './primitives.js';
+import { ART } from './art.ts';
+import { floorPattern } from './floors.ts';
+import { ground } from './ground.ts';
+import { pen } from './primitives.ts';
+import type { BossRole, FoeId, PlaceId, Point } from '../types.ts';
 
 /* Furniture in the title picture: image, x, y, size */
-const TITLE_FURNITURE = {
+type Extra = [string, number, number, number];
+const TITLE_FURNITURE: Record<PlaceId, Extra[]> = {
   office: [
     ['desk', -118, -88, 1.15],
     ['plant', 148, -92, 1.3],
@@ -43,7 +45,7 @@ const TITLE_FURNITURE = {
   ],
 };
 /* Figures in the title picture as they stand in the open-plan office */
-const TITLE_CAST = [
+const TITLE_CAST: Extra[] = [
   ['manager', 28, -52, 1.2],
   ['cal', -140, -18, 1.35],
   ['mail', 152, -6, 1.4],
@@ -55,26 +57,27 @@ const TITLE_CAST = [
 ];
 /* Title picture for a floor. The boss and enemies are the counterparts from PLACES, at most as tall
    as the one they stand in for (role). New counterparts therefore appear by themselves. */
-export const titleCast = (place) => [
+export const titleCast = (place: PlaceId): (Point & { k: string; role: string; q: number })[] => [
   ...[...TITLE_FURNITURE[place], ...TITLE_CAST].map(([role, x, y, q]) => {
-    const k = role === 'hero' ? S.character : bossIn(foeIn(role, place), place);
-    return { k, role, x, y, q: role === 'hero' ? q : q * min(1, ART[role][1] / ART[k][1]) };
+    const k =
+      role === 'hero' ? S.character : bossIn(foeIn(role as FoeId, place) as BossRole, place);
+    return { k, role, x, y, q: role === 'hero' ? q : q * min(1, ART[role]![1] / ART[k]![1]) };
   }),
   ...(S.looks.companion
-    ? [{ k: LOOKS.companion[S.looks.companion].still, role: 'companion', x: -70, y: 78, q: 1.6 }]
+    ? [{ k: LOOKS.companion[S.looks.companion].still!, role: 'companion', x: -70, y: 78, q: 1.6 }]
     : []),
 ];
 
 /* The same without the character as a small picture for the start screen. It only changes with the floor covering. */
-const scenes = {};
-export function placeScene(place) {
+const scenes: Record<string, string> = {};
+export function placeScene(place: PlaceId) {
   const bought = S.looks.floors[place],
     id = place + '/' + (bought || '');
   if (scenes[id]) return scenes[id];
   const c = document.createElement('canvas'),
     w = (c.width = 560),
     h = (c.height = 380),
-    x = c.getContext('2d');
+    x = c.getContext('2d')!;
   x.scale(0.8, 0.8);
   x.fillStyle = bought ? floorPattern(bought) : ground(place);
   x.fillRect(0, 0, w / 0.8, h / 0.8);
@@ -89,7 +92,7 @@ export function placeScene(place) {
   pen(x);
   /* only what stands in the back, otherwise it gets too full */
   for (const { k, x: left, y, q } of titleCast(place).filter((o) => o.y < 0)) {
-    const [width, , paint] = ART[k];
+    const [width, , paint] = ART[k]!;
     x.save();
     x.translate(left, y + 50);
     x.scale(q, q);

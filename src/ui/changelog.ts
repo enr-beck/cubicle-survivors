@@ -1,18 +1,20 @@
 /* "What's new?": the versions from the changelog, page by page and grouped by day. */
 import { $, ceil, clamp } from '../util.ts';
 import { language, formatDate, texts } from '../i18n.ts';
+import type { CharacterId, FoeId, PlaceId } from '../types.ts';
 import type { Kind, Version } from '../changelog.ts';
 import { entryHtml, markRead, picturesOf, unread, versions } from '../changelog.ts';
-import { bossPortrait, icon, portrait } from '../graphics/sprites.js';
-import { placeScene } from '../graphics/title.js';
+import { bossPortrait, icon, portrait } from '../graphics/sprites.ts';
+import { placeScene } from '../graphics/title.ts';
 import { show } from './screens.ts';
 
 const PER_PAGE = 10;
-/* What a picture next to a title can show, by the first word in CHANGELOG.md */
+/* What a picture next to a title can show, by the first word in CHANGELOG.md. tests/check.js makes sure that the names
+   after it exist. */
 const PICTURES: Record<string, (k: string) => string> = {
-  character: (k) => portrait(k),
-  boss: bossPortrait,
-  place: placeScene,
+  character: (k) => portrait(k as CharacterId),
+  boss: (k) => bossPortrait(k as FoeId),
+  place: (k) => placeScene(k as PlaceId),
   icon: (k) => icon(k),
 };
 const ICONS: Record<Kind, string> = {

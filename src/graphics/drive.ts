@@ -2,39 +2,44 @@
    Everything follows from the seconds t, so any moment can be drawn on its own. */
 import { abs, ceil, clamp, floor, max, min, sin } from '../util.ts';
 import { g, W, H, D } from '../canvas.ts';
-import { DIM, INK, SHINE, box, dot, line, lit, pen, poly, trace } from './primitives.js';
-import { ART } from './art.js';
-import { posed, poseAt } from './motion.js';
+import { DIM, INK, SHINE, box, dot, line, lit, pen, poly, trace } from './primitives.ts';
+import { ART } from './art.ts';
+import { posed, poseAt } from './motion.ts';
+import type { CharacterId } from '../types.ts';
+import type { Ctx, Outfit, XY } from './types.ts';
+
+/* Red, green and blue from 0 to 255 */
+type RGB = readonly [number, number, number];
 
 /* When what happens: the character walks up to the car, gets in, the barrier opens, the car drives off.
    By dusk the sun has set. */
-const WALK = [0.4, 2.6],
-  GATE = [3.3, 4.3],
+const WALK: XY = [0.4, 2.6],
+  GATE: XY = [3.3, 4.3],
   START = 3.6,
   DUSK = 44;
 /* Heights: 0 is the floor of the car park, up is negative */
 const STREET = -150,
   CEILING = -122,
   GATE_X = 270,
-  RAMP = [420, 790],
+  RAMP: XY = [420, 790],
   EXIT = 545,
   ACCELERATION = 70,
   SPEED = 200,
-  WHEELS = [-35, 36],
+  WHEELS: XY = [-35, 36],
   WHEEL = 12;
 /* Visible height in these units, on phones it grows until at least this width is visible */
 const VIEW = 400,
   VIEW_WIDTH = 270;
 
-const smooth = (x) => x * x * (3 - 2 * x);
+const smooth = (x: number) => x * x * (3 - 2 * x);
 /* Progress from 0 to 1 between two values */
-const between = (x, [a, b]) => clamp((x - a) / (b - a), 0, 1);
-const groundAt = (x) => STREET * smooth(between(x, RAMP));
+const between = (x: number, [a, b]: XY) => clamp((x - a) / (b - a), 0, 1);
+const groundAt = (x: number) => STREET * smooth(between(x, RAMP));
 /* The same value for the same number every time, so that houses and trees stay as they are */
-const fixed = (i) => abs(sin(i * 127.1 + 3.7) * 43758.5453) % 1;
+const fixed = (i: number) => abs(sin(i * 127.1 + 3.7) * 43758.5453) % 1;
 
 /* Where the car is after t seconds, the front stops nowhere: the barrier is open in time */
-export function carAt(t) {
+export function carAt(t: number) {
   const u = max(0, t - START),
     full = SPEED / ACCELERATION;
   return u < full
@@ -42,12 +47,13 @@ export function carAt(t) {
     : (ACCELERATION * full * full) / 2 + SPEED * (u - full);
 }
 /* How far the barrier is open, from 0 to 1 */
-export const gateAt = (t) => smooth(between(t, GATE));
+export const gateAt = (t: number) => smooth(between(t, GATE));
 export const GATE_AT = GATE_X;
 
-const mix = (a, b, q) => `rgb(${a.map((v, i) => floor(v + (b[i] - v) * q)).join()})`;
+const mix = (a: RGB, b: RGB, q: number) =>
+  `rgb(${a.map((v, i) => floor(v + (b[i]! - v) * q)).join()})`;
 
-function sky(w, h, horizon, night, sunX) {
+function sky(w: number, h: number, horizon: number, night: number, sunX: number) {
   const day = g.createLinearGradient(0, 0, 0, horizon);
   day.addColorStop(0, mix([96, 84, 150], [24, 18, 54], night));
   day.addColorStop(0.55, mix([240, 128, 96], [92, 48, 104], night));
@@ -69,7 +75,7 @@ function sky(w, h, horizon, night, sunX) {
   dot(g, sunX, y, 36, mix([255, 244, 190], [255, 150, 96], night));
 }
 
-function clouds(w, horizon, shift, night) {
+function clouds(w: number, horizon: number, shift: number, night: number) {
   g.fillStyle = mix([255, 196, 160], [128, 70, 120], night);
   g.globalAlpha = 0.7;
   const gap = 210,
@@ -86,13 +92,13 @@ function clouds(w, horizon, shift, night) {
 }
 
 /* Houses or trees passing by. far: the smaller, the slower */
-function row(w, shift, gap, paint) {
+function row(w: number, shift: number, gap: number, paint: (i: number, x: number) => void) {
   const first = floor(shift / gap) - 1;
   for (let i = first; i < first + w / gap + 3; i++) paint(i, i * gap - shift);
 }
 
-function town(w, base, shift, night) {
-  row(w, shift, 62, (i, x) => {
+function town(w: number, base: number, shift: number, night: number) {
+  row(w, shift, 62, (i: number, x: number) => {
     const h = 34 + fixed(i) * 92,
       wide = 44 + fixed(i + 31) * 26;
     g.fillStyle = mix([150, 84, 112], [44, 28, 66], night);
@@ -104,7 +110,7 @@ function town(w, base, shift, night) {
   });
 }
 
-function hills(w, base, shift, night) {
+function hills(w: number, base: number, shift: number, night: number) {
   g.fillStyle = mix([112, 92, 100], [32, 26, 52], night);
   g.beginPath();
   g.moveTo(0, base + 90);
@@ -116,7 +122,7 @@ function hills(w, base, shift, night) {
   g.fill();
 }
 
-function tree(x, y, i, night) {
+function tree(x: number, y: number, i: number, night: number) {
   const h = 40 + fixed(i) * 26;
   line(
     g,
@@ -131,11 +137,11 @@ function tree(x, y, i, night) {
     [-12, -2, 15],
     [12, -4, 16],
     [0, -18, 19],
-  ])
+  ] as const)
     dot(g, x + dx, y - h + dy, r, mix([92, 110, 78], [36, 48, 62], night));
 }
 
-function streetlamp(x, night) {
+function streetlamp(x: number, night: number) {
   const y = STREET;
   line(
     g,
@@ -164,7 +170,7 @@ function streetlamp(x, night) {
 }
 
 /* The office above the car park. In one window the phone rings, nobody answers. */
-function office(left, right, t, still) {
+function office(left: number, right: number, t: number, still: boolean) {
   const wall = min(right, 505);
   if (left > wall) return;
   g.fillStyle = '#5b4a68';
@@ -188,7 +194,7 @@ function office(left, right, t, still) {
         g.scale(0.6, 0.6);
         if (ringing) g.rotate(sin(t * 46) * 0.09);
         pen(g);
-        ART.phone[2](g, 0);
+        ART.phone![2](g, 0);
         g.restore();
         if (ringing)
           for (const s of [-1, 1])
@@ -199,7 +205,7 @@ function office(left, right, t, still) {
     }
 }
 
-function garage(left, right) {
+function garage(left: number, right: number) {
   const end = min(right, EXIT);
   if (left > end) return;
   g.fillStyle = '#4b4358';
@@ -237,7 +243,7 @@ function garage(left, right) {
   g.fillRect(left, CEILING - 4, end - left, 4);
 }
 
-function road(left, right, night) {
+function road(left: number, right: number, night: number) {
   /* Wall of the ramp behind the car */
   if (left < RAMP[1]) {
     poly(
@@ -268,7 +274,7 @@ function road(left, right, night) {
   if (right > RAMP[1]) g.fillRect(max(left, RAMP[1]), STREET, right - max(left, RAMP[1]), 2);
 }
 
-function barrier(t) {
+function barrier(t: number) {
   const x = GATE_X;
   box(g, x - 8, -46, 16, 46, 3, '#d93833');
   g.save();
@@ -282,7 +288,7 @@ function barrier(t) {
   dot(g, x, -50, 4, gateAt(t) > 0.5 ? '#5fd07a' : '#ff5a4a', true);
 }
 
-function wheel(x, y, turn) {
+function wheel(x: number, y: number, turn: number) {
   dot(g, x, y, WHEEL, '#2b2532', true);
   dot(g, x, y, 6.5, '#c9c2cc', true);
   g.save();
@@ -293,7 +299,7 @@ function wheel(x, y, turn) {
 }
 
 /* Small, old and paid off. Faces right, the wheels stand on y = 0. */
-const oldCar = lit((c, driver) => {
+const oldCar = lit((c: Ctx, driver: false | ((c: Ctx) => void)) => {
   /* Luggage: the plant from the desk comes along */
   box(c, -34, -76, 26, 15, 2, '#c99a5e');
   trace(c, 'M-21-76V-61', DIM, 2);
@@ -302,7 +308,7 @@ const oldCar = lit((c, driver) => {
     [2, -78],
     [13, -78],
     [7.5, -84],
-  ])
+  ] as const)
     dot(c, x, y, 6.5, '#5f9a4e', true, 5);
   poly(
     c,
@@ -363,9 +369,9 @@ const oldCar = lit((c, driver) => {
   trace(c, 'M28-24q5 4 8-2', DIM, 1.6);
 });
 
-function car(t, character, outfit, still) {
+function car(t: number, character: CharacterId, outfit: Outfit | undefined, still: boolean) {
   const x = carAt(t),
-    [a, b] = WHEELS.map((dx) => groundAt(x + dx)),
+    [a, b] = WHEELS.map((dx) => groundAt(x + dx)) as [number, number],
     boarded = t >= WALK[1],
     moving = !still && t > START,
     shake = !still && boarded ? sin(t * 31) * 0.5 : 0,
@@ -401,7 +407,7 @@ function car(t, character, outfit, still) {
         c.save();
         c.translate(8, -11);
         c.scale(0.72, 0.72);
-        ART[character][2](c, 0, outfit);
+        ART[character]![2](c, 0, outfit);
         c.restore();
       }),
   );
@@ -410,19 +416,24 @@ function car(t, character, outfit, still) {
   g.restore();
 }
 
-function walker(t, character, outfit) {
+function walker(t: number, character: CharacterId, outfit: Outfit | undefined) {
   if (t >= WALK[1]) return;
   const q = between(t, WALK);
   g.save();
   g.translate(-190 + q * 196, 6);
   g.scale(0.95, 0.95);
-  posed(poseAt(q && q < 1 ? t * 9 : null, { size: 0.6 }), (f) => ART[character][2](g, f, outfit));
+  posed(poseAt(q && q < 1 ? t * 9 : null, { size: 0.6 }), (f) => ART[character]![2](g, f, outfit));
   g.restore();
 }
 
 /* Draws the moment t. still: nothing trembles or flickers. The credits lie on the right on wide screens,
    on phones above the car. */
-export function drawDrive(t, character, outfit, still) {
+export function drawDrive(
+  t: number,
+  character: CharacterId,
+  outfit: Outfit | undefined,
+  still: boolean,
+) {
   const s = min(H / VIEW, W / VIEW_WIDTH),
     h = H / s,
     w = W / s,

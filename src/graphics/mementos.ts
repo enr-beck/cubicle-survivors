@@ -1,12 +1,14 @@
 /* Mementos of defeated bosses for the shelf on the start screen, under the IDs from src/data/looks.ts.
    All are 56 x 56, x from -28 to 28, y from -56 to 0, and stand on y = 0. */
-import { INK, box, poly, dot, line, curl, trace, lit } from './primitives.js';
+import { INK, box, poly, dot, line, curl, trace, lit } from './primitives.ts';
+import type { MementoId } from '../types.ts';
+import type { Paint } from './types.ts';
 
 export const MEMENTO_SIZE = 56;
 
 const STEEL = '#c3c9d6';
 
-const DRAWINGS = {
+const DRAWINGS: Record<MementoId, Paint> = {
   /* Last page out of the printer */
   paperball: (c) => {
     poly(
@@ -105,7 +107,7 @@ const DRAWINGS = {
       [0, -50],
       [-15.5, -23],
       [15.5, -23],
-    ]) {
+    ] as const) {
       line(
         c,
         [
@@ -157,7 +159,7 @@ const DRAWINGS = {
       ['M-15-7Q-10-22-14-31M-5-6Q-12-17-3-29M6-6Q-1-18 7-33M15-7Q9-17 15-29', '#fff'],
       ['M-10-6Q-3-14-9-27M1-6Q7-16 1-31M11-6Q16-16 10-26', '#fbdf9a'],
       ['M-16-14Q-4-20 4-13Q10-9 16-16', '#ff9dae'],
-    ]) {
+    ] as const) {
       trace(c, d, INK, 5.6);
       trace(c, d, color, 3);
     }
@@ -170,7 +172,7 @@ const DRAWINGS = {
       [-9, -20],
       [9, 20],
       [0, 0],
-    ])
+    ] as const)
       line(
         c,
         [
@@ -185,7 +187,7 @@ const DRAWINGS = {
       [-16, 7, '#3d8fd1'],
       [-7, 12, '#ffc629'],
       [2, 18, '#4f9a6b'],
-    ])
+    ] as const)
       box(c, x, -19 - h, 7, h, 0.5, color, false);
     trace(c, 'M-17-32L-4-37L15-43M8-44.5L15.5-43L12-36.5', '#d93833', 3);
     trace(c, 'M14-21L14-30', 'rgba(42,22,74,.25)', 3);
@@ -196,7 +198,7 @@ const DRAWINGS = {
       [-13, 4, 0],
       [13, 2, 0],
       [1, 6, 1],
-    ]) {
+    ] as const) {
       const w = 13;
       for (let i = 0; i < n; i++) {
         const y = -8.5 - i * 6.5 + top;
@@ -230,6 +232,6 @@ const DRAWINGS = {
 };
 
 /* in the same light as the figures */
-export const PAINT_MEMENTO = Object.fromEntries(
+export const PAINT_MEMENTO: Record<string, Paint> = Object.fromEntries(
   Object.entries(DRAWINGS).map(([k, paint]) => [k, lit(paint)]),
 );

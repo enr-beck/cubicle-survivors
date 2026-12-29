@@ -1,6 +1,7 @@
-/* Structure of the floors: what ground.js and floors.js are drawn with, and how a drawing becomes a pattern. */
+/* Structure of the floors: what ground.ts and floors.ts are drawn with, and how a drawing becomes a pattern. */
 import { cos, random, sin } from '../util.ts';
 import { D, Z, g } from '../canvas.ts';
+import type { Ctx, XY } from './types.ts';
 
 /* Units after which a floor repeats */
 export const SIZE = 512;
@@ -10,7 +11,7 @@ export const SIZE = 512;
 const fineness = () => (D * Z > 1.25 ? 2 : 1);
 
 /* Soft patch of a color without alpha, for example '20,30,40' */
-export function patch(x, u, v, r, color, a, ry = r) {
+export function patch(x: Ctx, u: number, v: number, r: number, color: string, a: number, ry = r) {
   x.save();
   x.translate(u, v);
   x.scale(1, ry / r);
@@ -22,7 +23,7 @@ export function patch(x, u, v, r, color, a, ry = r) {
   x.restore();
 }
 /* Patches all over the tile. Those at the edge continue on the other side, so that no seam shows. */
-export function patches(x, n, colors, a, r) {
+export function patches(x: Ctx, n: number, colors: string[], a: number, r: number) {
   for (let i = 0; i < n; i++) {
     const u = random() * SIZE,
       v = random() * SIZE,
@@ -30,20 +31,39 @@ export function patches(x, n, colors, a, r) {
     for (const s of [-SIZE, 0, SIZE])
       for (const t of [-SIZE, 0, SIZE])
         if (u + s > -q && u + s < SIZE + q && v + t > -q && v + t < SIZE + q)
-          patch(x, u + s, v + t, q, colors[i % colors.length], a, q * 0.7);
+          patch(x, u + s, v + t, q, colors[i % colors.length]!, a, q * 0.7);
   }
 }
 /* Many small strokes w × h in alternating colours, l: how much longer they can be in both directions */
-export function grain(x, u, v, size, n, colors, w, h, l = [0, 0]) {
+export function grain(
+  x: Ctx,
+  u: number,
+  v: number,
+  size: number,
+  n: number,
+  colors: string[],
+  w: number,
+  h: number,
+  l: XY = [0, 0],
+) {
   for (let i = 0; i < n; i++) {
     const a = w + random() * l[0],
       b = h + random() * l[1];
-    x.fillStyle = colors[i % colors.length];
+    x.fillStyle = colors[i % colors.length]!;
     x.fillRect(u + random() * (size - a), v + random() * (size - b), a, b);
   }
 }
 /* Edge of a slab: light at the top left, dark at the bottom right, then the joint */
-export function bevel(x, u, v, size, light, dark, joint, w = 2) {
+export function bevel(
+  x: Ctx,
+  u: number,
+  v: number,
+  size: number,
+  light: string,
+  dark: string,
+  joint: string,
+  w = 2,
+) {
   x.fillStyle = light;
   x.fillRect(u + w, v + w, size - w, 1.5);
   x.fillRect(u + w, v + w, 1.5, size - w);
@@ -55,7 +75,7 @@ export function bevel(x, u, v, size, light, dark, joint, w = 2) {
   x.fillRect(u, v, w, size);
 }
 /* Light falls across a slab from the top left */
-export function slope(x, u, v, size, a, b) {
+export function slope(x: Ctx, u: number, v: number, size: number, a: number, b: number) {
   const fade = x.createLinearGradient(u, v, u + size, v + size);
   fade.addColorStop(0, `rgba(255,255,255,${a})`);
   fade.addColorStop(0.5, 'rgba(255,255,255,0)');
@@ -65,8 +85,8 @@ export function slope(x, u, v, size, a, b) {
   x.fillRect(u, v, size, size);
 }
 /* Hairline crack with a light edge that ends before it leaves the slab */
-export function crack(x, u, v, angle, length, color) {
-  const points = [[u, v]];
+export function crack(x: Ctx, u: number, v: number, angle: number, length: number, color: string) {
+  const points: XY[] = [[u, v]];
   for (let l = 0; l < length; l += 9) {
     angle += (random() - 0.5) * 1.1;
     points.push([(u += cos(angle) * 9), (v += sin(angle) * 9)]);
@@ -74,7 +94,7 @@ export function crack(x, u, v, angle, length, color) {
   for (const [d, c, w] of [
     [1.2, 'rgba(255,255,255,.12)', 1.2],
     [0, color, 1.3],
-  ]) {
+  ] as const) {
     x.strokeStyle = c;
     x.lineWidth = w;
     x.beginPath();
@@ -84,10 +104,10 @@ export function crack(x, u, v, angle, length, color) {
 }
 
 /* A square of SIZE units, q pixels each */
-export function tile(paint, q = 1) {
+export function tile(paint: (x: Ctx) => void, q = 1) {
   const c = document.createElement('canvas');
   c.width = c.height = SIZE * q;
-  const x = c.getContext('2d');
+  const x = c.getContext('2d')!;
   x.scale(q, q);
   paint(x);
   return c;
@@ -95,15 +115,15 @@ export function tile(paint, q = 1) {
 
 /* paint receives the canvas and the key. Drawn the first time it is needed, and again when the window moves to
    a much sharper or coarser screen. */
-export function patterns(paint) {
-  const drawn = {};
-  return (k) => {
+export function patterns<K extends string>(paint: (x: Ctx, k: K) => void) {
+  const drawn: Partial<Record<K, { q: number; pattern: CanvasPattern }>> = {};
+  return (k: K) => {
     const q = fineness();
-    if (drawn[k]?.q === q) return drawn[k].pattern;
+    if (drawn[k]?.q === q) return drawn[k]!.pattern;
     const pattern = g.createPattern(
       tile((x) => paint(x, k), q),
       'repeat',
-    );
+    )!;
     pattern.setTransform({ a: 1 / q, d: 1 / q });
     drawn[k] = { q, pattern };
     return pattern;

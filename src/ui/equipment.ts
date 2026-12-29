@@ -1,7 +1,7 @@
 /* Weapons and gear: bar in the game, sidebar with bonuses when picking and all values when pausing,
    explanation of every icon and value on hover, tap or with the tab key. */
 import { $, clamp, min, max } from '../util.ts';
-import { icon } from '../graphics/sprites.js';
+import { icon } from '../graphics/sprites.ts';
 import { WEAP, PASS, EI } from '../data/weapons.ts';
 import { texts, formatNumber } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';

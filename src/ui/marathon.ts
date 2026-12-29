@@ -2,7 +2,7 @@
 import { $, duration } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { MARATHON } from '../data/days.ts';
-import { icon } from '../graphics/sprites.js';
+import { icon } from '../graphics/sprites.ts';
 import { S, isUnlocked } from '../save.ts';
 import { audio } from '../sound.ts';
 import { MARATHON_BOSSES } from '../game/schedule.ts';

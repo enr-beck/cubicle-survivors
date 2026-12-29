@@ -1,7 +1,7 @@
 /* Materials collected so far, in the HR office. */
 import { $ } from '../util.ts';
 import { formatNumber, texts } from '../i18n.ts';
-import { icon } from '../graphics/sprites.js';
+import { icon } from '../graphics/sprites.ts';
 import { MATERIALS, STAMP_STRESS } from '../data/materials.ts';
 import { PLACES } from '../data/days.ts';
 import { S } from '../save.ts';

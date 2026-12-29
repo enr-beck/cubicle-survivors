@@ -3,21 +3,26 @@
 import { TAU, floor, seededRandom } from '../util.ts';
 import { g } from '../canvas.ts';
 import { CS, beltAt, onLane, props } from '../game/map.ts';
+import type { PlaceId } from '../types.ts';
+import type { Ctx } from './types.ts';
+
+type Item = [number, (c: Ctx, r: () => number) => void, 'own'?];
+type Items = Record<string, Item>;
 
 const SCALE = 2,
   SHADOW = 'rgba(10,30,40,.22)',
   PAPER = '#a9c3c4';
 
-const fill = (c, col, d) => {
+const fill = (c: Ctx, col: string, d: string) => {
   c.fillStyle = col;
   c.fill(new Path2D(d));
 };
-const stroke = (c, col, w, d) => {
+const stroke = (c: Ctx, col: string, w: number, d: string) => {
   c.strokeStyle = col;
   c.lineWidth = w;
   c.stroke(new Path2D(d));
 };
-const sheet = (c, x, y, a) => {
+const sheet = (c: Ctx, x: number, y: number, a: number) => {
   c.save();
   c.translate(x, y);
   c.rotate(a);
@@ -29,7 +34,7 @@ const sheet = (c, x, y, a) => {
 };
 
 /* Marks from wheels and shoes */
-const scuffs = (col) => [
+const scuffs = (col: string): Item => [
   130,
   (c) => stroke(c, col, 3, 'M-52 12Q-20-20 10-6T54-22M-44 24Q-14-6 14 6T56-8M-10 34Q8 20 30 26'),
   'own',
@@ -37,7 +42,7 @@ const scuffs = (col) => [
 
 /* Per floor: side length of the picture and drawing around the centre. own: belongs to the floor that comes
    with the game and is missing on bought ones. */
-const OFFICE = {
+const OFFICE: Items = {
   sheet: [60, (c) => sheet(c, 0, 0, 0)],
   sheets: [
     100,
@@ -123,7 +128,7 @@ const OFFICE = {
   ],
 };
 /* Server room. No cables, those are live there. */
-const SERVER = {
+const SERVER: Items = {
   screws: [
     60,
     (c) => {
@@ -131,7 +136,7 @@ const SERVER = {
         [-14, -6, 0.4],
         [6, 8, 2.1],
         [16, -12, 4],
-      ]) {
+      ] as const) {
         c.save();
         c.translate(x, y);
         c.rotate(a);
@@ -171,7 +176,7 @@ const SERVER = {
   scuffs: scuffs('rgba(20,22,52,.2)'),
 };
 /* Canteen. Nothing round and green, that would look like soup or peas. */
-const CANTEEN = {
+const CANTEEN: Items = {
   napkin: [
     60,
     (c) => {
@@ -229,7 +234,7 @@ const CANTEEN = {
   scuffs: scuffs('rgba(70,42,28,.17)'),
 };
 /* Mail room. Nothing that looks like a parcel in the air or its shadow. */
-const MAILROOM = {
+const MAILROOM: Items = {
   letter: [
     60,
     (c) => {
@@ -271,7 +276,7 @@ const MAILROOM = {
   scuffs: scuffs('rgba(24,30,44,.2)'),
 };
 /* Archive. No loose index cards or files, those fly around and lie below fallen shelves. */
-const ARCHIVE = {
+const ARCHIVE: Items = {
   dust: [
     110,
     (c, r) => {
@@ -316,7 +321,7 @@ const ARCHIVE = {
   scuffs: scuffs('rgba(34,24,30,.2)'),
 };
 /* Executive floor. No coins or letters, the board throws those. */
-const EXECUTIVE = {
+const EXECUTIVE: Items = {
   /* Paper strips from the shredder */
   shreds: [
     80,
@@ -371,14 +376,14 @@ const EXECUTIVE = {
   scuffs: scuffs('rgba(40,10,24,.2)'),
 };
 /* Car park. No loose tickets, those will walk around. */
-const CARPARK = {
+const CARPARK: Items = {
   oil: [
     110,
     (c, r) => {
       for (const [n, col] of [
         [7, 'rgba(24,22,34,.3)'],
         [4, 'rgba(110,90,150,.16)'],
-      ])
+      ] as const)
         for (let i = 0; i < n; i++) {
           c.fillStyle = col;
           c.beginPath();
@@ -429,7 +434,7 @@ const CARPARK = {
     'own',
   ],
 };
-const ITEMS = {
+const ITEMS: Record<PlaceId, Items> = {
     office: OFFICE,
     server: SERVER,
     canteen: CANTEEN,
@@ -438,14 +443,14 @@ const ITEMS = {
     executive: EXECUTIVE,
     carpark: CARPARK,
   },
-  images = {};
+  images: Record<string, HTMLCanvasElement> = {};
 
-function image(place, k) {
+function image(place: PlaceId, k: string) {
   const id = place + k;
   if (images[id]) return images[id];
-  const [size, paint] = ITEMS[place][k],
+  const [size, paint] = ITEMS[place][k]!,
     c = document.createElement('canvas'),
-    x = c.getContext('2d');
+    x = c.getContext('2d')!;
   c.width = c.height = size * SCALE;
   x.scale(SCALE, SCALE);
   x.translate(size / 2, size / 2);
@@ -455,7 +460,7 @@ function image(place, k) {
 }
 
 /* Areas under the furniture: distance to the left, top, width, height and colours for fill and border */
-const MATS = {
+const MATS: Record<PlaceId, [string, number, number, number, number, string, string]> = {
   office: ['desk', 160, 112, 320, 190, 'rgba(22,58,78,.34)', 'rgba(150,208,200,.28)'],
   server: ['rack', 172, 74, 344, 98, 'rgba(24,26,60,.2)', 'rgba(255,217,74,.2)'],
   canteen: ['table', 108, 112, 216, 136, 'rgba(96,56,32,.2)', 'rgba(255,240,214,.2)'],
@@ -466,13 +471,18 @@ const MATS = {
 };
 
 /* What lies in a chunk: areas under furniture, cables at the desk, plus loose bits and pieces */
-const cells = new Map();
-function cell(place, i, j) {
+interface Cell {
+  mats: { x: number; y: number; w: number; h: number }[];
+  cable: Path2D | null;
+  items: { k: string; x: number; y: number; a: number }[];
+}
+const cells = new Map<string, Cell>();
+function cell(place: PlaceId, i: number, j: number) {
   const id = place + i + ',' + j;
-  if (cells.has(id)) return cells.get(id);
+  if (cells.has(id)) return cells.get(id)!;
   const r = seededRandom('decor' + (place === 'office' ? '' : place) + i + ',' + j),
     desk = props(i, j).find((q) => q.k === 'desk'),
-    items = [],
+    items: Cell['items'] = [],
     loose = Object.keys(ITEMS[place]).filter((k) => k !== 'socket'),
     [k, left, up, w, h] = MATS[place];
   let cable = null;
@@ -487,7 +497,7 @@ function cell(place, i, j) {
   }
   for (let n = 3 + floor(r() * 3); n > 0; n--)
     items.push({
-      k: loose[floor(r() * loose.length)],
+      k: loose[floor(r() * loose.length)]!,
       x: (i + r() - 0.5) * CS,
       y: (j + r() - 0.5) * CS,
       a: r() * TAU,
@@ -509,8 +519,15 @@ function cell(place, i, j) {
 }
 
 /* a and b: half the width and height of the section around x and y, bought: bought floor covering */
-export function drawDecor(place, x, y, a, b, bought) {
-  const all = [];
+export function drawDecor(
+  place: PlaceId,
+  x: number,
+  y: number,
+  a: number,
+  b: number,
+  bought: string | undefined,
+) {
+  const all: Cell[] = [];
   for (let i = floor((x - a) / CS); i <= (x + a) / CS + 1; i++)
     for (let j = floor((y - b) / CS); j <= (y + b) / CS + 1; j++) all.push(cell(place, i, j));
   g.lineCap = 'round';
@@ -538,7 +555,7 @@ export function drawDecor(place, x, y, a, b, bought) {
     }
   for (const { items } of all)
     for (const q of items) {
-      const [size, , own] = ITEMS[place][q.k];
+      const [size, , own] = ITEMS[place][q.k]!;
       if (bought && own) continue;
       g.save();
       g.translate(q.x, q.y);
