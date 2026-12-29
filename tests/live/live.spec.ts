@@ -1,7 +1,7 @@
 /* Looks at the game as it is published: does it load completely and start without errors? */
 import { test, expect } from '@playwright/test';
 
-const URL = 'https://enr-beck.github.io/cubicle-survivors/';
+const URL = process.env.LIVE_URL || 'https://cubicle-survivors.softcapgames.com/';
 
 test('The published game loads and starts a run without errors', async ({ page }) => {
   const problems: string[] = [];

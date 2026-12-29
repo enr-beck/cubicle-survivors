@@ -7,10 +7,11 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.move.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "test": "node tests/check.ts && node tests/server.ts",
+    "test:deploy": "node tests/deploy.ts",
     "test:browser": "npm run build && playwright test",
     "leaderboard": "node server/main.js",
     "simulation": "node tests/simulation.ts",

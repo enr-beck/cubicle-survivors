@@ -127,6 +127,9 @@ jobs:
       - run: npm run build
       - name: Check in the browser
         run: npx playwright test --config playwright.nightly.config.ts --project=${{ matrix.project }}
+        env:
+          # Where the game is published at the moment, see "Publishing" in README.md
+          LIVE_URL: ${{ vars.GAME_ON_SERVER == 'true' && 'https://cubicle-survivors.softcapgames.com/' || 'https://enr-beck.github.io/cubicle-survivors/' }}
       - name: Save screenshots and traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v7

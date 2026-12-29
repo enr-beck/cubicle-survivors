@@ -1,4 +1,5 @@
 /* Entry point: starts the game loop. */
+import './arrival.ts';
 import { min, floor } from './util.ts';
 import { drawTitle, draw } from './graphics/render.ts';
 import { allEffects } from './graphics/level.ts';

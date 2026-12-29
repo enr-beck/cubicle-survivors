@@ -54,6 +54,8 @@
 - `src/leaderboard.ts`: connection to the leaderboard, `src/ui/ranking.ts`: its screen, `src/ui/legal.ts`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
 - `src/ui/credits.ts`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.ts`: the drive home behind them
 - `src/pwa.ts`, `src/service-worker.ts`: installable app, offline use and updates. The service worker has its own type check in `tsconfig.worker.json`. `vite.config.ts` translates the service worker during the build, inserts the file list and puts the licenses of the fonts into `licenses/fonts.txt`
+- `src/address.ts`: address of the game and the save in the link from the old one, `src/arrival.ts`: takes it over, has to stay the first import of `src/main.ts`, `src/move/`: page at the old address, built by `vite.move.config.ts` into `dist-move/`
+- `deploy/`: setup and publishing of the game on the server, `tests/deploy.ts` checks it. No scripts within a page, the server blocks them
 - `public/`: manifest and app icons, copied into the build unchanged
 - `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
@@ -65,7 +67,7 @@
 - `tests/environment.ts`: loads the game in Node, with stand-ins for screen, sound and storage
 - `tests/browser/`: Playwright tests for the build in a real browser, in desktop and phone size (`playwright.config.ts`). At night they also run in Firefox and WebKit, and `tests/live/` opens the published game (`playwright.nightly.config.ts`)
 
-Vite builds the game into `dist/`. `.github/workflows/ci.yml` checks every push that changes more than Markdown files (the two changelogs count, the game shows them) and, on `main`, publishes exactly the build that was checked. The game itself uses no libraries.
+Vite builds the game into `dist/`. `.github/workflows/ci.yml` checks every push that changes more than Markdown files (the two changelogs count, the game shows them) and, on `main`, publishes exactly the build that was checked, see "Publishing" in `README.md`. The game itself uses no libraries.
 
 The tests control the game through `window.test` (only with `#test` in the address). If you rename something there, adjust the tests too.
 

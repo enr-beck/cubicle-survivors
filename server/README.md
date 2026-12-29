@@ -63,6 +63,8 @@ The name and address for the imprint are in `/etc/cubicle-survivors/imprint.json
 
 The game shows the leaderboard once the variable `LEADERBOARD_URL` (`https://cubicle-survivors.5-222-85-223.sslip.io`) exists here too and `main` has been built again.
 
+The new address of the game offers the leaderboard too, at `https://cubicle-survivors.softcapgames.com`, see [Publishing](../README.md#publishing). `deploy/setup.sh` adds that address to `ALLOWED_ORIGINS` in `/etc/cubicle-survivors/env`.
+
 `setup.sh` adds one import line to the Caddyfile. `setup-server.sh` of quadrant-reign writes that file anew and has to contain the line too, see phase 007.
 
 ## Operation

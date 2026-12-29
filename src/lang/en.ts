@@ -582,6 +582,19 @@ const en: Texts = {
     },
   },
   /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  move: {
+    title: 'Your office has moved',
+    text: 'The game now has an address of its own. Your career, your settings and your place on the leaderboard come along.',
+    moved: 'You have already moved. The game goes on at the new address.',
+    fresh: 'The game now has an address of its own.',
+    go: 'Pack the boxes and move',
+    plain: 'To the game',
+    again: 'Take this save along once more',
+    app: 'Have you installed the game as an app? Then install it again at the new address and remove the old app.',
+    replace: 'There already is a career here. Should the one from the old address replace it?',
+    imprint: 'Imprint',
+    privacy: 'Privacy',
+  },
   legal: {
     missing: 'The details cannot be reached right now.',
     privacy: [
@@ -591,11 +604,11 @@ const en: Texts = {
       },
       {
         title: 'Opening the game',
-        text: 'The page is hosted on GitHub Pages, a service of GitHub Inc. in the USA. GitHub processes technical data such as your IP address to deliver and protect the page. The basis is the legitimate interest in secure operation (Art. 6(1)(f) GDPR).',
+        text: 'The page is on a server of Hetzner Online GmbH in Finland. Your browser transmits technical data such as your IP address so that the page can be delivered. No access logs are kept. At the old address enr-beck.github.io, GitHub Pages, a service of GitHub Inc. in the USA, processes this data instead. The basis is the legitimate interest in secure operation (Art. 6(1)(f) GDPR).',
       },
       {
         title: 'In your browser',
-        text: 'Your save, settings, language and the key for the leaderboard are in the storage of your browser. The game needs them to work. If you delete the data of this page in your browser, they are gone.',
+        text: 'Your save, settings, language and the key for the leaderboard are in the storage of your browser. The game needs them to work. If you delete the data of this page in your browser, they are gone. When you move from the old address, they are in a part of the link that your browser does not send to any server.',
       },
       {
         title: 'Leaderboard',

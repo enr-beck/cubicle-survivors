@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.167] - 2026-12-29 17:57 UTC - Das Büro zieht um
+
+### Geändert
+- Das Spiel zieht um nach cubicle-survivors.softcapgames.com. Die alte Adresse bringt dich dorthin, samt Karriere, Einstellungen und Namen in der Rangliste.
+- Der Datenschutzhinweis nennt den neuen Server.
+
 ## [0.1.166] - 2026-12-29 17:13 UTC - Knöpfe wie auf dem Controller
 
 ### Geändert
