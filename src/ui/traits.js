@@ -2,7 +2,7 @@
 import { texts, formatNumber } from '../i18n.ts';
 import { STATUS, VARIANTS, WEAP } from '../data/weapons.ts';
 import { TIERS } from '../data/materials.ts';
-import { weaponLevel } from '../game/variants.js';
+import { weaponLevel } from '../game/variants.ts';
 import { CHARACTERS, SLOTS } from '../data/career.ts';
 
 export const signed = (n) => (n < 0 ? '−' : '+') + formatNumber(Math.abs(n));

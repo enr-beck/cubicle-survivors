@@ -2,9 +2,9 @@
 import { PI, TAU, abs, ceil, hypot, max, min, sin } from '../util.ts';
 import { g, cam, calm } from '../canvas.ts';
 import { game } from '../state.ts';
-import { LAMPS } from '../game/map.js';
+import { LAMPS } from '../game/map.ts';
 import { ARCHIVIST } from '../data/foes.ts';
-import { hiding } from '../game/archive.js';
+import { hiding } from '../game/archive.ts';
 
 /* Radius around the player that is fully bright and where the darkness is complete, and how dark it gets there.
    When the archivist hides or the giant moth eats the light, all of it closes in. */

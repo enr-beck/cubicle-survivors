@@ -2,7 +2,7 @@
 import { $ } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { icon } from '../graphics/sprites.js';
-import { rollingChair } from '../game/looks.js';
+import { rollingChair } from '../game/looks.ts';
 import { show } from './screens.js';
 
 const keys = (list) => list.map((k) => `<kbd>${k}</kbd>`).join('');

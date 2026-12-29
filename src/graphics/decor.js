@@ -2,7 +2,7 @@
    for an enemy, experience or danger. Fixed for each chunk, depending only on its position. */
 import { TAU, floor, seededRandom } from '../util.ts';
 import { g } from '../canvas.ts';
-import { CS, beltAt, onLane, props } from '../game/map.js';
+import { CS, beltAt, onLane, props } from '../game/map.ts';
 
 const SCALE = 2,
   SHADOW = 'rgba(10,30,40,.22)',

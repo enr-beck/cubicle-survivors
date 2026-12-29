@@ -5,8 +5,8 @@ import { S } from '../save.ts';
 import { game, outsideRun } from '../state.ts';
 import { dayChoice, showTiles } from './tiles.js';
 import { hideTip, showEquipment } from './equipment.js';
-import { stressStatus } from '../game/stress.js';
-import { agreement, goalStatus, stakeHint } from '../game/goals.js';
+import { stressStatus } from '../game/stress.ts';
+import { agreement, goalStatus, stakeHint } from '../game/goals.ts';
 
 /* Notice about a new version. Reloading aborts the run, so it only appears afterwards. */
 export function showUpdate() {

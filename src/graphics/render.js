@@ -74,7 +74,7 @@ import {
 import { ELITE, LETTERS, ROLL } from '../data/days.ts';
 import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, WEAP } from '../data/weapons.ts';
 import { FIND, MATERIALS } from '../data/materials.ts';
-import { variantOf, weaponLevel } from '../game/variants.js';
+import { variantOf, weaponLevel } from '../game/variants.ts';
 import {
   hasGoldenShots,
   isGolden,
@@ -82,9 +82,9 @@ import {
   shotColor,
   shotTint,
   weaponTint,
-} from '../game/looks.js';
-import { RING_HALF, ringGaps } from '../game/overload.js';
-import { isDazzling, mugReach } from '../game/specials.js';
+} from '../game/looks.ts';
+import { RING_HALF, ringGaps } from '../game/overload.ts';
+import { isDazzling, mugReach } from '../game/specials.ts';
 import { texts } from '../i18n.ts';
 import { S } from '../save.ts';
 import { game, outsideRun, rangeFactor } from '../state.ts';
@@ -101,13 +101,13 @@ import {
   marbleColumn,
   marbleRow,
   props,
-} from '../game/map.js';
-import { mopAngle } from '../game/mop.js';
-import { RING } from '../game/bell.js';
-import { SPLASH } from '../game/syringe.js';
-import { inBeam } from '../game/flashlight.js';
-import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.js';
-import { DOOR, doorAngle } from '../game/executive.js';
+} from '../game/map.ts';
+import { mopAngle } from '../game/mop.ts';
+import { RING } from '../game/bell.ts';
+import { SPLASH } from '../game/syringe.ts';
+import { inBeam } from '../game/flashlight.ts';
+import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.ts';
+import { DOOR, doorAngle } from '../game/executive.ts';
 import {
   barrierState,
   barrierX,
@@ -116,22 +116,22 @@ import {
   convoyX,
   flashCones,
   TRAFFIC,
-} from '../game/carpark.js';
-import { gateArms, hookTip, SIDES, towedMiddle, towX } from '../game/carpark-bosses.js';
-import { teeAngles } from '../game/executive-bosses.js';
+} from '../game/carpark.ts';
+import { gateArms, hookTip, SIDES, towedMiddle, towX } from '../game/carpark-bosses.ts';
+import { teeAngles } from '../game/executive-bosses.ts';
 import { drawPromotion } from './promotion.js';
 import { drawGloom, inLight, lampPower } from './gloom.js';
-import { LADLE, SKID, SURF, trayAt } from '../game/canteen.js';
+import { LADLE, SKID, SURF, trayAt } from '../game/canteen.ts';
 import { GOLD, LOOKS } from '../data/looks.ts';
-import { companionWaits } from '../game/companion.js';
-import { cloudSpot } from '../game/colleagues.js';
-import { jetAngle } from '../game/office-bosses.js';
-import { STEAM } from '../game/canteen-bosses.js';
-import { liftDoors } from '../game/marathon.js';
-import { rollPause } from '../game/roll.js';
-import { POP } from '../game/sticky.js';
-import { dabRadius } from '../game/paint.js';
-import { SWAP } from '../game/server-bosses.js';
+import { companionWaits } from '../game/companion.ts';
+import { cloudSpot } from '../game/colleagues.ts';
+import { jetAngle } from '../game/office-bosses.ts';
+import { STEAM } from '../game/canteen-bosses.ts';
+import { liftDoors } from '../game/marathon.ts';
+import { rollPause } from '../game/roll.ts';
+import { POP } from '../game/sticky.ts';
+import { dabRadius } from '../game/paint.ts';
+import { SWAP } from '../game/server-bosses.ts';
 
 /* Conveyor belt running to the right: rubber with arrows between two rails, as high as the belt */
 const beltImage = (half, rail) => {
@@ -1652,7 +1652,7 @@ function drawCharge(o) {
   g.restore();
 }
 
-/* Golden rim of an elite enemy, see src/game/overload.js */
+/* Golden rim of an elite enemy, see src/game/overload.ts */
 function drawRim(o, [f, x, y, ...rest]) {
   light(x, y - o.r, o.r * 2.6, '#ffd94a', 0.5);
   for (let i = 0; i < 8; i++) {
@@ -3055,7 +3055,7 @@ function star(x, y) {
   }
 }
 
-/* Gust of the fan: curved lines run outwards in the cone, see src/game/fan.js */
+/* Gust of the fan: curved lines run outwards in the cone, see src/game/fan.ts */
 function drawGust(w) {
   const q = w.r / w.R,
     cold = w.freeze > 0,
@@ -3201,7 +3201,7 @@ function drawPaint() {
   g.fill();
   g.globalAlpha = 1;
 }
-/* Swing of the mop: a wiped trail that fades behind it, see src/game/mop.js */
+/* Swing of the mop: a wiped trail that fades behind it, see src/game/mop.ts */
 function drawSwing(w) {
   const now = mopAngle(w),
     c = weaponTint('mop'),

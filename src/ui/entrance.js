@@ -1,4 +1,4 @@
-/* Portrait of a boss while it makes its entrance. It only follows the light effect 'boss' from update.js,
+/* Portrait of a boss while it makes its entrance. It only follows the light effect 'boss' from update.ts,
    so it stops during a pause and never holds up the clock or the controls. */
 import { $, hypot } from '../util.ts';
 import { Z, cam } from '../canvas.ts';

@@ -21,32 +21,32 @@
 - `src/changelog.js`: parses `CHANGELOG.md` and `CHANGELOG.de.md` for "What's new?" in the game and knows which versions are unread, the screen for it is `src/ui/changelog.js`
 - `src/lang/`: all game texts, `de.ts`, `en.ts`, `es.ts` and `fr.ts` with the same structure, the type `Texts` comes from `de.ts`, `src/i18n.ts`: language choice, numbers, money and dates
 - `src/data/`: weapons, enemies, daily schedule, floors, characters, shop, outfits, floor coverings, companions, performance targets, limits for the statistics, music tracks, achievements and what enemies break into (`debris.ts`), as plain data
-- `src/game/`: game logic, `update.js` is one time step
-- `src/game/mailroom.js`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.js`: pneumatic tube, forklift (`FORKLIFT`) and guard dog
-- `src/game/archive.js`: lamps with motion detectors and the forgotten archivist, `src/game/archive-bosses.js`: rolling shelf, giant moth (`MOTH`) and data protection officer, `src/graphics/gloom.js`: darkness of the archive
-- `src/game/executive.js`, `src/game/executive-bosses.js`, `src/game/board.js`: marble and revolving doors, paper shredder, management consultants (`CONSULTANCY` in `src/data/foes.ts`) and golf cart, the executive board
-- `src/game/carpark.js`: car park with moving cars, barriers and the boss's company car, values in `TRAFFIC` there and `COMPANY_CAR` in `src/data/foes.ts`, `src/game/carpark-bosses.js`: pay station, tow truck (`WRECKER`) and parking attendant
-- `src/game/office-bosses.js`: coffee machine and appraisal, values in `COFFEE` and `APPRAISAL` in `src/data/foes.ts`
-- `src/game/server-bosses.js`: server cabinet, cable tangle (`TANGLE`) and hacker, `src/game/canteen-bosses.js`: dishwasher, vending machine (`VENDING`) and queue
-- `src/game/colleagues.js`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.ts`
-- `src/game/sticky.js`: sticky notes, values in `STICKY` in `src/data/weapons.ts`
-- `src/game/fan.js`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.ts`
-- `src/game/duck.js`: rubber ducks that hunt on their own, values in `DUCK` in `src/data/weapons.ts`
-- `src/game/paint.js`: trail of the graphics pen and the loops of the fill tool, values in `PAINT` in `src/data/weapons.ts`
-- `src/game/looks.js`: buying, earning and choosing looks. Draw a weapon only in the colour from `weaponTint`, its shots in that from `shotTint` or `shotColor`, so that gold works for it
-- `src/game/companion.js`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.ts`
-- `src/game/mop.js`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.js`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.ts`
-- `src/game/syringe.js`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.js`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.ts`
-- `src/game/variants.js`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
-- `src/game/materials.js`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.js`
-- `src/game/tiers.js`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.js`. Pauses that are the same at every level are read through `weaponPause`
-- `src/game/specials.js`: effects of the highest tier, one per starting weapon, values in `SPECIALS` in `src/data/materials.ts`
-- `src/game/status.js`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
-- `src/game/roll.js`: dodge roll, values in `ROLL` in `src/data/days.ts`
-- `src/game/packing.js`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.js`
-- `src/game/stress.js`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.ts`. `src/game/overload.js`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
-- `src/game/milestones.js`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.ts`
-- `src/game/marathon.js`: boss marathon, values in `MARATHON` in `src/data/days.ts`
+- `src/game/`: game logic, `update.ts` is one time step
+- `src/game/mailroom.ts`: conveyor belts, parcel chutes and the parcel sorting machine, `src/game/mailroom-bosses.ts`: pneumatic tube, forklift (`FORKLIFT`) and guard dog
+- `src/game/archive.ts`: lamps with motion detectors and the forgotten archivist, `src/game/archive-bosses.ts`: rolling shelf, giant moth (`MOTH`) and data protection officer, `src/graphics/gloom.js`: darkness of the archive
+- `src/game/executive.ts`, `src/game/executive-bosses.ts`, `src/game/board.ts`: marble and revolving doors, paper shredder, management consultants (`CONSULTANCY` in `src/data/foes.ts`) and golf cart, the executive board
+- `src/game/carpark.ts`: car park with moving cars, barriers and the boss's company car, values in `TRAFFIC` there and `COMPANY_CAR` in `src/data/foes.ts`, `src/game/carpark-bosses.ts`: pay station, tow truck (`WRECKER`) and parking attendant
+- `src/game/office-bosses.ts`: coffee machine and appraisal, values in `COFFEE` and `APPRAISAL` in `src/data/foes.ts`
+- `src/game/server-bosses.ts`: server cabinet, cable tangle (`TANGLE`) and hacker, `src/game/canteen-bosses.ts`: dishwasher, vending machine (`VENDING`) and queue
+- `src/game/colleagues.ts`: colleagues with a behaviour of their own, from the sneeze to the queue jumper, values in `src/data/foes.ts`
+- `src/game/sticky.ts`: sticky notes, values in `STICKY` in `src/data/weapons.ts`
+- `src/game/fan.ts`: gusts of the fan and frozen enemies, values in `FAN` in `src/data/weapons.ts`
+- `src/game/duck.ts`: rubber ducks that hunt on their own, values in `DUCK` in `src/data/weapons.ts`
+- `src/game/paint.ts`: trail of the graphics pen and the loops of the fill tool, values in `PAINT` in `src/data/weapons.ts`
+- `src/game/looks.ts`: buying, earning and choosing looks. Draw a weapon only in the colour from `weaponTint`, its shots in that from `shotTint` or `shotColor`, so that gold works for it
+- `src/game/companion.ts`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.ts`
+- `src/game/mop.ts`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.ts`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.ts`
+- `src/game/syringe.ts`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.ts`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.ts`
+- `src/game/variants.ts`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.js`. During a run, read the values of a weapon only through `weaponLevel`
+- `src/game/materials.ts`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.js`
+- `src/game/tiers.ts`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.js`. Pauses that are the same at every level are read through `weaponPause`
+- `src/game/specials.ts`: effects of the highest tier, one per starting weapon, values in `SPECIALS` in `src/data/materials.ts`
+- `src/game/status.ts`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
+- `src/game/roll.ts`: dodge roll, values in `ROLL` in `src/data/days.ts`
+- `src/game/packing.ts`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.js`
+- `src/game/stress.ts`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.ts`. `src/game/overload.ts`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
+- `src/game/milestones.ts`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.ts`
+- `src/game/marathon.ts`: boss marathon, values in `MARATHON` in `src/data/days.ts`
 - `src/graphics/`: figures (`art.js`), outfits (`outfits.js`), large portraits of the characters (`portraits.js`) and bosses (`boss-portraits.js`), pictures for achievements and events (`badges.js`), mementos of bosses for the shelf on the start screen (`mementos.js`), floor coverings to buy (`floors.js`), grounds of the workplaces (`ground.js`), structure shared by both (`texture.js`), puddles (`puddles.js`), title picture (`title.js`), small items on the floor (`decor.js`), light, glow, trails and particles (`effects.js`, can be turned off via `level.js`), daylight that follows the clock (`daylight.js`), entrance of a super weapon (`promotion.js`), arrows at the edge of the picture (`arrows.js`), post-processing with WebGL (`post.js`) and drawing (`render.js`)
 - `src/graphics/motion.js`: walking cycle, blinking and swinging, shared by all figures
 - `src/ui/`: screens and displays, `tiles.js` the picture cards of the start screen, `controls-help.js` the screen for the controls

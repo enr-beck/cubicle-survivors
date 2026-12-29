@@ -127,6 +127,10 @@ export type WeaponField =
   | 'heal'
   | 'width';
 
+/* The values of a weapon at one level, in the order of its fields. Weapons with fewer fields have fewer values, so read
+   only those that the weapon has. */
+export type WeaponValues = [number, number, number, number, number];
+
 export interface Weapon {
   i: string;
   mate: GearId;
@@ -376,6 +380,11 @@ export interface Career {
 
 /* ---------- Everything that exists during a run ---------- */
 
+/* From and to, for random values and distances */
+export type MinMax = [number, number];
+/* Direction and speed that an enemy moves with */
+export type Course = [number, number];
+
 export interface Point {
   x: number;
   y: number;
@@ -393,7 +402,7 @@ interface Moving extends Timed {
   vy: number;
 }
 
-/* Conditions of the daily shift, see src/game/shift.js */
+/* Conditions of the daily shift, see src/game/shift.ts */
 export interface Shift {
   d: string;
   character: CharacterId;
@@ -401,9 +410,44 @@ export interface Shift {
   day: number;
 }
 
-/* Someone in a revolving door, see src/game/executive.js */
+/* What stands and lies around on a floor, see src/game/map.ts: furniture, and on some floors other things too.
+   ph: shift of their rhythm */
+export interface Furniture extends Block {
+  k: string;
+  wide?: boolean;
+  narrow?: boolean;
+}
+export interface Cable {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  ph: number;
+  own?: boolean;
+}
+export interface Tray {
+  x1: number;
+  x2: number;
+  y: number;
+  ph: number;
+}
+export interface Chute extends Point {
+  ph: number;
+}
+export interface RevolvingDoor extends Point {
+  dir: number;
+}
+export type Chunk = Furniture[] & {
+  cables?: Cable[];
+  soup?: Body[];
+  trays?: Tray[];
+  chutes?: Chute[];
+  doors?: RevolvingDoor[];
+};
+
+/* Someone in a revolving door, see src/game/executive.ts */
 export interface InDoor {
-  q: Point & { dir: number };
+  q: RevolvingDoor;
   a: number;
   t: number;
 }
@@ -501,6 +545,24 @@ export interface Firm {
   members: Foe[];
   link: { t: number; tick: number } | null;
   t: number;
+}
+/* Belt and scanner beam of the parcel sorting machine, motorcade of the company car */
+export interface Lane extends Timed {
+  by: Foe;
+  a: number;
+  next: number;
+}
+export interface Scan extends Timed {
+  by: Foe;
+  from: number;
+  dir: number;
+  hit?: boolean;
+}
+export interface Convoy extends Timed {
+  by: Foe;
+  dir: number;
+  free: number;
+  hit?: boolean;
 }
 /* Marks of the appraisal */
 export interface Marks {
@@ -769,6 +831,7 @@ export interface Briefcase extends Timed {
   size: number;
   evo: boolean;
   back: boolean;
+  caught?: boolean;
   rot: number;
   h: Map<Foe, number>;
 }
@@ -835,7 +898,8 @@ export interface Note extends Moving {
   gone?: boolean;
 }
 export interface RubberBand extends Timed {
-  e: Foe;
+  /* null once there is nobody left to jump to */
+  e: Foe | null;
   d: number;
   j: number;
   h: Foe[];
@@ -927,7 +991,7 @@ export interface Game {
   surge: {
     by: Foe;
     from: number;
-    cables: { x1: number; y1: number; x2: number; y2: number; ph: number; own: boolean }[];
+    cables: Cable[];
   } | null;
   swap: { by: Foe; warn: number; t: number } | null;
   clouds: (Timed & { by: Foe })[];
@@ -945,9 +1009,9 @@ export interface Game {
   charts: (Timed & { r: number; i: number; n: number })[];
   towed: (Timed & { look: number })[];
   strikes: { k: 'pen' | 'course'; points: [number, number][]; t: number; hit?: boolean }[];
-  lanes: (Timed & { by: Foe; a: number; next: number })[];
+  lanes: Lane[];
   fragile: (Timed & { a: number })[];
-  scan: (Timed & { by: Foe; from: number; dir: number; hit?: boolean }) | null;
+  scan: Scan | null;
   walls: (Timed & { side: number; gap: number; left: number; hits: Set<Foe> })[];
   bars: Timed[];
   deadline: Timed | null;
@@ -962,7 +1026,7 @@ export interface Game {
   tows: (Timed & { dir: number; hit?: boolean })[];
   noStopping: { t: number; still: number } | null;
   skids: Skid[];
-  convoy: (Timed & { by: Foe; dir: number; free: number; hit?: boolean }) | null;
+  convoy: Convoy | null;
   strays: (Timed & { dir: number })[];
   kills: number;
   countedKills: number;

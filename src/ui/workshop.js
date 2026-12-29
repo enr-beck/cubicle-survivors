@@ -5,7 +5,7 @@ import { icon } from '../graphics/sprites.js';
 import { VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { S } from '../save.ts';
-import { chosenVariant, ownsVariant, pickVariant, workshopOpen } from '../game/variants.js';
+import { chosenVariant, ownsVariant, pickVariant, workshopOpen } from '../game/variants.ts';
 import { audio, sfx } from '../sound.js';
 import { traitList, variantChanges } from './traits.js';
 

@@ -3,7 +3,7 @@ import { $ } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { S, save } from '../save.ts';
 import { PLACES, STRESS, STRESS_PAY } from '../data/days.ts';
-import { currentStress, maxStress } from '../game/stress.js';
+import { currentStress, maxStress } from '../game/stress.ts';
 
 /* The bar stays away until the first win, before that there is nothing to choose anywhere */
 export function showStress() {

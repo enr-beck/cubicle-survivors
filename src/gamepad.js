@@ -3,7 +3,7 @@
 import { $, abs, hypot, max, min } from './util.ts';
 import { game } from './state.ts';
 import { pad } from './input.ts';
-import { roll, rolledJustNow } from './game/roll.js';
+import { roll, rolledJustNow } from './game/roll.ts';
 import { back, toggle } from './controls.js';
 import { skipCredits } from './ui/credits.js';
 import { toggleSound } from './ui/settings.js';

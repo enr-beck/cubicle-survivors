@@ -2,7 +2,7 @@
 import { $, floor, rnd } from '../util.ts';
 import { texts, formatNumber, formatDate } from '../i18n.ts';
 import { game } from '../state.ts';
-import { dailyShift, shiftDate } from '../game/shift.js';
+import { dailyShift, shiftDate } from '../game/shift.ts';
 import { join, leave, loadBoard, memberName, service } from '../leaderboard.js';
 import { show } from './screens.js';
 

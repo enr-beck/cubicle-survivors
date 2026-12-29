@@ -3,7 +3,7 @@
    Whatever exceeds that appears as a sticky note.
    shot: what it shoots with, parts: what it falls apart into,
    spill: radius of the puddle it leaves behind */
-import type { FoeId, FoeKind, FoeValues, WeaponId } from '../types.ts';
+import type { FoeId, FoeKind, FoeValues, MinMax, WeaponId } from '../types.ts';
 
 /* Enemies of the open-plan office. On other floors counterparts stand in for them, see below. */
 const OFFICE = {
@@ -376,7 +376,7 @@ export const TUBE = {
   fan: { n: 7, spread: 0.2, v: 200, rest: 1.7 },
   warn: 1,
   holes: 3,
-  away: [110, 190],
+  away: [110, 190] as MinMax,
   r: 46,
   ring: { n: 14, v: 150, rest: 2 },
 };
@@ -432,7 +432,15 @@ export const MOTH = {
    from the player. After warn seconds everyone outside it takes damage, enemies only within range. */
 export const PRIVACY = {
   bar: { count: 5, every: 0.5, warn: 1.1, last: 3, length: 230, half: 17, dm: 14, foeDm: 30 },
-  deadline: { warn: 2, r: 92, away: [130, 185], rest: 1.5, dm: 20, foeDm: 30, range: 500 },
+  deadline: {
+    warn: 2,
+    r: 92,
+    away: [130, 185] as MinMax,
+    rest: 1.5,
+    dm: 20,
+    foeDm: 30,
+    range: 500,
+  },
 };
 /* Forgotten archivist. Times in seconds, warn is always the announcement, distances in pixels.
    cards: rings of n index cards fly outwards for out seconds, stop for hold and return with the speed back.
@@ -505,7 +513,7 @@ export const WRECKER = {
    stop: no stopping, whoever does not steer for still seconds takes damage. tow: tow truck that comes from away
    pixels along a line shown beforehand, w and h are half its length and depth. */
 export const ATTENDANT = {
-  clamp: { n: 6, fly: 0.8, last: 7, r: 18, hold: 1.6, away: [70, 170], rest: 2.4 },
+  clamp: { n: 6, fly: 0.8, last: 7, r: 18, hold: 1.6, away: [70, 170] as MinMax, rest: 2.4 },
   stop: { warn: 1, last: 3, still: 0.7, dm: 15, rest: 0.6 },
   tow: {
     runs: 3,

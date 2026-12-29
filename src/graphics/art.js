@@ -8826,7 +8826,7 @@ export const ART = {
       }
     },
   ],
-  /* Companions, see src/game/companion.js: the office cat with a tie, walking and waiting, and a potted plant on legs */
+  /* Companions, see src/game/companion.ts: the office cat with a tie, walking and waiting, and a potted plant on legs */
   officecat: [
     56,
     44,
