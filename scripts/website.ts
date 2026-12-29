@@ -17,6 +17,7 @@ import { texts } from './website-texts.ts';
 
 const OUT = path.join(DIST, 'website');
 const DESKTOP = { width: 1280, height: 720 };
+const FLOOR = { width: 960, height: 600 };
 const PHONE = { width: 390, height: 780 };
 /* Who works on which floor in the pictures */
 const WORKERS: Record<PlaceId, CharacterId> = {
@@ -87,16 +88,18 @@ async function open(language: Language, viewport: typeof DESKTOP, deviceScaleFac
   return page;
 }
 
-/* Plays until the first boss is close or until a selection opens, then time stands still */
-async function play(page: Page, place: PlaceId, until: 'boss' | 'offers') {
+/* Plays until a boss is close or until a selection opens, then time stands still. Returns whether that worked. */
+async function play(page: Page, place: PlaceId, until: 'boss' | 'offers', attempt: number) {
   await page.evaluate(bot);
-  await page.evaluate(
-    ([place, character, until]) => {
+  const found = await page.evaluate(
+    ([place, character, until, attempt]) => {
       const { test } = window;
       Object.assign(test.S, { place, character });
-      /* Always the same run, so that the pictures only change with the game */
-      let n = 17;
+      /* Not left to chance, so that the pictures hardly change without a reason */
+      let n = 17 + attempt;
       Math.random = () => (n = (n * 16807) % 2147483647) / 2147483647;
+      /* Later attempts are content with a boss that is somewhere in the picture */
+      const [far, high, steps] = attempt < 2 ? [260, 130, 45] : [380, 200, 10];
       const enough = new Error('enough');
       let close = 0;
       try {
@@ -108,19 +111,38 @@ async function play(page: Page, place: PlaceId, until: 'boss' | 'offers') {
           } else if (s.boss && !test.ev && s.state === 'play') {
             const dx = Math.abs(s.boss.x - s.p.x),
               dy = Math.abs(s.boss.y - s.p.y);
-            if (dx > 90 && dx < 260 && dy < 130 && ++close > 45) throw enough;
+            if (dx > 90 && dx < far && dy < high && ++close > steps) throw enough;
           }
         });
-        throw new Error(`Nothing to see: ${place}, ${until}`);
+        return false;
       } catch (e) {
         if (e !== enough) throw e;
       }
       document.getElementById('title')!.hidden = true;
+      return true;
     },
-    [place, WORKERS[place], until] as const,
+    [place, WORKERS[place], until, attempt] as const,
   );
   await page.waitForTimeout(300);
-  return page;
+  return found;
+}
+
+/* A picture of the game. No run is certain to have a good moment, so there are several attempts. */
+async function scene(
+  file: string,
+  language: Language,
+  viewport: typeof DESKTOP,
+  scale: number,
+  place: PlaceId,
+  { until = 'boss' as 'boss' | 'offers', displays = true } = {},
+) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const page = await open(language, viewport, scale);
+    if (!displays) await page.addStyleTag({ content: '#hud { display: none !important }' });
+    if (await play(page, place, until, attempt)) return take(`${file}-${language}`, page);
+    await page.context().close();
+  }
+  throw new Error(`Nothing to see: ${file}`);
 }
 
 async function pageOf(language: Language) {
@@ -130,12 +152,9 @@ async function pageOf(language: Language) {
     alt: caption,
     caption,
   });
-  const office = async () =>
-    take(`office-${language}`, await play(await open(language, DESKTOP, 1.25), 'office', 'boss'));
-  const shift = async () =>
-    take(`shift-${language}`, await play(await open(language, PHONE, 2), 'canteen', 'boss'));
-  const offers = async () =>
-    take(`offers-${language}`, await play(await open(language, PHONE, 2), 'office', 'offers'));
+  const office = () => scene('office', language, DESKTOP, 1.25, 'office');
+  const shift = () => scene('shift', language, PHONE, 2, 'canteen');
+  const offers = () => scene('offers', language, PHONE, 2, 'office', { until: 'offers' });
   const team = async () => {
     const page = await open(language, PHONE, 2);
     await page.locator('#title .toshop').tap();
@@ -144,11 +163,8 @@ async function pageOf(language: Language) {
     return take(`team-${language}`, page);
   };
   /* Only the floor, without the displays */
-  const floor = async (place: PlaceId) => {
-    const page = await open(language, { width: 960, height: 600 }, 1);
-    await page.addStyleTag({ content: '#hud { display: none !important }' });
-    return take(`floor-${place}-${language}`, await play(page, place, 'boss'));
-  };
+  const floor = (place: PlaceId) =>
+    scene(`floor-${place}`, language, FLOOR, 1, place, { displays: false });
 
   const [picture, shownShift, shownOffers, shownTeam] = await Promise.all([
     office(),
