@@ -303,6 +303,12 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#newsBack'));
     await press(page.locator('#titleSettings'));
     await readable('#settings', texts.ui.shake);
+    await press(page.locator('#toTransfer'));
+    await readable('#transfer', texts.ui.transferTake);
+    /* what appears once there is a save */
+    await page.evaluate(() => (document.getElementById('giveCode')!.hidden = false));
+    await readable('#transfer', texts.ui.transferGive);
+    await press(page.locator('#transferBack'));
     await press(page.locator('#settingsBack'));
     await press(page.locator('#toMarathon'));
     await readable('#marathon', texts.achievements.manager.name);

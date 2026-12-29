@@ -115,6 +115,13 @@ const fr: Texts = {
     ranking: 'Classement',
     rankingHint:
       'Choisis un nom, et chaque service du jour que tu commences à partir de maintenant compte. Tout le monde peut voir ton nom et ton meilleur résultat du jour.',
+    transfer: 'Emporter ta partie',
+    transferGive:
+      'Copie ce code et colle-le ici sur l’autre appareil. Garde-le pour toi : il contient aussi ton nom au classement. Sur iPhone et iPad, l’application de l’écran d’accueil a sa propre partie, séparée de Safari.',
+    transferTake: 'Tu as un code d’un autre appareil ? Colle-le ici.',
+    ownCode: 'Ton code',
+    pastedCode: 'Coller un code',
+    takeCode: 'Utiliser ce code',
     playerName: 'Ton nom',
     rename: 'Changer de nom',
     legal: 'Confidentialité et mentions légales',
@@ -629,6 +636,13 @@ const fr: Texts = {
     },
   },
   /* Keep in step with what server/ really stores, see planning/phase-007-leaderboard.md */
+  transfer: {
+    copy: 'Copier le code',
+    copied: 'Copié',
+    wrong: 'Ce code est faux ou incomplet. Copie-le encore une fois en entier.',
+    replace:
+      'Il y a déjà une carrière sur cet appareil. Elle sera perdue si tu utilises le code. L’utiliser quand même ?',
+  },
   move: {
     title: 'Ton bureau a déménagé',
     text: 'Le jeu a maintenant sa propre adresse. Ta carrière, tes réglages et ta place au classement te suivent.',
@@ -637,7 +651,7 @@ const fr: Texts = {
     go: 'Faire les cartons et déménager',
     plain: 'Vers le jeu',
     again: 'Emporter encore une fois cette partie',
-    app: 'Tu as installé le jeu comme application ? Installe-le de nouveau à la nouvelle adresse, puis supprime l’ancienne application.',
+    app: 'Tu as installé le jeu comme application ? Installe-le de nouveau à la nouvelle adresse, puis supprime l’ancienne application. Sur iPhone et iPad, la carrière n’arrive que dans Safari. Fais-la passer dans l’application avec « Emporter ta partie » dans les paramètres.',
     replace: 'Il y a déjà une carrière ici. Faut-il la remplacer par celle de l’ancienne adresse ?',
     imprint: 'Mentions légales',
     privacy: 'Confidentialité',

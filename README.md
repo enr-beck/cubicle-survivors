@@ -63,6 +63,7 @@ Controls:
 - Closing credits after a win in the car park, with the drive home and what became of all the bosses
 - Daylight that follows the clock, from the morning sun through the windows to dusk
 - Arrows at the edge of the picture for bosses and fast enemies you cannot see yet
+- Taking the save to another device with a code, also into the app on an iPhone, which has a save of its own
 - Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
 - 36 music tracks: five per floor, shuffled anew in every run, and one for the credits
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, a micromanager under whose gaze weapons reload more slowly, and a tax auditor who can only be hit from behind
@@ -95,6 +96,7 @@ HTML, CSS and TypeScript without libraries, split into ES modules under `src/`. 
 | `src/graphics/` | Figures and drawing |
 | `src/ui/` | Screens and displays |
 | `server/` | Service for the leaderboard of the daily shift |
+| `src/transfer.ts` | Save as one text, for the link from the old address and as a code for other devices |
 | `src/address.ts`, `src/arrival.ts`, `src/move/` | New address, taking over the save there, and the page at the old one |
 | `deploy/` | Setup of the server for the game, and publishing there |
 | `public/` | Manifest and icons of the installable app, intro of Soft Cap Games |

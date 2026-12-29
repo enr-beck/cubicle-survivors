@@ -102,6 +102,8 @@ refreshSound();
 
 function open(from: 'title' | 'pause') {
   game.settingsFrom = from;
+  /* Taking over a save loads the game anew, so not during a run */
+  $('toTransfer').hidden = from !== 'title';
   /* before the first run the sound has not been started yet */
   audio();
   $('settingsStatus').textContent = '';

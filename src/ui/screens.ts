@@ -21,6 +21,7 @@ export function show(s: Screen) {
     'changelog',
     'controls',
     'settings',
+    'transfer',
     'shop',
     'packing',
     'daily',
