@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.169] - 2026-12-29 20:06 UTC - A page on softcapgames.com
+
+### Added
+- Texts, pictures and highlights for the page about the game on softcapgames.com are published with the game (for development). ([#174](https://github.com/enr-beck/cubicle-survivors/pull/174))
+
 ## [0.1.168] - 2026-12-29 19:02 UTC - Take your save along
 
 ### Added
@@ -120,6 +125,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - The name of a memento no longer disappears right away when the start screen is still scrolling. ([#152](https://github.com/enr-beck/cubicle-survivors/pull/152))
 
 ## [0.1.152] - 2026-12-27 07:04 UTC - Casual Friday and open day
+<!-- highlight -->
 
 ### Added
 - Two new workdays that come with achievements. “Work to rule” unlocks Casual Friday, with only two weapons and 25% more pay. ([#151](https://github.com/enr-beck/cubicle-survivors/pull/151))
@@ -217,6 +223,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - Boss marathon: with the two new ones, twenty-nine bosses are waiting now. ([#142](https://github.com/enr-beck/cubicle-survivors/pull/142))
 
 ## [0.1.141] - 2026-12-27 05:33 UTC - Company doctor and security guard
+<!-- highlight -->
 <!-- pictures: character doctor, character guard -->
 
 ### Added
@@ -330,6 +337,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - The arrow no longer gives away which lantern is the archivist or where the pneumatic tube comes up. ([#129](https://github.com/enr-beck/cubicle-survivors/pull/129))
 
 ## [0.1.128] - 2026-12-27 03:52 UTC - Cleaner and receptionist
+<!-- highlight -->
 <!-- pictures: character cleaner, character receptionist -->
 
 ### Added
@@ -567,6 +575,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - Instead of only the bonuses, the pause screen lists all values of your character. Hover or tap to see where a value comes from, for example character, shop or gear. ([#95](https://github.com/enr-beck/cubicle-survivors/pull/95))
 
 ## [0.1.95] - 2026-12-26 19:31 UTC - Underground car park
+<!-- highlight -->
 <!-- pictures: place carpark, boss companycar -->
 
 ### Added
@@ -693,6 +702,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - The README shows whether the latest CI run passed (for development). ([#81](https://github.com/enr-beck/cubicle-survivors/pull/81))
 
 ## [0.1.81] - 2026-12-26 13:47 UTC - Boss marathon
+<!-- highlight -->
 
 ### Added
 - Boss marathon: all twelve bosses one after the other, each on its own floor. It opens with the first win in the open-plan office, and the start screen has a button for it. ([#78](https://github.com/enr-beck/cubicle-survivors/pull/78))
