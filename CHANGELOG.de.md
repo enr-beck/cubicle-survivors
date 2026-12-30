@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.183] - 2026-12-30 20:54 UTC - Kein Browsermenü bei Rechtsklick
+
+### Geändert
+- Ein Rechtsklick im Spiel oder langes Drücken auf dem Handy öffnet nicht mehr das Menü des Browsers. In Textfeldern öffnet es sich weiterhin, zum Einfügen und Kopieren.
+
 ## [0.1.182] - 2026-12-30 20:33 UTC - Bilder auf den Pfeilen
 
 ### Geändert

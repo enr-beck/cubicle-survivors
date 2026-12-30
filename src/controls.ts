@@ -105,6 +105,10 @@ addEventListener('blur', () => {
   for (const k in keys) keys[k] = false;
   game.stick = null;
 });
+/* No browser menu on right click or long press, except where text is pasted or copied */
+addEventListener('contextmenu', (e) => {
+  if (!(e.target as Partial<Element>).closest?.('input, textarea, #imprint p')) e.preventDefault();
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.state === 'play' && !game.bot) toggle();
 });

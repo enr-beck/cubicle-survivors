@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.183] - 2026-12-30 20:54 UTC - No browser menu on right click
+
+### Changed
+- A right click in the game, or a long press on the phone, no longer opens the menu of the browser. It still opens in text fields, for pasting and copying. ([#192](https://github.com/enr-beck/cubicle-survivors/pull/192))
+
 ## [0.1.182] - 2026-12-30 20:33 UTC - Pictures on the arrows
 
 ### Changed
