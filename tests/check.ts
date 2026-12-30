@@ -2317,13 +2317,15 @@ const CHECKS = {
     /* picking a card is enough, the run does not have to be won */
     const p = startAs('janitor');
     p.mh = ACHIEVEMENTS.indestructible.value! - 1;
-    for (let i = 0; !test.deal.some((o) => o.k === 'thickskin'); i++) {
+    /* the offers of an earlier check are still there, so only those of an open selection count */
+    const offered = () => test.s.state === 'level' && test.deal.some((o) => o.k === 'thickskin');
+    for (let i = 0; !offered(); i++) {
       assert(i < 500);
       p.w = { chair: 1 };
       p.p = { thickskin: 4 };
       p.xp = p.need;
       step();
-      if (!test.deal.some((o) => o.k === 'thickskin')) test.decline();
+      if (!offered()) test.decline();
     }
     assert(!test.S.achievements.includes('indestructible'));
     test.choose(test.deal.findIndex((o) => o.k === 'thickskin'));
