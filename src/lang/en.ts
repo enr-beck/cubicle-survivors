@@ -532,6 +532,7 @@ const en: Texts = {
       frugal: 'Minimalist',
       unshaken: 'Works well under pressure',
       fixture: 'Regular',
+      versatile: 'Can do it all',
     },
     /* on the shelf of the start screen */
     mementos: (n, all) => 'Mementos: ' + n + ' of ' + all,
@@ -1788,6 +1789,20 @@ ${r.points} points on attempt ${r.attempt}`,
     dailyregular: { name: 'Regular', text: 'Play the daily shift on 7 different days.' },
     ambitious: { name: 'Target reached', text: 'Hit a performance target with the highest stake.' },
     overtime: { name: 'Time in lieu', text: 'Hold out for 5 hours of overtime after a win.' },
+    speedy: { name: 'Quick getaway', text: 'Reach 175% speed in one run.' },
+    doubled: { name: 'Double impact', text: 'Reach 200% damage in one run.' },
+    softspot: { name: 'Sore spot', text: 'Reach a 45% chance of critical hits in one run.' },
+    indestructible: { name: 'Indestructible', text: 'Reach 250 health in one run.' },
+    selfhealing: { name: 'Self-healing', text: 'Reach 3 healing per second in one run.' },
+    hoarder: { name: 'All mine', text: 'Reach 350% pickup range in one run.' },
+    piecework: {
+      name: 'Piecework',
+      text: 'Get the recharge time of your weapons down to 55% or less in one run.',
+    },
+    allrounder: {
+      name: 'Jack of all trades',
+      text: 'Reach 3 of these 7 high values in the same run.',
+    },
   },
 };
 export default en;

@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.174] - 2026-12-30 00:35 UTC - Achievements for high values
+
+### Added
+- Seven achievements for getting a value high enough in one run: speed, damage, critical hits, health, healing, pickup range and the recharge time of your weapons. They count right away, even if you lose afterwards. ([#178](https://github.com/enr-beck/cubicle-survivors/pull/178))
+- “Jack of all trades” needs three of them in the same run and brings the title “Can do it all”. ([#178](https://github.com/enr-beck/cubicle-survivors/pull/178))
+
 ## [0.1.173] - 2026-12-30 00:22 UTC - Four more endless bonuses
 
 ### Added

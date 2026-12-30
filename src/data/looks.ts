@@ -64,6 +64,7 @@ const looks = {
     frugal: { by: 'minimalist' },
     unshaken: { by: 'resilient' },
     fixture: { by: 'dailyregular' },
+    versatile: { by: 'allrounder' },
   },
 } satisfies Record<string, Record<string, Look>>;
 export const LOOKS: { [K in keyof typeof looks]: Record<keyof (typeof looks)[K], Look> } = looks;

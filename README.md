@@ -55,7 +55,7 @@ Controls:
 - Outfits and floor coverings to buy, only for looks. Some only come with achievements, such as trophies of defeated bosses
 - Companions from achievements that walk along, for example the office cat
 - Other seats for the dodge roll and golden starting weapons, also from achievements
-- Mementos of twelve bosses on a shelf on the start screen, and eight titles from achievements for the staff badge
+- Mementos of twelve bosses on a shelf on the start screen, and nine titles from achievements for the staff badge
 - Ten stress levels per floor, each raises the damage and health of the enemies by the same amount and brings more pay, a few also two bosses at once, elite enemies, rings of letters or more waves
 - Five workdays: Monday and the end of quarter unlock one after the other, Casual Friday with only two weapons and the open day with twice as many enemies come with achievements
 - Performance target: stake money on a target before the workday and get double back

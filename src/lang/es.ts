@@ -559,6 +559,7 @@ const es: Texts = {
       frugal: 'Minimalista',
       unshaken: 'A prueba de estrés',
       fixture: 'De la casa',
+      versatile: 'Todo en uno',
     },
     /* on the shelf of the start screen */
     mementos: (n, all) => 'Recuerdos: ' + n + ' de ' + all,
@@ -1881,6 +1882,26 @@ ${r.points} puntos en el intento ${r.attempt}`,
     dailyregular: { name: 'Cliente habitual', text: 'Juega el turno diario en 7 días distintos.' },
     ambitious: { name: 'Objetivo cumplido', text: 'Cumple un objetivo con la apuesta más alta.' },
     overtime: { name: 'Bolsa de horas', text: 'Aguanta 5 horas extra después de ganar.' },
+    speedy: { name: 'Salida exprés', text: 'Alcanza un 175 % de velocidad en una partida.' },
+    doubled: { name: 'Doble efecto', text: 'Alcanza un 200 % de daño en una partida.' },
+    softspot: {
+      name: 'Punto débil',
+      text: 'Alcanza un 45 % de probabilidad de golpe crítico en una partida.',
+    },
+    indestructible: { name: 'Indestructible', text: 'Alcanza 250 de vida en una partida.' },
+    selfhealing: {
+      name: 'Autocuración',
+      text: 'Alcanza 3 de curación por segundo en una partida.',
+    },
+    hoarder: { name: 'Todo mío', text: 'Alcanza un 350 % de alcance de recogida en una partida.' },
+    piecework: {
+      name: 'A destajo',
+      text: 'Reduce la recarga de las armas al 55 % o menos en una partida.',
+    },
+    allrounder: {
+      name: 'Todo en uno',
+      text: 'Alcanza 3 de estos 7 valores altos en la misma partida.',
+    },
   },
 };
 export default es;

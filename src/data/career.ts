@@ -3,6 +3,7 @@ import type { Achievement, AchievementValues, Character, CharacterId, Upgrade } 
 
 /* w: unlocks this weapon, g: reward, about half as much if the achievement also brings something from src/data/looks.ts or a workday, see requires in DAY_TYPES (needs a picture in src/graphics/badges.ts), after: only counts once this achievement is done,
    stress: earned by winning at this stress level or a higher one,
+   stat and value: earned when this value of the pause screen gets this high, or this low if less is better,
    boss: earned by defeating this boss. The final bosses count through achievement in PLACES instead. */
 const achievements = {
   noon: { w: 'laser' },
@@ -74,6 +75,15 @@ const achievements = {
   dailyregular: { g: 100 },
   ambitious: { g: 125 },
   overtime: { g: 100 },
+  /* high values in one run, see checkValues in src/game/milestones.ts */
+  speedy: { g: 150, stat: 'v', value: 175 },
+  doubled: { g: 100, stat: 'dmg', value: 200 },
+  softspot: { g: 150, stat: 'crit', value: 45 },
+  indestructible: { g: 100, stat: 'hp', value: 250 },
+  selfhealing: { g: 100, stat: 'regen', value: 3 },
+  hoarder: { g: 100, stat: 'mag', value: 350 },
+  piecework: { g: 150, stat: 'cd', value: 55 },
+  allrounder: { g: 300 },
 } as const satisfies Record<string, AchievementValues>;
 export const ACHIEVEMENTS: Record<keyof typeof achievements, Achievement> = achievements;
 /* "By the skin of your teeth": at most this much health left when the final boss falls */
@@ -82,6 +92,8 @@ export const CLOSE_CALL = 10;
 export const DAILY_SHIFTS = 7;
 /* "Time in lieu": hours of overtime after the win, one hour is one minute of play */
 export const OVERTIME = 5;
+/* "Jack of all trades": this many of the achievements with a stat at the same time */
+export const HIGH_VALUES = 3;
 /* hp: health, v: speed, mag: pickup range, cd: recharge time, dmg: damage,
    xp: experience, crit: chance of critical hits and critDmg: their damage, both in percentage points, range: reach, push: knockback, pay: pay, regen: healing per second, rolls: additional reshuffles, vetoes: additional dismissals,
    weapons and gear: slots for weapons and gear if they differ from SLOTS.
