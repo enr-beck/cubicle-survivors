@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.176] - 2026-12-30 17:34 UTC - Achievement for the calls of the boss
+
+### Added
+- “Yes, boss!” for accepting all three calls from the boss in one run and surviving the workday. The requests themselves may go wrong. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+
 ## [0.1.175] - 2026-12-30 16:00 UTC - The boss is calling
 <!-- highlight -->
 <!-- pictures: boss manager -->

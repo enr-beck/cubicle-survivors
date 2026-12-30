@@ -1100,6 +1100,8 @@ export interface Game {
   calls: { k: RequestId; t: number; last: number }[];
   request: CurrentRequest | null;
   tips: number;
+  /* requests of the boss accepted in this run */
+  accepted: number;
   bonus: number;
   paid: number;
   saved: number;
