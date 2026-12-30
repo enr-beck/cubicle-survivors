@@ -55,6 +55,8 @@ export function reset(d?: Shift | null, mode?: Mode) {
   game.seen = {};
   game.lastSpawn = {};
   game.msgQ = [];
+  game.quipNext = 0;
+  game.quipLow = false;
   game.evT = 70;
   game.findCount = 0;
   game.fallen = [];

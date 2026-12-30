@@ -39,6 +39,7 @@ import { say, earn } from './messages.ts';
 import { bossRole } from './schedule.ts';
 import { baseHealth, recordDefeat } from './defeated.ts';
 import { finalBossDefeated } from './milestones.ts';
+import { quip } from './quips.ts';
 import { flare, shatter, SLOW } from './debris.ts';
 import { finish } from '../ui/result.ts';
 import type { Foe, FoeId, WeaponId } from '../types.ts';
@@ -195,6 +196,7 @@ export function enterBoss(k: FoeId) {
   sfx('boss');
   game.shake = 8;
   flare('boss', game.boss.x, game.boss.y, 2.6);
+  quip('boss');
   game.slowT = SLOW.last;
 }
 
@@ -422,6 +424,8 @@ function die(e: Foe) {
     if (game.swap?.by === e) game.swap = null;
     const wins = role === 'manager' && !game.won && !game.marathon;
     if (role === 'manager') finalBossDefeated(e, wins);
+    /* another one from a stress level may be left */
+    if (!wins && !game.boss) quip('beaten');
     if (wins) {
       game.won = true;
       game.winT = 1.1;

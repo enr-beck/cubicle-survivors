@@ -153,6 +153,12 @@ export const game: Game = {
   msgQ: [],
   ev: null,
   cake: null,
+  /* Line of the character, the last one per occasion, from when on the next one may come and whether the last one about low health still counts,
+     see src/game/quips.ts */
+  quip: null,
+  quipLast: {},
+  quipNext: 0,
+  quipLow: false,
   /* Find spot, how many there have been today, bosses just defeated, those that have already left something and
      what was collected in this run, see src/game/materials.ts */
   find: null,
@@ -286,6 +292,7 @@ export function clearRoom() {
     'request',
     'companion',
     'lounge',
+    'quip',
   ] as const)
     game[k] = null;
 }

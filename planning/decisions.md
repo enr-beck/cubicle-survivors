@@ -1108,6 +1108,15 @@ Enrico picked the first five from nineteen suggestions by Claude (2026-12-30), t
 
   Without the office clerk that is 68 and 79 of 160 (43 and 49%), so a small advantage at most. No single difference is certain. People will probably choose better moments than the bot.
 
+## Quips of the characters
+Enrico wanted the characters to make a funny remark now and then, for example when they have achieved something (2026-12-30), and several different lines per occasion. Occasions, lines and numbers are by Claude.
+
+- **Six occasions:** a boss appears, a boss is defeated, a weapon is promoted, health drops below 30%, the player reaches the birthday cake, and the workday is won. All 20 characters have three lines for each, 360 per language, the same one never comes twice in a row.
+- **Rare on purpose:** at most one a minute and not every time, chances in `QUIPS` in `src/data/quips.ts`. Low health counts again only after recovering to half.
+- **After a win** the line is on the screen with the result, every time. The result appears a second after the last boss, a bubble would be gone too quickly.
+- **Never in the way:** the bubble gives way to signs above the head that matter for the fight and waits until the seal of a promotion is gone.
+- **Only for show:** nothing in the rules depends on it, and it can be switched off in the settings.
+
 ## Requests of the boss
 Enrico picked them from five suggestions (2026-12-30), the details are assumptions by Claude. Values are in `src/data/requests.ts`.
 

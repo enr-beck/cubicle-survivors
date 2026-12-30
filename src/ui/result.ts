@@ -7,6 +7,7 @@ import { dailyPoints } from '../game/points.js';
 import { dailyShift, shiftDate } from '../game/shift.ts';
 import { PAYOUT } from '../data/goals.ts';
 import { WEAP } from '../data/weapons.ts';
+import { settings } from '../settings.ts';
 import { PLACES, DAY_TYPES, REGULAR_DAYS, WEEK } from '../data/days.ts';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.ts';
 import { dayFrom, stored, save, S } from '../save.ts';
@@ -14,6 +15,7 @@ import { sfx } from '../sound.ts';
 import { unusedPay, shop, game } from '../state.ts';
 import { earn } from '../game/messages.ts';
 import { checkEnd, checkWin } from '../game/milestones.ts';
+import { nextLine } from '../game/quips.ts';
 import { settleGoal } from '../game/goals.ts';
 import { maxStress, raiseStress } from '../game/stress.ts';
 import { wage } from '../game/pay.ts';
@@ -166,6 +168,8 @@ export function finish(win: boolean) {
   const t = texts.result;
   $('eh').textContent = result.heading;
   $('ep').textContent = result.text + newDays();
+  $('quote').hidden = !win || !settings.quips;
+  $('quote').textContent = t.quote(texts.quips[game.p.k].win[nextLine('win')]!);
   $('es').innerHTML = [
     [t.pay, '+' + euro(plus)],
     ...(win && game.saved ? [[t.unused, '+' + euro(game.saved)]] : []),

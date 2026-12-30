@@ -48,6 +48,7 @@ const fr: Texts = {
     effectsFull: 'Complets',
     effectsHint: 'Réduits : sans lumières, halos ni ralenti. Utile si le jeu saccade.',
     shake: 'Tremblement de l’écran',
+    quips: 'Répliques des personnages',
     copyResult: 'Copier le résultat',
     shareLabel: 'Résultat à partager',
     languageLabel: 'Langue',
@@ -822,6 +823,7 @@ const fr: Texts = {
     },
   },
   result: {
+    quote: (line) => `«\u00a0${line}\u00a0»`,
     forgotCard: 'Badge oublié, faire des heures sup',
     won: 'Enfin la fin de journée !',
     lostLate: 'Burn-out après l’heure',
@@ -1684,6 +1686,530 @@ ${r.points} points, tentative ${r.attempt}`,
     retiree: {
       name: 'Retraité',
       text: 'Commence avec la machine à écrire. À la retraite depuis trois ans, il vient quand même tous les jours.',
+    },
+  },
+  /* What the characters say when a boss appears or is defeated, a weapon is promoted, their health runs low, they
+     find cake and after a win, one of them at random */
+  quips: {
+    hero: {
+      boss: [
+        'C’était prévu dans mon agenda ?',
+        'Vous n’êtes pas à l’ordre du jour.',
+        'Un instant, je prends le classeur.',
+      ],
+      beaten: ['Je réglerai ça par e-mail.', 'Dossier clos.', 'À classer, merci.'],
+      promoted: [
+        'Il y a sûrement un formulaire pour ça.',
+        'Me voilà presque important.',
+        'Il faut une deuxième signature.',
+      ],
+      low: [
+        'Je prendrais bien ma pause.',
+        'Il faut déclarer cet accident.',
+        'Il me faut un arrêt de travail.',
+      ],
+      cake: [
+        'Du gâteau ? Je le note dans l’agenda.',
+        'Juste une petite part. Ou trois.',
+        'Bon appétit !',
+      ],
+      win: [
+        'Pile à l’heure. Comme au contrat.',
+        'Ordi éteint, cerveau aussi.',
+        'Le reste attendra lundi.',
+      ],
+    },
+    intern: {
+      boss: [
+        'Je le photocopie aussi ?',
+        'Vous débutez aussi ?',
+        'Je vous ai vu dans l’organigramme !',
+      ],
+      beaten: [
+        'Ce sera dans mon rapport de stage ?',
+        'J’ai bien fait, là ?',
+        'Ça, je le poste tout à l’heure.',
+      ],
+      promoted: ['Je peux le garder ?', 'Je le mets sur mon CV ?', 'Et dès mon premier mois !'],
+      low: [
+        'Ce n’était pas dans l’annonce.',
+        'Ça fait partie de la formation ?',
+        'Mon contrat court jusqu’en mars !',
+      ],
+      cake: [
+        'Enfin un salaire !',
+        'C’est moi qui l’ai rapporté ce matin !',
+        'Je peux en avoir aussi ?',
+      ],
+      win: [
+        'Je peux revenir demain ?',
+        'Alors, j’ai le poste ?',
+        'J’ai tellement appris aujourd’hui !',
+      ],
+    },
+    accountant: {
+      boss: [
+        'Vous n’êtes pas au budget.',
+        'Vous avez un justificatif ?',
+        'Vous m’avez l’air coûteux.',
+      ],
+      beaten: ['Amorti.', 'Compte soldé.', 'Et sans relance.'],
+      promoted: ['Ça, c’est déductible.', 'Voilà un bon investissement.', 'Rendement : excellent.'],
+      low: ['Je suis dans le rouge.', 'Mes réserves sont épuisées.', 'Le compte n’y est plus.'],
+      cake: [
+        'C’est un avantage en nature.',
+        'À imputer à la caisse café.',
+        'Un douzième chacun. Exactement.',
+      ],
+      win: [
+        'Le bilan du jour est positif.',
+        'La caisse est juste.',
+        'Clôture du jour, c’est fait.',
+      ],
+    },
+    barista: {
+      boss: [
+        'Sur place ou à emporter ?',
+        'Quel nom sur le gobelet ?',
+        'Vous, je vais vous passer au filtre.',
+      ],
+      beaten: ['C’était sûrement un déca.', 'Bien infusé.', 'Un boss, supplément mousse.'],
+      promoted: [
+        'Maintenant avec double dose.',
+        'Fraîchement torréfié !',
+        'C’est le grand format, maintenant.',
+      ],
+      low: [
+        'Il me faudrait un double, à moi aussi.',
+        'Il ne me reste que le marc.',
+        'Je suis sur le point de déborder.',
+      ],
+      cake: [
+        'Avec ça, un cappuccino.',
+        'Enfin quelque chose à tremper.',
+        'Un gâteau sans café ? Jamais.',
+      ],
+      win: [
+        'La machine est déjà nettoyée !',
+        'C’était la dernière tournée.',
+        'À demain, dès sept heures.',
+      ],
+    },
+    janitor: {
+      boss: [
+        'Qui l’a laissé entrer, celui-là ?',
+        'Attention, peinture fraîche !',
+        'Je vais chercher le gros marteau.',
+      ],
+      beaten: ['Voilà. Réparé.', 'Celui-là, c’est aux encombrants.', 'Comme neuf. Presque.'],
+      promoted: [
+        'Avec du scotch, ça tient toujours.',
+        'Je l’ai vissé moi-même.',
+        'Là, il y a de la pression.',
+      ],
+      low: ['Moi aussi, j’ai des fuites.', 'Je grince quand je marche.', 'Il me manque une vis.'],
+      cake: [
+        'Mais les miettes, c’est pour vous.',
+        'Pause casse-croûte !',
+        'Je le coupe à la scie.',
+      ],
+      win: [
+        'Bon, je ferme.',
+        'Qui est encore dedans y reste.',
+        'Et on ne touche pas au chauffage !',
+      ],
+    },
+    it: {
+      boss: [
+        'Vous avez ouvert un ticket ?',
+        'Vous avez essayé de redémarrer ?',
+        'Périphérique inconnu détecté.',
+      ],
+      beaten: ['Ticket fermé.', 'Processus terminé.', 'C’était l’utilisateur.'],
+      promoted: [
+        'Enfin une mise à jour utile.',
+        'Avec les droits d’administrateur.',
+        'Et sans redémarrage !',
+      ],
+      low: [
+        'Je redémarre, un instant.',
+        'Batterie à trois pour cent.',
+        'Merci de brancher le chargeur.',
+      ],
+      cake: [
+        'Cookies acceptés.',
+        'Gâteau trouvé. L’installer ?',
+        'Des miettes au clavier. Tant pis.',
+      ],
+      win: [
+        'Je me déconnecte.',
+        'Arrêt en cours. Ne pas déranger.',
+        'La sauvegarde tourne, moi je file.',
+      ],
+    },
+    lead: {
+      boss: [
+        'Il faut qu’on parle, vous et moi.',
+        'Vous n’avez pas lu mes slides ?',
+        'Soyez bref, j’ai des réunions.',
+      ],
+      beaten: [
+        'C’était mon idée depuis le début.',
+        'Ça ira dans ma présentation.',
+        'Belle équipe. Surtout moi.',
+      ],
+      promoted: [
+        'Une promotion ? La mienne, j’espère.',
+        'Je l’ai toujours soutenu.',
+        'Ça mérite une poignée de main.',
+      ],
+      low: [
+        'Je préfère déléguer.',
+        'Évitons de communiquer là-dessus.',
+        'Qui est responsable de ça ?',
+      ],
+      cake: [
+        'La première part, c’est pour le chef.',
+        'Je déclare le buffet ouvert.',
+        'Quelqu’un peut me le couper ?',
+      ],
+      win: [
+        'J’en ai fait, des choses, aujourd’hui.',
+        'J’ai énormément délégué aujourd’hui.',
+        'Envoyez-moi ça en une slide.',
+      ],
+    },
+    apprentice: {
+      boss: [
+        'C’est au programme, ça ?',
+        'On n’a pas encore vu ça en cours.',
+        'Je vais plutôt chercher mon tuteur.',
+      ],
+      beaten: ['C’est la pause, là ?', 'C’était au programme !', 'Trop facile.'],
+      promoted: [
+        'Et moi, je suis augmenté quand ?',
+        'Waouh, c’est trop fort !',
+        'Personne ne va me croire en classe.',
+      ],
+      low: ['J’ai cours, là. Promis.', 'Mais je viens de commencer !', 'Maman ?'],
+      cake: [
+        'C’est l’anniversaire de qui ?',
+        'Je prends le coin !',
+        'Pour ça, je fais des heures sup.',
+      ],
+      win: [
+        'Salut, je suis déjà loin !',
+        '17 heures pile. Allez, salut !',
+        'Je lâche mon stylo et je cours.',
+      ],
+    },
+    gardener: {
+      boss: [
+        'Je reconnais les mauvaises herbes.',
+        'Vous, il faut vous tailler.',
+        'Pas de nuisibles au bureau.',
+      ],
+      beaten: ['Ça fera un bon compost.', 'Arraché à la racine.', 'Lui, je ne le rempote pas.'],
+      promoted: ['Regarde comme tu as grandi !', 'Tout est dans l’engrais.', 'Là, ça fleurit !'],
+      low: ['Je commence à faner.', 'De l’eau, vite.', 'Je manque de lumière du jour.'],
+      cake: [
+        'À la rhubarbe, j’espère.',
+        'Il a bien levé, celui-là.',
+        'Les miettes, ça nourrit la terre.',
+      ],
+      win: [
+        'J’arrose vite fait et j’y vais.',
+        'Bonne nuit, mes petites plantes.',
+        'Mon jardin m’attend.',
+      ],
+    },
+    student: {
+      boss: [
+        'Ça tombe à l’examen ?',
+        'Je ne suis là que vingt heures !',
+        'La présence est obligatoire ?',
+      ],
+      beaten: ['Reçu !', 'Je veux des crédits pour ça.', 'Dix sur vingt, ça passe.'],
+      promoted: [
+        'Ça ira dans mon mémoire.',
+        'Mieux que n’importe quel exposé.',
+        'Ça compte comme stage.',
+      ],
+      low: [
+        'Pire que les partiels.',
+        'Il y a un rattrapage ?',
+        'J’enchaîne déjà deux nuits blanches.',
+      ],
+      cake: ['Le dîner est réglé.', 'Mieux que le resto U.', 'J’emporte le reste. Pour la coloc.'],
+      win: [
+        'Bon, le cours est fini aussi.',
+        'Plus que mon mémoire à finir.',
+        'Les vacances, j’arrive !',
+      ],
+    },
+    salesrep: {
+      boss: [
+        'Puis-je vous faire une offre ?',
+        'Ravi de vous rencontrer enfin !',
+        'Vous avez l’air d’un gros client.',
+      ],
+      beaten: ['Encore un contrat signé.', 'Merci de votre confiance.', 'Ni repris ni échangé.'],
+      promoted: [
+        'C’est notre modèle premium.',
+        'Aujourd’hui seulement, et chez moi !',
+        'J’en vends dix comme ça.',
+      ],
+      low: [
+        'Ma dernière offre : une trêve.',
+        'Je n’ai pas fait 300 km pour ça.',
+        'Je vous perds, ça ne capte pas.',
+      ],
+      cake: [
+        'Ça passe en note de frais ?',
+        'Chez le client, juste des biscuits.',
+        'Voilà comment on soigne un client.',
+      ],
+      win: [
+        'Je finirai depuis la voiture.',
+        'Fini. Et maintenant, les bouchons.',
+        'Mon objectif est atteint.',
+      ],
+    },
+    projectlead: {
+      boss: [
+        'Ce n’était pas dans le planning.',
+        'On a une réunion pour ça ?',
+        'Vous êtes un risque. Niveau rouge.',
+      ],
+      beaten: ['Jalon atteint.', 'D’à faire à terminé !', 'Celui-là, on le colle dans le vert.'],
+      promoted: [
+        'C’est maintenant la priorité zéro.',
+        'Et même avant l’échéance !',
+        'C’était le chemin critique.',
+      ],
+      low: ['État du projet : rouge foncé.', 'Mon budget fond.', 'Il faut réduire le périmètre.'],
+      cake: [
+        'Le gâteau est la priorité absolue.',
+        'Découpons le gâteau en sprints.',
+        'Enfin un résultat concret.',
+      ],
+      win: [
+        'Fini ! Demain, la phase deux.',
+        'Tout est affiché. Bonne soirée !',
+        'Bref bilan : toujours en vie.',
+      ],
+    },
+    technician: {
+      boss: [
+        'Il y a un courant d’air, là.',
+        'Qui a touché au thermostat ?',
+        'Vous allez manquer d’air.',
+      ],
+      beaten: [
+        'Ce n’était que du vent.',
+        'Autant en emporte le vent.',
+        'La pression est retombée.',
+      ],
+      promoted: [
+        'Le vent a tourné.',
+        'Pleine puissance à tous les étages !',
+        'Il faudra un plus gros fusible.',
+      ],
+      low: ['Je commence à manquer d’air.', 'Mon filtre est bouché.', 'Je suis en mode secours.'],
+      cake: [
+        'À conserver au frais.',
+        'Qui a soufflé les bougies ?',
+        'À 21 degrés, il est parfait.',
+      ],
+      win: [
+        'Chauffage coupé, je rentre.',
+        'Tout tourne. Moi, je rentre.',
+        '21 degrés. Et on n’y touche plus.',
+      ],
+    },
+    developer: {
+      boss: [
+        'Ce n’est pas un bug, c’est le boss.',
+        'Je peux le reproduire ?',
+        'Personne n’a documenté ça.',
+      ],
+      beaten: ['Bug corrigé.', 'Supprimé. Sans sauvegarde.', 'Tous les tests sont verts.'],
+      promoted: [
+        'La version 2.0 est sortie.',
+        'Ce n’était qu’une ligne de code.',
+        'Refactorisation terminée.',
+      ],
+      low: [
+        'Sur ma machine, je suis en vie.',
+        'Plus de mémoire. Ni de patience.',
+        'Attention : vie presque null.',
+      ],
+      cake: [
+        'Enfin une fonction que tous veulent.',
+        'Le gâteau, mon format préféré.',
+        'Une pause pendant que ça compile.',
+      ],
+      win: [
+        'Commit, push, dodo.',
+        'Ça marche. On ne touche plus à rien.',
+        'Je corrigerai le reste demain.',
+      ],
+    },
+    designer: {
+      boss: [
+        'Ces couleurs, c’est non.',
+        'C’est du Comic Sans, ça ?',
+        'Qui a fait votre mise en page ?',
+      ],
+      beaten: ['Le blanc, c’est plus élégant.', 'Détourage réussi.', 'Ctrl+X.'],
+      promoted: [
+        'On peut l’agrandir encore ?',
+        'Là, ça ressort bien !',
+        'Enfin en qualité d’impression.',
+      ],
+      low: [
+        'Je m’efface petit à petit.',
+        'Mes contours deviennent flous.',
+        'Mon opacité est à dix pour cent.',
+      ],
+      cake: [
+        'Le glaçage n’est pas centré.',
+        'Joli dégradé dans la crème.',
+        'La photo d’abord, on mange après.',
+      ],
+      win: [
+        'fin_de_journee_v3_vraiment_finale.',
+        'Calques masqués. Et moi aussi.',
+        'Le logo reste comme il est.',
+      ],
+    },
+    cleaner: {
+      boss: ['On s’essuie les pieds !', 'Je viens de laver, là !', 'Vous laissez des taches.'],
+      beaten: [
+        'Et sans laisser de traces.',
+        'Parti sans laisser de trace.',
+        'C’était une tache tenace.',
+      ],
+      promoted: [
+        'Là, ça brille.',
+        'Avec ça, j’atteins chaque recoin.',
+        'Deux fois plus propre, maintenant.',
+      ],
+      low: [
+        'Je suis à essorer.',
+        'Je suis à deux doigts de glisser.',
+        'Aujourd’hui, la tache, c’est moi.',
+      ],
+      cake: [
+        'Gare à qui fait des miettes.',
+        'Des assiettes pour tout le monde !',
+        'De la crème sur la moquette ? Gare !',
+      ],
+      win: [
+        'Et demain, tout sera sale.',
+        'Seau rangé, pieds en l’air.',
+        'Ça n’a jamais été aussi propre.',
+      ],
+    },
+    receptionist: {
+      boss: [
+        'Vous avez rendez-vous ?',
+        'Qui dois-je annoncer ?',
+        'Prenez un ticket, je vous prie.',
+      ],
+      beaten: [
+        'Je transmettrai.',
+        'Désolée, il a quitté les lieux.',
+        'Au revoir et bonne journée.',
+      ],
+      promoted: [
+        'Ça mérite un nouveau badge.',
+        'Félicitations, veuillez sonner !',
+        'Je préviens tout de suite en haut.',
+      ],
+      low: ['Je ne suis pas disponible.', 'Veuillez patienter en ligne.', 'Je vais raccrocher.'],
+      cake: ['On l’a déposé pour moi.', 'Posez-le ici. Merci !', 'Je signe pour la livraison.'],
+      win: [
+        'Nous sommes fermés.',
+        'Le répondeur prend le relais.',
+        'L’accueil rouvre à neuf heures.',
+      ],
+    },
+    doctor: {
+      boss: ['Au suivant !', 'Ouvrez grand la bouche.', 'Vous avez ça depuis longtemps ?'],
+      beaten: [
+        'Bon rétablissement !',
+        'Le patient est très calme, à présent.',
+        'Patientez dehors, je vous prie.',
+      ],
+      promoted: [
+        'Des effets secondaires sont possibles.',
+        'On augmente la dose.',
+        'Ça guérit presque tout seul.',
+      ],
+      low: [
+        'Je me mets vite en arrêt maladie.',
+        'Y a-t-il un médecin dans la salle ?',
+        'Mon pouls ne me plaît pas du tout.',
+      ],
+      cake: [
+        'Avis médical : encore une part.',
+        'Une part, trois fois par jour.',
+        'Du sucre ? Je ferme les yeux.',
+      ],
+      win: [
+        'Je me prescris du canapé.',
+        'Tous vivants. Bonne moyenne.',
+        'Les consultations sont terminées.',
+      ],
+    },
+    guard: {
+      boss: [
+        'Votre badge, s’il vous plaît.',
+        'Halte ! On ne passe pas.',
+        'Vous n’êtes pas sur ma liste.',
+      ],
+      beaten: ['Interdit de bâtiment.', 'Zone sécurisée.', 'Je vous raccompagne à la sortie.'],
+      promoted: [
+        'Je le note dans la main courante.',
+        'Plus personne n’osera entrer.',
+        'Maintenant, je vois tout.',
+      ],
+      low: ['J’ai besoin de renforts !', 'Alerte rouge !', 'Pour ça, il y a des chiens.'],
+      cake: [
+        'Ce gâteau est confisqué.',
+        'Pâtisserie suspecte repérée.',
+        'Je dois l’inspecter. À fond.',
+      ],
+      win: ['Bon, j’éteins la lumière.', 'Rien à signaler.', 'Porte fermée, service terminé.'],
+    },
+    retiree: {
+      boss: [
+        'Vous, c’est moi qui vous ai formé.',
+        'Ce n’est pas comme ça qu’on fait.',
+        'Avant, les boss avaient des manières.',
+      ],
+      beaten: [
+        'Avant, on faisait ça au petit-déj.',
+        'Lui, je l’ai déjà battu en 1987.',
+        'Ça ne s’oublie pas.',
+      ],
+      promoted: [
+        'C’est reparti pour quarante ans.',
+        'Avant, c’était en métal.',
+        'Et tout ça sans Internet.',
+      ],
+      low: ['Je n’ai pas pris ma retraite pour ça.', 'Mon dos !', 'J’aurais dû me mettre au golf.'],
+      cake: [
+        'J’ai eu le même à mon pot de départ.',
+        'Avant, il y avait plus de crème.',
+        'Une part ici, une pour la maison.',
+      ],
+      win: [
+        'Bon, à demain !',
+        'Juste à temps pour le journal.',
+        'Personne ne m’a jamais viré d’ici.',
+      ],
     },
   },
   /* Special abilities. n: seconds */

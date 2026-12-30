@@ -32,6 +32,7 @@ function refresh() {
   press('camera', settings.camera);
   press('effects', effectLevel());
   press('shake', shaking() ? 'on' : 'off');
+  press('quips', settings.quips ? 'on' : 'off');
 }
 
 export const toggleSound = () => {
@@ -76,6 +77,10 @@ const actions: Record<string, (value: string) => void> = {
   },
   effects: (value) => changeSetting('effects', value as EffectLevel),
   shake: (value) => changeSetting('shake', value === 'on'),
+  quips: (value) => {
+    changeSetting('quips', value === 'on');
+    game.quip = null;
+  },
 };
 for (const k of ['music', 'sounds'] as const)
   actions[k] = (value) => {

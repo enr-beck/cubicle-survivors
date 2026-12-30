@@ -65,10 +65,11 @@ Controls:
 - Daylight that follows the clock, from the morning sun through the windows to dusk
 - Arrows at the edge of the picture for bosses and fast enemies you cannot see yet
 - Taking the save to another device with a code, also into the app on an iPhone, which has a save of its own
-- Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
+- Settings for volume, language, full screen, resolution, camera, effects, screen shake and character quips, also from the pause menu
 - 36 music tracks: five per floor, shuffled anew in every run, and one for the credits
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, a micromanager under whose gaze weapons reload more slowly, and a tax auditor who can only be hit from behind
 - Random events, bosses and achievements
+- Every character comments on special moments now and then, from a boss arriving to cake, with lines of their own
 - Requests of the boss: up to three times a day the phone rings, and you accept or refuse, for example twice as many enemies for a minute in return for an extra sticky note
 - Exact values when levelling up, for example "+40% damage"
 - Sidebar with all current bonuses when picking, with an explanation of every weapon and piece of gear
