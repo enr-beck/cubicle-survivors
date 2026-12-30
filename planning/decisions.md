@@ -583,7 +583,10 @@ Eight achievements for getting a value of the pause screen high enough in one ru
 
 - **When they count:** right after picking a card, because nothing else changes these values during a run. The run does not have to be won.
 - **Everywhere:** on every floor and workday, in the daily shift and in the marathon.
-- **Measured on 2026-12-30** with 128 runs of the smart bot in the open-plan office, before the four newer small bonuses. Without purchases it reached none of the limits in 24 runs. With all purchases, and picking the matching gear first, the matching character got there in at least 9 of 10 runs: apprentice, team lead, project lead, janitor, barista and working student. The clerk reached the pickup range in 5 of 12 runs when going for the magnet. Three at once never happened, at most two did. Intern, security guard, receptionist and IT colleague are only calculated.
+- **Measured on 2026-12-30** with the smart bot in the open-plan office. It picked the matching gear first where a character is named.
+  - Before the four newer small bonuses, 128 runs: without purchases none of the limits in 24 runs. With all purchases, apprentice, team lead, project lead, janitor, barista and working student got to their limit in at least 9 of 10 runs each. Three at once never happened.
+  - With them, 90 runs: still none in 10 runs without purchases. With all purchases, project lead, security guard, intern and receptionist got there in 7 of 7 runs, working student and IT colleague in 6 of 7. The clerk now gets to the critical hits (2 of 28 runs) and the recharge time (1 of 28) too, with clovers and energy bars. Three at once worked in 4 runs, 3 of them out of 10 with the team lead going for tie pin, fruit and magnet.
+- **Limits stayed as they were** after the second measurement. New bonuses on these values make them easier, so measure again then.
 
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.ts`.

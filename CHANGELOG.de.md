@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.174] - 2026-12-30 00:35 UTC - Erfolge für hohe Werte
+
+### Neu
+- Sieben Erfolge dafür, einen Wert in einer Runde hoch genug zu bringen: Geschwindigkeit, Schaden, kritische Treffer, Leben, Heilung, Sammelweite und Ladezeit der Waffen. Sie zählen sofort, auch wenn du danach verlierst.
+- „Eierlegende Wollmilchsau“ verlangt drei davon in derselben Runde und bringt den Titel „Kann einfach alles“.
+
 ## [0.1.173] - 2026-12-30 00:22 UTC - Vier weitere endlose Boni
 
 ### Neu
