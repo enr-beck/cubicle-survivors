@@ -119,7 +119,7 @@ import { RING_HALF, ringGaps } from '../game/overload.ts';
 import { isDazzling, mugReach } from '../game/specials.ts';
 import { texts } from '../i18n.ts';
 import { S } from '../save.ts';
-import { game, outsideRun, rangeFactor } from '../state.ts';
+import { clockTime, game, outsideRun, rangeFactor } from '../state.ts';
 import {
   BAY,
   BELT,
@@ -2864,7 +2864,7 @@ export function draw(t: number) {
       for (const w of [0.15, 0.5, 0.85])
         light(q.x1 + (q.x2 - q.x1) * w, q.y1 + (q.y2 - q.y1) * w, 70, '#6fd0ff', 0.4);
   /* Daylight */
-  const tint = simpleTint(game.T);
+  const tint = simpleTint(clockTime());
   if (!drawLight(a, b, t) && tint) {
     g.fillStyle = tint;
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);

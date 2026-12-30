@@ -16,6 +16,7 @@ import { closePacking } from './ui/packing.ts';
 import { closeSettings, toggleSound } from './ui/settings.ts';
 import { closeTransfer } from './ui/transfer.ts';
 import { keys } from './input.ts';
+import type { Screen } from './types.ts';
 
 export const toggle = () => {
   if (game.state === 'play') {
@@ -34,6 +35,12 @@ export const back = () => {
   else if (outsideRun()) show('title');
   else toggle();
 };
+/* Where the arrow keys go from one choice to the next */
+const CHOICES: Partial<Record<Screen, string>> = {
+  level: 'cards',
+  call: 'answers',
+  evening: 'nextFloors',
+};
 /* Space bar still held down from the dodge roll */
 let rollKey = false;
 addEventListener('keydown', (e) => {
@@ -45,7 +52,7 @@ addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (/^Arrow|Space/.test(e.code) && game.state === 'play') e.preventDefault();
   if (e.repeat) {
-    if (game.state === 'level' || game.state === 'call') e.preventDefault();
+    if (['level', 'call', 'evening'].includes(game.state)) e.preventDefault();
     return;
   }
   if (game.state === 'credits') {
@@ -67,19 +74,18 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') back();
   if (e.code === 'KeyP') toggle();
   if (e.code === 'KeyM') toggleSound();
-  if (game.state === 'level' || game.state === 'call') {
-    const calling = game.state === 'call',
-      n = +e.key;
-    if (calling && (n === 1 || n === 2)) reply(n === 1);
-    else if (!calling && n > 0 && n < 5) choose(n - 1);
+  const list = CHOICES[game.state];
+  if (list) {
+    const n = +e.key;
+    if (game.state === 'call' && (n === 1 || n === 2)) reply(n === 1);
+    else if (game.state === 'level' && n > 0 && n < 5) choose(n - 1);
+    else if (game.state === 'evening' && n > 0) $(list).querySelectorAll('button')[n - 1]?.click();
     const s = { ArrowLeft: -1, ArrowUp: -1, KeyA: -1, ArrowRight: 1, ArrowDown: 1, KeyD: 1 }[
       e.code
     ];
     if (s) {
       e.preventDefault();
-      const b = ([...$(calling ? 'answers' : 'cards').children] as HTMLButtonElement[]).filter(
-          (o) => !o.disabled,
-        ),
+      const b = ([...$(list).children] as HTMLButtonElement[]).filter((o) => !o.disabled),
         i = b.indexOf(document.activeElement as HTMLButtonElement);
       b[(i + s + b.length) % b.length]!.focus();
     }
@@ -132,7 +138,7 @@ $('start').onclick = $('start2').onclick = () => {
 };
 $('again').onclick = () => {
   audio();
-  reset(game.dailyRun, !!game.marathon);
+  reset(game.dailyRun, game.marathon ? 'marathon' : game.week ? 'week' : undefined);
 };
 $('resume').onclick = () => show('play');
 $('quit').onclick = () => finish(false);

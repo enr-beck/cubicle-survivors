@@ -870,6 +870,17 @@ export const BADGES: Partial<Record<AchievementId, Paint>> = {
       '#ffd94a',
     );
   },
+  /* Calendar with five days ticked off and a star for the weekend */
+  week: (c) => {
+    box(c, -25, -46, 50, 40, 4, '#fff');
+    box(c, -25, -46, 50, 11, 4, '#d93833');
+    for (let i = 0; i < 5; i++) {
+      const x = -20 + (i % 3) * 15,
+        y = -31 + Math.floor(i / 3) * 12;
+      box(c, x, y, 10, 9, 1.5, '#8ccf8a');
+    }
+    star(c, 15, -14, 8);
+  },
   /* Office chair that must not roll */
   noroll: (c) => {
     line(

@@ -128,6 +128,9 @@ const de = {
     marathon: 'Boss-Marathon',
     marathonIntro:
       'Neunundzwanzig Bosse, einer nach dem anderen, und sonst niemand. Der Aufzug bringt dich von Stockwerk zu Stockwerk. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
+    week: 'Arbeitswoche',
+    weekIntro:
+      'Fünf kurze Tage von Montag bis Freitag am Stück. Waffen, Level und Gesundheit nimmst du mit, und um 17:00 Uhr kommt jedes Mal ein Boss. Danach wählst du das Stockwerk für den nächsten Tag. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
     ranking: 'Rangliste',
     rankingHint:
       'Wähle einen Namen, dann zählt jede tägliche Schicht, die du ab jetzt antrittst. Dein Name und dein bestes Ergebnis des Tages sind für alle sichtbar.',
@@ -737,6 +740,35 @@ const de = {
     noBest: 'noch keiner',
     all: (time: string) => 'alle in ' + time,
     start: 'Marathon starten',
+  },
+  /* Work week */
+  week: {
+    days: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'],
+    short: ['Mo', 'Di', 'Mi', 'Do', 'Fr'],
+    begins: (day: string, place: string) => day + ', 09:00 Uhr. Heute: ' + place + '.',
+    boss: '17:00 Uhr. Fast geschafft, aber da will noch jemand was.',
+    done: (day: string) => day + ' geschafft!',
+    evening: (pay: string, health: string, day: string) =>
+      'Verdient hast du bisher ' +
+      pay +
+      ', deine Gesundheit steht bei ' +
+      health +
+      '. Wo arbeitest du am ' +
+      day +
+      '?',
+    at: (boss: string) => '17:00 Uhr: ' + boss,
+    won: 'Schönes Wochenende!',
+    wonText: 'Fünf Tage, fünf Bosse. Bis Montag erreicht dich niemand mehr.',
+    lost: (day: string) => 'Burnout am ' + day,
+    record: 'Neue persönliche Bestleistung!',
+    survived: 'Überstandene Tage',
+    progress: (n: number, max: number) => n + ' von ' + max,
+    result: (days: string, pay: string) => days + ' Tagen, ' + pay,
+    route: 'Einsatzorte',
+    first: 'Start am Montag',
+    best: 'Deine beste Woche',
+    noBest: 'noch keine',
+    start: 'Woche starten',
   },
   credits: {
     starring: 'In der Hauptrolle',
@@ -1897,6 +1929,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     marathon: {
       name: 'Kahlschlag in der Führung',
       text: 'Besiege im Boss-Marathon alle neunundzwanzig Bosse.',
+    },
+    week: {
+      name: 'Hoch die Hände',
+      text: 'Überstehe eine ganze Arbeitswoche.',
     },
     noroll: {
       name: 'Nicht mit mir',

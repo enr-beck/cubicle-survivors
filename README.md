@@ -77,6 +77,7 @@ Controls:
 - Progress per character on the cards in the HR office: highest stress level won, workdays survived and weapon tier. The cards of the floors show the stress level unlocked there
 - Large portraits of the characters in the HR office, also in the bought outfit and more and more stressed the higher the stress level won with them, and of each boss when it appears
 - Progress bar that shows when the bosses appear
+- Work week: five short days in a row with weapons, level and health carried over. After each day you choose the floor for the next one
 - Boss marathon: all twenty-nine bosses one after the other, each on its own floor
 - Daily shift with the same conditions for everyone and a result to copy
 

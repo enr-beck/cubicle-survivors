@@ -1,6 +1,6 @@
 /* State of the current run and values calculated from it. */
 import { random, ceil, min } from './util.ts';
-import { DAY_TYPES, MARATHON, PLACES, STRESS, STRESS_PAY, STRESS_RISE } from './data/days.ts';
+import { DAY_TYPES, MARATHON, PLACES, STRESS, STRESS_PAY, STRESS_RISE, WEEK } from './data/days.ts';
 import { CHARACTERS, SLOTS, UPGRADES, LOW_HEALTH, EXTRA_CARD, UNUSED_PAY } from './data/career.ts';
 import { REQUESTS } from './data/requests.ts';
 import { EXTRAS, PASS, GEAR_TOP } from './data/weapons.ts';
@@ -12,6 +12,7 @@ import type {
   Game,
   GearField,
   GearId,
+  PlaceId,
   RequestValues,
   StressLevel,
   UpgradeId,
@@ -182,6 +183,8 @@ export const game: Game = {
   dailyRun: null,
   /* Boss marathon, see src/game/marathon.ts: bosses beaten and seconds until the next one, otherwise null */
   marathon: null,
+  /* Work week, see src/game/week.ts: which day it is and what has happened so far, otherwise null */
+  week: null,
   /* active performance target, see src/game/goals.ts */
   goal: null,
   offerCount: 0,
@@ -273,6 +276,29 @@ export function clearRoom() {
   ] as const)
     game[k] = null;
 }
+/* Takes the player to another floor in the middle of a run */
+export function changeFloor(place: PlaceId) {
+  clearRoom();
+  game.place = place;
+  Object.assign(game.p, {
+    x: 0,
+    y: 0,
+    roll: null,
+    rollStart: false,
+    door: null,
+    slow: 0,
+    clamped: 0,
+    tied: 0,
+    hooked: null,
+    watched: 0,
+  });
+}
+/* Seconds since the current day began */
+export const dayTime = () => game.T - (game.week?.from ?? 0);
+/* What the clock shows, as seconds of a normal workday. The days of the work week are shorter. */
+export const clockTime = () => (game.week ? (dayTime() / WEEK.length) * 480 : game.T);
+/* How far into a normal workday the enemies are. The later, the more and the tougher they are. */
+export const workTime = () => (game.week ? WEEK.days[game.week.day]!.from : 0) + dayTime();
 /* Start screen and everything that opens from there. The title picture lies behind it. */
 export function outsideRun() {
   let { state } = game;
@@ -289,6 +315,7 @@ export function outsideRun() {
     'packing',
     'daily',
     'marathon',
+    'week',
   ].includes(state);
 }
 export const pl = (k: GearId) => game.p.p[k] || 0;
@@ -356,6 +383,7 @@ export const payRate = () =>
   game.day.money *
   /* in the marathon you visit every floor, so it has a factor of its own */
   (game.marathon ? MARATHON.money : PLACES[game.place].money) *
+  (game.week ? WEEK.money : 1) *
   (1 + STRESS_PAY * game.stress) *
   payFactor();
 export const extraRolls = () => fromShop('council') + (game.character.rolls || 0);

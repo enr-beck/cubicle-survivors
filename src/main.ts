@@ -27,6 +27,9 @@ import { daily } from './ui/daily.ts';
 import { office } from './ui/office.ts';
 import { hud } from './ui/hud.ts';
 import './ui/marathon.ts';
+import './ui/week.ts';
+import { chooseFloor } from './ui/evening.ts';
+import { floorChoices } from './game/week.ts';
 import './ui/changelog.ts';
 import './ui/controls-help.ts';
 import './ui/legal.ts';
@@ -34,7 +37,7 @@ import { service } from './leaderboard.ts';
 import { showRankingButtons } from './ui/ranking.ts';
 import { startServiceWorker } from './pwa.ts';
 import { pollGamepad } from './gamepad.ts';
-import type { Game } from './types.ts';
+import type { Game, PlaceId } from './types.ts';
 
 let prev = 0;
 
@@ -178,6 +181,7 @@ const testAccess = () => ({
       won: game.won,
       place: game.place,
       marathon: game.marathon,
+      week: game.week,
       goal: game.goal && {
         ...game.goal,
         limit: goalLimit(game.goal.k),
@@ -211,6 +215,13 @@ const testAccess = () => ({
   reply: (yes: boolean) => {
     game.lockT = 0;
     reply(yes);
+  },
+  get floors() {
+    return floorChoices();
+  },
+  chooseFloor: (k: PlaceId) => {
+    game.lockT = 0;
+    chooseFloor(k);
   },
   get deal() {
     return deal;

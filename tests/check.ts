@@ -134,6 +134,7 @@ const SAVE: Career = {
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
   marathon: { beaten: 7, t: 187.5 },
+  week: { days: 3, pay: 640 },
   alternate: { coffeemaker: true },
   promoted: ['stapler', 'mugs'],
   variantWins: ['plier'],
@@ -154,6 +155,8 @@ const { HIGHLIGHT, KINDS, entryHtml, highlights, newer, parseChangelog } =
   await import('../src/changelog.ts');
 const {
   BASE,
+  clockTime,
+  dayTime,
   demand,
   bossFactor,
   critChance,
@@ -166,6 +169,7 @@ const {
   mulD,
   pushFactor,
   rangeFactor,
+  workTime,
 } = await import('../src/state.ts');
 const { rollPause } = await import('../src/game/roll.ts');
 const { traits } = await import('../src/ui/traits.ts');
@@ -179,7 +183,8 @@ const { shareText } = await import('../src/ui/result.ts');
 const WEAPONS = await import('../src/data/weapons.ts');
 const CAREER = await import('../src/data/career.ts');
 const DAYS = await import('../src/data/days.ts');
-const { MARATHON } = DAYS;
+const { clock } = await import('../src/util.ts');
+const { MARATHON, WEEK } = DAYS;
 const {
   gem: dropGem,
   spawn,
@@ -193,8 +198,9 @@ const {
 /* most checks do not care which weapon hits */
 const hit = hitWith as (e: Foe, d: number, src?: string, kx?: number, ky?: number) => void;
 const { heard } = await import('../src/game/bell.ts');
-const { MARATHON_BOSSES, bossAt, daySection } = await import('../src/game/schedule.ts');
+const { MARATHON_BOSSES, bossAt, bossRole, daySection } = await import('../src/game/schedule.ts');
 const { liftDoors } = await import('../src/game/marathon.ts');
+const { wage } = await import('../src/game/pay.ts');
 const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPause } =
   await import('../src/game/variants.ts');
 const { homeLimit, leftAtHome, togglePacked } = await import('../src/game/packing.ts');
@@ -284,7 +290,7 @@ const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.ts');
 const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.ts');
 const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.ts');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.ts');
-const { statistics } = await import('../src/game/statistics.ts');
+const { recordWeek, statistics } = await import('../src/game/statistics.ts');
 const { checkValues, progress } = await import('../src/game/milestones.ts');
 const { foesOf } = await import('../src/game/defeated.ts');
 const { foeName, foeText } = await import('../src/ui/foes.ts');
@@ -2887,7 +2893,7 @@ const CHECKS = {
       assert(dmg > original('stapler')![1]! && cd > original('stapler')![2]!);
       /* mugs found by the clerk are ordinary ones */
       assert.strictEqual(weaponLevel('mugs', 1), original('mugs'));
-      test.reset(null, true);
+      test.reset(null, 'marathon');
       assert.strictEqual(variantId('stapler'), 'heavyduty', 'marathon');
       test.reset({ ...test.dailyShift(), character: 'hero' });
       assert.strictEqual(weaponLevel('stapler', 1), original('stapler'));
@@ -3123,7 +3129,7 @@ const CHECKS = {
       marathon?: boolean,
     ) => {
       startAs('hero', { upgrades: { requisition } }, shift);
-      if (marathon) test.reset(null, true);
+      if (marathon) test.reset(null, 'marathon');
       S.materials = {};
       game.p.w = {};
       for (const k of keys) hit(spawn(bosses[k]!, 300, 0), 1e6, 'mail');
@@ -3342,7 +3348,7 @@ const CHECKS = {
       assert.strictEqual(test.vetoes, 1);
       test.strike(0);
       assert.deepStrictEqual(S.leftAtHome, ['mugs', 'pen', 'bell']);
-      test.reset(null, true);
+      test.reset(null, 'marathon');
       assert.deepStrictEqual(game.banned, ['mugs', 'pen', 'bell'], 'marathon');
       /* the same offers in the daily shift with and without a list */
       const shift = day(2027, 3, 3);
@@ -3989,7 +3995,7 @@ const CHECKS = {
     const met = [],
       n = MARATHON_BOSSES.length;
     assert.strictEqual(n, 29, 'the texts say twenty-nine');
-    test.reset(null, true);
+    test.reset(null, 'marathon');
     assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
     for (let i = 0; i < n; i++) {
       until(() => !!test.s.boss);
@@ -4034,7 +4040,7 @@ const CHECKS = {
       [n, best + 1, best],
       [n, best - 1, best - 1],
     ]) {
-      test.reset(null, true);
+      test.reset(null, 'marathon');
       test.s.marathon!.beaten = beaten!;
       test.at(t!);
       test.finish(beaten === n);
@@ -4049,7 +4055,7 @@ const CHECKS = {
   'Marathon: the lift keeps experience and mail, and helpers bring none'() {
     const before = structuredClone(test.S);
     Object.assign(test.S, { character: 'hero', upgrades: {}, achievements: ['manager'] });
-    test.reset(null, true);
+    test.reset(null, 'marathon');
     const step = () => {
       test.s.p.inv = 9;
       if (test.s.state === 'level') test.decline();
@@ -4083,6 +4089,170 @@ const CHECKS = {
       [],
     );
     Object.assign(test.S, before);
+  },
+  'Work week: five days with a boss each, weapons, level and health stay, and the last boss wins'() {
+    const before = structuredClone(test.S),
+      { S } = test,
+      n = WEEK.days.length;
+    startAs('hero', {
+      place: 'office',
+      day: 2,
+      stress: 3,
+      maxStress: { office: 3 },
+      /* the first two weapons to unlock end the training period */
+      achievements: [
+        'crowd',
+        'meeting',
+        ...Object.values(DAYS.PLACES).flatMap((o) => o.requires ?? []),
+      ],
+      money: 1000,
+      goal: { k: 'gear', stake: 100 },
+      rounds: [],
+      materials: {},
+      week: null,
+    });
+    S.goal = { k: 'gear', stake: 100 };
+    /* lets time pass until the condition applies, without taking damage or stopping at a selection */
+    const until = (done: () => boolean) => {
+      for (let i = 0; i < 9000 && !done(); i++) {
+        if (test.s.state === 'level') test.decline();
+        else if (test.s.state === 'call') test.reply(false);
+        else {
+          test.s.p.inv = 9;
+          test.update(1 / 30);
+        }
+      }
+      assert(done());
+    };
+    const money = S.money;
+    test.reset(null, 'week');
+    assert.strictEqual(S.goal?.stake, 100, 'the performance target waits for the next workday');
+    assert.deepStrictEqual(
+      [game.stress, game.day],
+      [0, DAYS.DAY_TYPES[0]],
+      'neither stress nor workday',
+    );
+    const met: FoeId[] = [];
+    for (let i = 0; i < n; i++) {
+      const { from, dm, hp, boss: role } = WEEK.days[i]!;
+      assert.strictEqual(test.s.week!.day, i);
+      assert.strictEqual(clock(clockTime()), '09:00');
+      assert.strictEqual(workTime(), from);
+      const { p } = test.s;
+      p.inv = 0;
+      p.hp = p.mh = 1000;
+      hurt(10);
+      assert(Math.abs(1000 - p.hp - 10 * dm * DAYS.PLACES[game.place].dm) < 1e-9);
+      /* nobody has to die for this, so the enemies are not in the way */
+      game.p.w = {};
+      game.spawnT = game.rushT = game.evT = 1e9;
+      until(() => dayTime() >= WEEK.length - 1);
+      assert.strictEqual(test.s.boss, null);
+      until(() => !!test.s.boss);
+      const boss = test.s.boss!;
+      assert.strictEqual(clock(clockTime()).slice(0, 2), '17');
+      met.push(boss.k);
+      assert.strictEqual(boss.k, test.s.week!.bosses[i]);
+      assert.strictEqual(bossRole(boss.k), role);
+      assert.strictEqual(boss.mh, FOE[boss.k].hp * hp);
+      assert.strictEqual(boss.mh % 1000, 0);
+      if (i === n - 1) break;
+      spawn('note', 900, 900);
+      p.hp = 400;
+      p.w = { stapler: 3 };
+      Object.assign(p, { lv: 10 + i, need: 1e9 });
+      const { place } = test.s;
+      if (boss.k === 'consultancy') {
+        until(() => !!boss.firm);
+        for (const e of boss.firm!.members) hit(e, 1e9);
+      } else hit(boss, 1e9);
+      test.update(1 / 30);
+      assert.strictEqual(test.s.foes.length, 0, 'everybody else goes home too');
+      until(() => test.s.state === 'evening');
+      assert(!game.gems.length, 'nothing stays behind');
+      assert(!test.floors.includes(place), 'never the same floor twice in a row');
+      assert(p.hp >= 400 && p.hp < 500, 'health stays as it is');
+      const pay = wage();
+      test.chooseFloor(test.floors[0]!);
+      assert.strictEqual(wage(), pay, 'the floor of the next day does not change what was earned');
+      assert.deepStrictEqual([p.w, p.lv], [{ stapler: 3 }, 10 + i]);
+      assert.deepStrictEqual([p.x, p.y, test.s.state], [0, 0, 'play']);
+    }
+    assert.strictEqual(new Set(test.s.week!.places).size, n, 'a new floor every day');
+    assert.strictEqual(new Set(met).size, n);
+    const last = test.s.boss!;
+    until(() => !!(last.k !== 'ceo' || last.board));
+    for (const e of last.board?.members || [last]) hit(e, 1e9);
+    if (last.k === 'companycar') {
+      until(() => !!last.foot);
+      hit(last, 1e9);
+    }
+    until(() => test.s.state === 'end');
+    assert(test.s.won);
+    assert.deepStrictEqual(S.week, { days: n, pay: game.paid });
+    const rewards = game.newAchievements.reduce(
+      (sum, k) => sum + (CAREER.ACHIEVEMENTS[k].g || 0),
+      0,
+    );
+    assert.strictEqual(S.money - money, game.paid + rewards, 'pay and achievements');
+    assert(S.achievements.includes('week'));
+    /* it is no workday */
+    assert.deepStrictEqual([S.rounds, S.maxStress.office], [[], 3]);
+    assert.strictEqual(document.getElementById('more')!.hidden, true, 'no overtime');
+    /* a worse one does not replace the best one, better pay does */
+    const best = S.week!;
+    for (const [days, pay, kept] of [
+      [3, best.pay + 1, best],
+      [n, best.pay, best],
+      [n, best.pay + 1, { days: n, pay: best.pay + 1 }],
+    ] as const) {
+      game.paid = pay;
+      recordWeek(days);
+      assert.deepStrictEqual(S.week, kept);
+    }
+    test.reset();
+    assert.strictEqual(test.s.week, null);
+    Object.assign(S, before);
+  },
+  'Work week: every unlocked floor comes once before one comes again'() {
+    startAs('hero', { achievements: ['manager', 'update'] });
+    test.reset(null, 'week');
+    const choices = (...places: PlaceId[]) => {
+      game.week!.places = places;
+      game.place = places.at(-1)!;
+      return test.floors;
+    };
+    assert.deepStrictEqual(choices('office'), ['server', 'canteen']);
+    assert.deepStrictEqual(choices('office', 'canteen'), ['server']);
+    assert.deepStrictEqual(choices('office', 'canteen', 'server'), ['office', 'canteen']);
+    assert.deepStrictEqual(choices('office', 'canteen', 'server', 'office'), ['server', 'canteen']);
+    assert.deepStrictEqual(test.S.achievements.includes(WEEK.requires), true);
+  },
+  'Work week: one call a day, over before the boss comes, and one find spot'() {
+    const longest = RINGING + Math.max(...Object.values(REQUESTS).map((o) => o.t)),
+      { from, to, last } = WEEK.call;
+    assert(from < to && to <= last && last + longest <= WEEK.length);
+    startAs('hero', { achievements: ['manager', 'update'], materials: {} });
+    test.reset(null, 'week');
+    const { calls } = game.week!;
+    assert.strictEqual(new Set(calls.map((o) => o.k)).size, WEEK.days.length);
+    for (let i = 0; i < 2; i++) {
+      const start = game.T;
+      assert.strictEqual(game.calls.length, 1);
+      assert.strictEqual(game.calls[0]!.k, calls[i]!.k);
+      assert(game.calls[0]!.t >= start + from && game.calls[0]!.t <= start + to);
+      game.spawnT = game.rushT = game.evT = 1e9;
+      game.p.w = {};
+      game.T = start + WEEK.findAt;
+      step();
+      assert.strictEqual(game.find?.k, DAYS.PLACES[game.place].material);
+      assert.strictEqual(game.find?.n, WEEK.days[i]!.find);
+      game.find = null;
+      step();
+      assert.strictEqual(game.find, null, 'only one a day');
+      game.state = 'evening';
+      test.chooseFloor(test.floors[0]!);
+    }
   },
   'Performance target: the stake is gone at the start and only comes back doubled after a win'() {
     const { S } = test;
@@ -4728,7 +4898,7 @@ const CHECKS = {
     test.reset();
     assert.strictEqual(game.calls.length, CALLS.length);
     assert.strictEqual(new Set(game.calls.map((o) => o.k)).size, CALLS.length);
-    test.reset(null, true);
+    test.reset(null, 'marathon');
     assert.deepStrictEqual(game.calls, [], 'not in the marathon');
   },
   'Requests: in the daily shift they depend only on the date'() {
@@ -5208,7 +5378,7 @@ const CHECKS = {
     startAs('hero', {}, day(2026, 12, 25));
     empty('daily shift');
     startAs('hero', {});
-    test.reset(null, true);
+    test.reset(null, 'marathon');
     empty('marathon');
     startAs('hero', {});
     game.won = true;
@@ -5312,7 +5482,7 @@ const CHECKS = {
       assert(Math.abs(dmg('stapler')! - 22 * 0.58 * 1.3) < 1e-9);
       startAs('hero', {}, { ...day(2026, 12, 25), character: 'hero' });
       assert.strictEqual(dmg('stapler'), 22, 'daily shift');
-      test.reset(null, true);
+      test.reset(null, 'marathon');
       assert(dmg('stapler')! > 22 * 0.58, 'marathon');
     } finally {
       Object.assign(S, { tiers: {}, variants: { owned: [], chosen: {} } });
@@ -7816,7 +7986,7 @@ const CHECKS = {
       assert.strictEqual(test.s.state, 'end');
       assert.strictEqual(JSON.stringify(S), before, 'nothing is paid twice');
     }
-    test.reset(null, true);
+    test.reset(null, 'marathon');
     game.place = 'carpark';
     test.finish(true);
     assert.strictEqual(test.s.state, 'end', 'not in the marathon');

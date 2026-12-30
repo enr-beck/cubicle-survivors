@@ -25,10 +25,13 @@ import { currentStress } from './stress.ts';
 import { startGoal } from './goals.ts';
 import { planCalls } from './requests.ts';
 import { startMarathon } from './marathon.ts';
-import type { Shift } from '../types.ts';
+import { startWeek } from './week.ts';
+import type { Mode, Shift } from '../types.ts';
 
-/* d: conditions of the daily shift, marathon: only bosses instead of a workday */
-export function reset(d?: Shift | null, marathon = false) {
+/* d: conditions of the daily shift, mode: what is played instead of a workday */
+export function reset(d?: Shift | null, mode?: Mode) {
+  const marathon = mode === 'marathon',
+    week = mode === 'week';
   game.dailyRun = d || null;
   startRun(game.dailyRun);
   game.eventRandom = d ? seededRandom(d.d + 'events') : random;
@@ -67,7 +70,7 @@ export function reset(d?: Shift | null, marathon = false) {
   const h = d || S;
   game.character = CHARACTERS[h.character];
   game.characterId = h.character;
-  game.day = DAY_TYPES[marathon ? 0 : h.day]!;
+  game.day = DAY_TYPES[mode ? 0 : h.day]!;
   game.place = h.place;
   /* Like all purchases, variants and tiers don't count in the daily shift */
   game.variant = d ? '' : chosenVariant(game.character.w);
@@ -80,10 +83,11 @@ export function reset(d?: Shift | null, marathon = false) {
         Object.values(PLACES[game.place].alternates || {}).map((k) => [k, drawn!() < 0.5]),
       )
     : { ...S.alternate };
-  game.stress = d || marathon ? 0 : currentStress();
+  game.stress = d || mode ? 0 : currentStress();
   /* seconds until the next elite enemy */
   game.eliteT = stressValue('elite') || 0;
   game.marathon = null;
+  game.week = null;
   game.rolls = 3 + extraRolls();
   /* Everyone may dismiss once, also in the daily shift */
   game.vetoes = 1 + extraVetoes();
@@ -133,6 +137,7 @@ export function reset(d?: Shift | null, marathon = false) {
     hurt: 0,
   };
   if (marathon) startMarathon();
+  if (week) startWeek();
   startGoal();
   show('play');
   slots();

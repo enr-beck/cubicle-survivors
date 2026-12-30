@@ -33,6 +33,7 @@ import {
   mealFactor,
   stressValue,
   levelHeal,
+  workTime,
 } from '../state.ts';
 import { CS, SURGE, cableState, props, solid } from './map.ts';
 import { say, earn } from './messages.ts';
@@ -65,6 +66,7 @@ import { updateBits } from './debris.ts';
 import { checkGoal } from './goals.ts';
 import { checkOvertime } from './milestones.ts';
 import { updateMarathon } from './marathon.ts';
+import { dayIsOver, updateWeek } from './week.ts';
 import { bossAt, bossIn } from './schedule.ts';
 import { updateOverload } from './overload.ts';
 import { updateCoffee, updateQuestion } from './office-bosses.ts';
@@ -73,6 +75,7 @@ import { updateCans } from './canteen-bosses.ts';
 import { updateCrates } from './mailroom-bosses.ts';
 import { updateConsultants } from './executive-bosses.ts';
 import { openCall } from '../ui/call.ts';
+import { openEvening } from '../ui/evening.ts';
 import { offer } from '../ui/offers.ts';
 import { finish } from '../ui/result.ts';
 import { input } from '../input.ts';
@@ -277,19 +280,23 @@ function schedule(dt: number) {
       if (second && !game.dailyRun) S.alternate[second] = !game.alternate[second];
     }
   }
-  /* Reinforcements */
-  const kinds = DAY[min(m, 8)]!,
+  reinforcements(dt);
+}
+
+function reinforcements(dt: number) {
+  const t = workTime(),
+    m = floor(t / 60),
+    kinds = DAY[min(m, 8)]!,
     { crowd = 1 } = game.day,
     /* what the boss wants comes on top, and unlike the workday it also brings the experience of all of them */
     rush = demand('crowd') ?? 1,
     count = PLACES[game.place].count * crowd,
-    usual = min(200, 15 + game.T * 0.3) * game.day.count * count,
+    usual = min(200, 15 + t * 0.3) * game.day.count * count,
     want = max(usual, min(CROWD_LIMIT, usual * rush));
   game.spawnT -= dt;
   if (game.spawnT <= 0) {
-    game.spawnT = max(0.16, 0.62 - game.T * 0.0011) / (count * rush);
-    if (game.foes.length < want)
-      for (let i = 0; i < 1 + floor(game.T / 110); i++) spawn(pick(kinds));
+    game.spawnT = max(0.16, 0.62 - t * 0.0011) / (count * rush);
+    if (game.foes.length < want) for (let i = 0; i < 1 + floor(t / 110); i++) spawn(pick(kinds));
     else if (game.foes.length < want * 1.35) spawn(pick(kinds));
   }
   game.rushT -= dt;
@@ -318,7 +325,13 @@ export function update(dt: number) {
     return;
   }
   if (game.marathon) updateMarathon(dt);
-  else schedule(dt);
+  else if (game.week) {
+    if (updateWeek(dt)) {
+      openEvening();
+      return;
+    }
+    if (!dayIsOver()) reinforcements(dt);
+  } else schedule(dt);
   checkOvertime();
   /* Player */
   updateSwap(dt);
@@ -334,7 +347,7 @@ export function update(dt: number) {
   game.p.hp = min(game.p.mh, game.p.hp + currentHealing() * dt);
   checkGoal();
   regrid();
-  if (!game.marathon) events(dt);
+  if (!game.marathon && !dayIsOver()) events(dt);
   const news = updateRequests(dt);
   if (news) {
     if (news === 'call') openCall();
