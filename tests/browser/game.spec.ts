@@ -1444,7 +1444,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   await expect(page.locator('#start')).toBeFocused();
   /* On the desk the way leads along the four pictures, on the clipboard straight down */
   const desk = page.viewportSize()!.width >= 1000;
-  await push(...(desk ? [LEFT, LEFT, LEFT, LEFT, UP] : [DOWN, RIGHT]));
+  await push(...(desk ? [LEFT, LEFT, LEFT, LEFT, UP] : [DOWN, DOWN, RIGHT]));
   await expect(page.locator('#title .toshop')).toBeFocused();
   await push(A);
   await expect(page.locator('#tab-team')).toBeFocused();
@@ -1489,7 +1489,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   /* B goes back to the same button */
   await push(B);
   await expect(page.locator('#title .toshop')).toBeFocused();
-  await push(...(desk ? [DOWN, RIGHT, RIGHT, RIGHT, RIGHT] : [UP]), A);
+  await push(...(desk ? [DOWN, RIGHT, RIGHT, RIGHT, RIGHT] : [UP, UP]), A);
   await expect(page.locator('#hud')).toBeVisible();
 
   /* Walking */
