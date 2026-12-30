@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.179] - 2026-12-30 19:48 UTC - Fewer random failures of the checks
 
 ### Fixed
-- The check of the achievements for high values no longer fails now and then because of cards left over from an earlier check (for development). ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+- The check of the achievements for high values no longer fails now and then because of cards left over from an earlier check (for development). ([#187](https://github.com/enr-beck/cubicle-survivors/pull/187))
 
 ## [0.1.178] - 2026-12-30 19:38 UTC - Achievement for the calls of the boss
 
