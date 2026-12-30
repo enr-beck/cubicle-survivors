@@ -2315,7 +2315,8 @@ const CHECKS = {
     /* picking a card is enough, the run does not have to be won */
     const p = startAs('janitor');
     p.mh = ACHIEVEMENTS.indestructible.value! - 1;
-    for (let i = 0; !test.deal.some((o) => o.k === 'thickskin'); i++) {
+    /* the cards of an earlier check may still be there, so only those of this level up count */
+    for (let i = 0; game.state !== 'level' || !test.deal.some((o) => o.k === 'thickskin'); i++) {
       assert(i < 500);
       p.w = { chair: 1 };
       p.p = { thickskin: 4 };
