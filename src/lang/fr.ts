@@ -190,6 +190,8 @@ const fr: Texts = {
     parcel: 'Courrier interne pour toi',
     newWeapon: 'Nouvelle arme',
     newGear: 'Nouvel équipement',
+    /* stamp on the card of something new */
+    fresh: 'Nouveau',
     level: (n) => 'Niveau ' + n,
     evolution: 'Promotion !',
     instant: 'Immédiat',
@@ -254,6 +256,26 @@ const fr: Texts = {
       name: 'Cookie réconfortant',
       text: (n) => n + ' points de vie en plus.',
       total: (n) => 'Au total, ' + n + '.',
+    },
+    powerbar: {
+      name: 'Barre énergétique',
+      text: (n) => 'Les armes rechargent ' + n + ' % plus vite.',
+      total: (n) => 'Au total, ' + n + ' %.',
+    },
+    clover: {
+      name: 'Trèfle à quatre feuilles',
+      text: (n) => n + ' % de chances en plus de coup critique.',
+      total: (n) => 'Au total, ' + n + ' %.',
+    },
+    breeze: {
+      name: 'Bol d’air',
+      text: (n) => 'Rend ' + n + ' point de vie par seconde.',
+      total: (n) => 'Au total, ' + n + '.',
+    },
+    priority: {
+      name: 'Priorité absolue',
+      text: (n) => n + ' % de dégâts en plus aux boss.',
+      total: (n) => 'Au total, ' + n + ' %.',
     },
   },
   office: {

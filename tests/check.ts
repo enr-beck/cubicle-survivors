@@ -2473,6 +2473,19 @@ const CHECKS = {
     assert(Math.abs(distance({ shortcut: 10 }) / distance({}) - 1.1) < 1e-6);
     test.bot(idle);
 
+    /* Recharging, critical hits, healing and bosses: added up per kind, and the pauses never get to zero */
+    test.reset();
+    const values = () => [1 / mulC(), critChance(), healing(), bossFactor()],
+      before = values();
+    game.p.extras = { powerbar: 10, clover: 10, breeze: 10, priority: 10 };
+    const [recharge, crit, heal, boss] = values().map((n, i) => [n, before[i]!] as const);
+    assert(Math.abs(recharge![0] / recharge![1] - 1.2) < 1e-9);
+    assert.strictEqual(crit![0] - crit![1], 20);
+    assert(Math.abs(heal![0] - heal![1] - 1) < 1e-9);
+    assert(Math.abs(boss![0] / boss![1] - 1.3) < 1e-9);
+    game.p.extras = { powerbar: 1000 };
+    assert(mulC() > 0);
+
     /* The same for everyone in the daily shift */
     const daily = (shift?: Shift | null) => (full(0, shift), levelUp());
     assert.strictEqual(daily(day(2027, 3, 3)).length, 3);
@@ -2646,7 +2659,7 @@ const CHECKS = {
         test.reset();
         const { p } = game;
         p.p = Object.fromEntries(Object.keys(WEAPONS.PASS).map((k) => [k, 3]));
-        p.extras = { praise: 2, shortcut: 2, cookie: 2 };
+        p.extras = Object.fromEntries(Object.keys(WEAPONS.EXTRAS).map((k) => [k, 2]));
         /* health is added when picking */
         p.mh += 3 * WEAPONS.PASS.thickskin.gives!.hp! + 2 * WEAPONS.EXTRAS.cookie.n;
         for (const [field, { base, factor }] of fields) {

@@ -328,12 +328,14 @@ export const mulD = () =>
   (game.character.dmg || 1);
 /* Chance of a critical hit in percent */
 export const critChance = () =>
-  BASE.crit + fromGear('crit') + fromShop('penny') + (game.character.crit || 0);
+  BASE.crit + fromGear('crit') + fromShop('penny') + extra('clover') + (game.character.crit || 0);
 /* Damage of a critical hit in percent of a normal one */
 export const critDamage = () =>
   BASE.critDmg + fromGear('critDmg') + fromShop('emphasis') + (game.character.critDmg || 0);
+/* Energy bars: this many percent faster, not shorter. Without a limit, the pauses would be gone at 100. */
+export const snackFactor = () => 1 / (1 + extra('powerbar') / 100);
 export const mulC = () =>
-  gearFactor('cd') * (1 - fromShop('binder') / 100) * (game.character.cd || 1);
+  gearFactor('cd') * (1 - fromShop('binder') / 100) * snackFactor() * (game.character.cd || 1);
 export const speedFactor = () => gearFactor('v') * (1 + extra('shortcut') / 100);
 export const armorFactor = () => gearFactor('armor');
 export const payFactor = () => (game.character.pay || 1) * (1 + fromShop('raise') / 100);
@@ -348,7 +350,11 @@ export const extraShots = (k: WeaponId) =>
       : 0;
 /* Healing per second and radius from which experience is attracted */
 export const healing = () =>
-  BASE.healing + fromGear('regen') + fromShop('thermos') + (game.character.regen || 0);
+  BASE.healing +
+  fromGear('regen') +
+  fromShop('thermos') +
+  extra('breeze') +
+  (game.character.regen || 0);
 /* The thermos flask helps more when things get tight. The sidebar shows the value without that. */
 export const currentHealing = () =>
   healing() + (game.p.hp < game.p.mh * LOW_HEALTH ? fromShop('thermos') : 0);
@@ -382,8 +388,9 @@ export const sizeFactor = () => gearFactor('size');
 /* Extension cord: all weapons shove enemies further away */
 export const pushFactor = () =>
   gearFactor('push') * (1 + fromShop('elbows') / 100) * (game.character.push || 1);
-/* Print approval: more damage to bosses */
-export const bossFactor = () => gearFactor('bossDmg') * (1 + fromShop('rhetoric') / 100);
+/* Print approval and top priority: more damage to bosses */
+export const bossFactor = () =>
+  gearFactor('bossDmg') * (1 + fromShop('rhetoric') / 100) * (1 + extra('priority') / 100);
 /* Requisition slip: additional pieces of material from the 12:00 boss */
 export const extraMaterial = () => fromShop('requisition');
 export const weaponSlots = (character: Character = game.character) => character.weapons || SLOTS;

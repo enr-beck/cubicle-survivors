@@ -894,46 +894,127 @@ dd {
 @media (min-width: 701px) and (max-width: 1499px) {
   #cards:has(> :nth-child(4)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(640px, 100%);
-  }
-  #cards:has(> :nth-child(4)) button {
-    min-height: 210px;
+    width: min(720px, 100%);
   }
 }
+/* Sticky notes: the colour tells weapons, gear and the small bonuses apart.
+   --note: paper, --shade: where it is stuck on and folded, --light: where it comes off the wall */
 #cards button {
-  background: var(--note);
-  padding: 18px 18px 20px;
+  --shade: #e9b92a;
+  --light: #ffe88a;
+  --fold: 38px;
+  position: relative;
+  isolation: isolate;
+  /* covered by the paper below, but keeps the corner free */
+  background: var(--note) content-box;
+  padding: 30px 20px 26px;
   text-align: left;
   display: grid;
   align-content: start;
-  gap: 5px;
-  min-height: 270px;
-  box-shadow: 0 12px 14px -6px rgba(10, 4, 20, 0.55);
-  border-radius: 2px 2px 30px 2px;
+  gap: 7px;
+  min-height: 290px;
   transition: transform 0.12s;
+}
+#cards .gear {
+  --note: #93dccb;
+  --shade: #62b7a4;
+  --light: #c2f0e5;
+}
+#cards .praise {
+  --note: #ffb27a;
+  --shade: #e58645;
+  --light: #ffd3b0;
+}
+#cards .shortcut {
+  --note: #a5d3f5;
+  --shade: #6aa6d3;
+  --light: #d0e9fc;
+}
+#cards .cookie {
+  --note: #ffb0bd;
+  --shade: #e67f92;
+  --light: #ffd3da;
+}
+#cards .powerbar {
+  --note: #cdb6f4;
+  --shade: #9c7ed4;
+  --light: #e5d8fb;
+}
+#cards .clover {
+  --note: #8fd283;
+  --shade: #5ba24f;
+  --light: #bfe8b6;
+}
+#cards .breeze {
+  --note: #e3edf3;
+  --shade: #a9bfcc;
+  --light: #f7fbfd;
+}
+#cards .priority {
+  --note: #f59a8f;
+  --shade: #cf5f53;
+  --light: #fcc6bf;
+}
+#cards .bread {
+  --note: #d3e68c;
+  --shade: #a5bd50;
+  --light: #e9f4bd;
+}
+#cards .evo {
+  --note: #fff3cf;
+  --shade: #e0b04a;
+  --light: #fffdf4;
+}
+/* The paper with its folded corner. The shadow has to be a filter, because the corner is cut off. */
+#cards button::before,
+#cards button::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+#cards button::before {
+  inset: 0;
+  background:
+    linear-gradient(135deg, var(--light), var(--note) 22%, var(--shade) 50%, transparent 50.5%) 100%
+      100% / var(--fold) var(--fold) no-repeat,
+    radial-gradient(120% 90% at 20% 25%, rgba(255, 255, 255, 0.33), transparent 60%),
+    linear-gradient(168deg, var(--shade), var(--note) 13% 62%, var(--light) 88%, var(--note));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--fold)),
+    calc(100% - var(--fold)) 100%,
+    0 100%
+  );
+}
+/* Golden frame of a promotion */
+#cards .evo::before {
+  box-shadow:
+    inset 0 0 0 5px #d9a637,
+    inset 0 0 0 8px #fff3cf,
+    inset 0 0 0 9px #d9a637;
+}
+#cards button::after {
+  inset: 20px 26px 4px 6px;
+  z-index: -2;
+  box-shadow: 0 14px 16px 2px rgba(10, 4, 20, 0.65);
+  transform: skewY(1.5deg);
 }
 #cards button:nth-child(1) {
   transform: rotate(-2deg);
 }
 #cards button:nth-child(2) {
-  background: #ff9dae;
   transform: rotate(1deg);
 }
 #cards button:nth-child(3) {
-  background: #9fe0d0;
   transform: rotate(-0.8deg);
 }
 #cards button:nth-child(4) {
-  background: #c9b5ea;
   transform: rotate(1.4deg);
 }
 #cards button:hover,
 #cards button:focus-visible {
   transform: translateY(-8px);
-}
-#cards button.evo {
-  background: #fff;
-  outline: 5px solid var(--red);
 }
 #cards.striking strong {
   text-decoration: line-through 3px var(--red);
@@ -942,21 +1023,123 @@ dd {
   filter: grayscale(1) brightness(0.8);
   cursor: default;
 }
-#cards img {
-  width: 76px;
-  height: 76px;
+/* Strip of tape across the upper edge */
+#cards .tape {
+  position: absolute;
+  top: -13px;
+  left: calc(50% - 52px);
+  width: 104px;
+  height: 28px;
+  background: rgba(247, 240, 222, 0.72);
+  clip-path: polygon(
+    0 0,
+    3% 20%,
+    0 40%,
+    3% 60%,
+    0 80%,
+    3% 100%,
+    97% 100%,
+    100% 80%,
+    97% 60%,
+    100% 40%,
+    97% 20%,
+    100% 0
+  );
+  transform: rotate(-2.5deg);
+}
+#cards button:nth-child(even) .tape {
+  transform: rotate(2deg);
+}
+/* Picture on a white spot, circled by hand */
+#cards .sketch {
+  --size: 88px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--size) + 36px);
+  height: calc(var(--size) + 20px);
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 47% 53% 44% 56% / 56% 46% 54% 44%;
+}
+#cards .sketch::after {
+  content: '';
+  position: absolute;
+  inset: 2px -2px -2px 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: 52% 48% 55% 45% / 48% 54% 46% 52%;
+  opacity: 0.75;
+  transform: rotate(5deg);
+}
+#cards .sketch img {
+  width: var(--size);
+  height: var(--size);
+}
+#cards .rosette {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 66px;
+  height: 82px;
+}
+#cards .fresh {
+  position: absolute;
+  top: 32px;
+  right: 14px;
+  padding: 5px 9px 4px;
+  border: 3px solid;
+  border-radius: 6px;
+  color: #951816;
+  font: 700 23px/1 var(--head);
+  text-transform: uppercase;
+  transform: rotate(9deg);
 }
 #cards strong {
-  font: 700 24px/1.15 var(--hand);
+  font: 700 28px/1.1 var(--hand);
   /* Long German names on narrow cards */
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 #cards em {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
   font:
     600 15px/1.2 Barlow,
     sans-serif;
   font-style: normal;
+}
+#cards .evo em {
+  color: #b3241f;
+  font: 700 21px/1.1 var(--head);
+  text-transform: uppercase;
+}
+#cards .steps {
+  display: flex;
+  gap: 4px;
+}
+#cards .steps b {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--ink);
+  border-radius: 4px 3px 5px 3px;
+  background: rgba(255, 255, 255, 0.5);
+  transform: rotate(-3deg);
+}
+#cards .steps :is(.ticked, .next)::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: -5px;
+  width: 6px;
+  height: 13px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(40deg);
+}
+#cards .steps .next::after {
+  border-color: var(--red);
 }
 #cards span {
   font: 400 17px/1.35 var(--hand);
@@ -976,6 +1159,9 @@ dd {
 }
 #cards .carried {
   padding: 3px 7px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: none;
+  border-bottom: 3px solid var(--red);
   font-weight: 700;
 }
 #tip .carried {
@@ -998,6 +1184,42 @@ dd {
 #deal button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+/* Four cards in two rows: the picture beside the text, otherwise they do not fit on the screen */
+@media (min-width: 701px) and (max-width: 1499px) {
+  #cards:has(> :nth-child(4)) button {
+    grid-template-columns: 82px 1fr;
+    gap: 5px 14px;
+    min-height: 210px;
+    padding: 20px 16px 22px;
+  }
+  #cards:has(> :nth-child(4)) .sketch {
+    --size: 56px;
+    width: 82px;
+    grid-row: 1 / span 6;
+  }
+  #cards:has(> :nth-child(4)) strong {
+    font-size: 24px;
+  }
+  #cards:has(> :nth-child(4)) .fresh {
+    top: 106px;
+    right: auto;
+    left: 19px;
+    font-size: 18px;
+  }
+  #cards:has(> :nth-child(4)) .rosette {
+    top: 106px;
+    right: auto;
+    left: 35px;
+    width: 44px;
+    height: 55px;
+  }
+}
+/* Phones in landscape */
+@media (max-height: 480px) {
+  #cards .sketch {
+    --size: 56px;
+  }
 }
 /* Weapons, gear and bonuses or values when picking and pausing: on the left where there is room, otherwise below */
 .equipment {
@@ -3200,15 +3422,37 @@ dd {
     gap: 13px;
   }
   #cards button {
+    --fold: 28px;
     min-height: 0;
-    grid-template-columns: 62px 1fr;
-    column-gap: 14px;
-    padding: 12px 16px;
+    grid-template-columns: 82px 1fr;
+    gap: 4px 16px;
+    padding: 14px 14px 16px;
   }
-  #cards img {
-    width: 62px;
-    height: 62px;
-    grid-row: 1 / span 5;
+  #cards .tape {
+    top: -10px;
+    height: 20px;
+  }
+  #cards .sketch {
+    --size: 56px;
+    width: 82px;
+    grid-row: 1 / span 6;
+  }
+  #cards strong {
+    font-size: 24px;
+  }
+  /* below the picture, beside the name there is no room */
+  #cards .fresh {
+    top: 98px;
+    right: auto;
+    left: 17px;
+    font-size: 18px;
+  }
+  #cards .rosette {
+    top: 98px;
+    right: auto;
+    left: 33px;
+    width: 44px;
+    height: 55px;
   }
 }
 /* Phones: small displays, so that as much of the floor as possible stays visible. The badge has no name and

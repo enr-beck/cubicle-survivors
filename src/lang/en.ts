@@ -187,6 +187,8 @@ const en: Texts = {
     parcel: 'Internal mail for you',
     newWeapon: 'New weapon',
     newGear: 'New gear',
+    /* stamp on the card of something new */
+    fresh: 'New',
     level: (n) => 'Level ' + n,
     evolution: 'Promotion!',
     instant: 'Instant',
@@ -246,6 +248,26 @@ const en: Texts = {
       name: 'Comfort Cookie',
       text: (n) => n + ' more health.',
       total: (n) => n + ' in total.',
+    },
+    powerbar: {
+      name: 'Energy Bar',
+      text: (n) => 'Weapons recharge ' + n + '% faster.',
+      total: (n) => n + '% in total.',
+    },
+    clover: {
+      name: 'Four-Leaf Clover',
+      text: (n) => n + '% more chance of critical hits.',
+      total: (n) => n + '% in total.',
+    },
+    breeze: {
+      name: 'Fresh Air',
+      text: (n) => 'Restores ' + n + ' health per second.',
+      total: (n) => n + ' in total.',
+    },
+    priority: {
+      name: 'Top Priority',
+      text: (n) => n + '% more damage to bosses.',
+      total: (n) => n + '% in total.',
     },
   },
   office: {

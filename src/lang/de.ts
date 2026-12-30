@@ -203,6 +203,8 @@ const de = {
     parcel: 'Hauspost für dich',
     newWeapon: 'Neue Waffe',
     newGear: 'Neue Ausstattung',
+    /* stamp on the card of something new */
+    fresh: 'Neu',
     level: (n: number) => 'Stufe ' + n,
     evolution: 'Beförderung!',
     instant: 'Sofort',
@@ -254,18 +256,38 @@ const de = {
   extras: {
     praise: {
       name: 'Fleißsternchen',
-      text: (n: number) => n + ' % mehr Schaden.',
-      total: (n: number) => 'Zusammen dann ' + n + ' %.',
+      text: (n: string) => n + ' % mehr Schaden.',
+      total: (n: string) => 'Zusammen dann ' + n + ' %.',
     },
     shortcut: {
       name: 'Kurzer Dienstweg',
-      text: (n: number) => 'Du läufst ' + n + ' % schneller.',
-      total: (n: number) => 'Zusammen dann ' + n + ' %.',
+      text: (n: string) => 'Du läufst ' + n + ' % schneller.',
+      total: (n: string) => 'Zusammen dann ' + n + ' %.',
     },
     cookie: {
       name: 'Nervenkeks',
-      text: (n: number) => n + ' mehr Leben.',
-      total: (n: number) => 'Zusammen dann ' + n + '.',
+      text: (n: string) => n + ' mehr Leben.',
+      total: (n: string) => 'Zusammen dann ' + n + '.',
+    },
+    powerbar: {
+      name: 'Energieriegel',
+      text: (n: string) => 'Waffen laden ' + n + ' % schneller.',
+      total: (n: string) => 'Zusammen dann ' + n + ' %.',
+    },
+    clover: {
+      name: 'Kleeblatt',
+      text: (n: string) => n + ' % mehr Chance auf kritische Treffer.',
+      total: (n: string) => 'Zusammen dann ' + n + ' %.',
+    },
+    breeze: {
+      name: 'Frische Luft',
+      text: (n: string) => 'Bringt ' + n + ' Leben pro Sekunde zurück.',
+      total: (n: string) => 'Zusammen dann ' + n + '.',
+    },
+    priority: {
+      name: 'Chefsache',
+      text: (n: string) => n + ' % mehr Schaden an Bossen.',
+      total: (n: string) => 'Zusammen dann ' + n + ' %.',
     },
   },
   office: {

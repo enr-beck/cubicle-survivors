@@ -7593,6 +7593,38 @@ export const ART: Record<string, Figure> = {
       poly(c, points, '#ff8a3c');
     },
   ],
+  /* Pinned to the card of a promotion */
+  rosette: [
+    50,
+    62,
+    (c) => {
+      for (const side of [-1, 1])
+        poly(
+          c,
+          [
+            [side * 3, -26],
+            [side * 17, -28],
+            [side * 20, -2],
+            [side * 12, -8],
+            [side * 5, 0],
+          ],
+          '#a3231f',
+        );
+      const edge = Array.from({ length: 28 }, (_, i): XY => {
+        const a = (i * Math.PI) / 14,
+          r = i % 2 ? 18 : 22;
+        return [cos(a) * r, sin(a) * r - 38];
+      });
+      poly(c, edge, '#dc3a35');
+      dot(c, 0, -38, 12.5, '#fff0b8');
+      const star = Array.from({ length: 10 }, (_, i): XY => {
+        const a = (i * Math.PI) / 5 - Math.PI / 2,
+          r = i % 2 ? 4 : 9;
+        return [cos(a) * r, sin(a) * r - 38];
+      });
+      poly(c, star, '#ffb52e', false);
+    },
+  ],
   shortcut: [
     56,
     54,
@@ -7634,6 +7666,126 @@ export const ART: Record<string, Figure> = {
         [3, -10, 3.2],
       ] as const)
         dot(c, x, y, r, '#5a3524');
+    },
+  ],
+  powerbar: [
+    56,
+    50,
+    (c) => {
+      c.save();
+      c.translate(0, -24);
+      c.rotate(-0.42);
+      box(c, 2, -9, 24, 18, 4, '#8a5633');
+      for (const [x, y] of [
+        [15, -3],
+        [20, 3],
+        [13, 4],
+      ] as const)
+        dot(c, x, y, 2.2, '#e9bf6e');
+      poly(
+        c,
+        [
+          [-26, -12],
+          [8, -12],
+          [12, -6],
+          [7, 0],
+          [12, 6],
+          [8, 12],
+          [-26, 12],
+          [-23, 6],
+          [-26, 0],
+          [-23, -6],
+        ],
+        '#8a5bd0',
+      );
+      poly(
+        c,
+        [
+          [-6, -9],
+          [-15, 2],
+          [-9, 2],
+          [-12, 9],
+          [-2, -2],
+          [-8, -2],
+        ],
+        '#ffd94a',
+        false,
+      );
+      c.restore();
+    },
+  ],
+  clover: [
+    54,
+    56,
+    (c) => {
+      line(
+        c,
+        [
+          [0, -28],
+          [3, -14],
+          [9, -4],
+        ],
+        5,
+        '#2c7a3c',
+      );
+      for (let i = 0; i < 4; i++) {
+        c.save();
+        c.translate(0, -31);
+        c.rotate((i * Math.PI) / 2 + Math.PI / 4);
+        curl(
+          c,
+          '#4fae57',
+          'M0 0C-16 -8 -15 -22 -7 -22C-3 -22 0 -19 0 -17C0 -19 3 -22 7 -22C15 -22 16 -8 0 0Z',
+        );
+        trace(c, 'M0 -4L0 -13', '#d3f0c4', 2);
+        c.restore();
+      }
+    },
+  ],
+  breeze: [
+    54,
+    56,
+    (c) => {
+      box(c, -21, -51, 42, 46, 3, '#fbf6e9');
+      box(c, -16, -46, 32, 36, 1, '#8fd0f2');
+      dot(c, 5, -33, 6, '#fff');
+      dot(c, -2, -31, 5, '#fff');
+      dot(c, 11, -31, 4.5, '#fff');
+      box(c, -24, -8, 48, 6, 2, '#d9cfb8');
+      /* one casement stands open */
+      poly(
+        c,
+        [
+          [-16, -46],
+          [-25, -51],
+          [-25, -8],
+          [-16, -10],
+        ],
+        '#fbf6e9',
+      );
+      for (const y of [-24, -17]) trace(c, `M-10 ${y}q5 -5 10 0t10 0`, '#3d8ac4', 2.4);
+    },
+  ],
+  priority: [
+    56,
+    52,
+    (c) => {
+      poly(
+        c,
+        [
+          [-24, -44],
+          [-6, -44],
+          [-1, -38],
+          [24, -38],
+          [24, -4],
+          [-24, -4],
+        ],
+        '#a3231f',
+      );
+      box(c, -19, -41, 38, 22, 1, '#fbf6e9');
+      box(c, -24, -32, 48, 28, 3, '#dc3a35');
+      box(c, -3, -28, 6, 13, 2, '#fff0b8', false);
+      dot(c, 0, -10, 3.4, '#fff0b8');
     },
   ],
   parcel: [

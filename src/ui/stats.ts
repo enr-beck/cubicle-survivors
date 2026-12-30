@@ -32,6 +32,7 @@ import {
   rangeFactor,
   pushFactor,
   bossFactor,
+  snackFactor,
   foeSpeedFactor,
 } from '../state.ts';
 import { CHARACTERS, SLOTS, UPGRADES } from '../data/career.ts';
@@ -52,6 +53,8 @@ interface Stat {
   unit?: 'percent' | 'seconds';
   shop?: UpgradeId;
   extra?: ExtraId;
+  /* effect of the small bonus on the value, if it is not simply its sum */
+  extraEffect?: () => number;
   step?: number;
 }
 const stats = {
@@ -63,7 +66,7 @@ const stats = {
       shop: 'cushion',
       extra: 'cookie',
     },
-    regen: { base: BASE.healing, value: healing, shop: 'thermos' },
+    regen: { base: BASE.healing, value: healing, shop: 'thermos', extra: 'breeze' },
     levelHeal: { base: BASE.levelHeal, value: levelHeal },
     meal: { factor: mealFactor, shop: 'vouchers' },
     armor: { factor: armorFactor },
@@ -80,15 +83,22 @@ const stats = {
   },
   attack: {
     dmg: { factor: mulD, shop: 'glasses', extra: 'praise' },
-    crit: { base: BASE.crit, value: critChance, unit: 'percent', shop: 'penny' },
+    crit: { base: BASE.crit, value: critChance, unit: 'percent', shop: 'penny', extra: 'clover' },
     critDmg: { base: BASE.critDmg, value: critDamage, unit: 'percent', shop: 'emphasis' },
     /* also with one decimal place, one level of the fast-track folder gives less than 1% */
-    cd: { factor: mulC, digits: 1, shop: 'binder', step: -UPGRADES.binder.n! },
+    cd: {
+      factor: mulC,
+      digits: 1,
+      shop: 'binder',
+      step: -UPGRADES.binder.n!,
+      extra: 'powerbar',
+      extraEffect: () => (snackFactor() - 1) * 100,
+    },
     range: { factor: rangeFactor, digits: 1, shop: 'floorplan' },
     duration: { factor: durationFactor, shop: 'extension' },
     size: { factor: sizeFactor },
     push: { factor: pushFactor, shop: 'elbows' },
-    bossDmg: { factor: bossFactor, shop: 'rhetoric' },
+    bossDmg: { factor: bossFactor, shop: 'rhetoric', extra: 'priority' },
     fresh: { factor: freshFactor },
     pierce: { base: 0, value: () => fromGear('pierce') },
     blasterShots: { base: 0, value: () => extraShots('blaster') },
@@ -150,7 +160,7 @@ export function sources(field: StatField) {
     list.push({ from: 'shop', k: o.shop, n: shop(o.shop) * (o.step ?? UPGRADES[o.shop].n!) });
   for (const [k, level] of Object.entries(game.p.p))
     list.push({ from: 'gear', k, n: fromGear(field as GearField, { [k]: level }) });
-  if (o.extra) list.push({ from: 'extra', k: o.extra, n: extra(o.extra) });
+  if (o.extra) list.push({ from: 'extra', k: o.extra, n: o.extraEffect?.() ?? extra(o.extra) });
   return list.map((s) => ({ ...s, n: rounded(s.n) })).filter((s) => s.n);
 }
 
