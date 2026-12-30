@@ -1340,6 +1340,7 @@ Until a language is chosen in the game, it starts in the first preferred languag
 ### Nightly run
 Enrico wanted daily test runs that find mistakes early (2026-12-27). `.github/workflows/nightly.yml` starts at 5:17 German time and does what takes too long for every push. The details are suggestions by Claude.
 
+- **Only at night** (Enrico, 2026-12-30): it does not run for branches and pull requests. Before, one that changed the nightly run itself tried it out, which kept the machines busy for up to an hour. Whoever changes it can start it by hand under Actions.
 - **Bot plays everything** (`tests/endurance.ts`): every character on every floor at every stress level, and the marathon. Everything else is drawn at random. It reports crashes, invalid numbers and texts, and runs that never end. Every run has a process of its own and depends only on the seed, so the command in the report repeats it exactly on the same version.
 - **First finds:** With more than 300 clips on the floor, new experience could end up in a sandwich, a magnet or a parcel and was lost. The dishwasher counted with an invalid number until its first steam, which had no effect.
 - **Difficulty** (`tests/difficulty.ts`): 640 runs per floor without stress and at stress 5, 8 and 10 against the targets in `tests/targets.ts`. A floor stands out from 3 standard errors on. That finds the 15% on the executive floor instead of 20%, and chance alone is reported about every thirteenth night. It is only a report and never turns the run red.

@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.179] - 2026-12-30 19:44 UTC - Special abilities for five characters
+## [0.1.180] - 2026-12-30 20:17 UTC - Special abilities for five characters
 <!-- highlight -->
 <!-- pictures: character developer, character receptionist -->
 
@@ -13,6 +13,11 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - The office clerk takes no damage for 5 seconds, the barista spills coffee all around, and the janitor locks the doors so that no new enemies come in. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
 - The developer goes back to where they were 4 seconds ago, with the health they had. The receptionist lures enemies into a waiting area. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
 - The simulation can measure abilities with `--ability on`, and the nightly run uses them (for development). ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+
+## [0.1.179] - 2026-12-30 20:13 UTC - Nightly run only at night
+
+### Changed
+- The nightly run no longer starts for pull requests that change it, only at night or by hand (for development). ([#189](https://github.com/enr-beck/cubicle-survivors/pull/189))
 
 ## [0.1.178] - 2026-12-30 19:38 UTC - Achievement for the calls of the boss
 
