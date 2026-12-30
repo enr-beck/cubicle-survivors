@@ -254,6 +254,26 @@ const es: Texts = {
       text: (n) => n + ' más de vida.',
       total: (n) => 'En total, ' + n + '.',
     },
+    powerbar: {
+      name: 'Barrita energética',
+      text: (n) => 'Las armas recargan un ' + n + ' % más rápido.',
+      total: (n) => 'En total, ' + n + ' %.',
+    },
+    clover: {
+      name: 'Trébol de la suerte',
+      text: (n) => n + ' % más de probabilidad de golpe crítico.',
+      total: (n) => 'En total, ' + n + ' %.',
+    },
+    breeze: {
+      name: 'Aire fresco',
+      text: (n) => 'Cura ' + n + ' de vida por segundo.',
+      total: (n) => 'En total, ' + n + '.',
+    },
+    priority: {
+      name: 'Prioridad máxima',
+      text: (n) => n + ' % más de daño a los jefes.',
+      total: (n) => 'En total, ' + n + ' %.',
+    },
   },
   office: {
     today: (choice) => 'Hoy: ' + choice,
