@@ -9,8 +9,8 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 <!-- pictures: icon cactus, icon giantduck -->
 
 ### Changed
-- All 40 weapon variants from the workshop now have a drawing of their own instead of a recoloured original: the Cactus is a cactus, the Ducklings are fluffy and the Headlamp sits on the forehead. You see it in the HR office, on the cards and during the run. ([#PRNUM](https://github.com/enr-beck/cubicle-survivors/pull/PRNUM))
-- Many variants also have shots of their own, for example stars from the Single-Hole Punch, darts with a ball from the Bouncy Blaster and a dark puddle with crema for the Ristretto. ([#PRNUM](https://github.com/enr-beck/cubicle-survivors/pull/PRNUM))
+- All 40 weapon variants from the workshop now have a drawing of their own instead of a recoloured original: the Cactus is a cactus, the Ducklings are fluffy and the Headlamp sits on the forehead. You see it in the HR office, on the cards and during the run. ([#199](https://github.com/enr-beck/cubicle-survivors/pull/199))
+- Many variants also have shots of their own, for example stars from the Single-Hole Punch, darts with a ball from the Bouncy Blaster and a dark puddle with crema for the Ristretto. ([#199](https://github.com/enr-beck/cubicle-survivors/pull/199))
 
 ## [0.1.189] - 2026-12-30 22:10 UTC - Wider settings on desktops
 
