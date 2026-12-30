@@ -4,13 +4,26 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.190] - 2026-12-30 22:52 UTC - A special ability for everyone
+## [0.1.192] - 2026-12-30 23:49 UTC - A special ability for everyone
 <!-- highlight -->
 <!-- pictures: icon eraser, icon vine -->
 
 ### Added
 - The other 14 characters now have a special ability too, so everyone has one: E, X on a controller or the upper round button on a phone. The department head makes the enemies go for each other, the gardener has vines hold them, the graphic designer erases everyone ahead, and the sales rep gets a random other weapon for 10 seconds. ([#201](https://github.com/enr-beck/cubicle-survivors/pull/201))
 - The HR office explains the ability of every character on their card. ([#201](https://github.com/enr-beck/cubicle-survivors/pull/201))
+
+## [0.1.191] - 2026-12-30 23:22 UTC - Every weapon variant looks different
+
+<!-- pictures: icon cactus, icon giantduck -->
+
+### Changed
+- All 40 weapon variants from the workshop now have a drawing of their own instead of a recoloured original: the Cactus is a cactus, the Ducklings are fluffy and the Headlamp sits on the forehead. You see it in the HR office, on the cards and during the run. ([#199](https://github.com/enr-beck/cubicle-survivors/pull/199))
+- Many variants also have shots of their own, for example stars from the Single-Hole Punch, darts with a ball from the Bouncy Blaster and a dark puddle with crema for the Ristretto. ([#199](https://github.com/enr-beck/cubicle-survivors/pull/199))
+
+## [0.1.190] - 2026-12-30 22:52 UTC - Name of the game at the website
+
+### Changed
+- The run that updates softcapgames.com shows in its title that this game started it (for development). ([#200](https://github.com/enr-beck/cubicle-survivors/pull/200))
 
 ## [0.1.189] - 2026-12-30 22:10 UTC - Wider settings on desktops
 

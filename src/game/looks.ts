@@ -1,5 +1,6 @@
 /* Buying, earning and selecting outfits, floor coverings, companions, chairs, gilding and titles, and mementos of bosses. */
 import { GOLD, LOOKS, MEMENTOS } from '../data/looks.ts';
+import { EI } from '../data/weapons.ts';
 import { TIERS } from '../data/materials.ts';
 import { S } from '../save.ts';
 import { tierOf, variantOf } from './variants.ts';
@@ -51,12 +52,15 @@ export const isGolden = (weapon: WeaponId, tier = tierOf(weapon)) =>
 export const hasGoldenShots = (weapon: WeaponId) =>
   isGolden(weapon) && !!LOOKS.gilding[S.looks.gilding as LookId<'gilding'>].shots;
 
-/* Colour in which a weapon is drawn: gold, that of its variant or undefined for the original */
-export const weaponTint = (weapon: WeaponId) =>
-  isGolden(weapon) ? GOLD.tint : variantOf(weapon).c;
+/* Colour in which a weapon is drawn: gold or undefined for its own colours. Variants share the drawing of the
+   super weapon, so that one gets the colour of the variant. */
+export const weaponTint = (weapon: WeaponId, evolved = false) =>
+  isGolden(weapon) ? GOLD.tint : evolved && EI[weapon] ? variantOf(weapon).c : undefined;
 /* The same for what it shoots */
-export const shotTint = (weapon: WeaponId) =>
-  hasGoldenShots(weapon) ? GOLD.tint : variantOf(weapon).c;
+export const shotTint = (weapon: WeaponId) => (hasGoldenShots(weapon) ? GOLD.tint : undefined);
+/* Drawing of what a weapon shoots, original is that without a variant */
+export const shotDrawing = (weapon: WeaponId, original: string) =>
+  variantOf(weapon).shot || original;
 /* Colour for lines and areas of a weapon */
 export const shotColor = <T extends string | undefined>(weapon: WeaponId, color: T) =>
   hasGoldenShots(weapon) ? GOLD.color : color;

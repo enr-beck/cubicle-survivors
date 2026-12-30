@@ -25,6 +25,7 @@ import type {
   Point,
   RevolvingDoor,
   Scan,
+  Shot,
   Skid,
   Swing,
   Tray,
@@ -50,6 +51,7 @@ import {
 } from '../util.ts';
 import { g, calm, shaking, cam, W, H, Z, D, vis } from '../canvas.ts';
 import { pen, line, INK, poly, box } from './primitives.ts';
+import { star as starPath } from './variant-art.ts';
 import { ART } from './art.ts';
 import { OUTFITS } from './outfits.ts';
 import { floorPattern } from './floors.ts';
@@ -106,14 +108,15 @@ import {
 } from '../data/foes.ts';
 import { ABILITIES } from '../data/abilities.ts';
 import { ELITE, LETTERS, ROLL } from '../data/days.ts';
-import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, TYPE, WEAP } from '../data/weapons.ts';
+import { BELL, DUCK, FAN, PAINT, SYRINGE, TYPE } from '../data/weapons.ts';
 import { FIND, MATERIALS } from '../data/materials.ts';
-import { variantOf, weaponLevel } from '../game/variants.ts';
+import { variantId, variantOf, weaponDrawing, weaponLevel } from '../game/variants.ts';
 import {
   hasGoldenShots,
   isGolden,
   rollingChair,
   shotColor,
+  shotDrawing,
   shotTint,
   weaponTint,
 } from '../game/looks.ts';
@@ -2360,7 +2363,13 @@ export function draw(t: number) {
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
-    drawPuddle(hasGoldenShots('spill') ? 'gold' : 'coffee', o.x, o.y, o.r * q, o.r * 0.68 * q);
+    drawPuddle(
+      hasGoldenShots('spill') ? 'gold' : variantId('spill') || 'coffee',
+      o.x,
+      o.y,
+      o.r * q,
+      o.r * 0.68 * q,
+    );
     if (someEffects()) steam(o.x, o.y, t, o.r / 45, min(1, o.t));
     else
       for (let i = 0; i < 3; i++) {
@@ -2373,7 +2382,7 @@ export function draw(t: number) {
   drawPaint();
   for (const o of game.litter) {
     g.globalAlpha = min(1, o.t * 2.5) * 0.85;
-    putMid('dart', o.x, o.y, o.rot, 0.9, shotTint('blaster'));
+    putMid(shotDrawing('blaster', 'dart'), o.x, o.y, o.rot, 0.9, shotTint('blaster'));
   }
   g.globalAlpha = 1;
   for (const w of game.waves) {
@@ -2384,12 +2393,19 @@ export function draw(t: number) {
     g.beginPath();
     g.arc(w.x, w.y, w.r, 0, TAU);
     g.stroke();
-    g.strokeStyle = hasGoldenShots('mail') ? '#fff6c4' : '#3d8ac4';
+    g.strokeStyle = hasGoldenShots('mail') ? '#fff6c4' : variantOf('mail').c || '#3d8ac4';
     g.lineWidth = 3;
     g.stroke();
     for (let i = 0; i < 8; i++) {
       const q = (i / 8) * TAU + w.R;
-      putMid('cc', w.x + cos(q) * w.r, w.y + sin(q) * w.r, 0, 0.42, shotTint('mail'));
+      putMid(
+        weaponDrawing('mail'),
+        w.x + cos(q) * w.r,
+        w.y + sin(q) * w.r,
+        0,
+        0.42,
+        shotTint('mail'),
+      );
     }
     g.globalAlpha = 1;
   }
@@ -2549,6 +2565,8 @@ export function draw(t: number) {
       g.stroke();
       g.globalAlpha = 1;
       shade(o.x, y, 16);
+      const sort = variantId('plant'),
+        thick = sort === 'cactus' ? 0.55 : 1;
       if (o.bite > 0)
         for (const [x, u] of o.b!) {
           pen(g);
@@ -2558,7 +2576,7 @@ export function draw(t: number) {
               [o.x, y - 50 * q],
               [x, u],
             ],
-            8,
+            8 * thick,
           );
           line(
             g,
@@ -2566,14 +2584,16 @@ export function draw(t: number) {
               [o.x, y - 50 * q],
               [x, u],
             ],
-            4,
-            shotColor('plant', '#5cae5a'),
+            4 * thick,
+            shotColor('plant', variantOf('plant').c || '#5cae5a'),
           );
+          /* ivy grips, the cactus only stings */
+          if (sort === 'cactus') continue;
           dotE(x, u, 9, 9, INK);
-          dotE(x, u, 6.5, 6.5, '#dc3a35');
+          dotE(x, u, 6.5, 6.5, sort ? '#7cc46a' : '#dc3a35');
         }
       put(
-        'snap',
+        weaponDrawing('plant'),
         0,
         o.x,
         y,
@@ -2729,7 +2749,7 @@ export function draw(t: number) {
     }
   }
   if (working('student')) drawCarried('caffeine', t);
-  if (game.p.sample) drawCarried(WEAP[game.p.sample.k].i, t);
+  if (game.p.sample) drawCarried(weaponDrawing(game.p.sample.k), t);
   for (const q of game.coins) drawCoin(q, true);
   /* in the dark only further below, on top of the darkness */
   if (!gloomy) for (const q of game.clouds) drawCloud(q, t);
@@ -2760,14 +2780,14 @@ export function draw(t: number) {
       s = weaponLevel('mugs', l + 1),
       reach = mugReach(s[2]),
       { size: big = 1 } = variantOf('mugs'),
-      tint = weaponTint('mugs');
+      tint = weaponTint('mugs', l === 5);
     for (let i = 0; i < s[0]; i++) {
       const q = game.p.spin + (i / s[0]) * TAU,
         x = game.p.x + cos(q) * reach,
         y = game.p.y + sin(q) * reach;
       shade(x, y + 17, 11);
       putMid(
-        l === 5 ? 'thermo' : 'mug',
+        weaponDrawing('mugs', l === 5),
         x,
         y,
         sin(t * 6 + i) * 0.2,
@@ -2826,14 +2846,14 @@ export function draw(t: number) {
         [o.x, o.y],
       ],
       3,
-      shotColor('rubberband', '#ff9dae'),
+      shotColor('rubberband', variantOf('rubberband').c || '#ff9dae'),
     );
     g.globalAlpha = 1;
-    putMid('rubberband', o.x, o.y, o.rot, 0.55, shotTint('rubberband'));
+    putMid(weaponDrawing('rubberband'), o.x, o.y, o.rot, 0.55, shotTint('rubberband'));
   }
   for (const c of game.chairs) {
-    const k = c.evo ? 'throne' : 'chair',
-      tint = weaponTint('chair');
+    const k = weaponDrawing('chair', c.evo),
+      tint = weaponTint('chair', c.evo);
     trail(c, c.evo ? '#ffd94a' : shotColor('chair', '#dff3ff'), (o) =>
       putMid(k, o.x, o.y, o.rot, c.size, tint),
     );
@@ -2843,8 +2863,8 @@ export function draw(t: number) {
   }
   for (const c of game.cases) {
     shade(c.x, c.y + c.r + 8, c.r * 0.8);
-    const k = c.evo ? 'trolley' : 'salescase',
-      tint = weaponTint('briefcase');
+    const k = weaponDrawing('briefcase', c.evo),
+      tint = weaponTint('briefcase', c.evo);
     trail(c, c.evo ? '#ffd94a' : shotColor('briefcase', '#ffe2b8'), (o) =>
       putMid(k, o.x, o.y, o.rot, c.size * 0.9, tint),
     );
@@ -2866,15 +2886,18 @@ export function draw(t: number) {
   drawPromotion();
   for (const s of game.shots)
     if (s.k === 'dot') {
-      dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
-      dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, shotColor('punch', s.c!));
-      dotE(s.x - s.size, s.y - 1.2 * s.size, 1.2 * s.size, 1.2 * s.size, 'rgba(255,255,255,.75)');
+      drawConfetti(s, t);
     } else if (s.k !== 'letter') {
       if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
       if (s.booster) light(s.x, s.y, 40, '#8ff0c8', 0.7);
-      /* the staples of a variant keep their own colour */
-      const tint = s.k === 'staple' && !hasGoldenShots(s.src) ? undefined : shotTint(s.src);
-      putMid(s.k, s.x, s.y, s.rot, s.size * (s.pins ? 1.4 : 1), tint);
+      putMid(
+        shotDrawing(s.src, s.k),
+        s.x,
+        s.y,
+        s.rot,
+        s.size * (s.pins ? 1.4 : 1),
+        shotTint(s.src),
+      );
     }
   for (const s of game.bad)
     putMid(s.k, s.x, s.y, s.k === 'ring' ? 0 : s.rot, s.k === 'ring' ? 1 + sin(t * 12) * 0.12 : 1);
@@ -3277,8 +3300,16 @@ function drawGust(w: Gust) {
   g.globalAlpha = 1;
   /* The device is only drawn once per volley: the fan in the hand, the air conditioning above the head */
   if (!w.first) return;
-  if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, weaponTint('fan'));
-  else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, weaponTint('fan'));
+  if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, weaponTint('fan', true));
+  else
+    putMid(
+      weaponDrawing('fan'),
+      w.x + (cos(w.a) < 0 ? -30 : 30),
+      w.y + 2,
+      0,
+      0.6,
+      weaponTint('fan'),
+    );
 }
 
 /* Smaller than the player, so that nobody takes it for an enemy */
@@ -3295,8 +3326,9 @@ function drawCompanion(o: Companion, y: number, t: number) {
 /* Rubber ducks waddle and hop, a ring shows how far the squeak reaches */
 function drawDucks() {
   const { size = 1 } = variantOf('duck'),
-    tint = weaponTint('duck'),
-    k = armedLevel('duck') > 5 ? 'coolduck' : 'duck';
+    evo = armedLevel('duck') > 5,
+    tint = weaponTint('duck', evo),
+    k = evo ? 'coolduck' : weaponDrawing('duck');
   for (const q of game.ducks) {
     if (q.quack > 0) {
       const w = 1 - q.quack / DUCK.quack;
@@ -3390,7 +3422,7 @@ function drawPaint() {
 /* Swing of the mop: a wiped trail that fades behind it, see src/game/mop.ts */
 function drawSwing(w: Swing) {
   const now = mopAngle(w),
-    c = weaponTint('mop'),
+    c = weaponTint('mop', w.evo),
     length = min(1.7, w.t * 12);
   g.lineCap = 'butt';
   const wiped = hasGoldenShots('mop')
@@ -3410,7 +3442,14 @@ function drawSwing(w: Swing) {
   /* the strands point outwards */
   else {
     const far = w.R - 34;
-    putMid('mop', w.x + cos(now) * far, w.y + sin(now) * far, now - PI / 2, max(1, w.R / 100), c);
+    putMid(
+      weaponDrawing('mop'),
+      w.x + cos(now) * far,
+      w.y + sin(now) * far,
+      now - PI / 2,
+      max(1, w.R / 100),
+      c,
+    );
   }
 }
 /* Wet floor behind the floor polisher */
@@ -3584,12 +3623,12 @@ function drawBell(q: Bell, t: number) {
     y = q.from.y + (q.y - q.from.y) * way;
   shade(x, y + 12, 15);
   putMid(
-    q.evo ? 'gong' : 'bell',
+    weaponDrawing('bell', q.evo),
     x,
     y - sin(way * PI) * 45,
     landed && someEffects() ? sin(t * 42) * 0.12 : 0,
     q.evo ? 0.95 : 0.8,
-    weaponTint('bell'),
+    weaponTint('bell', q.evo),
   );
   twinkle('bell', x, y - sin(way * PI) * 45, t);
 }
@@ -3601,7 +3640,7 @@ function drawTypewriter(q: Typewriter, y: number, t: number) {
     shake = calm || q.cd <= 0.1 ? 0 : (q.n % 2 ? 1 : -1) * 0.04;
   shade(q.x, y, 21 * size);
   const top = y - 22 * size - (max(0, q.wait) / TYPE.set) * 26;
-  putMid(evo ? 'teleprinter' : 'typewriter', q.x, top, shake, size, weaponTint('typewriter'));
+  putMid(weaponDrawing('typewriter', evo), q.x, top, shake, size, weaponTint('typewriter', evo));
   twinkle('typewriter', q.x, top, t);
 }
 /* Letters on their way. In the colour of the paper with an outline, so that they stand out on every floor. */
@@ -3686,11 +3725,22 @@ function drawTorch() {
   if (!game.beams.length) return;
   const { x, y } = game.p,
     [{ a, R }] = game.beams as [Beam],
-    tint = weaponTint('flashlight');
+    high = game.beams.length > 1,
+    tint = weaponTint('flashlight', high);
   for (const q of game.beams)
     light(x + cos(q.a) * R * 0.45, y + sin(q.a) * R * 0.45, R * 0.6, '#ffe98a', 0.35);
-  if (game.beams.length > 1) putMid('floodlight', x, y - 84, 0, 0.7, tint);
-  else putMid('flashlight', x + cos(a) * 26, y - 4 + sin(a) * 20, a + PI / 2, 0.6, tint);
+  if (high) putMid('floodlight', x, y - 84, 0, 0.7, tint);
+  /* on the forehead, in front of any hat */
+  else if (variantId('flashlight') === 'headlamp') putMid('headlamp', x, y - 44, 0, 0.7, tint);
+  else
+    putMid(
+      weaponDrawing('flashlight'),
+      x + cos(a) * 26,
+      y - 4 + sin(a) * 20,
+      a + PI / 2,
+      0.6,
+      tint,
+    );
 }
 /* Bright rays in front of the eyes of whoever is dazzled */
 function drawDazzle(e: Foe, top: number) {
@@ -3722,6 +3772,36 @@ function drawSplash(q: Game['splashes'][number]) {
   g.globalAlpha = 1;
 }
 
+/* Confetti of the hole punch: the ticket punch cuts stars, the party popper scatters tumbling strips */
+function drawConfetti({ x, y, size, c }: Shot, t: number) {
+  const color = shotColor('punch', c!),
+    sort = variantId('punch'),
+    turn = calm ? 0.5 : t * 9 + size + (c === '#fff' ? 1 : c === '#ffd94a' ? 2 : 3);
+  if (sort) {
+    g.lineWidth = 3.6 * size;
+    g.lineJoin = 'round';
+    g.strokeStyle = INK;
+    g.fillStyle = color;
+    if (sort === 'singlehole') starPath(g, x, y, 5.6 * size, turn * 0.5);
+    else {
+      const u = cos(turn) * 5.5 * size,
+        v = sin(turn) * 5.5 * size;
+      g.beginPath();
+      g.moveTo(x + u - v * 0.45, y + v + u * 0.45);
+      g.lineTo(x + u + v * 0.45, y + v - u * 0.45);
+      g.lineTo(x - u + v * 0.45, y - v - u * 0.45);
+      g.lineTo(x - u - v * 0.45, y - v + u * 0.45);
+      g.closePath();
+    }
+    g.stroke();
+    g.fill();
+    return;
+  }
+  dotE(x, y, 5.5 * size, 5.5 * size, INK);
+  dotE(x, y, 3.6 * size, 3.6 * size, color);
+  dotE(x - size, y - 1.2 * size, 1.2 * size, 1.2 * size, 'rgba(255,255,255,.75)');
+}
+
 /* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */
 function drawNotes() {
   for (const q of game.notes) {
@@ -3738,12 +3818,12 @@ function drawNotes() {
     }
     const hurry = q.e && q.t < 0.4 && !calm;
     putMid(
-      q.k,
+      q.k === 'pinknote' ? shotDrawing('sticky', q.k) : q.k,
       q.x,
       q.y,
       q.rot + (hurry ? sin(q.t * 45) * 0.22 : 0),
       hurry ? 1.25 - q.t * 0.6 : 1,
-      q.k === 'pinknote' || hasGoldenShots('sticky') ? shotTint('sticky') : undefined,
+      shotTint('sticky'),
     );
   }
 }
@@ -3782,7 +3862,7 @@ const VISIBLE: WeaponId[] = [
 function drawHeld(p: Player, y: number) {
   const { w } = game.character;
   if (!p.w[w] || VISIBLE.includes(w) || !isGolden(w)) return;
-  const k = (p.w[w] > 5 && EI[w]) || WEAP[w].i,
+  const k = weaponDrawing(w, p.w[w] > 5),
     [width, height] = ART[k]!;
   putMid(k, p.x + p.fx * 17, y - 17, p.fx * 0.15, 26 / max(width, height), GOLD.tint);
 }

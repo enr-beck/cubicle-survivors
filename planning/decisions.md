@@ -780,6 +780,14 @@ The other nine weapons were measured on 2026-12-27 in the same way, with version
 - **The bot does not aim.** In human hands the Single-Hole Punch is probably stronger than measured, the Confetti Cannon and the Precision Blaster, which aims by itself, weaker.
 - **Repeat** with `node tests/simulation.ts --rounds 100 --character intern --variant jumbo`.
 
+### Drawings
+Every variant has a drawing of its own (suggested by Claude, commissioned by Enrico on 2026-12-30). It shows in the HR office, on the cards, in the equipment and during the run. The details were chosen by Claude:
+
+- **Own shots too:** staples, darts, sticky notes and syringes look different, the Single-Hole Punch cuts stars, the Confetti Cannon scatters strips, and Ristretto and Filter Coffee have puddles of their own.
+- **Super weapons keep one drawing** per weapon, in the colour of the variant (`c` in `VARIANTS`). Weapons without a drawing for the super weapon, such as the plant, keep that of the variant.
+- **Gold covers every drawing,** as before.
+- **Same size as before,** the pictures change nothing about the rules or the difficulty.
+
 ## Materials
 Every floor has a material that strengthens the starting weapons (Enrico, 2026-12-27). The full plan is in [phase 008](phase-008-materials.md), the values stand in `src/data/materials.ts`.
 

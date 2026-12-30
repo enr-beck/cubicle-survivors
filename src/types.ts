@@ -190,7 +190,8 @@ export interface Weapon {
 }
 
 export interface Variant {
-  c: string;
+  c?: string;
+  shot?: string;
   times?: Partial<Record<WeaponField, number>>;
   plus?: Partial<Record<WeaponField, number>>;
   size?: number;

@@ -209,8 +209,16 @@ const { heard } = await import('../src/game/bell.ts');
 const { MARATHON_BOSSES, bossAt, bossRole, daySection } = await import('../src/game/schedule.ts');
 const { liftDoors } = await import('../src/game/marathon.ts');
 const { wage } = await import('../src/game/pay.ts');
-const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPause } =
-  await import('../src/game/variants.ts');
+const {
+  chosenDrawing,
+  chosenVariant,
+  pickVariant,
+  variantId,
+  variantOf,
+  weaponDrawing,
+  weaponLevel,
+  weaponPause,
+} = await import('../src/game/variants.ts');
 const { homeLimit, leftAtHome, togglePacked } = await import('../src/game/packing.ts');
 const { afflict } = await import('../src/game/status.ts');
 const { fire } = await import('../src/game/attacks.ts');
@@ -283,6 +291,7 @@ const {
   hasGoldenShots,
   weaponTint,
   shotTint,
+  shotDrawing,
   shotColor,
 } = await import('../src/game/looks.ts');
 const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.ts');
@@ -5753,6 +5762,37 @@ const CHECKS = {
       assert(ART[k!] && !['chair', 'throne', 'rollchair'].includes(k!), k);
     }
     S.looks.chair = '';
+  },
+  'Workshop: every variant has a drawing of its own, before and during a run, and so has what it shoots'() {
+    const { S } = test;
+    for (const [w, variants] of Object.entries(WEAPONS.VARIANTS)) {
+      const { i } = WEAPONS.WEAP[w];
+      S.variants = { owned: [], chosen: {} };
+      const p = mastery().master(w);
+      game.tier = 0;
+      assert.strictEqual(weaponDrawing(w), i);
+      assert.strictEqual(chosenDrawing(w), i);
+      assert.strictEqual(shotDrawing(w, 'staple'), 'staple');
+      for (const [id, { c, shot }] of Object.entries(variants as Record<VariantId, Variant>)) {
+        S.variants.chosen = { [w]: id };
+        game.variant = id;
+        assert.strictEqual(chosenDrawing(w), id);
+        assert.strictEqual(weaponDrawing(w), id);
+        assert(ART[id] && ART[id] !== ART[i], id);
+        /* in its own colours, only the shared drawing of the super weapon is recoloured */
+        assert.strictEqual(weaponTint(w), undefined);
+        const shared = WEAPONS.EI[w];
+        assert.strictEqual(weaponDrawing(w, true), shared || id);
+        assert.strictEqual(weaponTint(w, true), shared && c);
+        assert(!shot || ART[shot], shot);
+        assert.strictEqual(shotDrawing(w, 'staple'), shot || 'staple');
+      }
+      assert(p.w[w]);
+      const other = Object.keys(WEAPONS.WEAP).find((k) => k !== w)!;
+      assert.strictEqual(weaponDrawing(other), WEAPONS.WEAP[other].i);
+    }
+    S.variants = { owned: [], chosen: {} };
+    S.tiers = {};
   },
   'Gold: only on the starting weapon at the highest tier, its shots need the second achievement'() {
     const { S } = test,
