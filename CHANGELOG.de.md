@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.182] - 2026-12-30 20:52 UTC - Der Rentner und die Schreibmaschine
+## [0.1.183] - 2026-12-30 21:01 UTC - Der Rentner und die Schreibmaschine
 
 ### Neu
 - Der Rentner ist die zwanzigste Figur: 15 % langsamer als die anderen, dafür mit 25 % mehr Erfahrung. Seine Schreibmaschine steht am Boden und schießt von selbst Buchstaben auf nahe Gegner, und am Ende jeder Zeile stößt der Wagen alles ringsum weg.
@@ -12,6 +12,14 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Geändert
 - Der erste goldene Stempel bringt jetzt die Schreibmaschine statt 300 €.
+
+## [0.1.182] - 2026-12-30 20:33 UTC - Bilder auf den Pfeilen
+
+### Geändert
+- Jeder Pfeil am Bildrand zeigt jetzt ein kleines Bild seines Ziels, nicht nur der zu Bossen: Geburtstagskuchen, Diebe, Fundstellen und schnelle Gegner.
+
+### Behoben
+- Pfeile am Bildrand, etwa zum Geburtstagskuchen oder zu einem Boss, liegen nicht mehr hinter dem Türschild unten, Meldungen, den Waffen oder den runden Knöpfen.
 
 ## [0.1.181] - 2026-12-30 20:24 UTC - Die Arbeitswoche
 
