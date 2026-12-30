@@ -1,7 +1,7 @@
 /* Bot that plays whole workdays. Runs in Node (see simulation.ts) and in the browser:
    start npm run dev, open the address with #test and enter in the console:
    await import('/tests/bot.ts'); playDay(true) */
-import { REQUESTS } from '../src/data/requests.ts';
+/* Only types: scripts/website.ts runs this file in the page as a plain script */
 import type { TestAccess } from '../src/main.ts';
 import type {
   Foe,
@@ -456,7 +456,8 @@ declare global {
       requested: Played['requested'] = [];
     let request: State['request'] = null;
     /* a single one for measuring it: the boss calls about nothing else */
-    if (requests in REQUESTS) for (const call of test.s.calls) call.k = requests as RequestId;
+    if (!['mixed', 'accept', 'decline'].includes(requests))
+      for (const call of test.s.calls) call.k = requests as RequestId;
     let lastEvent = '';
     for (let i = 0; i < 60000; i++) {
       watch?.(i);
