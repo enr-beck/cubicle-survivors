@@ -146,7 +146,8 @@ const storage: Record<string, string> = {};
 const test = await load(undefined, storage);
 const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.ts');
 const { loadCareer } = await import('../src/save.ts');
-const { LANGUAGES, preferredLanguage, setLanguage, texts } = await import('../src/i18n.ts');
+const { LANGUAGES, preferredLanguage, setLanguage, shortNumber, texts } =
+  await import('../src/i18n.ts');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.ts');
 const { conditions } = await import('../src/leaderboard.ts');
 const { checkConditions, checkName } = await import('../server/rules.js');
@@ -2746,6 +2747,28 @@ const CHECKS = {
     try {
       setLanguage('en');
       assert(list('barista').includes('good +0.8 health per second'));
+    } finally {
+      setLanguage('de');
+    }
+  },
+  'Result: large damage is shortened to thousands and then to millions'() {
+    try {
+      const expected: [keyof typeof LANGUAGES, string[]][] = [
+        ['de', ['2794', '10 Tsd.', '999 Tsd.', '1,0 Mio.', '3,3 Mio.']],
+        ['en', ['2794', '10k', '999k', '1.0M', '3.3M']],
+        ['es', ['2794', '10 mil', '999 mil', '1,0 M', '3,3 M']],
+        ['fr', ['2794', '10 k', '999 k', '1,0 M', '3,3 M']],
+      ];
+      for (const [language, list] of expected) {
+        setLanguage(language);
+        assert.deepStrictEqual(
+          [2794.3, 10_000, 999_499, 999_500, 3_275_000].map((n) =>
+            shortNumber(n).replace(/\s/g, ' '),
+          ),
+          list,
+          language,
+        );
+      }
     } finally {
       setLanguage('de');
     }

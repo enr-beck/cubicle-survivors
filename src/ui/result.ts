@@ -1,6 +1,6 @@
 /* End of a run: pay, best values and result to share. */
 import { $, clock, duration, max, pick } from '../util.ts';
-import { texts, euro, formatNumber, formatDate } from '../i18n.ts';
+import { texts, euro, formatNumber, shortNumber, formatDate } from '../i18n.ts';
 import type { RunResult } from '../leaderboard.ts';
 import { errorCode, finishRun } from '../leaderboard.ts';
 import { dailyPoints } from '../game/points.js';
@@ -201,7 +201,7 @@ export function finish(win: boolean) {
   $('bars').innerHTML = r
     .map(
       ([k, v]) =>
-        `<div class="bar"><span>${weaponName(k)}</span><i style="width:${(v / mx) * 100}%"></i><b>${v > 9999 ? texts.thousands(Math.round(v / 1000)) : Math.round(v)}</b></div>`,
+        `<div class="bar"><span>${weaponName(k)}</span><i style="width:${(v / mx) * 100}%"></i><b>${shortNumber(v)}</b></div>`,
     )
     .join('');
   $('more').textContent = game.place === 'carpark' ? t.forgotCard : texts.ui.overtime;
