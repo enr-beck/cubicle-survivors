@@ -81,7 +81,7 @@ jobs:
         env:
           # Address of the leaderboard (server/README.md). Without it, the game does not show one.
           VITE_LEADERBOARD_URL: ${{ vars.LEADERBOARD_URL }}
-      # Published with the game. softcapgames.com fetches it every night for the page about the game
+      # Published with the game. softcapgames.com fetches it for the page about the game, see the job "website"
       - name: Prepare texts and pictures for the website
         if: matrix.size == 'desktop'
         run: npm run website
@@ -153,3 +153,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # softcapgames.com fetches the page about the game right away instead of at night. Without WEBSITE_TOKEN, nothing happens here.
+  website:
+    if: ${{ !cancelled() && (needs.server.result == 'success' || needs.deploy.result == 'success') }}
+    needs: [server, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Start the update of the website
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::WEBSITE_TOKEN is not set, softcapgames.com fetches the page at night"
+            exit 0
+          fi
+          gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main
