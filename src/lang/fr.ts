@@ -548,6 +548,7 @@ const fr: Texts = {
       frugal: 'Minimaliste',
       unshaken: 'Résistance au stress',
       fixture: 'Fidèle au poste',
+      versatile: 'Mouton à cinq pattes',
     },
     /* on the shelf of the start screen */
     mementos: (n, all) => 'Souvenirs : ' + n + ' sur ' + all,
@@ -1891,6 +1892,23 @@ ${r.points} points, tentative ${r.attempt}`,
       text: 'Atteins un objectif avec la mise la plus élevée.',
     },
     overtime: { name: 'Compte épargne-temps', text: 'Tiens 5 heures sup après une victoire.' },
+    speedy: { name: 'Départ express', text: 'Atteins 175 % de vitesse en une partie.' },
+    doubled: { name: 'Double effet', text: 'Atteins 200 % de dégâts en une partie.' },
+    softspot: {
+      name: 'Point sensible',
+      text: 'Atteins 45 % de chances de coup critique en une partie.',
+    },
+    indestructible: { name: 'Increvable', text: 'Atteins 250 points de vie en une partie.' },
+    selfhealing: { name: 'Autoguérison', text: 'Atteins 3 soins par seconde en une partie.' },
+    hoarder: { name: 'Tout pour moi', text: 'Atteins 350 % de portée de ramassage en une partie.' },
+    piecework: {
+      name: 'À la chaîne',
+      text: 'Réduis la recharge des armes à 55 % ou moins en une partie.',
+    },
+    allrounder: {
+      name: 'Mouton à cinq pattes',
+      text: 'Atteins 3 de ces 7 valeurs élevées dans la même partie.',
+    },
   },
 };
 export default fr;

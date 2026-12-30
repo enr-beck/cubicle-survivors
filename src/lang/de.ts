@@ -549,6 +549,7 @@ const de = {
       frugal: 'Wunschlos glücklich',
       unshaken: 'Belastbar',
       fixture: 'Stammgast',
+      versatile: 'Kann einfach alles',
     },
     /* on the shelf of the start screen */
     mementos: (n: number, all: number) => 'Andenken: ' + n + ' von ' + all,
@@ -1853,6 +1854,29 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Erfülle eine Zielvereinbarung mit dem höchsten Einsatz.',
     },
     overtime: { name: 'Stundenkonto', text: 'Halte nach einem Sieg 5 Stunden Überstunden durch.' },
+    speedy: {
+      name: 'Schneller Feierabend',
+      text: 'Erreiche in einer Runde 175 % Geschwindigkeit.',
+    },
+    doubled: { name: 'Doppelte Wirkung', text: 'Erreiche in einer Runde 200 % Schaden.' },
+    softspot: {
+      name: 'Wunder Punkt',
+      text: 'Erreiche in einer Runde 45 % Chance auf kritische Treffer.',
+    },
+    indestructible: { name: 'Unkaputtbar', text: 'Erreiche in einer Runde 250 Leben.' },
+    selfhealing: {
+      name: 'Selbstheilungskräfte',
+      text: 'Erreiche in einer Runde 3 Heilung pro Sekunde.',
+    },
+    hoarder: { name: 'Alles meins', text: 'Erreiche in einer Runde 350 % Sammelweite.' },
+    piecework: {
+      name: 'Akkord',
+      text: 'Senke in einer Runde die Ladezeit der Waffen auf höchstens 55 %.',
+    },
+    allrounder: {
+      name: 'Eierlegende Wollmilchsau',
+      text: 'Erreiche 3 dieser 7 hohen Werte in derselben Runde.',
+    },
   },
 };
 export default de;

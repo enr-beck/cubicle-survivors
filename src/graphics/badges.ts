@@ -1158,6 +1158,149 @@ export const BADGES: Partial<Record<AchievementId, Paint>> = {
     );
     curl(c, '#ffd94a', 'M20-56Q9-54 11-44Q14-34 25-38Q17-41 16-47Q16-52 20-56Z');
   },
+  /* Running shoe with speed lines */
+  speedy: (c) => {
+    for (const [y, x] of [
+      [-40, -10],
+      [-29, -16],
+      [-18, -20],
+    ] as const)
+      line(
+        c,
+        [
+          [-27, y],
+          [x, y],
+        ],
+        3.4,
+        '#8fb0ff',
+      );
+    curl(c, '#5cae5a', 'M-12-42L0-44Q2-32 14-27Q27-23 26-12H-15Q-18-26-12-42Z');
+    box(c, -17, -14, 44, 9, 4, '#fff');
+    trace(c, 'M-1-31L6-36M5-26L12-31', '#fff', 3);
+  },
+  /* Two bursts, one behind the other */
+  doubled: (c) => {
+    const burst = (x: number, y: number, r: number, color: string) =>
+      poly(
+        c,
+        Array.from({ length: 18 }, (_, i) => {
+          const a = (i * PI) / 9 - PI / 2,
+            q = i % 2 ? r * 0.62 : r;
+          return [x + Math.cos(a) * q, y + Math.sin(a) * q];
+        }),
+        color,
+      );
+    burst(9, -37, 18, '#ffd94a');
+    burst(-7, -22, 21, '#ff8a3c');
+    burst(-7, -22, 10, '#fff3b0');
+  },
+  /* Crosshair on a red dot */
+  softspot: (c) => {
+    dot(c, 0, -28, 18, '#fff', true);
+    dot(c, 0, -28, 7, '#dc3a35', true);
+    for (const [x, y] of [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ] as const)
+      line(
+        c,
+        [
+          [x * 12, -28 + y * 12],
+          [x * 25, -28 + y * 25],
+        ],
+        4,
+      );
+  },
+  /* Heart made of riveted steel */
+  indestructible: (c) => {
+    curl(
+      c,
+      '#9fb0c6',
+      'M0-5C-10-13-25-23-25-36C-25-51-6-53 0-41C6-53 25-51 25-36C25-23 10-13 0-5Z',
+    );
+    trace(c, 'M0-41V-6M-24-31H24', INK, 2.2);
+    for (const s of [-1, 1]) for (const y of [-38, -25]) dot(c, s * (y < -30 ? 16 : 8), y, 2, INK);
+    trace(c, 'M-19-37Q-18-44-12-45', '#fff', 3);
+  },
+  /* Plaster with a green plus */
+  selfhealing: (c) => {
+    c.save();
+    c.translate(-3, -25);
+    c.rotate(-0.7);
+    box(c, -25, -9, 50, 18, 9, '#f0c9a4');
+    box(c, -9, -9, 18, 18, 2, '#fbe6d0');
+    for (const x of [-4, 4]) for (const y of [-4, 4]) dot(c, x, y, 1.5, INK);
+    c.restore();
+    for (const [w, color] of [
+      [11, INK],
+      [6, '#5cae5a'],
+    ] as const) {
+      c.save();
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.stroke(new Path2D(w > 6 ? 'M16-23V-2M5.5-12.5H26.5' : 'M16-20.5V-4.5M8-12.5H24'));
+      c.restore();
+    }
+  },
+  /* Moving box that is far too full */
+  hoarder: (c) => {
+    box(c, -17, -49, 15, 28, 2, '#fff');
+    trace(c, 'M-13-42H-6M-13-36H-6', INK, 2);
+    star(c, 8, -38, 14);
+    box(c, 13, -42, 9, 22, 2, '#5b8bd0');
+    box(c, -23, -29, 46, 25, 3, '#c99a5f');
+    box(c, -26, -31, 52, 8, 2, '#dcb27a');
+    box(c, -7, -19, 14, 6, 3, '#7a5530', false);
+  },
+  /* Stopwatch with the time nearly up */
+  piecework: (c) => {
+    box(c, -5, -56, 10, 10, 2, '#8a8296');
+    c.save();
+    c.translate(19, -43);
+    c.rotate(0.8);
+    box(c, -4, -4, 8, 8, 2, '#8a8296');
+    c.restore();
+    dot(c, 0, -25, 22, '#dc3a35', true);
+    dot(c, 0, -25, 16, '#fff');
+    c.fillStyle = '#ffd94a';
+    c.fill(new Path2D('M0-25V-39A14 14 0 1 1-12.1-32Z'));
+    line(
+      c,
+      [
+        [0, -25],
+        [-10, -31],
+      ],
+      3.4,
+    );
+    dot(c, 0, -25, 2.6, INK);
+  },
+  /* Pig with a woolly coat, next to an egg */
+  allrounder: (c) => {
+    curl(
+      c,
+      '#fff',
+      'M-20-17Q-29-22-24-30Q-28-39-19-42Q-16-52-7-49Q0-56 7-49Q16-52 19-42Q28-39 24-30Q29-22 20-17Q14-8 0-9Q-14-8-20-17Z',
+    );
+    for (const s of [-1, 1])
+      poly(
+        c,
+        [
+          [s * 15, -42],
+          [s * 17, -31],
+          [s * 7, -37],
+        ],
+        '#f29bb0',
+      );
+    dot(c, 0, -26, 14, '#ffb6c6', true);
+    box(c, -7, -26, 14, 10, 5, '#f29bb0');
+    for (const s of [-1, 1]) {
+      dot(c, s * 2.8, -21, 1.5, INK);
+      dot(c, s * 6, -30, 2, INK);
+    }
+    curl(c, '#f6e3c5', 'M20-20Q27-12 26-8Q25-3 20-3Q14-3 13-8Q13-12 20-20Z');
+  },
 };
 
 /* Pictures of events for their door sign, same size. The cake is in BADGES. */

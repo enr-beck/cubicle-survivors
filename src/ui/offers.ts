@@ -9,7 +9,7 @@ import { pl, extra, game, mealFactor, weaponLimit, gearSlots } from '../state.ts
 import { rolledJustNow } from '../game/roll.ts';
 import { promote } from '../game/debris.ts';
 import { say, earn } from '../game/messages.ts';
-import { recordPromotion } from '../game/milestones.ts';
+import { checkValues, recordPromotion } from '../game/milestones.ts';
 import { unlockCharacters } from '../game/unlocks.ts';
 import { promotionHint, slots } from './equipment.ts';
 import { weaponTint } from '../game/looks.ts';
@@ -252,6 +252,7 @@ export function choose(i: number) {
     unlockCharacters('promote');
     if (Object.values(game.p.w).filter((l) => l > 5).length > 2) earn('triple');
   }
+  checkValues();
   game.p.inv = max(game.p.inv, 0.5);
   slots();
   show('play');

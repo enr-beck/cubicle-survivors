@@ -1,10 +1,12 @@
 /* Achievements that look at the whole run or at several runs. The values are in src/data/career.ts. */
-import { ACHIEVEMENTS, CLOSE_CALL, DAILY_SHIFTS, OVERTIME } from '../data/career.ts';
+import { ACHIEVEMENTS, CLOSE_CALL, HIGH_VALUES, DAILY_SHIFTS, OVERTIME } from '../data/career.ts';
 import { PLACES } from '../data/days.ts';
 import { STAKES } from '../data/goals.ts';
 import { VARIANTS, WEAP } from '../data/weapons.ts';
 import { S } from '../save.ts';
 import { game } from '../state.ts';
+import { valueOf } from '../ui/stats.ts';
+import { isGood } from '../ui/traits.ts';
 import { foesOf } from './defeated.ts';
 import { earn } from './messages.ts';
 import { countsAsRun } from './statistics.ts';
@@ -71,6 +73,20 @@ export function checkEnd(win: boolean, goal: CurrentGoal | null) {
   const { d } = game.dailyRun;
   if (!S.shifts.includes(d) && S.shifts.length < DAILY_SHIFTS) S.shifts.push(d);
   earnIfReached('dailyregular');
+}
+
+/* Whenever something was picked, only that changes the values during a run. They never get worse again. */
+export function checkValues() {
+  let reached = 0;
+  for (const k of Object.keys(ACHIEVEMENTS)) {
+    const { stat, value } = ACHIEVEMENTS[k];
+    if (!stat) continue;
+    const more = valueOf(stat) - value!;
+    if (more && !isGood(stat, more)) continue;
+    reached++;
+    earn(k);
+  }
+  if (reached >= HIGH_VALUES) earn('allrounder');
 }
 
 /* wonAt is set at the first end of the run, from then on it is overtime */

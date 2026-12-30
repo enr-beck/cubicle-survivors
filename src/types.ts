@@ -6,6 +6,7 @@ import type { FOE, OfficeFoe } from './data/foes.ts';
 import type { GOALS } from './data/goals.ts';
 import type { LOOKS, MEMENTOS } from './data/looks.ts';
 import type { MATERIALS } from './data/materials.ts';
+import type { StatField } from './ui/stats.ts';
 import type { EXTRAS, PASS, STATUS, VARIANTS, WEAP } from './data/weapons.ts';
 
 /* ---------- Names ---------- */
@@ -77,9 +78,12 @@ export interface AchievementValues {
   boss?: FoeId;
   after?: string;
   stress?: number;
+  stat?: string;
+  value?: number;
 }
 export interface Achievement extends AchievementValues {
   w?: WeaponId;
+  stat?: StatField;
   after?: AchievementId;
 }
 

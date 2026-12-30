@@ -567,6 +567,24 @@ Twelve achievements beyond bosses and floors (Enrico wanted all twelve, 2026-12-
 - **Earlier progress:** defeated enemies count, because the overview already stored them. Promotions, variants and daily shifts were not stored and count from this version on.
 - **Measured with few runs** in the open-plan office, smart bot, clerk, before the seven newer upgrades: without gear it won 3 of 22 with all upgrades and 0 of 4 without, without promotions 6 of 7 and 0 of 8. Five hours of overtime worked in 4 of 5. Only a rough check that they are possible.
 
+## Achievements for high values
+Eight achievements for getting a value of the pause screen high enough in one run (idea by Enrico, 2026-12-30, who picked all eight from a list by Claude). Limits are in `ACHIEVEMENTS` in `src/data/career.ts`.
+
+| Achievement | Limit | Brings | Who gets there |
+|---|---|---|---|
+| Quick getaway | Speed 175% | €150 | Apprentice, with purchases the intern |
+| Double impact | Damage 200% | €100 | Team lead easily, clerk only just |
+| Sore spot | Critical hits 45% | €150 | Project lead and security guard with purchases |
+| Indestructible | Health 250 | €100 | Janitor easily, clerk rarely |
+| Self-healing | Healing 3 per second | €100 | Barista, with the thermos flask everyone |
+| All mine | Pickup range 350% | €100 | Receptionist, with purchases everyone |
+| Piecework | Weapon recharge time 55% or less | €150 | Working student and IT colleague |
+| Jack of all trades | Three of these seven in the same run | €300, title | Long-term goal |
+
+- **When they count:** right after picking a card, because nothing else changes these values during a run. The run does not have to be won.
+- **Everywhere:** on every floor and workday, in the daily shift and in the marathon.
+- **Measured on 2026-12-30** with 128 runs of the smart bot in the open-plan office, before the four newer small bonuses. Without purchases it reached none of the limits in 24 runs. With all purchases, and picking the matching gear first, the matching character got there in at least 9 of 10 runs: apprentice, team lead, project lead, janitor, barista and working student. The clerk reached the pickup range in 5 of 12 runs when going for the magnet. Three at once never happened, at most two did. Intern, security guard, receptionist and IT colleague are only calculated.
+
 ## Bosses in the server room
 - **Server cabinet at 12:00, hacker at 15:00:** They replace the printer and the meeting, also in overtime. Which boss stands in for which is defined per floor in `PLACES` in `src/data/days.ts`.
 - **Achievement pictures:** Those that unlock a weapon show the weapon. All others have a picture of their own matching the name (`src/graphics/badges.ts`) instead of a banknote, the reward is in the text (Enrico, 2026-12-25).
@@ -1172,6 +1190,8 @@ Twenty more achievements that only brought money now bring something of their ow
 | Minimalist | Minimalist | €500 | €250 |
 | Works well under pressure | Works well under pressure | €400 | €200 |
 | Regular | Regular | €200 | €100 |
+
+"Jack of all trades" came later and brings the title "Can do it all", see [achievements for high values](#achievements-for-high-values).
 
 - **Shelf:** on large screens it stands on the desk above "Clock in", on phones it is at the bottom of the clipboard, so that nothing else moves down. It only appears with the first memento. Every memento has its own place, so the gaps show what is still missing. A tap leads to the achievements.
 - **Titles** are chosen in the HR office under Team, one at a time. They stand below the name on the staff badge, on the start screen and in the closing credits. The small badge on phones has no room for a name or a title.

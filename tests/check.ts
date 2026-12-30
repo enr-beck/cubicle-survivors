@@ -283,7 +283,7 @@ const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.ts');
 const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.ts');
 const { notesAt, playlist, readBar, shuffle, trackLength } = await import('../src/music.ts');
 const { statistics } = await import('../src/game/statistics.ts');
-const { progress } = await import('../src/game/milestones.ts');
+const { checkValues, progress } = await import('../src/game/milestones.ts');
 const { foesOf } = await import('../src/game/defeated.ts');
 const { foeName, foeText } = await import('../src/ui/foes.ts');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.ts');
@@ -2245,6 +2245,75 @@ const CHECKS = {
     assert(earned());
     for (const { achievements } of Object.values(LANGUAGES))
       assert(achievements.overtime.text.includes(String(OVERTIME)));
+  },
+  'Achievements: high values count as soon as they are reached, three at once are one more'() {
+    const { ACHIEVEMENTS, HIGH_VALUES } = CAREER,
+      /* what the player has right after picking the last piece */
+      earned = (
+        character: CharacterId,
+        gear: Player['p'],
+        {
+          extras = {},
+          ...options
+        }: Partial<Career> & {
+          extras?: Player['extras'];
+        } = {},
+      ) => {
+        const p = startAs(character, options);
+        checkValues();
+        assert.deepStrictEqual(test.S.achievements, [], character + ' has it from the start');
+        p.p = gear;
+        p.extras = extras;
+        for (const [k, level] of Object.entries(gear))
+          p.mh += (WEAPONS.PASS[k].gives?.hp || 0) * level;
+        checkValues();
+        return test.S.achievements;
+      };
+    assert.deepStrictEqual(earned('apprentice', { sneakers: 5 }), []);
+    assert.deepStrictEqual(earned('apprentice', { sneakers: 5 }, { extras: { shortcut: 1 } }), [
+      'speedy',
+    ]);
+    assert.deepStrictEqual(earned('lead', { tiepin: 4 }), []);
+    assert.deepStrictEqual(earned('lead', { tiepin: 5 }), ['doubled']);
+    const penny = { upgrades: { penny: 10 } };
+    assert.deepStrictEqual(earned('projectlead', { highlighter: 5 }), []);
+    assert.deepStrictEqual(earned('projectlead', { highlighter: 5 }, penny), ['softspot']);
+    assert.deepStrictEqual(earned('janitor', { thickskin: 5 }), []);
+    assert.deepStrictEqual(earned('hero', { fruit: 5 }), []);
+    assert.deepStrictEqual(earned('barista', { fruit: 5 }), ['selfhealing']);
+    assert.deepStrictEqual(earned('receptionist', { magnet: 4 }), []);
+    assert.deepStrictEqual(earned('receptionist', { magnet: 5 }), ['hoarder']);
+    /* here less is better */
+    assert.deepStrictEqual(earned('student', { caffeine: 3 }), []);
+    assert.deepStrictEqual(earned('student', { caffeine: 4 }), ['piecework']);
+    const two = { tiepin: 5, fruit: 5 },
+      thermos = { upgrades: { thermos: 10 } };
+    assert.deepStrictEqual(earned('lead', two, thermos), ['doubled', 'selfhealing']);
+    assert.deepStrictEqual(
+      earned('lead', { ...two, magnet: 5 }, { upgrades: { thermos: 10, nametag: 10 } }),
+      ['doubled', 'selfhealing', 'hoarder', 'allrounder'],
+    );
+    /* picking a card is enough, the run does not have to be won */
+    const p = startAs('janitor');
+    p.mh = ACHIEVEMENTS.indestructible.value! - 1;
+    for (let i = 0; !test.deal.some((o) => o.k === 'thickskin'); i++) {
+      assert(i < 500);
+      p.w = { chair: 1 };
+      p.p = { thickskin: 4 };
+      p.xp = p.need;
+      step();
+      if (!test.deal.some((o) => o.k === 'thickskin')) test.decline();
+    }
+    assert(!test.S.achievements.includes('indestructible'));
+    test.choose(test.deal.findIndex((o) => o.k === 'thickskin'));
+    assert(test.S.achievements.includes('indestructible'));
+    /* the texts name the limits */
+    const high = Object.entries(ACHIEVEMENTS).filter(([, o]) => o.stat);
+    for (const { achievements } of Object.values(LANGUAGES)) {
+      for (const [k, { value }] of high) assert(achievements[k].text.includes(String(value)), k);
+      assert(achievements.allrounder.text.includes(String(HIGH_VALUES)));
+      assert(achievements.allrounder.text.includes(String(high.length)));
+    }
   },
   'Achievements: "Clean bill of health" needs a win against the boss without the sick note'() {
     const earned = (
