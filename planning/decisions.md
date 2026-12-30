@@ -1334,6 +1334,7 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - **Desktop and phone size in separate jobs** (2026-12-26): The browser tests had grown from about 50 s to about 160 s, while the game rules took about 40 s. Each size now has a job of its own. A new size in `playwright.config.ts` also has to go into the matrix in `ci.yml`.
 - **"All screens are readable" draws the game at 50% resolution without effects:** It made up about 60% of the test time, mostly for drawing without a graphics card, and only looks at texts. Locally it takes 17 instead of 30 s. Turning off the effects alone hardly helps.
 - Every push is tested with Chromium only, Firefox and WebKit follow at night. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
+- **Reminder of the website texts** (Enrico, 2026-12-30): No test can tell whether `scripts/website-texts.ts` is still right, so `scripts/check-website-texts.ts` only makes sure that someone has thought of it. Entries marked "(for development)" do not count, because players don't notice them (suggestion by Claude). Without the line in the description, 22 of the last 45 merged pull requests would have been red. The workflow has no path filter, so it could become a required check for `main`.
 
 ### Nightly run
 Enrico wanted daily test runs that find mistakes early (2026-12-27). `.github/workflows/nightly.yml` starts at 5:17 German time and does what takes too long for every push. The details are suggestions by Claude.

@@ -46,6 +46,16 @@ Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They c
 - **Errands:** Small tasks appear on the map, such as taking a file to the copier within 40 seconds. They give a reason to move across the map on purpose.
 - **Two players on one device:** One plays with the keyboard, the other with a controller. A good argument for Steam, but by far the most work.
 
+## Own drawings for weapon variants
+Suggestion by Claude that Enrico had added to the backlog on 2026-12-30. Not commissioned yet.
+
+The 38 [workshop variants](decisions.md#workshop) use the drawing of the original weapon. Most only get another colour (`c` in `VARIANTS`), some are also drawn larger or smaller. The Cactus is therefore a yellowish potted plant. Each variant would get a drawing of its own that shows what it is.
+
+- **Start with** the ones whose name promises a different object, for example Cactus, Ducklings and Cowbell. The others can follow step by step.
+- **Without any colour of their own during a run:** the staples of the stapler, the puddles of the coffee and the confetti of the hole punch. Their variants differ there only in size or flight, so they need a look of their own too.
+- **Where it shows:** in the workshop, on the level-up cards, in the equipment and during the run.
+- **Keep in mind:** the golden weapon of tier III has to work with every new drawing. Values and difficulty stay the same.
+
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
 

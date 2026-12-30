@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.177] - 2026-12-30 18:09 UTC - Spezialfähigkeiten für fünf Figuren
+## [0.1.178] - 2026-12-30 19:39 UTC - Spezialfähigkeiten für fünf Figuren
 
 ### Neu
 - Fünf Figuren haben eine Spezialfähigkeit auf einem eigenen Knopf: E, X am Controller oder der obere runde Knopf am Handy. Danach lädt sie 40 bis 60 Sekunden.

@@ -152,6 +152,8 @@ const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
 const { HIGHLIGHT, KINDS, entryHtml, highlights, newer, parseChangelog } =
   await import('../src/changelog.ts');
+const { TEXTS, hasReason, newEntries, reminder } =
+  await import('../scripts/check-website-texts.ts');
 const {
   BASE,
   demand,
@@ -6156,6 +6158,51 @@ const CHECKS = {
     assert.deepStrictEqual(highlights(text, text), [
       { time: '2026-12-24T09:32Z', title: 'V2', text: 'A b 2' },
     ]);
+  },
+  'Website texts: a new entry under "Added" needs changed texts or a reason'() {
+    const version = (n: number, entries: string[], group = 'Added') =>
+      `## [0.1.${n}] - 2026-12-24 09:3${n} UTC - V${n}\n\n### ${group}\n` +
+      entries.map((entry) => `- ${entry}\n`).join('');
+    const before = version(1, ['A cat', 'A dog']),
+      after = version(2, ['A phone']) + before,
+      other = ['CHANGELOG.md', 'src/main.ts'],
+      reason = 'Website texts: not affected, because the phone is only a detail';
+    /* no new entry */
+    for (const text of [
+      before,
+      version(1, ['A big cat', 'A dog']),
+      version(1, ['A dog']),
+      version(2, ['Faster'], 'Changed') + before,
+      version(2, ['A tool (for development).']) + before,
+    ])
+      assert.strictEqual(reminder(before, text, other, ''), null, text);
+    /* a new entry, but someone has thought of the texts */
+    assert.strictEqual(reminder(before, after, [...other, TEXTS], ''), null);
+    assert.strictEqual(reminder(before, after, other, `Adds a phone.\r\n\r\n${reason}\r\n`), null);
+    /* otherwise the message has everything needed */
+    const message = reminder(before, after, other, 'Adds a phone.')!;
+    for (const part of ['0.1.2: A phone', TEXTS, '\nWebsite texts: not affected, because <reason>'])
+      assert(message.includes(part), part);
+    assert(!message.includes('A cat'));
+    /* also in a version that already exists */
+    assert.deepStrictEqual(newEntries(before, version(1, ['A cat', 'A bird', 'A dog'])), [
+      '0.1.1: A bird',
+    ]);
+  },
+  'Website texts: only a line of its own with a real reason counts'() {
+    const line = 'Website texts: not affected, because';
+    assert(hasReason(`${line} only the sound changes`));
+    for (const text of [
+      '',
+      line,
+      `${line} <reason>`,
+      `${line} ...`,
+      `${line} TODO`,
+      `${line}\nonly the sound changes`,
+      `Note: ${line} only the sound changes`,
+      `<!--\n${line} only the sound changes\n-->`,
+    ])
+      assert(!hasReason(text), text);
   },
   'Changelog: versions are compared by number'() {
     assert(newer('0.1.100', '0.1.99'));
