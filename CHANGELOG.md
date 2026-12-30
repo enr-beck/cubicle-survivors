@@ -4,7 +4,10 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.181] - 2026-12-30 20:24 UTC - Arrows in front of the displays
+## [0.1.181] - 2026-12-30 20:27 UTC - Pictures on the arrows
+
+### Changed
+- Every arrow at the edge of the picture now shows a small picture of what it points to, not only those to bosses: birthday cake, thieves, find spots and fast enemies. ([#188](https://github.com/enr-beck/cubicle-survivors/pull/188))
 
 ### Fixed
 - Arrows at the edge of the picture, for example to the birthday cake or a boss, no longer get behind the door sign at the bottom, messages, weapons or the round buttons. ([#188](https://github.com/enr-beck/cubicle-survivors/pull/188))

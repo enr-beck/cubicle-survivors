@@ -6375,6 +6375,36 @@ const CHECKS = {
       test.reset();
     }
   },
+  'Arrows: each shows a picture of what it points to'() {
+    test.reset();
+    const { p } = game,
+      arts = () => arrows().map((o) => [o.k, o.art]),
+      far = { x: p.x, y: p.y + 5000 };
+    game.find = null;
+    test.event('cake');
+    Object.assign(game.cake!, far);
+    game.foes = [];
+    assert.deepStrictEqual(arts(), [['cake', 'cake']]);
+    game.cake = null;
+    for (const k of Object.keys(MATERIALS)) {
+      game.find = { ...far, k, n: 1, held: 0, t: 9 };
+      assert.deepStrictEqual(arts(), [['find', k]]);
+      assert(ART[k], k);
+      draw(1);
+    }
+    game.find = null;
+    const thief = spawn('thief', far.x, far.y);
+    game.foes = [thief];
+    assert.deepStrictEqual(arts(), [], 'without loot');
+    thief.loot.push(1);
+    assert.deepStrictEqual(arts(), [['thief', 'thief']]);
+    for (const k of ['racer', 'queuejumper'] as const) {
+      game.foes = [spawn(k, p.x - vis()[0] - 60, p.y)];
+      assert.deepStrictEqual(arts(), [['fast', k]]);
+      draw(1);
+    }
+    test.reset();
+  },
   'Settings: invalid values are discarded, valid ones are kept'() {
     const KEY = 'cubicle-survivors-settings',
       read = (value: string) => {
