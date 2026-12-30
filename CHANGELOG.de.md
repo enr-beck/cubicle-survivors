@@ -2,6 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.185] - 2026-12-30 21:20 UTC - Der Rentner und die Schreibmaschine
+
+### Neu
+- Der Rentner ist die zwanzigste Figur: 15 % langsamer als die anderen, dafür mit 25 % mehr Erfahrung. Seine Schreibmaschine steht am Boden und schießt von selbst Buchstaben auf nahe Gegner, und am Ende jeder Zeile stößt der Wagen alles ringsum weg.
+- Befördert wird die Schreibmaschine zum Fernschreiber. Er schreibt ohne Pause und spuckt einen langen Papierstreifen aus, der Gegner bremst.
+- Die Spezialfähigkeit des Rentners heißt „Früher war alles besser“: Alle Gegner außer Bossen laufen 5 Sekunden lang rückwärts.
+- Neue Ausstattung: Die Korrekturflüssigkeit macht mehr Schaden an Gegnern mit weniger als der Hälfte ihrer Leben. In der Werkstatt gibt es zwei Varianten, die Reiseschreibmaschine und die Kugelkopfmaschine.
+
+### Geändert
+- Der erste goldene Stempel bringt jetzt die Schreibmaschine statt 300 €.
+
 ## [0.1.183] - 2026-12-30 20:54 UTC - Kein Browsermenü bei Rechtsklick
 
 ### Geändert

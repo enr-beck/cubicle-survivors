@@ -18,9 +18,9 @@ An office nightmare as a survivors game for your browser. Hold out from 9 to 5 a
 |---|---|
 | ![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp) | ![Car park: the apprentice among satnavs and tyres has to get out of the headlights of the boss's company car](docs/images/car-park.webp) |
 
-Each of the nineteen characters starts with a weapon of their own:
+Each of the twenty characters starts with a weapon of their own:
 
-![All nineteen characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student, sales rep, project manager, building engineer, developer, graphic designer, cleaner, receptionist, company doctor and security guard](docs/images/characters.webp)
+![All twenty characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student, sales rep, project manager, building engineer, developer, graphic designer, cleaner, receptionist, company doctor, security guard and retiree](docs/images/characters.webp)
 
 ## Playing
 
@@ -37,7 +37,7 @@ Controls:
 
 - **Move:** WASD, arrow keys, left stick or D-pad on a controller, drag a finger
 - **Dodge:** space bar, A on a controller or the button at the bottom right on a phone. You roll a short distance on your office chair and are invulnerable while doing so
-- **Special ability:** E, X on a controller or the upper round button on a phone. Five characters have one so far: the office clerk takes no damage for a while, the barista spills coffee all around, the janitor locks the doors, the developer undoes the last seconds and the receptionist lures enemies into a waiting area
+- **Special ability:** E, X on a controller or the upper round button on a phone. Six characters have one so far: the office clerk takes no damage for a while, the barista spills coffee all around, the janitor locks the doors, the developer undoes the last seconds, the receptionist lures enemies into a waiting area and the retiree makes all enemies walk backwards
 - **Attack:** happens by itself
 - **Level up:** pick one of three sticky notes, one of which improves something you already carry whenever possible, reshuffle, or once per run dismiss something for the rest of the day
 - **Pause and sound:** Esc or P pauses, M toggles the sound. Both also work with the buttons at the top right
@@ -45,8 +45,8 @@ Controls:
 
 ## Content
 
-- Nineteen characters, one for each weapon, unlocked by tasks with that weapon
-- Fifteen of the nineteen weapons are unlocked by achievements
+- Twenty characters, one for each weapon, unlocked by tasks with that weapon
+- Sixteen of the twenty weapons are unlocked by achievements
 - Status effects: enemies can be stuck, scalded, confused, dazzled, wet, stunned, marked or drowsy, matching weapons then deal more damage
 - Small bonuses without a limit once weapons and gear are maxed
 - An office shop with 22 permanent upgrades, for example more health or a pick right at the start

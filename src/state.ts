@@ -63,6 +63,10 @@ export const game: Game = {
   wet: [],
   /* Desk bells, see src/game/bell.ts */
   bells: [],
+  /* Typewriters, paper strip and returning carriages, see src/game/typewriter.ts */
+  typewriters: [],
+  paper: [],
+  plings: [],
   lounge: null,
   past: [],
   /* Vaccine of the jet injector, see src/game/syringe.ts */
@@ -254,6 +258,9 @@ export function clearRoom() {
     'swings',
     'wet',
     'bells',
+    'typewriters',
+    'paper',
+    'plings',
     'past',
     'splashes',
     'beams',
@@ -430,6 +437,8 @@ export const rollFactor = () =>
 export const foeSpeedFactor = () => gearFactor('foeSlow');
 /* Security camera: more damage to enemies nobody has hurt yet */
 export const freshFactor = () => gearFactor('fresh');
+/* Correction fluid: more damage to enemies below half their health */
+export const woundedFactor = () => gearFactor('wounded');
 /* First aid kit: every new level heals more */
 export const levelHeal = () => BASE.levelHeal + fromGear('levelHeal');
 /* Dismissals on top of the one everyone has */
