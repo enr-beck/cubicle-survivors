@@ -7,7 +7,7 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.179] - 2026-12-30 20:13 UTC - Nightly run only at night
 
 ### Changed
-- The nightly run no longer starts for pull requests that change it, only at night or by hand (for development). ([#9999](https://github.com/enr-beck/cubicle-survivors/pull/9999))
+- The nightly run no longer starts for pull requests that change it, only at night or by hand (for development). ([#189](https://github.com/enr-beck/cubicle-survivors/pull/189))
 
 ## [0.1.178] - 2026-12-30 19:38 UTC - Achievement for the calls of the boss
 
