@@ -313,7 +313,7 @@ const { PORTRAITS, moodOf, paintPortrait } = await import('../src/graphics/portr
 const { sceneStep } = await import('../src/graphics/stress-scene.ts');
 const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.ts');
 const { draw } = await import('../src/graphics/render.ts');
-const { FAST, arrows } = await import('../src/graphics/arrows.ts');
+const { FAST, arrows, setDisplays } = await import('../src/graphics/arrows.ts');
 const { titleCast } = await import('../src/graphics/title.ts');
 const { findEyes } = await import('../src/graphics/primitives.ts');
 const { STEPS, blinks, frameAt, framePose, posed } = await import('../src/graphics/motion.ts');
@@ -6537,6 +6537,66 @@ const CHECKS = {
     const [, boss] = game.foes;
     boss!.hide = 1;
     assert.deepStrictEqual(kinds(), ['fast'], 'nothing gives away the archivist');
+    test.reset();
+  },
+  'Arrows: displays in the way move them closer to the player, in the same direction'() {
+    test.reset();
+    const { p } = game,
+      to = (x: number, y: number) => {
+        Object.assign(game.cake!, { x: p.x + x, y: p.y + y });
+        return arrows().find((o) => o.k === 'cake')!;
+      };
+    game.foes = [];
+    test.event('cake');
+    try {
+      setDisplays([]);
+      const free = to(0, 5000),
+        side = to(5000, 0),
+        /* a door sign at the bottom */
+        left = innerWidth / 2 - 250,
+        top = innerHeight - 196;
+      setDisplays([{ left, right: left + 500, top, bottom: top + 92 }]);
+      const moved = to(0, 5000);
+      assert(moved.y < free.y);
+      assert(innerHeight / 2 + moved.y < top - 20, 'above the sign');
+      assert(Math.abs(moved.x) < 1);
+      assert.deepStrictEqual(to(5000, 0), side, 'nothing in the way');
+      /* a display close to the player does not push the arrow onto them */
+      setDisplays([{ left: 0, right: innerWidth, top: innerHeight / 2 + 10, bottom: innerHeight }]);
+      assert.strictEqual(Math.round(to(0, 5000).y), 40);
+    } finally {
+      setDisplays([]);
+      test.reset();
+    }
+  },
+  'Arrows: each shows a picture of what it points to'() {
+    test.reset();
+    const { p } = game,
+      arts = () => arrows().map((o) => [o.k, o.art]),
+      far = { x: p.x, y: p.y + 5000 };
+    game.find = null;
+    test.event('cake');
+    Object.assign(game.cake!, far);
+    game.foes = [];
+    assert.deepStrictEqual(arts(), [['cake', 'cake']]);
+    game.cake = null;
+    for (const k of Object.keys(MATERIALS)) {
+      game.find = { ...far, k, n: 1, held: 0, t: 9 };
+      assert.deepStrictEqual(arts(), [['find', k]]);
+      assert(ART[k], k);
+      draw(1);
+    }
+    game.find = null;
+    const thief = spawn('thief', far.x, far.y);
+    game.foes = [thief];
+    assert.deepStrictEqual(arts(), [], 'without loot');
+    thief.loot.push(1);
+    assert.deepStrictEqual(arts(), [['thief', 'thief']]);
+    for (const k of ['racer', 'queuejumper'] as const) {
+      game.foes = [spawn(k, p.x - vis()[0] - 60, p.y)];
+      assert.deepStrictEqual(arts(), [['fast', k]]);
+      draw(1);
+    }
     test.reset();
   },
   'Settings: invalid values are discarded, valid ones are kept'() {

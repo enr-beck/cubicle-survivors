@@ -2,6 +2,7 @@
 import './arrival.ts';
 import { min, floor } from './util.ts';
 import { drawTitle, draw } from './graphics/render.ts';
+import { arrows } from './graphics/arrows.ts';
 import { allEffects } from './graphics/level.ts';
 import { calm } from './canvas.ts';
 import { settings } from './settings.ts';
@@ -128,6 +129,7 @@ const testAccess = () => ({
   get bands() {
     return game.bands;
   },
+  arrows,
   event,
   get ev() {
     return game.ev;
