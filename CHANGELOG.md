@@ -7,10 +7,10 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 ## [0.1.176] - 2026-12-30 17:51 UTC - Reminder of the website texts
 
 ### Added
-- Pull requests with something new for players are checked for whether someone has thought of the texts on softcapgames.com (for development).
+- Pull requests with something new for players are checked for whether someone has thought of the texts on softcapgames.com (for development). ([#183](https://github.com/enr-beck/cubicle-survivors/pull/183))
 
 ### Fixed
-- The description of the first picture on softcapgames.com no longer names a boss that may not be in it (for development).
+- The description of the first picture on softcapgames.com no longer names a boss that may not be in it (for development). ([#183](https://github.com/enr-beck/cubicle-survivors/pull/183))
 
 ## [0.1.175] - 2026-12-30 16:00 UTC - The boss is calling
 <!-- highlight -->
