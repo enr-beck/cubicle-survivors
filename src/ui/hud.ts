@@ -3,6 +3,7 @@ import { $, max, min, clamp, clock, duration } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { GOALS } from '../data/goals.ts';
 import { demand, game } from '../state.ts';
+import { abilityOf } from '../data/abilities.ts';
 import { rollPause } from '../game/roll.ts';
 import { rollingChair } from '../game/looks.ts';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.ts';
@@ -72,6 +73,20 @@ function rollButton() {
   });
 }
 
+/* Button for the special ability. Without a touch screen it shows the key and how far it has recharged. */
+function abilityButton() {
+  const o = abilityOf(game.p.k),
+    box = $('ability');
+  set('ai', o?.i, (v) => {
+    box.hidden = !v;
+    if (v) box.querySelector('img')!.src = icon(v);
+  });
+  if (!o) return;
+  const { wait, left } = game.p.ability;
+  set('au', Math.ceil((wait / o.every) * 100), (v) => box.style.setProperty('--left', v + '%'));
+  set('ac', left > 0 ? 'active' : wait > 0 ? 'loading' : '', (v) => (box.className = v));
+}
+
 /* Share of health left, for the board and the two consultants of all members together */
 const bossHealth = (e: Foe) => {
   const all = (e.board || e.firm)?.members || [e],
@@ -123,6 +138,7 @@ const measureDisplays = () =>
 export function hud() {
   showEntrance();
   rollButton();
+  abilityButton();
   set('c', game.marathon ? duration(game.T) : clock(game.T), (v) => ($('clock').textContent = v));
   set('n', !!game.marathon, (v) => ($('progress').className = v ? 'lineup' : ''));
   if (game.marathon) lineup();

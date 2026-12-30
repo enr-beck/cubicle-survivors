@@ -2,7 +2,7 @@
    Values in ELITE and LETTERS in src/data/days.ts. */
 import { PI, TAU, hypot, pick, rnd } from '../util.ts';
 import { DAY, ELITE, LETTERS } from '../data/days.ts';
-import { game, stressValue } from '../state.ts';
+import { game, stressValue, working } from '../state.ts';
 import { sfx } from '../sound.ts';
 import { near, shoot, spawn } from './combat.ts';
 import type { Foe } from '../types.ts';
@@ -60,7 +60,7 @@ function updateRing(e: Foe, share: number, dt: number) {
 export function updateOverload(dt: number) {
   const every = stressValue('elite'),
     share = stressValue('ring');
-  if (every && !game.won && (game.eliteT! -= dt) <= 0) {
+  if (every && !game.won && !working('janitor') && (game.eliteT! -= dt) <= 0) {
     game.eliteT = every;
     spawnElite();
   }

@@ -515,17 +515,68 @@ button:focus-visible {
     display: block;
   }
 }
-#roll img {
+:is(#roll, #ability) img {
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-#roll.loading {
+:is(#roll, #ability).loading {
   background: conic-gradient(var(--note) calc(100% - var(--left)), #6d6478 0);
 }
-#roll.loading img {
+:is(#roll, #ability).loading img {
   opacity: 0.55;
+}
+/* Special ability, above the dodge roll on touch screens. Everyone else sees the key next to it. */
+#ability {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 66px;
+  height: 66px;
+  padding: 8px;
+  pointer-events: auto;
+  touch-action: none;
+  background: var(--note);
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+}
+#ability[hidden] {
+  display: none;
+}
+#ability img {
+  object-fit: contain;
+}
+#ability.active {
+  background: #fff;
+  box-shadow: 0 0 0 5px #ffd94a;
+}
+#ability b {
+  position: absolute;
+  left: -8px;
+  bottom: -6px;
+  min-width: 26px;
+  font: 700 16px/24px var(--head);
+  text-align: center;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+}
+#ability b::after {
+  content: 'E';
+}
+.controller #ability b::after {
+  content: 'X';
+}
+@media (pointer: coarse) {
+  #ability {
+    right: 25px;
+    bottom: 110px;
+  }
+  #ability b {
+    display: none;
+  }
 }
 #msg {
   position: absolute;
@@ -2301,9 +2352,9 @@ dd {
 @media (min-width: 640px) and (max-height: 480px) {
   #controls .card {
     display: grid;
-    grid-template-columns: 1.4fr 0.8fr 1.2fr;
+    grid-template-columns: 1.4fr 0.7fr 1.2fr 1.2fr;
     gap: 0 18px;
-    width: min(820px, 100%);
+    width: min(900px, 100%);
     padding: 16px 22px 18px;
   }
   #controls :is(h2, .alt) {
@@ -2800,6 +2851,10 @@ dd {
     sans-serif;
   padding: 0 10px;
   flex: 1;
+}
+#people .ability {
+  flex: none;
+  margin-top: 7px;
 }
 #people ul {
   list-style: none;
@@ -3452,6 +3507,15 @@ dd {
     right: 14px;
     bottom: 146px;
   }
+  #ability {
+    right: 19px;
+    bottom: 146px;
+  }
+  @media (pointer: coarse) {
+    #ability {
+      bottom: 234px;
+    }
+  }
   #places {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3742,6 +3806,15 @@ dd {
   #roll {
     right: 20px;
     bottom: 20px;
+  }
+  #ability {
+    right: 25px;
+    bottom: 20px;
+  }
+  @media (pointer: coarse) {
+    #ability {
+      bottom: 106px;
+    }
   }
   #entrance {
     bottom: 118px;

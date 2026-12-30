@@ -1056,7 +1056,7 @@ test('Phone in landscape: start screen and displays are readable and do not over
       msg!.textContent = text;
       msg!.classList.add('on');
       msg!.style.transition = 'none';
-      return ['badge', 'clock', 'pau', 'progress', 'msg', 'boss', 'slots', 'roll']
+      return ['badge', 'clock', 'pau', 'progress', 'msg', 'boss', 'slots', 'roll', 'ability']
         .map((id) => [id, document.getElementById(id)!.getBoundingClientRect()] as const)
         .filter(([, r]) => r.width)
         .map(([id, { left, top, right, bottom }]) => ({ id, left, top, right, bottom }));
@@ -1113,7 +1113,16 @@ test('Arrows at the edge never get behind the displays', async ({ page, server, 
           y = innerHeight / 2 + arrow.y,
           /* about half as big as the smallest arrow */
           r = 14;
-        for (const id of ['badge', 'clock', 'btns', 'progress', 'boss', 'slots', 'roll']) {
+        for (const id of [
+          'badge',
+          'clock',
+          'btns',
+          'progress',
+          'boss',
+          'slots',
+          'roll',
+          'ability',
+        ]) {
           const b = document.getElementById(id)!.getBoundingClientRect();
           if (b.width && x > b.left - r && x < b.right + r && y > b.top - r && y < b.bottom + r)
             hits.push(`${a} degrees: ${id}`);
@@ -1548,6 +1557,31 @@ test('Controller operates menus, selection, walking and pause', async ({
   /* Without a connection the game pauses */
   await page.evaluate(() => (globalThis.pad.connected = false));
   await expect(page.locator('#pause')).toBeVisible();
+});
+
+test('Special ability: the E key or the button on the phone, hidden without an ability', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  const button = page.locator('#ability');
+  await expect(button).toBeInViewport({ ratio: 1 });
+  if (hasTouch) {
+    const [upper, lower] = [await button.boundingBox(), await page.locator('#roll').boundingBox()];
+    expect(upper!.y + upper!.height).toBeLessThanOrEqual(lower!.y);
+    await button.tap();
+  } else await page.keyboard.press('e');
+  await expect.poll(() => page.evaluate(() => window.test.s.p.ability.wait)).toBeGreaterThan(0);
+  await expect(button).toHaveClass('active');
+
+  await page.evaluate(() => {
+    window.test.S.character = 'intern';
+    window.test.reset();
+  });
+  await expect(button).toBeHidden();
 });
 
 test('Dodge roll: space bar and button on the phone, without picking a card by accident', async ({

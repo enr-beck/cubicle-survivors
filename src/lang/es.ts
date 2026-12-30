@@ -66,6 +66,9 @@ const es: Texts = {
     dodge: 'Esquivar',
     dodgeHow: 'barra espaciadora, A en el mando o el botón de abajo a la derecha',
     spaceKey: 'Espacio',
+    ability: 'Habilidad',
+    abilityHow:
+      'E, X en el mando o el botón superior de la derecha. No todos los personajes tienen una todavía.',
     bestDay: 'Mejor jornada',
     today: 'Hoy',
     office: 'Recursos Humanos',
@@ -1583,6 +1586,35 @@ ${r.points} puntos en el intento ${r.attempt}`,
       text: 'Empieza con la jeringa. Esto solo va a picar un poquito.',
     },
     guard: { name: 'Vigilante', text: 'Empieza con la linterna. ¿Quién anda ahí?' },
+  },
+  /* Special abilities. n: seconds */
+  abilities: {
+    hero: {
+      name: 'Huelga de celo',
+      text: (n: string) => 'Durante ' + n + ' segundos no recibes daño, pero caminas más despacio.',
+    },
+    barista: {
+      name: 'Ronda de café',
+      text: (n: string) =>
+        'Los charcos a tu alrededor escaldan a los enemigos y caminas más rápido durante ' +
+        n +
+        ' segundos.',
+    },
+    janitor: {
+      name: 'Aquí se cierra',
+      text: (n: string) =>
+        'Durante ' +
+        n +
+        ' segundos no entran enemigos nuevos y los que están cerca se quedan quietos.',
+    },
+    developer: {
+      name: 'Deshacer',
+      text: (n: string) => 'Vuelves al lugar y a la vida de hace ' + n + ' segundos.',
+    },
+    receptionist: {
+      name: 'Tome asiento',
+      text: (n: string) => 'Una sala de espera atrae a los enemigos durante ' + n + ' segundos.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
