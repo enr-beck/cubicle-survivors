@@ -9,10 +9,10 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 <!-- pictures: character developer, character receptionist -->
 
 ### Added
-- Five characters have a special ability on a button of its own: E, X on a controller or the upper round button on a phone. After that it recharges for 40 to 60 seconds. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
-- The office clerk takes no damage for 5 seconds, the barista spills coffee all around, and the janitor locks the doors so that no new enemies come in. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
-- The developer goes back to where they were 4 seconds ago, with the health they had. The receptionist lures enemies into a waiting area. ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
-- The simulation can measure abilities with `--ability on`, and the nightly run uses them (for development). ([#PRN](https://github.com/enr-beck/cubicle-survivors/pull/PRN))
+- Five characters have a special ability on a button of its own: E, X on a controller or the upper round button on a phone. After that it recharges for 40 to 60 seconds. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The office clerk takes no damage for 5 seconds, the barista spills coffee all around, and the janitor locks the doors so that no new enemies come in. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The developer goes back to where they were 4 seconds ago, with the health they had. The receptionist lures enemies into a waiting area. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The simulation can measure abilities with `--ability on`, and the nightly run uses them (for development). ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
 
 ## [0.1.175] - 2026-12-30 16:00 UTC - The boss is calling
 <!-- highlight -->
