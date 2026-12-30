@@ -9,8 +9,8 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 <!-- pictures: icon eraser, icon vine -->
 
 ### Added
-- The other 14 characters now have a special ability too, so everyone has one: E, X on a controller or the upper round button on a phone. The department head makes the enemies go for each other, the gardener has vines hold them, the graphic designer erases everyone ahead, and the sales rep gets a random other weapon for 10 seconds. ([#200](https://github.com/enr-beck/cubicle-survivors/pull/200))
-- The HR office explains the ability of every character on their card. ([#200](https://github.com/enr-beck/cubicle-survivors/pull/200))
+- The other 14 characters now have a special ability too, so everyone has one: E, X on a controller or the upper round button on a phone. The department head makes the enemies go for each other, the gardener has vines hold them, the graphic designer erases everyone ahead, and the sales rep gets a random other weapon for 10 seconds. ([#201](https://github.com/enr-beck/cubicle-survivors/pull/201))
+- The HR office explains the ability of every character on their card. ([#201](https://github.com/enr-beck/cubicle-survivors/pull/201))
 
 ## [0.1.189] - 2026-12-30 22:10 UTC - Wider settings on desktops
 
