@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.186] - 2026-12-30 21:32 UTC - Schaden in Millionen
+## [0.1.187] - 2026-12-30 21:36 UTC - Schaden in Millionen
 
 ### Geändert
 - Ab einer Million steht der Schaden der Waffen am Ende einer Runde in Millionen, zum Beispiel 3,3 Mio. statt 3275 Tsd.

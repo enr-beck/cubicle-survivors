@@ -4,13 +4,19 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.186] - 2026-12-30 21:32 UTC - Damage in millions
+## [0.1.187] - 2026-12-30 21:36 UTC - Damage in millions
 
 ### Changed
 - From one million on, the damage of the weapons at the end of a run is shown in millions, for example 3.3M instead of 3275k. ([#194](https://github.com/enr-beck/cubicle-survivors/pull/194))
 
 ### Fixed
 - Large damage numbers at the end of a run no longer break into two lines. ([#194](https://github.com/enr-beck/cubicle-survivors/pull/194))
+
+## [0.1.186] - 2026-12-30 21:33 UTC - Faster checks
+
+### Changed
+- The browser tests run faster and check the same as before: less waiting, less drawing and three at a time (for development). ([#193](https://github.com/enr-beck/cubicle-survivors/pull/193))
+- The pictures for softcapgames.com are taken while the tests run, not after them (for development). ([#193](https://github.com/enr-beck/cubicle-survivors/pull/193))
 
 ## [0.1.185] - 2026-12-30 21:20 UTC - The retiree and the typewriter
 <!-- highlight -->
