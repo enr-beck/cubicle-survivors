@@ -10,14 +10,6 @@ on:
     - cron: '17 5 * * *'
       timezone: 'Europe/Berlin'
   workflow_dispatch:
-  # A pull request that changes the nightly run tries it out
-  pull_request:
-    paths:
-      - .github/workflows/nightly.yml
-      - playwright.nightly.config.ts
-      - tests/endurance.ts
-      - tests/difficulty.ts
-      - tests/live/**
 
 permissions:
   contents: read

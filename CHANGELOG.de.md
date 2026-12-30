@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.179] - 2026-12-30 20:07 UTC - Pfeile nicht mehr verdeckt
+## [0.1.180] - 2026-12-30 20:18 UTC - Pfeile nicht mehr verdeckt
 
 ### Behoben
 - Pfeile am Bildrand, etwa zum Geburtstagskuchen oder zu einem Boss, liegen nicht mehr hinter dem Türschild unten, Meldungen, den Waffen oder dem Knopf für die Ausweichrolle.
