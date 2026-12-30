@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.181] - 2026-12-30 20:33 UTC - Link to the website deployment in CI
+
+### Changed
+- The summary of a CI run on `main` links to the run it started for softcapgames.com (for development). ([#190](https://github.com/enr-beck/cubicle-survivors/pull/190))
+
 ## [0.1.180] - 2026-12-30 20:17 UTC - Special abilities for five characters
 <!-- highlight -->
 <!-- pictures: character developer, character receptionist -->
