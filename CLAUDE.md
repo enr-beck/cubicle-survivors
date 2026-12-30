@@ -61,7 +61,7 @@
 - `deploy/`: setup and publishing of the game on the server, `tests/deploy.ts` checks it. No scripts within a page, the server blocks them
 - `public/`: manifest and app icons, copied into the build unchanged
 - `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
-- `scripts/website.ts`, `scripts/website-texts.ts`: pictures and texts for the page about the game on softcapgames.com, see "Page on softcapgames.com"
+- `scripts/website.ts`, `scripts/website-texts.ts`: pictures and texts for the page about the game on softcapgames.com, see "Page on softcapgames.com". `scripts/check-website-texts.ts` reminds of the texts in every pull request, run by `.github/workflows/website-texts.yml`
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
 - `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard
 - `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `.github/workflows/monitor-leaderboard.yml` watches it, `tests/server.ts` checks it
@@ -101,6 +101,12 @@ The tests control the game through `window.test` (only with `#test` in the addre
 The website shows a page about the game. Everything on it comes from here: `scripts/website-texts.ts` has the texts, `scripts/website.ts` takes the pictures. CI publishes both with the game, and the website fetches them every night.
 
 If a change makes these texts wrong or adds something players should know before they start, change them in the same pull request, in German and English. Take numbers from the data instead of writing them down. After changes to the start screen, the HR office or the bot, run `npm run website` and look at the pictures.
+
+**Reminder in pull requests:** A new entry under "Added" that is not marked "(for development)" turns the check "Website texts" red, unless `scripts/website-texts.ts` is changed too. Then read that file, all of it, and compare it with the change. If something in it is now wrong or missing, change it. Only if everything still fits, put this line into the description of the pull request, on a line of its own and with the real reason in at least two words. The check runs again by itself after that:
+
+```
+Website texts: not affected, because <reason>
+```
 
 ## Planning
 `planning/` contains `backlog.md`, `decisions.md` and, since the canteen, `plan.md` with the phase files. Further files are only created when they are needed:
