@@ -118,7 +118,7 @@ This requires [Node.js](https://nodejs.org) 22.18 or later, which runs TypeScrip
 - `npm install` sets up [Vite](https://vite.dev), [Prettier](https://prettier.io), [Playwright](https://playwright.dev) and the fonts, needed once.
 - `npm run dev` starts the game locally and shows changes immediately.
 - `npm run build` builds the finished page into `dist/` and the page for the old address into `dist-move/`, `npm run preview` shows it. The service worker only runs there, it stays off during development.
-- `npm run website` puts texts and pictures for the page about the game on [softcapgames.com](https://www.softcapgames.com/) into `dist/website`, after `npm run build`. CI publishes them with the game, and the website fetches them every night. The texts are in `scripts/website-texts.ts`, for the pictures the bot plays until there is something to see.
+- `npm run website` puts texts and pictures for the page about the game on [softcapgames.com](https://www.softcapgames.com/) into `dist/website`, after `npm run build`. CI publishes them with the game, and the website fetches them every night. With the secret `WEBSITE_TOKEN`, CI also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games). The texts are in `scripts/website-texts.ts`, for the pictures the bot plays until there is something to see.
 - `npm run typecheck` checks the types.
 - `npm run format` formats the code.
 
