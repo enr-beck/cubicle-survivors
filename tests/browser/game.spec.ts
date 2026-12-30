@@ -1336,6 +1336,25 @@ test('Picking shows the current bonuses, pausing all values, with explanations',
   await expect(page.locator('#level')).toBeVisible();
 });
 
+test('Settings: two columns without scrolling on a desktop, one on a phone', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#titleSettings'));
+  const top = async (id: string) => (await page.locator(id).boundingBox())!.y;
+  if (hasTouch) expect(await top('#resolution')).toBeGreaterThan(await top('#quips'));
+  else {
+    expect(await top('#fullscreen')).toBe(await top('#soundSwitch'));
+    expect(await top('#settingsBack')).toBe(await top('#toTransfer'));
+    expect(
+      await page.locator('#settings').evaluate((s) => s.scrollHeight - s.clientHeight),
+    ).toBeLessThanOrEqual(0);
+  }
+});
+
 test('Settings apply immediately and are kept after reloading', async ({ page, server, press }) => {
   await page.goto(server.url + '#test');
   const button = (id: string, value: string | number) =>

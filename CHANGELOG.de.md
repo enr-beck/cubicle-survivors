@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.189] - 2026-12-30 22:10 UTC - Breitere Einstellungen am Desktop
+
+### Geändert
+- Auf breiten Bildschirmen stehen die Einstellungen in zwei Spalten, so passt alles ohne Scrollen ins Bild. „Bildschirmwackeln“ und „Sprüche der Figuren“ stehen jetzt direkt unter der Sprache.
+
 ## [0.1.188] - 2026-12-30 21:44 UTC - Die Figuren haben etwas zu sagen
 
 ### Neu
