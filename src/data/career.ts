@@ -76,6 +76,7 @@ const achievements = {
   dailyregular: { g: 100 },
   ambitious: { g: 125 },
   overtime: { g: 100 },
+  yesboss: { g: 150 },
   /* high values in one run, see checkValues in src/game/milestones.ts */
   speedy: { g: 150, stat: 'v', value: 175 },
   doubled: { g: 100, stat: 'dmg', value: 200 },

@@ -2,6 +2,7 @@
 import { ACHIEVEMENTS, CLOSE_CALL, HIGH_VALUES, DAILY_SHIFTS, OVERTIME } from '../data/career.ts';
 import { PLACES } from '../data/days.ts';
 import { STAKES } from '../data/goals.ts';
+import { CALLS } from '../data/requests.ts';
 import { VARIANTS, WEAP } from '../data/weapons.ts';
 import { S } from '../save.ts';
 import { game } from '../state.ts';
@@ -57,6 +58,8 @@ export function checkWin() {
     weapon = game.character.w;
   if (!Object.values(p.w).some((level) => level > 5)) earn('ownsteam');
   if (!Object.keys(p.p).length) earn('minimalist');
+  /* accepting is enough, the requests may fail */
+  if (game.accepted >= CALLS.length) earn('yesboss');
   for (const k of Object.keys(ACHIEVEMENTS))
     if (stress >= (ACHIEVEMENTS[k].stress ?? Infinity)) earn(k);
   if (variant && !S.variantWins.includes(variant)) S.variantWins.push(variant);

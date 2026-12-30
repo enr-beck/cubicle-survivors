@@ -2,12 +2,17 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.178] - 2026-12-30 19:39 UTC - Die Arbeitswoche
+## [0.1.179] - 2026-12-30 19:48 UTC - Die Arbeitswoche
 
 ### Neu
 - Arbeitswoche: fünf kurze Tage am Stück, von Montag bis Freitag. Waffen, Level und Gesundheit nimmst du mit, und jeder Tag endet mit einem Boss.
 - Nach jedem Tag wählst du das Stockwerk für den nächsten. Du siehst, welcher Boss dort wartet und wie viel mehr Gehalt es gibt. Jedes Stockwerk kommt einmal dran, bevor sich eines wiederholt.
 - Den neuen Modus findest du auf dem Startbildschirm, er öffnet sich mit einem Sieg im Serverraum. Eine ganze Woche zu überstehen bringt einen Erfolg.
+
+## [0.1.178] - 2026-12-30 19:38 UTC - Erfolg für die Anrufe vom Chef
+
+### Neu
+- „Jawohl, Chef!“ dafür, alle drei Anrufe vom Chef in einer Runde anzunehmen und den Arbeitstag zu überstehen. Die Aufträge selbst dürfen schiefgehen.
 
 ## [0.1.175] - 2026-12-30 16:00 UTC - Der Chef ruft an
 

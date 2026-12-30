@@ -1169,6 +1169,14 @@ export const BADGES: Partial<Record<AchievementId, Paint>> = {
     );
     curl(c, '#ffd94a', 'M20-56Q9-54 11-44Q14-34 25-38Q17-41 16-47Q16-52 20-56Z');
   },
+  /* Receiver of the boss's phone with three ticks, one per call */
+  yesboss: (c) => {
+    curl(c, '#c8322e', 'M-24-31Q-24-50 0-50Q24-50 24-31L22-26H11L9-34Q0-38-9-34L-11-26H-22Z');
+    for (const s of [-1, 0, 1]) {
+      dot(c, s * 16, -12, 8, '#5fb573', true);
+      trace(c, `M${s * 16 - 4}-12l3 3 5-6`, '#fff', 2.6);
+    }
+  },
   /* Running shoe with speed lines */
   speedy: (c) => {
     for (const [y, x] of [

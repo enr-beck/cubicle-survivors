@@ -30,6 +30,7 @@ export function answerRequest(yes: boolean) {
     say(texts.requests.refused);
     return;
   }
+  game.accepted++;
   const { t, elite } = REQUESTS[q.k];
   Object.assign(q, { status: 'running', t, n: t, hits: game.p.hits });
   if (elite) q.foe = spawnElite();
