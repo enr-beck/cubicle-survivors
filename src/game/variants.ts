@@ -1,7 +1,7 @@
 /* Workshop: variants of the starting weapon, buying and choosing them and the values they result in. */
 import { max, round } from '../util.ts';
 import { CHARACTERS } from '../data/career.ts';
-import { VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.ts';
+import { EI, VARIANTS, VARIANT_PRICE, WEAP } from '../data/weapons.ts';
 import { TIERS } from '../data/materials.ts';
 import { S } from '../save.ts';
 import { game } from '../state.ts';
@@ -39,6 +39,11 @@ export function pickVariant(character: CharacterId, id: VariantId | '') {
 
 /* Id of the variant with which a weapon attacks in this run. Only the starting weapon can have one. */
 export const variantId = (weapon: WeaponId) => (weapon === game.character.w && game.variant) || '';
+/* Drawing of a weapon in this run: of its super weapon, if there is one, of its variant or of the original */
+export const weaponDrawing = (weapon: WeaponId, evolved = false) =>
+  (evolved && EI[weapon]) || variantId(weapon) || WEAP[weapon].i;
+/* The same before a run, from the choice in the workshop */
+export const chosenDrawing = (weapon: WeaponId) => chosenVariant(weapon) || WEAP[weapon].i;
 const NONE: Partial<Variant & Record<WeaponField, undefined>> = {};
 /* All variants by weapon, for ids that come from the save or the run */
 const BY_WEAPON: Partial<Record<WeaponId, Partial<Record<VariantId, Variant>>>> = VARIANTS;

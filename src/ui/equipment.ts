@@ -2,12 +2,12 @@
    explanation of every icon and value on hover, tap or with the tab key. */
 import { $, clamp, min, max } from '../util.ts';
 import { icon } from '../graphics/sprites.ts';
-import { WEAP, PASS, EI } from '../data/weapons.ts';
+import { WEAP, PASS } from '../data/weapons.ts';
 import { texts, formatNumber } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';
 import { game, pl, fromGear, mulD, extraShots } from '../state.ts';
 import { bonusList, statusHints, traitList } from './traits.ts';
-import { variantId, weaponLevel } from '../game/variants.ts';
+import { variantId, weaponDrawing, weaponLevel } from '../game/variants.ts';
 import { weaponTint } from '../game/looks.ts';
 import type { StatField } from './stats.ts';
 import { currentBonuses, explainStat, statTable } from './stats.ts';
@@ -17,7 +17,7 @@ import type { GearId, VariantId, WeaponField, WeaponId } from '../types.ts';
 const isEvolved = (k: WeaponId) => game.p.w[k]! > 5;
 const currentName = (k: WeaponId) => weaponName(k, isEvolved(k));
 
-const weaponImage = (k: WeaponId) => (isEvolved(k) && EI[k]) || WEAP[k].i;
+const weaponImage = (k: WeaponId) => weaponDrawing(k, isEvolved(k));
 
 /* Weapons and gear separately. Without gear its group is missing. In the sidebar the icons are buttons. */
 function groups(tag: 'div' | 'button') {
@@ -35,7 +35,7 @@ function groups(tag: 'div' | 'button') {
       ? `<section class="${id}"><h3>${title}</h3><div class="row">${items.join('')}</div></section>`
       : '';
   const weapons = (Object.entries(game.p.w) as [WeaponId, number][]).map(([k, level]) =>
-    slot(k, weaponImage(k), currentName(k), level, isEvolved(k), weaponTint(k)),
+    slot(k, weaponImage(k), currentName(k), level, isEvolved(k), weaponTint(k, isEvolved(k))),
   );
   const gear = (Object.entries(game.p.p) as [GearId, number][]).map(([k, level]) =>
     slot(k, PASS[k].i, texts.gear[k].name, level),
@@ -91,7 +91,7 @@ function cards() {
           currentName(k),
           isEvolved(k) ? texts.equipment.promoted : level(n),
           weaponRows(k),
-          weaponTint(k),
+          weaponTint(k, isEvolved(k)),
         ),
       ),
     ) +

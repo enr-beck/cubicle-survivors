@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.190] - 2026-12-30 22:37 UTC - Jede Waffenvariante sieht anders aus
+
+### Geändert
+- Alle 40 Waffenvarianten aus der Werkstatt haben jetzt eine eigene Zeichnung statt einer umgefärbten: Der Kaktus ist ein Kaktus, die Entenküken sind flauschig und die Stirnlampe sitzt auf der Stirn. Zu sehen ist das im Personalbüro, auf den Karten und in der Runde.
+- Viele Varianten haben auch eigene Geschosse, zum Beispiel Sterne aus dem Einzellocher, Pfeile mit Ball aus dem Flummi-Blaster und eine dunkle Pfütze mit Crema beim Ristretto.
+
 ## [0.1.189] - 2026-12-30 22:10 UTC - Breitere Einstellungen am Desktop
 
 ### Geändert

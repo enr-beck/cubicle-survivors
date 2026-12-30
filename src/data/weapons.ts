@@ -419,7 +419,8 @@ export const STATUS: Record<keyof typeof statuses, Status> = statuses;
 export const PACKING = { max: 3, keep: 6 };
 /* Workshop: variants of the starting weapons, see src/game/variants.ts. They play differently but are meant to be
    as strong as the original. Every id exists only once.
-   c: colour of the picture. times: factors for the fields of the weapon, plus: what is added to them.
+   Each has a drawing of its own under its id in src/graphics/variant-art.ts, shot: drawing of what it shoots.
+   c: colour of the super weapon, which has only one drawing, and of beams, trails and waves. times: factors for the fields of the weapon, plus: what is added to them.
    The rest is independent of the level. size: factor for how big the weapon is drawn and how far it hits,
    spread and flight: factors for the angle and the range of the confetti, circle: confetti in all directions,
    speed: factor for how fast the chair rolls, aims: the bursts go to the nearest enemy instead of the way you walk,
@@ -427,8 +428,8 @@ export const PACKING = { max: 3, keep: 6 };
 export const VARIANT_PRICE = 300;
 const variants = {
   stapler: {
-    heavyduty: { c: '#5b8bd0', times: { dmg: 2.2, cd: 2 }, plus: { pierce: 2 }, size: 1.5 },
-    plier: { c: '#5fb573', times: { dmg: 0.58, cd: 0.6 }, size: 0.8 },
+    heavyduty: { shot: 'heavystaple', times: { dmg: 2.2, cd: 2 }, plus: { pierce: 2 }, size: 1.5 },
+    plier: { shot: 'lightstaple', times: { dmg: 0.58, cd: 0.6 }, size: 0.8 },
   },
   mugs: {
     espresso: {
@@ -445,12 +446,12 @@ const variants = {
     },
   },
   punch: {
-    singlehole: { c: '#5fb573', times: { count: 0.6, dmg: 1.5 }, spread: 0.3, flight: 1.5 },
-    confetti: { c: '#e58ac0', times: { count: 1.2, cd: 1.5 }, circle: true },
+    singlehole: { times: { count: 0.6, dmg: 1.5 }, spread: 0.3, flight: 1.5 },
+    confetti: { times: { count: 1.2, cd: 1.5 }, circle: true },
   },
   spill: {
-    ristretto: { c: '#d0584a', times: { reach: 0.8, dmg: 2.6 } },
-    filter: { c: '#d9b26a', times: { reach: 1.35, dmg: 0.65, duration: 1.2 } },
+    ristretto: { times: { reach: 0.8, dmg: 2.6 } },
+    filter: { times: { reach: 1.35, dmg: 0.65, duration: 1.2 } },
   },
   chair: {
     stool: {
@@ -479,28 +480,33 @@ const variants = {
     hairtie: { c: '#a06ac8', times: { dmg: 0.7 }, plus: { jumps: 3 } },
   },
   plant: {
-    cactus: { c: '#d9b23a', times: { reach: 0.75, dmg: 0.8 }, plus: { targets: 3 } },
-    ivy: { c: '#4fa0a8', times: { reach: 1.3, dmg: 1.1 }, plus: { targets: -1 } },
+    cactus: { c: '#fff0b8', times: { reach: 0.75, dmg: 0.8 }, plus: { targets: 3 } },
+    ivy: { c: '#3f8f4f', times: { reach: 1.3, dmg: 1.1 }, plus: { targets: -1 } },
   },
   blaster: {
-    precision: { c: '#5b8bd0', times: { count: 0.6, dmg: 1.15 }, aims: true },
-    bouncy: { c: '#e58ac0', times: { dmg: 0.7 }, plus: { bounces: 2 } },
+    precision: { c: '#5b8bd0', shot: 'slimdart', times: { count: 0.6, dmg: 1.15 }, aims: true },
+    bouncy: { c: '#e58ac0', shot: 'balldart', times: { dmg: 0.7 }, plus: { bounces: 2 } },
   },
   briefcase: {
     hardshell: { c: '#5b8bd0', times: { size: 1.3, reach: 0.7, dmg: 1.5, cd: 1.2 } },
     laptop: { c: '#8a8fa0', times: { size: 0.85, reach: 1.3, dmg: 0.57, cd: 0.7 } },
   },
   sticky: {
-    flipchart: { c: '#6fb0e8', times: { reach: 1.4, dmg: 1.25, cd: 1.7 } },
-    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.7 }, fuse: 0.6 },
+    flipchart: { c: '#6fb0e8', shot: 'flipsheet', times: { reach: 1.4, dmg: 1.25, cd: 1.7 } },
+    flags: {
+      c: '#f0a040',
+      shot: 'pageflag',
+      times: { count: 1.5, reach: 0.75, dmg: 0.7 },
+      fuse: 0.6,
+    },
   },
   fan: {
     handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.48, reach: 0.8, push: 0.5 } },
     windmachine: { c: '#d9a04a', times: { cd: 1.6, dmg: 1.1, reach: 1.15, push: 1.6 } },
   },
   duck: {
-    ducklings: { c: '#f0a040', times: { count: 2, dmg: 0.55, reach: 0.8 }, size: 0.7 },
-    giantduck: { c: '#5b8bd0', times: { dmg: 1.4, cd: 1.5, reach: 1.3 }, size: 1.45 },
+    ducklings: { times: { count: 2, dmg: 0.55, reach: 0.8 }, size: 0.7 },
+    giantduck: { times: { dmg: 1.4, cd: 1.5, reach: 1.3 }, size: 1.45 },
   },
   pen: {
     fineliner: { c: '#3d8ac4', times: { dmg: 1.6, reach: 0.75 } },
@@ -515,8 +521,14 @@ const variants = {
     bikebell: { c: '#6fb0e8', times: { cd: 0.7, dmg: 0.85, reach: 0.8 }, fuse: 0.6 },
   },
   syringe: {
-    insulinpen: { c: '#5b8bd0', times: { cd: 0.5, dmg: 0.52, heal: 0.6 }, size: 0.8 },
+    insulinpen: {
+      c: '#5b8bd0',
+      shot: 'insulinpen',
+      times: { cd: 0.5, dmg: 0.52, heal: 0.6 },
+      size: 0.8,
+    },
     horsesyringe: {
+      shot: 'horsesyringe',
       c: '#d9a04a',
       times: { dmg: 1.7, cd: 1.8, heal: 2 },
       plus: { pierce: 2 },

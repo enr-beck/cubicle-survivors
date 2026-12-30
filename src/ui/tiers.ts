@@ -4,16 +4,14 @@ import { texts } from '../i18n.ts';
 import { icon } from '../graphics/sprites.ts';
 import { TIERS } from '../data/materials.ts';
 import { CHARACTERS } from '../data/career.ts';
-import { VARIANTS, WEAP } from '../data/weapons.ts';
 import { S } from '../save.ts';
 import { boughtTier, buyTier, tierPrice } from '../game/tiers.ts';
 import { earned } from '../game/messages.ts';
-import { chosenVariant } from '../game/variants.ts';
+import { chosenDrawing } from '../game/variants.ts';
 import { isGolden } from '../game/looks.ts';
 import { GOLD } from '../data/looks.ts';
 import { audio, sfx } from '../sound.ts';
 import { tierBonuses, traitList } from './traits.ts';
-import type { Variant } from '../types.ts';
 
 export function showTier() {
   const t = texts.tiers,
@@ -27,7 +25,7 @@ export function showTier() {
   $('tierTitle').textContent = t.title(texts.weapons[w].name);
   $('tierHint').textContent = t.hint;
   $('tier').innerHTML =
-    `<img src="${icon(WEAP[w].i, undefined, isGolden(w, now) ? GOLD.tint : (VARIANTS[w] as Partial<Record<string, Variant>>)?.[chosenVariant(w)]?.c)}" alt="">` +
+    `<img src="${icon(chosenDrawing(w), undefined, isGolden(w, now) ? GOLD.tint : undefined)}" alt="">` +
     column(t.now(now), now) +
     (price
       ? column(t.next(now + 1), now + 1) +
