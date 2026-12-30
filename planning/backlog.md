@@ -21,6 +21,14 @@ Seven floors are intended, each with a special feature of its own in the room. M
   - New floors go wherever they fit, not necessarily at the end. Unlocks and achievements may change with that (Enrico, 2026-12-26).
   - Pay and difficulty follow the new order and are adjusted and measured again.
 
+## More variety while playing
+Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They change how a run plays instead of adding more weapons, characters or bosses. None of them has been commissioned yet.
+
+- **Work week:** Five short days from Monday to Friday in a row. Weapons and health carry over, and after each day the player chooses the floor for the next one. Claude recommends this one next, as the biggest reason to keep playing.
+- **Special ability per character:** Every character gets an ability of their own on a separate button, with a recharge time. For example, the barista throws a round of coffee and the caretaker briefly locks all doors.
+- **Errands:** Small tasks appear on the map, such as taking a file to the copier within 40 seconds. They give a reason to move across the map on purpose.
+- **Two players on one device:** One plays with the keyboard, the other with a controller. A good argument for Steam, but by far the most work.
+
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
 
