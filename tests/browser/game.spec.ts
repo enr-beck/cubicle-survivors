@@ -353,6 +353,11 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await readable('#transfer', texts.ui.transferGive);
     await press(page.locator('#transferBack'));
     await press(page.locator('#settingsBack'));
+    /* From here on, the picture of the game is tiny. The settings above still show its usual size. */
+    await page.evaluate(() => {
+      Object.defineProperty(window, 'devicePixelRatio', { value: 0.1 });
+      dispatchEvent(new Event('resize'));
+    });
     await press(page.locator('#toMarathon'));
     await readable('#marathon', texts.achievements.manager.name);
     await expect(page.locator('#mstart')).toBeDisabled();
@@ -571,7 +576,6 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     }
 
     /* The finished training course gives four cards at every fifth level */
-    await page.waitForTimeout(400);
     await page.evaluate(() => {
       const { S, decline, s } = window.test,
         { p } = s;
@@ -593,8 +597,6 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
           spare = Object.keys(texts.gear)
             .filter((k) => !mates.includes(k))
             .slice(0, 4);
-        /* The game deliberately accepts no choice for this long */
-        await page.waitForTimeout(400);
         await page.evaluate(
           ([level, shown, full, gear, spare]) => {
             const { banned, decline, s } = window.test,
@@ -809,7 +811,10 @@ test('The changelog screen shows the versions in the selected language', async (
   await chooseLanguage('en');
   await press(page.locator('#news'));
   await expect(page.locator('#newsNewer')).toBeDisabled();
-  await toTheEnd();
+  /* The button has proved itself above, so the second time without waiting for every page */
+  await older.evaluate((button: HTMLButtonElement) => {
+    while (!button.disabled) button.click();
+  });
   await expect(first.locator('h3')).toHaveText('First version');
   await page.keyboard.press('Escape');
   await expect(page.locator('#title')).toBeVisible();
