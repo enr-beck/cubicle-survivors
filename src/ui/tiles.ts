@@ -2,15 +2,15 @@
    and the buttons around them. */
 import { $, clamp } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
-import { S, highestStress } from '../save.ts';
-import { CHARACTERS } from '../data/career.ts';
-import { icon, memento, portrait } from '../graphics/sprites.ts';
+import { S } from '../save.ts';
+import { icon, memento } from '../graphics/sprites.ts';
 import { placeScene } from '../graphics/title.ts';
 import { MEMENTOS } from '../data/looks.ts';
 import { ownsMemento } from '../game/looks.ts';
 import { agreement } from '../game/goals.ts';
 import { currentStress } from '../game/stress.ts';
 import { unread } from '../changelog.ts';
+import { characterPicture } from './character-picture.ts';
 import { showStress } from './stress.ts';
 import type { Goal, MementoId } from '../types.ts';
 
@@ -66,6 +66,8 @@ export const dayChoice = () =>
 
 const drawing = (content: string) =>
   `<svg viewBox="0 0 180 104" aria-hidden="true">${content}</svg>`;
+
+const framed = (picture: string) => `<div class="picture">${picture}</div>`;
 
 /* Every memento has its own place on the shelf, which is only there once the first one is */
 function showMementos() {
@@ -132,24 +134,24 @@ export function showTiles() {
       people: [
         texts.daily.character,
         texts.characters[S.character].name,
-        `<img src="${portrait(S.character, S.looks.outfit, highestStress(S.character))}" alt="" style="background:${CHARACTERS[S.character].c}">`,
+        characterPicture(S.character),
         S.looks.title && texts.looks.title[S.looks.title],
       ],
       places: [
         texts.daily.place,
         texts.places[S.place].name,
-        `<img src="${placeScene(S.place)}" alt="">`,
+        framed(`<img src="${placeScene(S.place)}" alt="">`),
       ],
-      days: [texts.daily.day, texts.days[S.day]!.name, drawing(calendar(S.day))],
+      days: [texts.daily.day, texts.days[S.day]!.name, framed(drawing(calendar(S.day)))],
       goals: [
         texts.ui.goalTitle,
         goal ? texts.goals[goal.k].name + ', ' + euro(goal.stake) : texts.goal.none,
-        drawing(contract(goal)),
+        framed(drawing(contract(goal))),
       ],
     };
   for (const [list, [label, value, picture, title]] of Object.entries(tiles)) {
     const b = $('today').querySelector(`[data-list=${list}]`)!;
-    b.innerHTML = `<div class="picture">${picture}</div><div><span>${label}</span> <strong>${value}</strong>${title ? `<em>${title}</em>` : ''}</div>`;
+    b.innerHTML = `${picture}<div><span>${label}</span> <strong>${value}</strong>${title ? `<em>${title}</em>` : ''}</div>`;
   }
   showStress();
   showMementos();

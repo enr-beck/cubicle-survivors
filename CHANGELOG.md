@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.190] - 2026-12-30 22:39 UTC - Stress shows on the start screen
+
+### Changed
+- The picture of your character on the start screen now also shows the highest stress level won with them: the office behind them gets worse, and a stamp shows the level, as on the cards in the HR office. ([#197](https://github.com/enr-beck/cubicle-survivors/pull/197))
+
 ## [0.1.189] - 2026-12-30 22:10 UTC - Wider settings on desktops
 
 ### Changed

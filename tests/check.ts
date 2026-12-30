@@ -315,6 +315,7 @@ const { ABILITIES, abilityOf } = await import('../src/data/abilities.ts');
 const { ART } = await import('../src/graphics/art.ts');
 const { PORTRAITS, moodOf, paintPortrait } = await import('../src/graphics/portraits.ts');
 const { sceneStep } = await import('../src/graphics/stress-scene.ts');
+const { characterPicture } = await import('../src/ui/character-picture.ts');
 const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.ts');
 const { draw } = await import('../src/graphics/render.ts');
 const { FAST, arrows, setDisplays } = await import('../src/graphics/arrows.ts');
@@ -2734,7 +2735,7 @@ const CHECKS = {
   'Characters: locked ones cannot be selected in the HR office, not even with a lot of money'() {
     const people = document.getElementById('people'),
       disabled = (k: CharacterId) =>
-        / disabled /.test(
+        / disabled[ >]/.test(
           people!.innerHTML.match(new RegExp(`<button id="character-${k}"[^>]*>`))![0],
         );
     Object.assign(test.S, { money: 1e6, owned: ['hero', 'lead'], character: 'hero' });
@@ -3723,8 +3724,14 @@ const CHECKS = {
         wins: stress ? { hero: { stress, days: [0] } } : {},
       });
       test.office();
-      const card = document.getElementById('people')!.innerHTML.split('</div>')[0]!;
-      return [card.match(/--scene(\d)/)?.[1], card.match(/<b class="(\w+)"[^>]*>(\d+)/)?.slice(1)];
+      const card = document.getElementById('people')!.innerHTML.split('</div>')[0]!,
+        /* the start screen shows the same picture of the chosen character */
+        shown = card.slice(card.indexOf('<div class="picture">')) + '</div>';
+      assert.strictEqual(characterPicture('hero'), shown);
+      return [
+        shown.match(/--scene(\d)/)?.[1],
+        shown.match(/<b class="stamp (\w+)"[^>]*>(\d+)/)?.slice(1),
+      ];
     };
     assert.deepStrictEqual(picture(0), [undefined, undefined]);
     assert.deepStrictEqual(picture(1), [undefined, ['bronze', '1']]);
