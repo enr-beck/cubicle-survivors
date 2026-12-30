@@ -989,7 +989,19 @@ Weapon and character number twenty, suggested by Claude and commissioned by Enri
 - **Highest tier:** in every third line each letter flies twice.
 - **Daily shift:** one more character changes who is on duty on which day.
 
-The measurements are still running and follow in this pull request.
+Measured on 2026-12-30 with the smart bot in the open-plan office on the normal day, without purchases and with all 20 weapons:
+
+| Retiree with | Won |
+|---|---|
+| Typewriter | 53 of 100 (53%) |
+| Portable Typewriter | 36 of 60 (60%) |
+| Golf Ball Typewriter | 37 of 60 (62%) |
+| Typewriter and special ability | 27 of 60 (45%) |
+
+- **For comparison:** the office clerk won 43 of 100 with the new weapon and gear on offer, 45.2% before ([640 runs](#even-levels-measured)). So the office did not change noticeably.
+- **Adjusted while measuring:** with damage ×0.6 the Portable Typewriter won 26 of 40, with a pause of ×1.7 the Golf Ball Typewriter won 17 of 40. The standard error of a difference is about 8 percentage points, so the Golf Ball Typewriter, 9 points above the original, may still be slightly too strong.
+- **The special ability does not help the bot.** The difference can be chance. Enemies walking backwards also bring no experience, and people will save it for when they are surrounded.
+- **Not measured:** the other floors, tier III, stress levels, and the ability on the harder floors. No floor was adjusted.
 
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.ts`.
