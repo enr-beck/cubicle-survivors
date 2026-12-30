@@ -40,6 +40,8 @@ const FIRST: Partial<Record<Screen, string>> = {
   packing: '#packingList button:enabled',
   daily: '#dstart',
   marathon: '#mstart',
+  week: '#wstart',
+  evening: '#nextFloors button',
   call: '#accept',
   pause: '#resume',
   end: '#again',

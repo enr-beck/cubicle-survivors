@@ -2,14 +2,15 @@
    node tests/simulation.ts [--rounds 40] [--bot smart|random] [--place office|server|canteen|mailroom|archive|executive|carpark]
                             [--day 0-4] [--stress 0-10] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
-                            [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
+                            [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon|week]
                             [--leave pen,bell,mop] [--requests mixed|accept|decline|rush|...]
                             [--ability off|on]
                             [--boss turns|first|second|appraisal|...]
                             [--file src/main.ts] [--processes 2] [--output text|json]
    --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.ts.
    With --boss appraisal only this one comes instead of its counterpart.
-   --mode marathon plays the boss marathon and shows how many bosses the bot defeats.
+   --mode marathon plays the boss marathon and shows how many bosses the bot defeats, --mode week the work week with its
+   days. It starts on --place, all other floors are unlocked.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
    --variant rebuilds the starting weapon of the character in the workshop, see VARIANTS in src/data/weapons.ts.
@@ -82,7 +83,7 @@ const ALLOWED: Partial<Record<keyof Options, string[]>> = {
   goal: ['none', ...Object.keys(GOALS)],
   tier: ['0', ...TIERS.map((_, i) => String(i + 1))],
   boss: ['turns', 'first', 'second', ...SECOND],
-  mode: ['day', 'marathon'],
+  mode: ['day', 'marathon', 'week'],
   output: ['text', 'json'],
   ability: ['off', 'on'],
   requests: ['mixed', 'accept', 'decline', ...Object.keys(REQUESTS)],
@@ -155,8 +156,10 @@ async function runPart(o: Options) {
           o.variant === 'none' ? {} : { [CHARACTERS[o.character as CharacterId].w]: o.variant },
       },
       goal: o.goal === 'none' ? null : { k: o.goal as GoalId, stake: STAKES[0]! },
-      achievements:
-        o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
+      achievements: [
+        ...(o.weapons === 'all' ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : []),
+        ...(o.mode === 'week' ? Object.values(PLACES).flatMap((k) => k.requires ?? []) : []),
+      ],
     });
     if (o.boss !== 'turns')
       test.S.alternate = Object.fromEntries(
@@ -167,11 +170,11 @@ async function runPart(o: Options) {
     test.S.tiers = { [CHARACTERS[o.character as CharacterId].w]: +o.tier };
     const { won, seconds, goal, beaten, requested } =
       o.mode === 'marathon'
-        ? playDay(o.bot === 'smart', 1800, true, null, 'mixed', o.ability === 'on')
+        ? playDay(o.bot === 'smart', 1800, 'marathon', null, 'mixed', o.ability === 'on')
         : playDay(
             o.bot === 'smart',
-            undefined,
-            false,
+            o.mode === 'week' ? 1800 : undefined,
+            o.mode === 'week' ? 'week' : undefined,
             null,
             o.requests as Requests,
             o.ability === 'on',
@@ -226,7 +229,7 @@ async function distribute(o: Options) {
   console.log(
     `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,
   );
-  if (o.mode === 'day')
+  if (o.mode !== 'marathon')
     console.log(
       `Material per run: ${(all.reduce((sum, e) => sum + e.material, 0) / n).toFixed(1)}`,
     );
@@ -242,11 +245,11 @@ async function distribute(o: Options) {
           .filter(Boolean)
           .join(', '),
     );
-  if (o.mode === 'marathon') {
+  if (o.mode !== 'day') {
     const beaten = all.map((e) => e.beaten!),
       most = Math.max(...beaten);
     console.log(
-      'Runs per number of bosses defeated: ' +
+      `Runs per number of ${o.mode === 'week' ? 'days survived' : 'bosses defeated'}: ` +
         Array.from(
           { length: most + 1 },
           (_, i) => `${i}: ${beaten.filter((b) => b === i).length}`,

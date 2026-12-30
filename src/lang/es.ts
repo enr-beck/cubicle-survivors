@@ -116,6 +116,9 @@ const es: Texts = {
     marathon: 'Maratón de jefes',
     marathonIntro:
       'Veintinueve jefes, uno detrás de otro, y nadie más. El ascensor te lleva de planta en planta. Tus compras cuentan. La jornada, el estrés y el objetivo de rendimiento no se aplican aquí.',
+    week: 'Semana laboral',
+    weekIntro:
+      'Cinco días cortos seguidos, de lunes a viernes. Conservas tus armas, tu nivel y tu salud, y cada día a las 17:00 aparece un jefe. Después eliges la planta para el día siguiente. Tus compras cuentan. La jornada, el estrés y el objetivo de rendimiento no se aplican aquí.',
     ranking: 'Clasificación',
     rankingHint:
       'Elige un nombre y contará cada turno diario que empieces a partir de ahora. Todo el mundo puede ver tu nombre y tu mejor resultado del día.',
@@ -718,6 +721,35 @@ const es: Texts = {
     noBest: 'todavía ninguna',
     all: (time) => 'todos en ' + time,
     start: 'Empezar maratón',
+  },
+  /* Work week */
+  week: {
+    days: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'],
+    short: ['Lu', 'Ma', 'Mi', 'Ju', 'Vi'],
+    begins: (day, place) => day + ', 09:00. Hoy: ' + place + '.',
+    boss: '17:00. Casi listo, pero alguien quiere algo más.',
+    done: (day) => '¡' + day + ' superado!',
+    evening: (pay, health, day) =>
+      'Llevas ganados ' +
+      pay +
+      ' y tu salud está en ' +
+      health +
+      '. ¿Dónde trabajas el ' +
+      day.toLowerCase() +
+      '?',
+    at: (boss) => '17:00: ' + boss,
+    won: '¡Buen fin de semana!',
+    wonText: 'Cinco días, cinco jefes. Hasta el lunes nadie podrá localizarte.',
+    lost: (day) => 'Burnout el ' + day.toLowerCase(),
+    record: '¡Nueva marca personal!',
+    survived: 'Días superados',
+    progress: (n, max) => n + ' de ' + max,
+    result: (days, pay) => days + ' días, ' + pay,
+    route: 'Plantas',
+    first: 'El lunes empieza en',
+    best: 'Tu mejor semana',
+    noBest: 'todavía ninguna',
+    start: 'Empezar semana',
   },
   credits: {
     starring: 'En el papel principal',
@@ -1947,6 +1979,10 @@ ${r.points} puntos en el intento ${r.attempt}`,
     marathon: {
       name: 'Limpieza en la cúpula',
       text: 'Derrota a los veintinueve jefes en la maratón de jefes.',
+    },
+    week: {
+      name: 'Por fin es viernes',
+      text: 'Supera una semana laboral entera.',
     },
     noroll: {
       name: 'Conmigo no',

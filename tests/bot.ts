@@ -4,6 +4,7 @@
 /* Only types: scripts/website.ts runs this file in the page as a plain script */
 import type { TestAccess } from '../src/main.ts';
 import type {
+  Mode,
   Foe,
   GearId,
   GoalId,
@@ -30,7 +31,9 @@ export interface Played {
   won: boolean;
   seconds: number;
   goal: string | undefined;
+  /* bosses in the marathon, days in the work week */
   beaten: number | undefined;
+  health: number;
   level: number;
   weapons: Player['w'];
   damage: State['dealt'];
@@ -45,7 +48,7 @@ declare global {
   var playDay: (
     smart: boolean,
     untilSecond?: number,
-    marathon?: boolean,
+    mode?: Mode,
     watch?: ((step: number) => void) | null,
     requests?: Requests,
     abilities?: boolean,
@@ -457,20 +460,20 @@ declare global {
 
   /* Plays one workday with 30 steps per second of play.
      smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies.
-     marathon: only bosses, see src/game/marathon.ts
+     mode: the boss marathon or the work week instead, where it takes any of the floors it is offered
      watch: called before every step, for tests/endurance.ts
      abilities: whether it uses the special ability of the character
      requests: what it says when the boss calls, or the only request there is, which it then accepts */
   globalThis.playDay = (
     smart,
     untilSecond = 800,
-    marathon = false,
+    mode = undefined,
     watch = null,
     requests = 'mixed',
     abilities = false,
   ) => {
     test.bot(steering(1.6, abilities));
-    test.reset(null, marathon);
+    test.reset(null, mode);
     const events: string[] = [],
       requested: Played['requested'] = [];
     let request: State['request'] = null;
@@ -491,6 +494,10 @@ declare global {
           best = Math.max(...scores);
         if (best < 0) test.decline();
         else test.choose(scores.indexOf(best));
+        continue;
+      }
+      if (s.state === 'evening') {
+        test.chooseFloor(test.floors[Math.floor(Math.random() * test.floors.length)]!);
         continue;
       }
       if (s.state === 'call') {
@@ -527,7 +534,8 @@ declare global {
       won: s.won ?? document.getElementById('eh')!.textContent.includes('Endlich'),
       seconds: Math.round(s.T),
       goal: s.goal?.status,
-      beaten: s.marathon?.beaten,
+      beaten: s.week ? s.week.day + +s.won : s.marathon?.beaten,
+      health: s.p.hp,
       level: s.p.lv,
       weapons: { ...s.p.w },
       damage: { ...s.dealt },

@@ -329,6 +329,10 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await readable('#marathon', texts.achievements.manager.name);
     await expect(page.locator('#mstart')).toBeDisabled();
     await press(page.locator('#mback'));
+    await press(page.locator('#toWeek'));
+    await readable('#week', texts.achievements.update.name);
+    await expect(page.locator('#wstart')).toBeDisabled();
+    await press(page.locator('#wback'));
 
     /* every tab of the HR office, then the first one again. On large screens it has more columns. */
     const size = page.viewportSize(),
@@ -703,6 +707,43 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#toMarathon'));
     await readable('#marathon', texts.marathon.all('0:0').slice(0, 5));
     await expect(page.locator('#lineup .done')).toHaveCount(29);
+    await press(page.locator('#mback'));
+
+    /* Work week: the bar with its days, the choice of a floor in the evening, the result and the best one afterwards */
+    await press(page.locator('#toWeek'));
+    await readable('#week', texts.week.noBest);
+    await press(page.locator('#wstart'));
+    await expect(page.locator('#hud')).toBeVisible();
+    await expect(page.locator('#marks div')).toHaveCount(5);
+    await readable('#hud');
+    await page.evaluate(() => {
+      const { s, update } = window.test;
+      /* as if the boss had just been defeated */
+      Object.assign(s.week!, { arrived: true, wait: 0 });
+      s.gems.length = 0;
+      update(0.01);
+    });
+    await readable('#evening', texts.week.done(texts.week.days[0]!));
+    await expect(page.locator('#nextFloors button')).toHaveCount(6);
+    /* for a moment nothing can be chosen by accident */
+    await page.waitForTimeout(400);
+    await press(page.locator('#nextFloors [data-k=archive]'));
+    await expect(page.locator('#evening')).toBeHidden();
+    expect(await page.evaluate(() => [window.test.s.place, window.test.s.week!.day])).toEqual([
+      'archive',
+      1,
+    ]);
+    await page.evaluate(() => {
+      window.test.s.week!.day = 4;
+      window.test.finish(true);
+    });
+    await readable('#end', texts.week.won);
+    await expect(page.locator('#more')).toBeHidden();
+    await press(page.locator('#end .toshop'));
+    await press(page.locator('#back'));
+    await press(page.locator('#toWeek'));
+    await readable('#week', texts.week.progress(5, 5));
+    await expect(page.locator('#weekdays .done')).toHaveCount(5);
   });
 
 test('The changelog screen shows the versions in the selected language', async ({
@@ -1403,7 +1444,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   await expect(page.locator('#start')).toBeFocused();
   /* On the desk the way leads along the four pictures, on the clipboard straight down */
   const desk = page.viewportSize()!.width >= 1000;
-  await push(...(desk ? [LEFT, LEFT, LEFT, LEFT, UP] : [DOWN, RIGHT]));
+  await push(...(desk ? [LEFT, LEFT, LEFT, LEFT, UP] : [DOWN, DOWN, RIGHT]));
   await expect(page.locator('#title .toshop')).toBeFocused();
   await push(A);
   await expect(page.locator('#tab-team')).toBeFocused();
@@ -1448,7 +1489,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   /* B goes back to the same button */
   await push(B);
   await expect(page.locator('#title .toshop')).toBeFocused();
-  await push(...(desk ? [DOWN, RIGHT, RIGHT, RIGHT, RIGHT] : [UP]), A);
+  await push(...(desk ? [DOWN, RIGHT, RIGHT, RIGHT, RIGHT] : [UP, UP]), A);
   await expect(page.locator('#hud')).toBeVisible();
 
   /* Walking */

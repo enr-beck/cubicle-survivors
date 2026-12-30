@@ -1,6 +1,6 @@
 /* Save in browser storage. */
 import { max, floor, clamp } from './util.ts';
-import { DAY_TYPES, PLACES, REGULAR_DAYS, STRESS } from './data/days.ts';
+import { DAY_TYPES, PLACES, REGULAR_DAYS, STRESS, WEEK } from './data/days.ts';
 import { ACHIEVEMENTS, CHARACTERS, DAILY_SHIFTS, UPGRADES } from './data/career.ts';
 import { FOE } from './data/foes.ts';
 import { PACKING, VARIANTS, WEAP } from './data/weapons.ts';
@@ -46,6 +46,7 @@ interface StoredCareer extends Partial<Record<keyof Career, unknown>> {
   promoted?: List;
   variantWins?: List;
   marathon?: Group;
+  week?: Group;
   alternate?: Group;
   shift?: { d?: unknown; p?: unknown; n?: unknown; run?: Group } | null;
 }
@@ -148,6 +149,8 @@ export function loadCareer(): Career {
     shift: null,
     /* best marathon: bosses beaten and seconds */
     marathon: null,
+    /* best work week: days survived and pay */
+    week: null,
     /* second ones of two alternating bosses that come on the next workday, see src/game/run.ts */
     alternate: {},
   };
@@ -239,6 +242,15 @@ export function loadCareer(): Career {
       const { beaten, t } = (o.marathon || {}) as { beaten: number; t: number };
       if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
         S.marathon = { beaten, t };
+      const { days, pay } = (o.week || {}) as { days: number; pay: number };
+      if (
+        Number.isInteger(days) &&
+        days > 0 &&
+        days <= WEEK.days.length &&
+        pay >= 0 &&
+        pay < Infinity
+      )
+        S.week = { days, pay: floor(pay) };
       for (const { alternates } of Object.values(PLACES))
         for (const k of Object.values(alternates || {}))
           if (o.alternate?.[k] === true) S.alternate[k] = true;
