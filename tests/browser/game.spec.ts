@@ -693,12 +693,21 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     const win = () =>
       page.evaluate((weapons) => {
         const { s, finish, at } = window.test;
-        for (const k of weapons) s.dealt[k] = 123456;
+        weapons.forEach((k, i) => (s.dealt[k] = [12_345_678, 3_275_000, 999_000, 9999][i % 4]!));
         at(500);
         finish(true);
       }, Object.keys(texts.weapons));
     await win();
     await readable('#end', texts.goals.gear.name);
+    /* The damage stays on one line and within its column */
+    const wide = await page
+      .locator('#bars b')
+      .evaluateAll((all) =>
+        all
+          .filter((b) => b.scrollWidth > b.clientWidth || b.getBoundingClientRect().height > 30)
+          .map((b) => b.textContent),
+      );
+    expect(wide).toEqual([]);
     await expect(page.locator('#end')).toContainText(texts.result.won);
     await expect(page.locator('#more')).toBeVisible();
     await press(page.locator('#end .todaily'));
