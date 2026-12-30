@@ -170,4 +170,7 @@ jobs:
             echo "::notice::WEBSITE_TOKEN is not set, softcapgames.com fetches the page at night"
             exit 0
           fi
-          gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main
+          # Prints the address of the run it started
+          run=$(gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main)
+          echo "$run"
+          echo "Website deployment: [run in softcapgames-website](${run:-https://github.com/enr-beck/softcapgames-website/actions})" >> "$GITHUB_STEP_SUMMARY"
