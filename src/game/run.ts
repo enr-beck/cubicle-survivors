@@ -23,6 +23,7 @@ import { leftAtHome } from './packing.ts';
 import { boughtTier } from './tiers.ts';
 import { currentStress } from './stress.ts';
 import { startGoal } from './goals.ts';
+import { planCalls } from './requests.ts';
 import { startMarathon } from './marathon.ts';
 import type { Shift } from '../types.ts';
 
@@ -57,6 +58,8 @@ export function reset(d?: Shift | null, marathon = false) {
   game.bossFinds = [];
   game.collected = {};
   game.bag = [];
+  game.calls = marathon ? [] : planCalls(d ? seededRandom(d.d + 'requests') : random);
+  game.tips = 0;
   game.bonus = 0;
   game.paid = 0;
   game.saved = 0;

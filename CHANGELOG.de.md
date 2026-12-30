@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.175] - 2026-12-30 16:00 UTC - Der Chef ruft an
+
+### Neu
+- Bis zu dreimal am Tag klingelt das Telefon und der Chef will etwas von dir, zum Beispiel eine Minute mit doppelt so vielen Gegnern. Du entscheidest, ob du das für eine Belohnung annimmst.
+- Es gibt sechs Anfragen, darunter eine halbe Minute ohne Treffer, ein zäher Kunde mit goldenem Rand und eine Minute ohne Ausweichrolle. Dafür bekommst du eine zusätzliche Haftnotiz, volle Gesundheit, mehr Gehalt oder Neumischen und Streichen.
+- Ablehnen kostet nichts, und im Boss-Marathon ruft niemand an. In der täglichen Schicht will der Chef von allen dasselbe.
+
 ## [0.1.174] - 2026-12-30 00:35 UTC - Erfolge für hohe Werte
 
 ### Neu

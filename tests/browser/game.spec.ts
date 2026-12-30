@@ -1,6 +1,6 @@
 /* Starts the built game in a real browser and operates it like a human.
    tests/check.ts checks game rules, this is about startup, controls, storage and display. */
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './fixtures.ts';
 import { CHARACTERS } from '../../src/data/career.ts';
 import { VARIANTS, WEAP } from '../../src/data/weapons.ts';
@@ -14,6 +14,7 @@ import type {
   CharacterId,
   FoeId,
   GearId,
+  RequestId,
   Round,
   UpgradeId,
   WeaponId,
@@ -32,6 +33,20 @@ const VARIED = Object.fromEntries(
     .filter(([, { w }]) => VARIANTS[w as keyof typeof VARIANTS])
     .map(([k, { w }]) => [k, w]),
 );
+
+/* The boss calls about this right away. The bot stands still, so nothing else gets in between. */
+const callAbout = (page: Page, k: RequestId) =>
+  page.evaluate((k) => {
+    const { bot, s, update } = window.test,
+      idle = (): [number, number] => [0, 0];
+    idle.manual = true;
+    bot(idle);
+    s.calls.splice(0, Infinity, { k, t: 0, last: Infinity });
+    for (let i = 0; i < 200 && window.test.s.state === 'play'; i++) {
+      s.p.inv = 9;
+      update(1 / 60);
+    }
+  }, k);
 
 test('Game starts, the run is going and the player moves', async ({
   page,
@@ -632,6 +647,14 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       await readable('#tip');
     }
 
+    /* Everything the boss calls about */
+    await page.evaluate(() => window.test.decline());
+    for (const k of Object.keys(texts.requests.list)) {
+      await callAbout(page, k);
+      await readable('#call', texts.requests.list[k].name);
+      await page.evaluate(() => window.test.reply(false));
+    }
+
     /* End with all weapons compared, first on the normal day, then in the daily shift */
     const win = () =>
       page.evaluate((weapons) => {
@@ -1048,6 +1071,51 @@ test('Phone in landscape: start screen and displays are readable and do not over
     /* The player stands in the middle and is about 50 pixels tall. Even the longest hint stays above. */
     expect(boxes.find((o) => o.id === 'msg')!.bottom).toBeLessThan(size.height / 2 - 40);
   }
+
+  /* Call of the boss: the answers are in view without scrolling */
+  await callAbout(page, 'spotless');
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    expect(await page.evaluate(findTextProblems, '#call')).toEqual([]);
+    for (const id of ['#accept', '#refuse'])
+      await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('Call of the boss: the answer counts, and the request shows on the door sign until the reward', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  const { requests } = de;
+  await callAbout(page, 'austerity');
+  await expect(page.locator('#accept')).toBeFocused();
+  /* for a moment nothing counts, otherwise walking on would answer by accident */
+  await page.waitForTimeout(400);
+  await press(page.locator('#refuse'));
+  await expect(page.locator('#call')).toBeHidden();
+  expect(await page.evaluate(() => window.test.s.request)).toBeNull();
+
+  await callAbout(page, 'austerity');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#refuse')).toBeFocused();
+  await page.keyboard.press('1');
+  await expect(page.locator('#call')).toBeHidden();
+  await expect(page.locator('#boss strong')).toHaveText(requests.list.austerity.name);
+  await press(page.locator('#pau'));
+  await expect(page.locator('#pauseGoal')).toContainText(requests.list.austerity.name);
+  await press(page.locator('#resume'));
+  await page.evaluate(() => {
+    window.test.s.request!.t = 0.01;
+    window.test.update(0.02);
+  });
+  await expect(page.locator('#boss')).toBeHidden();
 });
 
 test('Sound is next to the clock on large screens and in the pause menu on phones', async ({

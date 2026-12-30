@@ -1029,6 +1029,24 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 
 100 runs can be deceptive: the intern with +60% pickup range won 59 of 100, with +50% in 200 runs there was no sign of that. So confirm close results with fresh runs.
 
+## Requests of the boss
+Enrico picked them from five suggestions (2026-12-30), the details are assumptions by Claude. Values are in `src/data/requests.ts`.
+
+- **A decision in the middle of the run:** the game pauses while the boss is on the phone, after 2.5 seconds of ringing. Accepting makes something harder for 30 to 60 seconds, refusing changes nothing at all.
+- **When:** three times a day, around 10:40, 13:15 and 15:40. Every request is over before the next boss. If a boss is still around, the call waits and is dropped when it gets too late (`last` in `CALLS`). None in the marathon and in overtime.
+- **Failing costs nothing extra:** the reward is gone, and what made it harder has already hurt enough. That is why "Zero defects" doubles the damage of the first hit, otherwise accepting it would be free.
+- **Extra pay is not part of the bonus from bosses** (`tips` instead of `bonus` in `game`), because that one counts for the points of the daily shift and the leaderboard checks its limit.
+- **Twice as many enemies** bring the experience of all of them, unlike on the open day. At most 450 are around because of it (`CROWD_LIMIT`), for the sake of speed.
+- **Difficulty:** if the bot accepts everything, it wins about as often as without requests, so no floor was adjusted. 100 runs each (standard error about 5 percentage points), normal day without purchases. On the right the [640 runs of version 0.1.164](#even-levels-measured):
+
+  | Place | Accepts everything | Without requests |
+  |---|---|---|
+  | Open-plan office | 46% | 45.2% |
+  | Canteen | 26% | 28.4% |
+
+- **Managed by the bot,** both floors together: customer rush 50 of 50, chop chop 70 of 70, cost cutting 61 of 61, seat charge 77 of 77, difficult client 54 of 58, zero defects 20 of 64. Only requests that ended before the run did are counted. The bot does not play more carefully during zero defects, people probably do better.
+- **Bot:** it answers at random, also in the nightly run. `--requests` in `tests/simulation.ts` makes it accept or refuse everything, or measures a single request.
+
 ## Daily shift
 - All characters, weapons and gear appear.
 - Character, floor, workday, order of events and upgrade offers depend only on the date. Enemies still appear at random.

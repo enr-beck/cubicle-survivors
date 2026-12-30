@@ -8,6 +8,7 @@ import { reset } from './game/run.ts';
 import { show } from './ui/screens.ts';
 import { choose, cancelVeto } from './ui/offers.ts';
 import { finish } from './ui/result.ts';
+import { reply } from './ui/call.ts';
 import { skipCredits } from './ui/credits.ts';
 import { closeRanking } from './ui/ranking.ts';
 import { closeLegal } from './ui/legal.ts';
@@ -44,7 +45,7 @@ addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (/^Arrow|Space/.test(e.code) && game.state === 'play') e.preventDefault();
   if (e.repeat) {
-    if (game.state === 'level') e.preventDefault();
+    if (game.state === 'level' || game.state === 'call') e.preventDefault();
     return;
   }
   if (game.state === 'credits') {
@@ -66,15 +67,19 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') back();
   if (e.code === 'KeyP') toggle();
   if (e.code === 'KeyM') toggleSound();
-  if (game.state === 'level') {
-    const n = +e.key;
-    if (n > 0 && n < 5) choose(n - 1);
+  if (game.state === 'level' || game.state === 'call') {
+    const calling = game.state === 'call',
+      n = +e.key;
+    if (calling && (n === 1 || n === 2)) reply(n === 1);
+    else if (!calling && n > 0 && n < 5) choose(n - 1);
     const s = { ArrowLeft: -1, ArrowUp: -1, KeyA: -1, ArrowRight: 1, ArrowDown: 1, KeyD: 1 }[
       e.code
     ];
     if (s) {
       e.preventDefault();
-      const b = ([...$('cards').children] as HTMLButtonElement[]).filter((o) => !o.disabled),
+      const b = ([...$(calling ? 'answers' : 'cards').children] as HTMLButtonElement[]).filter(
+          (o) => !o.disabled,
+        ),
         i = b.indexOf(document.activeElement as HTMLButtonElement);
       b[(i + s + b.length) % b.length]!.focus();
     }

@@ -155,6 +155,7 @@ async function playRun({ seed, only: name }: Options) {
     const result = playDay(smart, LONGEST, marathon, (step) => {
       second = test.s.T;
       if (test.s.state === 'level') checkTexts('cards');
+      if (test.s.state === 'call') checkTexts('callName', 'callQuote', 'callTask', 'callReward');
       if (step % DRAW) return;
       checkNumbers();
       test.draw();

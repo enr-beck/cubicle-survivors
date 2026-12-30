@@ -106,6 +106,7 @@ export function arrows() {
     '#ffd94a',
   );
   add(game.cake, 'cake', '#ff9dae');
+  add(game.request?.foe, 'client', '#c9a0ff', game.request?.foe?.k);
   add(game.find, 'find', MATERIALS[game.find?.k as MaterialId]);
   /* where there is already an arrow, a second one would only cover it */
   list.push(...fastGroups().filter((o) => !list.some((q) => close(q, o))));

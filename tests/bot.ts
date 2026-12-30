@@ -1,8 +1,18 @@
 /* Bot that plays whole workdays. Runs in Node (see simulation.ts) and in the browser:
    start npm run dev, open the address with #test and enter in the console:
    await import('/tests/bot.ts'); playDay(true) */
+/* Only types: scripts/website.ts runs this file in the page as a plain script */
 import type { TestAccess } from '../src/main.ts';
-import type { Foe, GearId, GoalId, Player, Point, Race, WeaponId } from '../src/types.ts';
+import type {
+  Foe,
+  GearId,
+  GoalId,
+  Player,
+  Point,
+  Race,
+  RequestId,
+  WeaponId,
+} from '../src/types.ts';
 
 type State = TestAccess['s'];
 type Offer = TestAccess['deal'][number];
@@ -25,7 +35,10 @@ export interface Played {
   weapons: Player['w'];
   damage: State['dealt'];
   events: string[];
+  /* requests of the boss it accepted, and whether it managed them */
+  requested: { k: RequestId; done: boolean }[];
 }
+export type Requests = 'mixed' | 'accept' | 'decline' | RequestId;
 declare global {
   /* both are there once the game and the bot are loaded */
   var test: TestAccess;
@@ -34,6 +47,7 @@ declare global {
     untilSecond?: number,
     marathon?: boolean,
     watch?: ((step: number) => void) | null,
+    requests?: Requests,
   ) => Played;
 }
 
@@ -427,11 +441,23 @@ declare global {
   /* Plays one workday with 30 steps per second of play.
      smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies.
      marathon: only bosses, see src/game/marathon.ts
-     watch: called before every step, for tests/endurance.ts */
-  globalThis.playDay = (smart, untilSecond = 800, marathon = false, watch = null) => {
+     watch: called before every step, for tests/endurance.ts
+     requests: what it says when the boss calls, or the only request there is, which it then accepts */
+  globalThis.playDay = (
+    smart,
+    untilSecond = 800,
+    marathon = false,
+    watch = null,
+    requests = 'mixed',
+  ) => {
     test.bot(steering(1.6));
     test.reset(null, marathon);
-    const events: string[] = [];
+    const events: string[] = [],
+      requested: Played['requested'] = [];
+    let request: State['request'] = null;
+    /* a single one for measuring it: the boss calls about nothing else */
+    if (!['mixed', 'accept', 'decline'].includes(requests))
+      for (const call of test.s.calls) call.k = requests as RequestId;
     let lastEvent = '';
     for (let i = 0; i < 60000; i++) {
       watch?.(i);
@@ -448,8 +474,20 @@ declare global {
         else test.choose(scores.indexOf(best));
         continue;
       }
+      if (s.state === 'call') {
+        const yes = requests === 'mixed' ? Math.random() < 0.5 : requests !== 'decline';
+        request = yes ? s.request : null;
+        test.reply(yes);
+        continue;
+      }
       if (s.state !== 'play' || s.T > untilSecond) break;
       test.update(1 / 30);
+      if (request && test.s.request !== request) {
+        const { k, hits, foe } = request,
+          done = k === 'spotless' ? test.s.p.hits === hits : !foe || !!foe.dead;
+        requested.push({ k, done });
+        request = null;
+      }
       const current = test.ev ? test.ev.k : test.cake ? 'cake' : '';
       if (current !== lastEvent) {
         if (current) events.push(current + Math.round(s.T));
@@ -475,6 +513,7 @@ declare global {
       weapons: { ...s.p.w },
       damage: { ...s.dealt },
       events,
+      requested,
     };
   };
 })();

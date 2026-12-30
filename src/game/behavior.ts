@@ -6,7 +6,7 @@ import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.ts';
 import { NEARBY, STATUS } from '../data/weapons.ts';
-import { foeSpeedFactor, game } from '../state.ts';
+import { demand, foeSpeedFactor, game } from '../state.ts';
 import { solid } from './map.ts';
 import { boardMove } from './board.ts';
 import { cookAttack, slip } from './canteen.ts';
@@ -199,6 +199,7 @@ export function brain(e: Foe, dt: number) {
   if ((e.covered || 0) > 0) e.covered! -= dt;
   if ((e.blocked || 0) > 0) e.blocked! -= dt;
   if (d < NEARBY && !e.f.boss) v *= foeSpeedFactor();
+  if (!e.f.boss) v *= demand('speed') ?? 1;
   if ((e.haste || 0) > 0) {
     e.haste! -= dt;
     v *= 1.35;

@@ -130,6 +130,10 @@ const es: Texts = {
     dailyIntro:
       'Hoy el turno es igual para todo el mundo. Las compras no cuentan, pero tienes todas las armas a tu disposición. A partir de las 17:00 solo dan puntos los jefes y una victoria rápida.',
     decline: 'Rechazar',
+    accept: 'Aceptar',
+    callFrom: 'Al teléfono: el jefe',
+    callTask: 'Encargo',
+    callReward: 'Recompensa',
     pauseTitle: 'Pausa para el café',
     pauseText: 'Los expedientes esperan con paciencia.',
     resume: 'Seguir trabajando',
@@ -913,6 +917,57 @@ ${r.points} puntos en el intento ${r.attempt}`,
         5: 'Tu tique de aparcamiento está a punto de caducar.',
         6: '¡Oiga, usted! ¿Este coche es suyo?',
         8: 'Las 17:00. «¿Ya se va a casa? Pues me está bloqueando.»',
+      },
+    },
+  },
+  /* Calls of the boss, see src/data/requests.ts. t: seconds, n: percent */
+  requests: {
+    call: 'Llamada del jefe',
+    offer: 'Recompensa del jefe: elige algo',
+    refused: 'Has rechazado el encargo. El jefe toma nota.',
+    note: 'Una nota adhesiva a elegir',
+    lunch: 'Comida a cuenta de la empresa: salud completa',
+    done: (name) => '«' + name + '», hecho. El jefe acepta los elogios.',
+    failed: (name) => '«' + name + '» ha salido mal. El jefe nunca supo nada.',
+    status: (name, t) => 'Encargo «' + name + '»: quedan ' + t + ' segundos.',
+    pay: (money) => 'Paga extra: ' + money,
+    shuffles: (n, veto) =>
+      'Barajar ' + n + ' veces más y descartar ' + veto + (veto === 1 ? ' vez más' : ' veces más'),
+    list: {
+      rush: {
+        name: 'Avalancha de clientes',
+        quote: '«He lanzado una pequeña campaña de descuentos. Sigue usted ahí, ¿verdad?»',
+        task: (t, n) => 'Sobrevive ' + t + ' segundos con el doble de enemigos.',
+      },
+      hurry: {
+        name: 'Venga, venga',
+        quote: '«La directiva está mirando. Que todos parezcan ocupados, por favor.»',
+        task: (t, n) =>
+          'Sobrevive ' + t + ' segundos con enemigos un ' + n + '\u00a0% más rápidos.',
+      },
+      austerity: {
+        name: 'Recortes',
+        quote: '«Reducimos el material de oficina a la mitad. Seguro que nadie lo nota.»',
+        task: (t, n) =>
+          'Sobrevive ' + t + ' segundos con armas que se recargan a la mitad de velocidad.',
+      },
+      sitting: {
+        name: 'Tasa por asiento',
+        quote: '«Su silla está en el inventario. Además, caminar es más sano.»',
+        task: (t, n) => 'Sobrevive ' + t + ' segundos sin voltereta.',
+      },
+      spotless: {
+        name: 'Cero errores',
+        quote: '«Le he prometido al cliente que aquí nunca sale nada mal.»',
+        task: (t, n) =>
+          'Que no te den durante ' +
+          t +
+          ' segundos. El primer golpe acaba con el encargo y duele el doble.',
+      },
+      client: {
+        name: 'Cliente difícil',
+        quote: '«Ahora pasará alguien por ahí. No es una persona fácil. Usted puede.»',
+        task: (t, n) => 'Derrota al enemigo dorado en ' + t + ' segundos.',
       },
     },
   },

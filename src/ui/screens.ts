@@ -5,6 +5,7 @@ import { S } from '../save.ts';
 import { game, outsideRun } from '../state.ts';
 import { dayChoice, showTiles } from './tiles.ts';
 import { hideTip, showEquipment } from './equipment.ts';
+import { requestStatus } from '../game/request-texts.ts';
 import { stressStatus } from '../game/stress.ts';
 import { agreement, goalStatus, stakeHint } from '../game/goals.ts';
 import type { Screen } from '../types.ts';
@@ -27,6 +28,7 @@ export function show(s: Screen) {
     'daily',
     'marathon',
     'level',
+    'call',
     'pause',
     'credits',
     'end',
@@ -39,7 +41,9 @@ export function show(s: Screen) {
   if (s === 'title' || s === 'end') labels();
   if (s === 'level') $('levelGoal').textContent = goalStatus();
   if (s === 'pause')
-    $('pauseGoal').textContent = [stressStatus(), goalStatus(), stakeHint()].join(' ').trim();
+    $('pauseGoal').textContent = [requestStatus(), stressStatus(), goalStatus(), stakeHint()]
+      .join(' ')
+      .trim();
   hideTip();
   const choosing = s === 'level' || s === 'pause';
   if (choosing) showEquipment(s);

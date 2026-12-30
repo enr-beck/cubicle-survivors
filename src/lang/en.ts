@@ -130,6 +130,10 @@ const en: Texts = {
     dailyIntro:
       "Today's shift is the same for everyone. Purchases don't count, but every weapon is available. From 17:00, only bosses and a quick win bring points.",
     decline: 'Decline',
+    accept: 'Accept',
+    callFrom: 'On the phone: the boss',
+    callTask: 'Task',
+    callReward: 'Reward',
     pauseTitle: 'Coffee break',
     pauseText: 'The files will wait patiently.',
     resume: 'Back to work',
@@ -883,6 +887,55 @@ ${r.points} points on attempt ${r.attempt}`,
         5: 'Your parking ticket is about to expire.',
         6: 'You there! Is this your car?',
         8: '17:00. “Going home already? You are parked behind me.”',
+      },
+    },
+  },
+  /* Calls of the boss, see src/data/requests.ts. t: seconds, n: percent */
+  requests: {
+    call: 'Call from the boss',
+    offer: 'Reward from the boss: take your pick',
+    refused: 'You declined. The boss makes a note of it.',
+    note: 'One sticky note of your choice',
+    lunch: 'Lunch on the company: full health',
+    done: (name) => '“' + name + '” is done. The boss accepts the praise.',
+    failed: (name) => '“' + name + '” went wrong. The boss never knew about it.',
+    status: (name, t) => 'Request “' + name + '”: ' + t + ' seconds left.',
+    pay: (money) => 'Special payment: ' + money,
+    shuffles: (n, veto) =>
+      n + ' more reshuffles, ' + veto + ' more ' + (veto === 1 ? 'dismissal' : 'dismissals'),
+    list: {
+      rush: {
+        name: 'Customer rush',
+        quote: '“I started a little discount campaign. You are still in the office, right?”',
+        task: (t, n) => 'Survive ' + t + ' seconds with twice as many enemies.',
+      },
+      hurry: {
+        name: 'Chop, chop',
+        quote: '“The board is watching. Everyone please look busy.”',
+        task: (t, n) => 'Survive ' + t + ' seconds in which enemies are ' + n + '% faster.',
+      },
+      austerity: {
+        name: 'Cost cutting',
+        quote: '“We are halving the office supplies. I am sure nobody will notice.”',
+        task: (t, n) => 'Survive ' + t + ' seconds in which your weapons reload half as fast.',
+      },
+      sitting: {
+        name: 'Seat charge',
+        quote: '“Your chair is being inventoried. Walking is healthier anyway.”',
+        task: (t, n) => 'Survive ' + t + ' seconds without the dodge roll.',
+      },
+      spotless: {
+        name: 'Zero defects',
+        quote: '“I promised the client that nothing ever goes wrong here.”',
+        task: (t, n) =>
+          'Don’t get hit for ' +
+          t +
+          ' seconds. The first hit ends the request and hurts twice as much.',
+      },
+      client: {
+        name: 'Difficult client',
+        quote: '“Someone is about to drop by. Not the easiest person. You will manage.”',
+        task: (t, n) => 'Defeat the golden enemy within ' + t + ' seconds.',
       },
     },
   },

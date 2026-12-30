@@ -131,6 +131,10 @@ const fr: Texts = {
     dailyIntro:
       'Aujourd’hui, le service est le même pour tout le monde. Les achats ne comptent pas, mais toutes les armes sont disponibles. À partir de 17:00, seuls les boss et une victoire rapide rapportent des points.',
     decline: 'Refuser',
+    accept: 'Accepter',
+    callFrom: 'Au téléphone\u00a0: le patron',
+    callTask: 'Mission',
+    callReward: 'Récompense',
     pauseTitle: 'Pause café',
     pauseText: 'Les dossiers attendent patiemment.',
     resume: 'Reprendre le travail',
@@ -929,6 +933,58 @@ ${r.points} points, tentative ${r.attempt}`,
         5: 'Ton ticket de parking expire bientôt.',
         6: 'Vous, là ! C’est votre voiture ?',
         8: '17:00. « Vous partez déjà ? C’est que vous me bloquez. »',
+      },
+    },
+  },
+  /* Calls of the boss, see src/data/requests.ts. t: seconds, n: percent */
+  requests: {
+    call: 'Appel du patron',
+    offer: 'Récompense du patron\u00a0: fais ton choix',
+    refused: 'Tu as refusé. Le patron en prend note.',
+    note: 'Une note adhésive au choix',
+    lunch: 'Déjeuner aux frais de l’entreprise\u00a0: santé au maximum',
+    done: (name) => '«\u00a0' + name + '\u00a0», c’est fait. Le patron accepte les félicitations.',
+    failed: (name) => '«\u00a0' + name + '\u00a0» a mal tourné. Le patron n’en a jamais rien su.',
+    status: (name, t) => 'Mission «\u00a0' + name + '\u00a0»\u00a0: encore ' + t + ' secondes.',
+    pay: (money) => 'Prime exceptionnelle\u00a0: ' + money,
+    shuffles: (n, veto) => 'Mélanger ' + n + ' fois de plus, écarter ' + veto + ' fois de plus',
+    list: {
+      rush: {
+        name: 'Ruée de clients',
+        quote:
+          '«\u00a0J’ai lancé une petite promotion. Vous êtes encore là, n’est-ce pas\u00a0?\u00a0»',
+        task: (t, n) => 'Survis ' + t + ' secondes avec deux fois plus d’ennemis.',
+      },
+      hurry: {
+        name: 'Et que ça saute',
+        quote: '«\u00a0Le directoire nous regarde. Que tout le monde ait l’air occupé.\u00a0»',
+        task: (t, n) =>
+          'Survis ' + t + ' secondes face à des ennemis ' + n + '\u00a0% plus rapides.',
+      },
+      austerity: {
+        name: 'Mesures d’économie',
+        quote: '«\u00a0Nous divisons les fournitures par deux. Personne ne le remarquera.\u00a0»',
+        task: (t, n) =>
+          'Survis ' + t + ' secondes avec des armes qui se rechargent deux fois moins vite.',
+      },
+      sitting: {
+        name: 'Taxe sur les sièges',
+        quote: '«\u00a0Votre chaise est à l’inventaire. Marcher est meilleur pour la santé.\u00a0»',
+        task: (t, n) => 'Survis ' + t + ' secondes sans roulade.',
+      },
+      spotless: {
+        name: 'Zéro défaut',
+        quote: '«\u00a0J’ai promis au client que rien ne va jamais de travers chez nous.\u00a0»',
+        task: (t, n) =>
+          'Ne te fais pas toucher pendant ' +
+          t +
+          ' secondes. Le premier coup met fin à la mission et fait deux fois plus mal.',
+      },
+      client: {
+        name: 'Client difficile',
+        quote:
+          '«\u00a0Quelqu’un va passer. Pas la personne la plus facile. Vous y arriverez.\u00a0»',
+        task: (t, n) => 'Bats l’ennemi doré en ' + t + ' secondes.',
       },
     },
   },
