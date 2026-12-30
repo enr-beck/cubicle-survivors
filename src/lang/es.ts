@@ -8,6 +8,7 @@ const es: Texts = {
   date: { day: 'numeric', month: 'numeric', year: 'numeric' },
   percent: (n) => n + ' %',
   thousands: (n) => n + ' mil',
+  millions: (n) => n + '\u00a0M',
 
   changelog: {
     today: 'Hoy',

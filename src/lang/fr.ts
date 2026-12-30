@@ -9,6 +9,7 @@ const fr: Texts = {
   date: { day: '2-digit', month: '2-digit', year: 'numeric' },
   percent: (n) => n + ' %',
   thousands: (n) => n + ' k',
+  millions: (n) => n + '\u00a0M',
 
   changelog: {
     today: 'Aujourd’hui',

@@ -40,5 +40,14 @@ export function setLanguage(k: Language) {
 }
 
 export const formatNumber = (n: number) => n.toLocaleString(texts.locale);
+/* Short form for large damage: thousands from 10,000 on, millions with one decimal place from 1,000,000 on */
+export function shortNumber(n: number) {
+  if (n <= 9999) return String(Math.round(n));
+  const thousands = Math.round(n / 1000);
+  if (thousands < 1000) return texts.thousands(thousands);
+  return texts.millions(
+    (n / 1e6).toLocaleString(texts.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+  );
+}
 export const euro = (n: number) => texts.money(formatNumber(n));
 export const formatDate = (t: Date) => t.toLocaleDateString(texts.locale, texts.date);

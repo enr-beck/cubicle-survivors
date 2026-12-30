@@ -22,6 +22,7 @@ const de = {
   date: { day: 'numeric', month: 'numeric', year: 'numeric' } as Intl.DateTimeFormatOptions,
   percent: (n: string | number) => n + ' %',
   thousands: (n: number) => n + ' Tsd.',
+  millions: (n: string) => n + '\u00a0Mio.',
 
   /* Fixed labels, assigned in index.html via data-text and data-label */
   changelog: {
