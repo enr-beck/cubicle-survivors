@@ -4,6 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.172] - 2026-12-30 00:02 UTC - New sticky notes for levelling up
+
+### Added
+- Five boxes on each note show the level of the weapon or gear, and a red tick shows what the note adds. ([#177](https://github.com/enr-beck/cubicle-survivors/pull/177))
+- New things have a stamp, promotions a golden frame and a rosette. ([#177](https://github.com/enr-beck/cubicle-survivors/pull/177))
+
+### Changed
+- The notes when levelling up look like real paper, with tape, a folded corner and bigger pictures. ([#177](https://github.com/enr-beck/cubicle-survivors/pull/177))
+- Their colour now means something: weapons are yellow, gear is mint, and every small bonus has a colour of its own. ([#177](https://github.com/enr-beck/cubicle-survivors/pull/177))
+
 ## [0.1.171] - 2026-12-29 23:17 UTC - Stress leaves its mark
 
 ### Added

@@ -7593,6 +7593,38 @@ export const ART: Record<string, Figure> = {
       poly(c, points, '#ff8a3c');
     },
   ],
+  /* Pinned to the card of a promotion */
+  rosette: [
+    50,
+    62,
+    (c) => {
+      for (const side of [-1, 1])
+        poly(
+          c,
+          [
+            [side * 3, -26],
+            [side * 17, -28],
+            [side * 20, -2],
+            [side * 12, -8],
+            [side * 5, 0],
+          ],
+          '#a3231f',
+        );
+      const edge = Array.from({ length: 28 }, (_, i): XY => {
+        const a = (i * Math.PI) / 14,
+          r = i % 2 ? 18 : 22;
+        return [cos(a) * r, sin(a) * r - 38];
+      });
+      poly(c, edge, '#dc3a35');
+      dot(c, 0, -38, 12.5, '#fff0b8');
+      const star = Array.from({ length: 10 }, (_, i): XY => {
+        const a = (i * Math.PI) / 5 - Math.PI / 2,
+          r = i % 2 ? 4 : 9;
+        return [cos(a) * r, sin(a) * r - 38];
+      });
+      poly(c, star, '#ffb52e', false);
+    },
+  ],
   shortcut: [
     56,
     54,

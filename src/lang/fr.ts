@@ -190,6 +190,8 @@ const fr: Texts = {
     parcel: 'Courrier interne pour toi',
     newWeapon: 'Nouvelle arme',
     newGear: 'Nouvel équipement',
+    /* stamp on the card of something new */
+    fresh: 'Nouveau',
     level: (n) => 'Niveau ' + n,
     evolution: 'Promotion !',
     instant: 'Immédiat',

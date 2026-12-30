@@ -148,6 +148,18 @@ const strikable = (o: Offer) => !o.evo && !o.x;
 /* The promotion itself needs no hint any more */
 const promotion = (o: Offer) => (o.evo ? '' : promotionHint(o.k as WeaponId | GearId));
 
+/* Highest level before the promotion, one box each */
+const LEVELS = 5;
+/* Boxes like on a to-do list: ticked so far, in red what this card adds */
+const steps = (level: number) =>
+  `<i class="steps" aria-hidden="true">${Array.from(
+    { length: LEVELS },
+    (_, i) => `<b class="${i < level ? 'ticked' : i === level ? 'next' : ''}"></b>`,
+  ).join('')}</i>`;
+
+/* Decides the colour: weapon, gear or which small bonus */
+const paper = (o: Offer) => (o.x ? o.k : o.ps ? 'gear' : 'weapon');
+
 function paint() {
   $('lvh').textContent = striking ? texts.offers.strike : heading;
   $('cards').className = striking ? 'striking' : '';
@@ -160,7 +172,8 @@ function paint() {
         tint: string | undefined,
         d = '',
         changes = '',
-        hint = '';
+        hint = '',
+        level = game.p.w[o.k as WeaponId] || pl(o.k as GearId);
       if (EXTRAS[o.k as ExtraId]) {
         const k = o.k as ExtraId,
           step = EXTRAS[k].n;
@@ -177,19 +190,28 @@ function paint() {
         ic = q.i;
         d = texts.gear[o.k as GearId].text;
       } else {
-        const k = o.k as WeaponId,
-          l = game.p.w[k] || 0;
+        const k = o.k as WeaponId;
         n = weaponName(k, !!o.evo);
         tint = weaponTint(k);
         ic = o.evo ? EI[k] || w!.i : w!.i;
         /* New and promoted with a description, in between the values that change are enough */
-        if (!l) {
+        if (!level) {
           d = texts.weapons[k].text;
           hint = statusHints(k).join(' ');
-        } else changes = traitList(weaponChanges(k, l));
+        } else changes = traitList(weaponChanges(k, level));
         if (o.evo) d = texts.weapons[k].evolvedText;
       }
-      return `<button data-i="${i}" class="${o.evo ? 'evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}><img src="${icon(ic, undefined, tint)}" alt=""><strong>${n}</strong><em>${o.t}</em>${d && `<span>${d}</span>`}${changes}${hint && `<span>${hint}</span>`}${w || q ? promotion(o) : ''}</button>`;
+      const mark = o.evo
+        ? `<img class="rosette" src="${icon('rosette')}" alt="">`
+        : o.x || level
+          ? ''
+          : `<b class="fresh" aria-hidden="true">${texts.offers.fresh}</b>`;
+      return (
+        `<button data-i="${i}" class="${paper(o)}${o.evo ? ' evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}>` +
+        `<i class="tape"></i><i class="sketch"><img src="${icon(ic, undefined, tint)}" alt=""></i><strong>${n}</strong>` +
+        `<em>${o.t}${o.x || o.evo ? '' : steps(level)}</em>` +
+        `${d && `<span>${d}</span>`}${changes}${hint && `<span>${hint}</span>`}${w || q ? promotion(o) : ''}${mark}</button>`
+      );
     })
     .join('');
   $('reroll').textContent = texts.offers.reroll(game.rolls);

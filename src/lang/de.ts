@@ -203,6 +203,8 @@ const de = {
     parcel: 'Hauspost für dich',
     newWeapon: 'Neue Waffe',
     newGear: 'Neue Ausstattung',
+    /* stamp on the card of something new */
+    fresh: 'Neu',
     level: (n: number) => 'Stufe ' + n,
     evolution: 'Beförderung!',
     instant: 'Sofort',

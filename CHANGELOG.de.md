@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.172] - 2026-12-30 00:02 UTC - Neue Haftnotizen beim Levelaufstieg
+
+### Neu
+- Fünf Kästchen auf jedem Zettel zeigen die Stufe der Waffe oder Ausstattung, ein roter Haken zeigt, was dazukommt.
+- Neues trägt einen Stempel, Beförderungen haben einen goldenen Rahmen und einen Orden.
+
+### Geändert
+- Die Zettel beim Levelaufstieg sehen aus wie echtes Papier, mit Klebestreifen, umgeknickter Ecke und größeren Bildern.
+- Ihre Farbe hat jetzt eine Bedeutung: Waffen sind gelb, Ausstattung ist mintgrün, und jeder kleine Bonus hat seine eigene Farbe.
+
 ## [0.1.171] - 2026-12-29 23:17 UTC - Stress hinterlässt Spuren
 
 ### Neu
