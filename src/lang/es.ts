@@ -1937,6 +1937,10 @@ ${r.points} puntos en el intento ${r.attempt}`,
     dailyregular: { name: 'Cliente habitual', text: 'Juega el turno diario en 7 días distintos.' },
     ambitious: { name: 'Objetivo cumplido', text: 'Cumple un objetivo con la apuesta más alta.' },
     overtime: { name: 'Bolsa de horas', text: 'Aguanta 5 horas extra después de ganar.' },
+    yesboss: {
+      name: '¡Sí, jefe!',
+      text: 'Acepta las tres llamadas del jefe en una partida y sobrevive a la jornada.',
+    },
     speedy: { name: 'Salida exprés', text: 'Alcanza un 175 % de velocidad en una partida.' },
     doubled: { name: 'Doble efecto', text: 'Alcanza un 200 % de daño en una partida.' },
     softspot: {

@@ -1970,6 +1970,10 @@ ${r.points} points, tentative ${r.attempt}`,
       text: 'Atteins un objectif avec la mise la plus élevée.',
     },
     overtime: { name: 'Compte épargne-temps', text: 'Tiens 5 heures sup après une victoire.' },
+    yesboss: {
+      name: 'Oui, chef\u00a0!',
+      text: 'Accepte les trois appels du patron dans une partie et survis à la journée.',
+    },
     speedy: { name: 'Départ express', text: 'Atteins 175 % de vitesse en une partie.' },
     doubled: { name: 'Double effet', text: 'Atteins 200 % de dégâts en une partie.' },
     softspot: {

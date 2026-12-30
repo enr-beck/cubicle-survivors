@@ -1931,6 +1931,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Erfülle eine Zielvereinbarung mit dem höchsten Einsatz.',
     },
     overtime: { name: 'Stundenkonto', text: 'Halte nach einem Sieg 5 Stunden Überstunden durch.' },
+    yesboss: {
+      name: 'Jawohl, Chef!',
+      text: 'Nimm alle drei Anrufe vom Chef in einer Runde an und übersteh den Arbeitstag.',
+    },
     speedy: {
       name: 'Schneller Feierabend',
       text: 'Erreiche in einer Runde 175 % Geschwindigkeit.',

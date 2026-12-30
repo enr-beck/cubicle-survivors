@@ -292,6 +292,7 @@ const { foesOf } = await import('../src/game/defeated.ts');
 const { foeName, foeText } = await import('../src/ui/foes.ts');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.ts');
 const { CALLS, REQUESTS, REWARD, RINGING } = await import('../src/data/requests.ts');
+const { answerRequest } = await import('../src/game/requests.ts');
 const { requestPay } = await import('../src/game/request-texts.ts');
 const { goalLimit, goalText } = await import('../src/game/goals.ts');
 const { earned: earnedText } = await import('../src/game/messages.ts');
@@ -4759,6 +4760,24 @@ const CHECKS = {
     game.calls = [{ k: 'rush', t: 10, last: 15 }];
     step();
     assert.deepStrictEqual([game.request, game.calls], [null, []]);
+  },
+  'Requests: whoever accepts all three calls and survives the day gets an achievement'() {
+    const earned = (answers: boolean[], win = true) => {
+      startIdle();
+      test.S.achievements = [];
+      for (const yes of answers) {
+        game.request = { k: 'hurry', status: 'asking', t: 1, n: 1, hits: 0 };
+        answerRequest(yes);
+        game.request = null;
+      }
+      Object.assign(game, { won: win });
+      test.finish(win);
+      return test.S.achievements.includes('yesboss');
+    };
+    assert(earned([true, true, true]));
+    assert(!earned([true, true, false]), 'one refused');
+    assert(!earned([true, true, true], false), 'lost');
+    assert(!earned([true, true]), 'the count starts again with every run');
   },
   'Requests: refusing changes nothing, not even the pay'() {
     const p = callAbout('austerity');
