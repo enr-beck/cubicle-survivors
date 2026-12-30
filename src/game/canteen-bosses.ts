@@ -4,7 +4,7 @@ import { field } from '../canvas.ts';
 import { QUEUE, VENDING } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.ts';
-import { game } from '../state.ts';
+import { game, workTime } from '../state.ts';
 import { hit, hurt, near, puddle, shoot, spawn } from './combat.ts';
 import { burst } from './debris.ts';
 import { solid } from './map.ts';
@@ -233,5 +233,6 @@ export function guestStep(e: Foe, dt: number) {
   e.t += dt;
   e.fl -= dt;
   e.cup -= dt;
-  if (hypot(game.p.x - e.x, game.p.y - e.y) < e.r + game.p.r - 2) hurt(e.f.dm * (1 + game.T / 600));
+  if (hypot(game.p.x - e.x, game.p.y - e.y) < e.r + game.p.r - 2)
+    hurt(e.f.dm * (1 + workTime() / 600));
 }

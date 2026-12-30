@@ -24,7 +24,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
 ## More variety while playing
 Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They change how a run plays instead of adding more weapons, characters or bosses.
 
-- **Work week:** Five short days from Monday to Friday in a row. Weapons and health carry over, and after each day the player chooses the floor for the next one. Claude recommends this one next, as the biggest reason to keep playing.
 - **Special ability per character:** Every character gets an ability of their own on a separate button, with a recharge time of about 45 seconds. The office clerk, barista, janitor, developer and receptionist have theirs, see [decisions](decisions.md#special-abilities). The others are ideas and have not been commissioned. Once everyone has one, all floors have to be measured again:
 
   | Character | Ability | Effect |

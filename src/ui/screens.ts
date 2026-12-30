@@ -27,6 +27,8 @@ export function show(s: Screen) {
     'packing',
     'daily',
     'marathon',
+    'week',
+    'evening',
     'level',
     'call',
     'pause',

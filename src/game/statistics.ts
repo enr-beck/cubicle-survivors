@@ -69,3 +69,12 @@ export function recordMarathon() {
   S.marathon = { beaten, t: game.T };
   return true;
 }
+
+/* The same for the work week: more days survived count first, then the pay */
+export function recordWeek(days: number) {
+  const best = S.week;
+  if (!days || (best && (days < best.days || (days === best.days && game.paid <= best.pay))))
+    return false;
+  S.week = { days, pay: game.paid };
+  return true;
+}

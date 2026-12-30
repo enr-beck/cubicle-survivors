@@ -106,6 +106,8 @@
             <img data-icon="cal" alt="" /><span data-text="dailyShift"></span></button
           ><button class="alt tile" id="toMarathon">
             <img data-icon="manager" alt="" /><span data-text="marathon"></span></button
+          ><button class="alt tile" id="toWeek">
+            <img data-icon="timeclock" alt="" /><span data-text="week"></span></button
           ><button class="alt tile toshop">
             <img data-icon="money" alt="" /><span data-text="office"></span>
             <em id="titleMoney"></em>
@@ -394,6 +396,26 @@
         <dl id="ml"></dl>
         <button class="go" id="mstart"></button>
         <button class="alt" id="mback" data-text="back"></button>
+      </div>
+    </div>
+
+    <div class="over" id="week" hidden>
+      <div class="card">
+        <h2 data-text="week"></h2>
+        <p data-text="weekIntro"></p>
+        <ol id="weekdays"></ol>
+        <dl id="wl"></dl>
+        <button class="go" id="wstart"></button>
+        <button class="alt" id="wback" data-text="back"></button>
+      </div>
+    </div>
+
+    <div class="over" id="evening" hidden>
+      <div class="card">
+        <h2 id="eveningTitle"></h2>
+        <ol id="calendar"></ol>
+        <p id="eveningText"></p>
+        <div id="nextFloors"></div>
       </div>
     </div>
 

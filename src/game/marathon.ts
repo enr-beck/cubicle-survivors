@@ -3,7 +3,7 @@ import { abs, clamp } from '../util.ts';
 import { MARATHON } from '../data/days.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.ts';
-import { game, clearRoom } from '../state.ts';
+import { game, changeFloor } from '../state.ts';
 import { enterBoss } from './combat.ts';
 import { shatter } from './debris.ts';
 import { say } from './messages.ts';
@@ -21,21 +21,7 @@ export function startMarathon() {
 
 /* The lift takes the player to the floor of the next boss */
 function move(place: PlaceId) {
-  clearRoom();
-  game.place = place;
-  Object.assign(game.p, {
-    x: 0,
-    y: 0,
-    roll: null,
-    rollStart: false,
-    ability: { ...game.p.ability, left: 0, start: false },
-    door: null,
-    slow: 0,
-    clamped: 0,
-    tied: 0,
-    hooked: null,
-    watched: 0,
-  });
+  changeFloor(place);
   sfx('door');
   say(texts.marathon.floor(texts.places[place].name));
 }

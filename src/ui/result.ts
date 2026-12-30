@@ -7,17 +7,18 @@ import { dailyPoints } from '../game/points.js';
 import { dailyShift, shiftDate } from '../game/shift.ts';
 import { PAYOUT } from '../data/goals.ts';
 import { WEAP } from '../data/weapons.ts';
-import { PLACES, DAY_TYPES, REGULAR_DAYS } from '../data/days.ts';
+import { PLACES, DAY_TYPES, REGULAR_DAYS, WEEK } from '../data/days.ts';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.ts';
 import { dayFrom, stored, save, S } from '../save.ts';
 import { sfx } from '../sound.ts';
-import { payRate, unusedPay, shop, game } from '../state.ts';
+import { unusedPay, shop, game } from '../state.ts';
 import { earn } from '../game/messages.ts';
 import { checkEnd, checkWin } from '../game/milestones.ts';
 import { settleGoal } from '../game/goals.ts';
 import { maxStress, raiseStress } from '../game/stress.ts';
+import { wage } from '../game/pay.ts';
 import { MARATHON_BOSSES } from '../game/schedule.ts';
-import { recordMarathon, recordRound } from '../game/statistics.ts';
+import { recordMarathon, recordRound, recordWeek } from '../game/statistics.ts';
 import { unlockCharacters } from '../game/unlocks.ts';
 import { weaponName } from './weapon-stats.ts';
 import { showRankingButtons } from './ranking.ts';
@@ -36,13 +37,6 @@ export const showBest = () => {
     ? texts.title.best(best.won, clock(best.t), best.k)
     : texts.title.noBest;
 };
-/* Total pay of the run, what has already been paid out is deducted, so that overtime does not count twice */
-const wage = () =>
-  Math.round(
-    (game.T / 6 + game.kills / 40 + game.bonus + game.tips + (game.won ? 150 : 0)) * payRate() +
-      game.saved,
-  );
-
 const goalMoney = ({ status, stake }: CurrentGoal) =>
   status === 'done' ? '+' + euro(stake * PAYOUT) : '−' + euro(stake);
 
@@ -91,7 +85,7 @@ function recordBest(win: boolean) {
   showBest();
 }
 
-/* Heading, text and what was played, for a workday and for the marathon */
+/* Heading, text and what was played, for a workday, the marathon and the work week */
 interface Result {
   heading: string;
   text: string;
@@ -127,12 +121,27 @@ function marathonResult(win: boolean, record: boolean): Result {
   };
 }
 
+function weekResult(win: boolean, record: boolean): Result {
+  const t = texts.week,
+    { day, places } = game.week!;
+  return {
+    heading: win ? t.won : t.lost(t.days[day]!),
+    text: (win ? t.wonText : pick(texts.result.comfort)) + (record ? ' ' + t.record : ''),
+    rows: [
+      [t.survived, t.progress(day + (win ? 1 : 0), WEEK.days.length)],
+      [t.route, places.map((k) => texts.places[k].name).join(', ')],
+      [texts.marathon.time, duration(game.T)],
+    ],
+  };
+}
+
 export function finish(win: boolean) {
   if (win) {
     game.won = true;
     game.saved = unusedPay();
-    if (!game.marathon) game.wonAt = game.T;
+    if (!game.marathon && !game.week) game.wonAt = game.T;
   }
+  /* What has already been paid out is deducted, so that overtime does not count twice */
   const plus = max(0, wage() - game.paid);
   game.paid += plus;
   S.money += plus;
@@ -144,6 +153,10 @@ export function finish(win: boolean) {
     const record = recordMarathon();
     if (win) earn('marathon');
     result = marathonResult(win, record);
+  } else if (game.week) {
+    const record = recordWeek(game.week.day + (win ? 1 : 0));
+    if (win) earn('week');
+    result = weekResult(win, record);
   } else {
     result = dayResult(win, win ? unlockByWin() : '');
     if (!game.dailyRun) recordBest(win);
@@ -192,8 +205,9 @@ export function finish(win: boolean) {
     )
     .join('');
   $('more').textContent = game.place === 'carpark' ? t.forgotCard : texts.ui.overtime;
-  $('more').hidden = !win || !!game.dailyRun || !!game.marathon;
-  $('again').textContent = game.dailyRun || game.marathon ? texts.daily.retry : t.newDay;
+  $('more').hidden = !win || !!game.dailyRun || !!game.marathon || !!game.week;
+  $('again').textContent =
+    game.dailyRun || game.marathon || game.week ? texts.daily.retry : t.newDay;
   if (game.dailyRun) recordDaily(win);
   updateShare(!!game.dailyRun);
   showRankingButtons();
@@ -203,7 +217,7 @@ export function finish(win: boolean) {
     $('again').focus({ preventScroll: true });
   };
   /* The last floor ends with the credits. Everything is settled and saved by now, skipping or closing costs nothing. */
-  if (win && game.place === 'carpark' && !game.marathon)
+  if (win && game.place === 'carpark' && !game.marathon && !game.week)
     startCredits(showResult, [
       [t.time, t.clock(clock(game.T))],
       [t.kills, formatNumber(game.kills)],

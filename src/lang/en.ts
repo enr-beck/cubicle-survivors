@@ -116,6 +116,9 @@ const en: Texts = {
     marathon: 'Boss marathon',
     marathonIntro:
       'Twenty-nine bosses, one after the other, and nobody else. The lift takes you from floor to floor. Your purchases count. Workday, stress and performance target do not apply here.',
+    week: 'Work week',
+    weekIntro:
+      'Five short days in a row, from Monday to Friday. You keep your weapons, level and health, and every day at 17:00 a boss turns up. Then you choose the floor for the next day. Your purchases count. Workday, stress and performance target do not apply here.',
     ranking: 'Leaderboard',
     rankingHint:
       'Choose a name, then every daily shift you start from now on counts. Everyone can see your name and your best result of the day.',
@@ -688,6 +691,35 @@ const en: Texts = {
     noBest: 'none yet',
     all: (time) => 'all in ' + time,
     start: 'Start marathon',
+  },
+  /* Work week */
+  week: {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    short: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    begins: (day, place) => day + ', 09:00. Today: ' + place + '.',
+    boss: '17:00. Almost done, but someone still wants something.',
+    done: (day) => day + ' done!',
+    evening: (pay, health, day) =>
+      'You have earned ' +
+      pay +
+      ' so far and your health is at ' +
+      health +
+      '. Where will you work on ' +
+      day +
+      '?',
+    at: (boss) => '17:00: ' + boss,
+    won: 'Have a nice weekend!',
+    wonText: 'Five days, five bosses. Nobody can reach you until Monday.',
+    lost: (day) => 'Burnout on ' + day,
+    record: 'A new personal best!',
+    survived: 'Days survived',
+    progress: (n, max) => n + ' of ' + max,
+    result: (days, pay) => days + ' days, ' + pay,
+    route: 'Floors',
+    first: 'Monday starts in',
+    best: 'Your best week',
+    noBest: 'none yet',
+    start: 'Start week',
   },
   credits: {
     starring: 'Starring',
@@ -1846,6 +1878,7 @@ ${r.points} points on attempt ${r.attempt}`,
     masterpiece: { name: 'Masterpiece', text: 'Improve a starting weapon to tier 3.' },
     armoury: { name: 'Office armoury', text: 'Improve all starting weapons to tier 3.' },
     marathon: { name: 'Clean sweep', text: 'Defeat all twenty-nine bosses in the boss marathon.' },
+    week: { name: 'Thank God it’s Friday', text: 'Survive a whole work week.' },
     noroll: {
       name: 'Standing your ground',
       text: 'Defeat a final boss without using the dodge roll while fighting it.',
