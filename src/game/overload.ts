@@ -2,14 +2,14 @@
    Values in ELITE and LETTERS in src/data/days.ts. */
 import { PI, TAU, hypot, pick, rnd } from '../util.ts';
 import { DAY, ELITE, LETTERS } from '../data/days.ts';
-import { game, stressValue, working } from '../state.ts';
+import { game, stressValue, working, workTime } from '../state.ts';
 import { sfx } from '../sound.ts';
 import { near, shoot, spawn } from './combat.ts';
 import type { Foe } from '../types.ts';
 
 /* An ordinary enemy of this hour, only bigger and tougher. What it leaves behind is in src/game/materials.ts. */
 export function spawnElite() {
-  const kinds = DAY[Math.min(Math.floor(game.T / 60), DAY.length - 1)]!.filter(
+  const kinds = DAY[Math.min(Math.floor(workTime() / 60), DAY.length - 1)]!.filter(
       (k) => !ELITE.never.includes(k),
     ),
     e = spawn(pick(kinds));

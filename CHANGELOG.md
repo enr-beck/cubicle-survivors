@@ -4,13 +4,22 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.181] - 2026-12-30 20:27 UTC - Pictures on the arrows
+## [0.1.182] - 2026-12-30 20:33 UTC - Pictures on the arrows
 
 ### Changed
 - Every arrow at the edge of the picture now shows a small picture of what it points to, not only those to bosses: birthday cake, thieves, find spots and fast enemies. ([#188](https://github.com/enr-beck/cubicle-survivors/pull/188))
 
 ### Fixed
 - Arrows at the edge of the picture, for example to the birthday cake or a boss, no longer get behind the door sign at the bottom, messages, weapons or the round buttons. ([#188](https://github.com/enr-beck/cubicle-survivors/pull/188))
+
+## [0.1.181] - 2026-12-30 20:24 UTC - The work week
+<!-- highlight -->
+<!-- pictures: icon timeclock -->
+
+### Added
+- Work week: five short days in a row, from Monday to Friday. You keep your weapons, level and health, and every day ends with a boss. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
+- After each day you choose the floor for the next one. You see which boss is waiting there and how much more it pays. Every floor comes once before one comes again. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
+- The new mode is on the start screen and opens with a win in the server room. Surviving a whole week brings an achievement. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
 
 ## [0.1.180] - 2026-12-30 20:17 UTC - Special abilities for five characters
 <!-- highlight -->

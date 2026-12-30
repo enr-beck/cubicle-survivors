@@ -6,7 +6,7 @@ import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.ts';
 import { NEARBY, STATUS } from '../data/weapons.ts';
-import { demand, foeSpeedFactor, game } from '../state.ts';
+import { demand, foeSpeedFactor, game, workTime } from '../state.ts';
 import { solid } from './map.ts';
 import { boardMove } from './board.ts';
 import { cookAttack, slip } from './canteen.ts';
@@ -126,7 +126,7 @@ function virus(e: Foe, d: number, dt: number) {
       l = hypot(x, y) || 1;
     if (l < VIRUS.r + o.r) hit(o, VIRUS.foeDm, 'virus', (x / l) * 300, (y / l) * 300);
   });
-  if (d < VIRUS.r + game.p.r) hurt(e.f.dm * vigor(e) * (1 + game.T / 600));
+  if (d < VIRUS.r + game.p.r) hurt(e.f.dm * vigor(e) * (1 + workTime() / 600));
 }
 
 export function brain(e: Foe, dt: number) {
@@ -411,7 +411,7 @@ export function brain(e: Foe, dt: number) {
   }
   /* the virus mail only does damage through its explosion */
   if (e.role !== 'virus' && !((e.under || 0) > 0) && d < e.r + game.p.r - 2)
-    hurt(e.f.dm * (e.elite ? ELITE.dm : 1) * vigor(e) * (1 + game.T / 600));
+    hurt(e.f.dm * (e.elite ? ELITE.dm : 1) * vigor(e) * (1 + workTime() / 600));
   if (e.k === 'queue') queueFollow(e);
   const [A, B] = field();
   if (abs(dx) > A + 260 || abs(dy) > B + 260) [e.x, e.y] = rim();

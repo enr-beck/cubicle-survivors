@@ -2,13 +2,20 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.181] - 2026-12-30 20:27 UTC - Bilder auf den Pfeilen
+## [0.1.182] - 2026-12-30 20:33 UTC - Bilder auf den Pfeilen
 
 ### Geändert
 - Jeder Pfeil am Bildrand zeigt jetzt ein kleines Bild seines Ziels, nicht nur der zu Bossen: Geburtstagskuchen, Diebe, Fundstellen und schnelle Gegner.
 
 ### Behoben
 - Pfeile am Bildrand, etwa zum Geburtstagskuchen oder zu einem Boss, liegen nicht mehr hinter dem Türschild unten, Meldungen, den Waffen oder den runden Knöpfen.
+
+## [0.1.181] - 2026-12-30 20:24 UTC - Die Arbeitswoche
+
+### Neu
+- Arbeitswoche: fünf kurze Tage am Stück, von Montag bis Freitag. Waffen, Level und Gesundheit nimmst du mit, und jeder Tag endet mit einem Boss.
+- Nach jedem Tag wählst du das Stockwerk für den nächsten. Du siehst, welcher Boss dort wartet und wie viel mehr Gehalt es gibt. Jedes Stockwerk kommt einmal dran, bevor sich eines wiederholt.
+- Den neuen Modus findest du auf dem Startbildschirm, er öffnet sich mit einem Sieg im Serverraum. Eine ganze Woche zu überstehen bringt einen Erfolg.
 
 ## [0.1.180] - 2026-12-30 20:17 UTC - Spezialfähigkeiten für fünf Figuren
 

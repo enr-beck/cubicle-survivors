@@ -103,7 +103,7 @@ async function play(page: Page, place: PlaceId, until: 'boss' | 'offers', attemp
       const enough = new Error('enough');
       let close = 0;
       try {
-        window.playDay(true, 800, false, () => {
+        window.playDay(true, 800, undefined, () => {
           const { s } = test;
           s.p.hp = s.p.mh * 0.7;
           if (until === 'offers') {

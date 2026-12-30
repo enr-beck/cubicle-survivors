@@ -466,6 +466,30 @@ With the three bosses of the car park, so twenty-two in total, it is 37 of 160 (
 
 Without upgrades, most runs of the first measurement ended at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.ts --mode marathon --rounds 160`.
 
+## Work week
+A mode of its own with five short days in a row (Enrico, 2026-12-30). That weapons and health carry over and that the player chooses the floor after every day comes from the idea he picked. Everything else below is a suggestion by Claude. The values stand in `WEEK` in `src/data/days.ts`.
+
+- **Days:** three minutes each, in which the clock runs from 09:00 to 17:00. Then the boss comes, and the day ends once it is defeated. Everyone else goes home, and experience, mail and sandwiches come by themselves.
+- **Bosses:** On Monday and Wednesday the 12:00 boss of the floor, on Tuesday and Thursday that of 15:00, on Friday the final boss. The easy ones have more health later in the week, always in full thousands: 1,000, 4,000, 8,000, 12,000 and around 20,000.
+- **Getting harder:** Every day starts at a later point of a normal workday (`from`) and goes on from there, so every morning is calmer than the evening before. The damage to the player also rises from day to day (`dm`). On Monday it is lower than usual, because losing in the first minutes of a long mode is no fun.
+- **Choosing the floor:** Monday is on the floor chosen on the start screen. After that every unlocked floor comes once before one comes again, never the same twice in a row. The buttons show the pay and the boss of the next day, higher floors pay more and hit harder. Health is not refilled overnight, so the choice depends on it.
+- **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, as in the marathon.
+- **During the day:** one call of the boss, never twice about the same in a week, one find spot with material of the floor, and events as usual. What bosses leave behind counts once per day.
+- **Pay:** every day with the factor of its floor, all of it times 0.6. It is paid out at the end, also after a loss. The achievement "Thank God it's Friday" brings €250 once.
+- **Unlocking:** with the win in the server room, because three floors are open from then on and there is something to choose.
+- **Best week:** the number of days, then the pay.
+- **No overtime and no closing credits,** not even in the car park.
+- **Special abilities** work as on a normal day. In the evening their effect ends, but they keep recharging into the next day. The measurements below are without them.
+
+Measured on 2026-12-30 with the smart bot as the office clerk, all weapons and floors unlocked, Monday in the open-plan office, every other floor picked at random:
+
+| Upgrades | Whole week | Lost on Monday to Friday | Pay for a whole week |
+|---|---|---|---|
+| None | 16 of 40 (40%) | 7, 1, 1, 8, 7 | around €2,600 |
+| All | 15 of 18 (83%) | 0, 1, 0, 0, 2 | around €3,800 |
+
+A whole week takes about 18 minutes of play. Other characters and starting on a higher floor have not been measured. With damage 0.8 instead of 0.55 on Monday, 7 of 18 weeks ended there. Repeat with `node tests/simulation.ts --mode week --rounds 40`, which takes about five minutes.
+
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
 - **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
@@ -1061,7 +1085,7 @@ Enrico picked the first five from nineteen suggestions by Claude (2026-12-30), t
 Enrico picked them from five suggestions (2026-12-30), the details are assumptions by Claude. Values are in `src/data/requests.ts`.
 
 - **A decision in the middle of the run:** the game pauses while the boss is on the phone, after 2.5 seconds of ringing. Accepting makes something harder for 30 to 60 seconds, refusing changes nothing at all.
-- **When:** three times a day, around 10:40, 13:15 and 15:40. Every request is over before the next boss. If a boss is still around, the call waits and is dropped when it gets too late (`last` in `CALLS`). None in the marathon and in overtime.
+- **When:** three times a day, around 10:40, 13:15 and 15:40. Every request is over before the next boss. If a boss is still around, the call waits and is dropped when it gets too late (`last` in `CALLS`). None in the marathon and in overtime. The work week has one call a day with times of its own.
 - **Failing costs nothing extra:** the reward is gone, and what made it harder has already hurt enough. That is why "Zero defects" doubles the damage of the first hit, otherwise accepting it would be free.
 - **Achievement "Yes, boss!"** (idea by Enrico, 2026-12-30): accept all three calls in one run and survive the day, for €150. The requests themselves may fail. A call that is dropped because a boss is still around cannot be accepted, so it does not count. It also counts in the daily shift. Name and reward are suggestions by Claude.
 - **Extra pay is not part of the bonus from bosses** (`tips` instead of `bonus` in `game`), because that one counts for the points of the daily shift and the leaderboard checks its limit.
