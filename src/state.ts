@@ -162,6 +162,7 @@ export const game: Game = {
   calls: [],
   request: null,
   tips: 0,
+  accepted: 0,
   bonus: 0,
   paid: 0,
   /* pay for unused reshuffles and dismissals, fixed at the win */

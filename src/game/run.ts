@@ -60,6 +60,7 @@ export function reset(d?: Shift | null, marathon = false) {
   game.bag = [];
   game.calls = marathon ? [] : planCalls(d ? seededRandom(d.d + 'requests') : random);
   game.tips = 0;
+  game.accepted = 0;
   game.bonus = 0;
   game.paid = 0;
   game.saved = 0;
