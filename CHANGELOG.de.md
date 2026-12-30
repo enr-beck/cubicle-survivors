@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.183] - 2026-12-30 21:01 UTC - Der Rentner und die Schreibmaschine
+## [0.1.184] - 2026-12-30 21:14 UTC - Der Rentner und die Schreibmaschine
 
 ### Neu
 - Der Rentner ist die zwanzigste Figur: 15 % langsamer als die anderen, dafür mit 25 % mehr Erfahrung. Seine Schreibmaschine steht am Boden und schießt von selbst Buchstaben auf nahe Gegner, und am Ende jeder Zeile stößt der Wagen alles ringsum weg.
@@ -12,6 +12,11 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 
 ### Geändert
 - Der erste goldene Stempel bringt jetzt die Schreibmaschine statt 300 €.
+
+## [0.1.183] - 2026-12-30 20:54 UTC - Kein Browsermenü bei Rechtsklick
+
+### Geändert
+- Ein Rechtsklick im Spiel oder langes Drücken auf dem Handy öffnet nicht mehr das Menü des Browsers. In Textfeldern öffnet es sich weiterhin, zum Einfügen und Kopieren.
 
 ## [0.1.182] - 2026-12-30 20:33 UTC - Bilder auf den Pfeilen
 

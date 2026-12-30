@@ -91,6 +91,34 @@ test('Game starts, the run is going and the player moves', async ({
   }
 });
 
+test('Right click opens no browser menu, except in text fields', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  await page.evaluate(() => {
+    addEventListener('contextmenu', (e) => {
+      document.body.dataset.menu = e.defaultPrevented ? 'blocked' : 'open';
+    });
+  });
+  const menu = async (selector: string) => {
+    await page.evaluate(() => delete document.body.dataset.menu);
+    await page.locator(selector).click({ button: 'right' });
+    return page.evaluate(() => document.body.dataset.menu);
+  };
+  expect(await menu('#start')).toBe('blocked');
+  /* The code for another device has to be pasted there */
+  await press(page.locator('#titleSettings'));
+  await press(page.locator('#toTransfer'));
+  expect(await menu('#transfer textarea:not([readonly])')).toBe('open');
+  await press(page.locator('#transferBack'));
+  await press(page.locator('#settingsBack'));
+  await press(page.locator('#start'));
+  await expect(page.locator('#title')).toBeHidden();
+  expect(await menu('#cv')).toBe('blocked');
+});
+
 test('Card when levelling up can be picked with keyboard and pointer', async ({
   page,
   server,
