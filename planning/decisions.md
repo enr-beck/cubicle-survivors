@@ -1187,6 +1187,7 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 
 ## Settings
 - **Access:** from the start screen and from the pause menu. Back leads to where you came from, the run stays paused.
+- **Two columns from 760 pixels on** (Enrico wanted better use of the space on desktops, 2026-12-30): the settings with a hint are on the right, the others on the left, so both columns are about as tall. Narrower screens show one column, left before right.
 - **Its own storage key** `cubicle-survivors-settings`, separate from the save: volume and resolution fit the device. If Steam syncs saves later, they stay per device.
 - **Resolution as a percentage** of the window (100, 75, 50) instead of fixed values such as 1920 × 1080. This way it is right in every window and on a phone, and the picture is never distorted. Menus and displays stay sharp. At 100% the limit of two picture elements per pixel still applies.
 - **Volume:** music and sound effects separately in steps of ten, 100% is the previous volume. The music plays in the settings, so that you can hear the difference.

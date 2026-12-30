@@ -2652,6 +2652,22 @@ dd {
   outline-color: var(--ink);
   outline-offset: 1px;
 }
+/* With enough room in two columns: what has a hint on the right, so that both are about as tall */
+@media (min-width: 760px) {
+  #settings .card {
+    width: min(920px, 100%);
+  }
+  .setting-columns,
+  .setting-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 36px;
+  }
+  /* Without the button for the save, Back stays on the right */
+  #settingsBack {
+    grid-column: 2;
+  }
+}
 #changelog .card {
   width: min(680px, 100%);
   margin-top: 20px;
