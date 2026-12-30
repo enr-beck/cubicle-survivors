@@ -166,6 +166,7 @@ const en: Texts = {
     kills: (kills) => kills + ' done',
     weapons: 'Weapons',
     gear: 'Gear',
+    extras: 'Small bonuses',
     /* Stamp on a super weapon, short */
     promoted: 'Promoted',
   },
@@ -179,6 +180,9 @@ const en: Texts = {
     count: (n) => 'Count: ' + n,
     promotion: (gear) => 'Can be promoted after level 5 with “' + gear + '”.',
     perLevel: (text) => 'Per level: ' + text,
+    /* how often a small bonus was picked */
+    times: (n) => n + '×',
+    eachTime: (text) => 'Each time: ' + text,
   },
   messages: {
     find: (name) => name + ' lying around! Stand in the circle to collect it.',

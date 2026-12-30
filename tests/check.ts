@@ -179,7 +179,7 @@ const {
 } = await import('../src/state.ts');
 const { rollPause } = await import('../src/game/roll.ts');
 const { traits } = await import('../src/ui/traits.ts');
-const { explain, promotionHint } = await import('../src/ui/equipment.ts');
+const { explain, promotionHint, slots } = await import('../src/ui/equipment.ts');
 const { weaponValues, weaponRows } = await import('../src/ui/weapon-stats.ts');
 const { STATS, currentBonuses, explainStat, sources, statTable, valueOf } =
   await import('../src/ui/stats.ts');
@@ -2804,6 +2804,29 @@ const CHECKS = {
     Object.assign(test.S, { character: 'salesrep', upgrades: {} });
     test.reset();
     assert.deepStrictEqual(list(), ['good +1 Waffenplatz', 'bad −1 Ausstattungsplatz']);
+  },
+  'Small bonuses: every one has an icon with its number and an explanation of its total'() {
+    Object.assign(test.S, { day: 0, place: 'office', character: 'hero', upgrades: {} });
+    test.reset();
+    const bar = document.getElementById('slots')!,
+      extras = Object.keys(WEAPONS.EXTRAS);
+    assert.doesNotMatch(bar.innerHTML, /class="extras"/);
+    game.p.extras = { clover: 3, praise: 12 };
+    slots();
+    assert.match(bar.innerHTML, /class="extras".*data-k="praise".*>12<.*data-k="clover".*>3</);
+    assert.match(explain('praise'), /Fleißsternchen, 12×.*\+24 % Schaden.*2 % mehr Schaden/);
+    try {
+      game.p.extras = Object.fromEntries(extras.map((k) => [k, 7]));
+      for (const language of Object.keys(LANGUAGES)) {
+        setLanguage(language);
+        for (const k of extras) {
+          assert.match(explain(k), /class="good"/, `${language} ${k}`);
+          assert.doesNotMatch(explain(k), /undefined|NaN|null/, `${language} ${k}`);
+        }
+      }
+    } finally {
+      setLanguage('de');
+    }
   },
   'Pause: the table shows every value and its sources add up to it'() {
     const fields = Object.values(STATS).flatMap(

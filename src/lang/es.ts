@@ -166,6 +166,7 @@ const es: Texts = {
     kills: (kills) => kills + ' resueltos',
     weapons: 'Armas',
     gear: 'Equipamiento',
+    extras: 'Pequeños extras',
     /* Stamp on a super weapon, short */
     promoted: 'Ascendida',
   },
@@ -179,6 +180,9 @@ const es: Texts = {
     count: (n) => 'Cantidad: ' + n,
     promotion: (gear) => 'Puede ascender después del nivel 5 con «' + gear + '».',
     perLevel: (text) => 'Por nivel: ' + text,
+    /* how often a small bonus was picked */
+    times: (n) => n + '×',
+    eachTime: (text) => 'Cada vez: ' + text,
   },
   messages: {
     find: (name) => '¡Material cerca: ' + name + '! Colócate en el círculo para recogerlo.',

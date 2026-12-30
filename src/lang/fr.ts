@@ -168,6 +168,7 @@ const fr: Texts = {
     kills: (kills) => kills + ' traités',
     weapons: 'Armes',
     gear: 'Équipement',
+    extras: 'Petits bonus',
     /* Stamp on a super weapon, short */
     promoted: 'Promue',
   },
@@ -181,6 +182,9 @@ const fr: Texts = {
     count: (n) => 'Nombre : ' + n,
     promotion: (gear) => 'Promotion possible après le niveau 5 avec « ' + gear + ' ».',
     perLevel: (text) => 'Par niveau : ' + text,
+    /* how often a small bonus was picked */
+    times: (n) => n + '×',
+    eachTime: (text) => 'À chaque fois : ' + text,
   },
   messages: {
     find: (name) =>
