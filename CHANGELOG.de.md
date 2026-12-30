@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.190] - 2026-12-30 22:38 UTC - Icons für kleine Boni
+## [0.1.191] - 2026-12-30 23:22 UTC - Icons für kleine Boni
 
 ### Neu
 - Die kleinen Boni ohne Grenze, zum Beispiel Fleißsternchen und Energieriegel, haben jetzt Icons im Spiel, bei der Auswahl und in der Pause. Die Zahl zeigt, wie oft du sie gewählt hast, die Erklärung nennt die Wirkung insgesamt.
