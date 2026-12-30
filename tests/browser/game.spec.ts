@@ -576,6 +576,10 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
           ).toBeVisible();
         await expect(page.locator('#cards .traits')).toHaveCount(3);
         await expect(page.locator('#cards .promotion')).toHaveCount(level > 4 ? 0 : 3);
+        /* one box per level so far and one in red for the next, a promotion has a rosette instead */
+        await expect(page.locator('#cards .weapon .ticked')).toHaveCount(level > 4 ? 0 : 3 * level);
+        await expect(page.locator('#cards .weapon .next')).toHaveCount(level > 4 ? 0 : 3);
+        await expect(page.locator('#cards .rosette')).toHaveCount(level > 4 ? 3 : 0);
         await readable('#level');
       }
 
@@ -590,6 +594,12 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       p.xp = p.need;
     });
     await expect(page.locator('#cards em').first()).toHaveText(texts.offers.extra);
+    /* no levels to tick off, but a colour for each of them */
+    await expect(page.locator('#cards .steps')).toHaveCount(0);
+    const colors = await page
+      .locator('#cards button')
+      .evaluateAll((cards) => cards.map((c) => getComputedStyle(c).getPropertyValue('--note')));
+    expect(new Set(colors).size).toBe(colors.length);
     await readable('#level');
     /* Explanation of every icon in the sidebar, the bonuses are there too */
     const icons = page.locator('#level .equipment .slot');

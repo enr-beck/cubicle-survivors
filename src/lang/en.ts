@@ -187,6 +187,8 @@ const en: Texts = {
     parcel: 'Internal mail for you',
     newWeapon: 'New weapon',
     newGear: 'New gear',
+    /* stamp on the card of something new */
+    fresh: 'New',
     level: (n) => 'Level ' + n,
     evolution: 'Promotion!',
     instant: 'Instant',

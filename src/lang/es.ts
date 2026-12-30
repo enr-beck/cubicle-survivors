@@ -187,6 +187,8 @@ const es: Texts = {
     parcel: 'Correo interno para ti',
     newWeapon: 'Arma nueva',
     newGear: 'Equipamiento nuevo',
+    /* stamp on the card of something new */
+    fresh: 'Nuevo',
     level: (n) => 'Nivel ' + n,
     evolution: '¡Ascenso!',
     instant: 'Inmediato',
