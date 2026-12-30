@@ -172,6 +172,7 @@ const {
   pushFactor,
   rangeFactor,
   workTime,
+  clearRoom,
 } = await import('../src/state.ts');
 const { rollPause } = await import('../src/game/roll.ts');
 const { traits } = await import('../src/ui/traits.ts');
@@ -306,6 +307,7 @@ const { PAINT_MEMENTO } = await import('../src/graphics/mementos.ts');
 const { OUTFITS } = await import('../src/graphics/outfits.ts');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.ts');
 const { GOAL_ICONS } = await import('../src/ui/tiles.ts');
+const { ABILITIES, abilityOf } = await import('../src/data/abilities.ts');
 const { ART } = await import('../src/graphics/art.ts');
 const { PORTRAITS, moodOf, paintPortrait } = await import('../src/graphics/portraits.ts');
 const { sceneStep } = await import('../src/graphics/stress-scene.ts');
@@ -4259,6 +4261,30 @@ const CHECKS = {
       test.chooseFloor(test.floors[0]!);
     }
   },
+  'Work week: locked doors also hold here, an ability ends in the evening and recharges further'() {
+    startAs('janitor', { achievements: ['manager', 'update'] });
+    test.reset(null, 'week');
+    const { p } = game;
+    Object.assign(p, { w: {}, inv: 1e9, need: 1e9 });
+    test.useAbility();
+    step();
+    game.foes = [];
+    for (let i = 0; i < 60; i++) {
+      game.spawnT = 0;
+      step();
+    }
+    assert.strictEqual(game.foes.length, 0);
+    const { wait, left } = p.ability;
+    assert(left > 0);
+    game.state = 'evening';
+    test.useAbility();
+    assert(!p.ability.start, 'not while choosing the floor');
+    test.chooseFloor(test.floors[0]!);
+    assert.deepStrictEqual(p.ability, { wait, left: 0, start: false });
+    game.spawnT = 0;
+    step();
+    assert(game.foes.length, 'the next day starts with open doors');
+  },
   'Performance target: the stake is gone at the start and only comes back doubled after a win'() {
     const { S } = test;
     /* The pay interferes with the calculation, so only the difference to the same run without a target counts */
@@ -4891,6 +4917,141 @@ const CHECKS = {
     (SIGNS.call as Drawing)(canvas);
     assert.deepStrictEqual(Object.keys(GOAL_ICONS), Object.keys(GOALS));
     for (const k of Object.keys(GOAL_ICONS)) assert(ART[GOAL_ICONS[k]], k);
+  },
+  'Abilities: each works once and then recharges, characters without one have none'() {
+    for (const k of Object.keys(CAREER.CHARACTERS)) {
+      const p = startAs(k),
+        o = abilityOf(k);
+      Object.assign(p, { w: {}, hp: 1e9, mh: 1e9, need: 1e9 });
+      test.useAbility();
+      step();
+      assert.strictEqual(p.ability.wait, o?.every ?? 0, k);
+      if (!o) continue;
+      assert(ART[o.i], k);
+      assert(o.last < o.every);
+      test.useAbility();
+      step();
+      assert(p.ability.wait < o.every, k + ' twice');
+      p.ability.wait = 0;
+      test.useAbility();
+      step();
+      assert.strictEqual(p.ability.wait, o.every, k);
+    }
+  },
+  'Abilities: the office clerk takes no damage, but walks more slowly'() {
+    const way = (ability: boolean) => {
+      const p = startAs('hero');
+      p.w = {};
+      const right = (): Direction => [1, 0];
+      right.manual = true;
+      test.bot(right);
+      if (ability) test.useAbility();
+      step();
+      const { x, hp } = p;
+      hurt(20);
+      assert.strictEqual(p.hp < hp, !ability);
+      for (let i = 0; i < 10; i++) step();
+      return p.x - x;
+    };
+    assert(Math.abs(way(true) / way(false) - ABILITIES.hero.speed) < 0.01);
+    const p = game.p;
+    p.ability.left = 0;
+    p.inv = 0;
+    const { hp } = p;
+    hurt(20);
+    assert(p.hp < hp, 'afterwards it hurts again');
+  },
+  'Abilities: the coffee of the barista scalds all around, bosses only half as much'() {
+    const p = startAs('barista');
+    p.cd.spill = 1e9;
+    test.useAbility();
+    step();
+    const { n, ring, boss } = ABILITIES.barista;
+    assert.strictEqual(game.pools.length, n);
+    const lost = (k: FoeId) => {
+      const p = startAs('barista');
+      Object.assign(p, { inv: 1e9, crit: 0 });
+      p.cd.spill = 1e9;
+      test.useAbility();
+      step();
+      const o = game.pools[0]!;
+      game.pools = [o];
+      const e = Object.assign(spawn(k, o.x, o.y), { hp: 1e6, mh: 1e6, act: 1e6, v: 0 });
+      o.tick = 0;
+      step();
+      return [1e6 - e.hp, Math.hypot(o.x - p.x, o.y - p.y)] as const;
+    };
+    const average = (k: FoeId) => {
+      let sum = 0;
+      for (let i = 0; i < 40; i++) sum += lost(k)[0];
+      return sum / 40;
+    };
+    assert(Math.abs(lost('binder')[1] - ring) < 1);
+    assert(average('manager') < average('binder') * (boss + 0.25));
+  },
+  'Abilities: when the janitor locks up, nobody comes in and those nearby stand still'() {
+    const p = startAs('janitor'),
+      { reach, last } = ABILITIES.janitor;
+    Object.assign(p, { w: {}, inv: 1e9, need: 1e9 });
+    const near = spawn('binder', 150, 0),
+      far = spawn('binder', reach + 200, 0),
+      boss = spawn('manager', 0, 200);
+    boss.act = 1e9;
+    test.useAbility();
+    step();
+    game.spawnT = 0;
+    const [x, away] = [near.x, far.x];
+    for (let i = 0; i < 30; i++) step();
+    assert.strictEqual(game.foes.length, 3);
+    assert(near.locked && near.x === x && far.x < away);
+    assert(!boss.frozen && boss.slow > 0);
+    for (let i = 0; i < last * 30; i++) step();
+    assert(near.x < x);
+    assert(game.foes.length > 3);
+  },
+  'Abilities: the developer gets back to where they were, never with less health'() {
+    const p = startAs('developer'),
+      { back } = ABILITIES.developer;
+    Object.assign(p, { w: {}, need: 1e9 });
+    const right = (): Direction => [1, 0];
+    right.manual = true;
+    test.bot(right);
+    const at: number[] = [];
+    for (let i = 0; i < (back + 2) * 30; i++) {
+      step();
+      at.push(p.x);
+    }
+    p.hp = 10;
+    p.tied = 1;
+    test.useAbility();
+    step();
+    assert(Math.abs(p.x - at.at(-back * 30)!) < 15, `${p.x}`);
+    assert(p.hp > 60 && !p.tied);
+    p.hp = p.mh;
+    p.ability.wait = 0;
+    for (const q of game.past) q.hp = 5;
+    test.useAbility();
+    step();
+    assert.strictEqual(p.hp, p.mh);
+    /* the way back never leads to another floor of the marathon */
+    clearRoom();
+    assert.strictEqual(game.past.length, 0);
+  },
+  'Abilities: the waiting area of the receptionist lures enemies, but no bosses'() {
+    const p = startAs('receptionist'),
+      { last, seat } = ABILITIES.receptionist;
+    Object.assign(p, { w: {}, inv: 1e9, need: 1e9 });
+    test.useAbility();
+    step();
+    p.x = 300;
+    const e = spawn('note', -200, 0),
+      boss = spawn('manager', 100, 300);
+    boss.act = 1e9;
+    for (let i = 0; i < 120; i++) step();
+    assert(Math.hypot(e.x, e.y) < seat + e.r + 5, `${e.x} ${e.y}`);
+    assert(boss.x > 150);
+    for (let i = 0; i < last * 30; i++) step();
+    assert(!game.lounge && e.x > 60);
   },
   'Requests: the phone rings three times, never about the same, and always early enough before the next boss'() {
     const longest = RINGING + Math.max(...Object.values(REQUESTS).map((o) => o.t)),

@@ -5,6 +5,7 @@ import { icon, badge, portrait, stressScenes } from '../graphics/sprites.ts';
 import { sceneStep } from '../graphics/stress-scene.ts';
 import { WEAP, PASS } from '../data/weapons.ts';
 import { PLACES, DAY_TYPES, STRESS, STRESSED, STRESS_PAY } from '../data/days.ts';
+import { abilityOf } from '../data/abilities.ts';
 import { ACHIEVEMENTS, CHARACTERS, TEAM, UPGRADES } from '../data/career.ts';
 import { S, highestStress, dayFrom, dayUnlocked, isUnlocked, upgradeLevel, save } from '../save.ts';
 import { audio, sfx } from '../sound.ts';
@@ -26,6 +27,7 @@ import { showMaterials } from './materials.ts';
 import { showStatistics } from './statistics.ts';
 import { showFoes } from './foes.ts';
 import type {
+  AbilityId,
   Achievement,
   AchievementId,
   CharacterId,
@@ -111,6 +113,14 @@ function characterProgress(k: CharacterId) {
   ]);
 }
 
+/* Special ability, if the character has one */
+function abilityLine(k: CharacterId) {
+  const o = abilityOf(k);
+  if (!o) return '';
+  const { name, text } = texts.abilities[k as AbilityId];
+  return `<span class="ability"><b>${name}:</b> ${text(formatNumber(o.back || o.last))}</span>`;
+}
+
 /* Not every upgrade has all of them. roll: only for the soft insoles */
 interface UpgradeTexts {
   more?: string;
@@ -135,7 +145,7 @@ export function office() {
       list = traits(k)
         .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
         .join('');
-    return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}">${characterPicture(k)}<strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${list ? `<ul>${list}</ul>` : ''}${owned ? characterProgress(k) : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
+    return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}">${characterPicture(k)}<strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${abilityLine(k)}${list ? `<ul>${list}</ul>` : ''}${owned ? characterProgress(k) : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
   }).join('');
   $('places').innerHTML = (Object.entries(PLACES) as [PlaceId, Place][])
     .map(

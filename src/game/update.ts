@@ -34,6 +34,7 @@ import {
   stressValue,
   levelHeal,
   workTime,
+  working,
 } from '../state.ts';
 import { CS, SURGE, cableState, props, solid } from './map.ts';
 import { say, earn } from './messages.ts';
@@ -61,6 +62,7 @@ import { updateArchive } from './archive.ts';
 import { updateArchiveBosses } from './archive-bosses.ts';
 import { marbleFactor, revolve } from './executive.ts';
 import { updateRoll } from './roll.ts';
+import { abilitySpeed, updateAbility } from './ability.ts';
 import { updateCompanion } from './companion.ts';
 import { updateBits } from './debris.ts';
 import { checkGoal } from './goals.ts';
@@ -236,7 +238,12 @@ function walk(ix: number, iy: number, dt: number) {
     vy = 0;
   if (l > 0.12 && !(game.p.tied > 0) && !game.p.hooked) {
     const s = min(1, l),
-      v = game.p.v * speedFactor() * marbleFactor(game.p) * (game.p.slow > 0 ? 0.64 : 1);
+      v =
+        game.p.v *
+        speedFactor() *
+        marbleFactor(game.p) *
+        (game.p.slow > 0 ? 0.64 : 1) *
+        abilitySpeed();
     game.p.dx = ix / l;
     game.p.dy = iy / l;
     vx = game.p.dx * v * s;
@@ -284,6 +291,8 @@ function schedule(dt: number) {
 }
 
 function reinforcements(dt: number) {
+  /* unless the janitor has locked the doors */
+  if (working('janitor')) return;
   const t = workTime(),
     m = floor(t / 60),
     kinds = DAY[min(m, 8)]!,
@@ -339,6 +348,7 @@ export function update(dt: number) {
   /* Rolling gets you past a revolving door or out of it */
   if (updateRoll(ix, iy, dt)) game.p.door = null;
   else if (!revolve(game.p, dt)) walk(ix, iy, dt);
+  updateAbility(dt);
   updateCompanion(dt);
   game.p.inv -= dt;
   game.p.hurt -= dt;
@@ -543,7 +553,7 @@ export function update(dt: number) {
         if (hypot(e.x - o.x, (e.y + e.r * 0.6 - o.y) * 1.5) < o.r + e.r * 0.4) {
           if (o.slow) e.slow = 0.5;
           scald(e, o.d);
-          hit(e, o.d * 0.35, 'spill');
+          hit(e, o.d * 0.35 * (e.f.boss ? (o.boss ?? 1) : 1), 'spill');
           if (e.dead && special('spill')) drip(o, e);
         }
       });

@@ -24,7 +24,7 @@ Seven floors are intended, each with a special feature of its own in the room. M
 ## More variety while playing
 Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They change how a run plays instead of adding more weapons, characters or bosses.
 
-- **Special ability per character:** Every character gets an ability of their own on a separate button, with a recharge time of about 45 seconds. Enrico commissioned the first five on 2026-12-30: office clerk, barista, janitor, developer and receptionist. The others stay ideas until those have proven themselves in play:
+- **Special ability per character:** Every character gets an ability of their own on a separate button, with a recharge time of about 45 seconds. The office clerk, barista, janitor, developer and receptionist have theirs, see [decisions](decisions.md#special-abilities). The others are ideas and have not been commissioned. Once everyone has one, all floors have to be measured again:
 
   | Character | Ability | Effect |
   |---|---|---|

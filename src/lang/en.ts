@@ -66,6 +66,9 @@ const en: Texts = {
     dodge: 'Dodge',
     dodgeHow: 'space bar, A on a controller or the button at the bottom right',
     spaceKey: 'Space',
+    ability: 'Ability',
+    abilityHow:
+      'E, X on a controller or the upper button on the right. Not every character has one yet.',
     bestDay: 'Best workday',
     today: 'Today',
     office: 'HR office',
@@ -1548,6 +1551,31 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Starts with the syringe. This will only sting a little.',
     },
     guard: { name: 'Security guard', text: 'Starts with the flashlight. Who goes there?' },
+  },
+  /* Special abilities. n: seconds */
+  abilities: {
+    hero: {
+      name: 'Work to rule',
+      text: (n: string) => 'You take no damage for ' + n + ' seconds, but walk more slowly.',
+    },
+    barista: {
+      name: 'Round of coffee',
+      text: (n: string) =>
+        'Puddles all around scald the enemies, and you walk faster for ' + n + ' seconds.',
+    },
+    janitor: {
+      name: 'Locking up',
+      text: (n: string) =>
+        'For ' + n + ' seconds no new enemies come in, and those near you stand still.',
+    },
+    developer: {
+      name: 'Undo',
+      text: (n: string) => 'Back to where you were ' + n + ' seconds ago, with the health you had.',
+    },
+    receptionist: {
+      name: 'Please take a seat',
+      text: (n: string) => 'A waiting area lures the enemies for ' + n + ' seconds.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {

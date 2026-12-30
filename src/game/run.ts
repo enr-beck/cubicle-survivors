@@ -122,6 +122,7 @@ export function reset(d?: Shift | null, mode?: Mode) {
     roll: null,
     rollStart: false,
     rollWait: 0,
+    ability: { wait: 0, left: 0, start: false },
     hits: 0,
     /* dodge rolls so far */
     rolled: 0,

@@ -4,6 +4,7 @@ import { $, abs, hypot, max, min } from './util.ts';
 import { game } from './state.ts';
 import { pad } from './input.ts';
 import { roll, rolledJustNow } from './game/roll.ts';
+import { useAbility } from './game/ability.ts';
 import { back, toggle } from './controls.ts';
 import { skipCredits } from './ui/credits.ts';
 import { toggleSound } from './ui/settings.ts';
@@ -12,6 +13,7 @@ import type { Screen } from './types.ts';
 /* Buttons of the standard mapping, named as on Xbox: https://w3c.github.io/gamepad/#remapping */
 const A = 0,
   B = 1,
+  X = 2,
   LB = 4,
   RB = 5,
   BACK = 8,
@@ -306,7 +308,8 @@ export function pollGamepad(now: number) {
     toggle();
   } else if (game.state === 'play') {
     screen = 'play';
-    if (pad.x || pad.y || hit[A]) setActive(true);
+    if (pad.x || pad.y || hit[A] || hit[X]) setActive(true);
     if (hit[A]) roll();
+    if (hit[X]) useAbility();
   } else menu(now, dt, input, hit);
 }

@@ -4,7 +4,7 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.180] - 2026-12-30 20:18 UTC - The work week
+## [0.1.181] - 2026-12-30 20:24 UTC - The work week
 <!-- highlight -->
 <!-- pictures: icon timeclock -->
 
@@ -12,6 +12,16 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 - Work week: five short days in a row, from Monday to Friday. You keep your weapons, level and health, and every day ends with a boss. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
 - After each day you choose the floor for the next one. You see which boss is waiting there and how much more it pays. Every floor comes once before one comes again. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
 - The new mode is on the start screen and opens with a win in the server room. Surviving a whole week brings an achievement. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
+
+## [0.1.180] - 2026-12-30 20:17 UTC - Special abilities for five characters
+<!-- highlight -->
+<!-- pictures: character developer, character receptionist -->
+
+### Added
+- Five characters have a special ability on a button of its own: E, X on a controller or the upper round button on a phone. After that it recharges for 40 to 60 seconds. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The office clerk takes no damage for 5 seconds, the barista spills coffee all around, and the janitor locks the doors so that no new enemies come in. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The developer goes back to where they were 4 seconds ago, with the health they had. The receptionist lures enemies into a waiting area. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The simulation can measure abilities with `--ability on`, and the nightly run uses them (for development). ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
 
 ## [0.1.179] - 2026-12-30 20:13 UTC - Nightly run only at night
 

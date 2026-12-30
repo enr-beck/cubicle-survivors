@@ -4,6 +4,7 @@ import { cv } from './canvas.ts';
 import { audio } from './sound.ts';
 import { game, outsideRun } from './state.ts';
 import { roll, rolledJustNow } from './game/roll.ts';
+import { useAbility } from './game/ability.ts';
 import { reset } from './game/run.ts';
 import { show } from './ui/screens.ts';
 import { choose, cancelVeto } from './ui/offers.ts';
@@ -69,6 +70,7 @@ addEventListener('keydown', (e) => {
     rollKey = true;
     roll();
   }
+  if (e.code === 'KeyE') useAbility();
   /* Otherwise hasty pressing after a defeat would start the next day right away */
   if (e.code === 'Space' && game.state === 'end' && rolledJustNow()) e.preventDefault();
   if (e.code === 'Escape') back();
@@ -145,6 +147,7 @@ $('quit').onclick = () => finish(false);
 $('pau').onclick = toggle;
 /* Already on touch, a second finger does not trigger a click while walking */
 $('roll').addEventListener('pointerdown', roll);
+$('ability').addEventListener('pointerdown', useAbility);
 $('snd').onclick = (e) => {
   toggleSound();
   (e.currentTarget as HTMLElement).blur();

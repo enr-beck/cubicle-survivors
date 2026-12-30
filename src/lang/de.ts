@@ -81,6 +81,8 @@ const de = {
     dodge: 'Ausweichen',
     dodgeHow: 'Leertaste, A am Controller oder Knopf unten rechts',
     spaceKey: 'Leertaste',
+    ability: 'Fähigkeit',
+    abilityHow: 'E, X am Controller oder der obere Knopf rechts. Nicht jede Figur hat schon eine.',
     bestDay: 'Bester Arbeitstag',
     today: 'Heute',
     office: 'Personalbüro',
@@ -1621,6 +1623,32 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Startet mit der Spritze. Das piekst jetzt ein bisschen.',
     },
     guard: { name: 'Wachmann', text: 'Startet mit der Taschenlampe. Wer ist da?' },
+  },
+  /* Special abilities. n: seconds */
+  abilities: {
+    hero: {
+      name: 'Dienst nach Vorschrift',
+      text: (n: string) =>
+        'Du nimmst ' + n + ' Sekunden lang keinen Schaden, läufst aber langsamer.',
+    },
+    barista: {
+      name: 'Runde Kaffee',
+      text: (n: string) =>
+        'Pfützen ringsum verbrühen die Gegner, und du läufst ' + n + ' Sekunden lang schneller.',
+    },
+    janitor: {
+      name: 'Hier wird abgeschlossen',
+      text: (n: string) =>
+        n + ' Sekunden lang kommen keine neuen Gegner, und die in deiner Nähe bleiben stehen.',
+    },
+    developer: {
+      name: 'Rückgängig',
+      text: (n: string) => 'Zurück zu dem Ort und den Leben von vor ' + n + ' Sekunden.',
+    },
+    receptionist: {
+      name: 'Bitte Platz nehmen',
+      text: (n: string) => 'Ein Wartebereich lockt die Gegner ' + n + ' Sekunden lang zu sich.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {

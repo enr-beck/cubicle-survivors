@@ -103,6 +103,7 @@ import {
   VIRUS,
   WRECKER,
 } from '../data/foes.ts';
+import { ABILITIES } from '../data/abilities.ts';
 import { ELITE, LETTERS, ROLL } from '../data/days.ts';
 import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, WEAP } from '../data/weapons.ts';
 import { FIND, MATERIALS } from '../data/materials.ts';
@@ -119,7 +120,7 @@ import { RING_HALF, ringGaps } from '../game/overload.ts';
 import { isDazzling, mugReach } from '../game/specials.ts';
 import { texts } from '../i18n.ts';
 import { S } from '../save.ts';
-import { clockTime, game, outsideRun, rangeFactor } from '../state.ts';
+import { clockTime, game, outsideRun, rangeFactor, working } from '../state.ts';
 import {
   BAY,
   BELT,
@@ -2345,6 +2346,8 @@ export function draw(t: number) {
   for (const q of game.wet) drawWet(q);
   for (const q of game.beams) drawBeam(q);
   for (const q of game.bells) drawBellArea(q, t);
+  if (game.lounge) drawWaitingArea(game.lounge, t);
+  drawPast();
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
@@ -2710,6 +2713,7 @@ export function draw(t: number) {
         drawHeld(p, y);
       }
       if (p.tied > 0) drawTied(p, y, true);
+      if (working('hero')) drawRules(p, y);
       if (p.clamped > 0) putMid('clamp', p.x, y + 1, 0, 0.8);
     }
   }
@@ -3005,7 +3009,8 @@ function drawStatus(e: Foe, y: number, t: number) {
       const w = calm ? 0.4 : (t * 1.4 + s * 0.25 + 1) % 1;
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
-  if (e.frozen && e.frozen > 0) e.pinned ? drawPin(e, y) : drawIce(e, y);
+  if (e.frozen && e.frozen > 0)
+    e.locked ? drawLock(e, top) : e.pinned ? drawPin(e, y) : drawIce(e, y);
   if (e.dazzled && e.dazzled > 0) drawDazzle(e, top);
   if (e.wet && e.wet > 0)
     for (const s of [-1, 1]) {
@@ -3080,6 +3085,12 @@ function drawPin(e: Foe, y: number) {
     line(g, staple, 8);
     line(g, staple, 4, '#ffd94a');
   }
+  g.globalAlpha = 1;
+}
+/* Padlock above an enemy that the janitor has locked in */
+function drawLock(e: Foe, top: number) {
+  g.globalAlpha = min(1, e.frozen! * 4);
+  putMid('padlock', e.x, top, 0, 0.42);
   g.globalAlpha = 1;
 }
 /* Block of ice around a frozen enemy, it melts at the end */
@@ -3334,6 +3345,55 @@ function drawWet(q: Game['wet'][number]) {
   g.globalAlpha = 1;
 }
 /* How far the burst of a desk bell reaches, sound waves run outwards as far as enemies hear it */
+/* Waiting area of the receptionist: a carpet with four armchairs, it fades at the end */
+function drawWaitingArea({ x, y }: Point, t: number) {
+  const { seat } = ABILITIES.receptionist,
+    left = game.p.ability.left;
+  g.globalAlpha = min(1, left * 2);
+  dotE(x, y, seat + 26, (seat + 26) * 0.62, INK);
+  dotE(x, y, seat + 22, (seat + 22) * 0.62, '#b5483f');
+  dotE(x, y, seat + 12, (seat + 12) * 0.62, '#d9695c');
+  for (const [i, j] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const)
+    put('armchair', 0, x + i * seat * 0.62, y + j * seat * 0.32 + 16, 0, -i * 0.8, 0.8);
+  if (!calm && someEffects()) {
+    g.strokeStyle = '#ffd94a';
+    g.lineWidth = 3;
+    const w = (t * 0.7) % 1;
+    g.globalAlpha = (1 - w) * 0.5 * min(1, left * 2);
+    g.beginPath();
+    g.arc(x, y, seat + w * 180, 0, TAU);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+/* Where the developer would get back to, as soon as the ability is ready */
+function drawPast() {
+  const [q] = game.past,
+    { p } = game;
+  if (!q || p.ability.wait > 0 || hypot(q.x - p.x, q.y - p.y) < 30) return;
+  g.globalAlpha = 0.32;
+  put(p.k, 0, q.x, q.y + p.r, 0, p.fx, 1, '', S.looks.outfit);
+  g.globalAlpha = 1;
+}
+/* Glow of the rulebook, while it lasts nothing hurts the office clerk */
+function drawRules(p: Player, y: number) {
+  const { left } = p.ability;
+  g.globalAlpha = min(1, left * 2) * (left < 1 && !calm && sin(left * 30) > 0 ? 0.4 : 1);
+  g.fillStyle = 'rgba(127,212,255,.25)';
+  g.strokeStyle = '#7fd4ff';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.ellipse(p.x, y - 27, 32, 40, 0, 0, TAU);
+  g.fill();
+  g.stroke();
+  putMid('rulebook', p.x + 30, y - 58, 0.15, 0.5);
+  g.globalAlpha = 1;
+}
 function drawBellArea(q: Bell, t: number) {
   const calm = !someEffects();
   if (q.fly <= 0 && q.left) {

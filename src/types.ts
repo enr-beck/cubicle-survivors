@@ -1,5 +1,6 @@
 /* Types that several modules share: names, rules and data, the save, and everything that exists during a run.
    Values belong into src/data/, their explanations are there too. */
+import type { ABILITIES } from './data/abilities.ts';
 import type { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.ts';
 import type { PLACES } from './data/days.ts';
 import type { FOE, OfficeFoe } from './data/foes.ts';
@@ -116,6 +117,25 @@ export interface Character {
   gear?: number;
   unlock?: 'promote' | 'win';
 }
+
+/* What a special ability can do, see ABILITIES */
+export interface Ability {
+  i: string;
+  every: number;
+  last: number;
+  sound: string;
+  speed?: number;
+  back?: number;
+  inv?: number;
+  n?: number;
+  ring?: number;
+  dm?: number;
+  boss?: number;
+  reach?: number;
+  seat?: number;
+  slowBoss?: number;
+}
+export type AbilityId = keyof typeof ABILITIES;
 
 export interface Upgrade {
   i: string;
@@ -499,6 +519,8 @@ export interface Player extends Body {
   roll: Timed | null;
   rollStart: boolean;
   rollWait: number;
+  /* special ability: seconds until it is ready again, seconds it still works, pressed? */
+  ability: { wait: number; left: number; start: boolean };
   hits: number;
   rolled: number;
   las: number;
@@ -674,6 +696,8 @@ export interface Foe extends Body {
   stray?: number;
   frozen?: number;
   pinned?: boolean;
+  /* locked in by the janitor */
+  locked?: boolean;
   las?: number;
 
   /* colleagues with a behaviour of their own */
@@ -815,6 +839,8 @@ export interface Pool extends Timed {
   slow: boolean;
   a: number;
   small?: boolean;
+  /* factor for the damage to bosses */
+  boss?: number;
 }
 
 /* A piece of something broken, only for looks */
@@ -1047,6 +1073,9 @@ export interface Game {
   swings: Swing[];
   wet: (Timed & { r: number; n: number })[];
   bells: Bell[];
+  /* waiting area of the receptionist, and where the developer has been lately, see src/game/ability.ts */
+  lounge: Point | null;
+  past: (Point & { hp: number; T: number })[];
   splashes: Timed[];
   beams: { a: number; d: number; R: number; width: number }[];
   notes: Note[];
