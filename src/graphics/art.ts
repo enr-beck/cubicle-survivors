@@ -21,6 +21,7 @@ import {
   SHINE,
 } from './primitives.ts';
 import { bounce, stride } from './motion.ts';
+import { VARIANT_ART } from './variant-art.ts';
 import type { Ctx, Figure, Paint, XY } from './types.ts';
 
 /* Coloured area without an outline, d is an SVG path */
@@ -10699,6 +10700,8 @@ export const ART: Record<string, Figure> = {
     },
   ],
 };
+
+Object.assign(ART, VARIANT_ART);
 
 /* Everything is drawn in the light, from the boss to the paper clip */
 for (const k in ART) ART[k]![2] = lit(ART[k]![2]);
