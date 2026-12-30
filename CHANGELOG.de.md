@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.177] - 2026-12-30 18:08 UTC - Erfolg für die Anrufe vom Chef
+## [0.1.178] - 2026-12-30 19:38 UTC - Erfolg für die Anrufe vom Chef
 
 ### Neu
 - „Jawohl, Chef!“ dafür, alle drei Anrufe vom Chef in einer Runde anzunehmen und den Arbeitstag zu überstehen. Die Aufträge selbst dürfen schiefgehen.

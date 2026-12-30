@@ -11,7 +11,7 @@ interface WebsiteTexts {
   /* On the start page of the website, too */
   text: string;
   facts: string[];
-  /* Describes the first picture */
+  /* Describes the first picture. Which boss is in it differs from one run to the next. */
   alt: string;
   features: { title: string; text: string }[];
   /* Captions of the pictures in the size of a phone */
@@ -23,7 +23,7 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
   de: {
     text: 'Halte von 9 bis 17 Uhr durch, gegen lebende Aktenordner, E-Mails und Meetings. Danach will der Chef nur noch kurz mit dir sprechen.',
     facts: ['Survivors-Actionspiel', 'Allein', `${characters} Figuren mit eigener Waffe`],
-    alt: 'Großraumbüro von oben: Eine Buchhalterin wehrt sich gegen wütende Haftnotizen, Ordner und einen Drucker.',
+    alt: 'Großraumbüro von oben: Eine Buchhalterin wehrt sich gegen wütende Haftnotizen, Ordner und einen Boss.',
     features: [
       {
         title: 'Ein Arbeitstag in acht Minuten',
@@ -67,7 +67,7 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
       'Single-player',
       `${characters} characters, each with their own weapon`,
     ],
-    alt: 'Open-plan office from above: an accountant fends off angry sticky notes, binders and a printer.',
+    alt: 'Open-plan office from above: an accountant fends off angry sticky notes, binders and a boss.',
     features: [
       {
         title: 'A working day in eight minutes',
