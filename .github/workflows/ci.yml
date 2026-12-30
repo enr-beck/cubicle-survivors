@@ -223,6 +223,6 @@ jobs:
             exit 0
           fi
           # Prints the address of the run it started
-          run=$(gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main)
+          run=$(gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main -f game="${GITHUB_REPOSITORY#*/}")
           echo "$run"
           echo "Website deployment: [run in softcapgames-website](${run:-https://github.com/enr-beck/softcapgames-website/actions})" >> "$GITHUB_STEP_SUMMARY"

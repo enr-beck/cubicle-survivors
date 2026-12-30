@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.190] - 2026-12-30 22:39 UTC - Stress ist auf der Startseite zu sehen
+## [0.1.191] - 2026-12-30 23:22 UTC - Stress ist auf der Startseite zu sehen
 
 ### Geändert
 - Das Bild deiner Figur auf der Startseite zeigt jetzt auch die höchste mit ihr geschaffte Stressstufe: Das Büro dahinter wird immer schlimmer und ein Stempel nennt die Stufe, wie auf den Karten im Personalbüro.
