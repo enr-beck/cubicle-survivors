@@ -1,0 +1,33 @@
+name: Website texts
+
+# Reminds of scripts/website-texts.ts when a pull request adds an entry under "Added" to the changelog, see
+# scripts/check-website-texts.ts. Runs again when the description is edited, because the reason can be given there.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-texts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  website-texts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The merge commit and the target branch before it
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Check whether someone has thought of the website texts
+        env:
+          # Written by others, so it is never put into the command itself
+          PR_DESCRIPTION: ${{ github.event.pull_request.body }}
+        run: node scripts/check-website-texts.ts

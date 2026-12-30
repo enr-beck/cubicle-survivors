@@ -118,6 +118,7 @@ This requires [Node.js](https://nodejs.org) 22.18 or later, which runs TypeScrip
 - `npm run dev` starts the game locally and shows changes immediately.
 - `npm run build` builds the finished page into `dist/` and the page for the old address into `dist-move/`, `npm run preview` shows it. The service worker only runs there, it stays off during development.
 - `npm run website` puts texts and pictures for the page about the game on [softcapgames.com](https://www.softcapgames.com/) into `dist/website`, after `npm run build`. CI publishes them with the game, and the website fetches them every night. The texts are in `scripts/website-texts.ts`, for the pictures the bot plays until there is something to see.
+- `node scripts/check-website-texts.ts` compares the last merge commit with the state before it and reminds of these texts if the changelog has a new entry under "Added". [A workflow](.github/workflows/website-texts.yml) runs it for every pull request. If the texts still fit, a line in the description says why: `Website texts: not affected, because <reason>`.
 - `npm run typecheck` checks the types.
 - `npm run format` formats the code.
 
