@@ -2,7 +2,7 @@
 import { max, random, seededRandom, $, min } from '../util.ts';
 import { icon } from '../graphics/sprites.ts';
 import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.ts';
-import { texts } from '../i18n.ts';
+import { formatNumber, texts } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.ts';
 import { pl, extra, game, mealFactor, weaponLimit, gearSlots } from '../state.ts';
@@ -179,8 +179,8 @@ function paint() {
           step = EXTRAS[k].n;
         n = texts.extras[k].name;
         ic = EXTRAS[k].i;
-        d = texts.extras[k].text(step);
-        if (extra(k)) d += ' ' + texts.extras[k].total(extra(k) + step);
+        d = texts.extras[k].text(formatNumber(step));
+        if (extra(k)) d += ' ' + texts.extras[k].total(formatNumber(extra(k) + step));
       } else if (o.x) {
         n = texts.offers.sandwich;
         ic = 'bread';

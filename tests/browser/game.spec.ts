@@ -590,10 +590,33 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       decline();
       p.w = { stapler: 6, mugs: 6, punch: 6, spill: 6 };
       p.p = { caffeine: 5, thickskin: 5, tiepin: 5, fruit: 5 };
-      p.extras = { praise: 60, shortcut: 60, cookie: 60 };
+      p.extras = {
+        praise: 60,
+        shortcut: 60,
+        cookie: 60,
+        powerbar: 60,
+        clover: 60,
+        breeze: 60,
+        priority: 60,
+      };
       p.xp = p.need;
     });
     await expect(page.locator('#cards em').first()).toHaveText(texts.offers.extra);
+    /* reshuffle until every one of them was on a card */
+    const extras = Object.values(texts.extras).map((o) => o.name);
+    const seen = new Set<string>();
+    for (let i = 0; i < 60 && seen.size < extras.length; i++) {
+      const names = await page.locator('#cards strong').allTextContents();
+      if (names.some((n) => extras.includes(n) && !seen.has(n))) await readable('#level');
+      for (const n of names) if (extras.includes(n)) seen.add(n);
+      await page.evaluate(() => {
+        const { decline, s } = window.test;
+        decline();
+        s.p.xp = s.p.need;
+      });
+      await expect(page.locator('#level')).toBeVisible();
+    }
+    expect([...seen].sort()).toEqual([...extras].sort());
     /* no levels to tick off, but a colour for each of them */
     await expect(page.locator('#cards .steps')).toHaveCount(0);
     const colors = await page

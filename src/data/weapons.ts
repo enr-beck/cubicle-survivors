@@ -580,5 +580,9 @@ const extras = {
   praise: { i: 'star', n: 2 },
   shortcut: { i: 'shortcut', n: 1 },
   cookie: { i: 'cookie', n: 5 },
+  powerbar: { i: 'powerbar', n: 2 },
+  clover: { i: 'clover', n: 2 },
+  breeze: { i: 'breeze', n: 0.1 },
+  priority: { i: 'priority', n: 3 },
 } satisfies Record<string, { i: string; n: number }>;
 export const EXTRAS: Record<keyof typeof extras, { i: string; n: number }> = extras;

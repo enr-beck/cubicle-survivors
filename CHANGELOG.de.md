@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.173] - 2026-12-30 00:22 UTC - Vier weitere endlose Boni
+
+### Neu
+- Sind Waffen und Ausstattung voll, gibt es vier weitere kleine Boni ohne Obergrenze: Energieriegel für schnellere Waffen, Kleeblatt für kritische Treffer, Frische Luft für Erholung und Chefsache für Schaden an Bossen.
+
 ## [0.1.172] - 2026-12-30 00:02 UTC - Neue Haftnotizen beim Levelaufstieg
 
 ### Neu

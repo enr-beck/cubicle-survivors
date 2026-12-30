@@ -935,6 +935,26 @@ dd {
   --shade: #e67f92;
   --light: #ffd3da;
 }
+#cards .powerbar {
+  --note: #cdb6f4;
+  --shade: #9c7ed4;
+  --light: #e5d8fb;
+}
+#cards .clover {
+  --note: #8fd283;
+  --shade: #5ba24f;
+  --light: #bfe8b6;
+}
+#cards .breeze {
+  --note: #e3edf3;
+  --shade: #a9bfcc;
+  --light: #f7fbfd;
+}
+#cards .priority {
+  --note: #f59a8f;
+  --shade: #cf5f53;
+  --light: #fcc6bf;
+}
 #cards .bread {
   --note: #d3e68c;
   --shade: #a5bd50;
