@@ -42,6 +42,10 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
         text: `Auch ein verlorener Tag bringt Geld. Davon kaufst du ${upgrades} dauerhafte Verbesserungen, Kleidung und Bodenbeläge.`,
       },
       {
+        title: 'Eine ganze Arbeitswoche',
+        text: 'Von Montag bis Freitag, jeder Tag ist kurz und endet mit einem Boss. Waffen und Leben behältst du, das Stockwerk für morgen wählst du am Abend.',
+      },
+      {
         title: 'Die Tagesschicht',
         text: 'Jeden Tag gibt es eine Schicht, die für alle gleich ist. Einkäufe zählen dort nicht, nur dein Können.',
       },
@@ -84,6 +88,10 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
       {
         title: 'An office shop for your pay',
         text: `Even a lost day brings in money. It buys ${upgrades} permanent upgrades, outfits and floor coverings.`,
+      },
+      {
+        title: 'A whole work week',
+        text: 'From Monday to Friday, every day is short and ends with a boss. You keep your weapons and health, and each evening you choose the floor for tomorrow.',
       },
       {
         title: 'The daily shift',

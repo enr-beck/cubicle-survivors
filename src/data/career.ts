@@ -62,6 +62,7 @@ const achievements = {
   masterpiece: { g: 250 },
   armoury: { g: 500 },
   marathon: { g: 250 },
+  week: { g: 250 },
   /* skill, long-term goals and things on the side, see src/game/milestones.ts */
   noroll: { g: 75 },
   closecall: { g: 100 },

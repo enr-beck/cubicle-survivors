@@ -36,6 +36,6 @@ $('toMarathon').onclick = () => {
 };
 $('mstart').onclick = () => {
   audio();
-  reset(null, true);
+  reset(null, 'marathon');
 };
 $('mback').onclick = () => show('title');

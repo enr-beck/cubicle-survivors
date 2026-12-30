@@ -200,11 +200,16 @@ setInterval(() => {
     nextT = 0;
     return;
   }
-  /* Every run has a new player and starts with a new track, in the marathon every floor as well.
+  /* Every run has a new player and starts with a new track, in the marathon and the work week every floor as well.
      In the settings there may not have been a run at all yet. The credits have a track of their own. */
   const credits = game.state === 'credits',
     place = game.p ? game.place : S.place;
-  if (!music || game.p !== player || credits !== farewell || (game.marathon && place !== floor)) {
+  if (
+    !music ||
+    game.p !== player ||
+    credits !== farewell ||
+    ((game.marathon || game.week) && place !== floor)
+  ) {
     player = game.p;
     floor = place;
     farewell = credits;

@@ -14,7 +14,7 @@ import {
   AUDIT,
 } from '../data/foes.ts';
 import { ACHIEVEMENTS } from '../data/career.ts';
-import { MARATHON, PLACES, TRAINING } from '../data/days.ts';
+import { MARATHON, PLACES, TRAINING, WEEK } from '../data/days.ts';
 import { STATUS, WEAK_POINT, WEAP, WOUNDED } from '../data/weapons.ts';
 import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.ts';
@@ -31,6 +31,7 @@ import {
   pushFactor,
   hitPause,
   stressFactor,
+  workTime,
   working,
 } from '../state.ts';
 import { texts } from '../i18n.ts';
@@ -130,7 +131,7 @@ export function spawn(k: FoeId, x?: number, y?: number, by: Foe | null = null) {
   if (tooMany(k)) k = localFoe('note');
   const f = FOE[k],
     role = roleOf(k),
-    m = game.T / 60;
+    m = workTime() / 60;
   game.lastSpawn[role] = game.T;
   const intro = (texts.foeIntros as Partial<Record<FoeId, string>>)[k];
   if (intro && !game.seen[k]) {
@@ -138,7 +139,7 @@ export function spawn(k: FoeId, x?: number, y?: number, by: Foe | null = null) {
     say(intro);
   }
   if (x === undefined) [x, y] = rim();
-  /* The marathon has no overtime, its bosses keep their full thousands */
+  /* The marathon has no overtime. Its bosses and those of the work week keep their full thousands. */
   const late = game.marathon ? 0 : max(0, m - 8);
   const hp =
     game.day.hp *
@@ -146,7 +147,9 @@ export function spawn(k: FoeId, x?: number, y?: number, by: Foe | null = null) {
     (by ? COPY.hp : 1) *
     baseHealth(k, game.place) *
     (f.boss
-      ? (game.marathon ? MARATHON.hp : 1) * (1 + late * 0.4)
+      ? game.week
+        ? WEEK.days[game.week.day]!.hp
+        : (game.marathon ? MARATHON.hp : 1) * (1 + late * 0.4)
       : stressFactor('hp') * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e: Foe = {
     k,
@@ -437,6 +440,7 @@ function die(e: Foe) {
 export function hurt(d: number) {
   if (game.p.inv > 0 || working('hero') || (game.won && game.state !== 'play')) return;
   if (game.marathon) d *= 1 + MARATHON.rise * game.marathon.beaten;
+  if (game.week) d *= WEEK.days[game.week.day]!.dm;
   d *=
     armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm') * (demand('dm') ?? 1);
   game.p.hp -= d;

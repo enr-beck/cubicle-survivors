@@ -1,9 +1,9 @@
 /* Fire alarm, power cut and birthday cake. */
 import { TAU, sin, cos, floor, rnd, min, max, hypot } from '../util.ts';
-import { EVENT } from '../data/days.ts';
+import { EVENT, WEEK } from '../data/days.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.ts';
-import { game, mealFactor } from '../state.ts';
+import { dayTime, game, mealFactor } from '../state.ts';
 import { solid } from './map.ts';
 import { bossAt } from './schedule.ts';
 import { say, earn } from './messages.ts';
@@ -13,11 +13,13 @@ import type { Body, EventId } from '../types.ts';
 
 export function event(k?: EventId) {
   if (!k) {
-    const q = floor(game.T / 60) + 1;
-    if (
-      (bossAt(q, game.place) && q * 60 - game.T < 20) ||
-      (game.boss && game.T - game.boss.born < game.boss.calm)
-    ) {
+    const q = floor(game.T / 60) + 1,
+      wait = game.week
+        ? WEEK.length - dayTime()
+        : bossAt(q, game.place)
+          ? q * 60 - game.T
+          : Infinity;
+    if ((wait > 0 && wait < 20) || (game.boss && game.T - game.boss.born < game.boss.calm)) {
       game.evT = 4;
       return;
     }

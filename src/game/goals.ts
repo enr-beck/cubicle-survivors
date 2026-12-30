@@ -46,10 +46,10 @@ export function goalText(k: GoalId, character?: Character, day?: DayType) {
 }
 
 /* The stake is gone and saved immediately, so that reloading does not rescue a lost run.
-   Each target applies for one day, the daily shift and the marathon leave it untouched. */
+   Each target applies for one day, the daily shift, the marathon and the work week leave it untouched. */
 export function startGoal() {
   game.goal = null;
-  if (game.dailyRun || game.marathon || !S.goal) return;
+  if (game.dailyRun || game.marathon || game.week || !S.goal) return;
   const goal = agreement();
   S.goal = null;
   if (goal) {

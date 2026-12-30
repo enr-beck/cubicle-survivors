@@ -117,6 +117,9 @@ const fr: Texts = {
     marathon: 'Marathon des boss',
     marathonIntro:
       'Vingt-neuf boss à la suite, et personne d’autre. L’ascenseur t’emmène d’étage en étage. Tes achats comptent. Journée, stress et objectif de performance ne s’appliquent pas ici.',
+    week: 'Semaine de travail',
+    weekIntro:
+      'Cinq journées courtes à la suite, du lundi au vendredi. Tu gardes tes armes, ton niveau et ta santé, et chaque jour à 17:00 un boss débarque. Ensuite, tu choisis l’étage du lendemain. Tes achats comptent. Journée, stress et objectif de performance ne s’appliquent pas ici.',
     ranking: 'Classement',
     rankingHint:
       'Choisis un nom, et chaque service du jour que tu commences à partir de maintenant compte. Tout le monde peut voir ton nom et ton meilleur résultat du jour.',
@@ -744,6 +747,35 @@ const fr: Texts = {
     noBest: 'aucun pour l’instant',
     all: (time) => 'tous en ' + time,
     start: 'Lancer le marathon',
+  },
+  /* Work week */
+  week: {
+    days: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'],
+    short: ['Lu', 'Ma', 'Me', 'Je', 'Ve'],
+    begins: (day, place) => day + ', 09:00. Aujourd’hui : ' + place + '.',
+    boss: '17:00. Presque fini, mais quelqu’un veut encore quelque chose.',
+    done: (day) => day + ', c’est fait !',
+    evening: (pay, health, day) =>
+      'Tu as gagné ' +
+      pay +
+      ' jusqu’ici et ta santé est à ' +
+      health +
+      '. Où travailles-tu ' +
+      day.toLowerCase() +
+      ' ?',
+    at: (boss) => '17:00 : ' + boss,
+    won: 'Bon week-end !',
+    wonText: 'Cinq jours, cinq boss. Plus personne ne peut te joindre avant lundi.',
+    lost: (day) => 'Burn-out ' + day.toLowerCase(),
+    record: 'Nouveau record personnel !',
+    survived: 'Jours survécus',
+    progress: (n, max) => n + ' sur ' + max,
+    result: (days, pay) => days + ' jours, ' + pay,
+    route: 'Étages',
+    first: 'Lundi commence ici',
+    best: 'Ta meilleure semaine',
+    noBest: 'aucune pour l’instant',
+    start: 'Lancer la semaine',
   },
   credits: {
     starring: 'Dans le rôle principal',
@@ -2005,6 +2037,10 @@ ${r.points} points, tentative ${r.attempt}`,
     marathon: {
       name: 'Coup de balai',
       text: 'Bats les vingt-neuf boss du marathon des boss.',
+    },
+    week: {
+      name: 'Enfin vendredi',
+      text: 'Survis à une semaine de travail entière.',
     },
     noroll: {
       name: 'Pas avec moi',

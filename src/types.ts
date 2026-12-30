@@ -52,6 +52,9 @@ export type EventId = 'fire' | 'dark' | 'cake';
 /* The bosses of the open-plan office. On other floors others stand in for them. */
 export type BossRole = 'printer' | 'meeting' | 'manager';
 
+/* What can be played instead of a workday */
+export type Mode = 'marathon' | 'week';
+
 /* Screens, see src/ui/screens.ts */
 export type Screen =
   | 'title'
@@ -65,6 +68,8 @@ export type Screen =
   | 'daily'
   | 'ranking'
   | 'marathon'
+  | 'week'
+  | 'evening'
   | 'play'
   | 'level'
   | 'call'
@@ -411,6 +416,7 @@ export interface Career {
   defeated: Record<PlaceId, Partial<Record<FoeId, number>>>;
   shift: ShiftResult | null;
   marathon: { beaten: number; t: number } | null;
+  week: { days: number; pay: number } | null;
   alternate: Partial<Record<FoeId, boolean>>;
 }
 
@@ -1032,6 +1038,24 @@ export interface Marathon {
   ride?: boolean;
 }
 
+export interface Week {
+  /* 0 is Monday */
+  day: number;
+  /* game.T at which the day began */
+  from: number;
+  /* floors and bosses of all days so far, including today */
+  places: PlaceId[];
+  bosses: FoeId[];
+  /* Has the boss of today come? */
+  arrived: boolean;
+  /* seconds until the choice of the next floor, null while the day is still going */
+  wait: number | null;
+  /* pay for the days before and the work it was for, see src/game/pay.ts */
+  pay: number;
+  settled: number;
+  calls: Game['calls'];
+}
+
 /* State of the current run, its values are explained in src/state.ts */
 export interface Game {
   state: Screen;
@@ -1165,6 +1189,7 @@ export interface Game {
   eliteT?: number;
   dailyRun: Shift | null;
   marathon: Marathon | null;
+  week: Week | null;
   goal: CurrentGoal | null;
   offerCount: number;
   rerollCount: number;
