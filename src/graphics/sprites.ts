@@ -426,5 +426,5 @@ export const badge = (k: AchievementId) =>
   picture('badge/' + k, BADGE_SIZE, BADGE_SIZE, BADGES[k]!);
 export const memento = (k: MementoId) =>
   picture('memento/' + k, MEMENTO_SIZE, MEMENTO_SIZE, PAINT_MEMENTO[k]!);
-export const eventSign = (k: EventId) =>
-  picture('sign/' + k, BADGE_SIZE, BADGE_SIZE, SIGNS[k] || BADGES[k as 'cake']!);
+export const eventSign = (k: EventId | 'call') =>
+  picture('sign/' + k, BADGE_SIZE, BADGE_SIZE, SIGNS[k as EventId] || BADGES[k as 'cake']!);

@@ -20,6 +20,7 @@ import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.ts';
 import {
   game,
+  demand,
   mulD,
   critChance,
   critDamage,
@@ -433,7 +434,8 @@ function die(e: Foe) {
 export function hurt(d: number) {
   if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
   if (game.marathon) d *= 1 + MARATHON.rise * game.marathon.beaten;
-  d *= armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm');
+  d *=
+    armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm') * (demand('dm') ?? 1);
   game.p.hp -= d;
   game.p.hits++;
   game.p.inv = hitPause();

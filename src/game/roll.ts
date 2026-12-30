@@ -2,7 +2,7 @@
 import { ceil, hypot, max } from '../util.ts';
 import { ROLL } from '../data/days.ts';
 import { sfx } from '../sound.ts';
-import { game, rollFactor } from '../state.ts';
+import { demand, game, rollFactor } from '../state.ts';
 import { solid } from './map.ts';
 
 /* Recharge time in seconds, longer with stress, shorter with soft insoles */
@@ -12,7 +12,7 @@ export const rollPause = () => ROLL.every * rollFactor();
 export function roll() {
   if (game.state !== 'play') return;
   game.rollPress = performance.now();
-  if (!game.p.roll && game.p.rollWait <= 0) game.p.rollStart = true;
+  if (!game.p.roll && game.p.rollWait <= 0 && !demand('noRoll')) game.p.rollStart = true;
 }
 
 /* Space bar and A confirm the selection in menus. Anyone who has just rolled must not pick something there by accident. */

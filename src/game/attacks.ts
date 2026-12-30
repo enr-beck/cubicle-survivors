@@ -6,6 +6,7 @@ import { BELL, STICKY, SYRINGE } from '../data/weapons.ts';
 import { sfx } from '../sound.ts';
 import {
   fromGear,
+  demand,
   mulC,
   durationFactor,
   rangeFactor,
@@ -31,7 +32,7 @@ import type { WeaponId } from '../types.ts';
 
 export function fire(dt: number) {
   const size = sizeFactor();
-  const load = dt * (game.p.watched > 0 ? GAZE.reload : 1);
+  const load = dt * (game.p.watched > 0 ? GAZE.reload : 1) * (demand('load') ?? 1);
   for (const id in game.p.w) {
     const k = id as WeaponId,
       L = game.p.w[k]! - 1,

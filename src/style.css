@@ -1221,6 +1221,97 @@ dd {
     --size: 56px;
   }
 }
+/* The boss is on the phone */
+#call .card {
+  width: min(460px, 100%);
+}
+.caller {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.caller img {
+  width: 96px;
+  height: 96px;
+  background: var(--note);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+}
+.caller p {
+  margin: 0;
+}
+.caller h2 {
+  margin: 0;
+  font-size: 34px;
+}
+#callQuote {
+  font: 700 19px/1.35 var(--hand);
+}
+#call dl div {
+  justify-content: flex-start;
+}
+#call dt {
+  flex: 0 0 5.6em;
+}
+#call dd {
+  text-align: left;
+}
+#answers {
+  display: grid;
+  gap: 14px;
+}
+#answers .alt {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .caller {
+    gap: 12px;
+  }
+  .caller img {
+    width: 80px;
+    height: 80px;
+  }
+  .caller h2 {
+    font-size: 30px;
+  }
+}
+/* Phones in landscape: both buttons side by side, so that nothing has to be scrolled */
+@media (max-height: 480px) {
+  #call {
+    padding: 8px 16px;
+  }
+  #call .card {
+    width: min(620px, 100%);
+    padding: 14px 20px 18px;
+  }
+  .caller {
+    margin-bottom: 6px;
+  }
+  .caller img {
+    width: 56px;
+    height: 56px;
+  }
+  .caller h2 {
+    font-size: 26px;
+  }
+  #callQuote {
+    margin-bottom: 8px;
+    font-size: 17px;
+  }
+  #call dl {
+    margin-bottom: 12px;
+  }
+  #call dl div {
+    padding: 4px 0;
+  }
+  #answers {
+    grid-template-columns: 1fr 1fr;
+  }
+  #answers button {
+    min-height: 48px;
+  }
+}
 /* Weapons, gear and bonuses or values when picking and pausing: on the left where there is room, otherwise below */
 .equipment {
   --slot: 42px;

@@ -6,6 +6,7 @@ import type { FOE, OfficeFoe } from './data/foes.ts';
 import type { GOALS } from './data/goals.ts';
 import type { LOOKS, MEMENTOS } from './data/looks.ts';
 import type { MATERIALS } from './data/materials.ts';
+import type { REQUESTS } from './data/requests.ts';
 import type { StatField } from './ui/stats.ts';
 import type { EXTRAS, PASS, STATUS, VARIANTS, WEAP } from './data/weapons.ts';
 
@@ -28,6 +29,7 @@ export type StressId =
   | 'hectic';
 export type FoeId = keyof typeof FOE;
 export type GoalId = keyof typeof GOALS;
+export type RequestId = keyof typeof REQUESTS;
 export type MaterialId = keyof typeof MATERIALS;
 export type MementoId = keyof typeof MEMENTOS;
 export type WeaponId = keyof typeof WEAP;
@@ -64,6 +66,7 @@ export type Screen =
   | 'marathon'
   | 'play'
   | 'level'
+  | 'call'
   | 'pause'
   | 'credits'
   | 'end';
@@ -954,6 +957,30 @@ export interface OfficeEvent {
   hits: number;
 }
 
+/* What the boss wants and what it brings, see src/data/requests.ts */
+export interface RequestValues {
+  t: number;
+  reward: 'note' | 'lunch' | 'pay' | 'shuffles';
+  crowd?: number;
+  speed?: number;
+  load?: number;
+  noRoll?: boolean;
+  strict?: boolean;
+  dm?: number;
+  elite?: boolean;
+}
+
+/* A request from the first ring until it is over. t: seconds left of the ringing or the task, n: all of them */
+export interface CurrentRequest {
+  k: RequestId;
+  status: 'ringing' | 'asking' | 'running';
+  t: number;
+  n: number;
+  /* hits taken before it started */
+  hits: number;
+  foe?: Foe;
+}
+
 export interface CurrentGoal extends Goal {
   status: 'open' | 'done' | 'failed';
   settled: boolean;
@@ -1070,6 +1097,9 @@ export interface Game {
   collected: Partial<Record<MaterialId, number>>;
   evT: number;
   bag: EventId[];
+  calls: { k: RequestId; t: number; last: number }[];
+  request: CurrentRequest | null;
+  tips: number;
   bonus: number;
   paid: number;
   saved: number;

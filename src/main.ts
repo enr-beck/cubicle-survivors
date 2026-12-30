@@ -19,6 +19,7 @@ import { reset } from './game/run.ts';
 import { applyLanguage } from './ui/language.ts';
 import { deal, choose, strike, decline } from './ui/offers.ts';
 import { slots } from './ui/equipment.ts';
+import { reply } from './ui/call.ts';
 import { finish } from './ui/result.ts';
 import { runCredits, skipCredits } from './ui/credits.ts';
 import { carsAround } from './game/carpark.ts';
@@ -142,6 +143,8 @@ const testAccess = () => ({
       clouds: game.clouds,
       treats: game.treats,
       find: game.find,
+      calls: game.calls,
+      request: game.request,
       tapes: game.tapes,
       soup: game.soup,
       ladles: game.ladles,
@@ -204,6 +207,10 @@ const testAccess = () => ({
   decline: () => {
     game.lockT = 0;
     decline();
+  },
+  reply: (yes: boolean) => {
+    game.lockT = 0;
+    reply(yes);
   },
   get deal() {
     return deal;

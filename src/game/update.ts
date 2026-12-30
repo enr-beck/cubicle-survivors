@@ -17,12 +17,14 @@ import {
 } from '../util.ts';
 import { field } from '../canvas.ts';
 import { BOSSES, DAY, MARATHON, PLACES, STRESS } from '../data/days.ts';
+import { CROWD_LIMIT } from '../data/requests.ts';
 import { BOOMERANG } from '../data/weapons.ts';
 import { texts } from '../i18n.ts';
 import { S } from '../save.ts';
 import { sfx } from '../sound.ts';
 import {
   game,
+  demand,
   speedFactor,
   currentHealing,
   cardsAt,
@@ -45,6 +47,7 @@ import { inject, updateSplashes } from './syringe.ts';
 import { nthUse, scraps, special } from './specials.ts';
 import { brain } from './behavior.ts';
 import { events } from './events.ts';
+import { updateRequests } from './requests.ts';
 import { updateFinds } from './materials.ts';
 import { updateBoards } from './board.ts';
 import { glide, updateCanteen } from './canteen.ts';
@@ -69,6 +72,7 @@ import { updateArms } from './server-bosses.ts';
 import { updateCans } from './canteen-bosses.ts';
 import { updateCrates } from './mailroom-bosses.ts';
 import { updateConsultants } from './executive-bosses.ts';
+import { openCall } from '../ui/call.ts';
 import { offer } from '../ui/offers.ts';
 import { finish } from '../ui/result.ts';
 import { input } from '../input.ts';
@@ -276,11 +280,14 @@ function schedule(dt: number) {
   /* Reinforcements */
   const kinds = DAY[min(m, 8)]!,
     { crowd = 1 } = game.day,
+    /* what the boss wants comes on top, and unlike the workday it also brings the experience of all of them */
+    rush = demand('crowd') ?? 1,
     count = PLACES[game.place].count * crowd,
-    want = min(200, 15 + game.T * 0.3) * game.day.count * count;
+    usual = min(200, 15 + game.T * 0.3) * game.day.count * count,
+    want = max(usual, min(CROWD_LIMIT, usual * rush));
   game.spawnT -= dt;
   if (game.spawnT <= 0) {
-    game.spawnT = max(0.16, 0.62 - game.T * 0.0011) / count;
+    game.spawnT = max(0.16, 0.62 - game.T * 0.0011) / (count * rush);
     if (game.foes.length < want)
       for (let i = 0; i < 1 + floor(game.T / 110); i++) spawn(pick(kinds));
     else if (game.foes.length < want * 1.35) spawn(pick(kinds));
@@ -289,7 +296,7 @@ function schedule(dt: number) {
   if (game.rushT <= 0) {
     game.rushT = max(22, 40 - m * 2) * (stressValue('rush') ?? 1);
     const [a, b] = field(),
-      n = (12 + m * 4) * crowd;
+      n = (12 + m * 4) * crowd * rush;
     if (random() < 0.5 || m < 1)
       for (let i = 0; i < n; i++) {
         const w = (i / n) * TAU,
@@ -328,6 +335,12 @@ export function update(dt: number) {
   checkGoal();
   regrid();
   if (!game.marathon) events(dt);
+  const news = updateRequests(dt);
+  if (news) {
+    if (news === 'call') openCall();
+    else offer(texts.requests.offer);
+    return;
+  }
   updateFinds(dt);
   updateOverload(dt);
   updateCables();

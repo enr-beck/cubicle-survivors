@@ -145,6 +145,10 @@ const de = {
     dailyIntro:
       'Heute ist die Schicht für alle gleich. Einkäufe zählen nicht, dafür stehen alle Waffen bereit. Ab 17:00 Uhr bringen nur noch Bosse und ein schneller Sieg Punkte.',
     decline: 'Ablehnen',
+    accept: 'Annehmen',
+    callFrom: 'Am Telefon: der Chef',
+    callTask: 'Auftrag',
+    callReward: 'Belohnung',
     pauseTitle: 'Kaffeepause',
     pauseText: 'Die Akten warten geduldig.',
     resume: 'Weiterarbeiten',
@@ -935,6 +939,57 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
         5: 'Dein Parkschein läuft gleich ab.',
         6: 'Sie da! Ist das Ihr Wagen?',
         8: '17:00 Uhr. „Schon Feierabend? Sie stehen hinter mir.“',
+      },
+    },
+  },
+  /* Calls of the boss, see src/data/requests.ts. t: seconds, n: percent */
+  requests: {
+    call: 'Anruf vom Chef',
+    offer: 'Belohnung vom Chef: Such dir was aus',
+    refused: 'Du hast abgelehnt. Der Chef notiert sich das.',
+    note: 'Eine Haftnotiz zum Aussuchen',
+    lunch: 'Mittagessen auf Firmenkosten: volle Gesundheit',
+    done: (name: string) => '„' + name + '“ erledigt. Der Chef nimmt das Lob entgegen.',
+    failed: (name: string) => '„' + name + '“ ging schief. Der Chef hat davon nie etwas gewusst.',
+    status: (name: string, t: number) => 'Auftrag „' + name + '“: noch ' + t + ' Sekunden.',
+    pay: (money: string) => 'Sonderzahlung: ' + money,
+    shuffles: (n: number, veto: number) => n + '-mal neu mischen, ' + veto + '-mal streichen',
+    list: {
+      rush: {
+        name: 'Kundenandrang',
+        quote: '„Ich habe da eine kleine Rabattaktion gestartet. Sie sind doch noch da?“',
+        task: (t: number, n: number) =>
+          'Übersteh ' + t + ' Sekunden mit doppelt so vielen Gegnern.',
+      },
+      hurry: {
+        name: 'Hopp, hopp',
+        quote: '„Der Vorstand schaut zu. Alle sollen bitte beschäftigt aussehen.“',
+        task: (t: number, n: number) =>
+          'Übersteh ' + t + ' Sekunden, in denen Gegner ' + n + '\u00a0% schneller sind.',
+      },
+      austerity: {
+        name: 'Sparmaßnahme',
+        quote: '„Wir halbieren das Büromaterial. Das merkt bestimmt niemand.“',
+        task: (t: number, n: number) =>
+          'Übersteh ' + t + ' Sekunden, in denen deine Waffen halb so schnell nachladen.',
+      },
+      sitting: {
+        name: 'Stuhlinventur',
+        quote: '„Ihr Stuhl ist in der Inventur. Laufen ist sowieso gesünder.“',
+        task: (t: number, n: number) => 'Übersteh ' + t + ' Sekunden ohne Ausweichrolle.',
+      },
+      spotless: {
+        name: 'Null Fehler',
+        quote: '„Ich habe dem Kunden versprochen, dass bei uns nie etwas schiefgeht.“',
+        task: (t: number, n: number) =>
+          'Lass dich ' +
+          t +
+          ' Sekunden lang nicht treffen. Der erste Treffer beendet den Auftrag und tut doppelt weh.',
+      },
+      client: {
+        name: 'Schwieriger Kunde',
+        quote: '„Da kommt gleich jemand vorbei. Nicht ganz einfach. Sie machen das schon.“',
+        task: (t: number, n: number) => 'Besiege den goldenen Gegner in ' + t + ' Sekunden.',
       },
     },
   },

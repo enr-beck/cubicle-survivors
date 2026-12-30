@@ -3,7 +3,7 @@
                             [--day 0-4] [--stress 0-10] [--character hero|intern|...] [--weapons all|start]
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon]
-                            [--leave pen,bell,mop]
+                            [--leave pen,bell,mop] [--requests mixed|accept|decline|rush|...]
                             [--boss turns|first|second|appraisal|...]
                             [--file src/main.ts] [--processes 2] [--output text|json]
    --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.ts.
@@ -14,6 +14,8 @@
    --variant rebuilds the starting weapon of the character in the workshop, see VARIANTS in src/data/weapons.ts.
    --tier strengthens the starting weapon of the character, see TIERS in src/data/materials.ts.
    --leave leaves weapons at home, see PACKING in src/data/weapons.ts.
+   --requests is what the bot says when the boss calls. With the name of a request, the boss calls about nothing else
+   and the bot accepts. Its share of requests managed is at the end of the output.
    --processes is how many runs are played at the same time, by default half as many as there are processor cores.
    --output json only prints floor, stress, runs and wins, for the nightly report in tests/difficulty.ts.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
@@ -22,9 +24,11 @@
 import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
+import type { Played, Requests } from './bot.ts';
 import load from './environment.ts';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.ts';
 import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.ts';
+import { REQUESTS } from '../src/data/requests.ts';
 import { TIERS } from '../src/data/materials.ts';
 import { PACKING, VARIANTS, WEAP } from '../src/data/weapons.ts';
 import { GOALS, STAKES } from '../src/data/goals.ts';
@@ -39,6 +43,7 @@ interface Result {
   beaten?: number;
   upgrades: Partial<Record<UpgradeId, number>>;
   material: number;
+  requested: Played['requested'];
 }
 
 const DEFAULTS = {
@@ -54,6 +59,7 @@ const DEFAULTS = {
   variant: 'none',
   tier: '0',
   leave: 'none',
+  requests: 'mixed',
   boss: 'turns',
   mode: 'day',
   file: path.join(import.meta.dirname, '..', 'src', 'main.ts'),
@@ -74,6 +80,7 @@ const ALLOWED: Partial<Record<keyof Options, string[]>> = {
   boss: ['turns', 'first', 'second', ...SECOND],
   mode: ['day', 'marathon'],
   output: ['text', 'json'],
+  requests: ['mixed', 'accept', 'decline', ...Object.keys(REQUESTS)],
 };
 
 /* Turns "cushion:5,veto:3" into the levels for the save */
@@ -153,13 +160,16 @@ async function runPart(o: Options) {
     test.S.leftAtHome = parseLeave(o.leave);
     test.S.materials = {};
     test.S.tiers = { [CHARACTERS[o.character as CharacterId].w]: +o.tier };
-    const { won, seconds, goal, beaten } =
-      o.mode === 'marathon' ? playDay(o.bot === 'smart', 1800, true) : playDay(o.bot === 'smart');
+    const { won, seconds, goal, beaten, requested } =
+      o.mode === 'marathon'
+        ? playDay(o.bot === 'smart', 1800, true)
+        : playDay(o.bot === 'smart', undefined, false, null, o.requests as Requests);
     results.push({
       won,
       seconds,
       goal,
       beaten,
+      requested,
       upgrades: { ...test.S.upgrades },
       material: Object.values(test.S.materials).reduce((sum, n) => sum + n, 0),
     });
@@ -199,7 +209,7 @@ async function distribute(o: Options) {
     return;
   }
   console.log(
-    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}, tier ${o.tier}, left at home ${o.leave}, boss ${o.boss}`,
+    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}, tier ${o.tier}, left at home ${o.leave}, boss ${o.boss}, requests ${o.requests}`,
   );
   console.log(
     `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,
@@ -207,6 +217,18 @@ async function distribute(o: Options) {
   if (o.mode === 'day')
     console.log(
       `Material per run: ${(all.reduce((sum, e) => sum + e.material, 0) / n).toFixed(1)}`,
+    );
+  const requested = all.flatMap((e) => e.requested);
+  if (requested.length)
+    console.log(
+      'Requests managed: ' +
+        Object.keys(REQUESTS)
+          .map((k) => {
+            const list = requested.filter((q) => q.k === k);
+            return list.length && `${k} ${list.filter((q) => q.done).length} of ${list.length}`;
+          })
+          .filter(Boolean)
+          .join(', '),
     );
   if (o.mode === 'marathon') {
     const beaten = all.map((e) => e.beaten!),

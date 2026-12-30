@@ -402,6 +402,33 @@
       <aside class="equipment" data-label="bonuses"></aside>
     </div>
 
+    <div class="over" id="call" hidden>
+      <div class="card">
+        <div class="caller">
+          <img id="callPicture" alt="" />
+          <div>
+            <p data-text="callFrom"></p>
+            <h2 id="callName"></h2>
+          </div>
+        </div>
+        <p id="callQuote"></p>
+        <dl>
+          <div>
+            <dt data-text="callTask"></dt>
+            <dd id="callTask"></dd>
+          </div>
+          <div>
+            <dt data-text="callReward"></dt>
+            <dd id="callReward"></dd>
+          </div>
+        </dl>
+        <div id="answers">
+          <button class="go" id="accept" data-text="accept"></button
+          ><button class="alt" id="refuse" data-text="decline"></button>
+        </div>
+      </div>
+    </div>
+
     <div class="over" id="pause" hidden>
       <div class="card">
         <h2 data-text="pauseTitle"></h2>

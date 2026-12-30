@@ -7,11 +7,11 @@ import { dailyPoints } from '../game/points.js';
 import { dailyShift, shiftDate } from '../game/shift.ts';
 import { PAYOUT } from '../data/goals.ts';
 import { WEAP } from '../data/weapons.ts';
-import { MARATHON, PLACES, DAY_TYPES, REGULAR_DAYS, STRESS_PAY } from '../data/days.ts';
+import { PLACES, DAY_TYPES, REGULAR_DAYS } from '../data/days.ts';
 import { CHARACTERS, FIRST_TEAM } from '../data/career.ts';
 import { dayFrom, stored, save, S } from '../save.ts';
 import { sfx } from '../sound.ts';
-import { payFactor, unusedPay, shop, game } from '../state.ts';
+import { payRate, unusedPay, shop, game } from '../state.ts';
 import { earn } from '../game/messages.ts';
 import { checkEnd, checkWin } from '../game/milestones.ts';
 import { settleGoal } from '../game/goals.ts';
@@ -39,12 +39,7 @@ export const showBest = () => {
 /* Total pay of the run, what has already been paid out is deducted, so that overtime does not count twice */
 const wage = () =>
   Math.round(
-    (game.T / 6 + game.kills / 40 + game.bonus + (game.won ? 150 : 0)) *
-      game.day.money *
-      /* in the marathon you visit every floor, so it has a factor of its own */
-      (game.marathon ? MARATHON.money : PLACES[game.place].money) *
-      (1 + STRESS_PAY * game.stress) *
-      payFactor() +
+    (game.T / 6 + game.kills / 40 + game.bonus + game.tips + (game.won ? 150 : 0)) * payRate() +
       game.saved,
   );
 

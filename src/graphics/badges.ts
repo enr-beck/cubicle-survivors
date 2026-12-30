@@ -1304,7 +1304,15 @@ export const BADGES: Partial<Record<AchievementId, Paint>> = {
 };
 
 /* Pictures of events for their door sign, same size. The cake is in BADGES. */
-export const SIGNS: Partial<Record<EventId, Paint>> = {
+export const SIGNS: Partial<Record<EventId, Paint>> & Record<'call', Paint> = {
+  /* Phone with the receiver off, for the calls of the boss */
+  call: (c) => {
+    curl(c, '#c8322e', 'M-20-8Q-18-28-8-29H8Q18-28 20-8Z');
+    dot(c, 0, -17, 7, '#fbf6e9', true);
+    dot(c, 0, -17, 2.5, INK);
+    curl(c, '#dc3a35', 'M-25-34Q-25-48 0-48Q25-48 25-34L13-33Q13-39 0-39Q-13-39-13-33Z');
+    trace(c, 'M-27-20Q-31-26-28-32M27-20Q31-26 28-32', INK, 2.5);
+  },
   /* Ringing alarm bell */
   fire: (c) => {
     trace(c, 'M-22-39Q-27-28-22-17M22-39Q27-28 22-17', '#d93833', 3);

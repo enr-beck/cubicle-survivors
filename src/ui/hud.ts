@@ -2,7 +2,7 @@
 import { $, max, min, clamp, clock, duration } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { GOALS } from '../data/goals.ts';
-import { game } from '../state.ts';
+import { demand, game } from '../state.ts';
 import { rollPause } from '../game/roll.ts';
 import { rollingChair } from '../game/looks.ts';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.ts';
@@ -65,7 +65,7 @@ function rollButton() {
     icon(rollingChair()),
     (v) => (($('roll').firstElementChild as HTMLImageElement).src = v),
   );
-  set('u', Math.ceil((game.p.rollWait / rollPause()) * 100), (v) => {
+  set('u', demand('noRoll') ? 100 : Math.ceil((game.p.rollWait / rollPause()) * 100), (v) => {
     $('roll').style.setProperty('--left', v + '%');
     $('roll').className = v ? 'loading' : '';
   });
@@ -92,7 +92,7 @@ function badge() {
   });
 }
 
-/* Door sign of the boss, or of an event. What is in brackets in a name goes behind it in small type. */
+/* Door sign of the boss, of a request or of an event. What is in brackets in a name goes behind it in small type. */
 function sign(title: string) {
   const box = $('boss');
   box.hidden = !title;
@@ -104,7 +104,7 @@ function sign(title: string) {
   box.className = game.boss ? '' : 'event';
   (box.firstElementChild as HTMLImageElement).src = game.boss
     ? bossPortrait(game.boss.k)
-    : eventSign(game.ev ? game.ev.k : 'cake');
+    : eventSign(game.request ? 'call' : game.ev ? game.ev.k : 'cake');
 }
 
 export function hud() {
@@ -139,18 +139,27 @@ export function hud() {
     'b',
     game.boss
       ? texts.bosses[(game.boss.foot ? 'manager' : game.boss.k) as keyof typeof texts.bosses]
-      : game.ev
-        ? texts.events[game.ev.k].name
-        : game.cake
-          ? texts.events.cake.name
-          : '',
+      : game.request
+        ? game.request.status === 'running'
+          ? texts.requests.list[game.request.k].name
+          : texts.requests.call
+        : game.ev
+          ? texts.events[game.ev.k].name
+          : game.cake
+            ? texts.events.cake.name
+            : '',
     sign,
   );
-  if (game.boss || game.ev || game.cake)
+  if (game.boss || game.request || game.ev || game.cake)
     $('boss').querySelector('i')!.style.width =
       clamp(
-        (game.boss ? bossHealth(game.boss) : game.ev ? game.ev.t / game.ev.n : game.cake!.hp / 60) *
-          100,
+        (game.boss
+          ? bossHealth(game.boss)
+          : game.request
+            ? game.request.t / game.request.n
+            : game.ev
+              ? game.ev.t / game.ev.n
+              : game.cake!.hp / 60) * 100,
         0,
         100,
       ) + '%';

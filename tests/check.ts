@@ -25,6 +25,7 @@ import type {
   LookId,
   Player,
   Race,
+  RequestId,
   Shift,
   Variant,
   VariantId,
@@ -153,6 +154,7 @@ const { HIGHLIGHT, KINDS, entryHtml, highlights, newer, parseChangelog } =
   await import('../src/changelog.ts');
 const {
   BASE,
+  demand,
   bossFactor,
   critChance,
   critDamage,
@@ -287,6 +289,8 @@ const { checkValues, progress } = await import('../src/game/milestones.ts');
 const { foesOf } = await import('../src/game/defeated.ts');
 const { foeName, foeText } = await import('../src/ui/foes.ts');
 const { ROUND_LIMIT, MIN_TIME } = await import('../src/data/statistics.ts');
+const { CALLS, REQUESTS, REWARD, RINGING } = await import('../src/data/requests.ts');
+const { requestPay } = await import('../src/game/request-texts.ts');
 const { goalLimit, goalText } = await import('../src/game/goals.ts');
 const { earned: earnedText } = await import('../src/game/messages.ts');
 const { PAINT_MEMENTO } = await import('../src/graphics/mementos.ts');
@@ -346,7 +350,7 @@ const fight = (k: FoeId, place = 'server') => {
   Object.assign(test.S, { character: 'hero', day: 0, place, upgrades: {} });
   test.bot(null);
   test.reset();
-  Object.assign(game, { hour: 0, spawnT: 1e6, rushT: 1e6, evT: 1e6 });
+  Object.assign(game, { hour: 0, spawnT: 1e6, rushT: 1e6, evT: 1e6, calls: [] });
   const { p } = game;
   p.hp = p.mh = 1e6;
   p.w = {};
@@ -367,6 +371,7 @@ const startAs = (character: CharacterId, options?: Partial<Career>, shift?: Shif
   Object.assign(test.S, options);
   test.reset(shift);
   game.spawnT = game.rushT = game.evT = 1e9;
+  game.calls = [];
   game.hour = 0;
   return game.p;
 };
@@ -404,6 +409,17 @@ const mastery = () => ({
     return before - e.hp;
   },
 });
+
+/* The boss is on the phone about this, waiting for an answer. Nothing else happens. */
+const callAbout = (k: RequestId) => {
+  const p = startIdle();
+  p.mh = 100;
+  p.hp = 50;
+  game.calls = [{ k, t: 0, last: 100 }];
+  for (let i = 0; i < 30 * (RINGING + 1) && test.s.state === 'play'; i++) step();
+  assert.strictEqual(test.s.state, 'call');
+  return p;
+};
 
 const CHECKS = {
   'Save: a stored save is loaded unchanged'() {
@@ -4697,8 +4713,166 @@ const CHECKS = {
     const canvas = document.createElement('canvas').getContext('2d');
     for (const k of Object.keys(texts.events))
       ((SIGNS[k] || BADGES[k as 'cake']) as Drawing)(canvas);
+    (SIGNS.call as Drawing)(canvas);
     assert.deepStrictEqual(Object.keys(GOAL_ICONS), Object.keys(GOALS));
     for (const k of Object.keys(GOAL_ICONS)) assert(ART[GOAL_ICONS[k]], k);
+  },
+  'Requests: the phone rings three times, never about the same, and always early enough before the next boss'() {
+    const longest = RINGING + Math.max(...Object.values(REQUESTS).map((o) => o.t)),
+      bosses = Object.keys(DAYS.BOSSES).map((m) => +m * 60);
+    for (const { from, to, last } of CALLS) {
+      assert(from < to && to <= last);
+      const next = bosses.find((t) => t > from)!;
+      assert(last + longest <= next, `${last} is too close to ${next}`);
+    }
+    test.reset();
+    assert.strictEqual(game.calls.length, CALLS.length);
+    assert.strictEqual(new Set(game.calls.map((o) => o.k)).size, CALLS.length);
+    test.reset(null, true);
+    assert.deepStrictEqual(game.calls, [], 'not in the marathon');
+  },
+  'Requests: in the daily shift they depend only on the date'() {
+    const callsOn = (t: number) => {
+      test.reset(day(2026, 12, t));
+      return JSON.stringify(game.calls);
+    };
+    assert.strictEqual(callsOn(27), callsOn(27));
+    const days = new Set(Array.from({ length: 20 }, (_, i) => callsOn(i + 1)));
+    assert.strictEqual(days.size, 20);
+  },
+  'Requests: the boss waits while another boss is around, and gives up when it gets too late'() {
+    const p = startIdle();
+    game.calls = [{ k: 'rush', t: 10, last: 40 }];
+    game.T = 20;
+    game.boss = spawn('printer', 900, 0);
+    Object.assign(game.boss, { v: 0, act: 1e9 });
+    p.inv = 1e9;
+    step();
+    assert.strictEqual(game.request, null);
+    game.foes = [];
+    game.boss = null;
+    step();
+    assert.strictEqual(game.request!.status, 'ringing');
+    game.request = null;
+    game.calls = [{ k: 'rush', t: 10, last: 15 }];
+    step();
+    assert.deepStrictEqual([game.request, game.calls], [null, []]);
+  },
+  'Requests: refusing changes nothing, not even the pay'() {
+    const p = callAbout('austerity');
+    const before = [p.hp, game.rolls, game.vetoes, game.tips];
+    test.reply(false);
+    assert.strictEqual(test.s.state, 'play');
+    assert.deepStrictEqual([p.hp, game.rolls, game.vetoes, game.tips], before);
+    assert.strictEqual(game.request, null);
+    for (const k of ['crowd', 'speed', 'load', 'noRoll', 'dm'] as const)
+      assert.strictEqual(demand(k), undefined);
+  },
+  'Requests: every reward arrives, and only at the end'() {
+    for (const k of Object.keys(REQUESTS)) {
+      const p = callAbout(k);
+      p.hp = 1;
+      p.inv = 1e9;
+      const { rolls, vetoes } = game,
+        { t, elite, reward } = REQUESTS[k],
+        rewards = () => ({
+          note: test.s.state === 'level',
+          lunch: p.hp === p.mh,
+          pay: game.tips === REWARD.pay,
+          shuffles: game.rolls === rolls + REWARD.rolls && game.vetoes === vetoes + REWARD.vetoes,
+        });
+      test.reply(true);
+      run(t - 1);
+      const open = { note: false, lunch: false, pay: false, shuffles: false };
+      assert.deepStrictEqual(rewards(), open, k + ' too early');
+      if (elite) game.request!.foe!.dead = 1;
+      for (let i = 0; i < 40 && game.request; i++) step();
+      assert.deepStrictEqual(rewards(), { ...open, [reward]: true }, k);
+      if (reward === 'note') test.decline();
+      assert.strictEqual(test.s.state, 'play');
+    }
+  },
+  'Requests: the reward in pay is worth what the boss promised'() {
+    const payFor = (tips: number) => {
+      startAs('hero', { place: 'canteen', day: 1, money: 0, goal: null });
+      game.tips = tips;
+      const promised = requestPay();
+      test.finish(false);
+      return [test.S.money, promised] as const;
+    };
+    const [without] = payFor(0),
+      [paid, promised] = payFor(REWARD.pay);
+    assert(promised > REWARD.pay);
+    assert(Math.abs(paid - without - promised) <= 1);
+  },
+  'Requests: zero defects hurts twice as much and ends with the first hit'() {
+    const loss = (accept: boolean) => {
+      const p = callAbout('spotless');
+      p.hp = p.mh = 1000;
+      test.reply(accept);
+      p.inv = 0;
+      hurt(10);
+      return 1000 - p.hp;
+    };
+    const usual = loss(false);
+    assert(Math.abs(loss(true) - usual * REQUESTS.spotless.dm!) < 0.01);
+    step();
+    assert.deepStrictEqual([game.request, test.s.state], [null, 'play'], 'no reward');
+  },
+  'Requests: the difficult client has to be defeated in time'() {
+    const p = callAbout('client');
+    p.inv = 1e9;
+    test.reply(true);
+    const { foe } = game.request!;
+    assert(foe!.elite && !foe!.f.boss);
+    foe!.v = 0;
+    run(REQUESTS.client.t + 0.1);
+    assert.deepStrictEqual([game.request, test.s.state], [null, 'play'], 'no reward');
+    assert(!foe!.dead, 'it stays');
+  },
+  'Requests: no dodge roll, slower weapons, faster and more enemies while they run'() {
+    callAbout('sitting');
+    test.reply(true);
+    test.roll();
+    step();
+    assert.strictEqual(game.p.rolled, 0);
+    game.request = null;
+    test.roll();
+    step();
+    assert.strictEqual(game.p.rolled, 1);
+
+    const loaded = (accept: boolean) => {
+      const p = callAbout('austerity');
+      test.reply(accept);
+      p.w = { stapler: 1 };
+      p.cd.stapler = 10;
+      run(1);
+      return 10 - p.cd.stapler;
+    };
+    assert(Math.abs(loaded(true) - loaded(false) * REQUESTS.austerity.load!) < 0.01);
+
+    const way = (accept: boolean) => {
+      const p = callAbout('hurry');
+      p.inv = 1e9;
+      test.reply(accept);
+      const e = Object.assign(spawn('note', 400, 0), { v: 60, t: 0, side: 1 });
+      run(1);
+      return 400 - Math.hypot(e.x - p.x, e.y - p.y);
+    };
+    assert(way(true) > way(false) * 1.15);
+
+    const crowd = (accept: boolean) => {
+      const p = callAbout('rush');
+      p.inv = 1e9;
+      test.reply(accept);
+      game.spawnT = 0;
+      for (let i = 0; i < 30 * 40; i++) {
+        game.T = 50;
+        test.update(1 / 30);
+      }
+      return game.foes.length;
+    };
+    assert(crowd(true) > crowd(false) * 1.6);
   },
   'Outfits and floor coverings: paid once, then freely selectable, floor coverings per floor'() {
     const { S } = test;

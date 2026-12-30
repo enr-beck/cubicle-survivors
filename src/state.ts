@@ -1,7 +1,8 @@
 /* State of the current run and values calculated from it. */
 import { random, ceil, min } from './util.ts';
-import { DAY_TYPES, STRESS, STRESS_RISE } from './data/days.ts';
+import { DAY_TYPES, MARATHON, PLACES, STRESS, STRESS_PAY, STRESS_RISE } from './data/days.ts';
 import { CHARACTERS, SLOTS, UPGRADES, LOW_HEALTH, EXTRA_CARD, UNUSED_PAY } from './data/career.ts';
+import { REQUESTS } from './data/requests.ts';
 import { EXTRAS, PASS, GEAR_TOP } from './data/weapons.ts';
 import { upgradeLevel } from './save.ts';
 import type {
@@ -11,6 +12,7 @@ import type {
   Game,
   GearField,
   GearId,
+  RequestValues,
   StressLevel,
   UpgradeId,
   WeaponId,
@@ -152,6 +154,11 @@ export const game: Game = {
   collected: {},
   evT: 70,
   bag: [],
+  /* When the boss still calls today and what about, the request that is ringing or running, and the base value of what
+     it has brought in pay, see src/game/requests.ts */
+  calls: [],
+  request: null,
+  tips: 0,
   bonus: 0,
   paid: 0,
   /* pay for unused reshuffles and dismissals, fixed at the win */
@@ -261,6 +268,7 @@ export function clearRoom() {
     'ev',
     'cake',
     'find',
+    'request',
     'companion',
   ] as const)
     game[k] = null;
@@ -309,6 +317,10 @@ export const stressFactor = (field: keyof typeof STRESS_RISE, level = game.stres
 export const stressValue = <K extends keyof StressLevel>(field: K) =>
   STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
 
+/* What the running request of the boss changes, undefined if there is none or it changes something else */
+export const demand = <K extends keyof RequestValues>(field: K) =>
+  game.request?.status === 'running' ? REQUESTS[game.request.k][field] : undefined;
+
 /* Current values from character, shop, gear and small bonuses. All of them are also in the sidebar, see src/ui/equipment.ts */
 /* Values without any bonus: speed, healing per second, pickup range, seconds without damage after a hit
    chance of a critical hit and its damage in percent, health for reaching a level */
@@ -339,6 +351,13 @@ export const mulC = () =>
 export const speedFactor = () => gearFactor('v') * (1 + extra('shortcut') / 100);
 export const armorFactor = () => gearFactor('armor');
 export const payFactor = () => (game.character.pay || 1) * (1 + fromShop('raise') / 100);
+/* Factor for everything a run pays */
+export const payRate = () =>
+  game.day.money *
+  /* in the marathon you visit every floor, so it has a factor of its own */
+  (game.marathon ? MARATHON.money : PLACES[game.place].money) *
+  (1 + STRESS_PAY * game.stress) *
+  payFactor();
 export const extraRolls = () => fromShop('council') + (game.character.rolls || 0);
 export const durationFactor = () => gearFactor('duration') * (1 + fromShop('extension') / 100);
 /* additional shots per burst, 0 for other weapons */
