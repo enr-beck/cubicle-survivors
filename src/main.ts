@@ -14,6 +14,7 @@ import { event } from './game/events.ts';
 import { gearNextTo, goalLimit } from './game/goals.ts';
 import { update } from './game/update.ts';
 import { roll } from './game/roll.ts';
+import { useAbility } from './game/ability.ts';
 import { slowed } from './game/debris.ts';
 import { reset } from './game/run.ts';
 import { applyLanguage } from './ui/language.ts';
@@ -145,6 +146,8 @@ const testAccess = () => ({
       find: game.find,
       calls: game.calls,
       request: game.request,
+      past: game.past,
+      lounge: game.lounge,
       tapes: game.tapes,
       soup: game.soup,
       ladles: game.ladles,
@@ -193,6 +196,7 @@ const testAccess = () => ({
   },
   update,
   roll,
+  useAbility,
   choose: (i: number) => {
     game.lockT = 0;
     choose(i);

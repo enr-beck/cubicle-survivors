@@ -152,14 +152,21 @@ async function playRun({ seed, only: name }: Options) {
   try {
     setLanguage(language);
     Object.assign(test.S, structuredClone(save));
-    const result = playDay(smart, LONGEST, marathon, (step) => {
-      second = test.s.T;
-      if (test.s.state === 'level') checkTexts('cards');
-      if (test.s.state === 'call') checkTexts('callName', 'callQuote', 'callTask', 'callReward');
-      if (step % DRAW) return;
-      checkNumbers();
-      test.draw();
-    });
+    const result = playDay(
+      smart,
+      LONGEST,
+      marathon,
+      (step) => {
+        second = test.s.T;
+        if (test.s.state === 'level') checkTexts('cards');
+        if (test.s.state === 'call') checkTexts('callName', 'callQuote', 'callTask', 'callReward');
+        if (step % DRAW) return;
+        checkNumbers();
+        test.draw();
+      },
+      'mixed',
+      true,
+    );
     checkNumbers();
     checkTexts('eh', 'ep', 'es', 'bars');
     if (!result.ended) throw new Error(`The run does not end, stopped at ${result.seconds} s`);

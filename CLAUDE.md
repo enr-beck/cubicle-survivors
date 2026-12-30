@@ -43,6 +43,7 @@
 - `src/game/specials.ts`: effects of the highest tier, one per starting weapon, values in `SPECIALS` in `src/data/materials.ts`
 - `src/game/status.ts`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
 - `src/game/roll.ts`: dodge roll, values in `ROLL` in `src/data/days.ts`
+- `src/game/ability.ts`: special abilities, one per character on a button of its own, values in `src/data/abilities.ts`. Not every character has one yet, the others are in the backlog
 - `src/game/packing.ts`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.ts`
 - `src/game/stress.ts`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.ts`. `src/game/overload.ts`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
 - `src/game/milestones.ts`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.ts`

@@ -6,6 +6,7 @@ import { REQUESTS } from './data/requests.ts';
 import { EXTRAS, PASS, GEAR_TOP } from './data/weapons.ts';
 import { upgradeLevel } from './save.ts';
 import type {
+  AbilityId,
   Character,
   DayType,
   ExtraId,
@@ -61,6 +62,8 @@ export const game: Game = {
   wet: [],
   /* Desk bells, see src/game/bell.ts */
   bells: [],
+  lounge: null,
+  past: [],
   /* Vaccine of the jet injector, see src/game/syringe.ts */
   splashes: [],
   /* Cones of the flashlight, see src/game/flashlight.ts */
@@ -247,6 +250,7 @@ export function clearRoom() {
     'swings',
     'wet',
     'bells',
+    'past',
     'splashes',
     'beams',
     'bands',
@@ -270,6 +274,7 @@ export function clearRoom() {
     'find',
     'request',
     'companion',
+    'lounge',
   ] as const)
     game[k] = null;
 }
@@ -316,6 +321,9 @@ export const stressFactor = (field: keyof typeof STRESS_RISE, level = game.stres
 /* What a special stress level brings, undefined if the stress is too low for it */
 export const stressValue = <K extends keyof StressLevel>(field: K) =>
   STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
+
+/* Is the special ability of this character at work? See src/game/ability.ts */
+export const working = (k: AbilityId) => game.p.k === k && game.p.ability.left > 0;
 
 /* What the running request of the boss changes, undefined if there is none or it changes something else */
 export const demand = <K extends keyof RequestValues>(field: K) =>

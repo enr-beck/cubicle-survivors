@@ -28,6 +28,7 @@ function move(place: PlaceId) {
     y: 0,
     roll: null,
     rollStart: false,
+    ability: { ...game.p.ability, left: 0, start: false },
     door: null,
     slow: 0,
     clamped: 0,
