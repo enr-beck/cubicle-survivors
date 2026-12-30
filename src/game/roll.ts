@@ -18,12 +18,21 @@ export function roll() {
 /* Space bar and A confirm the selection in menus. Anyone who has just rolled must not pick something there by accident. */
 export const rolledJustNow = () => performance.now() - game.rollPress < 1000;
 
+/* Is a roll of the apprentice's special ability due? It does not cost the recharge time of the normal one. */
+const hop = () => {
+  const { p } = game;
+  if (p.roll || p.hops <= 0) return false;
+  p.hops--;
+  return true;
+};
+
 /* Rolls in the walking direction, when standing still in the last one. The direction is then fixed.
    Soup and slowing enemies have no effect during that time. Returns whether a roll is in progress. */
 export function updateRoll(ix: number, iy: number, dt: number) {
   const { p } = game;
   p.rollWait = max(0, p.rollWait - dt);
-  if (p.rollStart) {
+  const pressed = p.rollStart;
+  if (pressed || hop()) {
     const l = hypot(ix, iy);
     if (l > 0.12) {
       p.dx = ix / l;
@@ -34,7 +43,7 @@ export function updateRoll(ix: number, iy: number, dt: number) {
     p.tied = 0;
     p.hooked = null;
     p.roll = { x: p.dx, y: p.dy, t: ROLL.last };
-    p.rollWait = rollPause();
+    if (pressed) p.rollWait = rollPause();
     p.rolled++;
     /* slightly longer, so that the last time step still counts */
     p.inv = max(p.inv, ROLL.last + 0.05);

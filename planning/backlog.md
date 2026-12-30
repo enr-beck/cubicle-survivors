@@ -24,24 +24,6 @@ Seven floors are intended, each with a special feature of its own in the room. M
 ## More variety while playing
 Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They change how a run plays instead of adding more weapons, characters or bosses.
 
-- **Special ability per character:** Every character gets an ability of their own on a separate button, with a recharge time of about 45 seconds. The office clerk, barista, janitor, developer, receptionist and retiree have theirs, see [decisions](decisions.md#special-abilities). The others are ideas and have not been commissioned. Once everyone has one, all floors have to be measured again:
-
-  | Character | Ability | Effect |
-  |---|---|---|
-  | Intern | Can I join in? | attracts all paper clips on the map |
-  | Accountant | Cash audit | enemies nearby drop twice as much experience |
-  | IT colleague | Restart | all weapons are loaded at once, projectiles vanish |
-  | Department head | Delegating | enemies attack each other for 5 seconds |
-  | Apprentice | Out of here | three dodge rolls in a row |
-  | Gardener | Rank growth | vines hold all enemies nearby |
-  | Working student | Caffeine rush | 5 seconds of continuous fire |
-  | Project manager | Top priority | marks the strongest enemy, which takes far more damage |
-  | Building engineer | Air conditioning at full blast | freezes enemies nearby |
-  | Graphic designer | Eraser | clears a wide path in the walking direction |
-  | Cleaner | Caution, wet floor | wet floor on which enemies slide away |
-  | Company doctor | Sick leave | heals 30% and makes enemies nearby drowsy |
-  | Security guard | Bag check | dazzles all enemies in the picture |
-  | Sales rep | Sample case | a random other weapon for 10 seconds |
 - **Errands:** Small tasks appear on the map, such as taking a file to the copier within 40 seconds. They give a reason to move across the map on purpose.
 - **Two players on one device:** One plays with the keyboard, the other with a controller. A good argument for Steam, but by far the most work.
 

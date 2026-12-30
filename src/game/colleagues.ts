@@ -79,7 +79,7 @@ export function watch(e: Foe, a: number, d: number, dt: number) {
 /* The swivel chair racer rolls back to take a run-up, which fixes the line, and then races along it. Whoever is confused
    or running from the fire alarm loses their momentum. heading is only for the drawing. Returns direction and speed. */
 export function race(e: Foe, a: number, v: number, d: number, dt: number): Course {
-  if (game.ev?.k === 'fire' || (e.confused || 0) > 0 || working('retiree')) {
+  if (game.ev?.k === 'fire' || (e.confused || 0) > 0 || working('retiree') || working('lead')) {
     e.windup = e.race = e.dizzy = 0;
     e.heading = undefined;
     return [a, v];
