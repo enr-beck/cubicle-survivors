@@ -184,7 +184,7 @@ const fr: Texts = {
     perLevel: (text) => 'Par niveau : ' + text,
     /* how often a small bonus was picked */
     times: (n) => n + '×',
-    eachTime: (text) => 'À chaque fois : ' + text,
+    eachTime: (text) => 'À chaque fois : ' + text,
   },
   messages: {
     find: (name) =>
