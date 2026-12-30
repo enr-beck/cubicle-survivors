@@ -41,6 +41,8 @@ import { appraisalAttack, coffeeAttack } from './office-bosses.ts';
 import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.ts';
 import { FADE, frozen } from './fan.ts';
 import { heard } from './bell.ts';
+import { waitingArea } from './ability.ts';
+import { ABILITIES } from '../data/abilities.ts';
 import { near, rim, spawn, hit, hurt, shoot, vigor } from './combat.ts';
 import { burst } from './debris.ts';
 import type { Block, Foe, Furniture, Gem } from '../types.ts';
@@ -227,6 +229,11 @@ export function brain(e: Foe, dt: number) {
     if (bell) {
       a = atan2(bell.y - e.y, bell.x - e.x);
       v = hypot(bell.x - e.x, bell.y - e.y) < e.r + 12 ? 0 : e.v;
+    }
+    const area = bell ? null : waitingArea(e);
+    if (area) {
+      a = atan2(area.y - e.y, area.x - e.x);
+      v = hypot(area.x - e.x, area.y - e.y) < e.r + ABILITIES.receptionist.seat ? 0 : e.v;
     }
   }
   if ((e.confused || 0) > 0 && !e.f.boss) {

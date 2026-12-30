@@ -30,6 +30,7 @@ import {
   pushFactor,
   hitPause,
   stressFactor,
+  working,
 } from '../state.ts';
 import { texts } from '../i18n.ts';
 import { say, earn } from './messages.ts';
@@ -432,7 +433,7 @@ function die(e: Foe) {
 }
 
 export function hurt(d: number) {
-  if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
+  if (game.p.inv > 0 || working('hero') || (game.won && game.state !== 'play')) return;
   if (game.marathon) d *= 1 + MARATHON.rise * game.marathon.beaten;
   d *=
     armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm') * (demand('dm') ?? 1);

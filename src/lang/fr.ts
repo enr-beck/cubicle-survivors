@@ -67,6 +67,9 @@ const fr: Texts = {
     dodge: 'Esquiver',
     dodgeHow: 'barre d’espace, A sur la manette ou le bouton en bas à droite',
     spaceKey: 'Espace',
+    ability: 'Capacité',
+    abilityHow:
+      'E, X sur la manette ou le bouton du haut à droite. Tous les personnages n’en ont pas encore une.',
     bestDay: 'Meilleure journée',
     today: 'Aujourd’hui',
     office: 'Service RH',
@@ -1624,6 +1627,36 @@ ${r.points} points, tentative ${r.attempt}`,
       text: 'Commence avec la seringue. Ça va piquer un petit peu.',
     },
     guard: { name: 'Vigile', text: 'Commence avec la lampe torche. Qui va là ?' },
+  },
+  /* Special abilities. n: seconds */
+  abilities: {
+    hero: {
+      name: 'Grève du zèle',
+      text: (n: string) =>
+        'Pendant ' + n + ' secondes, tu ne subis aucun dégât, mais tu marches plus lentement.',
+    },
+    barista: {
+      name: 'Tournée de café',
+      text: (n: string) =>
+        'Des flaques tout autour ébouillantent les ennemis et tu marches plus vite pendant ' +
+        n +
+        ' secondes.',
+    },
+    janitor: {
+      name: 'On ferme',
+      text: (n: string) =>
+        'Pendant ' +
+        n +
+        ' secondes, aucun nouvel ennemi n’entre et ceux qui sont proches restent immobiles.',
+    },
+    developer: {
+      name: 'Annuler',
+      text: (n: string) => 'Retour à l’endroit et à la vie d’il y a ' + n + ' secondes.',
+    },
+    receptionist: {
+      name: 'Prenez place',
+      text: (n: string) => 'Une salle d’attente attire les ennemis pendant ' + n + ' secondes.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {

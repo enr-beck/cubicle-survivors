@@ -1029,6 +1029,34 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 
 100 runs can be deceptive: the intern with +60% pickup range won 59 of 100, with +50% in 200 runs there was no sign of that. So confirm close results with fresh runs.
 
+## Special abilities
+Enrico picked the first five from nineteen suggestions by Claude (2026-12-30), the other fourteen are in the [backlog](backlog.md). Values are in `src/data/abilities.ts` and are assumptions by Claude.
+
+| Character | Ability | Effect | Recharge |
+|---|---|---|---|
+| Office clerk | Work to rule | 5 seconds without damage, 30% slower | 50 s |
+| Barista | Round of coffee | seven puddles all around, 4 seconds 30% faster | 40 s |
+| Janitor | Locking up | 6 seconds without new enemies, those nearby stand still | 60 s |
+| Developer | Undo | back to the place and health of 4 seconds ago | 45 s |
+| Receptionist | Please take a seat | a waiting area lures enemies for 6 seconds | 45 s |
+
+- **Controls:** E, X on a controller, a second round button above the dodge roll on touch screens. Without touch the button is at the bottom right and shows the key. Characters without an ability don't see it.
+- **Ready at the start of the run,** and the same for everyone in the daily shift, because no purchase changes anything about it.
+- **Bosses:** they only get slower when the janitor locks up, take half the damage from the round of coffee and ignore the waiting area. They still come while the doors are locked.
+- **Undo never makes health worse,** and a pale figure shows where it leads.
+- **The floors were not adjusted.** Fourteen characters have no ability yet and would only have it harder. That is why the bot leaves the ability alone by default and the targets apply without it. Once everyone has one, all floors have to be measured with `--ability on` and adjusted.
+- **Measured** in the open-plan office on a normal day without purchases, 40 runs each (standard error about 8 percentage points):
+
+  | Character | Without | With |
+  |---|---|---|
+  | Office clerk | 45.2% ([640 runs](#even-levels-measured)) | 20 of 40 |
+  | Barista | 8 of 40 | 15 of 40 |
+  | Janitor | 27 of 40 | 22 of 40 |
+  | Developer | 21 of 40 | 27 of 40 |
+  | Receptionist | 12 of 40 | 15 of 40 |
+
+  Without the office clerk that is 68 and 79 of 160 (43 and 49%), so a small advantage at most. No single difference is certain. People will probably choose better moments than the bot.
+
 ## Requests of the boss
 Enrico picked them from five suggestions (2026-12-30), the details are assumptions by Claude. Values are in `src/data/requests.ts`.
 

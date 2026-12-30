@@ -8213,6 +8213,45 @@ export const ART: Record<string, Figure> = {
       );
     },
   ],
+  rulebook: [
+    56,
+    56,
+    (c) => {
+      box(c, -18, -50, 36, 44, 4, '#3d6ea5');
+      box(c, -13, -11, 31, 7, 2, '#fff');
+      box(c, -10, -43, 22, 25, 3, '#ffd94a');
+      trace(c, 'M4-37q-2-3-5-1t1 5q5 2 3 5t-5 2M-3-23q2 3 5 1', INK, 2.6);
+    },
+  ],
+  padlock: [
+    56,
+    56,
+    (c) => {
+      trace(c, 'M-11-28v-8a11 11 0 0 1 22 0v8', INK, 11);
+      trace(c, 'M-11-28v-8a11 11 0 0 1 22 0v8', '#c9ced6', 5);
+      box(c, -19, -30, 38, 26, 5, '#ffb52e');
+      dot(c, 0, -20, 4, INK, false, 1);
+      box(c, -1.5, -19, 3, 9, 1, INK);
+    },
+  ],
+  undo: [
+    56,
+    56,
+    (c) => {
+      const way = 'M-8-38H6a13 13 0 0 1 0 26H-10';
+      trace(c, way, INK, 13);
+      trace(c, way, '#7fd4ff', 7);
+      poly(
+        c,
+        [
+          [-24, -38],
+          [-7, -52],
+          [-7, -24],
+        ],
+        '#7fd4ff',
+      );
+    },
+  ],
   veto: [
     56,
     56,

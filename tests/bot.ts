@@ -48,6 +48,7 @@ declare global {
     marathon?: boolean,
     watch?: ((step: number) => void) | null,
     requests?: Requests,
+    abilities?: boolean,
   ) => Played;
 }
 
@@ -229,7 +230,7 @@ declare global {
         }));
       }),
     );
-  function steering(caution: number) {
+  function steering(caution: number, abilities = false) {
     let memory: { x: number; y: number; t: number; until: number; angle: number } | null = null,
       dangerSince: number | null = null,
       swappedAt: number | null = null;
@@ -384,12 +385,28 @@ declare global {
       }
       return [Math.cos(best!), Math.sin(best!)];
     };
+    /* Uses the special ability of the character, if it has one. Like a human, only when it helps. */
+    const special = () => {
+      const { p, foes, past } = test.s;
+      if (!test.useAbility || p.ability.wait > 0) return;
+      const close = (r: number) =>
+        foes.filter((e) => !e.f.boss && Math.hypot(e.x - p.x, e.y - p.y) < r).length;
+      if (
+        p.k === 'developer'
+          ? past.length && past[0]!.hp - p.hp > p.mh * 0.3
+          : p.k === 'hero'
+            ? close(70) >= 4 || (p.hp < p.mh * 0.4 && close(120) >= 2)
+            : close(200) >= 10
+      )
+        test.useAbility();
+    };
     /* When the hacker swaps the controls, the bot, like a human, needs a moment to adapt. */
     const bot = (): Direction => {
       const { swap, T } = test.s,
         away = dodge(),
         [x, y] = away || walk();
       if (away) test.roll();
+      if (abilities) special();
       if (!(swap && swap.warn <= 0)) swappedAt = null;
       else swappedAt ??= T;
       return swappedAt !== null && T - swappedAt > 0.6 ? [-x, -y] : [x, y];
@@ -442,6 +459,7 @@ declare global {
      smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies.
      marathon: only bosses, see src/game/marathon.ts
      watch: called before every step, for tests/endurance.ts
+     abilities: whether it uses the special ability of the character
      requests: what it says when the boss calls, or the only request there is, which it then accepts */
   globalThis.playDay = (
     smart,
@@ -449,8 +467,9 @@ declare global {
     marathon = false,
     watch = null,
     requests = 'mixed',
+    abilities = false,
   ) => {
-    test.bot(steering(1.6));
+    test.bot(steering(1.6, abilities));
     test.reset(null, marathon);
     const events: string[] = [],
       requested: Played['requested'] = [];
