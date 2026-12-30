@@ -793,7 +793,7 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Tier II at stress 5:** End of quarter with all upgrades, stapler, open-plan office: 70 of 100 wins with tier II, 43 of 100 without. So fully developed saves need stress levels 6 to 8 (step 4 of phase 008).
 - **Tier III:** 20 pieces of both materials and 3 golden stamps. Same damage and pauses as tier II, because that one is already strong, plus an effect of its own per weapon (`SPECIALS`). It lasts for all levels including the promotion and works with every variant.
 - **Strength of tier III:** Smart bot, normal day in the open-plan office, no purchases, originals from the workshop, 100 runs each on 2026-12-27, wins without a tier and with tier III: hole punch 34 and 51, spilled coffee 33 and 52, office chair 52 and 72, laser 44 and 58, rubber band 36 and 59. With the stapler 56 (68 of 160 without), with the mugs 47 (32 without). The standard error of a difference is about 7 percentage points. The mass email first had a second wave after every third one and won 63 instead of 34, with every fifth one 59. So most of it comes from the damage and pauses of tier II, not from the effect. Potted plant 38 and 60, foam blaster 47 and 68, briefcase 46 and 54, sticky notes 52 and 74, fan 39 and 56.
-- **Needed by floor:** The first floor's material is needed most and the last floor's least over all weapons (Enrico, 2026-12-27): 315, 295, 265, 195, 160, 150 and 140 pieces with 19 weapons from the open-plan office to the car park. The prices are the same for every weapon, only the materials of the weapons are chosen for it (`TIER_MATERIALS`). `tests/check.ts` reports a new weapon that breaks the order.
+- **Needed by floor:** The first floor's material is needed most and the last floor's least over all weapons (Enrico, 2026-12-27): 315, 295, 265, 240, 195, 150 and 140 pieces with 20 weapons from the open-plan office to the car park. The prices are the same for every weapon, only the materials of the weapons are chosen for it (`TIER_MATERIALS`). `tests/check.ts` reports a new weapon that breaks the order.
 - **Achievements:** six for materials and tiers (idea by Enrico, 2026-12-27, names, conditions and rewards are suggestions by Claude): first find spot €100, material from every floor €400, first golden stamp €300, first tier I €100, first tier III €500, all weapons at tier III €1,000. Used up materials stay in the save with 0, so they still count for "Stocktaking".
 
 ## Floors
@@ -977,6 +977,20 @@ Measured on 2026-12-27 with the smart bot in the open-plan office on the normal 
 - **Executive floor:** the office clerk won 36 of 100 with 19 weapons, compared with 34% with 17. More weapons no longer make this floor harder.
 - **Not measured:** tier III of both weapons, the other floors, and all floors with the appraisal and the giant moth. No floor was adjusted, all of them will be in a separate step.
 
+## Typewriter
+Weapon and character number twenty, suggested by Claude and commissioned by Enrico on 2026-12-30. Set by the commission: the typewriter with its bell and carriage, the teleprinter with the paper strip, a slower character with more experience, and enemies walking backwards for five seconds. All numbers, the unlocking, the gear, the variants and the status effect were chosen by Claude. The constants are in `TYPE` in `src/data/weapons.ts`.
+
+- **Typewriter:** stands on the floor and types at the nearest enemies, one letter at a time. After 14 letters the bell rings, and the carriage shoves everyone around it away. Then the machine moves to the player, also when they are too far away or nobody is within reach.
+- **Teleprinter:** never pauses, and lays a strip of paper around itself that slows down everyone on it.
+- **Correction Fluid:** 16% more damage per level to enemies below half of their health, the counterpart to the Security Camera.
+- **Unlocking:** the first golden stamp brings the typewriter instead of €300. It takes a win at stress 3 or higher, so it comes late and adds no weapon to the first wins. The retiree joins after a day survived with the promoted weapon, like most others.
+- **Retiree:** 15% slower, 25% more experience.
+- **The good old days:** bosses are not affected, attacks being prepared are cancelled.
+- **Highest tier:** in every third line each letter flies twice.
+- **Daily shift:** one more character changes who is on duty on which day.
+
+The measurements are still running and follow in this pull request.
+
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.ts`.
 
@@ -988,7 +1002,7 @@ Suggested by Claude together with the sticky notes, commissioned by Enrico on 20
 | Dazzled | Flashlight, 0.6 seconds | 55% speed, attacks don't get closer | Coffee Mugs |
 | Wet | Mop and wet floor of the Floor Polisher, 2.5 seconds | slides twice as far when pushed | Fan |
 | Stunned | Desk Bell when it bursts, 0.5 seconds | stands still and hurts nobody | Briefcase |
-| Marked | Graphics Pen, 2 seconds | 15 percentage points more critical hits | Foam Blaster |
+| Marked | Graphics Pen, 2 seconds | 15 percentage points more critical hits | Foam Blaster, Typewriter |
 | Drowsy | Syringe and its vaccine, 3 seconds | deals 30% less damage to the player | Rubber Duck |
 
 - **Same bonus for every pair:** easy to remember. Several statuses at once do not add up, no weapon benefits from more than one.
@@ -1016,7 +1030,7 @@ The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after,
 ## Characters
 - **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.ts`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
 - **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
-- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the eleven others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
+- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
 - **Order in the HR office** (Enrico, 2026-12-27): roughly as their starting weapons are unlocked, floor by floor, in the cards and in the statistics. It is `TEAM` in `src/data/career.ts`, a new character has to be put in there. The order of `CHARACTERS` stays the one in which they were added, because it decides who is on duty in the daily shift.
 - **Progress on the cards** (Enrico, 2026-12-29): highest stress level won, different workdays survived and tier of the starting weapon, for every character that is unlocked. Only the weapon tier belongs to the character anyway. Stress stays unlocked per floor and workdays for the whole save, otherwise every character would start from zero on all floors (suggested by Claude, not yet confirmed). `wins` in the save remembers it per character, because the statistics only keep the last 500 runs. The daily shift does not count, as for stress. The cards of the floors show the stress level unlocked there (Enrico, 2026-12-29).
 - **Bonuses and penalties:** The displayed values are calculated from `src/data/career.ts`, compared with the office clerk.
@@ -1054,7 +1068,7 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 100 runs can be deceptive: the intern with +60% pickup range won 59 of 100, with +50% in 200 runs there was no sign of that. So confirm close results with fresh runs.
 
 ## Special abilities
-Enrico picked the first five from nineteen suggestions by Claude (2026-12-30), the other fourteen are in the [backlog](backlog.md). Values are in `src/data/abilities.ts` and are assumptions by Claude.
+Enrico picked the first five from nineteen suggestions by Claude (2026-12-30), the other fourteen are in the [backlog](backlog.md). The sixth came with the [retiree](#typewriter). Values are in `src/data/abilities.ts` and are assumptions by Claude.
 
 | Character | Ability | Effect | Recharge |
 |---|---|---|---|
@@ -1063,10 +1077,11 @@ Enrico picked the first five from nineteen suggestions by Claude (2026-12-30), t
 | Janitor | Locking up | 6 seconds without new enemies, those nearby stand still | 60 s |
 | Developer | Undo | back to the place and health of 4 seconds ago | 45 s |
 | Receptionist | Please take a seat | a waiting area lures enemies for 6 seconds | 45 s |
+| Retiree | The good old days | all enemies walk backwards for 5 seconds | 55 s |
 
 - **Controls:** E, X on a controller, a second round button above the dodge roll on touch screens. Without touch the button is at the bottom right and shows the key. Characters without an ability don't see it.
 - **Ready at the start of the run,** and the same for everyone in the daily shift, because no purchase changes anything about it.
-- **Bosses:** they only get slower when the janitor locks up, take half the damage from the round of coffee and ignore the waiting area. They still come while the doors are locked.
+- **Bosses:** they only get slower when the janitor locks up, take half the damage from the round of coffee and ignore the waiting area and the good old days. They still come while the doors are locked.
 - **Undo never makes health worse,** and a pale figure shows where it leads.
 - **The floors were not adjusted.** Fourteen characters have no ability yet and would only have it harder. That is why the bot leaves the ability alone by default and the targets apply without it. Once everyone has one, all floors have to be measured with `--ability on` and adjusted.
 - **Measured** in the open-plan office on a normal day without purchases, 40 runs each (standard error about 8 percentage points):

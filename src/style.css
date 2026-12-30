@@ -1614,6 +1614,7 @@ dd {
   background: rgba(255, 255, 255, 0.12);
 }
 .stat strong {
+  flex: none;
   font-weight: 700;
   white-space: nowrap;
 }

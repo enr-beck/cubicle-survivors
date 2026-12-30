@@ -528,10 +528,10 @@ const variants = {
     longtorch: { c: '#d0584a', times: { reach: 1.35, width: 0.6, dmg: 1.35 } },
   },
   typewriter: {
-    portable: { c: '#5fb573', times: { cd: 0.55, dmg: 0.6, reach: 0.8 }, size: 0.8 },
+    portable: { c: '#5fb573', times: { cd: 0.55, dmg: 0.56, reach: 0.8 }, size: 0.8 },
     golfball: {
       c: '#d0584a',
-      times: { dmg: 1.8, cd: 1.7, reach: 1.15 },
+      times: { dmg: 1.8, cd: 1.6, reach: 1.15 },
       plus: { pierce: 1 },
       size: 1.25,
     },
