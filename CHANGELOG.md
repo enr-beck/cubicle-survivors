@@ -4,6 +4,19 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.185] - 2026-12-30 21:20 UTC - The retiree and the typewriter
+<!-- highlight -->
+<!-- pictures: character retiree, icon typewriter -->
+
+### Added
+- The retiree is the twentieth character: 15% slower than the others, but with 25% more experience. Their typewriter stands on the floor and shoots letters at nearby enemies by itself, and at the end of each line the carriage shoves everyone around it away. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+- Promoted, the typewriter becomes the teleprinter. It never pauses and spits out a long strip of paper that slows enemies down. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+- The retiree's special ability is “The good old days”: all enemies except bosses walk backwards for 5 seconds. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+- New gear: Correction Fluid deals more damage to enemies below half health. In the workshop there are two variants, the Portable Typewriter and the Golf Ball Typewriter. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+
+### Changed
+- The first golden stamp now brings the typewriter instead of €300. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+
 ## [0.1.184] - 2026-12-30 21:04 UTC - Link to the website deployment in CI
 
 ### Changed

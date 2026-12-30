@@ -37,6 +37,7 @@
 - `src/game/companion.ts`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.ts`
 - `src/game/mop.ts`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.ts`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.ts`
 - `src/game/syringe.ts`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.ts`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.ts`
+- `src/game/typewriter.ts`: typewriters that shoot letters and the paper strip of the teleprinter, values in `TYPE` in `src/data/weapons.ts`
 - `src/game/variants.ts`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.ts`. During a run, read the values of a weapon only through `weaponLevel`
 - `src/game/materials.ts`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.ts`
 - `src/game/tiers.ts`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.ts`. Pauses that are the same at every level are read through `weaponPause`

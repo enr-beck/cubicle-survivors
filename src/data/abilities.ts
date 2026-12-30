@@ -24,6 +24,7 @@ export const ABILITIES = {
   janitor: { i: 'padlock', every: 60, last: 6, sound: 'block', reach: 260, slowBoss: 3 },
   developer: { i: 'undo', every: 45, last: 0, sound: 'scan', back: 4, inv: 0.8 },
   receptionist: { i: 'armchair', every: 45, last: 6, sound: 'gong', reach: 650, seat: 60 },
+  retiree: { i: 'pocketwatch', every: 55, last: 5, sound: 'rewind' },
 } satisfies Partial<Record<CharacterId, Ability>>;
 
 /* undefined for characters without an ability */

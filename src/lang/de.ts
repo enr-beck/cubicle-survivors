@@ -360,6 +360,7 @@ const de = {
       syringe: 'Jeder sechste Schub ist eine Auffrischung: doppelter Schaden, vierfache Heilung.',
       flashlight:
         'Jeder achte Treffer ist Fernlicht: Es reicht viel weiter und macht doppelten Schaden.',
+      typewriter: 'Jede dritte Zeile hat einen Durchschlag: Jeder Buchstabe fliegt doppelt.',
     },
   },
   storage: {
@@ -461,6 +462,14 @@ const de = {
     longtorch: {
       name: 'Stabtaschenlampe',
       text: 'Schmaler Strahl, der weit reicht und kräftig brennt.',
+    },
+    portable: {
+      name: 'Reiseschreibmaschine',
+      text: 'Klein und leicht. Tippt fast doppelt so schnell, aber nur sanft.',
+    },
+    golfball: {
+      name: 'Kugelkopfmaschine',
+      text: 'Tippt langsam, aber jeder Buchstabe geht durch und sitzt.',
     },
   },
   /* Statistics about the runs played */
@@ -1380,6 +1389,8 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
   /* shown above the player during the attack */
   swap: { warn: 'Gleich verkehrt herum!', on: 'Steuerung vertauscht!' },
 
+  /* What the typewriter types, letter by letter */
+  typed: 'Mit freundlichen Grüßen',
   /* text: what the weapon does, evolvedText: the same when promoted. units: what there is more of per level, singular and plural */
   weapons: {
     stapler: {
@@ -1514,6 +1525,14 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Verbrennt und blendet Gegner in Laufrichtung. Geblendete sind langsamer und greifen seltener an.',
       evolvedText: 'Leuchtet nach vorn und nach hinten. Hier schleicht sich niemand mehr an.',
     },
+    typewriter: {
+      name: 'Schreibmaschine',
+      evolved: 'Fernschreiber',
+      units: ['Schreibmaschine', 'Schreibmaschinen'],
+      text: 'Steht da und schießt Buchstaben auf nahe Gegner. Am Ende der Zeile macht es Pling, und der Wagen stößt alles ringsum weg.',
+      evolvedText:
+        'Schreibt ohne Pause und spuckt einen langen Papierstreifen aus, der Gegner bremst.',
+    },
   },
   gear: {
     caffeine: { name: 'Koffeintabletten', text: 'Waffen laden 8 % schneller.' },
@@ -1571,6 +1590,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       name: 'Überwachungskamera',
       text: 'Alle Waffen machen 20 % mehr Schaden an unverletzten Gegnern.',
     },
+    correction: {
+      name: 'Korrekturflüssigkeit',
+      text: 'Alle Waffen machen 16 % mehr Schaden an Gegnern mit weniger als der Hälfte ihrer Leben.',
+    },
   },
 
   characters: {
@@ -1623,6 +1646,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       text: 'Startet mit der Spritze. Das piekst jetzt ein bisschen.',
     },
     guard: { name: 'Wachmann', text: 'Startet mit der Taschenlampe. Wer ist da?' },
+    retiree: {
+      name: 'Rentner',
+      text: 'Startet mit der Schreibmaschine. Seit drei Jahren in Rente und trotzdem jeden Tag da.',
+    },
   },
   /* Special abilities. n: seconds */
   abilities: {
@@ -1648,6 +1675,10 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     receptionist: {
       name: 'Bitte Platz nehmen',
       text: (n: string) => 'Ein Wartebereich lockt die Gegner ' + n + ' Sekunden lang zu sich.',
+    },
+    retiree: {
+      name: 'Früher war alles besser',
+      text: (n: string) => 'Alle Gegner außer Bossen laufen ' + n + ' Sekunden lang rückwärts.',
     },
   },
   /* Bonuses and penalties, the value already comes with its sign */
@@ -1684,6 +1715,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     width: (n: string) => n + ' % Breite des Lichtkegels',
     levelHeal: (n: string) => n + ' Heilung beim Levelaufstieg',
     fresh: (n: string) => n + ' % Schaden an Unverletzten',
+    wounded: (n: string) => n + ' % Schaden an Verletzten',
     vetoes: (n: string) => n + ' Mal streichen',
     roll: (n: string) => n + ' % Ladezeit der Ausweichrolle',
     weapons: (n: string) => n + ' Waffenplatz',
@@ -1736,6 +1768,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       push: 'Rückstoß',
       bossDmg: 'Schaden an Bossen',
       fresh: 'Schaden an Unverletzten',
+      wounded: 'Schaden an Verletzten',
       pierce: 'Extratreffer je Geschoss',
       blasterShots: 'Extraschüsse Blaster',
       shots: 'Extraschüsse Tacker, Gummi',

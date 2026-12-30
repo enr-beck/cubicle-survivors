@@ -24,7 +24,7 @@ Seven floors are intended, each with a special feature of its own in the room. M
 ## More variety while playing
 Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They change how a run plays instead of adding more weapons, characters or bosses.
 
-- **Special ability per character:** Every character gets an ability of their own on a separate button, with a recharge time of about 45 seconds. The office clerk, barista, janitor, developer and receptionist have theirs, see [decisions](decisions.md#special-abilities). The others are ideas and have not been commissioned. Once everyone has one, all floors have to be measured again:
+- **Special ability per character:** Every character gets an ability of their own on a separate button, with a recharge time of about 45 seconds. The office clerk, barista, janitor, developer, receptionist and retiree have theirs, see [decisions](decisions.md#special-abilities). The others are ideas and have not been commissioned. Once everyone has one, all floors have to be measured again:
 
   | Character | Ability | Effect |
   |---|---|---|
@@ -67,7 +67,7 @@ The start screen should show the chosen character with the picture that depends 
 ## Own drawings for weapon variants
 Suggestion by Claude that Enrico had added to the backlog on 2026-12-30. Not commissioned yet.
 
-The 38 [workshop variants](decisions.md#workshop) use the drawing of the original weapon. Most only get another colour (`c` in `VARIANTS`), some are also drawn larger or smaller. The Cactus is therefore a yellowish potted plant. Each variant would get a drawing of its own that shows what it is.
+The 40 [workshop variants](decisions.md#workshop) use the drawing of the original weapon. Most only get another colour (`c` in `VARIANTS`), some are also drawn larger or smaller. The Cactus is therefore a yellowish potted plant. Each variant would get a drawing of its own that shows what it is.
 
 - **Start with** the ones whose name promises a different object, for example Cactus, Ducklings and Cowbell. The others can follow step by step.
 - **Without any colour of their own during a run:** the staples of the stapler, the puddles of the coffee and the confetti of the hole punch. Their variants differ there only in size or flight, so they need a look of their own too.

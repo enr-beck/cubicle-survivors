@@ -57,7 +57,7 @@ const achievements = {
   /* materials and tiers, see src/game/materials.ts and src/game/tiers.ts */
   finder: { g: 100 },
   inventory: { g: 400 },
-  sealed: { g: 300 },
+  sealed: { w: 'typewriter' },
   upgraded: { g: 100 },
   masterpiece: { g: 250 },
   armoury: { g: 500 },
@@ -261,6 +261,14 @@ const characters = {
     crit: 5,
     unlock: 'win',
   },
+  retiree: {
+    c: '#cdc6b4',
+    w: 'typewriter',
+    hp: 100,
+    v: 0.85,
+    xp: 1.25,
+    unlock: 'win',
+  },
 } satisfies Record<string, Character>;
 export const CHARACTERS: Record<keyof typeof characters, Character> = characters;
 /* Order in the HR office: roughly when their starting weapons are unlocked, floor by floor */
@@ -279,6 +287,8 @@ export const TEAM: CharacterId[] = [
   /* after the first win */
   'student',
   'projectlead',
+  /* from stress 3 on, on any floor */
+  'retiree',
   /* server room */
   'developer',
   'technician',

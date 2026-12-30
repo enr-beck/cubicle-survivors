@@ -340,6 +340,7 @@ const en: Texts = {
       syringe: 'Every sixth throw is a booster: double damage, four times the healing.',
       flashlight:
         'Every eighth hit is the high beam: it reaches much further and deals double damage.',
+      typewriter: 'Every third line has a carbon copy: each letter flies twice.',
     },
   },
   storage: {
@@ -430,6 +431,14 @@ const en: Texts = {
     horsesyringe: { name: 'Horse Syringe', text: 'Rare, huge and goes through lots of enemies.' },
     headlamp: { name: 'Headlamp', text: 'Lights up a wide area right in front of you.' },
     longtorch: { name: 'Long Torch', text: 'A narrow beam that reaches far and burns brightly.' },
+    portable: {
+      name: 'Portable Typewriter',
+      text: 'Small and light. Types almost twice as fast, but only gently.',
+    },
+    golfball: {
+      name: 'Golf Ball Typewriter',
+      text: 'Types slowly, but every letter goes right through and hits home.',
+    },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1310,6 +1319,8 @@ ${r.points} points on attempt ${r.attempt}`,
   hackerTalk: "I'll take over …",
   swap: { warn: 'About to flip!', on: 'Controls swapped!' },
 
+  /* What the typewriter types, letter by letter */
+  typed: 'Yours sincerely',
   /* text: what the weapon does, evolvedText: the same when promoted. units: what there is more of per level, singular and plural */
   weapons: {
     stapler: {
@@ -1442,6 +1453,13 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Burns and dazzles enemies in the direction you walk. Dazzled ones are slower and attack less often.',
       evolvedText: 'Shines ahead and behind you. Nobody sneaks up on you any more.',
     },
+    typewriter: {
+      name: 'Typewriter',
+      evolved: 'Teleprinter',
+      units: ['typewriter', 'typewriters'],
+      text: 'Stands there and shoots letters at enemies nearby. At the end of the line it goes ding, and the carriage shoves everything around it away.',
+      evolvedText: 'Types without a break and spits out a long strip of paper that slows enemies.',
+    },
   },
   gear: {
     caffeine: { name: 'Caffeine Pills', text: 'Weapons recharge 8% faster.' },
@@ -1499,6 +1517,10 @@ ${r.points} points on attempt ${r.attempt}`,
       name: 'Security Camera',
       text: 'All weapons deal 20% more damage to unhurt enemies.',
     },
+    correction: {
+      name: 'Correction Fluid',
+      text: 'All weapons deal 16% more damage to enemies below half health.',
+    },
   },
 
   characters: {
@@ -1551,6 +1573,10 @@ ${r.points} points on attempt ${r.attempt}`,
       text: 'Starts with the syringe. This will only sting a little.',
     },
     guard: { name: 'Security guard', text: 'Starts with the flashlight. Who goes there?' },
+    retiree: {
+      name: 'Retiree',
+      text: 'Starts with the typewriter. Retired three years ago and still comes in every day.',
+    },
   },
   /* Special abilities. n: seconds */
   abilities: {
@@ -1575,6 +1601,10 @@ ${r.points} points on attempt ${r.attempt}`,
     receptionist: {
       name: 'Please take a seat',
       text: (n: string) => 'A waiting area lures the enemies for ' + n + ' seconds.',
+    },
+    retiree: {
+      name: 'The good old days',
+      text: (n: string) => 'All enemies except bosses walk backwards for ' + n + ' seconds.',
     },
   },
   /* Bonuses and penalties, the value already comes with its sign */
@@ -1611,6 +1641,7 @@ ${r.points} points on attempt ${r.attempt}`,
     width: (n) => n + '% cone width',
     levelHeal: (n) => n + ' healing per new level',
     fresh: (n) => n + '% damage to unhurt enemies',
+    wounded: (n) => n + '% damage to wounded enemies',
     roll: (n) => n + '% dodge roll recharge time',
     vetoes: (n) => n + (n === '+1' ? ' dismissal' : ' dismissals'),
     weapons: (n) => n + ' weapon slot',
@@ -1663,6 +1694,7 @@ ${r.points} points on attempt ${r.attempt}`,
       push: 'Knockback',
       bossDmg: 'Damage to bosses',
       fresh: 'Damage to unhurt enemies',
+      wounded: 'Damage to wounded foes',
       pierce: 'Extra hits per projectile',
       blasterShots: 'Extra blaster ammo',
       shots: 'Extra stapler, rubber ammo',

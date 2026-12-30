@@ -45,6 +45,7 @@ import { updateNotes } from './sticky.ts';
 import { hold, updateGusts } from './fan.ts';
 import { updateSwings } from './mop.ts';
 import { updateBells } from './bell.ts';
+import { updatePaper } from './typewriter.ts';
 import { inject, updateSplashes } from './syringe.ts';
 import { nthUse, scraps, special } from './specials.ts';
 import { brain } from './behavior.ts';
@@ -471,6 +472,7 @@ export function update(dt: number) {
   updateGusts(dt);
   updateSwings(dt);
   updateBells(dt);
+  updatePaper(dt);
   updateSplashes(dt);
   updateStatus(dt);
   for (const o of game.bands) {

@@ -15,7 +15,7 @@ import {
 } from '../data/foes.ts';
 import { ACHIEVEMENTS } from '../data/career.ts';
 import { MARATHON, PLACES, TRAINING, WEEK } from '../data/days.ts';
-import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.ts';
+import { STATUS, WEAK_POINT, WEAP, WOUNDED } from '../data/weapons.ts';
 import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.ts';
 import {
@@ -27,6 +27,7 @@ import {
   armorFactor,
   bossFactor,
   freshFactor,
+  woundedFactor,
   pushFactor,
   hitPause,
   stressFactor,
@@ -238,6 +239,7 @@ export function hit(e: Foe, d: number, src: string, kx = 0, ky = 0) {
   d *= mulD();
   if (e.f.boss && WEAP[src as WeaponId]) d *= bossFactor();
   if (e.hp >= e.mh && WEAP[src as WeaponId]) d *= freshFactor();
+  if (e.hp < e.mh * WOUNDED && WEAP[src as WeaponId]) d *= woundedFactor();
   /* The board protects every member who does not have the floor */
   if (e.guarded) d *= BOARD.guard;
   if ((e.tired || 0) > 0) d *= DOG.tired.dm;
