@@ -1085,6 +1085,46 @@ test('Phone in landscape: start screen and displays are readable and do not over
   }
 });
 
+test('Arrows at the edge never get behind the displays', async ({ page, server, press }) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  for (const size of [
+    page.viewportSize()!,
+    { width: 1600, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(size);
+    const covered = await page.evaluate(() => {
+      const { test } = window,
+        { s } = test,
+        hits: string[] = [];
+      s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
+      s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+      test.slots();
+      if (!test.cake) test.event('cake');
+      for (let a = 0; a < 360; a += 15) {
+        test.cake!.x = s.p.x + Math.cos((a / 180) * Math.PI) * 3000;
+        test.cake!.y = s.p.y + Math.sin((a / 180) * Math.PI) * 3000;
+        test.draw();
+        const arrow = test.arrows().find((o) => o.k === 'cake')!,
+          x = innerWidth / 2 + arrow.x,
+          y = innerHeight / 2 + arrow.y,
+          /* about half as big as the smallest arrow */
+          r = 14;
+        for (const id of ['badge', 'clock', 'btns', 'progress', 'boss', 'slots', 'roll']) {
+          const b = document.getElementById(id)!.getBoundingClientRect();
+          if (b.width && x > b.left - r && x < b.right + r && y > b.top - r && y < b.bottom + r)
+            hits.push(`${a} degrees: ${id}`);
+        }
+      }
+      return hits;
+    });
+    expect(covered, `${size.width}x${size.height}`).toEqual([]);
+  }
+});
+
 test('Call of the boss: the answer counts, and the request shows on the door sign until the reward', async ({
   page,
   server,

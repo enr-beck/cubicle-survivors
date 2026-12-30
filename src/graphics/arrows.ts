@@ -50,13 +50,35 @@ const seen = (o: Point) => {
   return abs(o.x - game.p.x) < a - 10 && abs(o.y - game.p.y) < b - 10;
 };
 
-/* Point at the edge in the direction of o, in pixels from the player in the middle */
+/* Displays that are visible right now, measured by src/ui/hud.ts. They lie above the picture and would cover arrows. */
+type Box = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>;
+let displays: Box[] = [];
+export const setDisplays = (boxes: Box[]) => {
+  displays = boxes;
+};
+/* However close a display comes, arrows stay this many pixels away from the player */
+const NEAREST = 40;
+
+/* How far an arrow in the direction a can go from the player before it gets behind a display */
+function wayTo(b: Box, a: number) {
+  const room = 36 * scale(),
+    dx = cos(a) || 1e-9,
+    dy = sin(a) || 1e-9,
+    x = [(b.left - room - W / 2) / dx, (b.right + room - W / 2) / dx] as const,
+    y = [(b.top - room - H / 2) / dy, (b.bottom + room - H / 2) / dy] as const,
+    start = max(min(...x), min(...y)),
+    end = min(max(...x), max(...y));
+  return start < end && end > 0 ? max(start, NEAREST) : Infinity;
+}
+
+/* Point at the edge in the direction of o, in pixels from the player in the middle. Displays in the way move it closer. */
 function edge(o: Point) {
   const a = atan2(o.y - game.p.y, o.x - game.p.x),
     { x, top, bottom } = insets(),
     k = min(
       (W / 2 - x) / max(abs(cos(a)), 0.001),
       (H / 2 - (sin(a) < 0 ? top : bottom)) / max(abs(sin(a)), 0.001),
+      ...displays.map((b) => wayTo(b, a)),
     );
   return { a, x: cos(a) * k, y: sin(a) * k };
 }

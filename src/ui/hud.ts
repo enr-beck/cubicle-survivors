@@ -8,6 +8,7 @@ import { rollingChair } from '../game/looks.ts';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.ts';
 import { S, highestStress } from '../save.ts';
 import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.ts';
+import { setDisplays } from '../graphics/arrows.ts';
 import { showEntrance } from './entrance.ts';
 import type { Foe } from '../types.ts';
 
@@ -107,6 +108,18 @@ function sign(title: string) {
     : eventSign(game.request ? 'call' : game.ev ? game.ev.k : 'cake');
 }
 
+/* Displays that arrows at the edge of the picture must not get behind. Hidden ones have no width. */
+const measureDisplays = () =>
+  setDisplays(
+    [
+      ...document.querySelectorAll(
+        '#badge, #clock, #progress, #btns, #msg.on, #boss, #entrance.on, #slots, #hud > button',
+      ),
+    ]
+      .map((o) => o.getBoundingClientRect())
+      .filter((b) => b.width),
+  );
+
 export function hud() {
   showEntrance();
   rollButton();
@@ -163,4 +176,6 @@ export function hud() {
         0,
         100,
       ) + '%';
+  /* last, so that the browser works out the layout only once */
+  measureDisplays();
 }
