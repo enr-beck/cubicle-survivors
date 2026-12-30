@@ -48,6 +48,7 @@ const es: Texts = {
     effectsFull: 'Todos',
     effectsHint: 'Pocos: sin luces, brillos ni cámara lenta. Ayuda si el juego va a tirones.',
     shake: 'Temblor de pantalla',
+    quips: 'Frases de los personajes',
     copyResult: 'Copiar resultado',
     shareLabel: 'Resultado para compartir',
     languageLabel: 'Idioma',
@@ -806,6 +807,7 @@ const es: Texts = {
     },
   },
   result: {
+    quote: (line) => `«${line}»`,
     forgotCard: 'Olvidaste la tarjeta, a hacer horas extra',
     won: '¡Por fin, a casa!',
     lostLate: 'Burnout fuera de horario',
@@ -1644,6 +1646,450 @@ ${r.points} puntos en el intento ${r.attempt}`,
     retiree: {
       name: 'Jubilado',
       text: 'Empieza con la máquina de escribir. Se jubiló hace tres años y sigue viniendo cada día.',
+    },
+  },
+  /* What the characters say when a boss appears or is defeated, a weapon is promoted, their health runs low, they
+     find cake and after a win, one of them at random */
+  quips: {
+    hero: {
+      boss: [
+        '¿Esto estaba en mi agenda?',
+        'Usted no está en el orden del día.',
+        'Un momento, voy a por el archivador.',
+      ],
+      beaten: ['Eso lo aclaro luego por correo.', 'Expediente cerrado.', 'Archívese, por favor.'],
+      promoted: [
+        'Seguro que hay un formulario para esto.',
+        'Ya soy casi importante.',
+        'Esto lo tiene que firmar alguien más.',
+      ],
+      low: [
+        'Creo que me toca un descanso.',
+        'Esto exige un parte de accidente.',
+        'Necesito un justificante médico.',
+      ],
+      cake: ['¿Tarta? La apunto en la agenda.', 'Solo un trocito. O tres.', '¡Buen provecho!'],
+      win: [
+        'A mi hora. Como dice el contrato.',
+        'Ordenador apagado, cabeza también.',
+        'El resto, para el lunes.',
+      ],
+    },
+    intern: {
+      boss: [
+        '¿Este también lo fotocopio?',
+        '¿También es su primer día?',
+        '¡A usted lo vi en el organigrama!',
+      ],
+      beaten: ['¿Esto saldrá en mi informe?', '¿Lo he hecho bien?', 'Esto lo publico luego.'],
+      promoted: [
+        '¿Me lo puedo quedar?',
+        '¿Esto lo pongo en mi currículum?',
+        '¡Y en mi primer mes!',
+      ],
+      low: [
+        'Esto no salía en la oferta.',
+        '¿Esto es parte de la formación?',
+        '¡Mi contrato dura hasta marzo!',
+      ],
+      cake: ['¡Por fin me pagan!', '¡La he traído yo esta mañana!', '¿Yo también puedo comer?'],
+      win: [
+        '¿Puedo volver mañana?',
+        'Entonces, ¿me quedo con el puesto?',
+        '¡Hoy he aprendido muchísimo!',
+      ],
+    },
+    accountant: {
+      boss: ['Usted no está en el presupuesto.', '¿Tiene factura de eso?', 'Usted me parece caro.'],
+      beaten: ['Amortizado.', 'Cuenta saldada.', 'Y sin recordatorio de pago.'],
+      promoted: ['Esto desgrava.', 'Eso sí es una buena inversión.', 'Rentabilidad: excelente.'],
+      low: ['Estoy en números rojos.', 'He agotado mis reservas.', 'Ya no me salen las cuentas.'],
+      cake: [
+        'Esto es retribución en especie.',
+        'Lo cargo a la caja del café.',
+        'Un doceavo para cada uno. Exacto.',
+      ],
+      win: ['El balance del día es positivo.', 'La caja cuadra.', 'Cierre del día, hecho.'],
+    },
+    barista: {
+      boss: [
+        '¿Para tomar aquí o para llevar?',
+        '¿Qué nombre pongo en el vaso?',
+        'A usted le toca uno bien cargado.',
+      ],
+      beaten: ['Ese era descafeinado.', 'En su punto.', 'Un jefe con mucha espuma.'],
+      promoted: ['Ahora con extra de café.', '¡Recién tostado!', 'Ahora es tamaño grande.'],
+      low: [
+        'Yo también necesito uno doble.',
+        'Ya solo me quedan los posos.',
+        'Estoy a punto de rebosar.',
+      ],
+      cake: ['Esto pide un capuchino.', 'Por fin algo para mojar.', '¿Tarta sin café? Jamás.'],
+      win: [
+        '¡La máquina ya está limpia!',
+        'Esa era la última ronda.',
+        'Mañana, otra vez desde las siete.',
+      ],
+    },
+    janitor: {
+      boss: [
+        '¿Y a este quién lo ha dejado entrar?',
+        '¡Cuidado, recién pintado!',
+        'Un momento, traigo el martillo grande.',
+      ],
+      beaten: ['Listo. Arreglado.', 'Ese va al contenedor.', 'Como nuevo. Casi.'],
+      promoted: [
+        'Con cinta adhesiva dura para siempre.',
+        'Esto lo he montado yo.',
+        'Ahora sí que tiene presión.',
+      ],
+      low: [
+        'A mí también me falta algún tornillo.',
+        'Ya chirrío al andar.',
+        'Se me ha aflojado una tuerca.',
+      ],
+      cake: [
+        'Pero las migas las barréis vosotros.',
+        '¡Hora del bocadillo!',
+        'La corto con la sierra.',
+      ],
+      win: [
+        'Bueno, yo cierro.',
+        'Quien siga dentro, se queda dentro.',
+        '¡Y que nadie toque la calefacción!',
+      ],
+    },
+    it: {
+      boss: [
+        '¿Ha abierto una incidencia?',
+        '¿Ha probado a reiniciar?',
+        'Dispositivo desconocido detectado.',
+      ],
+      beaten: ['Incidencia cerrada.', 'Proceso finalizado.', 'Era culpa del usuario.'],
+      promoted: [
+        'Por fin una actualización útil.',
+        'Ahora con permisos de administrador.',
+        '¡Y sin reiniciar!',
+      ],
+      low: [
+        'Voy a reiniciarme un momento.',
+        'Batería al tres por ciento.',
+        'Conecte el cargador, por favor.',
+      ],
+      cake: [
+        'Galletas aceptadas.',
+        'Tarta encontrada. ¿Instalar?',
+        'Migas en el teclado. Me da igual.',
+      ],
+      win: ['Me desconecto.', 'Apagando. No molestar.', 'Copia en marcha, y yo también.'],
+    },
+    lead: {
+      boss: [
+        'Usted y yo tenemos que hablar.',
+        '¿No ha leído mis diapositivas?',
+        'Sea breve, tengo reuniones.',
+      ],
+      beaten: [
+        'Fue idea mía desde el principio.',
+        'Esto va a mi presentación.',
+        'Gran equipo. Sobre todo yo.',
+      ],
+      promoted: [
+        '¿Un ascenso? Espero que sea el mío.',
+        'Yo siempre lo he apoyado.',
+        'Esto se merece un apretón de manos.',
+      ],
+      low: [
+        'Esto prefiero delegarlo.',
+        'Mejor no lo comuniquemos.',
+        '¿Quién es responsable de esto?',
+      ],
+      cake: [
+        'El primer trozo es cosa de jefes.',
+        'Queda inaugurado el bufé.',
+        '¿Alguien me la corta?',
+      ],
+      win: [
+        'Hay que ver cuánto he hecho hoy.',
+        'Hoy he delegado muchísimo.',
+        'Mándemelo en una diapositiva.',
+      ],
+    },
+    apprentice: {
+      boss: ['¿Esto entra en el examen?', 'Eso aún no lo hemos dado.', 'Mejor aviso a mi tutor.'],
+      beaten: ['¿Ya es la pausa?', '¡Eso entraba en el temario!', 'Chupado.'],
+      promoted: [
+        '¿A mí también me suben el sueldo?',
+        '¡Hala, cómo mola!',
+        'En clase no se lo va a creer nadie.',
+      ],
+      low: ['Ahora tengo clase. De verdad.', '¡Si acabo de empezar!', '¿Mamá?'],
+      cake: ['¿Y quién cumple años?', '¡Me pido la esquina!', 'Por esto sí hago horas extra.'],
+      win: ['¡Adiós, yo ya no estoy!', 'Las cinco en punto. ¡Me voy!', 'Suelto el boli y corro.'],
+    },
+    gardener: {
+      boss: [
+        'Reconozco las malas hierbas.',
+        'A usted le hace falta una poda.',
+        'Nada de plagas en la oficina.',
+      ],
+      beaten: ['De aquí sale buen abono.', 'Arrancado de raíz.', 'Ese no vuelve a la maceta.'],
+      promoted: ['¡Mira cuánto has crecido!', 'Todo depende del abono.', '¡Esto sí que florece!'],
+      low: ['Me estoy marchitando.', 'Necesito agua urgentemente.', 'Me falta luz natural.'],
+      cake: ['Ojalá sea de zanahoria.', 'Qué bien ha subido la masa.', 'Las migas también abonan.'],
+      win: ['Riego un poco y me voy.', 'Buenas noches, plantitas.', 'En casa me espera el jardín.'],
+    },
+    student: {
+      boss: [
+        '¿Esto cae en el examen?',
+        '¡Yo solo estoy media jornada!',
+        '¿La asistencia es obligatoria?',
+      ],
+      beaten: ['¡Aprobado!', 'Quiero créditos por esto.', 'Un cinco es un cinco.'],
+      promoted: [
+        'Esto va a mi trabajo de fin de grado.',
+        'Mejor que cualquier trabajo escrito.',
+        'Esto cuenta como prácticas.',
+      ],
+      low: ['Peor que la época de exámenes.', '¿Hay recuperación?', 'Llevo dos noches sin dormir.'],
+      cake: ['Ya tengo cena.', 'Mejor que el comedor de la uni.', 'El resto me lo llevo al piso.'],
+      win: ['A clase ya no llego.', 'Ahora solo me falta el trabajo.', '¡Vacaciones, allá voy!'],
+    },
+    salesrep: {
+      boss: [
+        '¿Le puedo hacer una oferta?',
+        '¡Qué gusto conocerle por fin!',
+        'Tiene pinta de gran cliente.',
+      ],
+      beaten: ['Otro trato cerrado.', 'Gracias por su confianza.', 'No se admiten devoluciones.'],
+      promoted: [
+        'Este es nuestro modelo prémium.',
+        '¡Solo hoy y solo conmigo!',
+        'De estos vendo diez.',
+      ],
+      low: [
+        'Mi última oferta: una tregua.',
+        'No he hecho 300 kilómetros para esto.',
+        'No le oigo, no hay cobertura.',
+      ],
+      cake: [
+        '¿Esto entra en las dietas?',
+        'El cliente solo tenía galletas.',
+        'Esto sí es cuidar al cliente.',
+      ],
+      win: [
+        'El resto lo hago desde el coche.',
+        'Se acabó. Y ahora, el atasco.',
+        'He cumplido mi objetivo.',
+      ],
+    },
+    projectlead: {
+      boss: [
+        'Esto no estaba en el plan.',
+        '¿Tenemos reunión para esto?',
+        'Usted es un riesgo. Nivel rojo.',
+      ],
+      beaten: ['Hito alcanzado.', '¡De pendiente a hecho!', 'Esta nota va a lo verde.'],
+      promoted: [
+        'Ahora esto es prioridad cero.',
+        '¡Y antes de la fecha límite!',
+        'Ese era el camino crítico.',
+      ],
+      low: [
+        'Estado del proyecto: rojo oscuro.',
+        'Me quedo sin presupuesto.',
+        'Hay que reducir el alcance.',
+      ],
+      cake: [
+        'La tarta es la máxima prioridad.',
+        'La tarta la dividimos en sprints.',
+        'Por fin un resultado tangible.',
+      ],
+      win: [
+        '¡Hecho! Mañana, la fase dos.',
+        'Todas las notas puestas. ¡Adiós!',
+        'Resumen breve: seguimos vivos.',
+      ],
+    },
+    technician: {
+      boss: [
+        'De repente hay corriente.',
+        '¿Quién ha tocado el termostato?',
+        'Le va a faltar el aire.',
+      ],
+      beaten: ['Puro aire caliente.', 'Se lo llevó el viento.', 'Presión liberada.'],
+      promoted: [
+        'Ahora soplan otros vientos.',
+        '¡A toda potencia!',
+        'Esto pide un fusible más grande.',
+      ],
+      low: [
+        'Me estoy quedando sin aire.',
+        'Tengo el filtro atascado.',
+        'Ya funciono en modo de emergencia.',
+      ],
+      cake: [
+        'Conservar en frío, por favor.',
+        '¿Quién ha soplado las velas?',
+        'A 21 grados sabe mejor.',
+      ],
+      win: [
+        'Calefacción apagada y a casa.',
+        'El sistema funciona. Yo me voy.',
+        '21 grados. Y así se queda.',
+      ],
+    },
+    developer: {
+      boss: [
+        'No es un bug, es el jefe.',
+        '¿Lo puedo reproducir?',
+        'Esto no lo ha documentado nadie.',
+      ],
+      beaten: ['Bug corregido.', 'Borrado. Sin copia de seguridad.', 'Todos los tests en verde.'],
+      promoted: [
+        'Ya está aquí la versión 2.0.',
+        'Solo era una línea de código.',
+        'Refactorización terminada.',
+      ],
+      low: [
+        'En mi máquina sigo con vida.',
+        'Sin memoria. Y sin paciencia.',
+        'Aviso: la vida es casi null.',
+      ],
+      cake: [
+        'Por fin algo que quieren todos.',
+        'La tarta es mi formato favorito.',
+        'Una pausa mientras compila.',
+      ],
+      win: [
+        'Commit, push y a casa.',
+        'Funciona. Que nadie lo toque.',
+        'El resto lo arreglo mañana.',
+      ],
+    },
+    designer: {
+      boss: ['Esos colores no combinan.', '¿Eso es Comic Sans?', '¿Quién le ha maquetado?'],
+      beaten: ['El espacio en blanco queda mejor.', 'Fondo eliminado.', 'Ctrl+X.'],
+      promoted: [
+        '¿Se puede hacer aún más grande?',
+        '¡Ahora sí que destaca!',
+        'Por fin en calidad de imprenta.',
+      ],
+      low: [
+        'Me estoy volviendo transparente.',
+        'Me difumino por los bordes.',
+        'Mi opacidad está al diez por ciento.',
+      ],
+      cake: [
+        'El glaseado no está centrado.',
+        'Bonito degradado en la crema.',
+        'Primero la foto, luego comer.',
+      ],
+      win: [
+        'a_casa_final_v3_de_verdad.',
+        'Capas ocultas. Y yo también.',
+        'El logo se queda como está.',
+      ],
+    },
+    cleaner: {
+      boss: ['¡Límpiese los zapatos!', '¡Que acabo de fregar!', 'Está dejando manchas.'],
+      beaten: ['Y sin dejar marcas.', 'Eliminado por completo.', 'Era suciedad rebelde.'],
+      promoted: ['Esto sí que brilla.', 'Con esto llego a cada rincón.', 'Ahora limpia el doble.'],
+      low: ['Estoy para que me escurran.', 'Estoy a punto de resbalar.', 'Hoy la mancha soy yo.'],
+      cake: [
+        'Que nadie deje migas.',
+        'Platos, por favor. ¡Todos con plato!',
+        'Como caiga nata en la moqueta...',
+      ],
+      win: [
+        'Y mañana, todo sucio otra vez.',
+        'Cubo guardado, pies en alto.',
+        'Nunca ha estado tan limpio.',
+      ],
+    },
+    receptionist: {
+      boss: ['¿Tiene cita?', '¿A quién anuncio?', 'Coja número, por favor.'],
+      beaten: [
+        'Le daré el recado.',
+        'Lo siento, ya no está en el edificio.',
+        'Adiós, buenas tardes.',
+      ],
+      promoted: [
+        'Esto merece una placa nueva.',
+        '¡Enhorabuena, toque el timbre!',
+        'Ahora mismo aviso arriba.',
+      ],
+      low: [
+        'Ahora mismo no puedo atenderle.',
+        'No cuelgue, por favor.',
+        'Estoy a punto de colgar.',
+      ],
+      cake: ['Esto lo han dejado para mí.', 'Déjela aquí. ¡Gracias!', 'Yo firmo la entrega.'],
+      win: ['Ya hemos cerrado.', 'Ahora atiende el contestador.', 'Recepción abre a las nueve.'],
+    },
+    doctor: {
+      boss: ['¡El siguiente, por favor!', 'Abra la boca, por favor.', '¿Hace mucho que le pasa?'],
+      beaten: ['¡Que se mejore!', 'El paciente ya está muy tranquilo.', 'Espere fuera, por favor.'],
+      promoted: [
+        'Puede tener efectos secundarios.',
+        'Subimos la dosis.',
+        'Esto se cura casi solo.',
+      ],
+      low: [
+        'Me voy a dar la baja un momento.',
+        '¿Hay algún médico en la sala?',
+        'No me gusta nada mi pulso.',
+      ],
+      cake: [
+        'Consejo médico: otro trozo.',
+        'Un trozo tres veces al día.',
+        '¿Azúcar? Hoy hago la vista gorda.',
+      ],
+      win: ['Me receto sofá.', 'Todos vivos. Buena media.', 'La consulta ha terminado.'],
+    },
+    guard: {
+      boss: ['Su acreditación, por favor.', '¡Alto! De aquí no pasa.', 'No está en mi lista.'],
+      beaten: ['Prohibida la entrada.', 'Zona asegurada.', 'Le acompaño a la salida.'],
+      promoted: [
+        'Esto va al libro de guardia.',
+        'Ahora ya no se atreve nadie.',
+        'Ahora lo veo todo.',
+      ],
+      low: ['¡Necesito refuerzos!', '¡Alerta roja!', 'Para esto están los perros.'],
+      cake: [
+        'Esta tarta queda confiscada.',
+        'Bollería sospechosa detectada.',
+        'Tengo que examinarla. A fondo.',
+      ],
+      win: ['Bueno, yo apago la luz.', 'Sin novedad.', 'Puerta cerrada, turno acabado.'],
+    },
+    retiree: {
+      boss: [
+        'A usted le enseñé yo el oficio.',
+        'Así no se hacen las cosas.',
+        'Antes los jefes tenían modales.',
+      ],
+      beaten: [
+        'Antes, eso lo hacíamos en ayunas.',
+        'A ese ya lo vencí en 1987.',
+        'Lo que se aprende no se olvida.',
+      ],
+      promoted: [
+        'Esto aguanta otros cuarenta años.',
+        'Antes esto era de metal.',
+        'Y todo sin internet.',
+      ],
+      low: ['Para esto no me jubilé.', '¡Mi espalda!', 'Tendría que haberme dado al golf.'],
+      cake: [
+        'En mi despedida hubo una igual.',
+        'Antes llevaba más mantequilla.',
+        'Un trozo para ahora y otro para casa.',
+      ],
+      win: [
+        '¡Pues hasta mañana!',
+        'Justo a tiempo para el telediario.',
+        'De aquí nunca me ha echado nadie.',
+      ],
     },
   },
   /* Special abilities. n: seconds */

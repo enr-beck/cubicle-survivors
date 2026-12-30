@@ -50,6 +50,7 @@ import { inject, updateSplashes } from './syringe.ts';
 import { nthUse, scraps, special } from './specials.ts';
 import { brain } from './behavior.ts';
 import { events } from './events.ts';
+import { updateQuips } from './quips.ts';
 import { updateRequests } from './requests.ts';
 import { updateFinds } from './materials.ts';
 import { updateBoards } from './board.ts';
@@ -351,6 +352,7 @@ export function update(dt: number) {
   else if (!revolve(game.p, dt)) walk(ix, iy, dt);
   updateAbility(dt);
   updateCompanion(dt);
+  updateQuips(dt);
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;

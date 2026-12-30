@@ -853,6 +853,10 @@ h2 {
   margin: 0 0 10px;
   text-wrap: balance;
 }
+/* What the character says after a win */
+#quote {
+  font: 700 20px/1.3 var(--hand);
+}
 .card p {
   margin: 0 0 14px;
 }

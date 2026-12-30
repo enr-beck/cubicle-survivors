@@ -709,6 +709,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       );
     expect(wide).toEqual([]);
     await expect(page.locator('#end')).toContainText(texts.result.won);
+    await expect(page.locator('#quote')).toHaveText(/\S/);
     await expect(page.locator('#more')).toBeVisible();
     await press(page.locator('#end .todaily'));
     await press(page.locator('#dstart'));
@@ -1359,6 +1360,7 @@ test('Settings apply immediately and are kept after reloading', async ({ page, s
   await expect(button('effects', 'full')).toHaveAttribute('aria-pressed', 'true');
   await press(button('effects', 'low'));
   await press(button('shake', 'off'));
+  await press(button('quips', 'off'));
   await page.keyboard.press('KeyM');
   await expect(button('soundSwitch', 'off')).toHaveAttribute('aria-pressed', 'true');
   /* turning it up switches the sound back on */

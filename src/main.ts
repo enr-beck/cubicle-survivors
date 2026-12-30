@@ -143,6 +143,9 @@ const testAccess = () => ({
   get cake() {
     return game.cake;
   },
+  get quip() {
+    return game.quip;
+  },
   get s() {
     return {
       state: game.state,

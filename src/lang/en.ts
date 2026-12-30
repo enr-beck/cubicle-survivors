@@ -48,6 +48,7 @@ const en: Texts = {
     effectsFull: 'Full',
     effectsHint: 'Low: no lighting, glow or slow motion. Helps if the game stutters.',
     shake: 'Screen shake',
+    quips: 'Character quips',
     copyResult: 'Copy result',
     shareLabel: 'Result to share',
     languageLabel: 'Language',
@@ -776,6 +777,7 @@ const en: Texts = {
     },
   },
   result: {
+    quote: (line) => `“${line}”`,
     forgotCard: 'Forgot your card, work overtime',
     won: 'Finally, time to go home!',
     lostLate: 'Burnout after hours',
@@ -1577,6 +1579,466 @@ ${r.points} points on attempt ${r.attempt}`,
     retiree: {
       name: 'Retiree',
       text: 'Starts with the typewriter. Retired three years ago and still comes in every day.',
+    },
+  },
+  /* What the characters say when a boss appears or is defeated, a weapon is promoted, their health runs low, they
+     find cake and after a win, one of them at random */
+  quips: {
+    hero: {
+      boss: [
+        'Is this in my calendar?',
+        'You’re not on the agenda.',
+        'One moment, let me get the binder.',
+      ],
+      beaten: ['I’ll follow up by email.', 'Case closed.', 'Please file that away.'],
+      promoted: [
+        'There must be a form for this.',
+        'I’m almost important now.',
+        'Someone needs to countersign this.',
+      ],
+      low: [
+        'I think I’m due a break.',
+        'This calls for an accident report.',
+        'I need a sick note.',
+      ],
+      cake: [
+        'Cake? I’ll put it in the calendar.',
+        'Just a small slice. Or three.',
+        'Lunch is served!',
+      ],
+      win: [
+        'Five on the dot. As per contract.',
+        'Computer off, brain off.',
+        'That can wait until Monday.',
+      ],
+    },
+    intern: {
+      boss: [
+        'Should I photocopy this one, too?',
+        'Are you new here, too?',
+        'I know you from the org chart!',
+      ],
+      beaten: [
+        'Will this go on my reference?',
+        'Did I do that right?',
+        'I’m so posting this later.',
+      ],
+      promoted: ['Can I keep it?', 'Can I put this on my CV?', 'And that in my first month!'],
+      low: [
+        'This wasn’t in the job ad.',
+        'Is this still part of the training?',
+        'My contract runs until March!',
+      ],
+      cake: [
+        'Finally, I’m getting paid!',
+        'I picked that up this morning!',
+        'Can I have a slice, too?',
+      ],
+      win: ['Can I come back tomorrow?', 'So, did I get the job?', 'I learned so much today!'],
+    },
+    accountant: {
+      boss: ['You’re not in the budget.', 'Do you have a receipt for that?', 'You look expensive.'],
+      beaten: ['Written off.', 'Account settled.', 'And without a reminder.'],
+      promoted: ['We can deduct that.', 'Now that’s a good investment.', 'Excellent return.'],
+      low: ['I’m deep in the red.', 'My reserves are used up.', 'This no longer adds up.'],
+      cake: [
+        'That’s a taxable benefit.',
+        'I’ll book it under petty cash.',
+        'A twelfth for everyone. Exactly.',
+      ],
+      win: [
+        'A good day, all things accounted for.',
+        'The till balances.',
+        'Books closed for today.',
+      ],
+    },
+    barista: {
+      boss: ['For here or to go?', 'Name for the cup?', 'I’ll brew you up personally.'],
+      beaten: ['Must have been decaf.', 'Nicely steeped.', 'One boss, extra foam.'],
+      promoted: ['Now with an extra shot.', 'Freshly roasted!', 'That’s the large size now.'],
+      low: ['I could use a double myself.', 'I’m down to the grounds.', 'I’m about to boil over.'],
+      cake: [
+        'That calls for a cappuccino.',
+        'Finally, something to dunk.',
+        'Cake without coffee? Never.',
+      ],
+      win: [
+        'Sorry, the machine’s already clean!',
+        'That was last orders.',
+        'Back tomorrow from seven.',
+      ],
+    },
+    janitor: {
+      boss: ['Who let that one in?', 'Careful, wet paint!', 'Hang on, I’ll get the big hammer.'],
+      beaten: ['There. Fixed.', 'That one goes in the skip.', 'Good as new. Almost.'],
+      promoted: [
+        'Duct tape. Lasts forever.',
+        'Screwed it together myself.',
+        'That’s got some pressure behind it.',
+      ],
+      low: ['I’m coming apart at the seams.', 'I squeak when I walk.', 'I’ve got a screw loose.'],
+      cake: ['You’re sweeping up those crumbs.', 'Tea break!', 'I’ll cut it with the saw.'],
+      win: [
+        'Right, I’m locking up.',
+        'Whoever’s still inside stays inside.',
+        'And nobody touches the heating!',
+      ],
+    },
+    it: {
+      boss: [
+        'Do you have a ticket for that?',
+        'Have you tried restarting?',
+        'Unknown device detected.',
+      ],
+      beaten: ['Ticket closed.', 'Process terminated.', 'User error.'],
+      promoted: [
+        'An update that’s actually useful.',
+        'Now with admin rights.',
+        'And without a restart!',
+      ],
+      low: [
+        'Let me turn myself off and on again.',
+        'Battery at three percent.',
+        'Please connect the charger.',
+      ],
+      cake: ['Cookies accepted.', 'Cake found. Install now?', 'Crumbs in the keyboard. Worth it.'],
+      win: [
+        'I’m going offline.',
+        'Shutting down. Do not disturb.',
+        'The backup’s running. So am I.',
+      ],
+    },
+    lead: {
+      boss: [
+        'You and I need to talk.',
+        'Didn’t you read my slides?',
+        'Keep it short, I have meetings.',
+      ],
+      beaten: [
+        'That was my idea all along.',
+        'That’s going in my presentation.',
+        'Great team. Especially me.',
+      ],
+      promoted: [
+        'A promotion? Mine, I hope.',
+        'I always supported this.',
+        'You’ve earned a handshake.',
+      ],
+      low: [
+        'I’d rather delegate this.',
+        'Let’s not communicate this.',
+        'Who is responsible for this?',
+      ],
+      cake: [
+        'The first slice is a management matter.',
+        'I hereby open the buffet.',
+        'Could somebody cut it for me?',
+      ],
+      win: [
+        'Amazing what I got done today.',
+        'I delegated a great deal today.',
+        'Send me that as a slide.',
+      ],
+    },
+    apprentice: {
+      boss: [
+        'Is this going to be on the test?',
+        'We haven’t covered that yet.',
+        'I’d better get my supervisor.',
+      ],
+      beaten: ['Is it break time now?', 'That was on the syllabus!', 'Too easy.'],
+      promoted: [
+        'Do I get a raise, too?',
+        'Whoa, how cool is that?',
+        'Nobody in class will believe me.',
+      ],
+      low: [
+        'I’ve got class in a minute. Honest.',
+        'But my first year has only just begun!',
+        'Mum?',
+      ],
+      cake: [
+        'Whose birthday is it, anyway?',
+        'I call the corner piece!',
+        'For this I’ll do overtime.',
+      ],
+      win: ['Bye, I’m already gone!', 'Five o’clock. And I’m off!', 'Pen down, run.'],
+    },
+    gardener: {
+      boss: [
+        'I know a weed when I see one.',
+        'You need a good pruning.',
+        'No pests in the office, please.',
+      ],
+      beaten: [
+        'That’ll make good compost.',
+        'Pulled out by the root.',
+        'I’m not repotting that one.',
+      ],
+      promoted: [
+        'Look how much you’ve grown!',
+        'It’s all in the fertiliser.',
+        'Now something’s blooming!',
+      ],
+      low: ['I’m wilting here.', 'I urgently need water.', 'I’m missing the daylight.'],
+      cake: [
+        'I hope it’s carrot cake.',
+        'That one rose beautifully.',
+        'Crumbs make good fertiliser.',
+      ],
+      win: [
+        'A quick watering, then I’m off.',
+        'Good night, little plants.',
+        'My garden is waiting at home.',
+      ],
+    },
+    student: {
+      boss: [
+        'Will this be on the exam?',
+        'I only work twenty hours here!',
+        'Is attendance mandatory?',
+      ],
+      beaten: ['Passed!', 'I want credits for that.', 'A pass is a pass.'],
+      promoted: [
+        'That’s going in my thesis.',
+        'Better than any essay.',
+        'That counts as work experience.',
+      ],
+      low: [
+        'This is worse than finals.',
+        'Can I resit this?',
+        'I’ve pulled two all-nighters already.',
+      ],
+      cake: [
+        'That’s dinner sorted.',
+        'Beats the canteen.',
+        'I’ll pack the rest. For my flatmates.',
+      ],
+      win: [
+        'Well, I’ve missed that lecture.',
+        'Now just that essay left.',
+        'Semester break, here I come!',
+      ],
+    },
+    salesrep: {
+      boss: [
+        'May I make you an offer?',
+        'Lovely to finally meet you!',
+        'You look like a major client.',
+      ],
+      beaten: ['Another deal closed.', 'Thank you for your business.', 'No returns.'],
+      promoted: [
+        'This is our premium model.',
+        'Today only, just for you!',
+        'I’ll sell ten of these.',
+      ],
+      low: [
+        'My final offer: a truce.',
+        'I didn’t drive 200 miles for this.',
+        'You’re breaking up, bad signal.',
+      ],
+      cake: [
+        'Can I expense this?',
+        'The client only had biscuits.',
+        'That’s what I call customer care.',
+      ],
+      win: [
+        'I’ll do the rest from the car.',
+        'Done. Now for the traffic jam.',
+        'I’ve hit my target.',
+      ],
+    },
+    projectlead: {
+      boss: [
+        'You weren’t in the project plan.',
+        'Do we have a meeting for this?',
+        'You are a risk. Level red.',
+      ],
+      beaten: ['Milestone reached.', 'From to do to done!', 'We’ll stick that under green.'],
+      promoted: [
+        'This is now priority zero.',
+        'And even before the deadline!',
+        'That was the critical path.',
+      ],
+      low: ['Project status: dark red.', 'My budget is running out.', 'We need to cut the scope.'],
+      cake: [
+        'Cake is top priority.',
+        'Let’s split the cake into sprints.',
+        'At last, a tangible result.',
+      ],
+      win: [
+        'Done! Phase two starts tomorrow.',
+        'All notes are up. Good night!',
+        'Short summary: still alive.',
+      ],
+    },
+    technician: {
+      boss: [
+        'There’s a draught in here.',
+        'Who touched the thermostat?',
+        'The air’s about to get thin for you.',
+      ],
+      beaten: ['Nothing but hot air.', 'Simply blown away.', 'Pressure released.'],
+      promoted: [
+        'The wind has changed.',
+        'Full power at every setting!',
+        'That needs a bigger fuse.',
+      ],
+      low: ['I’m running out of puff.', 'My filter is clogged.', 'I’m on emergency power.'],
+      cake: [
+        'Keep refrigerated, please.',
+        'Who blew out the candles?',
+        'It tastes best at 21 degrees.',
+      ],
+      win: [
+        'Heating off, windows shut, home.',
+        'The system’s running. So am I, home.',
+        '21 degrees. And it stays that way.',
+      ],
+    },
+    developer: {
+      boss: [
+        'That’s not a bug, that’s the boss.',
+        'Can I reproduce this?',
+        'Nobody documented that one.',
+      ],
+      beaten: ['Bug fixed.', 'Deleted. No backup.', 'All tests green.'],
+      promoted: ['Version 2.0 is out.', 'It was just one line of code.', 'Refactoring complete.'],
+      low: [
+        'I’m still alive on my machine.',
+        'Out of memory. And patience.',
+        'Warning: health is almost null.',
+      ],
+      cake: [
+        'Finally, a feature everyone wants.',
+        'Cake is my favourite format.',
+        'A break while it compiles.',
+      ],
+      win: ['Commit, push, go home.', 'It works. Don’t touch it.', 'I’ll fix the rest tomorrow.'],
+    },
+    designer: {
+      boss: ['Those colours do not work.', 'Is that Comic Sans?', 'Who did your layout?'],
+      beaten: ['White space just looks better.', 'Background removed.', 'Ctrl+X.'],
+      promoted: ['Can we make it even bigger?', 'Now it really pops!', 'Print quality at last.'],
+      low: [
+        'I’m slowly turning transparent.',
+        'I’m fading at the edges.',
+        'My opacity is down to ten percent.',
+      ],
+      cake: ['The icing isn’t centred.', 'Nice gradient in the cream.', 'Photo first, then eat.'],
+      win: [
+        'home_time_final_v3_really.',
+        'All layers hidden. Me, too.',
+        'The logo stays the way it is.',
+      ],
+    },
+    cleaner: {
+      boss: ['Wipe your feet!', 'I’ve just mopped here!', 'You’re leaving stains.'],
+      beaten: ['And not a single streak.', 'Completely removed.', 'That was stubborn dirt.'],
+      promoted: [
+        'Now that’s a shine.',
+        'That gets into every corner.',
+        'Now with twice the cleaning power.',
+      ],
+      low: ['I’m completely wrung out.', 'I’m about to slip.', 'Nothing’s rubbing off but me.'],
+      cake: [
+        'Don’t you dare drop crumbs.',
+        'Plates, please. Everyone, plates!',
+        'Cream on the carpet means trouble.',
+      ],
+      win: [
+        'And tomorrow it’s all dirty again.',
+        'Bucket away, feet up.',
+        'It’s never been this clean.',
+      ],
+    },
+    receptionist: {
+      boss: ['Do you have an appointment?', 'Who shall I say is here?', 'Please take a number.'],
+      beaten: ['I’ll pass that on.', 'I’m afraid they’ve left the building.', 'Goodbye.'],
+      promoted: [
+        'That calls for a new name badge.',
+        'Congratulations, please ring the bell!',
+        'I’ll let them know upstairs.',
+      ],
+      low: ['I’m not available right now.', 'Please hold the line.', 'I’m about to hang up.'],
+      cake: [
+        'This was left here for me.',
+        'Just leave it here. Thank you!',
+        'I’ll sign for that delivery.',
+      ],
+      win: [
+        'We’re closed now.',
+        'The answering machine takes over.',
+        'Reception opens again at nine.',
+      ],
+    },
+    doctor: {
+      boss: ['Next, please!', 'Open wide, please.', 'Have you had this for long?'],
+      beaten: ['Get well soon!', 'The patient is very calm now.', 'Please take a seat outside.'],
+      promoted: [
+        'Side effects are to be expected.',
+        'Let’s increase the dose.',
+        'That practically heals itself.',
+      ],
+      low: [
+        'I’m giving myself a sick note.',
+        'Is there a doctor in the house?',
+        'I don’t like the look of my pulse.',
+      ],
+      cake: [
+        'Doctor’s orders: another slice.',
+        'One slice, three times a day.',
+        'Sugar? I’ll look the other way today.',
+      ],
+      win: [
+        'I prescribe myself the sofa.',
+        'Everyone survived. Good average.',
+        'Surgery hours are over.',
+      ],
+    },
+    guard: {
+      boss: ['Your badge, please.', 'Stop! This is as far as you go.', 'You’re not on my list.'],
+      beaten: ['You’re banned from the building.', 'Area secured.', 'I’ll walk you to the exit.'],
+      promoted: [
+        'That goes in the logbook.',
+        'Nobody will dare come in now.',
+        'Now I can see everything.',
+      ],
+      low: ['I need backup here!', 'Red alert!', 'They have dogs for this.'],
+      cake: [
+        'This cake has been confiscated.',
+        'Suspicious pastry spotted.',
+        'I have to inspect this. Thoroughly.',
+      ],
+      win: ['I’ll get the lights, then.', 'Nothing to report.', 'Door shut, shift over.'],
+    },
+    retiree: {
+      boss: [
+        'I trained you, you know.',
+        'That’s not how we do things here.',
+        'Bosses used to have manners.',
+      ],
+      beaten: [
+        'We used to do that before breakfast.',
+        'I beat that one back in 1987.',
+        'You never forget how.',
+      ],
+      promoted: [
+        'That’ll last another forty years.',
+        'They used to make these out of metal.',
+        'And all without the internet.',
+      ],
+      low: ['I didn’t retire for this.', 'My back!', 'I should have taken up golf.'],
+      cake: [
+        'I got one of those when I left.',
+        'There used to be more buttercream.',
+        'One slice for now, one for home.',
+      ],
+      win: [
+        'See you tomorrow, then!',
+        'Just in time for the evening news.',
+        'Nobody has ever fired me here.',
+      ],
     },
   },
   /* Special abilities. n: seconds */

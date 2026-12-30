@@ -8,6 +8,7 @@ import { sfx } from '../sound.ts';
 import { pl, extra, game, mealFactor, weaponLimit, gearSlots } from '../state.ts';
 import { rolledJustNow } from '../game/roll.ts';
 import { promote } from '../game/debris.ts';
+import { quip } from '../game/quips.ts';
 import { say, earn } from '../game/messages.ts';
 import { checkValues, recordPromotion } from '../game/milestones.ts';
 import { unlockCharacters } from '../game/unlocks.ts';
@@ -268,6 +269,7 @@ export function choose(i: number) {
     const k = o.k as WeaponId;
     game.shake = 10;
     promote(k);
+    quip('promoted');
     say(texts.messages.evolved(texts.weapons[k].name, texts.weapons[k].evolved));
     earn('promoted');
     recordPromotion(k);

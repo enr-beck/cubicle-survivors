@@ -7,6 +7,7 @@ import type { FOE, OfficeFoe } from './data/foes.ts';
 import type { GOALS } from './data/goals.ts';
 import type { LOOKS, MEMENTOS } from './data/looks.ts';
 import type { MATERIALS } from './data/materials.ts';
+import type { QUIPS } from './data/quips.ts';
 import type { REQUESTS } from './data/requests.ts';
 import type { StatField } from './ui/stats.ts';
 import type { EXTRAS, PASS, STATUS, VARIANTS, WEAP } from './data/weapons.ts';
@@ -136,6 +137,7 @@ export interface Ability {
   slowBoss?: number;
 }
 export type AbilityId = keyof typeof ABILITIES;
+export type QuipId = keyof typeof QUIPS;
 
 export interface Upgrade {
   i: string;
@@ -347,6 +349,8 @@ export interface Settings {
   camera: Camera;
   /* null until someone chooses, see src/settings.ts */
   shake: boolean | null;
+  /* funny lines of the characters */
+  quips: boolean;
   effects: EffectLevel | null;
   seenVersion: string;
 }
@@ -1159,7 +1163,13 @@ export interface Game {
   lastSpawn: Partial<Record<FoeId, number>>;
   msgQ: string[];
   ev: OfficeEvent | null;
-  cake: (Timed & { hp: number; foe?: number; eaten?: number; heal?: number }) | null;
+  cake:
+    (Timed & { hp: number; foe?: number; eaten?: number; heal?: number; found?: boolean }) | null;
+  /* what the character is saying, n: which of the lines. Negative times are the wait before it. */
+  quip: { k: QuipId; n: number; t: number } | null;
+  quipLast: Partial<Record<QuipId | 'win', number>>;
+  quipNext: number;
+  quipLow: boolean;
   find: (Timed & { k: MaterialId; n: number; held: number; inside?: boolean }) | null;
   findCount: number;
   fallen: (Point & { role: FoeId | 'elite' })[];

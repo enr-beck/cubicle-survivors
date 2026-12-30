@@ -163,6 +163,7 @@ import { cloudSpot } from '../game/colleagues.ts';
 import { jetAngle } from '../game/office-bosses.ts';
 import { STEAM } from '../game/canteen-bosses.ts';
 import { liftDoors } from '../game/marathon.ts';
+import { QUIP } from '../data/quips.ts';
 import { rollPause } from '../game/roll.ts';
 import { POP } from '../game/sticky.ts';
 import { dabRadius } from '../game/paint.ts';
@@ -2969,6 +2970,7 @@ export function draw(t: number) {
   }
   if (game.noStopping) drawNoStopping(game.noStopping);
   if (game.question) drawQuestion(game.question, a, b);
+  drawQuip();
   g.textAlign = 'center';
   g.lineJoin = 'round';
   for (const q of game.texts) {
@@ -3721,6 +3723,40 @@ function dotE(x: number, y: number, r: number, s: number, f: string) {
   g.beginPath();
   g.ellipse(x, y, r, s, 0, 0, TAU);
   g.fill();
+}
+
+/* What the character is saying. Signs above their head that matter for the fight come first. */
+function drawQuip() {
+  if (!game.quip || game.quip.t < 0) return;
+  if (game.swap || game.p.watched > 0 || game.noStopping || game.question) return;
+  const { k, n, t } = game.quip,
+    x = game.p.x,
+    y = game.p.y - 62,
+    z = 21;
+  g.save();
+  g.globalAlpha = 0.94 * clamp(min(t * 8, (QUIP.last - t) * 5), 0, 1);
+  g.font = `700 ${z}px Kalam,cursive`;
+  g.textAlign = 'center';
+  const lines = wrapped(texts.quips[game.p.k][k][n]!, 210),
+    w = max(...lines.map((s) => g.measureText(s).width)) + 28,
+    h = lines.length * 25 + 14;
+  pen(g);
+  box(g, x - w / 2, y - h, w, h, 11, '#fff');
+  poly(
+    g,
+    [
+      [x - 9, y - 2],
+      [x + 11, y - 2],
+      [x + 1, y + 15],
+    ],
+    '#fff',
+  );
+  /* no line between the tip and the bubble */
+  g.fillStyle = '#fff';
+  g.fillRect(x - 7, y - 5, 16, 5);
+  g.fillStyle = INK;
+  lines.forEach((s, i) => g.fillText(s, x, y - h + 26 + i * 25));
+  g.restore();
 }
 
 function bubble(x: number, y: number, s: string, z = 19) {

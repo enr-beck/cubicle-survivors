@@ -149,6 +149,8 @@ const { loadCareer } = await import('../src/save.ts');
 const { LANGUAGES, preferredLanguage, setLanguage, shortNumber, texts } =
   await import('../src/i18n.ts');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.ts');
+const { nextLine, quip, updateQuips } = await import('../src/game/quips.ts');
+const { QUIP, QUIPS } = await import('../src/data/quips.ts');
 const { conditions } = await import('../src/leaderboard.ts');
 const { checkConditions, checkName } = await import('../server/rules.js');
 const { CLOSING, dailyPoints } = await import('../src/game/points.js');
@@ -190,6 +192,7 @@ const DAYS = await import('../src/data/days.ts');
 const { clock } = await import('../src/util.ts');
 const { MARATHON, WEEK } = DAYS;
 const {
+  enterBoss,
   gem: dropGem,
   spawn,
   hit: hitWith,
@@ -6782,6 +6785,97 @@ const CHECKS = {
     }
     test.reset();
   },
+  'Quips: every character has three lines of their own for every occasion in all languages'() {
+    try {
+      for (const language of Object.keys(LANGUAGES)) {
+        setLanguage(language);
+        assert.deepStrictEqual(Object.keys(texts.quips), Object.keys(CAREER.CHARACTERS), language);
+        for (const [k, lines] of Object.entries(texts.quips))
+          assert.deepStrictEqual(Object.keys(lines), [...Object.keys(QUIPS), 'win'], k);
+        const all = Object.values(texts.quips).flatMap((lines) => Object.values(lines).flat());
+        assert.strictEqual(all.length, Object.keys(CAREER.CHARACTERS).length * 6 * 3, language);
+        assert.strictEqual(new Set(all).size, all.length, `${language}: a line comes twice`);
+        for (const line of all) assert(line && line.length <= 45, `${language}: ${line}`);
+      }
+    } finally {
+      setLanguage('de');
+    }
+  },
+  'Quips: once per occasion, at most one a minute, never when switched off'() {
+    const chances = structuredClone(QUIPS),
+      always = (chance: number) => {
+        for (const o of Object.values(QUIPS)) o.chance = chance;
+      },
+      said = () => {
+        const k = game.quip?.k;
+        Object.assign(game, { quip: null, quipNext: 0 });
+        return k;
+      };
+    let p = startIdle();
+    try {
+      always(1);
+      p.hp = p.mh * 0.2;
+      updateQuips(0);
+      assert.strictEqual(game.quip?.k, 'low');
+      /* never the same line twice in a row */
+      for (let i = 0, last = -1; i < 20; i++) {
+        const n = nextLine('low');
+        assert(n !== last && n >= 0 && n < 3);
+        last = n;
+      }
+      /* it goes away, and the next one has to wait */
+      updateQuips(QUIP.last);
+      assert.strictEqual(game.quip, null);
+      quip('boss');
+      assert.strictEqual(game.quip, null);
+      game.T += QUIP.gap;
+      quip('boss');
+      assert.strictEqual(said(), 'boss');
+      /* low health counts again only after recovering */
+      p.hp = p.mh * 0.4;
+      updateQuips(0);
+      p.hp = p.mh * 0.2;
+      updateQuips(0);
+      assert.strictEqual(said(), undefined);
+      p.hp = p.mh;
+      updateQuips(0);
+      p.hp = p.mh * 0.2;
+      updateQuips(0);
+      assert.strictEqual(said(), 'low');
+      /* a cake counts once the player is there */
+      game.cake = { x: p.x + 300, y: p.y, hp: 60, t: 20 };
+      updateQuips(0);
+      assert.strictEqual(said(), undefined);
+      game.cake.x = p.x + 50;
+      updateQuips(0);
+      assert.strictEqual(said(), 'cake');
+      updateQuips(0);
+      assert.strictEqual(said(), undefined);
+      /* a boss comes and is defeated. After the last one the result has the line. */
+      p = startIdle();
+      enterBoss('printer');
+      assert.strictEqual(said(), 'boss');
+      hit(game.boss!, 1e9);
+      assert.strictEqual(said(), 'beaten');
+      enterBoss('manager');
+      said();
+      hit(game.boss!, 1e9);
+      assert(game.won);
+      assert.strictEqual(said(), undefined);
+      /* not every time, and not at all when switched off */
+      always(0);
+      quip('promoted');
+      assert.strictEqual(said(), undefined);
+      always(1);
+      settings.quips = false;
+      quip('promoted');
+      assert.strictEqual(said(), undefined);
+    } finally {
+      for (const k of Object.keys(QUIPS)) QUIPS[k].chance = chances[k].chance;
+      settings.quips = true;
+      test.reset();
+    }
+  },
   'Settings: invalid values are discarded, valid ones are kept'() {
     const KEY = 'cubicle-survivors-settings',
       read = (value: string) => {
@@ -6795,6 +6889,7 @@ const CHECKS = {
         camera: 'far',
         shake: null,
         effects: null,
+        quips: true,
         seenVersion: '',
       };
     try {
@@ -6804,12 +6899,12 @@ const CHECKS = {
         '{',
         'null',
         '7',
-        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel","seenVersion":"new"}',
+        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel","quips":0,"seenVersion":"new"}',
       ])
         assert.deepStrictEqual(read(broken), standard, broken);
       assert.deepStrictEqual(
         read(
-          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low","seenVersion":"0.1.9"}',
+          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low","quips":false,"seenVersion":"0.1.9"}',
         ),
         {
           music: 0,
@@ -6818,6 +6913,7 @@ const CHECKS = {
           camera: 'near',
           shake: false,
           effects: 'low',
+          quips: false,
           seenVersion: '0.1.9',
         },
       );
