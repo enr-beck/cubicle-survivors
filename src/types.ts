@@ -208,6 +208,7 @@ export type GearField =
   | 'shots'
   | 'size'
   | 'v'
+  | 'wounded'
   | 'xp';
 
 export interface Gear {
@@ -797,7 +798,7 @@ export interface Gem extends Timed {
 
 /* What the player shoots. d: damage, pc: how many more enemies it goes through, h: who was already hit */
 export interface Shot extends Moving {
-  k: 'staple' | 'dot' | 'dart' | 'syringe';
+  k: 'staple' | 'dot' | 'dart' | 'syringe' | 'letter';
   src: WeaponId;
   d: number;
   pc: number;
@@ -812,6 +813,8 @@ export interface Shot extends Moving {
   heal?: number;
   splash?: boolean;
   booster?: boolean;
+  /* which letter of the typewriter it is */
+  n?: number;
 }
 
 /* What enemies shoot */
@@ -921,6 +924,16 @@ export interface Bell extends Timed {
   fly: number;
   left: number;
   pop: number;
+}
+/* typed: letters in the current line, n: letters so far, wait: seconds until it is ready after being put down,
+   turn: direction of the end of the paper strip, copy: every letter flies twice in this line */
+export interface Typewriter extends Body {
+  cd: number;
+  wait: number;
+  typed: number;
+  n: number;
+  turn: number;
+  copy: boolean;
 }
 export interface Note extends Moving {
   k: string;
@@ -1049,6 +1062,10 @@ export interface Game {
   swings: Swing[];
   wet: (Timed & { r: number; n: number })[];
   bells: Bell[];
+  typewriters: Typewriter[];
+  /* strip of the teleprinter and carriages that just returned */
+  paper: (Timed & { a: number })[];
+  plings: (Timed & { R: number })[];
   /* waiting area of the receptionist, and where the developer has been lately, see src/game/ability.ts */
   lounge: Point | null;
   past: (Point & { hp: number; T: number })[];

@@ -2027,6 +2027,77 @@ export const PORTRAITS: Record<CharacterId, Portrait> = {
       star(c, 1.5, -71);
     },
   }),
+
+  /* three years into retirement: flat cap, glasses on the tip of the nose, bow tie, knitted cardigan */
+  retiree: bust({
+    tuft: '#d8d5cf',
+    glasses: true,
+    skin: '#f3cdb0',
+    body: '#8a7a4e',
+    iris: '#5b8bb0',
+    lid: 0.32,
+    brows: 'M-10-56Q-5.6-60-.6-56.6M5-56.8Q9.6-60.2 14.4-56',
+    browColor: '#e6e3dd',
+    browWidth: 3,
+    clothes: (c) => {
+      patch(c, 'M-8-34L1.5-9L11-34Z', '#fff');
+      stroke(c, 'M1.5-26V-10', 0.8, SHADE);
+      /* knitted pattern, then the edge with its buttons */
+      for (const x of [-22, -16, 19, 25])
+        for (const y of [-25, -20, -15, -10]) stroke(c, `M${x}${y}l2.4 2l2.4-2`, 0.9, SHADE);
+      stroke(c, 'M-9-34L1.5-8L12-34', 4.6);
+      stroke(c, 'M-9-34L1.5-8L12-34', 2.6, '#6d5f3b');
+      dot(c, 1.5, -7.4, 1.3, '#ffe9b0');
+      /* pen in the breast pocket */
+      form(c, 'M10-17H19V-9H10Z', '#7b6c44', null, 1.1);
+      stroke(c, 'M13-22V-15', 2.2);
+      stroke(c, 'M13-21.6V-15', 1, '#3d8ac4');
+    },
+    front: (c) => {
+      for (const d of [
+        'M1.5-28.6Q-4-34-9-32.6Q-10.4-28-8.6-24Q-3-24 1.5-28.6Z',
+        'M1.5-28.6Q7-34 12-32.6Q13.4-28 11.6-24Q6-24 1.5-28.6Z',
+      ])
+        form(c, d, '#a8323a', () => stroke(c, 'M-7-30l5 1.4M10-30l-5 1.4', 0.9, SHADE), 1.3);
+      form(c, 'M-.8-31H3.8V-26.2H-.8Z', '#c4454d', null, 1.1);
+    },
+    mouth: (c) => {
+      stroke(c, 'M-3-38.6Q3.4-35 9.8-39.2', 1.4);
+      stroke(c, 'M1.6-35.6h4', 0.8, SHADE);
+    },
+    stressed: ['frown', 'grin'],
+    face: (c) => {
+      stroke(c, 'M-10.6-46l-2.6-.8M-10.6-44.4l-2.4.8M14.8-46l2.2-.8M14.8-44.4l2 .8', 0.8, SHADE);
+      stroke(c, 'M-6-42.4Q-7-39.6-5.6-37.4M12.4-42.6Q13.6-39.8 12.4-37.6', 0.9, SHADE);
+      stroke(c, 'M-7-59.4Q1-61 9-59.6', 0.7, SHADE);
+    },
+    hair: (c) => {
+      for (const d of [
+        'M-14-60Q-20-60-20-53Q-23-49-19-44.6Q-15.6-43-14.6-47Q-12.6-53-13-58Z',
+        'M16-60Q22-60 21.6-53Q24.6-49 20.6-44.6Q17.2-43 16.2-47Q14.4-53 15-58Z',
+      ])
+        hair(c, d, '#f4f2ee');
+      stroke(c, 'M-18-54Q-16.6-50-17-46.4M19.4-54Q18-50 18.4-46.4', 0.9, SHADE);
+    },
+    hat: (c) => {
+      form(c, 'M-18.4-58Q-23-73-6-76Q15-79 22-63L21.6-58Q1.5-65-18.4-58Z', '#77808c', () => {
+        stroke(c, 'M-16-62L-4-78M-7-61L5-78M2-62L13-77M11-62L20-72', 1, 'rgba(255,255,255,.35)');
+        stroke(c, 'M-22-69Q2-76 22-68M-20-63Q2-70 24-62', 1, 'rgba(42,22,74,.25)');
+        patch(c, 'M14-80Q22-70 18-58H30V-80Z', SHADE);
+      });
+      form(c, 'M0-61.4Q18-67 26.4-55.4Q14-56.6 2-56.4Q-1.6-58.6 0-61.4Z', '#5a626e', () =>
+        stroke(c, 'M4-60.4Q15-62.4 22-57.4', 1.2, GLOW),
+      );
+    },
+    top: (c) => {
+      for (const x of [-4, 8.4]) {
+        dot(c, x, -45, 5.6, 'rgba(255,255,255,.2)', false, 4);
+        stroke(c, `M${x - 5.6}-45a5.6 4 0 1 0 11.2 0a5.6 4 0 1 0-11.2 0Z`, 1.3);
+        stroke(c, `M${x - 3}-47l2-1`, 0.9, '#fff');
+      }
+      stroke(c, 'M1.4-45.4Q2.2-46.4 3-45.4M-9.6-45.6L-16-49.6M14-45.6L18.6-49.4', 1.2);
+    },
+  }),
 };
 
 /* Finer lines for bought outfits and how far up they reach. back and over replace the simple drawings behind and in front. New ones work without an entry. */

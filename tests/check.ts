@@ -1755,6 +1755,108 @@ const CHECKS = {
     run(WEAPONS.STATUS.dazzled.last + 0.1);
     assert(!((e.dazzled || 0) > 0));
   },
+  'Typewriter: it stays where it was put, hits enemies near it and shoves everyone away at the end of a line'() {
+    const p = startAs('hero'),
+      { line, range, carriage, set } = WEAPONS.TYPE,
+      [, dmg, cd, , R] = weaponLevel('typewriter', 1);
+    p.w = { typewriter: 1 };
+    p.inv = 1e6;
+    const [e, close, far] = [
+      [150, 0],
+      [0, 60],
+      [0, range + 120],
+    ].map((o) => Object.assign(spawn('binder', ...o), { v: 0, hp: 1e6, mh: 1e6, act: 1e6 }));
+    /* only the other one is shot at */
+    close!.under = 1e6;
+    step();
+    const [q] = test.typewriters;
+    p.x = -60;
+    run(set + cd * 5);
+    assert.deepStrictEqual([test.typewriters.length, q!.x, q!.y], [1, 0, 0]);
+    assert(e!.hp < e!.mh);
+    assert.strictEqual(far!.hp, far!.mh);
+    const before = 1e6 - e!.hp;
+    assert(before >= dmg && before <= dmg * 10);
+    close!.under = 0;
+    close!.y = R - 5;
+    e!.x = 200;
+    while (!game.plings.length) {
+      e!.y = close!.x = 0;
+      close!.hp = 1e6;
+      close!.y = R - 5;
+      step();
+      assert(q!.typed < line);
+    }
+    /* critical hits deal twice the damage */
+    assert([1, 2].some((n) => Math.abs(1e6 - close!.hp - dmg * carriage * n) < 1e-6));
+    assert(close!.ky > 0);
+    /* then it is put down anew next to the player */
+    assert.deepStrictEqual([q!.typed, q!.x], [0, p.x]);
+  },
+  'Typewriter: the player takes it along when it is too far away or has nobody left to hit'() {
+    const p = startAs('hero'),
+      { lost, near, range } = WEAPONS.TYPE;
+    p.w = { typewriter: 4 };
+    p.inv = 1e6;
+    step();
+    const [q] = test.typewriters;
+    assert.strictEqual(test.typewriters.length, 2);
+    const at = (x: number) => {
+      p.x = x;
+      run(0.6);
+      return Math.hypot(q!.x - p.x, q!.y - p.y);
+    };
+    assert(at(near / 2) > 0);
+    const place = q!.x;
+    assert.strictEqual(place, WEAPONS.TYPE.apart, 'not moved while it is close');
+    assert(at(near * 2) < near);
+    /* somebody to hit, so it stays until the player is too far away */
+    Object.assign(spawn('binder', q!.x - range + 60, 0), { v: 0, hp: 1e6, mh: 1e6, act: 1e6 });
+    const { x } = q!;
+    at(near * 2 + 150);
+    assert.strictEqual(q!.x, x);
+    assert(at(x + lost + 50) < near);
+  },
+  'Teleprinter: it types far more letters and leaves paper that slows enemies down for a while'() {
+    const typed = (level: number) => {
+      const p = startAs('retiree');
+      p.w = { typewriter: level };
+      Object.assign(p, { inv: 1e9, need: 1e9 });
+      Object.assign(spawn('manager', 200, 0), { v: 0, hp: 1e9, mh: 1e9, act: 1e6 });
+      run(3);
+      return test.typewriters.reduce((n, q) => n + q.n, 0);
+    };
+    assert(typed(5) * 2 < typed(6));
+    assert(test.paper.length > 10);
+    const o = test.paper.at(-1)!,
+      e = Object.assign(spawn('binder', o.x, o.y), { v: 0, hp: 1e9, mh: 1e9, act: 1e6 });
+    step();
+    assert(e.slow > 0);
+    game.p.w = {};
+    run(WEAPONS.TYPE.lies + 0.4);
+    assert(!test.paper.length && !(e.slow > 0));
+    typed(5);
+    assert(!test.paper.length);
+  },
+  'Gear: the correction fluid only helps against enemies below half their health'() {
+    const p = startIdle(),
+      dealt = (hp: number, level: number, src = 'stapler') => {
+        p.p = level ? { correction: level } : {};
+        /* the smallest of several hits is one without a critical hit */
+        return Math.min(
+          ...Array.from({ length: 12 }, () => {
+            const e = Object.assign(spawn('binder', 300, 0), { hp, mh: 1000 });
+            hit(e, 50, src);
+            e.dead = 1;
+            return Math.round(hp - e.hp);
+          }),
+        );
+      },
+      more = 50 * (1 + (3 * WEAPONS.PASS.correction.gives!.wounded!) / 100);
+    assert.deepStrictEqual([dealt(600, 3), dealt(500, 3)], [50, 50]);
+    assert.deepStrictEqual([dealt(499, 3), dealt(499, 0)], [Math.round(more), 50]);
+    assert.strictEqual(dealt(499, 3, 'virus'), 50);
+  },
   'Gear: the first aid kit heals more per level, the camera only helps against unhurt enemies'() {
     const p = startAs('hero');
     p.w = {};
@@ -1793,6 +1895,11 @@ const CHECKS = {
       const { requires, mate } = WEAPONS.WEAP[weapon!];
       assert.deepStrictEqual([requires, WEAPONS.PASS[mate].requires], [achievement, achievement]);
     }
+  },
+  'Weapons: the first golden stamp unlocks the typewriter and its gear'() {
+    assert.strictEqual(CAREER.ACHIEVEMENTS.sealed.w, 'typewriter');
+    const { requires, mate } = WEAPONS.WEAP.typewriter;
+    assert.deepStrictEqual([requires, WEAPONS.PASS[mate].requires], ['sealed', 'sealed']);
   },
   'Weapons: the fan and its gear are unlocked by winning in the server room'() {
     const { achievement } = DAYS.PLACES.server;
@@ -4859,6 +4966,34 @@ const CHECKS = {
     for (let i = 0; i < last * 30; i++) step();
     assert(!game.lounge && e.x > 60);
   },
+  'Abilities: in the good old days of the retiree everyone walks backwards, except bosses'() {
+    const p = startAs('retiree'),
+      { last } = ABILITIES.retiree;
+    Object.assign(p, { w: {}, inv: 1e9, need: 1e9 });
+    const [e, phone, racer, boss] = (
+      [
+        ['binder', 150, 0],
+        ['phone', -190, 0],
+        ['racer', 0, 200],
+        ['manager', 0, -300],
+      ] as const
+    ).map(([k, x, y]) => spawn(k, x, y));
+    racer!.act = 0;
+    boss!.act = 1e9;
+    test.useAbility();
+    step();
+    const away = () => [e, phone, racer, boss].map((o) => Math.hypot(o!.x - p.x, o!.y - p.y)),
+      before = away();
+    for (let i = 0; i < 30; i++) step();
+    const after = away();
+    for (let i = 0; i < 3; i++) assert(after[i]! > before[i]!, `${i}: ${after[i]}`);
+    assert(after[3]! < before[3]!);
+    assert(!racer!.race && !racer!.windup);
+    for (let i = 0; i < last * 30; i++) step();
+    const { x } = e!;
+    for (let i = 0; i < 30; i++) step();
+    assert(e!.x < x);
+  },
   'Requests: the phone rings three times, never about the same, and always early enough before the next boss'() {
     const longest = RINGING + Math.max(...Object.values(REQUESTS).map((o) => o.t)),
       bosses = Object.keys(DAYS.BOSSES).map((m) => +m * 60);
@@ -5659,6 +5794,31 @@ const CHECKS = {
       hits,
       hits.map((_, i) => i % SPECIALS.flashlight.nth === SPECIALS.flashlight.nth - 1),
     );
+    test.S.tiers = {};
+  },
+  'Highest tier: in every third line of the typewriter each letter flies twice, the teleprinter too'() {
+    const { master, foe } = mastery();
+    for (const level of [1, 6]) {
+      const p = master('typewriter'),
+        letters: number[] = [],
+        length = level > 5 ? WEAPONS.TYPE.tape : WEAPONS.TYPE.line;
+      p.w.typewriter = level;
+      foe('manager', 200);
+      step();
+      const [q] = test.typewriters;
+      let n = 0;
+      while (letters.length < 6) {
+        step();
+        if (q!.typed === 0 && q!.n > n) {
+          letters.push(q!.n - n);
+          n = q!.n;
+        }
+      }
+      /* several machines share the count of the lines */
+      if (level === 1)
+        assert.deepStrictEqual(letters, [length, length, length * 2, length, length, length * 2]);
+      else assert(letters.includes(length) && letters.includes(length * 2));
+    }
     test.S.tiers = {};
   },
   'Highest tier: runs with every weapon and variant, normal and promoted'() {

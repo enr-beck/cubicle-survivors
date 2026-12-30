@@ -6,7 +6,7 @@ import { THEFT, COPY, VIRUS, REPORT } from '../data/foes.ts';
 import { texts } from '../i18n.ts';
 import { sfx } from '../sound.ts';
 import { NEARBY, STATUS } from '../data/weapons.ts';
-import { demand, foeSpeedFactor, game } from '../state.ts';
+import { demand, foeSpeedFactor, game, working } from '../state.ts';
 import { solid } from './map.ts';
 import { boardMove } from './board.ts';
 import { cookAttack, slip } from './canteen.ts';
@@ -224,6 +224,12 @@ export function brain(e: Foe, dt: number) {
         a = atan2(y, x);
         v = q < 50 ? 0 : e.v;
       }
+    }
+    /* the good old days of the retiree: everyone walks backwards, but still listens to a desk bell */
+    if (working('retiree')) {
+      a += PI;
+      v = abs(v) || e.v;
+      e.tele = e.dash = 0;
     }
     const bell = heard(e);
     if (bell) {

@@ -345,6 +345,7 @@ const fr: Texts = {
       syringe: 'Un tir sur six est un rappel : double dégâts et quatre fois plus de soins.',
       flashlight:
         'Un coup sur huit est en pleins phares : il porte bien plus loin et inflige le double de dégâts.',
+      typewriter: 'Une ligne sur trois a son double au carbone : chaque lettre part deux fois.',
     },
   },
   storage: {
@@ -456,6 +457,14 @@ const fr: Texts = {
       text: 'Éclaire largement ce qui est tout près devant toi.',
     },
     longtorch: { name: 'Lampe longue', text: 'Un faisceau étroit qui porte loin et brûle fort.' },
+    portable: {
+      name: 'Machine portative',
+      text: 'Petite et légère. Tape presque deux fois plus vite, mais en douceur.',
+    },
+    golfball: {
+      name: 'Machine à boule',
+      text: 'Tape lentement, mais chaque lettre traverse et fait mouche.',
+    },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -1365,6 +1374,8 @@ ${r.points} points, tentative ${r.attempt}`,
   hackerTalk: 'Je prends la main…',
   swap: { warn: 'Ça va s’inverser !', on: 'Commandes inversées !' },
 
+  /* What the typewriter types, letter by letter */
+  typed: 'Cordialement',
   /* text: what the weapon does, evolvedText: the same when promoted. units: what there is more of per level, singular and plural */
   weapons: {
     stapler: {
@@ -1500,6 +1511,13 @@ ${r.points} points, tentative ${r.attempt}`,
       text: 'Brûle et éblouit les ennemis dans le sens de ta marche. Éblouis, ils ralentissent et attaquent moins.',
       evolvedText: 'Éclaire devant et derrière toi. Plus personne ne s’approche en douce.',
     },
+    typewriter: {
+      name: 'Machine à écrire',
+      evolved: 'Téléscripteur',
+      units: ['machine à écrire', 'machines à écrire'],
+      text: 'Reste en place et tire des lettres sur les ennemis proches. En fin de ligne, ding ! Le chariot repousse tout ce qui l’entoure.',
+      evolvedText: 'Tape sans pause et crache une longue bande de papier qui ralentit les ennemis.',
+    },
   },
   gear: {
     caffeine: { name: 'Comprimés de caféine', text: 'Les armes rechargent 8 % plus vite.' },
@@ -1566,6 +1584,10 @@ ${r.points} points, tentative ${r.attempt}`,
       name: 'Caméra de surveillance',
       text: 'Toutes les armes infligent 20 % de dégâts en plus aux ennemis indemnes.',
     },
+    correction: {
+      name: 'Correcteur liquide',
+      text: 'Toutes les armes infligent 16 % de dégâts en plus aux ennemis à moins de la moitié de leur vie.',
+    },
   },
 
   characters: {
@@ -1627,6 +1649,10 @@ ${r.points} points, tentative ${r.attempt}`,
       text: 'Commence avec la seringue. Ça va piquer un petit peu.',
     },
     guard: { name: 'Vigile', text: 'Commence avec la lampe torche. Qui va là ?' },
+    retiree: {
+      name: 'Retraité',
+      text: 'Commence avec la machine à écrire. À la retraite depuis trois ans, il vient quand même tous les jours.',
+    },
   },
   /* Special abilities. n: seconds */
   abilities: {
@@ -1656,6 +1682,11 @@ ${r.points} points, tentative ${r.attempt}`,
     receptionist: {
       name: 'Prenez place',
       text: (n: string) => 'Une salle d’attente attire les ennemis pendant ' + n + ' secondes.',
+    },
+    retiree: {
+      name: 'C’était mieux avant',
+      text: (n: string) =>
+        'Tous les ennemis sauf les boss marchent à reculons pendant ' + n + ' secondes.',
     },
   },
   /* Bonuses and penalties, the value already comes with its sign */
@@ -1692,6 +1723,7 @@ ${r.points} points, tentative ${r.attempt}`,
     width: (n) => n + ' % de largeur du faisceau',
     levelHeal: (n) => n + ' de soins par nouveau niveau',
     fresh: (n) => n + ' % de dégâts aux ennemis indemnes',
+    wounded: (n) => n + ' % de dégâts aux ennemis blessés',
     roll: (n) => n + ' % de recharge de la roulade',
     vetoes: (n) => n + (n === '+1' ? ' mise à l’écart' : ' mises à l’écart'),
     weapons: (n) => n + ' emplacement d’arme',
@@ -1744,6 +1776,7 @@ ${r.points} points, tentative ${r.attempt}`,
       push: 'Recul',
       bossDmg: 'Dégâts aux boss',
       fresh: 'Dégâts aux indemnes',
+      wounded: 'Dégâts aux blessés',
       pierce: 'Coups en plus',
       blasterShots: 'Fléchettes en plus',
       shots: 'Agrafes, élastiques en plus',

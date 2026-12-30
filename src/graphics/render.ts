@@ -1,6 +1,7 @@
 /* Draws the title picture and the playing field. */
 import type {
   Bell,
+  Typewriter,
   Block,
   Board,
   Body,
@@ -105,7 +106,7 @@ import {
 } from '../data/foes.ts';
 import { ABILITIES } from '../data/abilities.ts';
 import { ELITE, LETTERS, ROLL } from '../data/days.ts';
-import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, WEAP } from '../data/weapons.ts';
+import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, TYPE, WEAP } from '../data/weapons.ts';
 import { FIND, MATERIALS } from '../data/materials.ts';
 import { variantOf, weaponLevel } from '../game/variants.ts';
 import {
@@ -137,6 +138,7 @@ import {
 } from '../game/map.ts';
 import { mopAngle } from '../game/mop.ts';
 import { RING } from '../game/bell.ts';
+import { PLING } from '../game/typewriter.ts';
 import { SPLASH } from '../game/syringe.ts';
 import { inBeam } from '../game/flashlight.ts';
 import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.ts';
@@ -194,7 +196,8 @@ type Standing =
   | [number, 17, Game['crates'][number]]
   | [number, 18, Game['towed'][number]]
   | [number, 19, Game['charts'][number]]
-  | [number, 20, Companion];
+  | [number, 20, Companion]
+  | [number, 21, Typewriter];
 
 /* Conveyor belt running to the right: rubber with arrows between two rails, as high as the belt */
 const beltImage = (half: number, rail: string) => {
@@ -2346,6 +2349,7 @@ export function draw(t: number) {
   for (const q of game.wet) drawWet(q);
   for (const q of game.beams) drawBeam(q);
   for (const q of game.bells) drawBellArea(q, t);
+  drawPaper();
   if (game.lounge) drawWaitingArea(game.lounge, t);
   drawPast();
   for (const o of game.pools) {
@@ -2431,6 +2435,7 @@ export function draw(t: number) {
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
   for (const o of trays) L.push([o.y + 18, 6, o]);
   for (const q of game.plants) L.push([q.y + 14, 5, q]);
+  for (const q of game.typewriters) L.push([q.y + 14, 21, q]);
   L.sort((m, n) => m[0] - n[0]);
   /* All shadows first, so that none falls on a figure next to it */
   if (someEffects()) {
@@ -2452,6 +2457,7 @@ export function draw(t: number) {
   }
   for (const [y, k, o] of L) {
     if (k === 20) drawCompanion(o, y, t);
+    else if (k === 21) drawTypewriter(o, y, t);
     else if (k === 1) {
       if (!someEffects()) {
         g.fillStyle = 'rgba(12,26,36,.3)';
@@ -2845,6 +2851,7 @@ export function draw(t: number) {
   drawTorch();
   for (const q of game.splashes) drawSplash(q);
   drawNotes();
+  drawLetters();
   drawMuzzles();
   /* below the shots, those have to stay visible */
   drawPromotion();
@@ -2853,7 +2860,7 @@ export function draw(t: number) {
       dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
       dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, shotColor('punch', s.c!));
       dotE(s.x - s.size, s.y - 1.2 * s.size, 1.2 * s.size, 1.2 * s.size, 'rgba(255,255,255,.75)');
-    } else {
+    } else if (s.k !== 'letter') {
       if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
       if (s.booster) light(s.x, s.y, 40, '#8ff0c8', 0.7);
       /* the staples of a variant keep their own colour */
@@ -2871,6 +2878,11 @@ export function draw(t: number) {
   const tint = simpleTint(game.T);
   if (!drawLight(a, b, t) && tint) {
     g.fillStyle = tint;
+    g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+  }
+  /* like an old photo, as long as everything is as it used to be */
+  if (working('retiree')) {
+    g.fillStyle = `rgba(150,100,35,${0.24 * min(1, game.p.ability.left * 2)})`;
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
   }
   if (game.ev?.k === 'fire') {
@@ -3440,6 +3452,65 @@ function drawBell(q: Bell, t: number) {
   twinkle('bell', x, y - sin(way * PI) * 45, t);
 }
 
+/* Drops a little when it is put down, shakes with every letter */
+function drawTypewriter(q: Typewriter, y: number, t: number) {
+  const evo = game.p.w.typewriter! > 5,
+    size = (evo ? 0.8 : 0.72) * (variantOf('typewriter').size || 1),
+    shake = calm || q.cd <= 0.1 ? 0 : (q.n % 2 ? 1 : -1) * 0.04;
+  shade(q.x, y, 21 * size);
+  const top = y - 22 * size - (max(0, q.wait) / TYPE.set) * 26;
+  putMid(evo ? 'teleprinter' : 'typewriter', q.x, top, shake, size, weaponTint('typewriter'));
+  twinkle('typewriter', q.x, top, t);
+}
+/* Letters on their way. In the colour of the paper with an outline, so that they stand out on every floor. */
+function drawLetters() {
+  const letters = game.shots.filter((s) => s.k === 'letter');
+  if (!letters.length) return;
+  const text = [...texts.typed.toUpperCase().replace(/ /g, '')];
+  g.textAlign = 'center';
+  g.lineJoin = 'round';
+  g.strokeStyle = INK;
+  g.lineWidth = 6;
+  g.fillStyle = shotColor('typewriter', '#fff6dc');
+  for (const s of letters) {
+    g.font = `700 ${Math.round(27 * s.size)}px "Barlow Condensed",sans-serif`;
+    const letter = text[s.n! % text.length]!;
+    g.strokeText(letter, s.x, s.y + 9 * s.size);
+    g.fillText(letter, s.x, s.y + 9 * s.size);
+  }
+}
+/* Paper strip of the teleprinter on the floor and the shove of the carriages */
+function drawPaper() {
+  for (const o of game.paper) {
+    g.save();
+    g.globalAlpha = min(1, o.t * 2);
+    g.translate(o.x, o.y);
+    g.rotate(o.a);
+    const long = TYPE.piece / 2 + 2;
+    g.fillStyle = 'rgba(42,22,74,.55)';
+    g.fillRect(-long, -TYPE.wide - 1.5, long * 2, TYPE.wide * 2 + 3);
+    g.fillStyle = hasGoldenShots('typewriter') ? '#ffe9a0' : '#fbf6e9';
+    g.fillRect(-long, -TYPE.wide, long * 2, TYPE.wide * 2);
+    g.fillStyle = 'rgba(42,22,74,.45)';
+    g.fillRect(-long + 4, -3, long * 2 - 10, 2);
+    g.fillRect(-long + 4, 2, long * 2 - 15, 2);
+    g.restore();
+  }
+  for (const q of game.plings) {
+    const w = 1 - q.t / PLING,
+      r = q.R * (0.35 + 0.65 * w);
+    g.globalAlpha = (1 - w) * 0.35;
+    dotE(q.x, q.y, r, r, '#fff6dc');
+    g.globalAlpha = (1 - w) * 0.9;
+    g.strokeStyle = shotColor('typewriter', '#fff6dc');
+    g.lineWidth = 6;
+    g.beginPath();
+    g.arc(q.x, q.y, r, 0, TAU);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+
 /* Outline of a cone of the flashlight, added to the current path */
 function sector(q: Beam) {
   const half = (q.width * PI) / 360;
@@ -3564,6 +3635,7 @@ const VISIBLE: WeaponId[] = [
   'mop',
   'bell',
   'flashlight',
+  'typewriter',
 ];
 function drawHeld(p: Player, y: number) {
   const { w } = game.character;

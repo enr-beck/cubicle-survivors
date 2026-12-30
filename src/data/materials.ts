@@ -78,6 +78,8 @@ export const SPECIALS = {
   syringe: { nth: 6, dmg: 2, heal: 4 },
   /* every eighth hit is the high beam with reach times the range and dmg times the damage, visible for show seconds */
   flashlight: { nth: 8, reach: 1.6, dmg: 2, show: 0.25 },
+  /* in every third line, copies more letters fly along with each one */
+  typewriter: { nth: 3, copies: 1 },
 } satisfies Record<WeaponId, Record<string, number>>;
 /* First and second material of every weapon. The first one comes from the earlier floor, and over all weapons every
    floor's material is needed more than that of the next floor. */
@@ -101,4 +103,5 @@ export const TIER_MATERIALS: Record<WeaponId, [MaterialId, MaterialId]> = {
   bell: ['steel', 'goldleaf'],
   syringe: ['clips', 'steel'],
   flashlight: ['cable', 'oil'],
+  typewriter: ['tape', 'wax'],
 };

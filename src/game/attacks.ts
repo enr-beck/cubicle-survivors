@@ -27,6 +27,7 @@ import { swingMop } from './mop.ts';
 import { throwBell } from './bell.ts';
 import { throwSyringes } from './syringe.ts';
 import { shine } from './flashlight.ts';
+import { typeLetters } from './typewriter.ts';
 import { muzzleFlash } from './debris.ts';
 import type { WeaponId } from '../types.ts';
 
@@ -99,6 +100,10 @@ export function fire(dt: number) {
     }
     if (k === 'flashlight') {
       shine(dt, s);
+      continue;
+    }
+    if (k === 'typewriter') {
+      typeLetters(dt, load, s, { ...variant, evo });
       continue;
     }
     if (game.p.cd[k] > 0) continue;

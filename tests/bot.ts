@@ -74,6 +74,7 @@ declare global {
     bell: 'badge',
     syringe: 'firstaid',
     flashlight: 'camera',
+    typewriter: 'correction',
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.

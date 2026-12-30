@@ -772,32 +772,6 @@ export const BADGES: Partial<Record<AchievementId, Paint>> = {
       );
     }
   },
-  /* Letter with a golden seal */
-  sealed: (c) => {
-    box(c, -21, -52, 34, 46, 3, '#fff');
-    for (const y of [-43, -35, -27])
-      line(
-        c,
-        [
-          [-14, y],
-          [6, y],
-        ],
-        3,
-      );
-    poly(
-      c,
-      [
-        [5, -14],
-        [2, 0],
-        [10, -4],
-        [18, 0],
-        [15, -14],
-      ],
-      '#dc3a35',
-    );
-    dot(c, 10, -18, 12, '#ffd94a', true);
-    dot(c, 10, -18, 5.5, '#e0a92e');
-  },
   /* Arrow pointing up */
   upgraded: (c) => {
     poly(

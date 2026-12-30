@@ -113,6 +113,12 @@ const testAccess = () => ({
   get bells() {
     return game.bells;
   },
+  get typewriters() {
+    return game.typewriters;
+  },
+  get paper() {
+    return game.paper;
+  },
   get beams() {
     return game.beams;
   },
