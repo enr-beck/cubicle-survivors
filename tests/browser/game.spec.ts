@@ -1065,8 +1065,21 @@ test('Everything about a character is next to the tiles or in a sheet from below
   await expect(selected).toHaveAttribute('id', 'character-intern');
   await expect(choice).toContainText(de.characters.intern.name);
 
+  /* The mouse wheel scrolls the page above the details too, in low windows once they are at their end */
+  if (!phone) {
+    for (const height of [900, 650]) {
+      await page.setViewportSize({ width: 1366, height });
+      await page.locator('#shop').evaluate((box) => (box.scrollTop = 0));
+      await name.hover();
+      await expect(async () => {
+        await page.mouse.wheel(0, 2000);
+        expect(await page.locator('#shop').evaluate((box) => box.scrollTop)).toBeGreaterThan(200);
+      }).toPass({ timeout: 5000 });
+    }
+    return;
+  }
+
   /* Phone in landscape: side by side, both within reach */
-  if (!phone) return;
   await page.setViewportSize({ width: 844, height: 390 });
   await press(page.locator('#character-hero'));
   await expect(selected).toHaveAttribute('id', 'character-hero');

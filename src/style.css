@@ -3109,7 +3109,6 @@ dd {
   margin-top: 24px;
   padding: 16px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   background: #fbf4e0;
   border: 3px solid var(--ink);
   border-radius: 12px;
@@ -3956,6 +3955,8 @@ dd {
     position: fixed;
     inset: auto 0 0;
     z-index: 3;
+    /* the tiles behind it stay where they are. Only here, next to the tiles the page has to scroll on. */
+    overscroll-behavior: contain;
     height: 62vh;
     max-height: none;
     margin: 0;
