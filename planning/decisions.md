@@ -524,8 +524,10 @@ Measured on 2026-12-30 with the smart bot as the office clerk, all weapons and f
 A whole week takes about 18 minutes of play. Other characters and starting on a higher floor have not been measured. With damage 0.8 instead of 0.55 on Monday, 7 of 18 weeks ended there. Repeat with `node tests/simulation.ts --mode week --rounds 40`, which takes about five minutes.
 
 ## HR office
-- **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
-- **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
+- **Five tabs instead of one long page:** Team, Looks, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
+- **Where new things belong:** everything about the characters and their weapons under Team, everything that only changes the looks of the figure under Looks, everything about the next run under Workday, permanent purchases in the Shop. A sixth tab no longer fits in the row on narrow phones, the five already need their symbols above smaller names there.
+- **Looks have a tab of their own** (Enrico, 2026-12-31), because Team had become too full: outfit, companion, seat and title. Gold stays under Team, because it belongs to tier 3 of the starting weapon, and floor coverings stay under Workday, because they are laid per floor.
+- **Preview for the looks:** figure, companion and seat side by side in front of a mirror, with the staff badge for the title. It stays in view while choosing, on phones as a narrow strip below the tabs. The size relations are close to those in the game, only the figure is a little larger (chosen by Claude).
 - **Wide screens:** from 1240 pixels the card grows up to 1600 pixels and shows more columns, from 1240 pixels five characters are next to each other, since their pictures got bigger for the stress level (Enrico, 2026-12-30). The number of columns avoids a single character or floor alone in the last row, check it when adding some.
 - **Selection on the start screen:** four picture cards next to "Clock in" for character, workplace, workday and performance target, also for the open-plan office and "No target". Each leads directly to its selection in the HR office.
 - **Title picture:** shows the selected workplace. The boss and enemies come from `PLACES`, new counterparts appear there by themselves. Only the furniture is defined per floor in `TITLE_FURNITURE` in `src/graphics/title.ts`. The workplace card shows the same scene in small.
@@ -1460,7 +1462,7 @@ Twenty more achievements that only brought money now bring something of their ow
 "Jack of all trades" came later and brings the title "Can do it all", see [achievements for high values](#achievements-for-high-values).
 
 - **Shelf:** on large screens it stands on the desk above "Clock in", on phones it is at the bottom of the clipboard, so that nothing else moves down. It only appears with the first memento. Every memento has its own place, so the gaps show what is still missing. A tap leads to the achievements.
-- **Titles** are chosen in the HR office under Team, one at a time. They stand below the name on the staff badge, on the start screen and in the closing credits. The small badge on phones has no room for a name or a title.
+- **Titles** are chosen in the HR office under Looks, one at a time. They stand below the name on the staff badge, on the start screen and in the closing credits. The small badge on phones has no room for a name or a title.
 - **Money:** €2,025 less in total. The bosses of the open-plan office and "Smoke-free break" keep theirs, because the money is needed at the beginning.
 - **Every boss leaves something:** a weapon, a look or a memento. `tests/check.ts` demands that of new bosses too. A new memento needs an entry in `MEMENTOS` in `src/data/looks.ts` and a drawing in `src/graphics/mementos.ts`.
 

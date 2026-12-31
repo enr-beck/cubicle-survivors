@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.205] - 2026-12-31 19:47 UTC - A tab for your looks
+
+### Added
+- The HR office has a new tab “Looks” for outfit, companion, seat and title. A large preview shows your character with everything you have chosen and changes right away. ([#211](https://github.com/enr-beck/cubicle-survivors/pull/211))
+
+### Changed
+- The tabs of the HR office have symbols, so that all five fit on phones too. ([#211](https://github.com/enr-beck/cubicle-survivors/pull/211))
+- The gold for your starting weapon is still under “Team”, now right below its tiers. ([#211](https://github.com/enr-beck/cubicle-survivors/pull/211))
+
 ## [0.1.204] - 2026-12-31 19:44 UTC - The special ability above the seminars
 
 ### Changed

@@ -3316,7 +3316,7 @@ function drawGust(w: Gust) {
 }
 
 /* Smaller than the player, so that nobody takes it for an enemy */
-const COMPANION = 0.85;
+export const COMPANION = 0.85;
 function drawCompanion(o: Companion, y: number, t: number) {
   const kind = LOOKS.companion[S.looks.companion as LookId<'companion'>];
   if (!kind) return;

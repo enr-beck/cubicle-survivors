@@ -1,12 +1,14 @@
-/* Selection of outfits, floor coverings, companions, chairs, gilding and titles in the HR office. */
+/* Selection of outfits, floor coverings, companions, chairs, gilding and titles in the HR office, and the large
+   preview in the tab for looks. */
 import { $ } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
-import { badge, icon } from '../graphics/sprites.ts';
+import { badge, icon, portrait } from '../graphics/sprites.ts';
+import { paintMirror } from '../graphics/mirror.ts';
 import { floorPreview } from '../graphics/floors.ts';
 import { placePreview } from '../graphics/render.ts';
 import { GOLD, LOOKS } from '../data/looks.ts';
 import { CHARACTERS } from '../data/career.ts';
-import { S } from '../save.ts';
+import { S, highestStress } from '../save.ts';
 import { chosenDrawing } from '../game/variants.ts';
 import { currentLook, ownsLook, pickLook } from '../game/looks.ts';
 import { audio, sfx } from '../sound.ts';
@@ -27,7 +29,31 @@ const PICTURE: { [K in LookKind]: (id: LookId<K> | '') => string } = {
   floor: (id) => (id ? floorPreview(id) : placePreview(S.place)),
 };
 
+/* Everything chosen at once: figure, companion and seat side by side, the title on the staff badge below */
+function showMirror() {
+  const t = texts.looks,
+    k = S.character,
+    { outfit, companion, chair, title } = S.looks,
+    name = texts.characters[k].name,
+    picture = $<HTMLCanvasElement>('mirrorPicture'),
+    badgeBox = $('mirrorBadge');
+  paintMirror(picture);
+  picture.setAttribute(
+    'aria-label',
+    [
+      name,
+      t.outfit[outfit || 'none'],
+      t.companion[companion || 'none'],
+      t.chair[chair || 'none'],
+    ].join(', '),
+  );
+  badgeBox.querySelector('img')!.src = portrait(k, outfit, highestStress(k));
+  badgeBox.querySelector('strong')!.textContent = name;
+  badgeBox.querySelector('em')!.textContent = title && t.title[title];
+}
+
 export function showLooks() {
+  showMirror();
   const t = texts.looks;
   $('floorTitle').textContent = t.floorTitle(texts.places[S.place].name);
   for (const kind of Object.keys(LOOKS)) {

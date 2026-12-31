@@ -290,15 +290,42 @@
           <div id="balance" role="status"></div>
         </div>
         <div id="tabs" role="tablist" data-label="office">
-          <button id="tab-team" role="tab" aria-controls="panel-team" data-text="tabTeam"></button>
-          <button id="tab-day" role="tab" aria-controls="panel-day" data-text="tabDay"></button>
-          <button id="tab-shop" role="tab" aria-controls="panel-shop" data-text="tabShop"></button>
-          <button
-            id="tab-achievements"
-            role="tab"
-            aria-controls="panel-achievements"
-            data-text="tabAchievements"
-          ></button>
+          <button id="tab-team" role="tab" aria-controls="panel-team">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M8.5 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM1 20c0-4 3-6.5 7.5-6.5S16 16 16 20zm17 0h5c0-3.6-2.5-6-6.5-6l-.8.1C17.2 15.5 18 17.5 18 20z"
+              /></svg
+            ><span data-text="tabTeam"></span>
+          </button>
+          <button id="tab-look" role="tab" aria-controls="panel-look">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M8 3 1.5 6.5 4 12l2.5-1V21h11V11l2.5 1 2.5-5.5L16 3c-.6 1.8-2 3-4 3S8.6 4.8 8 3z"
+              /></svg
+            ><span data-text="tabLook"></span>
+          </button>
+          <button id="tab-day" role="tab" aria-controls="panel-day">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" d="M6 2h3v2h6V2h3v2h3v17H3V4h3zM5.5 9.5v9h13v-9z" />
+              <path d="M8 12h3.5v3.5H8z" /></svg
+            ><span data-text="tabDay"></span>
+          </button>
+          <button id="tab-shop" role="tab" aria-controls="panel-shop">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M7 8V7a5 5 0 0 1 10 0v1h4l-1 13H4L3 8zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"
+              /></svg
+            ><span data-text="tabShop"></span>
+          </button>
+          <button id="tab-achievements" role="tab" aria-controls="panel-achievements">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M6 3h12v2h4v3c0 3-2 5-5 5.3A6 6 0 0 1 13.5 16v2H17v3H7v-3h3.5v-2A6 6 0 0 1 7 13.3C4 13 2 11 2 8V5h4zm0 4H4v1c0 1.5.8 2.7 2.3 3.1zm12 0v4.1C19.2 10.7 20 9.5 20 8V7z"
+              /></svg
+            ><span data-text="tabAchievements"></span>
+          </button>
         </div>
         <section id="panel-team" role="tabpanel" aria-labelledby="tab-team">
           <h3 data-text="whoWorks"></h3>
@@ -316,25 +343,36 @@
           <h3 id="tierTitle"></h3>
           <p id="tierHint"></p>
           <div id="tier"></div>
+          <h3 data-text="gildingTitle"></h3>
+          <p data-text="gildingHint"></p>
+          <div id="gildings"></div>
           <h3 id="materialsTitle"></h3>
           <p id="materialsHint"></p>
           <p id="traderHint"></p>
           <div id="materials"></div>
-          <h3 data-text="outfitTitle"></h3>
-          <p data-text="looksHint"></p>
-          <div id="outfits"></div>
-          <h3 data-text="companionTitle"></h3>
-          <p data-text="companionHint"></p>
-          <div id="companions"></div>
-          <h3 data-text="chairTitle"></h3>
-          <p data-text="chairHint"></p>
-          <div id="chairs"></div>
-          <h3 data-text="gildingTitle"></h3>
-          <p data-text="gildingHint"></p>
-          <div id="gildings"></div>
-          <h3 data-text="titleTitle"></h3>
-          <p data-text="titleHint"></p>
-          <div id="titles"></div>
+        </section>
+        <section id="panel-look" role="tabpanel" aria-labelledby="tab-look" hidden>
+          <div id="mirror">
+            <canvas id="mirrorPicture" role="img" width="760" height="600"></canvas>
+            <div id="mirrorBadge">
+              <img alt="" />
+              <div><strong></strong><em></em></div>
+            </div>
+          </div>
+          <div id="wardrobe">
+            <h3 data-text="outfitTitle"></h3>
+            <p data-text="looksHint"></p>
+            <div id="outfits"></div>
+            <h3 data-text="companionTitle"></h3>
+            <p data-text="companionHint"></p>
+            <div id="companions"></div>
+            <h3 data-text="chairTitle"></h3>
+            <p data-text="chairHint"></p>
+            <div id="chairs"></div>
+            <h3 data-text="titleTitle"></h3>
+            <p data-text="titleHint"></p>
+            <div id="titles"></div>
+          </div>
         </section>
         <section id="panel-day" role="tabpanel" aria-labelledby="tab-day" hidden>
           <h3 data-text="whereWork"></h3>

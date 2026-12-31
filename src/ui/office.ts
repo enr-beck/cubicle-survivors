@@ -1,4 +1,4 @@
-/* HR office, divided into the tabs Team, Workday, Shop and Achievements. */
+/* HR office, divided into the tabs Team, Looks, Workday, Shop and Achievements. */
 import { $ } from '../util.ts';
 import { texts, euro, formatNumber } from '../i18n.ts';
 import { icon, badge } from '../graphics/sprites.ts';
@@ -191,7 +191,7 @@ export function office() {
 }
 
 /* New tab: button and section in index.html, ID here. The one opened last stays open. */
-const TABS = ['team', 'day', 'shop', 'achievements'] as const;
+const TABS = ['team', 'look', 'day', 'shop', 'achievements'] as const;
 type Tab = (typeof TABS)[number];
 function openTab(k: Tab) {
   for (const tab of TABS) {

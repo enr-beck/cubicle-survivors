@@ -75,6 +75,7 @@ const fr: Texts = {
     today: 'Aujourd’hui',
     office: 'Service RH',
     tabTeam: 'Équipe',
+    tabLook: 'Apparence',
     tabDay: 'Journée',
     tabShop: 'Boutique',
     tabAchievements: 'Succès',
