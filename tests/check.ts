@@ -328,6 +328,7 @@ const { earned: earnedText } = await import('../src/game/messages.ts');
 const { PAINT_MEMENTO } = await import('../src/graphics/mementos.ts');
 const { OUTFITS } = await import('../src/graphics/outfits.ts');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.ts');
+const { STRESS_CARDS } = await import('../src/graphics/stress-cards.ts');
 const { GOAL_ICONS } = await import('../src/ui/tiles.ts');
 const { ABILITIES, abilityNumber, abilityOf } = await import('../src/data/abilities.ts');
 const { BETTER, SEMINARS, SPECIAL } = await import('../src/data/seminars.ts');
@@ -5225,6 +5226,11 @@ const CHECKS = {
     (SIGNS.call as Drawing)(canvas);
     assert.deepStrictEqual(Object.keys(GOAL_ICONS), Object.keys(GOALS));
     for (const k of Object.keys(GOAL_ICONS)) assert(ART[GOAL_ICONS[k]], k);
+  },
+  'Workday tab: no stress and every stress level have a picture of their own'() {
+    assert.deepStrictEqual(Object.keys(STRESS_CARDS), ['none', ...DAYS.STRESS.map((o) => o.k)]);
+    const canvas = document.createElement('canvas').getContext('2d');
+    for (const paint of Object.values(STRESS_CARDS)) (paint as Drawing)(canvas);
   },
   'Abilities: every character has one, it works once and then recharges'() {
     for (const k of Object.keys(CAREER.CHARACTERS)) {

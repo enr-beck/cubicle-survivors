@@ -1004,6 +1004,14 @@ test('HR office only ever shows one tab, the selection stays visible', async ({
   await expect(panels).toHaveAttribute('id', 'panel-day');
   await press(page.locator('#day-1'));
   await expect(page.locator('#choice')).toContainText(de.days[1]!.name);
+  /* every card has a visible picture, beside or above the text */
+  const cards = page.locator(':is(#places, #days, #stress, #goals) button');
+  for (const picture of await cards.locator('.picture > *').all()) {
+    const size = (await picture.boundingBox())!;
+    expect(size.width).toBeGreaterThan(90);
+    expect(size.height).toBeGreaterThan(90);
+  }
+  await expect(cards.locator('.picture')).toHaveCount(await cards.count());
 
   /* on with the keyboard, after the last tab comes the first one again */
   await page.locator('#tab-day').press('ArrowRight');

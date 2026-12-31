@@ -2,6 +2,7 @@
 import { $ } from '../util.ts';
 import { texts, euro, formatNumber } from '../i18n.ts';
 import { icon, badge } from '../graphics/sprites.ts';
+import { stressCard } from '../graphics/stress-cards.ts';
 import { WEAP, PASS } from '../data/weapons.ts';
 import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.ts';
 import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.ts';
@@ -21,6 +22,7 @@ import { closePerson, connectTeam, progressList, showTeam } from './team.ts';
 import { showTier, connectTier } from './tiers.ts';
 import { showPacking } from './packing.ts';
 import { connectMaterials, showMaterials } from './materials.ts';
+import { dayPicture, goalPicture, placePicture } from './tiles.ts';
 import { showStatistics } from './statistics.ts';
 import { showFoes } from './foes.ts';
 import type {
@@ -61,7 +63,7 @@ function showGoals() {
   $('goals').innerHTML = (['', ...Object.keys(GOALS)] as (GoalId | '')[])
     .map((k) => {
       const active = k === (goal?.k || '');
-      return `<button id="goal-${k || 'none'}" data-k="${k}" aria-pressed="${active}" ${k && poor ? 'disabled' : ''}><strong>${k ? texts.goals[k].name : t.none}</strong><span>${k ? goalText(k, CHARACTERS[S.character], DAY_TYPES[S.day]) : t.noneText}</span></button>`;
+      return `<button id="goal-${k || 'none'}" data-k="${k}" aria-pressed="${active}" ${k && poor ? 'disabled' : ''}>${goalPicture(k ? { k, stake: active ? goal!.stake : 0 } : null)}<strong>${k ? texts.goals[k].name : t.none}</strong><span>${k ? goalText(k, CHARACTERS[S.character], DAY_TYPES[S.day]) : t.noneText}</span></button>`;
     })
     .join('');
   $('stakes').hidden = !goal;
@@ -89,7 +91,7 @@ export function office() {
   $('places').innerHTML = (Object.entries(PLACES) as [PlaceId, Place][])
     .map(
       ([k, o]) =>
-        `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}><strong>${texts.places[k].name}</strong><span>${isUnlocked(o) ? texts.places[k].text : (texts.places[k] as { locked?: string }).locked}</span>${isUnlocked(o) ? progressList([[t.stressUnlocked, maxStress(k), STRESS.length]]) : ''}<em>${pay(o)}</em></button>`,
+        `<button id="place-${k}" data-k="${k}" aria-pressed="${S.place === k}" ${isUnlocked(o) ? '' : 'disabled'}>${placePicture(k)}<strong>${texts.places[k].name}</strong><span>${isUnlocked(o) ? texts.places[k].text : (texts.places[k] as { locked?: string }).locked}</span>${isUnlocked(o) ? progressList([[t.stressUnlocked, maxStress(k), STRESS.length]]) : ''}<em>${pay(o)}</em></button>`,
     )
     .join('');
   $('days').innerHTML = DAY_TYPES.map((o, i) => {
@@ -99,14 +101,14 @@ export function office() {
         o.requires
           ? t.needsAchievement(texts.achievements[o.requires].name)
           : t.surviveDay(texts.days[i - 1]!.name);
-    return `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${open ? '' : 'disabled'}><strong>${name}</strong><span>${open ? text : task()}</span><em>${pay(o)}</em></button>`;
+    return `<button id="day-${i}" data-i="${i}" aria-pressed="${S.day === i}" ${open ? '' : 'disabled'}>${dayPicture(i)}<strong>${name}</strong><span>${open ? text : task()}</span><em>${pay(o)}</em></button>`;
   }).join('');
   $('stress').innerHTML = [0, ...STRESS.map((_, i) => i + 1)]
     .map((n) => {
       const s = texts.stress,
         locked = n > maxStress(S.place),
         name = n ? s.levels[STRESS[n - 1]!.k].name : s.none;
-      return `<button id="stress-${n}" data-i="${n}" aria-pressed="${currentStress() === n}" ${locked ? 'disabled' : ''}><strong>${n ? n + '. ' : ''}${name}</strong><span>${n ? drawback(n) : s.noneText}${locked ? '<br>' + s.locked(n) : ''}</span><em>${pay({ money: 1 + n * STRESS_PAY })}</em></button>`;
+      return `<button id="stress-${n}" data-i="${n}" aria-pressed="${currentStress() === n}" ${locked ? 'disabled' : ''}><div class="picture" style="--heat:${n / STRESS.length}"><img src="${stressCard(n)}" alt=""></div><strong>${n ? n + '. ' : ''}${name}</strong><span>${n ? drawback(n) : s.noneText}${locked ? '<br>' + s.locked(n) : ''}</span><em>${pay({ money: 1 + n * STRESS_PAY })}</em></button>`;
     })
     .join('');
   showGoals();

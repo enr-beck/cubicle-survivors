@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.209] - 2026-12-31 21:26 UTC - Pictures for your workday
+
+### Changed
+- Under “Workday” in the HR office, every floor, workday, stress level and performance target now has a picture. The higher the stress, the redder it gets. ([#215](https://github.com/enr-beck/cubicle-survivors/pull/215))
+- The packing list shows your weapons as pictures, those that stay at home are crossed out. ([#215](https://github.com/enr-beck/cubicle-survivors/pull/215))
+
 ## [0.1.208] - 2026-12-31 21:10 UTC - Your money always in view
 
 ### Changed
