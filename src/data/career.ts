@@ -305,38 +305,33 @@ export const TEAM: CharacterId[] = [
 ];
 /* The characters of the first version. The achievement "Team spirit" only requires these. */
 export const FIRST_TEAM: CharacterId[] = ['hero', 'intern', 'janitor', 'it'];
-/* Prices of the levels: each costs the same amount more than the previous one, about total together. Rounded to €5. */
-const rising = (total: number, levels: number) =>
-  Array.from(
-    { length: levels },
-    (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 5) * 5,
-  );
 /* The office shop. The total price of an upgrade depends on its benefit, see planning/decisions.md.
+   p: price of every level, never lower than the one before and the same at most three times in a row. Below €1,000 in steps of 50, above in steps of 500.
    n: effect of one level, in percent, points or seconds, see src/state.ts. Upgrades without n have a fixed effect.
    roll: the dodge roll recharges this many percent sooner per level */
 const upgrades = {
-  cushion: { i: 'cushion', p: rising(1900, 10), n: 4 },
-  insoles: { i: 'shoe', p: rising(700, 10), n: 1, roll: 2 },
-  glasses: { i: 'glasses', p: rising(3000, 10), n: 2 },
-  council: { i: 'mega', p: rising(1100, 3), n: 1 },
-  raise: { i: 'money', p: rising(3900, 10), n: 6 },
-  sicknote: { i: 'sicknote', p: [3500] },
-  veto: { i: 'veto', p: rising(1100, 2), n: 1 },
-  thermos: { i: 'thermos', p: rising(900, 10), n: 0.05 },
-  nametag: { i: 'nametag', p: rising(1600, 10), n: 5 },
-  regular: { i: 'reserved', p: [3100] },
-  flextime: { i: 'timeclock', p: [1800] },
-  course: { i: 'certificate', p: rising(1200, 10), n: 0.6 },
-  protection: { i: 'shield', p: rising(700, 10), n: 0.01 },
-  vouchers: { i: 'voucher', p: rising(900, 10), n: 5 },
-  penny: { i: 'penny', p: rising(400, 10), n: 0.3 },
-  emphasis: { i: 'emphasis', p: rising(300, 10), n: 2 },
-  rhetoric: { i: 'rhetoric', p: rising(400, 10), n: 1 },
-  extension: { i: 'extension', p: rising(300, 10), n: 2 },
-  requisition: { i: 'requisition', p: rising(1500, 2), n: 1 },
-  elbows: { i: 'elbow', p: rising(300, 10), n: 3 },
-  floorplan: { i: 'floorplan', p: rising(400, 10), n: 0.5 },
-  binder: { i: 'quickfolder', p: rising(500, 10), n: 0.3 },
+  cushion: { i: 'cushion', p: [100, 200, 250, 350, 400, 500, 550, 650, 700, 800], n: 4 },
+  insoles: { i: 'shoe', p: [50, 100, 150, 150, 200, 250, 300, 300, 350, 400], n: 1, roll: 2 },
+  glasses: { i: 'glasses', p: [150, 250, 400, 500, 600, 750, 850, 950, 1000, 1000], n: 2 },
+  council: { i: 'mega', p: [500, 1000, 1000], n: 1 },
+  raise: { i: 'money', p: [150, 300, 450, 600, 750, 900, 1000, 1000, 1500, 1500], n: 6 },
+  sicknote: { i: 'sicknote', p: [7500] },
+  veto: { i: 'veto', p: [1000, 1500], n: 1 },
+  thermos: { i: 'thermos', p: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500], n: 0.05 },
+  nametag: { i: 'nametag', p: [100, 150, 250, 300, 350, 400, 500, 550, 600, 700], n: 5 },
+  regular: { i: 'reserved', p: [6500] },
+  flextime: { i: 'timeclock', p: [4000] },
+  course: { i: 'certificate', p: [100, 150, 200, 250, 300, 350, 400, 450, 500, 550], n: 0.6 },
+  protection: { i: 'shield', p: [50, 100, 150, 150, 200, 250, 300, 300, 350, 400], n: 0.01 },
+  vouchers: { i: 'voucher', p: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500], n: 5 },
+  penny: { i: 'penny', p: [50, 50, 100, 150, 150, 200, 200, 250, 300, 300], n: 0.3 },
+  emphasis: { i: 'emphasis', p: [50, 50, 100, 100, 150, 150, 200, 200, 250, 250], n: 2 },
+  rhetoric: { i: 'rhetoric', p: [50, 50, 100, 150, 150, 200, 200, 250, 300, 300], n: 1 },
+  extension: { i: 'extension', p: [50, 50, 100, 100, 150, 150, 200, 200, 250, 250], n: 2 },
+  requisition: { i: 'requisition', p: [1000, 2000], n: 1 },
+  elbows: { i: 'elbow', p: [50, 50, 100, 100, 150, 150, 200, 200, 250, 250], n: 3 },
+  floorplan: { i: 'floorplan', p: [50, 50, 100, 150, 150, 200, 200, 250, 300, 300], n: 0.5 },
+  binder: { i: 'quickfolder', p: [50, 100, 100, 150, 200, 200, 250, 300, 300, 350], n: 0.3 },
 } satisfies Record<string, Upgrade>;
 export const UPGRADES: Record<keyof typeof upgrades, Upgrade> = upgrades;
 /* Thermos flask: below this share of health it heals twice as much */
