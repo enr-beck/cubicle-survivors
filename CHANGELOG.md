@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.202] - 2026-12-31 18:20 UTC - State of the leaderboard on the page of the run
+
+### Changed
+- The page of a run that checks the leaderboard on GitHub shows its state, its version and the age of the last backup (for development). ([#209](https://github.com/enr-beck/cubicle-survivors/pull/209))
+
 ## [0.1.201] - 2026-12-31 17:19 UTC - Test results on the page of the run
 
 ### Changed

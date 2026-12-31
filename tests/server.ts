@@ -522,7 +522,7 @@ const CHECKS = {
 
   async 'The monitoring reports a missing service and a missing or old backup'() {
     const hour = 60 * 60 * 1000;
-    let answer: { code?: number; text?: string; lastBackup?: unknown };
+    let answer: { code?: number; text?: string; version?: string; lastBackup?: unknown };
     const health = createServer((_, response) => {
       response.statusCode = answer.code || 200;
       response.end(answer.text ?? JSON.stringify({ status: 'ok', version: 'v', ...answer }));
@@ -530,10 +530,21 @@ const CHECKS = {
     await new Promise<void>((ok) => health.listen(0, '127.0.0.1', ok));
     const { execFile } = await import('node:child_process'),
       url = 'http://127.0.0.1:' + (health.address() as AddressInfo).port;
+    /* What the check wrote for the page of the run */
+    const summary = path.join(tmpdir(), `monitor-${process.pid}.md`),
+      page = () => readFileSync(summary, 'utf8');
     const monitor = (next: typeof answer, address = url) => {
       answer = next;
+      writeFileSync(summary, '');
       const script = path.join(import.meta.dirname, '../server/deploy/monitor.sh'),
-        env = { ...process.env, MONITOR_WAIT: '0', no_proxy: '127.0.0.1' };
+        env = {
+          ...process.env,
+          MONITOR_WAIT: '0',
+          no_proxy: '127.0.0.1',
+          GITHUB_STEP_SUMMARY: summary,
+          GITHUB_SERVER_URL: 'https://github.com',
+          GITHUB_REPOSITORY: 'o/r',
+        };
       return new Promise((ok) => execFile('bash', [script, address], { env }, (e) => ok(!e)));
     };
     const copy = (hours: number, ok = true) => ({
@@ -541,15 +552,23 @@ const CHECKS = {
     });
     try {
       assert(await monitor(copy(25)), 'a backup from yesterday is fine');
+      assert(page().includes('| ✅ healthy | v | 25 hours ago |'), page());
+      const commit = 'a'.repeat(40);
+      assert(await monitor({ version: commit, ...copy(1) }));
+      assert(page().includes(`| [aaaaaaa](https://github.com/o/r/commit/${commit}) |`), page());
       assert(!(await monitor(copy(31))), 'old backup');
+      assert(/\| ❌ [^|]+ \| v \| 31 hours ago \|/.test(page()), page());
       assert(!(await monitor(copy(1, false))), 'failed backup');
       assert(!(await monitor({ lastBackup: null })), 'no backup');
+      assert(/\| ❌ [^|]+ \| v \| none \|/.test(page()), page());
       assert(!(await monitor({ code: 503, ...copy(1) })), 'database');
       assert(!(await monitor({ text: '<html>' })), 'another page');
     } finally {
       await new Promise((ok) => health.close(ok));
     }
     assert(!(await monitor({}, url)), 'unreachable');
+    assert(/\| ❌ [^|]+ \| – \| – \|/.test(page()), page());
+    rmSync(summary);
   },
 
   async 'Copies outside the server: encrypted, complete, old ones go, nothing else is handed out'() {
