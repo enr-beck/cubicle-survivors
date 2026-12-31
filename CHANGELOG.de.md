@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.196] - 2026-12-31 02:30 UTC - Das Logo auf dem Startbildschirm
+
+### Geändert
+- Der Startbildschirm zeigt das Logo von Soft Cap Games, dem Studio hinter dem Spiel. Auf Bildschirmen mit wenig Platz bleibt es weg.
+
 ## [0.1.195] - 2026-12-31 00:48 UTC - Icons für kleine Boni
 
 ### Neu

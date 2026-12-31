@@ -65,6 +65,7 @@
 - `deploy/`: setup and publishing of the game on the server, `tests/deploy.ts` checks it. No scripts within a page, the server blocks them
 - `public/`: manifest and app icons, copied into the build unchanged
 - `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
+- `public/logo/`: logo of Soft Cap Games on the start screen, light on the clipboard and the sticker on the desk, unchanged copies from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand)
 - `scripts/website.ts`, `scripts/website-texts.ts`: pictures and texts for the page about the game on softcapgames.com, see "Page on softcapgames.com". `scripts/check-website-texts.ts` reminds of the texts in every pull request, run by `.github/workflows/website-texts.yml`
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
 - `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard
