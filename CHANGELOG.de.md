@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.202] - 2026-12-31 17:35 UTC - Lehrgänge für alle Figuren
+## [0.1.203] - 2026-12-31 18:28 UTC - Lehrgänge für alle Figuren
 
 ### Neu
 - Jede Figur kann drei Lehrgänge besuchen, die ihre Spezialfähigkeit verbessern, zum Beispiel mit einer Kopie des Entwicklers, die Gegner anlockt. Sie kosten 500, 1.500 und 3.000 €, für den letzten brauchst du einen Sieg mit der Figur. Du findest sie im Personalbüro unter „Team“, in der täglichen Schicht zählen sie nicht.

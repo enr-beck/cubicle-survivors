@@ -81,7 +81,7 @@ cubicle-survivors-admin rename <id> <name>
 cubicle-survivors-admin backup
 ```
 
-[`monitor-leaderboard.yml`](../.github/workflows/monitor-leaderboard.yml) looks at the service from outside, and GitHub sends an email when the service or its backup has a problem. It is scheduled twice an hour, but GitHub often skips runs, so an outage can go unnoticed for a few hours.
+[`monitor-leaderboard.yml`](../.github/workflows/monitor-leaderboard.yml) looks at the service from outside, and GitHub sends an email when the service or its backup has a problem. The page of each run shows the state, the version and the age of the backup. It is scheduled twice an hour, but GitHub often skips runs, so an outage can go unnoticed for a few hours.
 
 A copy of the database is made every day, seven are kept in `/var/lib/cubicle-survivors/backups`. To restore one:
 
