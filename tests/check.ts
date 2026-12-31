@@ -5646,7 +5646,8 @@ const CHECKS = {
       const { every } = ABILITIES[k];
       assert.strictEqual(at(0), every, k);
       for (const level of [1, 2, 3]) {
-        assert.strictEqual(at(level), every * SEMINARS.every, k);
+        assert.strictEqual(at(level), every - SEMINARS.sooner, k);
+        assert.strictEqual(at(level) % 5, 0, 'no odd recharge times');
         const o = abilityAt(k, level);
         assert(o.last < o.every, k);
       }

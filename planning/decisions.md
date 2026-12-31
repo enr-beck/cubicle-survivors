@@ -1203,7 +1203,7 @@ Every character has one. Enrico picked the first five from nineteen suggestions 
 ### Seminars
 Enrico wanted something to spend money on once the office shop is empty, picked the seminars from Claude's suggestions and had them built (2026-12-31). They improve the special ability of one character each, so there is a reason to play others too. Values are in `src/data/seminars.ts`. Effects and prices are assumptions by Claude.
 
-- **Three levels:** the first recharges the ability 10% faster, the second improves one of its values, the third brings a special effect.
+- **Three levels:** the first recharges the ability 5 seconds sooner, so all recharge times stay multiples of 5 (Enrico, 2026-12-31), the second improves one of its values, the third brings a special effect.
 - **Prices:** €500, €1,500 and €3,000, so €5,000 per character and €100,000 for all 20. The first suggestion was €500, €1,000 and €2,000, from before the upgrades in the shop went from €29,500 to €74,000. A win with all upgrades brings around €2,500 on the middle floors, so a character takes about two wins and all of them about 40. The first level stays below the pay of a single win in the open-plan office (about €730).
 - **Level 3 needs a win with the character,** like the workshop.
 - **They do not count in the daily shift,** like all purchases.
@@ -1258,7 +1258,7 @@ Enrico wanted something to spend money on once the office shop is empty, picked 
   | Sales rep | 15 of 40 | 9 of 20 |
   | Retiree |  | 24 of 40 |
 
-  Together that is 45 and 49%, so a small advantage and no reason to adjust the floors. No single difference is certain. The security guard won 18 of the first 20 runs, 40 more brought 22 wins.
+  Together that is 45 and 49%, so a small advantage and no reason to adjust the floors. No single difference is certain. These runs still had level 1 at 10% less recharge time, which differs by 2 seconds at most. The security guard won 18 of the first 20 runs, 40 more brought 22 wins.
 
 ## Quips of the characters
 Enrico wanted the characters to make a funny remark now and then, for example when they have achieved something (2026-12-30), and several different lines per occasion. Occasions, lines and numbers are by Claude.

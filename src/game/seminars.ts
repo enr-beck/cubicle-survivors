@@ -35,7 +35,7 @@ const replaced = (k: AbilityId) => {
 export const abilityAt = <K extends AbilityId>(k: K, level: number) =>
   (cache[k + level] ||= {
     ...ABILITIES[k],
-    ...(level > 0 && { every: ABILITIES[k].every * SEMINARS.every }),
+    ...(level > 0 && { every: ABILITIES[k].every - SEMINARS.sooner }),
     ...(level > 1 && BETTER[k]),
     ...(level > 2 && replaced(k)),
   }) as Abilities[K];

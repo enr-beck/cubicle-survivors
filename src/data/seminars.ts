@@ -5,8 +5,8 @@ import type { Ability, AbilityId } from '../types.ts';
 export const SEMINARS = {
   /* one price per level, the same for every character */
   p: [500, 1500, 3000],
-  /* factor for the recharge time from level 1 on */
-  every: 0.9,
+  /* so many seconds less to recharge from level 1 on */
+  sooner: 5,
 };
 
 /* What replaces a value of the ability from level 2 on, exactly one per character */
