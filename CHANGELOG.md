@@ -4,6 +4,14 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.200] - 2026-12-31 16:37 UTC - Seminars for every character
+<!-- highlight -->
+<!-- pictures: icon undo, icon samplecase -->
+
+### Added
+- Every character can attend three seminars that improve their special ability, for example a copy of the developer that lures enemies. They cost €500, €1,500 and €3,000, the last one needs a win with the character. You find them in the HR office under “Team”, and they don't count in the daily shift.
+- The cards of the characters show how many seminars they have completed.
+
 ## [0.1.199] - 2026-12-31 15:19 UTC - Stress in the boss marathon
 
 ### Added

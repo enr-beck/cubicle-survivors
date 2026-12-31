@@ -435,7 +435,7 @@ declare global {
   /* New weapon or gear of any level that would miss the performance target */
   function overLimit(o: Offer, p: Player) {
     const { goal } = test.s;
-    if (o.x || o.evo || goal?.status !== 'open') return false;
+    if (o.x || o.evo || o.sample || goal?.status !== 'open') return false;
     if (o.ps) {
       const limit =
         ({ gear: goal.limit, weapons: goal.gear } as Partial<Record<GoalId, number>>)[goal.k] ??
@@ -466,6 +466,7 @@ declare global {
       (o) =>
         !o.evo &&
         !o.x &&
+        !o.sample &&
         (o.ps
           ? !p.p[o.k as GearId] && !Object.keys(p.w).some((weapon) => ACCESSORIES[weapon] === o.k)
           : !p.w[o.k as WeaponId]),

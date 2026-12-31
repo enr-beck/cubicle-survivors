@@ -4,7 +4,6 @@ import { texts, euro, formatNumber } from '../i18n.ts';
 import { icon, badge } from '../graphics/sprites.ts';
 import { WEAP, PASS } from '../data/weapons.ts';
 import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.ts';
-import { abilityNumber, abilityOf } from '../data/abilities.ts';
 import { ACHIEVEMENTS, CHARACTERS, TEAM, UPGRADES } from '../data/career.ts';
 import { S, highestStress, dayFrom, dayUnlocked, isUnlocked, upgradeLevel, save } from '../save.ts';
 import { audio, sfx } from '../sound.ts';
@@ -15,12 +14,15 @@ import { traits } from './traits.ts';
 import { GOALS, STAKES } from '../data/goals.ts';
 import { agreement, goalText } from '../game/goals.ts';
 import { progress } from '../game/milestones.ts';
+import { boughtSeminars, currentNumber } from '../game/seminars.ts';
 import { boughtTier } from '../game/tiers.ts';
+import { SEMINARS } from '../data/seminars.ts';
 import { TIERS } from '../data/materials.ts';
 import { maxStress, currentStress, drawback } from '../game/stress.ts';
 import { lookFrom } from '../game/looks.ts';
 import { showLooks, connectLooks } from './looks.ts';
 import { showWorkshop, connectWorkshop } from './workshop.ts';
+import { showSeminars, connectSeminars } from './seminars.ts';
 import { showTier, connectTier } from './tiers.ts';
 import { showPacking } from './packing.ts';
 import { showMaterials } from './materials.ts';
@@ -94,12 +96,13 @@ function characterProgress(k: CharacterId) {
     [t.stress, highestStress(k), STRESS.length],
     [t.days, days.length, DAY_TYPES.length],
     [t.tier, boughtTier(CHARACTERS[k].w), TIERS.length],
+    [t.seminars, boughtSeminars(k), SEMINARS.p.length],
   ]);
 }
 
 function abilityLine(k: CharacterId) {
   const { name, text } = texts.abilities[k];
-  return `<span class="ability"><b>${name}${/[?!]$/.test(name) ? '' : ':'}</b> ${text(formatNumber(abilityNumber(abilityOf(k))))}</span>`;
+  return `<span class="ability"><b>${name}${/[?!]$/.test(name) ? '' : ':'}</b> ${text(formatNumber(currentNumber(k)), boughtSeminars(k) >= SEMINARS.p.length)}</span>`;
 }
 
 /* Not every upgrade has all of them. roll: only for the soft insoles */
@@ -154,6 +157,7 @@ export function office() {
   showPacking();
   showLooks();
   showWorkshop();
+  showSeminars();
   showTier();
   showMaterials();
   $('upgrades').innerHTML = (Object.entries(UPGRADES) as [UpgradeId, Upgrade][])
@@ -234,6 +238,7 @@ const redo = (id: string) => {
 };
 connectLooks(redo);
 connectWorkshop(redo);
+connectSeminars(redo);
 connectTier(redo);
 $('people').onclick = (e) => {
   const b = (e.target as Element).closest('button');

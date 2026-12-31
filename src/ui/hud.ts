@@ -4,7 +4,7 @@ import { texts } from '../i18n.ts';
 import { WEEK } from '../data/days.ts';
 import { GOALS } from '../data/goals.ts';
 import { clockTime, dayTime, demand, game } from '../state.ts';
-import { abilityOf } from '../data/abilities.ts';
+import { skill } from '../game/seminars.ts';
 import { rollPause } from '../game/roll.ts';
 import { rollingChair } from '../game/looks.ts';
 import { dayIsOver } from '../game/week.ts';
@@ -98,7 +98,7 @@ function rollButton() {
 
 /* Button for the special ability. Without a touch screen it shows the key and how far it has recharged. */
 function abilityButton() {
-  const o = abilityOf(game.p.k),
+  const o = skill(game.p.k),
     box = $('ability');
   set('ai', o.i, (v) => (box.querySelector('img')!.src = icon(v)));
   const { wait, left } = game.p.ability;

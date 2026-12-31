@@ -1183,6 +1183,41 @@ Every character has one. Enrico picked the first five from nineteen suggestions 
 - **Company doctor:** strong even without the ability. A first comparison of 17 and 31 of 40 looked as if sick leave were far too strong, but 80 more runs without it brought 54 wins, so the 17 were mostly bad luck. Recharging in 90 instead of 60 seconds changed nothing that could be measured (89 of 120), so it stays at 60.
 - **Not measured without:** the eight characters with an empty column, because their results are in the usual range.
 
+### Seminars
+Enrico wanted something to spend money on once the office shop is empty, picked the seminars from Claude's suggestions and had them built (2026-12-31). They improve the special ability of one character each, so there is a reason to play others too. Values are in `src/data/seminars.ts`. Effects and prices are assumptions by Claude.
+
+- **Three levels:** the first recharges the ability 10% faster, the second improves one of its values, the third brings a special effect.
+- **Prices:** €500, €1,500 and €3,000, so €5,000 per character and €100,000 for all 20. The first suggestion was €500, €1,000 and €2,000, from before the upgrades in the shop went from €29,500 to €74,000. A win with all upgrades brings around €2,500 on the middle floors, so a character takes about two wins and all of them about 40. The first level stays below the pay of a single win in the open-plan office (about €730).
+- **Level 3 needs a win with the character,** like the workshop.
+- **They do not count in the daily shift,** like all purchases.
+
+| Character | Level 2 | Level 3 |
+|---|---|---|
+| Office clerk | 6 instead of 5 s | no longer slower |
+| Intern | clips bring 20% more experience | attracts new clips for 5 more seconds |
+| Accountant | 10 instead of 8 s | defeated enemies nearby count twice for the pay, up to 1,000 per run |
+| Barista | 9 instead of 7 puddles | 1.5 health per second in an own puddle, also those of the weapon |
+| Department head | 6 instead of 5 s | 50% more experience from enemies defeated by others |
+| Janitor | 7 instead of 6 s | 30% more damage to enemies who are locked in |
+| IT colleague | weapons reload twice as fast for 2 s | vanished projectiles deal four times their damage to their senders |
+| Apprentice | 4 instead of 3 rolls | every dodge roll shoves enemies aside |
+| Gardener | 6 instead of 5 s | the vines deal half the damage of the current plant twice a second |
+| Working student | 6 instead of 5 s | 0.1 s longer per defeated enemy, up to 3 s |
+| Project manager | 10 instead of 8 s | the falling target deals 40% of its health to everyone next to it |
+| Retiree | 6 instead of 5 s | 3% of their health twice a second for enemies who touch each other |
+| Developer | invulnerable for 2 instead of 0.8 s | a copy lures enemies for 4 s |
+| Building engineer | 5 instead of 4 s | defeated frozen enemies hurt and slow those next to them |
+| Cleaner | 8 instead of 6 s | three times the damage of the current mop for sliding into furniture |
+| Company doctor | heals 40 instead of 30% | surplus healing takes damage first for 8 s |
+| Security guard | 7 instead of 5 s | dazzled enemies drop a second clip in 15% of the cases, also those of the flashlight |
+| Receptionist | 8 instead of 6 s | whoever is still seated at the end loses 40% of their health, except bosses |
+| Sales rep | 13 instead of 10 s | choice of two weapons, the game pauses for it |
+| Graphic designer | path 80 instead of 62 px to each side | the path stays for 5 s and slows |
+
+- **Different from the first ideas:** the mark of the project manager already jumped to the next enemy and the eraser already removed projectiles without a seminar, so both got something else at level 3.
+- **The sales rep has to take one of the two weapons.** Skipping would waste the ability.
+- **Measurements** with the bot follow in this pull request.
+
 ## Quips of the characters
 Enrico wanted the characters to make a funny remark now and then, for example when they have achieved something (2026-12-30), and several different lines per occasion. Occasions, lines and numbers are by Claude.
 

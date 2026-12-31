@@ -34,35 +34,6 @@ Once the shop is empty, only the stakes for performance targets are left to spen
   - **Price by floor:** the first piece costs €160 for paper clips, €200 copper cable, €240 stainless steel, €280 parcel tape, €320 sealing wax, €360 gold leaf and €400 motor oil, with the same factors as the pay.
   - **Rising prices:** every piece bought doubles the price of that material only, for example €200, €400, €800 and €1,600 for copper cable. Every shift played halves it again, down to the first price.
   - **Limits:** only material the player has already found, so that nobody skips a floor. No golden stamps, they stay a reward for high stress.
-- **Seminars per character:** every character can improve the special ability for money, so that it plays differently instead of just getting stronger. In German "Lehrgang", because the shop already has the upgrade "Training course" ("Fortbildung").
-  - **Three levels:** the first recharges the ability 10% faster, the second makes it last a little longer or work a little better, the third brings the special effect from the table.
-  - **Prices:** €500, €1,000 and €2,000, so €3,500 per character and €70,000 for all 20.
-  - **Unlocking:** level 3 needs a win with the character, a reason to play others too.
-  - **Daily shift:** they do not count there, like all purchases.
-  - **Before building it:** the effects are first ideas. Each one has to be measured against the difficulty.
-
-| Character | Ability | Special effect at level 3 |
-|---|---|---|
-| Office clerk | Work to rule | You no longer walk more slowly. |
-| Intern | Can I join in? | For a few seconds afterwards, new paper clips fly to you as well. |
-| Accountant | Cash audit | Enemies defeated meanwhile count twice for the pay, up to a limit. |
-| Barista | Round of coffee | Standing in one of your own puddles heals slowly. |
-| Department head | Delegating | Enemies defeated by others bring a little more experience. |
-| Janitor | Locking up | Enemies that stand still take more damage. |
-| IT colleague | Restart | Vanished projectiles strike their senders. |
-| Apprentice | Out of here | Every roll shoves enemies aside. |
-| Gardener | Rank growth | The vines poison whoever they hold. |
-| Working student | Caffeine rush | Every enemy defeated meanwhile extends it a little, up to a limit. |
-| Project manager | Top priority | If the target falls, the mark jumps to the next enemy. |
-| Retiree | The good old days | Enemies that bump into each other while walking backwards take damage. |
-| Developer | Undo | A copy stays at the place you left and lures enemies. |
-| Building engineer | Air conditioning at full blast | Defeated frozen enemies burst and chill those next to them. |
-| Cleaner | Caution, wet floor | Enemies that slide into furniture take damage. |
-| Company doctor | Sick leave | Surplus healing stays as a reserve for a short time. |
-| Security guard | Bag check | Dazzled enemies drop an extra paper clip now and then. |
-| Receptionist | Please take a seat | When the waiting area closes, everyone still seated takes damage. |
-| Sales rep | Sample case | You choose from two weapons instead of getting a random one. |
-| Graphic designer | Eraser | Erases enemy projectiles too, and the path slows whoever crosses it. |
 
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).

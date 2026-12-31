@@ -39,7 +39,7 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
       },
       {
         title: 'Ein Büroshop für den Lohn',
-        text: `Auch ein verlorener Tag bringt Geld. Davon kaufst du ${upgrades} dauerhafte Verbesserungen, Kleidung und Bodenbeläge.`,
+        text: `Auch ein verlorener Tag bringt Geld. Davon kaufst du ${upgrades} dauerhafte Verbesserungen, Lehrgänge für jede Figur, Kleidung und Bodenbeläge.`,
       },
       {
         title: 'Eine ganze Arbeitswoche',
@@ -87,7 +87,7 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
       },
       {
         title: 'An office shop for your pay',
-        text: `Even a lost day brings in money. It buys ${upgrades} permanent upgrades, outfits and floor coverings.`,
+        text: `Even a lost day brings in money. It buys ${upgrades} permanent upgrades, seminars for every character, outfits and floor coverings.`,
       },
       {
         title: 'A whole work week',

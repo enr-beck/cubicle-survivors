@@ -288,7 +288,7 @@ const en: Texts = {
   office: {
     today: (choice) => 'Today: ' + choice,
     /* what has been achieved with a character, on its card */
-    progress: { stress: 'Stress', days: 'Workdays', tier: 'Weapon tier' },
+    progress: { stress: 'Stress', days: 'Workdays', tier: 'Weapon tier', seminars: 'Seminars' },
     /* highest stress level that can be chosen, on the card of a floor */
     stressUnlocked: 'Stress unlocked',
     onDuty: 'On duty today',
@@ -311,6 +311,51 @@ const en: Texts = {
     done: 'Done: ',
     reward: 'Reward: ',
     weaponWithGear: (weapon, gear) => weapon + ' with ' + gear,
+  },
+  /* Seminars of the characters, see src/game/seminars.ts */
+  seminars: {
+    title: (ability) => 'Seminar: ' + ability,
+    level: (n) => 'Level ' + n,
+    faster: (now, before) => 'Recharges in ' + now + ' instead of ' + before + ' seconds.',
+    longer: (now, before) => 'Works for ' + now + ' instead of ' + before + ' seconds.',
+    hint: 'Seminars improve the special ability of this character. They don’t count in the daily shift.',
+    booked: 'Completed',
+    locked: 'Only after a win with this character',
+    better: {
+      barista: (now, before) => now + ' instead of ' + before + ' puddles.',
+      developer: (now, before) =>
+        'Afterwards nothing hurts you for ' + now + ' instead of ' + before + ' seconds.',
+      intern: (now, _before) => 'The paper clips it attracts bring ' + now + '% more experience.',
+      it: (now, _before) => 'Afterwards all weapons reload twice as fast for ' + now + ' seconds.',
+      apprentice: (now, before) => now + ' instead of ' + before + ' rolls in a row.',
+      designer: (now, _before) => 'The path gets ' + now + '% wider.',
+      doctor: (now, before) => 'Heals ' + now + ' instead of ' + before + '% of your health.',
+    },
+    special: {
+      hero: 'You no longer walk more slowly.',
+      barista: 'Standing in your own puddles heals you slowly.',
+      janitor: 'Enemies who stand still take 30% more damage.',
+      developer: 'A copy stays where you were for a moment and lures enemies.',
+      receptionist: 'When the waiting area closes, everyone still seated takes damage.',
+      retiree: 'Enemies who bump into each other meanwhile take damage.',
+      intern: 'For another 5 seconds, new paper clips fly to you as well.',
+      accountant: (n) =>
+        'Enemies you defeat near you meanwhile count twice for your pay, up to ' +
+        n +
+        ' per shift.',
+      it: 'Vanished projectiles strike their senders.',
+      lead: 'Enemies defeated by others bring 50% more experience.',
+      apprentice: 'Every dodge roll shoves enemies aside.',
+      gardener: 'The vines poison whoever they hold.',
+      student: 'Every enemy defeated extends the rush a little, by up to 3 seconds.',
+      projectlead: 'When the target falls, all enemies next to it take damage.',
+      technician: 'Defeated frozen enemies burst, which hurts and slows those next to them.',
+      designer: 'The path stays for 5 seconds and slows whoever crosses it.',
+      cleaner: 'Enemies who slide into furniture take damage.',
+      doctor: 'Surplus healing protects you from damage for 8 seconds.',
+      guard: 'Dazzled enemies drop an extra paper clip now and then.',
+      salesrep: 'You choose from two weapons instead of getting a random one.',
+    },
   },
   /* Workshop: variants of the starting weapon */
   tiers: {
@@ -2049,7 +2094,8 @@ ${r.points} points on attempt ${r.attempt}`,
   abilities: {
     hero: {
       name: 'Work to rule',
-      text: (n: string) => 'You take no damage for ' + n + ' seconds, but walk more slowly.',
+      text: (n: string, full = false) =>
+        'You take no damage for ' + n + ' seconds' + (full ? '.' : ', but walk more slowly.'),
     },
     barista: {
       name: 'Round of coffee',

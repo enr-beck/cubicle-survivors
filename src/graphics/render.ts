@@ -106,7 +106,6 @@ import {
   VIRUS,
   WRECKER,
 } from '../data/foes.ts';
-import { ABILITIES } from '../data/abilities.ts';
 import { ELITE, LETTERS, ROLL } from '../data/days.ts';
 import { BELL, DUCK, FAN, PAINT, SYRINGE, TYPE } from '../data/weapons.ts';
 import { FIND, MATERIALS } from '../data/materials.ts';
@@ -140,6 +139,7 @@ import {
   props,
 } from '../game/map.ts';
 import { erased } from '../game/ability.ts';
+import { skill } from '../game/seminars.ts';
 import { mopAngle } from '../game/mop.ts';
 import { RING } from '../game/bell.ts';
 import { PLING } from '../game/typewriter.ts';
@@ -2357,9 +2357,11 @@ export function draw(t: number) {
   drawPaper();
   if (game.lounge) drawWaitingArea(game.lounge, t);
   if (game.slick) drawSlick(game.slick, t);
+  if (game.strip) drawErased(game.strip);
   if (game.eraser) drawEraser(game.eraser);
   if (working('accountant')) drawAudit(t);
   drawPast();
+  if (game.decoy) drawDecoy(game.decoy);
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
@@ -2745,6 +2747,7 @@ export function draw(t: number) {
       }
       if (p.tied > 0) drawTied(p, y, true);
       if (working('hero')) drawRules(p, y);
+      if (p.reserve > 0) drawReserve(p, y);
       if (p.clamped > 0) putMid('clamp', p.x, y + 1, 0, 0.8);
     }
   }
@@ -2913,7 +2916,7 @@ export function draw(t: number) {
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
   }
   /* the flash at the bag check, only a short one */
-  const flash = working('guard') ? game.p.ability.left - ABILITIES.guard.last + 0.35 : 0;
+  const flash = working('guard') ? game.p.ability.left - skill('guard').last + 0.35 : 0;
   if (flash > 0) {
     g.fillStyle = `rgba(255,250,225,${calm ? 0.2 : flash * 1.8})`;
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
@@ -3469,7 +3472,7 @@ function drawWet(q: Game['wet'][number]) {
 /* How far the burst of a desk bell reaches, sound waves run outwards as far as enemies hear it */
 /* Waiting area of the receptionist: a carpet with four armchairs, it fades at the end */
 function drawWaitingArea({ x, y }: Point, t: number) {
-  const { seat } = ABILITIES.receptionist,
+  const { seat } = skill('receptionist'),
     left = game.p.ability.left;
   g.globalAlpha = min(1, left * 2);
   dotE(x, y, seat + 26, (seat + 26) * 0.62, INK);
@@ -3495,7 +3498,7 @@ function drawWaitingArea({ x, y }: Point, t: number) {
 }
 /* Wet floor of the cleaner, a warning sign stands in the middle */
 function drawSlick({ x, y }: Point, t: number) {
-  const r = ABILITIES.cleaner.reach,
+  const r = skill('cleaner').reach,
     a = min(1, game.p.ability.left * 2);
   g.globalAlpha = a * 0.36;
   dotE(x, y, r, r, '#6fc4e8');
@@ -3520,7 +3523,7 @@ function drawSlick({ x, y }: Point, t: number) {
 }
 /* Blank strip behind the eraser */
 function drawEraser({ x, y, a }: Point & { a: number }) {
-  const { wide } = ABILITIES.designer,
+  const { wide } = skill('designer'),
     far = erased();
   g.save();
   g.translate(x, y);
@@ -3538,7 +3541,7 @@ function drawEraser({ x, y, a }: Point & { a: number }) {
 /* Within this circle the accountant gets twice the experience */
 function drawAudit(t: number) {
   const { x, y } = game.p,
-    { reach } = ABILITIES.accountant,
+    { reach } = skill('accountant'),
     a = min(1, game.p.ability.left * 2);
   g.globalAlpha = a * 0.09;
   dotE(x, y, reach, reach, '#ffd94a');
@@ -3571,6 +3574,37 @@ function drawPast() {
   if (!q || p.ability.wait > 0 || hypot(q.x - p.x, q.y - p.y) < 30) return;
   g.globalAlpha = 0.32;
   put(p.k, 0, q.x, q.y + p.r, 0, p.fx, 1, '', S.looks.outfit);
+  g.globalAlpha = 1;
+}
+/* The copy the developer leaves behind, tinted like the light when jumping back */
+function drawDecoy({ x, y }: Point) {
+  const { p } = game;
+  g.globalAlpha = 0.8 * min(1, p.ability.left * 2);
+  dotE(x, y + p.r, 26, 11, '#7fd4ff');
+  put(p.k, 0, x, y + p.r, 0, p.fx, 1, '', S.looks.outfit);
+  g.globalAlpha = 1;
+}
+/* What is left of the eraser's path */
+function drawErased({ x, y, a, t }: Point & { a: number; t: number }) {
+  const { wide, way } = skill('designer');
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  g.globalAlpha = 0.35 * min(1, t);
+  g.fillStyle = '#fffaf0';
+  g.fillRect(0, -wide, way, wide * 2);
+  g.restore();
+  g.globalAlpha = 1;
+}
+/* Reserve of the company doctor, the thicker the more is left */
+function drawReserve(p: Player, y: number) {
+  const { left } = p.ability;
+  g.globalAlpha = left < 1.5 && !calm && sin(left * 25) > 0.2 ? 0.35 : 0.85;
+  g.strokeStyle = '#8fc7ea';
+  g.lineWidth = 2 + min(5, (p.reserve / p.mh) * 14);
+  g.beginPath();
+  g.ellipse(p.x, y - 27, 30, 38, 0, 0, TAU);
+  g.stroke();
   g.globalAlpha = 1;
 }
 /* Glow of the rulebook, while it lasts nothing hurts the office clerk */

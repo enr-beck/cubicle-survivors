@@ -308,7 +308,7 @@ const de = {
   office: {
     today: (choice: string) => 'Heute: ' + choice,
     /* what has been achieved with a character, on its card */
-    progress: { stress: 'Stress', days: 'Arbeitstage', tier: 'Waffenstufe' },
+    progress: { stress: 'Stress', days: 'Arbeitstage', tier: 'Waffenstufe', seminars: 'Lehrgänge' },
     /* highest stress level that can be chosen, on the card of a floor */
     stressUnlocked: 'Stress freigeschaltet',
     onDuty: 'Heute im Dienst',
@@ -331,6 +331,57 @@ const de = {
     done: 'Geschafft: ',
     reward: 'Belohnung: ',
     weaponWithGear: (weapon: string, gear: string) => weapon + ' mit ' + gear,
+  },
+  /* Seminars of the characters, see src/game/seminars.ts */
+  seminars: {
+    title: (ability: string) => 'Lehrgang: ' + ability,
+    level: (n: number) => 'Stufe ' + n,
+    faster: (now: string, before: string) => 'Lädt in ' + now + ' statt ' + before + ' Sekunden.',
+    longer: (now: string, before: string) =>
+      'Wirkt ' + now + ' statt ' + before + ' Sekunden lang.',
+    hint: 'Lehrgänge verbessern die Spezialfähigkeit dieser Figur. In der täglichen Schicht zählen sie nicht.',
+    booked: 'Absolviert',
+    locked: 'Erst nach einem Sieg mit dieser Figur',
+    better: {
+      barista: (now: string, before: string) => now + ' statt ' + before + ' Pfützen.',
+      developer: (now: string, before: string) =>
+        'Danach bist du ' + now + ' statt ' + before + ' Sekunden unverwundbar.',
+      intern: (now: string, _before: string) =>
+        'Die angezogenen Büroklammern bringen ' + now + ' % mehr Erfahrung.',
+      it: (now: string, _before: string) =>
+        'Danach laden alle Waffen ' + now + ' Sekunden lang doppelt so schnell.',
+      apprentice: (now: string, before: string) =>
+        now + ' statt ' + before + ' Rollen hintereinander.',
+      designer: (now: string, _before: string) => 'Der Weg wird ' + now + ' % breiter.',
+      doctor: (now: string, before: string) =>
+        'Heilt ' + now + ' statt ' + before + ' % deiner Leben.',
+    },
+    special: {
+      hero: 'Du läufst dabei nicht mehr langsamer.',
+      barista: 'In deinen eigenen Pfützen heilst du langsam.',
+      janitor: 'Gegner, die dabei stehen bleiben, bekommen 30 % mehr Schaden.',
+      developer: 'An der alten Stelle bleibt kurz eine Kopie, die Gegner anlockt.',
+      receptionist: 'Schließt der Wartebereich, bekommen alle Schaden, die noch dort sitzen.',
+      retiree: 'Wer dabei mit anderen zusammenstößt, bekommt Schaden.',
+      intern: 'Auch neue Büroklammern fliegen noch 5 Sekunden lang zu dir.',
+      accountant: (n: string) =>
+        'Gegner, die du dabei in deiner Nähe besiegst, zählen doppelt fürs Gehalt, höchstens ' +
+        n +
+        ' pro Schicht.',
+      it: 'Verschwundene Geschosse treffen ihre Absender.',
+      lead: 'Gegner, die von anderen besiegt werden, bringen 50 % mehr Erfahrung.',
+      apprentice: 'Jede Ausweichrolle stößt Gegner zur Seite.',
+      gardener: 'Die Ranken vergiften alle, die sie festhalten.',
+      student: 'Jeder besiegte Gegner verlängert den Schub etwas, um höchstens 3 Sekunden.',
+      projectlead: 'Fällt das Ziel, bekommen alle Gegner daneben Schaden.',
+      technician:
+        'Besiegte gefrorene Gegner zerspringen und treffen und bremsen die Gegner daneben.',
+      designer: 'Der Weg bleibt 5 Sekunden lang und bremst alle, die ihn überqueren.',
+      cleaner: 'Gegner, die dabei gegen Möbel rutschen, bekommen Schaden.',
+      doctor: 'Überschüssige Heilung schützt dich 8 Sekunden lang vor Schaden.',
+      guard: 'Geblendete Gegner lassen ab und zu eine zusätzliche Büroklammer fallen.',
+      salesrep: 'Du wählst aus zwei Waffen, statt eine zufällige zu bekommen.',
+    },
   },
   /* Workshop: variants of the starting weapon */
   tiers: {
@@ -2219,8 +2270,11 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
   abilities: {
     hero: {
       name: 'Dienst nach Vorschrift',
-      text: (n: string) =>
-        'Du nimmst ' + n + ' Sekunden lang keinen Schaden, läufst aber langsamer.',
+      text: (n: string, full = false) =>
+        'Du nimmst ' +
+        n +
+        ' Sekunden lang keinen Schaden' +
+        (full ? '.' : ', läufst aber langsamer.'),
     },
     barista: {
       name: 'Runde Kaffee',

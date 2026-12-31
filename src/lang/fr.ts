@@ -296,7 +296,7 @@ const fr: Texts = {
   office: {
     today: (choice) => 'Aujourd’hui : ' + choice,
     /* what has been achieved with a character, on its card */
-    progress: { stress: 'Stress', days: 'Journées', tier: 'Rang de l’arme' },
+    progress: { stress: 'Stress', days: 'Journées', tier: 'Rang de l’arme', seminars: 'Stages' },
     /* highest stress level that can be chosen, on the card of a floor */
     stressUnlocked: 'Stress débloqué',
     onDuty: 'En poste aujourd’hui',
@@ -319,6 +319,55 @@ const fr: Texts = {
     done: 'Obtenu : ',
     reward: 'Récompense : ',
     weaponWithGear: (weapon, gear) => weapon + ' avec ' + gear,
+  },
+  /* Seminars of the characters, see src/game/seminars.ts */
+  seminars: {
+    title: (ability) => 'Stage : ' + ability,
+    level: (n) => 'Niveau ' + n,
+    faster: (now, before) => 'Se recharge en ' + now + ' secondes au lieu de ' + before + '.',
+    longer: (now, before) => 'Dure ' + now + ' secondes au lieu de ' + before + '.',
+    hint: 'Les stages améliorent la capacité spéciale de ce personnage. Ils ne comptent pas dans le service du jour.',
+    booked: 'Terminé',
+    locked: 'Seulement après une victoire avec ce personnage',
+    better: {
+      barista: (now, before) => now + ' flaques au lieu de ' + before + '.',
+      developer: (now, before) =>
+        'Ensuite, tu es invulnérable ' + now + ' secondes au lieu de ' + before + '.',
+      intern: (now, _before) =>
+        'Les trombones attirés rapportent ' + now + ' % d’expérience en plus.',
+      it: (now, _before) =>
+        'Ensuite, toutes les armes se rechargent deux fois plus vite pendant ' + now + ' secondes.',
+      apprentice: (now, before) => now + ' roulades d’affilée au lieu de ' + before + '.',
+      designer: (now, _before) => 'Le passage est ' + now + ' % plus large.',
+      doctor: (now, before) => 'Soigne ' + now + ' % de ta vie au lieu de ' + before + ' %.',
+    },
+    special: {
+      hero: 'Tu ne marches plus au ralenti.',
+      barista: 'Dans tes propres flaques, tu guéris lentement.',
+      janitor: 'Les ennemis immobilisés subissent 30 % de dégâts en plus.',
+      developer: 'Une copie reste un instant là où tu étais et attire les ennemis.',
+      receptionist:
+        'À la fermeture de la salle d’attente, tous ceux qui y sont encore assis subissent des dégâts.',
+      retiree: 'Les ennemis qui se cognent entre eux pendant ce temps subissent des dégâts.',
+      intern: 'Pendant 5 secondes de plus, les nouveaux trombones volent aussi vers toi.',
+      accountant: (n) =>
+        'Les ennemis vaincus près de toi pendant ce temps comptent double pour ton salaire, jusqu’à ' +
+        n +
+        ' par service.',
+      it: 'Les projectiles disparus frappent ceux qui les ont lancés.',
+      lead: 'Les ennemis vaincus par d’autres rapportent 50 % d’expérience en plus.',
+      apprentice: 'Chaque roulade pousse les ennemis sur le côté.',
+      gardener: 'Les lianes empoisonnent ceux qu’elles retiennent.',
+      student: 'Chaque ennemi vaincu prolonge un peu l’effet, de 3 secondes au plus.',
+      projectlead: 'Quand la cible tombe, tous les ennemis à côté subissent des dégâts.',
+      technician:
+        'Les ennemis gelés éclatent quand ils sont vaincus, ce qui blesse et ralentit leurs voisins.',
+      designer: 'Le passage reste 5 secondes et ralentit ceux qui le traversent.',
+      cleaner: 'Les ennemis qui glissent contre un meuble subissent des dégâts.',
+      doctor: 'Le surplus de soin te protège des dégâts pendant 8 secondes.',
+      guard: 'Les ennemis éblouis laissent parfois tomber un trombone de plus.',
+      salesrep: 'Tu choisis entre deux armes au lieu d’en recevoir une au hasard.',
+    },
   },
   /* Workshop: variants of the starting weapon */
   tiers: {
@@ -2221,8 +2270,11 @@ ${r.points} points, tentative ${r.attempt}`,
   abilities: {
     hero: {
       name: 'Grève du zèle',
-      text: (n: string) =>
-        'Pendant ' + n + ' secondes, tu ne subis aucun dégât, mais tu marches plus lentement.',
+      text: (n: string, full = false) =>
+        'Pendant ' +
+        n +
+        ' secondes, tu ne subis aucun dégât' +
+        (full ? '.' : ', mais tu marches plus lentement.'),
     },
     barista: {
       name: 'Tournée de café',

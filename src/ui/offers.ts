@@ -25,7 +25,8 @@ const SANDWICH = 40;
 export const MAXED_GEAR = 3;
 /* New gear that promotes one of your weapons is this many times as likely as other new gear */
 export const MATCHING_GEAR = 3;
-/* A card to pick from: w: how likely, t: line below the name, evo: promotion, ps: gear, x: small bonus or sandwich */
+/* A card to pick from: w: how likely, t: line below the name, evo: promotion, ps: gear, x: small bonus or sandwich,
+   sample: see below */
 export type OfferId = WeaponId | GearId | ExtraId | 'bread';
 interface Offer {
   k: OfferId;
@@ -34,6 +35,8 @@ interface Offer {
   evo?: number;
   ps?: number;
   x?: number;
+  /* level of a weapon from the sample case, which is only lent */
+  sample?: number;
 }
 export let deal: Offer[] = [];
 let heading = '',
@@ -131,13 +134,27 @@ function options(shown: Offer[] = []) {
 
 /* cards: how many there are to pick from */
 export function offer(h: string, cards = 3) {
-  heading = h;
   hand = cards;
-  striking = false;
   sfx('lvl');
   game.offerCount++;
   game.rerollCount = 0;
-  deal = options();
+  open(h, options());
+}
+
+/* The sales rep picks a weapon from the sample case. There is nothing to reshuffle, dismiss or skip. */
+export function offerSamples() {
+  const { list, level } = game.samples!;
+  game.samples = null;
+  open(
+    texts.abilities.salesrep.name,
+    list.map((k) => ({ k, sample: level, t: texts.offers.level(level) })),
+  );
+}
+
+function open(h: string, cards: Offer[]) {
+  heading = h;
+  striking = false;
+  deal = cards;
   paint();
   show('level');
   game.lockT = performance.now() + (rolledJustNow() ? 900 : 350);
@@ -145,10 +162,10 @@ export function offer(h: string, cards = 3) {
 }
 
 /* Promotions, small bonuses and the sandwich cannot be dismissed */
-const strikable = (o: Offer) => !o.evo && !o.x;
+const strikable = (o: Offer) => !o.evo && !o.x && !o.sample;
 
 /* The promotion itself needs no hint any more */
-const promotion = (o: Offer) => (o.evo ? '' : promotionHint(o.k as WeaponId | GearId));
+const promotion = (o: Offer) => (o.evo || o.sample ? '' : promotionHint(o.k as WeaponId | GearId));
 
 /* Highest level before the promotion, one box each */
 const LEVELS = 5;
@@ -205,17 +222,18 @@ function paint() {
       }
       const mark = o.evo
         ? `<img class="rosette" src="${icon('rosette')}" alt="">`
-        : o.x || level
+        : o.x || o.sample || level
           ? ''
           : `<b class="fresh" aria-hidden="true">${texts.offers.fresh}</b>`;
       return (
         `<button data-i="${i}" class="${paper(o)}${o.evo ? ' evo' : ''}" ${striking && !strikable(o) ? 'disabled' : ''}>` +
         `<i class="tape"></i><i class="sketch"><img src="${icon(ic, undefined, tint)}" alt=""></i><strong>${n}</strong>` +
-        `<em>${o.t}${o.x || o.evo ? '' : steps(level)}</em>` +
+        `<em>${o.t}${o.x || o.evo ? '' : steps(o.sample ? o.sample - 1 : level)}</em>` +
         `${d && `<span>${d}</span>`}${changes}${hint && `<span>${hint}</span>`}${w || q ? promotion(o) : ''}${mark}</button>`
       );
     })
     .join('');
+  for (const id of ['reroll', 'veto', 'skip']) $(id).hidden = deal.some((o) => o.sample);
   $('reroll').textContent = texts.offers.reroll(game.rolls);
   $<HTMLButtonElement>('reroll').disabled = !game.rolls;
   $('veto').textContent = striking ? texts.offers.cancelVeto : texts.offers.veto(game.vetoes);
@@ -250,7 +268,11 @@ export function choose(i: number) {
     strike(i);
     return;
   }
-  if (EXTRAS[o.k as ExtraId]) {
+  if (o.sample) {
+    const k = o.k as WeaponId;
+    game.p.sample = { k, level: o.sample };
+    game.p.cd[k] = 0;
+  } else if (EXTRAS[o.k as ExtraId]) {
     const k = o.k as ExtraId;
     game.p.extras[k] = (game.p.extras[k] || 0) + 1;
     if (k === 'cookie') {
@@ -289,6 +311,8 @@ $('cards').onclick = (e) => {
 };
 export const decline = () => {
   if (game.state === 'level' && performance.now() > game.lockT) {
+    /* one of them has to be the sample */
+    if (deal.some((o) => o.sample)) return;
     game.p.inv = max(game.p.inv, 0.5);
     show('play');
   }

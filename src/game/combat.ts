@@ -27,7 +27,6 @@ import {
   CONSULTANCY,
   AUDIT,
 } from '../data/foes.ts';
-import { ABILITIES } from '../data/abilities.ts';
 import { ACHIEVEMENTS } from '../data/career.ts';
 import { MARATHON, PLACES, TRAINING, WEEK } from '../data/days.ts';
 import { STATUS, WEAK_POINT, WEAP, WOUNDED } from '../data/weapons.ts';
@@ -52,12 +51,14 @@ import {
 import { texts } from '../i18n.ts';
 import { say, earn } from './messages.ts';
 import { bossRole } from './schedule.ts';
+import { mastered, skill } from './seminars.ts';
+import { weaponLevel } from './variants.ts';
 import { baseHealth, recordDefeat } from './defeated.ts';
 import { finalBossDefeated } from './milestones.ts';
 import { quip } from './quips.ts';
 import { flare, shatter, SLOW } from './debris.ts';
 import { finish } from '../ui/result.ts';
-import type { Foe, FoeId, WeaponId } from '../types.ts';
+import type { BadShot, Foe, FoeId, WeaponId } from '../types.ts';
 
 /* This many enemies within 60 seconds unlock the foam blaster */
 export const RUSH_KILLS = 500;
@@ -260,7 +261,8 @@ export function hit(e: Foe, d: number, src: string, kx = 0, ky = 0) {
   /* The board protects every member who does not have the floor */
   if (e.guarded) d *= BOARD.guard;
   if ((e.tired || 0) > 0) d *= DOG.tired.dm;
-  if (e === game.priority) d *= ABILITIES.projectlead.mark;
+  if (e === game.priority) d *= skill('projectlead').mark;
+  if (e.locked && (e.frozen || 0) > 0) d *= mastered('janitor')?.more ?? 1;
   const weak = weakTo(e, src);
   if (weak) d *= WEAK_POINT;
   const cr = random() * 100 < critChance() + ((e.marked || 0) > 0 ? STATUS.marked.crit! : 0);
@@ -289,7 +291,7 @@ export function hit(e: Foe, d: number, src: string, kx = 0, ky = 0) {
       cr ? 24 : 17,
     );
   sfx('hit');
-  if (e.hp <= 0.01) die(e);
+  if (e.hp <= 0.01) die(e, src);
 }
 
 /* Returns the new clip, or nothing if there are so many that another one takes its value.
@@ -329,8 +331,10 @@ const disband = (e: Foe) => {
 
 /* Cash audit of the accountant: enemies near the player bring more experience */
 function audit(e: Foe) {
-  const { reach, xp } = ABILITIES.accountant;
+  const { reach, xp } = skill('accountant');
   if (!working('accountant') || hypot(e.x - game.p.x, e.y - game.p.y) > reach) return 1;
+  const limit = mastered('accountant')?.limit || 0;
+  if (game.audited < limit) game.audited++;
   txt(e.x, e.y - e.r - 26, '×' + xp, '#7ef08a', 20);
   return xp;
 }
@@ -338,7 +342,34 @@ function audit(e: Foe) {
 /* With stress a second boss may still be around, the display then shows that one */
 const otherBoss = () => game.foes.find((o) => o.f.boss && !o.f.part && !o.dead) || null;
 
-function die(e: Foe) {
+/* What the seminars add when an enemy is defeated */
+function aftermath(e: Foe) {
+  const blast = e === game.priority && mastered('projectlead'),
+    ice = (e.frozen || 0) > 0 && !e.pinned && mastered('technician'),
+    rush = working('student') && mastered('student');
+  if (blast) {
+    flare('bang', e.x, e.y, 0.5);
+    near(e.x, e.y, blast.around, (o) => {
+      if (hypot(o.x - e.x, o.y - e.y) < blast.around + o.r) hit(o, e.mh * blast.blast, 'blast');
+    });
+  }
+  if (ice) {
+    const [, damage] = weaponLevel('fan', game.p.w.fan || 1);
+    shatter(e, 8, ['#fff', '#bfe9ff', '#7fd4ff']);
+    near(e.x, e.y, ice.around, (o) => {
+      if (hypot(o.x - e.x, o.y - e.y) >= ice.around + o.r) return;
+      o.slow = max(o.slow, ice.slow);
+      hit(o, damage * ice.dm, 'ice');
+    });
+  }
+  if (rush) {
+    const more = min(rush.gain, rush.most - game.extended);
+    game.extended += more;
+    game.p.ability.left += more;
+  }
+}
+
+function die(e: Foe, src: string) {
   e.dead = 1;
   /* The boss is only defeated with the second consultant */
   const partner = e.firm?.members.find((o) => !o.dead);
@@ -358,6 +389,7 @@ function die(e: Foe) {
     if (game.killTimes.length > RUSH_KILLS) game.killTimes.shift();
     if (game.killTimes.length === RUSH_KILLS && game.T - game.killTimes[0]! <= 60) earn('rush');
   }
+  aftermath(e);
   /* the guard dog gets a bone and trots off, away from the player */
   if (e.k === 'dog') game.strays.push({ x: e.x, y: e.y + e.r, dir: e.x < game.p.x ? -1 : 1, t: 0 });
   shatter(e, e.k === 'dog' ? 14 : e.f.boss ? 60 : 7, ['#fff', '#fbf6e9', '#ffd94a', '#ff9dae']);
@@ -458,7 +490,11 @@ function die(e: Foe) {
   } else if (!e.by) {
     if (e.elite && !game.won) game.fallen.push({ role: 'elite', x: e.x, y: e.y });
     /* In the marathon only bosses bring experience, otherwise you could farm their helpers */
-    if (!game.marathon) gem(e.x, e.y, e.f.xp * audit(e));
+    if (!game.marathon) {
+      gem(e.x, e.y, e.f.xp * audit(e) * ((src === 'quarrel' && mastered('lead')?.xp) || 1));
+      if ((e.dazzled || 0) > 0 && random() < (mastered('guard')?.chance || 0))
+        gem(e.x + rnd(-20, 20), e.y + rnd(-20, 20), e.f.xp);
+    }
     const r = random();
     if (r < 0.011) game.gems.push({ x: e.x + 12, y: e.y, k: 'bread', t: 0, go: 0 });
     else if (r < 0.0145) game.gems.push({ x: e.x + 12, y: e.y, k: 'magnet', t: 0, go: 0 });
@@ -471,13 +507,18 @@ export function hurt(d: number) {
   if (game.week) d *= WEEK.days[game.week.day]!.dm;
   d *=
     armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm') * (demand('dm') ?? 1);
+  /* The company doctor's reserve goes first */
+  const kept = min(game.p.reserve, d);
+  game.p.reserve -= kept;
+  d -= kept;
   game.p.hp -= d;
   game.p.hits++;
   game.p.inv = hitPause();
   game.p.hurt = 0.2;
   game.shake = max(game.shake, 6);
   sfx('hurt');
-  txt(game.p.x, game.p.y - 44, '-' + Math.round(d), '#ff8d80', 22);
+  if (kept) txt(game.p.x, game.p.y - 66, '-' + Math.round(kept), '#8fc7ea', 22);
+  if (d || !kept) txt(game.p.x, game.p.y - 44, '-' + Math.round(d), '#ff8d80', 22);
   if (game.p.hp <= 0) {
     if (game.p.rev > 0) {
       game.p.rev--;
@@ -493,6 +534,20 @@ export function hurt(d: number) {
   }
 }
 
+/* The enemy at whose place a projectile starts */
+function sender(x: number, y: number) {
+  let by: Foe | undefined,
+    least = Infinity;
+  near(x, y, 60, (e) => {
+    const d = hypot(e.x - x, e.y - y) - e.r;
+    if (d < least && d < 30) [by, least] = [e, d];
+  });
+  return by;
+}
+
 export function shoot(k: string, x: number, y: number, a: number, v: number, dm: number) {
-  game.bad.push({ k, x, y, vx: cos(a) * v, vy: sin(a) * v, dm, t: 5, rot: 0 });
+  const shot: BadShot = { k, x, y, vx: cos(a) * v, vy: sin(a) * v, dm, t: 5, rot: 0 };
+  /* only the restart of the IT colleague needs to know who it was */
+  if (mastered('it')) shot.by = sender(x, y);
+  game.bad.push(shot);
 }
