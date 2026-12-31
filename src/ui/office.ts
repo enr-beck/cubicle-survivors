@@ -23,7 +23,7 @@ import { showLooks, connectLooks } from './looks.ts';
 import { showWorkshop, connectWorkshop } from './workshop.ts';
 import { showTier, connectTier } from './tiers.ts';
 import { showPacking } from './packing.ts';
-import { showMaterials } from './materials.ts';
+import { connectMaterials, showMaterials } from './materials.ts';
 import { showStatistics } from './statistics.ts';
 import { showFoes } from './foes.ts';
 import type {
@@ -235,6 +235,7 @@ const redo = (id: string) => {
 connectLooks(redo);
 connectWorkshop(redo);
 connectTier(redo);
+connectMaterials(redo);
 $('people').onclick = (e) => {
   const b = (e.target as Element).closest('button');
   if (!b || b.disabled) return;

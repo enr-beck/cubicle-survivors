@@ -28,12 +28,8 @@ Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They c
 - **Two players on one device:** One plays with the keyboard, the other with a controller. A good argument for Steam, but by far the most work.
 
 ## Spending money later in the game
-Once the shop is empty, only the stakes for performance targets are left to spend money on. Suggestions by Claude that Enrico had added to the backlog on 2026-12-31.
+Once the shop is empty, only the stakes for performance targets and the [materials trader](decisions.md#materials-trader) are left to spend money on. Suggestions by Claude that Enrico had added to the backlog on 2026-12-31.
 
-- **Materials trader:** sells material for the tiers of the starting weapons for money. All amounts are first suggestions and have to be compared with the pay per run.
-  - **Price by floor:** the first piece costs €160 for paper clips, €200 copper cable, €240 stainless steel, €280 parcel tape, €320 sealing wax, €360 gold leaf and €400 motor oil, with the same factors as the pay.
-  - **Rising prices:** every piece bought doubles the price of that material only, for example €200, €400, €800 and €1,600 for copper cable. Every shift played halves it again, down to the first price.
-  - **Limits:** only material the player has already found, so that nobody skips a floor. No golden stamps, they stay a reward for high stress.
 - **Seminars per character:** every character can improve the special ability for money, so that it plays differently instead of just getting stronger. In German "Lehrgang", because the shop already has the upgrade "Training course" ("Fortbildung").
   - **Three levels:** the first recharges the ability 10% faster, the second makes it last a little longer or work a little better, the third brings the special effect from the table.
   - **Prices:** €500, €1,000 and €2,000, so €3,500 per character and €70,000 for all 20.

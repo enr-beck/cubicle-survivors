@@ -352,6 +352,9 @@ const en: Texts = {
     title: 'Material',
     hint: 'Bosses leave some behind, and three times a day some lies around: stand in the circle for a moment. You keep it even if you lose. It strengthens your starting weapons. Not in the daily shift and the boss marathon.',
     stamp: (one, two) => 'Final bosses from ' + one + ', two from ' + two,
+    trader:
+      'The materials trader also sells you what you have already found once. Every piece doubles the price of that material, every shift of at least three minutes halves it again. There are no golden stamps.',
+    buy: (name, price) => 'Buy one piece of ' + name + ' for ' + price,
   },
   materials: {
     clips: 'Paper clips',

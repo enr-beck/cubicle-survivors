@@ -4,7 +4,7 @@ import { DAY_TYPES, PLACES, REGULAR_DAYS, STRESS, WEEK } from './data/days.ts';
 import { ACHIEVEMENTS, CHARACTERS, DAILY_SHIFTS, UPGRADES } from './data/career.ts';
 import { FOE } from './data/foes.ts';
 import { PACKING, VARIANTS, WEAP } from './data/weapons.ts';
-import { MATERIALS, TIERS, TIER_MATERIALS } from './data/materials.ts';
+import { MATERIALS, TIERS, TIER_MATERIALS, TRADER } from './data/materials.ts';
 import { LOOKS } from './data/looks.ts';
 import { GOALS, STAKES } from './data/goals.ts';
 import { ROUND_LIMIT } from './data/statistics.ts';
@@ -42,6 +42,7 @@ interface StoredCareer extends Partial<Record<keyof Career, unknown>> {
     (Partial<Record<keyof Career['looks'], unknown>> & { owned?: List; floors?: Group }) | null;
   variants?: { owned?: List; chosen?: Group } | null;
   materials?: Group;
+  trader?: Group;
   tiers?: Group;
   promoted?: List;
   variantWins?: List;
@@ -133,6 +134,8 @@ export function loadCareer(): Career {
     leftAtHome: [],
     /* materials collected, see src/game/materials.ts */
     materials: {},
+    /* how often the price of a material has doubled, see src/game/trader.ts */
+    trader: {},
     /* tier per starting weapon, see src/game/tiers.ts */
     tiers: {},
     /* Performance target for the next day: target k and stake */
@@ -226,6 +229,8 @@ export function loadCareer(): Career {
         const n = floor(Number(o.materials?.[k]));
         /* 0 stays, it means that the material was collected before */
         if (n >= 0 && n < Infinity) S.materials[k] = n;
+        const bought = clamp(floor(Number(o.trader?.[k])) || 0, 0, TRADER.most);
+        if (bought) S.trader[k] = bought;
       }
       for (const weapon of Object.keys(TIER_MATERIALS)) {
         const n = clamp(floor(Number(o.tiers?.[weapon])) || 0, 0, TIERS.length);

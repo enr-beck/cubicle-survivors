@@ -358,6 +358,9 @@ const es: Texts = {
     title: 'Material',
     hint: 'Los jefes dejan un poco y tres veces al día aparece más por el suelo: quédate un momento en el círculo. Lo conservas aunque pierdas. Con él refuerzas tus armas iniciales. No cuenta en el turno diario ni en el maratón de jefes.',
     stamp: (one, two) => 'Jefes finales desde ' + one + ', dos desde ' + two,
+    trader:
+      'El comerciante de material también te vende lo que ya hayas encontrado alguna vez. Cada pieza duplica el precio de ese material y cada turno de al menos tres minutos lo reduce otra vez a la mitad. No tiene sellos de oro.',
+    buy: (name, price) => 'Comprar una pieza de ' + name + ' por ' + price,
   },
   materials: {
     clips: 'Clips',

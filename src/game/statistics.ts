@@ -3,6 +3,7 @@ import { S, addWin } from '../save.ts';
 import { game, shop } from '../state.ts';
 import { DAY_TYPES, PLACES, STRESS } from '../data/days.ts';
 import { TEAM, UPGRADES } from '../data/career.ts';
+import { lowerPrices } from './trader.ts';
 import { MARATHON_BOSSES } from './schedule.ts';
 import { ROUND_LIMIT, MIN_TIME, UPGRADE_GROUPS } from '../data/statistics.ts';
 import type { Round } from '../types.ts';
@@ -14,6 +15,7 @@ export const countsAsRun = (win: boolean) => win || game.p.hp <= 0 || game.T >= 
 export function recordRound(win: boolean) {
   if (game.recorded) return;
   game.recorded = true;
+  lowerPrices();
   if (!countsAsRun(win)) return;
   const round: Round = {
     character: game.p.k,

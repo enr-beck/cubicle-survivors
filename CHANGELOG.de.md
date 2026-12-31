@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.200] - 2026-12-31 16:24 UTC - Der Materialhändler
+
+### Neu
+- Ein Händler im Personalbüro verkauft Material für deine Waffenstufen, aber nur solches, das du schon einmal gefunden hast, und keine goldenen Stempel. Das erste Stück kostet je nach Stockwerk 200 bis 500 €. Mit jedem Stück verdoppelt sich der Preis dieses Materials, mit jeder Schicht ab drei Minuten halbiert er sich wieder.
+
 ## [0.1.199] - 2026-12-31 15:19 UTC - Stress im Boss-Marathon
 
 ### Neu

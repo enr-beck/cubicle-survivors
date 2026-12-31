@@ -128,6 +128,7 @@ const SAVE: Career = {
   looks: { owned: [], outfit: '', floors: {}, companion: '', chair: '', gilding: '', title: '' },
   variants: { owned: ['plier'], chosen: { stapler: 'plier' } },
   materials: { clips: 12, goldstamp: 1 },
+  trader: { clips: 2 },
   tiers: { stapler: 2 },
   leftAtHome: ['mugs', 'spill'],
   goal: null,
@@ -300,13 +301,14 @@ const {
   shotColor,
 } = await import('../src/game/looks.ts');
 const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.ts');
-const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS } =
+const { MATERIALS, FIND, FINDS, SPECIALS, TIERS, TIER_MATERIALS, TRADER } =
   await import('../src/data/materials.ts');
 const { isDazzling, mugReach, special } = await import('../src/game/specials.ts');
 const { RING_HALF, ringAngles, ringGaps, spawnElite, updateOverload } =
   await import('../src/game/overload.ts');
 const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.ts');
 const { findPlace } = await import('../src/game/materials.ts');
+const { buyMaterial, materialPrice } = await import('../src/game/trader.ts');
 const { GOALS, STAKES } = await import('../src/data/goals.ts');
 const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.ts');
 const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.ts');
@@ -6219,6 +6221,71 @@ const CHECKS = {
     });
     assert.deepStrictEqual(load(null), {});
     Object.assign(S, { tiers: {}, materials: {} });
+  },
+  'Materials trader: only what was found before, every piece doubles the price of its material'() {
+    const { S } = test;
+    const floors = Object.values(DAYS.PLACES).map((o) => o.material);
+    Object.assign(S, { money: 1e6, materials: {}, trader: {} });
+    for (const k of Object.keys(MATERIALS)) {
+      assert.strictEqual(materialPrice(k), null, k + ' has never been found');
+      assert.strictEqual(buyMaterial(k), false);
+    }
+    assert.deepStrictEqual([S.money, S.materials], [1e6, {}]);
+    /* used up counts as found, golden stamps are never for sale */
+    S.materials = Object.fromEntries(Object.keys(MATERIALS).map((k) => [k, 0]));
+    assert.strictEqual(materialPrice('goldstamp'), null);
+    assert.strictEqual(buyMaterial('goldstamp'), false);
+    /* higher floors cost more, all prices are round and rise with every piece */
+    for (const [i, k] of floors.entries()) {
+      if (i) assert(materialPrice(k)! > materialPrice(floors[i - 1]!)!, k);
+      S.trader = {};
+      let last = 0;
+      for (let n = 0; n <= 8; n++) {
+        S.trader[k] = n;
+        const price = materialPrice(k)!;
+        assert.strictEqual(price % (price < 1000 ? 50 : 500), 0, `${k} ${price}`);
+        assert(price > last, `${k}: ${price} after ${last}`);
+        last = price;
+      }
+      S.trader = {};
+    }
+    const first = materialPrice('clips')!,
+      cable = materialPrice('cable');
+    assert.strictEqual(first, TRADER.first);
+    S.money = first * 3 - 1;
+    assert(buyMaterial('clips'));
+    assert.deepStrictEqual([S.materials.clips, materialPrice('clips')], [1, first * 2]);
+    assert.strictEqual(materialPrice('cable'), cable, 'other materials keep their price');
+    assert.strictEqual(buyMaterial('clips'), false, 'one euro short');
+    assert.deepStrictEqual([S.money, S.materials.clips], [first * 2 - 1, 1]);
+    Object.assign(S, { money: 0, materials: {}, trader: {} });
+  },
+  'Materials trader: every shift halves the prices once, quitting early does not'() {
+    const { S } = test;
+    const shift = (t: number, ...ends: boolean[]) => {
+      startAs('hero', { materials: { clips: 0 } });
+      game.T = t;
+      for (const win of ends) test.finish(win);
+    };
+    S.trader = { clips: 3, cable: 1 };
+    shift(TRADER.minTime - 1, false);
+    assert.deepStrictEqual(S.trader, { clips: 3, cable: 1 }, 'quit early');
+    shift(TRADER.minTime, false);
+    assert.deepStrictEqual(S.trader, { clips: 2 });
+    shift(480, true, false);
+    assert.deepStrictEqual(S.trader, { clips: 1 }, 'overtime is no second shift');
+    assert.strictEqual(materialPrice('clips'), TRADER.first * 2);
+    shift(480, true);
+    shift(480, true);
+    assert.strictEqual(materialPrice('clips'), TRADER.first, 'never below the first price');
+    const load = (trader: unknown) =>
+      loadSave({ [SAVE_KEY]: JSON.stringify({ ...SAVE, trader }) }).trader;
+    assert.deepStrictEqual(load({ clips: 2, cable: -1, steel: 'x', gold: 3, oil: 1e9 }), {
+      clips: 2,
+      oil: TRADER.most,
+    });
+    assert.deepStrictEqual(load(null), {});
+    Object.assign(S, { materials: {}, trader: {} });
   },
   'Tiers: they only strengthen the own starting weapon, with every variant, and not in the daily shift'() {
     const { S } = test;
