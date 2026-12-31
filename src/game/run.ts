@@ -20,6 +20,7 @@ import { offer } from '../ui/offers.ts';
 import { slots } from '../ui/equipment.ts';
 import { chosenVariant } from './variants.ts';
 import { leftAtHome } from './packing.ts';
+import { boughtSeminars } from './seminars.ts';
 import { boughtTier } from './tiers.ts';
 import { currentStress, marathonStress } from './stress.ts';
 import { startGoal } from './goals.ts';
@@ -40,6 +41,9 @@ export function reset(d?: Shift | null, mode?: Mode) {
   game.T = 0;
   clearRoom();
   game.kills = 0;
+  game.audited = 0;
+  game.extended = 0;
+  game.pulse = 0;
   game.countedKills = 0;
   game.dealt = {};
   game.hour = -1;
@@ -76,10 +80,11 @@ export function reset(d?: Shift | null, mode?: Mode) {
   game.characterId = h.character;
   game.day = DAY_TYPES[mode ? 0 : h.day]!;
   game.place = h.place;
-  /* Like all purchases, variants and tiers don't count in the daily shift */
+  /* Like all purchases, variants, tiers and seminars don't count in the daily shift */
   game.variant = d ? '' : chosenVariant(game.character.w);
   game.special = {};
   game.tier = d ? 0 : boughtTier(game.character.w);
+  game.seminar = d ? 0 : boughtSeminars(h.character);
   /* The daily shift is the same for everyone, otherwise the two bosses take turns */
   const drawn = d && seededRandom(d.d + 'boss');
   game.alternate = d
@@ -128,6 +133,7 @@ export function reset(d?: Shift | null, mode?: Mode) {
     ability: { wait: 0, left: 0, start: false },
     hops: 0,
     sample: null,
+    reserve: 0,
     hits: 0,
     /* dodge rolls so far */
     rolled: 0,

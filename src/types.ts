@@ -427,6 +427,8 @@ export interface Career {
   /* pieces bought from the trader that still raise the price */
   trader: Partial<Record<MaterialId, number>>;
   tiers: Partial<Record<WeaponId, number>>;
+  /* seminars booked per character */
+  seminars: Partial<Record<CharacterId, number>>;
   goal: Goal | null;
   rounds: Round[];
   promoted: WeaponId[];
@@ -549,6 +551,8 @@ export interface Player extends Body {
   /* dodge rolls of the apprentice that still follow by themselves, weapon from the sample case of the sales rep */
   hops: number;
   sample: { k: WeaponId; level: number } | null;
+  /* surplus healing of the company doctor, it is used up before health */
+  reserve: number;
   hits: number;
   rolled: number;
   las: number;
@@ -728,6 +732,9 @@ export interface Foe extends Body {
   locked?: boolean;
   /* held by the vines of the gardener */
   vines?: boolean;
+  /* number of the dodge roll that has already shoved it, and when furniture can hurt it again */
+  shoved?: number;
+  slamAt?: number;
   /* when it may hit another enemy again while the department head delegates */
   biteAt?: number;
   las?: number;
@@ -826,6 +833,8 @@ export interface Gem extends Timed {
   v?: number;
   go: number;
   safe?: boolean;
+  /* already attracted by the intern */
+  gathered?: boolean;
   dead?: boolean | number;
   /* flying out of the paper shredder */
   fly?: number;
@@ -862,6 +871,8 @@ export interface BadShot extends Moving {
   bounce?: number;
   /* index cards of the archivist: they stop and return to him */
   due?: { by: Foe; t: number; to?: Point };
+  /* who shot it, only known if the IT colleague needs it */
+  by?: Foe;
 }
 
 export interface Pool extends Timed {
@@ -1128,6 +1139,10 @@ export interface Game {
   priority: Foe | null;
   eraser: (Point & { a: number; h: Set<Foe> }) | null;
   slick: Point | null;
+  /* what the last seminars leave behind: path of the eraser, copy of the developer, weapons to choose from */
+  strip: (Point & { a: number; t: number }) | null;
+  decoy: Point | null;
+  samples: { list: WeaponId[]; level: number } | null;
   /* draws the weapon from the sample case */
   sampleRandom: () => number;
   splashes: Timed[];
@@ -1175,6 +1190,9 @@ export interface Game {
   convoy: Convoy | null;
   strays: (Timed & { dir: number })[];
   kills: number;
+  audited: number;
+  extended: number;
+  pulse: number;
   countedKills: number;
   /* damage dealt by weapons, bosses and floors */
   dealt: Record<string, number>;
@@ -1225,6 +1243,7 @@ export interface Game {
   place: PlaceId;
   variant: VariantId | '';
   tier: number;
+  seminar: number;
   special: Partial<Record<WeaponId | 'flash', number>>;
   alternate: Partial<Record<FoeId, boolean>>;
   stress: number;

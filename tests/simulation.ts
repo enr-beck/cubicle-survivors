@@ -4,7 +4,7 @@
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon|week]
                             [--leave pen,bell,mop] [--requests mixed|accept|decline|rush|...]
-                            [--ability on|off]
+                            [--ability on|off] [--seminar 0-3]
                             [--boss turns|first|second|appraisal|...]
                             [--file src/main.ts] [--processes 2] [--output text|json]
    --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.ts.
@@ -19,6 +19,7 @@
    --requests is what the bot says when the boss calls. With the name of a request, the boss calls about nothing else
    and the bot accepts. Its share of requests managed is at the end of the output.
    With --ability off the bot leaves the special ability of the character alone. The targets of the floors apply with it.
+   --seminar improves the special ability of the character, see src/data/seminars.ts.
    --processes is how many runs are played at the same time, by default half as many as there are processor cores.
    --output json only prints floor, stress, runs and wins, for the nightly report in tests/difficulty.ts.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
@@ -34,6 +35,7 @@ import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.ts';
 import { REQUESTS } from '../src/data/requests.ts';
 import { TIERS } from '../src/data/materials.ts';
 import { PACKING, VARIANTS, WEAP } from '../src/data/weapons.ts';
+import { SEMINARS } from '../src/data/seminars.ts';
 import { GOALS, STAKES } from '../src/data/goals.ts';
 import type { CharacterId, GoalId, UpgradeId, WeaponId } from '../src/types.ts';
 
@@ -64,6 +66,7 @@ const DEFAULTS = {
   leave: 'none',
   requests: 'mixed',
   ability: 'on',
+  seminar: '0',
   boss: 'turns',
   mode: 'day',
   file: path.join(import.meta.dirname, '..', 'src', 'main.ts'),
@@ -85,6 +88,7 @@ const ALLOWED: Partial<Record<keyof Options, string[]>> = {
   mode: ['day', 'marathon', 'week'],
   output: ['text', 'json'],
   ability: ['off', 'on'],
+  seminar: ['0', ...SEMINARS.p.map((_, i) => String(i + 1))],
   requests: ['mixed', 'accept', 'decline', ...Object.keys(REQUESTS)],
 };
 
@@ -168,6 +172,7 @@ async function runPart(o: Options) {
     test.S.leftAtHome = parseLeave(o.leave);
     test.S.materials = {};
     test.S.tiers = { [CHARACTERS[o.character as CharacterId].w]: +o.tier };
+    test.S.seminars = { [o.character]: +o.seminar };
     const { won, seconds, goal, beaten, requested } =
       o.mode === 'marathon'
         ? playDay(o.bot === 'smart', 1800, 'marathon', null, 'mixed', o.ability === 'on')
@@ -224,7 +229,7 @@ async function distribute(o: Options) {
     return;
   }
   console.log(
-    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}, tier ${o.tier}, left at home ${o.leave}, boss ${o.boss}, requests ${o.requests}`,
+    `Bot ${o.bot}, character ${o.character}, place ${o.place}, day ${o.day}, stress ${o.stress}, weapons ${o.weapons}, upgrades ${o.upgrades}, variant ${o.variant}, tier ${o.tier}, seminar ${o.seminar}, left at home ${o.leave}, boss ${o.boss}, requests ${o.requests}`,
   );
   console.log(
     `${wins} of ${n} runs won (${Math.round((wins / n) * 100)}%), median length of a run ${times[n >> 1]} s`,

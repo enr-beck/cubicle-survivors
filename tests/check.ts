@@ -130,6 +130,7 @@ const SAVE: Career = {
   materials: { clips: 12, goldstamp: 1 },
   trader: { clips: 2 },
   tiers: { stapler: 2 },
+  seminars: { hero: 3, barista: 1 },
   leftAtHome: ['mugs', 'spill'],
   goal: null,
   rounds: [],
@@ -328,7 +329,11 @@ const { PAINT_MEMENTO } = await import('../src/graphics/mementos.ts');
 const { OUTFITS } = await import('../src/graphics/outfits.ts');
 const { BADGES, SIGNS } = await import('../src/graphics/badges.ts');
 const { GOAL_ICONS } = await import('../src/ui/tiles.ts');
-const { ABILITIES, abilityOf } = await import('../src/data/abilities.ts');
+const { ABILITIES, abilityNumber, abilityOf } = await import('../src/data/abilities.ts');
+const { BETTER, SEMINARS, SPECIAL } = await import('../src/data/seminars.ts');
+const { abilityAt, buySeminar, improvement, mastered } = await import('../src/game/seminars.ts');
+const { slammed } = await import('../src/game/ability.ts');
+const { work } = await import('../src/game/pay.ts');
 const { ART } = await import('../src/graphics/art.ts');
 const { PORTRAITS, moodOf, paintPortrait } = await import('../src/graphics/portraits.ts');
 const { sceneStep } = await import('../src/graphics/stress-scene.ts');
@@ -400,7 +405,14 @@ const startAs = (character: CharacterId, options?: Partial<Career>, shift?: Shif
   const idle = (): Direction => [0, 0];
   idle.manual = true;
   test.bot(idle);
-  Object.assign(test.S, { character, day: 0, place: 'office', upgrades: {}, achievements: [] });
+  Object.assign(test.S, {
+    character,
+    day: 0,
+    place: 'office',
+    upgrades: {},
+    achievements: [],
+    seminars: {},
+  });
   Object.assign(test.S, options);
   test.reset(shift);
   game.spawnT = game.rushT = game.evT = 1e9;
@@ -453,6 +465,15 @@ const callAbout = (k: RequestId) => {
   assert.strictEqual(test.s.state, 'call');
   return p;
 };
+
+/* A run with a character who has completed all seminars. Nothing else happens. */
+const expert = (character: CharacterId) => {
+  const p = startAs(character, { seminars: { [character]: SEMINARS.p.length } });
+  return Object.assign(p, { w: {}, inv: 1e9, need: 1e9 });
+};
+/* An enemy that only stands there */
+const dummy = (x: number, y = 0) =>
+  Object.assign(spawn('binder', x, y), { hp: 1e6, mh: 1e6, act: 1e6, v: 0 });
 
 const CHECKS = {
   'Save: a stored save is loaded unchanged'() {
@@ -3728,7 +3749,7 @@ const CHECKS = {
       { k: 1, rounds: 1, wins: 1 },
     ]);
   },
-  'Characters: the cards show the highest stress won, the different workdays and the weapon tier'() {
+  'Characters: the cards show the highest stress won, the different workdays, the weapon tier and the seminars'() {
     Object.assign(test.S, { rounds: [], wins: {}, owned: ['hero', 'intern'], tiers: {} });
     const play = (win: boolean, day: number, stress: number, shift?: Shift | null) => {
       const p = startAs('intern', { day, stress, maxStress: { office: 10 } }, shift);
@@ -3743,6 +3764,7 @@ const CHECKS = {
     play(true, 0, 0, test.dailyShift(new Date(2026, 11, 26)));
     assert.deepStrictEqual(test.S.wins, { intern: { stress: 4, days: [1, 0] } });
     test.S.tiers = { [CAREER.CHARACTERS.intern.w]: 2 };
+    test.S.seminars = { intern: 1 };
     test.office();
     const cards = document.getElementById('people')!.innerHTML.split('<button').slice(1),
       values = (k: CharacterId) =>
@@ -3750,8 +3772,8 @@ const CHECKS = {
           cards.find((card) => card.includes(`id="character-${k}"`))!.matchAll(/<dd>(.*?)<\/dd>/g),
           (m) => m[1],
         );
-    assert.deepStrictEqual(values('intern'), ['4/10', '2/5', '2/3']);
-    assert.deepStrictEqual(values('hero'), ['0/10', '0/5', '0/3']);
+    assert.deepStrictEqual(values('intern'), ['4/10', '2/5', '2/3', '1/3']);
+    assert.deepStrictEqual(values('hero'), ['0/10', '0/5', '0/3', '0/3']);
     assert.deepStrictEqual(values('it'), [], 'locked');
   },
   'Stress: the card of an unlocked floor shows how far it is unlocked there'() {
@@ -5590,6 +5612,275 @@ const CHECKS = {
       return game.p.sample!.k;
     };
     assert.strictEqual(drawn(), drawn());
+  },
+  'Seminars: three levels for money, the last one only after a win with the character'() {
+    const { S } = test;
+    Object.assign(S, { money: 1e6, seminars: {}, winners: [], owned: ['hero', 'barista'] });
+    assert(buySeminar('barista') && buySeminar('barista'));
+    assert(!buySeminar('barista'), 'not without a win');
+    S.winners = ['barista'];
+    assert(buySeminar('barista') && !buySeminar('barista'));
+    assert.deepStrictEqual(S.seminars, { barista: 3 });
+    assert.strictEqual(S.money, 1e6 - SEMINARS.p.reduce((a, b) => a + b));
+    S.money = SEMINARS.p[0]! - 1;
+    assert(!buySeminar('hero'), 'not without money');
+    /* round prices like in the office shop */
+    for (const n of SEMINARS.p) assert.strictEqual(n % (n < 1000 ? 50 : 500), 0);
+    const load = (seminars: unknown) =>
+      loadSave({ [SAVE_KEY]: JSON.stringify({ seminars }) }).seminars;
+    assert.deepStrictEqual(load({ hero: 99, it: -1, nobody: 2, lead: 'x', guard: 2 }), {
+      hero: 3,
+      guard: 2,
+    });
+    assert.deepStrictEqual(load(7), {});
+    Object.assign(S, { money: 0, winners: [], owned: ['hero'] });
+  },
+  'Seminars: level 1 recharges faster, level 2 improves one value, and they do not count in the daily shift'() {
+    for (const k of Object.keys(CAREER.CHARACTERS)) {
+      const at = (level: number) => {
+        startAs(k, { seminars: { [k]: level } });
+        test.useAbility();
+        step();
+        return game.p.ability.wait;
+      };
+      const { every } = ABILITIES[k];
+      assert.strictEqual(at(0), every, k);
+      for (const level of [1, 2, 3]) {
+        assert.strictEqual(at(level), every - SEMINARS.sooner, k);
+        assert.strictEqual(at(level) % 5, 0, 'no odd recharge times');
+        const o = abilityAt(k, level);
+        assert(o.last < o.every, k);
+      }
+      assert.strictEqual(Object.keys(BETTER[k]).length, 1, k);
+      /* the special effect only replaces speed and time, and the description stays in seconds or percent */
+      const [two, three] = [abilityAt(k, 2), abilityAt(k, 3)];
+      assert.deepStrictEqual({ ...three, speed: 0, last: 0 }, { ...two, speed: 0, last: 0 }, k);
+      if (k !== 'intern') assert.strictEqual(abilityNumber(two), abilityNumber(three), k);
+      const [now, before] = improvement(k);
+      assert(now > before, k);
+      startAs(k, { seminars: { [k]: 3 } }, { ...day(2026, 12, 30), character: k });
+      assert.strictEqual(game.seminar, 0);
+      assert(!mastered(k), k);
+    }
+  },
+  'Seminars: office clerk, barista, janitor and company doctor'() {
+    const right = (): Direction => [1, 0];
+    right.manual = true;
+    let p = expert('hero');
+    test.bot(right);
+    step();
+    const before = p.x;
+    step();
+    const normal = p.x - before;
+    test.useAbility();
+    step();
+    const { x } = p;
+    step();
+    assert(Math.abs(p.x - x - normal) < 0.01);
+
+    p = expert('barista');
+    p.mh = 100;
+    p.hp = 10;
+    step();
+    const dry = p.hp - 10;
+    game.pools.push({ x: p.x, y: p.y, r: 60, R: 60, d: 1, t: 9, n: 9, tick: 9, slow: false, a: 0 });
+    p.hp = 10;
+    step();
+    assert(Math.abs(p.hp - 10 - dry - SPECIAL.barista.heal / 30) < 1e-6);
+
+    p = expert('janitor');
+    const [near, far] = [dummy(150), dummy(900)];
+    test.useAbility();
+    step();
+    const lost = (e: Foe) => {
+      const { hp } = e;
+      for (let i = 0; i < 2000; i++) hit(e, 10, 'test');
+      return hp - e.hp;
+    };
+    const ratio = lost(near) / lost(far);
+    assert(Math.abs(ratio - SPECIAL.janitor.more) < 0.15, `${ratio}`);
+
+    p = expert('doctor');
+    p.hp = p.mh = 100;
+    test.useAbility();
+    step();
+    const { reserve } = p;
+    assert(Math.abs(reserve - 40) < 0.1);
+    p.inv = 0;
+    hurt(10);
+    assert(p.hp > 99.9 && p.reserve < reserve);
+    p.inv = 0;
+    p.reserve = 1;
+    hurt(10);
+    assert(p.hp < 95 && p.reserve === 0);
+    p.reserve = 5;
+    p.ability.left = 0;
+    step();
+    assert.strictEqual(p.reserve, 0);
+  },
+  'Seminars: developer, receptionist, retiree and department head'() {
+    let p = expert('developer');
+    for (let i = 0; i < 10; i++) step();
+    p.x = 500;
+    test.useAbility();
+    step();
+    assert(p.x < 1 && game.decoy!.x === 500);
+    const e = spawn('binder', 400, 0);
+    for (let i = 0; i < 30; i++) step();
+    assert(e.x > 400, 'goes to the copy');
+    for (let i = 0; i < SPECIAL.developer.last * 30; i++) step();
+    assert(!game.decoy);
+
+    p = expert('receptionist');
+    const guest = dummy(30),
+      passer = dummy(400),
+      boss = Object.assign(spawn('manager', 0, 60), { act: 1e6, v: 0 });
+    test.useAbility();
+    step();
+    p.ability.left = 0.01;
+    step();
+    step();
+    assert(guest.hp < guest.mh && passer.hp === passer.mh && boss.hp === boss.mh);
+    assert(!game.lounge);
+
+    p = expert('retiree');
+    const [a, b, alone] = [dummy(200), dummy(205), dummy(-400)];
+    test.useAbility();
+    for (let i = 0; i < 30; i++) step();
+    assert(a.hp < a.mh && b.hp < b.mh && alone.hp === alone.mh);
+
+    const value = (src: string) => {
+      expert('lead');
+      hit(spawn('binder', 200, 0), 1e9, src);
+      return game.gems.find((q) => q.v)!.v!;
+    };
+    assert.strictEqual(value('quarrel') / value('test'), SPECIAL.lead.xp);
+  },
+  'Seminars: intern, accountant, IT colleague and apprentice'() {
+    let p = expert('intern');
+    const clip = (x: number) => {
+      game.gems.push({ x, y: 0, v: 10, k: 'clip3', go: 0, t: 0 });
+      return game.gems.at(-1)!;
+    };
+    const first = clip(900);
+    test.useAbility();
+    step();
+    const second = clip(900);
+    for (let i = 0; i < 5; i++) step();
+    assert(first.go > 0 && second.go > 0);
+    assert(Math.abs(first.v! - 12) < 1e-9 && Math.abs(second.v! - 12) < 1e-9, 'only once');
+
+    expert('accountant');
+    hit(spawn('binder', 100, 0), 1e9, 'test');
+    assert.strictEqual(game.audited, 0);
+    test.useAbility();
+    step();
+    hit(spawn('binder', 100, 0), 1e9, 'test');
+    hit(spawn('binder', 900, 0), 1e9, 'test');
+    assert.strictEqual(game.audited, 1);
+    const pay = work();
+    game.audited = SPECIAL.accountant.limit;
+    assert(work() > pay);
+    hit(spawn('binder', 100, 0), 1e9, 'test');
+    assert.strictEqual(game.audited, SPECIAL.accountant.limit);
+
+    p = expert('it');
+    const [sender, other] = [dummy(300), dummy(-300)];
+    step();
+    shoot('sheet', 300, 0, 0, 10, 5);
+    test.useAbility();
+    step();
+    assert(sender.hp < sender.mh && other.hp === other.mh && !game.bad.length);
+
+    p = expert('apprentice');
+    Object.assign(p, { dx: 1, dy: 0 });
+    const [above, below] = [dummy(60, -15), dummy(60, 15)];
+    step();
+    test.roll();
+    for (let i = 0; i < 20; i++) step();
+    assert(above.y < -60 && below.y > 60, `${above.y} ${below.y}`);
+  },
+  'Seminars: gardener, working student, project manager and building engineer'() {
+    let p = expert('gardener');
+    const [held, free] = [dummy(100), dummy(700)];
+    test.useAbility();
+    for (let i = 0; i < 30; i++) step();
+    assert(held.hp < held.mh && free.hp === free.mh);
+
+    p = expert('student');
+    test.useAbility();
+    step();
+    const { left } = p.ability;
+    for (let i = 0; i < 100; i++) hit(spawn('note', 300, 0), 1e9, 'test');
+    assert(Math.abs(p.ability.left - left - SPECIAL.student.most) < 1e-9);
+
+    expert('projectlead');
+    const [target, next, away] = [dummy(300), dummy(350), dummy(-300)];
+    target.mh = target.hp = 2e6;
+    test.useAbility();
+    step();
+    step();
+    assert.strictEqual(game.priority, target);
+    hit(target, 1e9, 'test');
+    assert(next.hp < next.mh && away.hp === away.mh);
+
+    expert('technician');
+    const [ice, beside, distant] = [dummy(300), dummy(350), dummy(-300)];
+    step();
+    ice.frozen = 2;
+    hit(ice, 1e9, 'test');
+    assert(beside.hp < beside.mh && beside.slow > 0 && distant.hp === distant.mh);
+  },
+  'Seminars: graphic designer, cleaner and security guard'() {
+    const p = expert('designer');
+    Object.assign(p, { dx: 1, dy: 0 });
+    test.useAbility();
+    for (let i = 0; i < 30; i++) step();
+    assert(!game.eraser && game.strip);
+    const late = dummy(200);
+    step();
+    assert(late.slow > 0);
+    for (let i = 0; i < SPECIAL.designer.stay * 30; i++) step();
+    assert(!game.strip);
+
+    expert('cleaner');
+    game.slick = { x: 0, y: 0 };
+    const e = dummy(100);
+    e.kx = 260;
+    assert(!slammed(e) && e.hp < e.mh);
+    const { hp } = e;
+    slammed(e);
+    assert.strictEqual(e.hp, hp, 'not again right away');
+
+    expert('guard');
+    const drop = (dazzled: number) => {
+      game.gems = [];
+      for (let i = 0; i < 100; i++)
+        hit(Object.assign(spawn('note', 200, 0), { dazzled }), 1e9, 'test');
+      return game.gems.filter((q) => q.v).length;
+    };
+    assert.strictEqual(drop(0), 100);
+    assert(drop(5) > 100);
+  },
+  'Seminars: the sales rep chooses from two weapons'() {
+    const p = expert('salesrep'),
+      { rolls, vetoes } = game;
+    p.w = { briefcase: 1 };
+    test.useAbility();
+    step();
+    assert.strictEqual(test.s.state, 'level');
+    assert.strictEqual(test.deal.length, SPECIAL.salesrep.cards);
+    const [a, b] = test.deal.map((o) => o.k);
+    assert(a !== b && !p.sample);
+    test.decline();
+    test.strike(0);
+    assert.strictEqual(test.s.state, 'level', 'one of them has to be the sample');
+    test.choose(1);
+    assert.strictEqual(test.s.state, 'play');
+    assert.deepStrictEqual(p.sample, { k: b, level: ABILITIES.salesrep.least });
+    assert.deepStrictEqual([game.rolls, game.vetoes, p.w], [rolls, vetoes, { briefcase: 1 }]);
+    step();
+    assert.strictEqual(test.s.state, 'play');
   },
   'Requests: the phone rings three times, never about the same, and always early enough before the next boss'() {
     const longest = RINGING + Math.max(...Object.values(REQUESTS).map((o) => o.t)),

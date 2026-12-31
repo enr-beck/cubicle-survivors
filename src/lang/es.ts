@@ -293,7 +293,7 @@ const es: Texts = {
   office: {
     today: (choice) => 'Hoy: ' + choice,
     /* what has been achieved with a character, on its card */
-    progress: { stress: 'Estrés', days: 'Jornadas', tier: 'Rango del arma' },
+    progress: { stress: 'Estrés', days: 'Jornadas', tier: 'Rango del arma', seminars: 'Cursillos' },
     /* highest stress level that can be chosen, on the card of a floor */
     stressUnlocked: 'Estrés desbloqueado',
     onDuty: 'Hoy de servicio',
@@ -316,6 +316,53 @@ const es: Texts = {
     done: 'Conseguido: ',
     reward: 'Recompensa: ',
     weaponWithGear: (weapon, gear) => weapon + ' con ' + gear,
+  },
+  /* Seminars of the characters, see src/game/seminars.ts */
+  seminars: {
+    title: (ability) => 'Cursillo: ' + ability,
+    level: (n) => 'Nivel ' + n,
+    faster: (now, before) => 'Se recarga en ' + now + ' en vez de ' + before + ' segundos.',
+    longer: (now, before) => 'Dura ' + now + ' en vez de ' + before + ' segundos.',
+    hint: 'Los cursillos mejoran la habilidad especial de este personaje. En el turno diario no cuentan.',
+    booked: 'Completado',
+    locked: 'Solo tras una victoria con este personaje',
+    better: {
+      barista: (now, before) => now + ' charcos en vez de ' + before + '.',
+      developer: (now, before) =>
+        'Después eres invulnerable ' + now + ' en vez de ' + before + ' segundos.',
+      intern: (now, _before) => 'Los clips atraídos dan un ' + now + ' % más de experiencia.',
+      it: (now, _before) =>
+        'Después, todas las armas se recargan el doble de rápido durante ' + now + ' segundos.',
+      apprentice: (now, before) => now + ' volteretas seguidas en vez de ' + before + '.',
+      designer: (now, _before) => 'El camino es un ' + now + ' % más ancho.',
+      doctor: (now, before) => 'Cura el ' + now + ' en vez del ' + before + ' % de tu vida.',
+    },
+    special: {
+      hero: 'Ya no caminas más despacio.',
+      barista: 'En tus propios charcos te curas poco a poco.',
+      janitor: 'Los enemigos que se quedan quietos reciben un 30 % más de daño.',
+      developer: 'Donde estabas queda un momento una copia que atrae a los enemigos.',
+      receptionist: 'Al cerrar la sala de espera, reciben daño todos los que siguen sentados.',
+      retiree: 'Los enemigos que chocan entre sí mientras tanto reciben daño.',
+      intern: 'Durante 5 segundos más, también los clips nuevos vuelan hacia ti.',
+      accountant: (n) =>
+        'Los enemigos que derrotas cerca de ti mientras tanto cuentan doble para el sueldo, hasta ' +
+        n +
+        ' por turno.',
+      it: 'Los proyectiles que desaparecen golpean a quienes los lanzaron.',
+      lead: 'Los enemigos derrotados por otros dan un 50 % más de experiencia.',
+      apprentice: 'Cada voltereta aparta a los enemigos.',
+      gardener: 'Las enredaderas envenenan a quienes sujetan.',
+      student: 'Cada enemigo derrotado alarga un poco el subidón, hasta 3 segundos más.',
+      projectlead: 'Cuando cae el objetivo, los enemigos de al lado reciben daño.',
+      technician:
+        'Los enemigos congelados estallan al ser derrotados, y eso daña y frena a los de al lado.',
+      designer: 'El camino permanece 5 segundos y frena a quien lo cruce.',
+      cleaner: 'Los enemigos que resbalan contra los muebles reciben daño.',
+      doctor: 'La curación sobrante te protege del daño durante 8 segundos.',
+      guard: 'Los enemigos deslumbrados sueltan de vez en cuando un clip extra.',
+      salesrep: 'Eliges entre dos armas en vez de recibir una al azar.',
+    },
   },
   /* Workshop: variants of the starting weapon */
   tiers: {
@@ -2103,7 +2150,11 @@ ${r.points} puntos en el intento ${r.attempt}`,
   abilities: {
     hero: {
       name: 'Huelga de celo',
-      text: (n: string) => 'Durante ' + n + ' segundos no recibes daño, pero caminas más despacio.',
+      text: (n: string, full = false) =>
+        'Durante ' +
+        n +
+        ' segundos no recibes daño' +
+        (full ? '.' : ', pero caminas más despacio.'),
     },
     barista: {
       name: 'Ronda de café',

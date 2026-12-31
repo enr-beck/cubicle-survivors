@@ -80,7 +80,7 @@ import { updateCrates } from './mailroom-bosses.ts';
 import { updateConsultants } from './executive-bosses.ts';
 import { openCall } from '../ui/call.ts';
 import { openEvening } from '../ui/evening.ts';
-import { offer } from '../ui/offers.ts';
+import { offer, offerSamples } from '../ui/offers.ts';
 import { finish } from '../ui/result.ts';
 import { input } from '../input.ts';
 import type { BadShot, Body, BossRole, Cable, Foe, Pool, Shot } from '../types.ts';
@@ -351,6 +351,10 @@ export function update(dt: number) {
   if (updateRoll(ix, iy, dt)) game.p.door = null;
   else if (!revolve(game.p, dt)) walk(ix, iy, dt);
   updateAbility(dt);
+  if (game.samples) {
+    offerSamples();
+    return;
+  }
   updateCompanion(dt);
   updateQuips(dt);
   game.p.inv -= dt;

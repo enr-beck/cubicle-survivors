@@ -52,6 +52,7 @@ Controls:
 - An office shop with 22 permanent upgrades, for example more health or a pick right at the start
 - Packing list: leave up to three weapons at home before a workday, they are not offered then
 - Workshop with two variants of every starting weapon that play differently but are about as strong
+- Seminars for every character: three levels, paid with money, improve the special ability, the last one with an effect of its own
 - Materials to collect: every floor has its own, from bosses and find spots. They pay for three tiers of every starting weapon, the highest with an effect of its own. A trader sells single pieces of what you have found before
 - Outfits and floor coverings to buy, only for looks. Some only come with achievements, such as trophies of defeated bosses
 - Companions from achievements that walk along, for example the office cat
@@ -76,7 +77,7 @@ Controls:
 - Pause screen with the current values of the character, every weapon and every piece of gear, and where they come from
 - Statistics with runs and wins per floor, workday, stress level, character and upgrades bought, stored only on your own device
 - Overview of all enemies per floor with their values and how often you defeated them, unknown ones stay a shadow
-- Progress per character on the cards in the HR office: highest stress level won, workdays survived and weapon tier. The cards of the floors show the stress level unlocked there
+- Progress per character on the cards in the HR office: highest stress level won, workdays survived, weapon tier and seminars. The cards of the floors show the stress level unlocked there
 - Large portraits of the characters in the HR office and of the chosen one on the start screen, also in the bought outfit and more and more stressed the higher the stress level won with them, and of each boss when it appears
 - Progress bar that shows when the bosses appear
 - Work week: five short days in a row with weapons, level and health carried over. After each day you choose the floor for the next one

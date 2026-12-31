@@ -71,7 +71,10 @@ export const game: Game = {
   past: [],
   priority: null,
   eraser: null,
+  strip: null,
   slick: null,
+  decoy: null,
+  samples: null,
   sampleRandom: random,
   /* Vaccine of the jet injector, see src/game/syringe.ts */
   splashes: [],
@@ -133,6 +136,11 @@ export const game: Game = {
   /* Defeated guard dogs on their way out, only for show */
   strays: [],
   kills: 0,
+  /* Enemies that count twice for the pay and seconds gained in the current caffeine rush, both from seminars */
+  audited: 0,
+  extended: 0,
+  /* seconds until an ability hurts enemies again */
+  pulse: 0,
   /* Enemies dealt with until 17:00, only these bring points in the daily shift */
   countedKills: 0,
   dealt: {},
@@ -192,6 +200,8 @@ export const game: Game = {
   variant: '',
   /* Tier of the starting weapon, see src/game/tiers.ts */
   tier: 0,
+  /* Level of the seminars, see src/game/seminars.ts */
+  seminar: 0,
   /* counters for the effect of the highest tier, see src/game/specials.ts */
   special: {},
   /* Which of the second ones of two bosses that alternate are due in this run? See alternates in PLACES. */
@@ -298,7 +308,10 @@ export function clearRoom() {
     'lounge',
     'priority',
     'eraser',
+    'strip',
     'slick',
+    'decoy',
+    'samples',
     'quip',
   ] as const)
     game[k] = null;
@@ -315,6 +328,7 @@ export function changeFloor(place: PlaceId) {
     ability: { ...game.p.ability, left: 0, start: false },
     hops: 0,
     sample: null,
+    reserve: 0,
     door: null,
     slow: 0,
     clamped: 0,

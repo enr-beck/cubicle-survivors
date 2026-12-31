@@ -1,8 +1,8 @@
 /* What a run pays. */
 import { game, payRate } from '../state.ts';
 
-/* Base value for time, enemies, bosses and requests */
-export const work = () => game.T / 6 + game.kills / 40 + game.bonus + game.tips;
+/* Base value for time, enemies, bosses and requests. Enemies from a cash audit can count twice. */
+export const work = () => game.T / 6 + (game.kills + game.audited) / 40 + game.bonus + game.tips;
 const WIN = 150;
 
 /* In the work week every floor has a pay of its own, so what the days before brought is already fixed.

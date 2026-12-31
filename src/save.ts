@@ -5,6 +5,7 @@ import { ACHIEVEMENTS, CHARACTERS, DAILY_SHIFTS, UPGRADES } from './data/career.
 import { FOE } from './data/foes.ts';
 import { PACKING, VARIANTS, WEAP } from './data/weapons.ts';
 import { MATERIALS, TIERS, TIER_MATERIALS, TRADER } from './data/materials.ts';
+import { SEMINARS } from './data/seminars.ts';
 import { LOOKS } from './data/looks.ts';
 import { GOALS, STAKES } from './data/goals.ts';
 import { ROUND_LIMIT } from './data/statistics.ts';
@@ -44,6 +45,7 @@ interface StoredCareer extends Partial<Record<keyof Career, unknown>> {
   materials?: Group;
   trader?: Group;
   tiers?: Group;
+  seminars?: Group;
   promoted?: List;
   variantWins?: List;
   marathon?: Group;
@@ -138,6 +140,8 @@ export function loadCareer(): Career {
     trader: {},
     /* tier per starting weapon, see src/game/tiers.ts */
     tiers: {},
+    /* seminars per character, see src/game/seminars.ts */
+    seminars: {},
     /* Performance target for the next day: target k and stake */
     goal: null,
     /* runs played for the statistics, see src/game/statistics.ts */
@@ -235,6 +239,10 @@ export function loadCareer(): Career {
       for (const weapon of Object.keys(TIER_MATERIALS)) {
         const n = clamp(floor(Number(o.tiers?.[weapon])) || 0, 0, TIERS.length);
         if (n) S.tiers[weapon] = n;
+      }
+      for (const k of Object.keys(CHARACTERS)) {
+        const n = clamp(floor(Number(o.seminars?.[k])) || 0, 0, SEMINARS.p.length);
+        if (n) S.seminars[k] = n;
       }
       S.promoted = Object.keys(WEAP).filter((k) => o.promoted?.includes?.(k));
       S.variantWins = Object.values(VARIANTS)

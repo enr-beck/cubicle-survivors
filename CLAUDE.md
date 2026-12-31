@@ -46,6 +46,7 @@
 - `src/game/status.ts`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
 - `src/game/roll.ts`: dodge roll, values in `ROLL` in `src/data/days.ts`
 - `src/game/ability.ts`: special abilities, one per character on a button of its own, values in `src/data/abilities.ts`. What a new one needs: values, an icon, a name and text in all four languages, its effect there and, if the bot should save it for a certain moment, an entry in `moments` in `tests/bot.ts`. Weapons in use during a run are read through `armed`, which includes the one from the sample case of the sales rep
+- `src/game/seminars.ts`: seminars that improve the special ability of a character, values in `src/data/seminars.ts`, the screen for it is `src/ui/seminars.ts`. During a run, read the values of an ability only through `skill`, and those of the special effect of level 3 through `mastered`. A new character needs an entry in `BETTER` and in `SPECIAL` and texts for them in all four languages
 - `src/game/packing.ts`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.ts`
 - `src/game/stress.ts`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.ts`. `src/game/overload.ts`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
 - `src/game/milestones.ts`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.ts`

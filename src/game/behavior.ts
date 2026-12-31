@@ -41,8 +41,7 @@ import { appraisalAttack, coffeeAttack } from './office-bosses.ts';
 import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.ts';
 import { FADE, frozen } from './fan.ts';
 import { heard } from './bell.ts';
-import { quarrel, waitingArea } from './ability.ts';
-import { ABILITIES } from '../data/abilities.ts';
+import { attraction, quarrel, slammed } from './ability.ts';
 import { near, rim, spawn, hit, hurt, shoot, vigor } from './combat.ts';
 import { burst } from './debris.ts';
 import type { Block, Foe, Furniture, Gem } from '../types.ts';
@@ -237,10 +236,10 @@ export function brain(e: Foe, dt: number) {
       a = atan2(bell.y - e.y, bell.x - e.x);
       v = hypot(bell.x - e.x, bell.y - e.y) < e.r + 12 ? 0 : e.v;
     }
-    const area = bell ? null : waitingArea(e);
+    const area = bell ? null : attraction(e);
     if (area) {
       a = atan2(area.y - e.y, area.x - e.x);
-      v = hypot(area.x - e.x, area.y - e.y) < e.r + ABILITIES.receptionist.seat ? 0 : e.v;
+      v = hypot(area.x - e.x, area.y - e.y) < e.r + area.stop ? 0 : e.v;
     }
   }
   if ((e.confused || 0) > 0 && !e.f.boss) {
@@ -397,6 +396,7 @@ export function brain(e: Foe, dt: number) {
   if (!e.f.fly && !e.f.boss) {
     const { x, y } = e,
       q: (Partial<Pick<Furniture, 'wide' | 'narrow'>> & Block) | null = solid(e);
+    if (q && slammed(e)) return;
     if (q && typeof e.race === 'number' && e.race > 0) bounceRacer(e, e.x - x, e.y - y);
     else if (q && e.turn <= 0) {
       if (!q.wide) e.turn = 0.45;

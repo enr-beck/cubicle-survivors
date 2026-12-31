@@ -442,6 +442,29 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       window.test.S.tiers = {};
       window.test.office();
     });
+    /* Seminars: the last one only after a win, then every level of every character */
+    await page.evaluate(() => {
+      const { S, office } = window.test;
+      Object.assign(S, { money: S.money + 5000, winners: [], seminars: {} });
+      office();
+    });
+    await press(page.locator('#seminar-1'));
+    await press(page.locator('#seminar-2'));
+    await readable('#seminars', texts.seminars.booked);
+    await readable('#seminars', texts.seminars.locked);
+    await expect(page.locator('#seminar-3')).toBeDisabled();
+    await page.evaluate(() => {
+      window.test.S.winners = [...window.test.S.owned];
+      window.test.office();
+    });
+    await press(page.locator('#seminar-3'));
+    await expect(page.locator('#seminars .booked')).toHaveCount(3);
+    for (const [character, { name }] of Object.entries(texts.abilities)) {
+      await press(page.locator('#character-' + character));
+      await expect(page.locator('#seminarTitle')).toHaveText(texts.seminars.title(name));
+      await readable('#seminars', texts.seminars.level(3));
+    }
+    await press(page.locator('#character-hero'));
     /* Tier: too little material, then all tiers one after the other */
     await readable('#tier', texts.tiers.none);
     await expect(page.locator('#buyTier')).toBeDisabled();

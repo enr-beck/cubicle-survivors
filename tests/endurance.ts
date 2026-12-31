@@ -16,6 +16,7 @@ import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../src/data/career.ts';
 import { DAY_TYPES, PLACES, STRESS } from '../src/data/days.ts';
 import { GOALS, STAKES } from '../src/data/goals.ts';
 import { TIERS } from '../src/data/materials.ts';
+import { SEMINARS } from '../src/data/seminars.ts';
 import { VARIANTS } from '../src/data/weapons.ts';
 import type { Language } from '../src/i18n.ts';
 import type { CharacterId, Mode, PlaceId, WeaponId } from '../src/types.ts';
@@ -134,6 +135,7 @@ function draw(name: string, languages: Language[]) {
         chosen: { [weapon]: pick(['', ...Object.keys(VARIANTS[weapon] || {})]) },
       },
       tiers: { [weapon]: Math.floor(Math.random() * (TIERS.length + 1)) },
+      seminars: { [character]: Math.floor(Math.random() * (SEMINARS.p.length + 1)) },
       goal: pick([null, ...Object.keys(GOALS).map((k) => ({ k, stake: pick(STAKES) }))]),
       achievements: [
         ...(Math.random() < 0.75 ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : []),
