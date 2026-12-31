@@ -1881,7 +1881,7 @@ dd {
 #today [data-list='places'] img {
   object-fit: cover;
 }
-#today text {
+:is(#today, #days, #goals) text {
   font-family: var(--head);
   font-weight: 700;
   text-anchor: middle;
@@ -3283,6 +3283,41 @@ dd {
   margin-top: 4px;
   flex: 1;
 }
+/* Pictures at the top of the cards, up to their edge */
+:is(#days, #places, #stress, #goals) .picture {
+  align-self: stretch;
+  height: 130px;
+  margin: -12px -12px 10px;
+  overflow: hidden;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 5px 5px 0 0;
+}
+#places .picture {
+  height: 160px;
+}
+#days .picture {
+  background: #bfe0d6;
+}
+#goals .picture {
+  background: #ecd9a4;
+}
+/* From calm green to alarming red, --heat: 0 to 1 */
+#stress .picture {
+  background: color-mix(in oklab, #f0907c calc(var(--heat) * 100%), #bfe0d6);
+}
+:is(#days, #places, #stress, #goals) .picture > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#places .picture img {
+  object-fit: cover;
+  object-position: center 35%;
+}
+:is(#days, #places, #stress, #goals) button:disabled .picture {
+  filter: grayscale(1);
+}
 /* Outfits, floor coverings, companions, chairs and gilding */
 #shop :is(section, #wardrobe, #training, #workshop) > p {
   margin: 0 0 12px;
@@ -3481,6 +3516,42 @@ dd {
   width: auto;
   margin-top: 0;
   padding-inline: 24px;
+}
+/* The packed weapons in the tab Workday */
+#packed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#packed span {
+  position: relative;
+  padding: 4px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+#packed img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+#packed .home {
+  background: #efe7d3;
+}
+#packed .home img {
+  opacity: 0.4;
+}
+#packed .home::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 2px),
+    var(--red) calc(50% - 2px) calc(50% + 2px),
+    transparent calc(50% + 2px)
+  );
 }
 /* Tier of the starting weapon */
 :is(#tier, #seminarAbility) {
@@ -4090,10 +4161,10 @@ dd {
   }
 }
 @media (min-width: 1600px) {
-  #goals {
+  :is(#stress, #goals) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  :is(#days, #stress) {
+  #days {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   :is(#achievements, #foes) {
@@ -4188,6 +4259,36 @@ dd {
   #achievements,
   #foes {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* pictures next to the text, otherwise the list gets twice as long */
+  :is(#days, #places, #stress, #goals) button {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    column-gap: 12px;
+    align-content: center;
+    justify-items: start;
+  }
+  :is(#days, #places, #stress, #goals) button > :not(.picture) {
+    grid-column: 2;
+  }
+  :is(#days, #places, #stress, #goals) .picture {
+    position: relative;
+    grid-row: 1 / span 5;
+    justify-self: stretch;
+    height: auto;
+    min-height: 100px;
+    margin: -12px 0 -12px -12px;
+    border-right: 3px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 5px 0 0 5px;
+  }
+  #places button dl {
+    justify-self: stretch;
+  }
+  /* the picture must not make its card taller */
+  :is(#days, #places, #stress, #goals) .picture > * {
+    position: absolute;
+    inset: 0;
   }
   #foePlaces {
     grid-template-columns: repeat(2, minmax(0, 1fr));

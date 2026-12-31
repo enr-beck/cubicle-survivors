@@ -12,7 +12,7 @@ import { currentStress } from '../game/stress.ts';
 import { unread } from '../changelog.ts';
 import { characterPicture } from './character-picture.ts';
 import { showStress } from './stress.ts';
-import type { Goal, MementoId } from '../types.ts';
+import type { GoalId, MementoId, PlaceId } from '../types.ts';
 
 const INK = '#1f1a24';
 /* Days that fit "normal day", "Monday" and "Casual Friday". The end of the quarter shows the date instead,
@@ -46,15 +46,16 @@ export const GOAL_ICONS = {
   early: 'timeclock',
   promotions: 'certificate',
 };
-/* The performance target as a contract: signed and with the stake as a stamp, or still blank */
-function contract(goal: Goal | null) {
+/* The performance target as a contract: signed and with the stake as a stamp, or still blank.
+   Without a stake it is an offer nobody has signed yet. */
+function contract(goal: { k: GoalId; stake?: number } | null) {
   const lines = goal
       ? 'M52 32h32M52 41h30M52 50h32M52 59h26'
       : 'M52 32h74M52 41h66M52 50h74M52 59h50',
     signed = goal
-      ? `<path d="M55 83c6-14 9-12 8-3 5-12 8-10 8-2 4-8 7-7 8-1l12-4" fill="none" stroke="#3d6fd1" stroke-width="2.5" stroke-linecap="round"/><image href="${icon(GOAL_ICONS[goal.k])}" x="88" y="26" width="42" height="42"/>`
+      ? `${goal.stake ? '<path d="M55 83c6-14 9-12 8-3 5-12 8-10 8-2 4-8 7-7 8-1l12-4" fill="none" stroke="#3d6fd1" stroke-width="2.5" stroke-linecap="round"/>' : ''}<image href="${icon(GOAL_ICONS[goal.k])}" x="88" y="26" width="42" height="42"/>`
       : '<path d="M52 80l7 6M59 80l-7 6" stroke="#d93833" stroke-width="2.5"/>',
-    stamp = goal
+    stamp = goal?.stake
       ? `<g transform="translate(130 80) rotate(-10)"><rect x="-32" y="-14" width="64" height="27" rx="4" fill="#fbf6e9" stroke="#d93833" stroke-width="3.5"/><text y="7" font-size="21" fill="#d93833">${euro(goal.stake)}</text></g>`
       : '';
   return `<g transform="rotate(-3 90 52)"><path d="M42 8h82l14 14v76H42z" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M124 8v14h14" fill="#e6dcc4" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M52 20h40" stroke="${INK}" stroke-width="5"/><path d="${lines}" stroke="#cfc5ae" stroke-width="3.5"/><path d="M52 86h44" stroke="${INK}" stroke-width="2"/>${signed}</g>${stamp}`;
@@ -68,6 +69,12 @@ const drawing = (content: string) =>
   `<svg viewBox="0 0 180 104" aria-hidden="true">${content}</svg>`;
 
 const framed = (picture: string) => `<div class="picture">${picture}</div>`;
+
+/* The same pictures on the cards in the HR office */
+export const placePicture = (k: PlaceId) => framed(`<img src="${placeScene(k)}" alt="">`);
+export const dayPicture = (day: number) => framed(drawing(calendar(day)));
+export const goalPicture = (goal: Parameters<typeof contract>[0]) =>
+  framed(drawing(contract(goal)));
 
 /* Every memento has its own place on the shelf, which is only there once the first one is */
 function showMementos() {
@@ -137,16 +144,12 @@ export function showTiles() {
         characterPicture(S.character),
         S.looks.title && texts.looks.title[S.looks.title],
       ],
-      places: [
-        texts.daily.place,
-        texts.places[S.place].name,
-        framed(`<img src="${placeScene(S.place)}" alt="">`),
-      ],
-      days: [texts.daily.day, texts.days[S.day]!.name, framed(drawing(calendar(S.day)))],
+      places: [texts.daily.place, texts.places[S.place].name, placePicture(S.place)],
+      days: [texts.daily.day, texts.days[S.day]!.name, dayPicture(S.day)],
       goals: [
         texts.ui.goalTitle,
         goal ? texts.goals[goal.k].name + ', ' + euro(goal.stake) : texts.goal.none,
-        framed(drawing(contract(goal))),
+        goalPicture(goal),
       ],
     };
   for (const [list, [label, value, picture, title]] of Object.entries(tiles)) {

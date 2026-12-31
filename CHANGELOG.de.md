@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.209] - 2026-12-31 21:26 UTC - Bilder für deinen Arbeitstag
+
+### Geändert
+- Unter „Arbeitstag“ im Personalbüro haben jetzt alle Stockwerke, Arbeitstage, Stressstufen und Zielvereinbarungen ein Bild. Je höher der Stress, desto röter wird es.
+- Die Packliste zeigt deine Waffen als Bilder, durchgestrichen ist, was zu Hause bleibt.
+
 ## [0.1.208] - 2026-12-31 21:10 UTC - Dein Geld immer im Blick
 
 ### Geändert

@@ -19,6 +19,13 @@ export function showPacking() {
     : names.length
       ? t.atHome(names.join(', '))
       : t.none;
+  /* everything that can be offered, crossed out what stays at home */
+  $('packed').innerHTML = packable()
+    .map(
+      (k) =>
+        `<span class="${leftAtHome().includes(k) ? 'home' : ''}"><img src="${icon(WEAP[k].i)}" alt=""></span>`,
+    )
+    .join('');
   $<HTMLButtonElement>('toPacking').disabled = !limit;
 }
 
