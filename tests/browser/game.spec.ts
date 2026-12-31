@@ -1077,6 +1077,33 @@ test('Weapons and gear are separate and fit side by side', async ({ page, server
     await fits(counts);
 });
 
+test('Start screen: the picture of the character shows the highest stress level won', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const picture = page.locator('#today [data-list=people] .picture');
+  await expect(picture.locator('.stamp')).toHaveCount(0);
+  await page.evaluate(() => {
+    window.test.S.wins = { hero: { stress: 10, days: [0] } };
+    window.test.office();
+  });
+  await press(page.locator('#title .toshop'));
+  await press(page.locator('#back'));
+  await expect(picture.locator('.stamp')).toHaveText('10');
+  await expect(picture.locator('.scene')).toHaveCSS('background-image', /^url\(.+url\(.+url\(/);
+  /* inside the picture and next to the face in its middle */
+  const [frame, stamp] = await Promise.all([
+    picture.boundingBox(),
+    picture.locator('.stamp').boundingBox(),
+  ]);
+  expect(stamp!.x).toBeGreaterThan(frame!.x);
+  expect(stamp!.y).toBeGreaterThan(frame!.y);
+  expect(stamp!.x + stamp!.width).toBeLessThan(frame!.x + frame!.width / 2 - frame!.height * 0.25);
+  expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
+});
+
 test('Phone in landscape: start screen and displays are readable and do not overlap', async ({
   page,
   server,

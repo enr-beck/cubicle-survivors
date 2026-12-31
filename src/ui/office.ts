@@ -1,16 +1,16 @@
 /* HR office, divided into the tabs Team, Workday, Shop and Achievements. */
 import { $ } from '../util.ts';
 import { texts, euro, formatNumber } from '../i18n.ts';
-import { icon, badge, portrait, stressScenes } from '../graphics/sprites.ts';
-import { sceneStep } from '../graphics/stress-scene.ts';
+import { icon, badge } from '../graphics/sprites.ts';
 import { WEAP, PASS } from '../data/weapons.ts';
-import { PLACES, DAY_TYPES, STRESS, STRESSED, STRESS_PAY } from '../data/days.ts';
+import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.ts';
 import { abilityNumber, abilityOf } from '../data/abilities.ts';
 import { ACHIEVEMENTS, CHARACTERS, TEAM, UPGRADES } from '../data/career.ts';
 import { S, highestStress, dayFrom, dayUnlocked, isUnlocked, upgradeLevel, save } from '../save.ts';
 import { audio, sfx } from '../sound.ts';
 import { show, choiceText } from './screens.ts';
 import { startCredits } from './credits.ts';
+import { characterPicture } from './character-picture.ts';
 import { traits } from './traits.ts';
 import { GOALS, STAKES } from '../data/goals.ts';
 import { agreement, goalText } from '../game/goals.ts';
@@ -77,21 +77,6 @@ function showGoals() {
     ).join('');
 }
 
-/* Large portrait: face, background and stamp show the highest stress level won with the character */
-function characterPicture(k: CharacterId) {
-  const stress = highestStress(k),
-    step = sceneStep(stress),
-    metal = stress >= STRESS.length ? 'gold' : stress >= STRESSED ? 'silver' : 'bronze';
-  return `<div class="picture"><img src="${portrait(k, S.looks.outfit, stress)}" alt=""${step ? ` style="background-image:var(--scene${step})"` : ''}>${stress ? `<b class="${metal}" aria-hidden="true">${stress}</b>` : ''}</div>`;
-}
-/* The backgrounds are the same for everyone, so they are only drawn and stored once */
-let scenesReady = false;
-function prepareScenes() {
-  if (scenesReady) return;
-  scenesReady = true;
-  stressScenes().forEach((url, i) => $('people').style.setProperty('--scene' + (i + 1), url));
-}
-
 /* Progress on a card: name, value reached and the highest one */
 const progressList = (list: [name: string, n: number, most: number][]) =>
   `<dl>${list
@@ -129,7 +114,6 @@ export function office() {
       o.money === 1 ? t.normalPay : t.morePay(Math.round(o.money * 100 - 100));
   $('balance').textContent = euro(S.money);
   $('choice').textContent = t.today(choiceText());
-  prepareScenes();
   $('people').innerHTML = TEAM.map((k) => {
     const o = CHARACTERS[k],
       owned = S.owned.includes(k),
@@ -141,7 +125,7 @@ export function office() {
       list = traits(k)
         .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
         .join('');
-    return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'} style="--c:${o.c}">${characterPicture(k)}<strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${abilityLine(k)}${list ? `<ul>${list}</ul>` : ''}${owned ? characterProgress(k) : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
+    return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'}>${characterPicture(k)}<strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${abilityLine(k)}${list ? `<ul>${list}</ul>` : ''}${owned ? characterProgress(k) : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
   }).join('');
   $('places').innerHTML = (Object.entries(PLACES) as [PlaceId, Place][])
     .map(

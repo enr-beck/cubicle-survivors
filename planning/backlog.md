@@ -37,15 +37,6 @@ The [small bonuses](decisions.md#small-bonuses) without a limit, such as Gold St
 - **Suggestions by Claude:** The number on the icon is how often the bonus was picked, and an explanation on hover or tap names its total effect. The sidebar when picking uses the same icons as the bar and could show them too.
 - **Keep in mind:** There are seven of them, on top of all weapons and gear. The bar must still fit on a phone, and the numbers can get long because there is no limit.
 
-## Stress picture on the start screen
-Requested by Enrico for the backlog on 2026-12-30. Not commissioned yet.
-
-The start screen should show the chosen character with the picture that depends on the highest stress level won with them, as on the cards in the HR office.
-
-- **Already there:** the face on the character tile. It changes at stress 5 and at the highest level, see [portraits](decisions.md#portraits).
-- **Still missing:** the office in the background that gets worse, and the stamp with the level. So far both are only on the cards in the HR office, the tile has a plain colour behind the character.
-- **Keep in mind:** The tile is much smaller than a card, especially on a phone. Background and stamp must stay recognisable there and not cover the face.
-
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
 
