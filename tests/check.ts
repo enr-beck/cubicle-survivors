@@ -2816,15 +2816,18 @@ const CHECKS = {
     test.reset();
     assert.deepStrictEqual(list(), ['good +1 Waffenplatz', 'bad −1 Ausstattungsplatz']);
   },
-  'Shop: all upgrades together cost what planning/decisions.md says, every level more than the one before and in full tens'() {
+  'Shop: all upgrades together cost what planning/decisions.md says, every level more than the one before and is a round number'() {
     const prices = Object.values(CAREER.UPGRADES).map(({ p }) => p);
     assert.strictEqual(
       prices.flat().reduce((sum, p) => sum + p, 0),
-      44560,
+      44180,
     );
     for (const p of prices)
       for (const [i, price] of p.entries())
-        assert.ok(price > (p[i - 1] ?? 0) && price % 10 === 0, p.join());
+        assert.ok(
+          price > (p[i - 1] ?? 0) && price % (price < 100 ? 10 : price < 1000 ? 50 : 500) === 0,
+          p.join(),
+        );
   },
   'Small bonuses: every one has an icon with its number and an explanation of its total'() {
     Object.assign(test.S, { day: 0, place: 'office', character: 'hero', upgrades: {} });

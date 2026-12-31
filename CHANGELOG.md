@@ -4,10 +4,10 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.198] - 2026-12-31 14:51 UTC - Higher prices in the office shop
+## [0.1.198] - 2026-12-31 14:57 UTC - Higher prices in the office shop
 
 ### Changed
-- All upgrades in the office shop cost about one and a half times as much, €44,560 instead of €29,500 in total, and all prices are multiples of 10. Pay grows quickly on higher floors and with stress, so everything was bought too soon. What you already have stays yours. ([#204](https://github.com/enr-beck/cubicle-survivors/pull/204))
+- All upgrades in the office shop cost about one and a half times as much, €44,180 instead of €29,500 in total, and all prices are round numbers. Pay grows quickly on higher floors and with stress, so everything was bought too soon. What you already have stays yours. ([#204](https://github.com/enr-beck/cubicle-survivors/pull/204))
 
 ## [0.1.197] - 2026-12-31 03:05 UTC - Nightly run leaves room for others
 

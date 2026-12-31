@@ -305,38 +305,33 @@ export const TEAM: CharacterId[] = [
 ];
 /* The characters of the first version. The achievement "Team spirit" only requires these. */
 export const FIRST_TEAM: CharacterId[] = ['hero', 'intern', 'janitor', 'it'];
-/* Prices of the levels: each costs the same amount more than the previous one, about total together. Rounded to €10. */
-const rising = (total: number, levels: number) =>
-  Array.from(
-    { length: levels },
-    (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 10) * 10,
-  );
 /* The office shop. The total price of an upgrade depends on its benefit, see planning/decisions.md.
+   p: price of every level, each higher than the one before. Below €100 in steps of 10, below €1,000 in steps of 50, above in steps of 500.
    n: effect of one level, in percent, points or seconds, see src/state.ts. Upgrades without n have a fixed effect.
    roll: the dodge roll recharges this many percent sooner per level */
 const upgrades = {
-  cushion: { i: 'cushion', p: rising(2850, 10), n: 4 },
-  insoles: { i: 'shoe', p: rising(1050, 10), n: 1, roll: 2 },
-  glasses: { i: 'glasses', p: rising(4500, 10), n: 2 },
-  council: { i: 'mega', p: rising(1650, 3), n: 1 },
-  raise: { i: 'money', p: rising(5850, 10), n: 6 },
-  sicknote: { i: 'sicknote', p: [5250] },
-  veto: { i: 'veto', p: rising(1650, 2), n: 1 },
-  thermos: { i: 'thermos', p: rising(1350, 10), n: 0.05 },
-  nametag: { i: 'nametag', p: rising(2400, 10), n: 5 },
-  regular: { i: 'reserved', p: [4650] },
-  flextime: { i: 'timeclock', p: [2700] },
-  course: { i: 'certificate', p: rising(1800, 10), n: 0.6 },
-  protection: { i: 'shield', p: rising(1050, 10), n: 0.01 },
-  vouchers: { i: 'voucher', p: rising(1350, 10), n: 5 },
-  penny: { i: 'penny', p: rising(600, 10), n: 0.3 },
-  emphasis: { i: 'emphasis', p: rising(550, 10), n: 2 },
-  rhetoric: { i: 'rhetoric', p: rising(600, 10), n: 1 },
-  extension: { i: 'extension', p: rising(550, 10), n: 2 },
-  requisition: { i: 'requisition', p: rising(2250, 2), n: 1 },
-  elbows: { i: 'elbow', p: rising(550, 10), n: 3 },
-  floorplan: { i: 'floorplan', p: rising(600, 10), n: 0.5 },
-  binder: { i: 'quickfolder', p: rising(750, 10), n: 0.3 },
+  cushion: { i: 'cushion', p: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500], n: 4 },
+  insoles: { i: 'shoe', p: [10, 20, 40, 60, 80, 90, 100, 150, 200, 250], n: 1, roll: 2 },
+  glasses: { i: 'glasses', p: [80, 150, 250, 350, 400, 500, 550, 650, 750, 800], n: 2 },
+  council: { i: 'mega', p: [300, 550, 800], n: 1 },
+  raise: { i: 'money', p: [100, 200, 300, 450, 550, 650, 750, 850, 950, 1000], n: 6 },
+  sicknote: { i: 'sicknote', p: [5500] },
+  veto: { i: 'veto', p: [600, 1000], n: 1 },
+  thermos: { i: 'thermos', p: [20, 40, 60, 80, 90, 100, 150, 200, 250, 300], n: 0.05 },
+  nametag: { i: 'nametag', p: [50, 90, 100, 150, 200, 250, 300, 350, 400, 450], n: 5 },
+  regular: { i: 'reserved', p: [4500] },
+  flextime: { i: 'timeclock', p: [2500] },
+  course: { i: 'certificate', p: [30, 60, 90, 100, 150, 200, 250, 300, 350, 400], n: 0.6 },
+  protection: { i: 'shield', p: [10, 20, 40, 60, 80, 90, 100, 150, 200, 250], n: 0.01 },
+  vouchers: { i: 'voucher', p: [20, 40, 60, 80, 90, 100, 150, 200, 250, 300], n: 5 },
+  penny: { i: 'penny', p: [10, 20, 30, 40, 50, 60, 80, 90, 100, 150], n: 0.3 },
+  emphasis: { i: 'emphasis', p: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100], n: 2 },
+  rhetoric: { i: 'rhetoric', p: [10, 20, 30, 40, 50, 60, 80, 90, 100, 150], n: 1 },
+  extension: { i: 'extension', p: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100], n: 2 },
+  requisition: { i: 'requisition', p: [750, 1500], n: 1 },
+  elbows: { i: 'elbow', p: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100], n: 3 },
+  floorplan: { i: 'floorplan', p: [10, 20, 30, 40, 50, 60, 80, 90, 100, 150], n: 0.5 },
+  binder: { i: 'quickfolder', p: [10, 20, 30, 40, 50, 70, 90, 100, 150, 200], n: 0.3 },
 } satisfies Record<string, Upgrade>;
 export const UPGRADES: Record<keyof typeof upgrades, Upgrade> = upgrades;
 /* Thermos flask: below this share of health it heals twice as much */
