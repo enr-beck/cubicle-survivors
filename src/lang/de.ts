@@ -94,8 +94,6 @@ const de = {
     tabShop: 'Shop',
     tabAchievements: 'Erfolge',
     whoWorks: 'Wer arbeitet heute?',
-    whoWorksHint:
-      'Stress und Arbeitstage auf den Karten zeigen, was du mit der Figur geschafft hast, ohne die tägliche Schicht. Freigeschaltet werden sie für alle zusammen.',
     whereWork: 'Wo wird gearbeitet?',
     whichDay: 'Was für ein Tag wird das?',
     outfitTitle: 'Was ziehst du an?',
@@ -308,10 +306,13 @@ const de = {
   },
   office: {
     today: (choice: string) => 'Heute: ' + choice,
-    /* what has been achieved with a character, on its card */
+    /* what has been achieved with a character */
     progress: { stress: 'Stress', days: 'Arbeitstage', tier: 'Waffenstufe', seminars: 'Lehrgänge' },
     /* highest stress level that can be chosen, on the card of a floor */
     stressUnlocked: 'Stress freigeschaltet',
+    progressHint:
+      'Stress und Arbeitstage zählen ohne die tägliche Schicht. Freigeschaltet werden sie für alle Figuren zusammen.',
+    locked: 'Gesperrt',
     onDuty: 'Heute im Dienst',
     choose: 'Auswählen',
     needsAchievement: (name: string) => 'Schaffe zuerst den Erfolg „' + name + '“.',

@@ -2771,15 +2771,25 @@ const CHECKS = {
     assert.strictEqual(CAREER.CHARACTERS[CAREER.TEAM.at(-1)!].w, CAREER.ACHIEVEMENTS.executive.w);
   },
   'Characters: locked ones cannot be selected in the HR office, not even with a lot of money'() {
-    const people = document.getElementById('people'),
-      disabled = (k: CharacterId) =>
-        / disabled[ >]/.test(
-          people!.innerHTML.match(new RegExp(`<button id="character-${k}"[^>]*>`))![0],
-        );
+    const people = document.getElementById('people')!,
+      profile = document.getElementById('profile')!,
+      look = (k: CharacterId) =>
+        people.onclick!({
+          target: { closest: () => ({ id: 'character-' + k, dataset: { k } }) },
+        } as unknown as PointerEvent);
     Object.assign(test.S, { money: 1e6, owned: ['hero', 'lead'], character: 'hero' });
     test.office();
-    for (const k of Object.keys(CAREER.CHARACTERS))
-      assert.strictEqual(disabled(k), !test.S.owned.includes(k), k);
+    for (const k of Object.keys(CAREER.CHARACTERS)) {
+      const locked = !test.S.owned.includes(k),
+        before = test.S.character;
+      look(k);
+      assert.strictEqual(test.S.character, locked ? before : k, k);
+      /* but looking at them shows what is missing, and nothing to buy for them */
+      assert(profile.innerHTML.includes(texts.characters[k].name), k);
+      assert.strictEqual(profile.innerHTML.includes('class="lock"'), locked, k);
+      assert.strictEqual(document.getElementById('training')!.hidden, locked, k);
+    }
+    look('hero');
   },
   'Characters: bonuses and penalties are shown with signs in the selected language'() {
     const list = (k: CharacterId) => traits(k).map((o) => (o.good ? 'good ' : 'bad ') + o.text);
@@ -3749,7 +3759,7 @@ const CHECKS = {
       { k: 1, rounds: 1, wins: 1 },
     ]);
   },
-  'Characters: the cards show the highest stress won, the different workdays, the weapon tier and the seminars'() {
+  'Characters: the details show the highest stress won, the different workdays, the weapon tier and the seminars'() {
     Object.assign(test.S, { rounds: [], wins: {}, owned: ['hero', 'intern'], tiers: {} });
     const play = (win: boolean, day: number, stress: number, shift?: Shift | null) => {
       const p = startAs('intern', { day, stress, maxStress: { office: 10 } }, shift);
@@ -3765,16 +3775,18 @@ const CHECKS = {
     assert.deepStrictEqual(test.S.wins, { intern: { stress: 4, days: [1, 0] } });
     test.S.tiers = { [CAREER.CHARACTERS.intern.w]: 2 };
     test.S.seminars = { intern: 1 };
-    test.office();
-    const cards = document.getElementById('people')!.innerHTML.split('<button').slice(1),
-      values = (k: CharacterId) =>
-        Array.from(
-          cards.find((card) => card.includes(`id="character-${k}"`))!.matchAll(/<dd>(.*?)<\/dd>/g),
-          (m) => m[1],
-        );
+    const values = (k: CharacterId) => {
+      test.S.character = k;
+      test.office();
+      return Array.from(
+        document.getElementById('profile')!.innerHTML.matchAll(/<dd>(.*?)<\/dd>/g),
+        (m) => m[1],
+      );
+    };
     assert.deepStrictEqual(values('intern'), ['4/10', '2/5', '2/3', '1/3']);
     assert.deepStrictEqual(values('hero'), ['0/10', '0/5', '0/3', '0/3']);
     assert.deepStrictEqual(values('it'), [], 'locked');
+    test.S.character = 'hero';
   },
   'Stress: the card of an unlocked floor shows how far it is unlocked there'() {
     const { office, server } = DAYS.PLACES;

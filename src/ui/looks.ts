@@ -12,6 +12,7 @@ import { S, highestStress } from '../save.ts';
 import { chosenDrawing } from '../game/variants.ts';
 import { currentLook, ownsLook, pickLook } from '../game/looks.ts';
 import { audio, sfx } from '../sound.ts';
+import { shownCharacter } from './team.ts';
 import type { Look, LookId, LookKind } from '../types.ts';
 
 /* What nothing special looks like is drawn for an empty id */
@@ -19,9 +20,9 @@ const PICTURE: { [K in LookKind]: (id: LookId<K> | '') => string } = {
   outfit: (id) => icon(S.character, id),
   companion: (id) => icon(id ? LOOKS.companion[id].still! : S.character),
   chair: (id) => icon(LOOKS.chair[id as LookId<'chair'>]?.k || 'rollchair'),
-  /* on the starting weapon of the selected character */
+  /* on the starting weapon of the character shown under Team */
   gilding: (id) => {
-    const { w } = CHARACTERS[S.character],
+    const { w } = CHARACTERS[shownCharacter()],
       tint = id ? GOLD.tint : undefined;
     return icon(chosenDrawing(w), undefined, tint, !!LOOKS.gilding[id as LookId<'gilding'>]?.shots);
   },

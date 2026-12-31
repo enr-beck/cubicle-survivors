@@ -1,4 +1,4 @@
-/* Tier of the selected character's starting weapon in the HR office. */
+/* Tier of the character shown's starting weapon in the HR office. */
 import { $ } from '../util.ts';
 import { texts } from '../i18n.ts';
 import { icon } from '../graphics/sprites.ts';
@@ -11,11 +11,12 @@ import { chosenDrawing } from '../game/variants.ts';
 import { isGolden } from '../game/looks.ts';
 import { GOLD } from '../data/looks.ts';
 import { audio, sfx } from '../sound.ts';
+import { shownCharacter } from './team.ts';
 import { tierBonuses, traitList } from './traits.ts';
 
 export function showTier() {
   const t = texts.tiers,
-    { w } = CHARACTERS[S.character],
+    { w } = CHARACTERS[shownCharacter()],
     now = boughtTier(w),
     price = tierPrice(w),
     column = (title: string, tier: number) =>
@@ -44,7 +45,7 @@ export function connectTier(redo: (id: string) => void) {
   $('tier').onclick = (e) => {
     const b = (e.target as Element).closest('button');
     const before = S.achievements.length;
-    if (!b || b.disabled || !buyTier(CHARACTERS[S.character].w)) return;
+    if (!b || b.disabled || !buyTier(CHARACTERS[shownCharacter()].w)) return;
     audio();
     sfx('lvl');
     redo(b.id);

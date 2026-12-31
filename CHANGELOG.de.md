@@ -2,6 +2,13 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.206] - 2026-12-31 20:12 UTC - Alle Figuren auf einen Blick
+
+### Geändert
+- Unter „Team“ im Personalbüro siehst du jetzt alle Figuren als kleine Kacheln. Daneben steht alles zu einer Figur: Boni, Spezialfähigkeit, Fortschritt, Lehrgänge, Werkstatt und Waffenstufe.
+- Auch gesperrte Figuren kannst du dir ansehen und erfährst, was zum Freischalten fehlt.
+- Am Handy im Hochformat schieben sich die Details beim Antippen von unten herein, und „Auswählen“ teilt die Figur ein.
+
 ## [0.1.205] - 2026-12-31 19:47 UTC - Ein eigener Bereich fürs Aussehen
 
 ### Neu

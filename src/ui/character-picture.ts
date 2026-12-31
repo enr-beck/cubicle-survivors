@@ -1,5 +1,5 @@
 /* Large portrait of a character: face, background and stamp show the highest stress level won with it.
-   On the cards in the HR office and on the start screen. */
+   In the HR office and on the start screen. */
 import { S, highestStress } from '../save.ts';
 import { CHARACTERS } from '../data/career.ts';
 import { STRESS, STRESSED } from '../data/days.ts';
