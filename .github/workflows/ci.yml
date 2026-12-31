@@ -189,6 +189,12 @@ jobs:
           ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$GITHUB_SHA" "$archive" < deploy/deploy.sh
       - name: Check from outside
         run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://cubicle-survivors.softcapgames.com/version.txt)" = "$GITHUB_SHA"
+      - name: Show what was published
+        env:
+          URL: https://cubicle-survivors.softcapgames.com/
+        run: |
+          commit="[${GITHUB_SHA::7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
+          echo "Published: <$URL>, commit $commit" >> "$GITHUB_STEP_SUMMARY"
 
   # After the server, so that the page about the move never leads to nowhere
   deploy:
@@ -205,6 +211,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Show what was published
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+          WHAT: ${{ vars.MOVED == 'true' && vars.GAME_ON_SERVER == 'true' && 'Published the page about the move' || 'Published' }}
+        run: |
+          commit="[${GITHUB_SHA::7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
+          echo "$WHAT: <$URL>, commit $commit" >> "$GITHUB_STEP_SUMMARY"
 
   # softcapgames.com fetches the page about the game right away instead of at night. Without WEBSITE_TOKEN, nothing happens here.
   website:

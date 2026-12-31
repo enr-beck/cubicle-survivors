@@ -6,7 +6,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  /* On GitHub, the results are also on the page of the run. */
+  reporter: process.env.CI ? [['list'], ['github'], ['./tests/browser/summary.ts']] : 'list',
   /* the game starts in the language of the browser, the tests expect German */
   use: { locale: 'de-DE', trace: 'on-first-retry', screenshot: 'only-on-failure' },
   projects: [
