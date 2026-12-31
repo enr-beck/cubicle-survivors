@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.200] - 2026-12-31 16:24 UTC - The materials trader
+
+### Added
+- A trader in the HR office sells materials for your weapon tiers, but only what you have already found once, and no golden stamps. The first piece costs €200 to €500, depending on the floor. Every piece doubles the price of that material, every shift of at least three minutes halves it again. ([#206](https://github.com/enr-beck/cubicle-survivors/pull/206))
+
 ## [0.1.199] - 2026-12-31 15:19 UTC - Stress in the boss marathon
 
 ### Added

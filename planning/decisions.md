@@ -838,6 +838,23 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Needed by floor:** The first floor's material is needed most and the last floor's least over all weapons (Enrico, 2026-12-27): 315, 295, 265, 240, 195, 150 and 140 pieces with 20 weapons from the open-plan office to the car park. The prices are the same for every weapon, only the materials of the weapons are chosen for it (`TIER_MATERIALS`). `tests/check.ts` reports a new weapon that breaks the order.
 - **Achievements:** six for materials and tiers (idea by Enrico, 2026-12-27, names, conditions and rewards are suggestions by Claude): first find spot €100, material from every floor €400, first golden stamp €300, first tier I €100, first tier III €500, all weapons at tier III €1,000. Used up materials stay in the save with 0, so they still count for "Stocktaking".
 
+### Materials trader
+Below the materials in the HR office, a trader sells single pieces for money (commissioned by Enrico on 2026-12-31), so that money stays useful once the shop is empty. The values are suggestions by Claude and stand in `TRADER` in `src/data/materials.ts`, the rules in `src/game/trader.ts`.
+
+- **First price:** €200 for paper clips, €250 copper cable, €300 stainless steel, €350 parcel tape, €400 sealing wax, €450 gold leaf and €500 motor oil, with the same factors as the pay. The backlog had €160 to €400, from before the [higher prices in the shop](#upgrades-in-the-office-shop).
+- **Compared with the pay:** The first piece costs about a sixth of a win with all upgrades on the same floor, and more than a quarter without any. A win brings around ten pieces anyway, so the trader fills gaps and does not replace collecting.
+
+| Floor | Upgrades | Pay per win | First piece |
+|---|---|---|---|
+| Open-plan office | none | €698 (9 wins) | €200 |
+| Open-plan office | all | €1,220 (6 wins) | €200 |
+| Car park | all | €3,069 (6 wins) | €500 |
+
+  Measured on 2026-12-31 with the smart bot and the office clerk on the normal day without stress. The other floors were not measured, their prices follow the same factors.
+- **Rising prices:** Every piece doubles the price of its material only, for paper clips €200, €400, €800 and €1,500. Rounded like the shop, in steps of 50 and from €1,000 in steps of 500.
+- **Falling prices:** Every run of at least three minutes halves all raised prices once, won or lost and in every mode. Shorter ones do not count, otherwise starting and quitting would be enough.
+- **Only what was found before,** used up counts too, so nobody skips a floor. No golden stamps, they stay a reward for high stress.
+
 ## Floors
 - **Everything per floor in one place:** Pay, bosses, own enemies and achievements are in `PLACES` in `src/data/days.ts`. The code does not ask for individual floors, except for the open-plan office as the normal case.
 - **Winning in the server room:** It brings the achievement "Update postponed", which unlocks the [fan](#fan) and the canteen.

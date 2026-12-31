@@ -29,6 +29,10 @@ export const BOSS_FINDS: Record<BossRole, number> = { printer: 1, meeting: 1, ma
 export const ELITE_FINDS = 1;
 /* Golden stamps from the final boss: one from the first of these stress levels on, two from the second one on */
 export const STAMP_STRESS: [number, number] = [3, 6];
+/* Materials trader in the HR office, see src/game/trader.ts. first: price of the first piece in the open-plan
+   office, on the other floors times their pay. Every piece bought doubles the price of its material, every run of
+   at least minTime seconds halves it again. most: a price doubles this often at the most. */
+export const TRADER = { first: 200, minTime: 180, most: 20 };
 /* Tiers of the starting weapons, bought one after the other. price: pieces of the first and the second
    material and golden stamps. The highest tier also brings the effect in SPECIALS.
    The factors apply to all levels and replace those of the tier before. dmg: damage, cd: pause between two uses,
