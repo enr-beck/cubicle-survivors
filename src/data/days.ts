@@ -70,7 +70,7 @@ const places = {
   canteen: {
     money: 1.5,
     material: 'steel',
-    dm: 1.45,
+    dm: 1.6,
     count: 1.38,
     achievement: 'canteen',
     requires: 'update',
@@ -93,7 +93,7 @@ const places = {
   mailroom: {
     money: 1.75,
     material: 'tape',
-    dm: 1.78,
+    dm: 1.86,
     count: 1.47,
     achievement: 'mailroom',
     requires: 'canteen',
@@ -115,7 +115,7 @@ const places = {
   archive: {
     money: 2,
     material: 'wax',
-    dm: 1.78,
+    dm: 1.86,
     count: 1.47,
     achievement: 'archive',
     requires: 'mailroom',
@@ -137,7 +137,7 @@ const places = {
   executive: {
     money: 2.25,
     material: 'goldleaf',
-    dm: 1.85,
+    dm: 1.91,
     count: 1.48,
     achievement: 'executive',
     requires: 'archive',
@@ -262,7 +262,7 @@ export const ROLL = {
   every: 6,
   foeHp: {
     office: 1.18,
-    server: 0.92,
+    server: 0.99,
     canteen: 1.18,
     mailroom: 1.18,
     archive: 0.9,

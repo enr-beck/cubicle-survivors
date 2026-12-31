@@ -4,7 +4,7 @@
                             [--upgrades none|all|random|cushion:5,veto:2] [--goal weapons|gear|...]
                             [--variant heavyduty|plier|...] [--tier 0-3] [--mode day|marathon|week]
                             [--leave pen,bell,mop] [--requests mixed|accept|decline|rush|...]
-                            [--ability off|on]
+                            [--ability on|off]
                             [--boss turns|first|second|appraisal|...]
                             [--file src/main.ts] [--processes 2] [--output text|json]
    --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.ts.
@@ -18,8 +18,7 @@
    --leave leaves weapons at home, see PACKING in src/data/weapons.ts.
    --requests is what the bot says when the boss calls. With the name of a request, the boss calls about nothing else
    and the bot accepts. Its share of requests managed is at the end of the output.
-   With --ability on the bot uses the special ability of the character. The targets of the floors apply without it,
-   because most characters don't have one yet.
+   With --ability off the bot leaves the special ability of the character alone. The targets of the floors apply with it.
    --processes is how many runs are played at the same time, by default half as many as there are processor cores.
    --output json only prints floor, stress, runs and wins, for the nightly report in tests/difficulty.ts.
    With --upgrades random every upgrade is maxed in about every second run. The end of the output shows
@@ -64,7 +63,7 @@ const DEFAULTS = {
   tier: '0',
   leave: 'none',
   requests: 'mixed',
-  ability: 'off',
+  ability: 'on',
   boss: 'turns',
   mode: 'day',
   file: path.join(import.meta.dirname, '..', 'src', 'main.ts'),

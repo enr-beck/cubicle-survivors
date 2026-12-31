@@ -4,10 +4,16 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.194] - 2026-12-31 00:37 UTC - Icons for small bonuses
+## [0.1.195] - 2026-12-31 00:48 UTC - Icons for small bonuses
 
 ### Added
 - The small bonuses without a limit, such as Gold Star and Energy Bar, now have icons during the run, when picking and when pausing. The number shows how often you picked each one, and the explanation names its total effect. ([#197](https://github.com/enr-beck/cubicle-survivors/pull/197))
+
+## [0.1.194] - 2026-12-31 00:38 UTC - Harder floors to match the special abilities
+
+### Changed
+- Now that everyone has a special ability, five floors are a bit harder, as they had become too easy: enemies deal about 3 to 10% more damage in the canteen, the mail room, the archive and on the executive floor, and have 8% more health in the server room. ([#202](https://github.com/enr-beck/cubicle-survivors/pull/202))
+- The bot that measures the difficulty uses the special abilities (for development). ([#202](https://github.com/enr-beck/cubicle-survivors/pull/202))
 
 ## [0.1.193] - 2026-12-31 00:36 UTC - Stress shows on the start screen
 
