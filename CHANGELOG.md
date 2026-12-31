@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.195] - 2026-12-31 00:48 UTC - Icons for small bonuses
+
+### Added
+- The small bonuses without a limit, such as Gold Star and Energy Bar, now have icons during the run, when picking and when pausing. The number shows how often you picked each one, and the explanation names its total effect. ([#197](https://github.com/enr-beck/cubicle-survivors/pull/197))
+
 ## [0.1.194] - 2026-12-31 00:38 UTC - Harder floors to match the special abilities
 
 ### Changed

@@ -673,13 +673,20 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       .evaluateAll((cards) => cards.map((c) => getComputedStyle(c).getPropertyValue('--note')));
     expect(new Set(colors).size).toBe(colors.length);
     await readable('#level');
-    /* Explanation of every icon in the sidebar, the bonuses are there too */
+    /* Explanation of every icon in the sidebar: weapons, gear and small bonuses */
     const icons = page.locator('#level .equipment .slot');
-    await expect(icons).toHaveCount(8);
+    await expect(icons).toHaveCount(8 + extras.length);
     for (const icon of await icons.all()) {
       await icon.focus();
       await readable('#tip');
     }
+
+    /* The small bonuses have cards in the pause too */
+    await page.evaluate(() => window.test.decline());
+    await press(page.locator('#pau'));
+    await expect(page.locator('#pause .extras .item')).toHaveCount(extras.length);
+    await readable('#pause');
+    await page.keyboard.press('Escape');
 
     /* Everything the boss calls about */
     await page.evaluate(() => window.test.decline());
@@ -1036,24 +1043,33 @@ test('Performance target: the stake is deducted, stays gone after reloading and 
   expect(await money()).toBeGreaterThanOrEqual(250);
 });
 
-test('Weapons and gear are separate and fit side by side', async ({ page, server, press }) => {
+test('Weapons, gear and small bonuses are separate and fit', async ({ page, server, press }) => {
   await page.goto(server.url + '#test');
   await press(page.locator('#start'));
   await expect(page.locator('#slots .weapons .slot')).toHaveCount(1);
   await expect(page.locator('#slots .gear')).toHaveCount(0);
 
-  const fits = async (counts: [number, number]) => {
+  await expect(page.locator('#slots .extras')).toHaveCount(0);
+
+  const fits = async (counts: [number, number], picked: number) => {
     await page.evaluate(
-      ([weapons, gear]) => {
+      ({ groups: [weapons, gear], extras, picked }) => {
         const { s, slots, event } = window.test;
         s.p.w = {};
         s.p.p = {};
         (weapons as WeaponId[]).forEach((k, i) => (s.p.w[k] = i ? 5 : 6));
         for (const k of gear as GearId[]) s.p.p[k] = 5;
+        s.p.extras = picked ? Object.fromEntries(extras.map((k) => [k, picked])) : {};
         slots();
         event('cake');
       },
-      [de.weapons, de.gear].map((group, i) => (Object.keys(group) as string[]).slice(0, counts[i])),
+      {
+        groups: [de.weapons, de.gear].map((group, i) =>
+          (Object.keys(group) as string[]).slice(0, counts[i]),
+        ),
+        extras: Object.keys(de.extras),
+        picked,
+      },
     );
     await expect(page.locator('#slots .weapons .slot')).toHaveCount(counts[0]);
     await expect(page.locator('#slots .gear .slot')).toHaveCount(counts[1]);
@@ -1067,6 +1083,15 @@ test('Weapons and gear are separate and fit side by side', async ({ page, server
     expect(gear!.x).toBeGreaterThanOrEqual(weapons!.x + weapons!.width);
     expect(gear!.x + gear!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     expect(bar!.y + bar!.height).toBeLessThanOrEqual(weapons!.y);
+    if (!picked) return;
+    /* above the weapons and below the bar, even with high numbers */
+    await expect(page.locator('#slots .extras .slot')).toHaveCount(Object.keys(de.extras).length);
+    const extras = await page.locator('#slots .extras').boundingBox();
+    expect(extras!.y + extras!.height).toBeLessThanOrEqual(weapons!.y);
+    expect(extras!.x + extras!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    expect(bar!.y + bar!.height).toBeLessThanOrEqual(extras!.y);
+    if (await page.locator('#roll').isVisible())
+      expect((await page.locator('#roll').boundingBox())!.y).toBeLessThan(bar!.y);
   };
   /* full bar, plus an event with its bar right above. The sales rep carries five weapons and three
      pieces of gear, everyone else four and four. */
@@ -1074,7 +1099,7 @@ test('Weapons and gear are separate and fit side by side', async ({ page, server
     [4, 4],
     [5, 3],
   ] as [number, number][])
-    await fits(counts);
+    for (const picked of [0, 250]) await fits(counts, picked);
 });
 
 test('Start screen: the picture of the character shows the highest stress level won', async ({
@@ -1148,6 +1173,15 @@ test('Phone in landscape: start screen and displays are readable and do not over
     const { s, slots, event } = window.test;
     s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
     s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+    s.p.extras = {
+      praise: 99,
+      shortcut: 99,
+      cookie: 99,
+      powerbar: 99,
+      clover: 99,
+      breeze: 99,
+      priority: 99,
+    };
     slots();
     event('cake');
   });

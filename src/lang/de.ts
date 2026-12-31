@@ -181,6 +181,7 @@ const de = {
     kills: (kills: number) => kills + ' erledigt',
     weapons: 'Waffen',
     gear: 'Ausstattung',
+    extras: 'Kleine Boni',
     /* Stamp on a super weapon, short */
     promoted: 'Befördert',
   },
@@ -194,6 +195,9 @@ const de = {
     count: (n: number) => 'Anzahl: ' + n,
     promotion: (gear: string) => 'Beförderbar nach Stufe 5 mit „' + gear + '“.',
     perLevel: (text: string) => 'Pro Stufe: ' + text,
+    /* how often a small bonus was picked */
+    times: (n: string) => n + '×',
+    eachTime: (text: string) => 'Jedes Mal: ' + text,
   },
   messages: {
     find: (name: string) => name + ' in der Nähe! Stell dich zum Einsammeln in den Kreis.',

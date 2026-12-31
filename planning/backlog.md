@@ -27,16 +27,6 @@ Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They c
 - **Errands:** Small tasks appear on the map, such as taking a file to the copier within 40 seconds. They give a reason to move across the map on purpose.
 - **Two players on one device:** One plays with the keyboard, the other with a controller. A good argument for Steam, but by far the most work.
 
-## Icons for small bonuses
-Requested by Enrico for the backlog on 2026-12-30. Not commissioned yet.
-
-The [small bonuses](decisions.md#small-bonuses) without a limit, such as Gold Star, Energy Bar and Four-Leaf Clover, should appear as small icons like weapons and gear, both during the run and when pausing. So far they only show up as part of the values.
-
-- **During the run:** in the bar at the bottom left, next to weapons and gear.
-- **When pausing:** as a group of their own next to weapons and gear.
-- **Suggestions by Claude:** The number on the icon is how often the bonus was picked, and an explanation on hover or tap names its total effect. The sidebar when picking uses the same icons as the bar and could show them too.
-- **Keep in mind:** There are seven of them, on top of all weapons and gear. The bar must still fit on a phone, and the numbers can get long because there is no limit.
-
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).
 

@@ -135,6 +135,14 @@ export function valueOf(field: StatField) {
 }
 const difference = (field: StatField) => rounded(valueOf(field) - baseOf(field));
 
+/* What a small bonus has added up to, by the value it changes */
+export const extraEffect = (k: ExtraId) =>
+  Object.fromEntries(
+    Object.entries(ALL)
+      .filter(([, o]) => o.extra === k)
+      .map(([field, o]) => [field, rounded(o.extraEffect?.() ?? extra(k))]),
+  );
+
 /* Sum of character, shop, gear and small bonuses, compared with the office clerk on the first day */
 export const currentBonuses = () => [
   ...bonusList(Object.fromEntries(Object.keys(ALL).map((field) => [field, difference(field)]))),

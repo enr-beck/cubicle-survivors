@@ -1,8 +1,8 @@
-/* Weapons and gear: bar in the game, sidebar with bonuses when picking and all values when pausing,
+/* Weapons, gear and small bonuses: bar in the game, sidebar with bonuses when picking and all values when pausing,
    explanation of every icon and value on hover, tap or with the tab key. */
 import { $, clamp, min, max } from '../util.ts';
 import { icon } from '../graphics/sprites.ts';
-import { WEAP, PASS } from '../data/weapons.ts';
+import { WEAP, PASS, EXTRAS } from '../data/weapons.ts';
 import { texts, formatNumber } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';
 import { game, pl, fromGear, mulD, extraShots } from '../state.ts';
@@ -10,26 +10,35 @@ import { bonusList, statusHints, traitList } from './traits.ts';
 import { variantId, weaponDrawing, weaponLevel } from '../game/variants.ts';
 import { weaponTint } from '../game/looks.ts';
 import type { StatField } from './stats.ts';
-import { currentBonuses, explainStat, statTable } from './stats.ts';
+import { currentBonuses, explainStat, extraEffect, statTable } from './stats.ts';
 import { weaponName, weaponRows } from './weapon-stats.ts';
-import type { GearId, VariantId, WeaponField, WeaponId } from '../types.ts';
+import type { ExtraId, GearId, VariantId, WeaponField, WeaponId } from '../types.ts';
 
 const isEvolved = (k: WeaponId) => game.p.w[k]! > 5;
 const currentName = (k: WeaponId) => weaponName(k, isEvolved(k));
 
 const weaponImage = (k: WeaponId) => weaponDrawing(k, isEvolved(k));
 
-/* Weapons and gear separately. Without gear its group is missing. In the sidebar the icons are buttons. */
+/* Small bonuses in a fixed order and how often each was picked */
+const extrasPicked = () =>
+  (Object.keys(EXTRAS) as ExtraId[]).flatMap((k) => {
+    const n = game.p.extras[k];
+    return n ? [[k, n] as const] : [];
+  });
+const extraBonuses = (k: ExtraId) => traitList(bonusList(extraEffect(k)));
+
+/* Weapons, gear and small bonuses separately. An empty group is missing. In the sidebar the icons are buttons. */
 function groups(tag: 'div' | 'button') {
   const slot = (
-    k: WeaponId | GearId,
+    k: WeaponId | GearId | ExtraId,
     image: string,
     name: string,
     level: number,
     evolved?: boolean,
     tint?: string,
+    paper = '',
   ) =>
-    `<${tag} class="slot ${evolved ? 'evo' : ''}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt="${name}"><b>${evolved ? '★' : level}</b></${tag}>`;
+    `<${tag} class="slot ${evolved ? 'evo' : paper}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt="${name}"><b>${evolved ? '★' : level}</b></${tag}>`;
   const group = (id: string, title: string, items: string[]) =>
     items.length
       ? `<section class="${id}"><h3>${title}</h3><div class="row">${items.join('')}</div></section>`
@@ -40,7 +49,14 @@ function groups(tag: 'div' | 'button') {
   const gear = (Object.entries(game.p.p) as [GearId, number][]).map(([k, level]) =>
     slot(k, PASS[k].i, texts.gear[k].name, level),
   );
-  return group('weapons', texts.hud.weapons, weapons) + group('gear', texts.hud.gear, gear);
+  const extras = extrasPicked().map(([k, n]) =>
+    slot(k, EXTRAS[k].i, texts.extras[k].name, n, false, undefined, k),
+  );
+  return (
+    group('weapons', texts.hud.weapons, weapons) +
+    group('gear', texts.hud.gear, gear) +
+    group('extras', texts.hud.extras, extras)
+  );
 }
 
 /* Bar at the bottom left in the game */
@@ -64,17 +80,18 @@ const gearBonuses = (k: GearId) =>
 /* Words that only fit on a narrow card in smaller type */
 const LONG_WORD = /\S{17}/;
 
-/* Weapons and gear with their current values, the explanation has the rest */
+/* Weapons, gear and small bonuses with their current values, the explanation has the rest */
 function cards() {
   const card = (
-      k: WeaponId | GearId,
+      k: WeaponId | GearId | ExtraId,
       image: string,
       name: string,
       level: string,
       body: string,
       tint?: string,
+      paper = '',
     ) =>
-      `<button class="item ${isEvolved(k as WeaponId) ? 'evo' : ''}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt=""><strong class="${LONG_WORD.test(name) ? 'long' : ''}">${name}</strong><em>${level}</em>${body}</button>`,
+      `<button class="item ${isEvolved(k as WeaponId) ? 'evo' : paper}" data-k="${k}"><img src="${icon(image, undefined, tint)}" alt=""><strong class="${LONG_WORD.test(name) ? 'long' : ''}">${name}</strong><em>${level}</em>${body}</button>`,
     group = (id: string, title: string, items: string[]) =>
       items.length
         ? `<section class="${id}"><h3>${title}</h3><div class="items">${items.join('')}</div></section>`
@@ -100,6 +117,21 @@ function cards() {
       texts.hud.gear,
       (Object.entries(game.p.p) as [GearId, number][]).map(([k, n]) =>
         card(k, PASS[k].i, texts.gear[k].name, level(n), gearBonuses(k)),
+      ),
+    ) +
+    group(
+      'extras',
+      texts.hud.extras,
+      extrasPicked().map(([k, n]) =>
+        card(
+          k,
+          EXTRAS[k].i,
+          texts.extras[k].name,
+          texts.equipment.times(formatNumber(n)),
+          extraBonuses(k),
+          undefined,
+          k,
+        ),
       ),
     )
   );
@@ -142,10 +174,19 @@ export function promotionHint(k: WeaponId | GearId) {
   return `<span class="promotion ${carried ? 'carried' : ''}">${text}</span>`;
 }
 
-/* Explanation of a weapon or piece of gear you currently have */
-export function explain(id: WeaponId | GearId) {
+/* Explanation of a weapon, piece of gear or small bonus you currently have */
+export function explain(id: WeaponId | GearId | ExtraId) {
   const t = texts.equipment,
     lines = (...items: string[]) => items.map((s) => `<p>${s}</p>`).join('');
+  if (EXTRAS[id as ExtraId]) {
+    const k = id as ExtraId,
+      { name, text } = texts.extras[k];
+    return (
+      `<strong>${t.title(name, t.times(formatNumber(game.p.extras[k] || 0)))}</strong>` +
+      extraBonuses(k) +
+      lines(t.eachTime(text(formatNumber(EXTRAS[k].n))))
+    );
+  }
   if (PASS[id as GearId]) {
     const k = id as GearId,
       level = pl(k),
@@ -186,7 +227,7 @@ function showTip(slot: HTMLElement) {
   explained = slot;
   $('tip').innerHTML = slot.dataset.stat
     ? explainStat(slot.dataset.stat as StatField | 'sicknote')
-    : explain(slot.dataset.k as WeaponId | GearId);
+    : explain(slot.dataset.k as WeaponId | GearId | ExtraId);
   $('tip').hidden = false;
   placeTip();
 }
