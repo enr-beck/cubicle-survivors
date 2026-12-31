@@ -424,6 +424,8 @@ export interface Career {
   variants: { owned: VariantId[]; chosen: Partial<Record<WeaponId, VariantId>> };
   leftAtHome: WeaponId[];
   materials: Partial<Record<MaterialId, number>>;
+  /* pieces bought from the trader that still raise the price */
+  trader: Partial<Record<MaterialId, number>>;
   tiers: Partial<Record<WeaponId, number>>;
   /* seminars booked per character */
   seminars: Partial<Record<CharacterId, number>>;

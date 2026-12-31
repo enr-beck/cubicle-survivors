@@ -53,7 +53,7 @@ Controls:
 - Packing list: leave up to three weapons at home before a workday, they are not offered then
 - Workshop with two variants of every starting weapon that play differently but are about as strong
 - Seminars for every character: three levels, paid with money, improve the special ability, the last one with an effect of its own
-- Materials to collect: every floor has its own, from bosses and find spots. They pay for three tiers of every starting weapon, the highest with an effect of its own
+- Materials to collect: every floor has its own, from bosses and find spots. They pay for three tiers of every starting weapon, the highest with an effect of its own. A trader sells single pieces of what you have found before
 - Outfits and floor coverings to buy, only for looks. Some only come with achievements, such as trophies of defeated bosses
 - Companions from achievements that walk along, for example the office cat
 - Other seats for the dodge roll and golden starting weapons, also from achievements

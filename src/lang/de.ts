@@ -424,6 +424,9 @@ const de = {
     title: 'Material',
     hint: 'Bosse lassen welches zurück, und dreimal am Tag liegt etwas herum: Stell dich kurz in den Kreis. Du behältst es auch, wenn du verlierst. Damit verstärkst du deine Startwaffen. Nicht in der täglichen Schicht und im Boss-Marathon.',
     stamp: (one: string, two: string) => 'Endbosse ab ' + one + ', zwei ab ' + two,
+    trader:
+      'Was du schon einmal gefunden hast, verkauft dir auch der Materialhändler. Mit jedem Stück verdoppelt sich der Preis dieses Materials, mit jeder Schicht ab drei Minuten halbiert er sich wieder. Goldene Stempel hat er nicht.',
+    buy: (name: string, price: string) => 'Ein Stück ' + name + ' für ' + price + ' kaufen',
   },
   materials: {
     clips: 'Büroklammern',

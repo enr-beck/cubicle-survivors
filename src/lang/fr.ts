@@ -409,6 +409,9 @@ const fr: Texts = {
     title: 'Matériel',
     hint: 'Les boss en laissent derrière eux et, trois fois par jour, il en traîne quelque part : reste un instant dans le cercle. Tu le gardes même si tu perds. Il sert à renforcer tes armes de départ. Pas dans le service du jour ni dans le marathon des boss.',
     stamp: (one, two) => 'Boss finaux à partir de ' + one + ', deux à partir de ' + two,
+    trader:
+      'Le marchand de matériel te vend aussi ce que tu as déjà trouvé une fois. Chaque pièce double le prix de ce matériel, chaque service d’au moins trois minutes le divise à nouveau par deux. Il n’a pas de tampons en or.',
+    buy: (name, price) => 'Acheter une pièce de ' + name + ' pour ' + price,
   },
   materials: {
     clips: 'Trombones',

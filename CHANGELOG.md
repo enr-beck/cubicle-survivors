@@ -4,13 +4,18 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.200] - 2026-12-31 16:37 UTC - Seminars for every character
+## [0.1.201] - 2026-12-31 17:23 UTC - Seminars for every character
 <!-- highlight -->
 <!-- pictures: icon undo, icon samplecase -->
 
 ### Added
 - Every character can attend three seminars that improve their special ability, for example a copy of the developer that lures enemies. They cost €500, €1,500 and €3,000, the last one needs a win with the character. You find them in the HR office under “Team”, and they don't count in the daily shift. ([#207](https://github.com/enr-beck/cubicle-survivors/pull/207))
 - The cards of the characters show how many seminars they have completed. ([#207](https://github.com/enr-beck/cubicle-survivors/pull/207))
+
+## [0.1.200] - 2026-12-31 16:24 UTC - The materials trader
+
+### Added
+- A trader in the HR office sells materials for your weapon tiers, but only what you have already found once, and no golden stamps. The first piece costs €200 to €500, depending on the floor. Every piece doubles the price of that material, every shift of at least three minutes halves it again. ([#206](https://github.com/enr-beck/cubicle-survivors/pull/206))
 
 ## [0.1.199] - 2026-12-31 15:19 UTC - Stress in the boss marathon
 

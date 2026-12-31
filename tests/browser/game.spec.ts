@@ -428,6 +428,16 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#variant-none'));
     await expect(page.locator('#variant-none')).toHaveAttribute('aria-pressed', 'true');
     await readable('#materials', texts.materials.goldstamp);
+    /* Trader: one piece more for money, then the next one costs more. Never found is not for sale. */
+    await page.evaluate(() => {
+      Object.assign(window.test.S, { money: 500, materials: { clips: 0 }, trader: {} });
+      window.test.office();
+    });
+    await expect(page.locator('#materials button')).toHaveCount(1);
+    await press(page.locator('#material-clips'));
+    await expect(page.locator('#materials b').first()).toHaveText('1');
+    await expect(page.locator('#material-clips')).toBeDisabled();
+    await readable('#materials', texts.money('400'));
     await page.evaluate(() => {
       window.test.S.tiers = {};
       window.test.office();
@@ -461,6 +471,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await page.evaluate(() => {
       const { S } = window.test;
       S.materials = { clips: 1000, cable: 1000, goldstamp: 3 };
+      S.money = 123456;
       /* the first tier brings it again */
       S.achievements = S.achievements.filter((k) => k !== 'upgraded');
       window.test.office();

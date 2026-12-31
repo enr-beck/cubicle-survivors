@@ -40,6 +40,7 @@
 - `src/game/typewriter.ts`: typewriters that shoot letters and the paper strip of the teleprinter, values in `TYPE` in `src/data/weapons.ts`
 - `src/game/variants.ts`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.ts`. During a run, read the values of a weapon only through `weaponLevel`
 - `src/game/materials.ts`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.ts`
+- `src/game/trader.ts`: materials trader with prices that rise with every piece and fall with every run, values in `TRADER` in `src/data/materials.ts`
 - `src/game/tiers.ts`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.ts`. Pauses that are the same at every level are read through `weaponPause`
 - `src/game/specials.ts`: effects of the highest tier, one per starting weapon, values in `SPECIALS` in `src/data/materials.ts`
 - `src/game/status.ts`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
