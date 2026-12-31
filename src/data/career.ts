@@ -305,11 +305,11 @@ export const TEAM: CharacterId[] = [
 ];
 /* The characters of the first version. The achievement "Team spirit" only requires these. */
 export const FIRST_TEAM: CharacterId[] = ['hero', 'intern', 'janitor', 'it'];
-/* Prices of the levels: each costs the same amount more than the previous one, about total together. Rounded to €5. */
+/* Prices of the levels: each costs the same amount more than the previous one, about total together. Rounded to €10. */
 const rising = (total: number, levels: number) =>
   Array.from(
     { length: levels },
-    (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 5) * 5,
+    (_, i) => Math.round((((i + 1) / ((levels * (levels + 1)) / 2)) * total) / 10) * 10,
   );
 /* The office shop. The total price of an upgrade depends on its benefit, see planning/decisions.md.
    n: effect of one level, in percent, points or seconds, see src/state.ts. Upgrades without n have a fixed effect.
@@ -330,11 +330,11 @@ const upgrades = {
   protection: { i: 'shield', p: rising(1050, 10), n: 0.01 },
   vouchers: { i: 'voucher', p: rising(1350, 10), n: 5 },
   penny: { i: 'penny', p: rising(600, 10), n: 0.3 },
-  emphasis: { i: 'emphasis', p: rising(450, 10), n: 2 },
+  emphasis: { i: 'emphasis', p: rising(550, 10), n: 2 },
   rhetoric: { i: 'rhetoric', p: rising(600, 10), n: 1 },
-  extension: { i: 'extension', p: rising(450, 10), n: 2 },
+  extension: { i: 'extension', p: rising(550, 10), n: 2 },
   requisition: { i: 'requisition', p: rising(2250, 2), n: 1 },
-  elbows: { i: 'elbow', p: rising(450, 10), n: 3 },
+  elbows: { i: 'elbow', p: rising(550, 10), n: 3 },
   floorplan: { i: 'floorplan', p: rising(600, 10), n: 0.5 },
   binder: { i: 'quickfolder', p: rising(750, 10), n: 0.3 },
 } satisfies Record<string, Upgrade>;
