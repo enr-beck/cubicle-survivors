@@ -8,11 +8,17 @@ import {
   abilityAt,
   boughtSeminars,
   buySeminar,
+  currentNumber,
   improvement,
   seminarOpen,
 } from '../game/seminars.ts';
+import { icon } from '../graphics/sprites.ts';
 import { audio, sfx } from '../sound.ts';
 import type { CharacterId } from '../types.ts';
+
+/* What the ability does with everything that has been booked */
+export const abilityText = (k: CharacterId) =>
+  texts.abilities[k].text(formatNumber(currentNumber(k)), boughtSeminars(k) >= SEMINARS.p.length);
 
 /* What a level brings */
 function effect(k: CharacterId, level: number) {
@@ -32,8 +38,11 @@ export function showSeminars() {
   const t = texts.seminars,
     k = S.character,
     booked = boughtSeminars(k);
-  $('seminarTitle').textContent = t.title(texts.abilities[k].name);
+  $('seminarTitle').textContent = t.title;
   $('seminarHint').textContent = t.hint;
+  const { i, every } = abilityAt(k, booked);
+  $('seminarAbility').innerHTML =
+    `<img src="${icon(i)}" alt=""><div><strong>${texts.abilities[k].name}</strong><span>${abilityText(k)}</span></div><em>${t.recharge(formatNumber(every))}</em>`;
   $('seminars').innerHTML = SEMINARS.p
     .map((price, i) => {
       const level = i + 1,

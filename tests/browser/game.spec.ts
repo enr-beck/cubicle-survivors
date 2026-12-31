@@ -461,8 +461,9 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await expect(page.locator('#seminars .booked')).toHaveCount(3);
     for (const [character, { name }] of Object.entries(texts.abilities)) {
       await press(page.locator('#character-' + character));
-      await expect(page.locator('#seminarTitle')).toHaveText(texts.seminars.title(name));
+      await expect(page.locator('#seminarAbility strong')).toHaveText(name);
       await readable('#seminars', texts.seminars.level(3));
+      await readable('#seminarAbility', name);
     }
     await press(page.locator('#character-hero'));
     /* Tier: too little material, then all tiers one after the other */

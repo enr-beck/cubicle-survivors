@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.204] - 2026-12-31 19:44 UTC - Die Spezialfähigkeit über den Lehrgängen
+
+### Geändert
+- Über den Lehrgängen im Personalbüro steht jetzt die Spezialfähigkeit der gewählten Figur: was sie bewirkt und wie lange sie lädt, mit allem, was du schon absolviert hast.
+
 ## [0.1.203] - 2026-12-31 18:28 UTC - Lehrgänge für alle Figuren
 
 ### Neu

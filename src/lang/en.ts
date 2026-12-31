@@ -314,7 +314,8 @@ const en: Texts = {
   },
   /* Seminars of the characters, see src/game/seminars.ts */
   seminars: {
-    title: (ability) => 'Seminar: ' + ability,
+    title: 'Seminars',
+    recharge: (n) => 'Recharges in ' + n + ' seconds',
     level: (n) => 'Level ' + n,
     faster: (now, before) => 'Recharges in ' + now + ' instead of ' + before + ' seconds.',
     longer: (now, before) => 'Works for ' + now + ' instead of ' + before + ' seconds.',
