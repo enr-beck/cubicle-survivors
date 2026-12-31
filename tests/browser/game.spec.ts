@@ -1014,6 +1014,7 @@ test('HR office only ever shows one tab, the selection stays visible', async ({
   /* Tabs and "Clock in" stay within reach even at the end of a long list */
   await page.locator('#achievements > div').last().scrollIntoViewIfNeeded();
   await expect(page.locator('#tabs')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#balance')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#start2')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#choice')).toContainText(de.days[1]!.name);
   await page.keyboard.press('ArrowRight');
@@ -1045,6 +1046,7 @@ test('Everything about a character is next to the tiles or in a sheet from below
     de.office.tasks.promote(de.weapons[CHARACTERS.barista.w].name),
   );
   await expect(page.locator('#choose')).toHaveCount(0);
+  await expect(page.locator('#balance')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#training')).toBeHidden();
   await expect(selected).toHaveAttribute('id', 'character-hero');
 

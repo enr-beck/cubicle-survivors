@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.208] - 2026-12-31 21:10 UTC - Dein Geld immer im Blick
+
+### Geändert
+- Im Personalbüro steht dein Geld jetzt neben den Bereichen und bleibt beim Scrollen sichtbar, auch am Handy.
+
 ## [0.1.207] - 2026-12-31 20:48 UTC - Scrollen über den Details der Figuren
 
 ### Behoben
