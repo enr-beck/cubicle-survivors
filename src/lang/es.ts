@@ -79,8 +79,6 @@ const es: Texts = {
     tabShop: 'Tienda',
     tabAchievements: 'Logros',
     whoWorks: '¿Quién trabaja hoy?',
-    whoWorksHint:
-      'El estrés y las jornadas de las tarjetas muestran lo que has logrado con ese personaje, sin contar el turno diario. Se desbloquean para todos a la vez.',
     whereWork: '¿Dónde se trabaja?',
     whichDay: '¿Qué clase de día será?',
     outfitTitle: '¿Qué te pones?',
@@ -293,10 +291,13 @@ const es: Texts = {
   },
   office: {
     today: (choice) => 'Hoy: ' + choice,
-    /* what has been achieved with a character, on its card */
+    /* what has been achieved with a character */
     progress: { stress: 'Estrés', days: 'Jornadas', tier: 'Rango del arma', seminars: 'Cursillos' },
     /* highest stress level that can be chosen, on the card of a floor */
     stressUnlocked: 'Estrés desbloqueado',
+    progressHint:
+      'El estrés y las jornadas no incluyen el turno diario. Se desbloquean para todos los personajes a la vez.',
+    locked: 'Bloqueado',
     onDuty: 'Hoy de servicio',
     choose: 'Elegir',
     needsAchievement: (name) => 'Consigue antes el logro «' + name + '».',

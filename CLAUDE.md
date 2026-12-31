@@ -58,7 +58,7 @@
 - `src/graphics/variant-art.ts`: drawings of the weapon variants, each under the id of the variant, and of what they shoot. Get the drawing of a weapon only through `weaponDrawing` or, before a run, `chosenDrawing`, and that of its shots through `shotDrawing`
 - `src/graphics/motion.ts`: walking cycle, blinking and swinging, shared by all figures
 - `src/graphics/types.ts`: types shared by the drawings, such as `Paint` for a drawing and `Figure` for its size and drawing
-- `src/ui/`: screens and displays, `tiles.ts` the picture cards of the start screen, `character-picture.ts` the portrait with background and stamp for the highest stress level won, `controls-help.ts` the screen for the controls
+- `src/ui/`: screens and displays, `tiles.ts` the picture cards of the start screen, `team.ts` the choice of the character with the details of the one shown (`shownCharacter`, not always the selected one), `character-picture.ts` the portrait with background and stamp for the highest stress level won, `controls-help.ts` the screen for the controls
 - `src/leaderboard.ts`: connection to the leaderboard, `src/ui/ranking.ts`: its screen, `src/ui/legal.ts`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
 - `src/ui/credits.ts`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.ts`: the drive home behind them
 - `src/pwa.ts`, `src/service-worker.ts`: installable app, offline use and updates. The service worker has its own type check in `tsconfig.worker.json`. `vite.config.ts` translates the service worker during the build, inserts the file list and puts the licenses of the fonts into `licenses/fonts.txt`

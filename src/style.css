@@ -1869,7 +1869,7 @@ dd {
   object-fit: contain;
   object-position: bottom;
 }
-/* the picture is lower than on the cards in the HR office, the stamp must not reach the face */
+/* the picture is lower than in the details in the HR office, the stamp must not reach the face */
 #today .stamp {
   left: 5px;
   bottom: 5px;
@@ -3022,29 +3022,34 @@ dd {
   padding: 9px 14px;
   white-space: nowrap;
 }
+/* Tab Team: small tiles with everyone, next to them everything about one character */
+#team {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  align-items: start;
+}
 #people {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 #people button {
-  background: #fff;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  padding: 0 0 12px;
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  padding: 0;
   overflow: hidden;
+  text-align: center;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
 }
-#people button::before {
-  content: '';
-  width: 46px;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--ink);
-  margin: 8px 0;
+#people button:hover {
+  background: #fff6d2;
+}
+#people button[aria-current] {
+  background: #ffe08a;
 }
 #people .picture {
   align-self: stretch;
@@ -3052,46 +3057,159 @@ dd {
 #people img {
   display: block;
   width: 100%;
-  height: 236px;
+  height: var(--tile, 84px);
   object-fit: contain;
   object-position: bottom;
-  border-block: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
 }
 #people strong {
-  font: 700 21px/1.1 var(--head);
-  margin: 10px 8px 4px;
-}
-#people span {
-  font:
-    500 14px/1.35 Barlow,
-    sans-serif;
-  padding: 0 10px;
   flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 3px 2px;
+  font: 700 var(--name, 14px)/1.05 var(--head);
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 4;
 }
-#people .ability {
+#people .stamp {
+  left: 3px;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+  border-width: 2px;
+}
+#people .locked {
+  background: #efe7d3;
+}
+#people .locked[aria-current] {
+  background: #ffe08a;
+}
+.locked .scene {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+#people .lock {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  fill: var(--paper);
+  background: var(--ink);
+  border-radius: 50%;
+}
+/* Details, they scroll on their own */
+#person {
+  position: sticky;
+  top: 70px;
+  max-height: calc(100vh - 200px);
+  margin-top: 24px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fbf4e0;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+#personClose {
+  display: none;
+}
+#profile {
+  display: grid;
+  grid-template:
+    'picture name' auto
+    'picture status' auto
+    'picture about' 1fr
+    'progress progress' auto / minmax(0, 200px) minmax(0, 1fr);
+  gap: 10px 16px;
+}
+#profile .picture {
+  grid-area: picture;
+  align-self: start;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+}
+#profile img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  object-position: bottom;
+}
+#personName {
+  grid-area: name;
+  font: 700 30px/1.05 var(--head);
+}
+#profile .status {
+  grid-area: status;
+}
+#profile em {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  font: 700 17px/1.2 var(--head);
+  background: #e6dcc4;
+  border-radius: 6px;
+}
+#profile .duty {
+  color: #fff;
+  background: var(--red);
+}
+#profile .lock {
   flex: none;
-  margin-top: 7px;
+  width: 20px;
+  height: 20px;
 }
-#people ul {
-  list-style: none;
-  margin: 9px 0 0;
-  padding: 0 8px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
+#choose {
+  min-height: 44px;
+  padding: 0 24px;
+  color: #fff;
+  font: 700 21px/1 var(--head);
+  background: var(--red);
+  border-radius: 8px;
 }
-:is(#people, .traits) li {
+#profile .about {
+  grid-area: about;
+}
+#profile p {
+  margin: 0 0 10px;
+}
+#profile .progress {
+  grid-area: progress;
+}
+#profile .progress p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+#seminarAbility {
+  margin-top: 14px;
+}
+#profile dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 2px 22px;
+  margin: 0;
+  font:
+    600 15px/1.3 Barlow,
+    sans-serif;
+}
+.traits li {
   font:
     600 13px/1.3 Barlow,
     sans-serif;
   padding: 2px 7px;
   border-radius: 5px;
 }
-:is(#people, .traits) .good {
+.traits .good {
   background: #bfe5bd;
 }
-:is(#people, .traits) .bad {
+.traits .bad {
   background: #f6c9c0;
 }
 #shop button dl {
@@ -3101,37 +3219,24 @@ dd {
     600 14px/1.3 Barlow,
     sans-serif;
 }
-#shop button dl div {
+:is(#shop button, #profile) dl div {
   display: flex;
   justify-content: space-between;
   gap: 6px;
   padding: 3px 0;
   text-align: left;
 }
-#shop button dd {
+:is(#shop button, #profile) dd {
   flex-shrink: 0;
   align-self: center;
   margin: 0;
   font-weight: 700;
 }
-#shop button .full dd {
+:is(#shop button, #profile) .full dd {
   background: #bfe5bd;
   border-radius: 5px;
   padding: 0 5px;
 }
-#people button:disabled {
-  background: #efe7d3;
-  cursor: default;
-}
-#people button:disabled img {
-  filter: grayscale(1);
-  opacity: 0.6;
-}
-#people button:disabled em {
-  font-size: 15px;
-  margin: 9px 8px 0;
-}
-#people em,
 :is(#days, #places, #stress, #goals) em {
   font: 700 17px/1.2 var(--head);
   font-style: normal;
@@ -3147,7 +3252,6 @@ dd {
   background: var(--red) !important;
   color: #fff;
 }
-#people button:hover:enabled,
 :is(#days, #places, #stress, #goals) button:hover:enabled {
   background: #fff6d2;
 }
@@ -3181,7 +3285,7 @@ dd {
   flex: 1;
 }
 /* Outfits, floor coverings, companions, chairs and gilding */
-#shop :is(section, #wardrobe) > p {
+#shop :is(section, #wardrobe, #training, #workshop) > p {
   margin: 0 0 12px;
 }
 /* Tab for looks: the preview stays in view while choosing */
@@ -3782,13 +3886,158 @@ dd {
     font-size: 15px;
   }
 }
+/* Low screens such as phones in landscape: the details use all the room between tabs and footer */
+@media (max-height: 480px) {
+  #person {
+    top: 60px;
+    max-height: calc(100vh - 150px);
+    margin-top: 6px;
+    padding: 10px;
+  }
+  #profile {
+    grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
+  }
+  #profile img {
+    height: 110px;
+  }
+  #profile .stamp {
+    left: 4px;
+    bottom: 4px;
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    border-width: 2.5px;
+  }
+  #team {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #personName {
+    font-size: 24px;
+  }
+}
+@media (max-width: 760px) and (max-height: 480px) {
+  #people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* On large screens the page scrolls the details and the tiles stay in view */
+@media (min-width: 1000px) and (min-height: 760px) {
+  #roster {
+    position: sticky;
+    top: 56px;
+  }
+  #person {
+    position: static;
+    max-height: none;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+/* Phones in portrait format: the details slide in from below. The same condition is in team.ts. */
+@media (max-width: 700px) and (orientation: portrait) {
+  #team {
+    display: block;
+  }
+  #people {
+    --name: clamp(12px, 3.6vw, 14px);
+    gap: 8px;
+  }
+  /* so that the last tiles can be scrolled above the sheet too */
+  #team.open #people {
+    padding-bottom: 62vh;
+  }
+  #people button {
+    scroll-margin: 74px 0 calc(62vh + 12px);
+  }
+  #person {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 3;
+    height: 62vh;
+    max-height: none;
+    margin: 0;
+    padding: 14px 16px 24px;
+    border-width: 3px 0 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 24px rgba(31, 26, 36, 0.35);
+    display: none;
+  }
+  #team.open #person {
+    display: block;
+    animation: rise 0.22s ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #team.open #person {
+      animation: none;
+    }
+  }
+  #personClose {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    /* takes no room of its own */
+    margin: 0 0 -44px auto;
+    padding: 0;
+    background: #e6dcc4;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+  }
+  #personClose svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  #profile {
+    grid-template:
+      'picture name' auto
+      'picture status' 1fr
+      'about about' auto
+      'progress progress' auto / 96px minmax(0, 1fr);
+    gap: 8px 14px;
+  }
+  #profile img {
+    height: 100px;
+  }
+  #profile .stamp {
+    left: 4px;
+    bottom: 4px;
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    border-width: 2.5px;
+  }
+  #personName {
+    /* beside the round button */
+    min-height: 44px;
+    padding-right: 54px;
+    font-size: 25px;
+  }
+  #choose {
+    width: 100%;
+  }
+}
 /* HR office on wide screens: more columns instead of empty space on both sides */
 @media (min-width: 1240px) {
   #shop .card {
     width: min(1600px, 100% - 48px);
   }
   #people {
+    --tile: clamp(84px, (100vh - 560px) / 4, 150px);
+    --name: 17px;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #team {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   #places {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3915,20 +4164,6 @@ dd {
   #entrance {
     left: 14px;
     bottom: calc(138px + var(--lift));
-  }
-  #people img {
-    height: 160px;
-  }
-  #people .picture b {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
-  }
-  #people {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #people button:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
   #statistics {
     columns: 1;

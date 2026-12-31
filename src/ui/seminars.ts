@@ -1,4 +1,4 @@
-/* Seminars of the selected character in the HR office. */
+/* Seminars of the character shown in the HR office. */
 import { $ } from '../util.ts';
 import { texts, euro, formatNumber } from '../i18n.ts';
 import { ABILITIES } from '../data/abilities.ts';
@@ -14,6 +14,7 @@ import {
 } from '../game/seminars.ts';
 import { icon } from '../graphics/sprites.ts';
 import { audio, sfx } from '../sound.ts';
+import { shownCharacter } from './team.ts';
 import type { CharacterId } from '../types.ts';
 
 /* What the ability does with everything that has been booked */
@@ -36,7 +37,7 @@ function effect(k: CharacterId, level: number) {
 
 export function showSeminars() {
   const t = texts.seminars,
-    k = S.character,
+    k = shownCharacter(),
     booked = boughtSeminars(k);
   $('seminarTitle').textContent = t.title;
   $('seminarHint').textContent = t.hint;
@@ -59,7 +60,7 @@ export function showSeminars() {
 export function connectSeminars(redo: (id: string) => void) {
   $('seminars').onclick = (e) => {
     const b = (e.target as Element).closest('button');
-    if (!b || b.disabled || !buySeminar(S.character)) return;
+    if (!b || b.disabled || !buySeminar(shownCharacter())) return;
     audio();
     sfx('lvl');
     redo(b.id);

@@ -328,24 +328,37 @@
           </button>
         </div>
         <section id="panel-team" role="tabpanel" aria-labelledby="tab-team">
-          <h3 data-text="whoWorks"></h3>
-          <p data-text="whoWorksHint"></p>
-          <div id="people"></div>
-          <div id="workshop">
-            <h3 id="workshopTitle"></h3>
-            <p id="workshopHint"></p>
-            <div id="variants"></div>
+          <div id="team">
+            <div id="roster">
+              <h3 data-text="whoWorks"></h3>
+              <div id="people"></div>
+            </div>
+            <div id="person" role="region" aria-labelledby="personName">
+              <button id="personClose" data-label="back">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 5l14 14M19 5 5 19" />
+                </svg>
+              </button>
+              <div id="profile"></div>
+              <div id="seminarAbility"></div>
+              <div id="training">
+                <h3 id="seminarTitle"></h3>
+                <p id="seminarHint"></p>
+                <div id="seminars"></div>
+                <div id="workshop">
+                  <h3 id="workshopTitle"></h3>
+                  <p id="workshopHint"></p>
+                  <div id="variants"></div>
+                </div>
+                <h3 id="tierTitle"></h3>
+                <p id="tierHint"></p>
+                <div id="tier"></div>
+                <h3 data-text="gildingTitle"></h3>
+                <p data-text="gildingHint"></p>
+                <div id="gildings"></div>
+              </div>
+            </div>
           </div>
-          <h3 id="seminarTitle"></h3>
-          <p id="seminarHint"></p>
-          <div id="seminarAbility"></div>
-          <div id="seminars"></div>
-          <h3 id="tierTitle"></h3>
-          <p id="tierHint"></p>
-          <div id="tier"></div>
-          <h3 data-text="gildingTitle"></h3>
-          <p data-text="gildingHint"></p>
-          <div id="gildings"></div>
           <h3 id="materialsTitle"></h3>
           <p id="materialsHint"></p>
           <p id="traderHint"></p>

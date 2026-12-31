@@ -4,25 +4,20 @@ import { texts, euro, formatNumber } from '../i18n.ts';
 import { icon, badge } from '../graphics/sprites.ts';
 import { WEAP, PASS } from '../data/weapons.ts';
 import { PLACES, DAY_TYPES, STRESS, STRESS_PAY } from '../data/days.ts';
-import { ACHIEVEMENTS, CHARACTERS, TEAM, UPGRADES } from '../data/career.ts';
-import { S, highestStress, dayFrom, dayUnlocked, isUnlocked, upgradeLevel, save } from '../save.ts';
+import { ACHIEVEMENTS, CHARACTERS, UPGRADES } from '../data/career.ts';
+import { S, dayFrom, dayUnlocked, isUnlocked, upgradeLevel, save } from '../save.ts';
 import { audio, sfx } from '../sound.ts';
 import { show, choiceText } from './screens.ts';
 import { startCredits } from './credits.ts';
-import { characterPicture } from './character-picture.ts';
-import { traits } from './traits.ts';
 import { GOALS, STAKES } from '../data/goals.ts';
 import { agreement, goalText } from '../game/goals.ts';
 import { progress } from '../game/milestones.ts';
-import { boughtSeminars } from '../game/seminars.ts';
-import { boughtTier } from '../game/tiers.ts';
-import { SEMINARS } from '../data/seminars.ts';
-import { TIERS } from '../data/materials.ts';
 import { maxStress, currentStress, drawback } from '../game/stress.ts';
 import { lookFrom } from '../game/looks.ts';
 import { showLooks, connectLooks } from './looks.ts';
 import { showWorkshop, connectWorkshop } from './workshop.ts';
-import { abilityText, showSeminars, connectSeminars } from './seminars.ts';
+import { showSeminars, connectSeminars } from './seminars.ts';
+import { closePerson, connectTeam, progressList, showTeam } from './team.ts';
 import { showTier, connectTier } from './tiers.ts';
 import { showPacking } from './packing.ts';
 import { connectMaterials, showMaterials } from './materials.ts';
@@ -31,7 +26,6 @@ import { showFoes } from './foes.ts';
 import type {
   Achievement,
   AchievementId,
-  CharacterId,
   GoalId,
   Place,
   PlaceId,
@@ -79,32 +73,6 @@ function showGoals() {
     ).join('');
 }
 
-/* Progress on a card: name, value reached and the highest one */
-const progressList = (list: [name: string, n: number, most: number][]) =>
-  `<dl>${list
-    .map(
-      ([name, n, most]) =>
-        `<div class="${n === most ? 'full' : ''}"><dt>${name}</dt><dd>${n}/${most}</dd></div>`,
-    )
-    .join('')}</dl>`;
-
-/* What the player has achieved with a character */
-function characterProgress(k: CharacterId) {
-  const t = texts.office.progress,
-    days = S.wins[k]?.days || [];
-  return progressList([
-    [t.stress, highestStress(k), STRESS.length],
-    [t.days, days.length, DAY_TYPES.length],
-    [t.tier, boughtTier(CHARACTERS[k].w), TIERS.length],
-    [t.seminars, boughtSeminars(k), SEMINARS.p.length],
-  ]);
-}
-
-function abilityLine(k: CharacterId) {
-  const { name } = texts.abilities[k];
-  return `<span class="ability"><b>${name}${/[?!]$/.test(name) ? '' : ':'}</b> ${abilityText(k)}</span>`;
-}
-
 /* Not every upgrade has all of them. roll: only for the soft insoles */
 interface UpgradeTexts {
   more?: string;
@@ -117,19 +85,7 @@ export function office() {
       o.money === 1 ? t.normalPay : t.morePay(Math.round(o.money * 100 - 100));
   $('balance').textContent = euro(S.money);
   $('choice').textContent = t.today(choiceText());
-  $('people').innerHTML = TEAM.map((k) => {
-    const o = CHARACTERS[k],
-      owned = S.owned.includes(k),
-      active = S.character === k,
-      weapon = texts.weapons[o.w].name,
-      task = isUnlocked(WEAP[o.w])
-        ? t.tasks[o.unlock!]?.(weapon)
-        : t.needsAchievement(texts.achievements[WEAP[o.w].requires!].name),
-      list = traits(k)
-        .map((q) => `<li class="${q.good ? 'good' : 'bad'}">${q.text}</li>`)
-        .join('');
-    return `<button id="character-${k}" data-k="${k}" aria-pressed="${active}" ${owned ? '' : 'disabled'}>${characterPicture(k)}<strong>${texts.characters[k].name}</strong><span>${texts.characters[k].text}</span>${abilityLine(k)}${list ? `<ul>${list}</ul>` : ''}${owned ? characterProgress(k) : ''}<em>${active ? t.onDuty : owned ? t.choose : task}</em></button>`;
-  }).join('');
+  showTeam();
   $('places').innerHTML = (Object.entries(PLACES) as [PlaceId, Place][])
     .map(
       ([k, o]) =>
@@ -194,6 +150,7 @@ export function office() {
 const TABS = ['team', 'look', 'day', 'shop', 'achievements'] as const;
 type Tab = (typeof TABS)[number];
 function openTab(k: Tab) {
+  closePerson();
   for (const tab of TABS) {
     const button = $('tab-' + tab),
       active = tab === k;
@@ -241,12 +198,7 @@ connectWorkshop(redo);
 connectSeminars(redo);
 connectTier(redo);
 connectMaterials(redo);
-$('people').onclick = (e) => {
-  const b = (e.target as Element).closest('button');
-  if (!b || b.disabled) return;
-  S.character = b.dataset.k as CharacterId;
-  redo(b.id);
-};
+connectTeam(redo, office);
 $('days').onclick = (e) => {
   const b = (e.target as Element).closest('button');
   if (!b || b.disabled) return;
@@ -293,6 +245,7 @@ $('upgrades').onclick = (e) => {
 };
 for (const b of document.querySelectorAll<HTMLElement>('.toshop'))
   b.onclick = () => {
+    closePerson();
     office();
     show('shop');
     $('shop').scrollTop = 0;

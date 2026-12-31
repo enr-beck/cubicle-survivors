@@ -8,6 +8,7 @@ import { useAbility } from './game/ability.ts';
 import { back, toggle } from './controls.ts';
 import { skipCredits } from './ui/credits.ts';
 import { toggleSound } from './ui/settings.ts';
+import { openSheet } from './ui/team.ts';
 import type { Screen } from './types.ts';
 
 /* Buttons of the standard mapping, named as on Xbox: https://w3c.github.io/gamepad/#remapping */
@@ -114,9 +115,11 @@ const SELECTABLE = 'button:enabled, summary',
     b.matches(SELECTABLE) &&
     b.getClientRects().length > 0 &&
     !b.closest('details:not([open]) > :not(summary)'),
+  /* What scrolls: the screen or the sheet that covers it */
+  view = () => (game.state === 'shop' && openSheet()) || $(game.state),
   /* also the notice about a new version above the screen */
   buttons = () =>
-    [$(game.state), $('update')]
+    (view() === $(game.state) ? [view(), $('update')] : [view()])
       .flatMap((box) => [...box.querySelectorAll<HTMLElement>(SELECTABLE)])
       .filter(usable),
   center = (r: DOMRect): [number, number] => [r.left + r.width / 2, r.top + r.height / 2];
@@ -150,11 +153,11 @@ function nearest(list: HTMLElement[], from: DOMRect, dx: number, dy: number, ove
   return best;
 }
 
-const step = () => $(game.state).clientHeight * 0.6;
+const step = () => view().clientHeight * 0.6;
 
 /* Scrolls on a bit. Returns true if there is more to come after that. */
 function scroll(dy: number) {
-  const box = $(game.state),
+  const box = view(),
     rest = dy > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
   box.scrollTop += dy * step();
   return rest > step();
@@ -194,7 +197,7 @@ function move(dx: number, dy: number) {
   if (target) {
     /* There are many locked things in between, for example characters with their tasks: scroll there first */
     const r = target.getBoundingClientRect(),
-      hidden = dy > 0 ? r.top - $(game.state).clientHeight : -r.bottom;
+      hidden = dy > 0 ? r.top - view().clientHeight : -r.bottom;
     if (hidden > step() && scroll(dy)) return;
   } else {
     if (scroll(dy)) return;
@@ -275,7 +278,7 @@ function menu(now: number, dt: number, input: PadInput, hit: boolean[]) {
       ({ left: -1, right: 1 } as Record<string, number>)[direction] || 0,
       ({ up: -1, down: 1 } as Record<string, number>)[direction] || 0,
     );
-  if (input.scroll) $(game.state).scrollTop += input.scroll * SCROLL_SPEED * dt;
+  if (input.scroll) view().scrollTop += input.scroll * SCROLL_SPEED * dt;
   if (hit[A]) {
     if (now >= lockedUntil) press();
   } else if (hit[B]) back();

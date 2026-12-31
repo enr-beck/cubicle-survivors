@@ -14,6 +14,7 @@ import { skipCredits } from './ui/credits.ts';
 import { closeRanking } from './ui/ranking.ts';
 import { closeLegal } from './ui/legal.ts';
 import { closePacking } from './ui/packing.ts';
+import { closeSheet } from './ui/team.ts';
 import { closeSettings, toggleSound } from './ui/settings.ts';
 import { closeTransfer } from './ui/transfer.ts';
 import { keys } from './input.ts';
@@ -33,6 +34,8 @@ export const back = () => {
   else if (game.state === 'ranking') closeRanking();
   else if (game.state === 'legal') closeLegal();
   else if (game.state === 'packing') closePacking();
+  /* First only the details of a character on phones */
+  else if (game.state === 'shop' && closeSheet()) return;
   else if (outsideRun()) show('title');
   else toggle();
 };

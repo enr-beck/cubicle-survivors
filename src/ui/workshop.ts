@@ -1,4 +1,4 @@
-/* Workshop in the HR office: variants of the starting weapon of the selected character. */
+/* Workshop in the HR office: variants of the starting weapon of the character shown. */
 import { $ } from '../util.ts';
 import { texts, euro } from '../i18n.ts';
 import { icon } from '../graphics/sprites.ts';
@@ -8,16 +8,17 @@ import { S } from '../save.ts';
 import { chosenVariant, ownsVariant, pickVariant, workshopOpen } from '../game/variants.ts';
 import { audio, sfx } from '../sound.ts';
 import { traitList, variantChanges } from './traits.ts';
+import { shownCharacter } from './team.ts';
 import type { Variant, VariantId } from '../types.ts';
 
 export function showWorkshop() {
   const t = texts.workshop,
-    { w } = CHARACTERS[S.character],
-    open = workshopOpen(S.character);
+    { w } = CHARACTERS[shownCharacter()],
+    open = workshopOpen(shownCharacter());
   $('workshop').hidden = !VARIANTS[w];
   if (!VARIANTS[w]) return;
   $('workshopTitle').textContent = t.title(texts.weapons[w].name);
-  $('workshopHint').textContent = open ? t.hint : t.locked(texts.characters[S.character].name);
+  $('workshopHint').textContent = open ? t.hint : t.locked(texts.characters[shownCharacter()].name);
   const variants = VARIANTS[w] as Record<string, Variant>;
   $('variants').innerHTML = (['', ...Object.keys(variants)] as (VariantId | '')[])
     .map((id) => {
@@ -41,7 +42,7 @@ export function connectWorkshop(redo: (id: string) => void) {
   $('variants').onclick = (e) => {
     const b = (e.target as Element).closest('button');
     if (!b || b.disabled) return;
-    const result = pickVariant(S.character, b.dataset.k as VariantId | '');
+    const result = pickVariant(shownCharacter(), b.dataset.k as VariantId | '');
     if (!result) return;
     if (result === 'bought') {
       audio();

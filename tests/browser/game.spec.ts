@@ -210,6 +210,8 @@ test('Outfits, companions, chairs and gold from achievements are locked at first
   await expect(page.locator('#gilding-goldshots')).toBeDisabled();
   for (const [tab, id] of earned) {
     await press(page.locator('#tab-' + tab));
+    /* On phones the details have to be opened first */
+    if (tab === 'team') await press(page.locator('#character-hero'));
     await press(page.locator(id));
     await expect(page.locator(id)).toHaveAttribute('aria-pressed', 'true');
   }
@@ -259,6 +261,7 @@ test('The preview in the tab for looks shows every choice at once and stays in v
     window.test.office();
   });
   await press(page.locator('#character-intern'));
+  if (await page.locator('#choose').isVisible()) await press(page.locator('#choose'));
   await press(page.locator('#tab-look'));
   await expect(page.locator('#mirrorBadge')).toContainText(de.characters.intern.name);
 });
@@ -462,6 +465,8 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#title .toshop'));
     await officeReadable(texts.office.choose);
     /* Workshop: closed without a win, then every variant for sale. Buying one selects it. */
+    await press(page.locator('#character-hero'));
+    await readable('#profile', texts.office.onDuty);
     await readable('#workshop', texts.workshop.closed);
     await page.evaluate(() => (window.test.S.winners = [...window.test.S.owned]));
     for (const [character, weapon] of Object.entries(VARIED)) {
@@ -475,6 +480,12 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await readable('#workshop', texts.workshop.active);
     await press(page.locator('#variant-none'));
     await expect(page.locator('#variant-none')).toHaveAttribute('aria-pressed', 'true');
+    /* on phones the details lie above it */
+    const closeSheet = async () => {
+      const close = page.locator('#personClose');
+      if (await close.isVisible()) await press(close);
+    };
+    await closeSheet();
     await readable('#materials', texts.materials.goldstamp);
     /* Trader: one piece more for money, then the next one costs more. Never found is not for sale. */
     await page.evaluate(() => {
@@ -496,6 +507,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       Object.assign(S, { money: S.money + 5000, winners: [], seminars: {} });
       office();
     });
+    await press(page.locator('#character-hero'));
     await press(page.locator('#seminar-1'));
     await press(page.locator('#seminar-2'));
     await readable('#seminars', texts.seminars.booked);
@@ -512,6 +524,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       await expect(page.locator('#seminarAbility strong')).toHaveText(name);
       await readable('#seminars', texts.seminars.level(3));
       await readable('#seminarAbility', name);
+      await readable('#profile', texts.characters[character as CharacterId].name);
     }
     await press(page.locator('#character-hero'));
     /* Tier: too little material, then all tiers one after the other */
@@ -1005,6 +1018,62 @@ test('HR office only ever shows one tab, the selection stays visible', async ({
   await expect(page.locator('#choice')).toContainText(de.days[1]!.name);
   await page.keyboard.press('ArrowRight');
   await expect(panels).toHaveAttribute('id', 'panel-team');
+});
+
+test('Everything about a character is next to the tiles or in a sheet from below', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  await page.evaluate(() => (window.test.S.owned = ['hero', 'intern']));
+  await press(page.locator('#title .toshop'));
+  const phone = page.viewportSize()!.width <= 700,
+    person = page.locator('#person'),
+    name = page.locator('#personName'),
+    choice = page.locator('#choice'),
+    selected = page.locator('#people [aria-pressed=true]');
+  await expect(page.locator('#people button')).toHaveCount(Object.keys(CHARACTERS).length);
+  if (phone) await expect(person).toBeHidden();
+  else await expect(name).toHaveText(de.characters.hero.name);
+
+  /* Locked: only to look at, with what is missing */
+  await press(page.locator('#character-barista'));
+  await expect(name).toHaveText(de.characters.barista.name);
+  await expect(name).toBeInViewport();
+  await expect(page.locator('#profile .status')).toContainText(
+    de.office.tasks.promote(de.weapons[CHARACTERS.barista.w].name),
+  );
+  await expect(page.locator('#choose')).toHaveCount(0);
+  await expect(page.locator('#training')).toBeHidden();
+  await expect(selected).toHaveAttribute('id', 'character-hero');
+
+  /* The next one can be reached right away. On phones it is only selected with the button. */
+  await press(page.locator('#character-intern'));
+  await expect(name).toHaveText(de.characters.intern.name);
+  await expect(page.locator('#character-intern')).toBeInViewport();
+  if (phone) {
+    await expect(selected).toHaveAttribute('id', 'character-hero');
+    /* Escape closes the sheet first and stays in the HR office */
+    await page.keyboard.press('Escape');
+    await expect(person).toBeHidden();
+    await expect(page.locator('#shop')).toBeVisible();
+    await press(page.locator('#character-intern'));
+    await press(page.locator('#choose'));
+    await expect(person).toBeHidden();
+  }
+  await expect(selected).toHaveAttribute('id', 'character-intern');
+  await expect(choice).toContainText(de.characters.intern.name);
+
+  /* Phone in landscape: side by side, both within reach */
+  if (!phone) return;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await press(page.locator('#character-hero'));
+  await expect(selected).toHaveAttribute('id', 'character-hero');
+  await expect(name).toHaveText(de.characters.hero.name);
+  await expect(name).toBeInViewport();
+  await expect(page.locator('#character-hero')).toBeInViewport();
+  expect(await page.evaluate(findTextProblems, '#panel-team')).toEqual([]);
 });
 
 test('Start screen shows what clocking in starts with and leads to each selection', async ({
@@ -1717,6 +1786,22 @@ test('Controller operates menus, selection, walking and pause', async ({
   await expect(page.locator('#title .toshop')).toBeFocused();
   await push(A);
   await expect(page.locator('#tab-team')).toBeFocused();
+
+  /* Choose a character. On phones the selection moves into the sheet, B only closes that. */
+  await push(DOWN, RIGHT);
+  await expect(page.locator('#character-intern')).toBeFocused();
+  await push(A);
+  await expect(page.locator('#personName')).toHaveText(de.characters.intern.name);
+  if (page.viewportSize()!.width <= 700) {
+    await expect(page.locator('#personClose')).toBeFocused();
+    await push(DOWN);
+    await expect(page.locator('#personClose')).toBeFocused();
+    await push(B);
+    await expect(page.locator('#person')).toBeHidden();
+  }
+  await expect(page.locator('#people :focus')).toBeInViewport();
+  await expect(page.locator('#shop')).toBeVisible();
+  await page.locator('#tab-team').focus();
   await push(RB, RB, RB);
   await expect(page.locator('#panel-shop')).toBeVisible();
 
