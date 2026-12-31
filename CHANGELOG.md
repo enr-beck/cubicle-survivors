@@ -9,8 +9,8 @@ Every pull request gets the next patch version `0.1.<n+1>`, in the order in whic
 <!-- pictures: icon undo, icon samplecase -->
 
 ### Added
-- Every character can attend three seminars that improve their special ability, for example a copy of the developer that lures enemies. They cost €500, €1,500 and €3,000, the last one needs a win with the character. You find them in the HR office under “Team”, and they don't count in the daily shift.
-- The cards of the characters show how many seminars they have completed.
+- Every character can attend three seminars that improve their special ability, for example a copy of the developer that lures enemies. They cost €500, €1,500 and €3,000, the last one needs a win with the character. You find them in the HR office under “Team”, and they don't count in the daily shift. ([#207](https://github.com/enr-beck/cubicle-survivors/pull/207))
+- The cards of the characters show how many seminars they have completed. ([#207](https://github.com/enr-beck/cubicle-survivors/pull/207))
 
 ## [0.1.199] - 2026-12-31 15:19 UTC - Stress in the boss marathon
 

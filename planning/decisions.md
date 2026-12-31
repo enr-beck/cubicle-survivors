@@ -1216,7 +1216,32 @@ Enrico wanted something to spend money on once the office shop is empty, picked 
 
 - **Different from the first ideas:** the mark of the project manager already jumped to the next enemy and the eraser already removed projectiles without a seminar, so both got something else at level 3.
 - **The sales rep has to take one of the two weapons.** Skipping would waste the ability.
-- **Measurements** with the bot follow in this pull request.
+- **Measured** in the open-plan office on a normal day without upgrades, with all three seminars. The column without them is mostly from the [table above](#special-abilities), the standard error is about 8 percentage points for 40 runs:
+
+  | Character | Without | All three |
+  |---|---|---|
+  | Office clerk | 20 of 40 | 18 of 40 |
+  | Barista | 15 of 40 | 8 of 40 |
+  | Janitor | 22 of 40 | 24 of 40 |
+  | Developer | 27 of 40 | 26 of 40 |
+  | Receptionist | 15 of 40 | 15 of 40 |
+  | Intern | 17 of 40 | 17 of 40 |
+  | Accountant | 7 of 40 | 12 of 40 |
+  | IT colleague | 20 of 40 | 22 of 40 |
+  | Department head | 28 of 80 | 15 of 40 |
+  | Apprentice | 8 of 40 | 11 of 40 |
+  | Company doctor | 31 of 40 | 33 of 40 |
+  | Gardener | 18 of 40 | 20 of 40 |
+  | Working student | 17 of 40 | 19 of 40 |
+  | Project manager | 49 of 80 | 38 of 60 |
+  | Building engineer | 14 of 40 | 22 of 40 |
+  | Graphic designer | 12 of 40 | 16 of 40 |
+  | Cleaner | 17 of 40 | 16 of 40 |
+  | Security guard | 44 of 80 | 40 of 60 |
+  | Sales rep | 15 of 40 | 9 of 20 |
+  | Retiree |  | 24 of 40 |
+
+  Together that is 45 and 49%, so a small advantage and no reason to adjust the floors. No single difference is certain. The security guard won 18 of the first 20 runs, 40 more brought 22 wins.
 
 ## Quips of the characters
 Enrico wanted the characters to make a funny remark now and then, for example when they have achieved something (2026-12-30), and several different lines per occasion. Occasions, lines and numbers are by Claude.
