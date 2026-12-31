@@ -168,9 +168,9 @@ Enrico commissioned it on 2026-12-27. The number of weapons, where it counts and
 - **Ten levels where it fits** (Enrico, 2026-12-26): nine of the first 14 upgrades, and six of the [seven for weapon values and material](#seven-upgrades-for-weapon-values-and-material). For Works council, Veto, Sick note, Reserved desk and Flexitime the effect cannot be divided further, and more of it would make the game much easier.
 - **Smaller steps, same maximum:** Seat cushion 40 health, Reading glasses 20% damage, Training course 6% experience, Dismissal protection 0.1 seconds. Soft insoles now give 10 instead of 9% speed.
 - **Higher maximum:** Pay rise 60 instead of 30%, Magnetic name tag 50 instead of 20%, Meal vouchers 50 instead of 30%, Thermos flask 0.5 instead of 0.2 health per second (Enrico, 2026-12-26: 0.2 was too weak).
-- **Prices by benefit** (Enrico, 2026-12-26): at first around €180 per percentage point that the bot wins more often with the upgrade maxed, €29,500 in total. Every level costs more than the previous one.
-- **All prices times about 1.5** (Enrico, 2026-12-31), €44,180 in total, so around €270 per percentage point. His own save had bought €20,000 of the €29,500 after 10 wins and one work week, almost only with the clerk. The estimate was 13 wins to the maximum, now it is around 19. He wants more than 15.
-- **Round prices** (Enrico, 2026-12-31): below €100 in steps of 10, below €1,000 in steps of 50, above in steps of 500. The price of every level is therefore written out in `UPGRADES`. The totals of the upgrades moved by up to 22% for that. Since every level costs more than the one before, €550 is the lowest total for ten levels, and prices rise faster from €100 on.
+- **Prices by benefit** (Enrico, 2026-12-26): at first around €180 per percentage point that the bot wins more often with the upgrade maxed, €29,500 in total.
+- **All prices times about 1.5** (Enrico, 2026-12-31), €44,250 in total, so around €270 per percentage point. His own save had bought €20,000 of the €29,500 after 10 wins and one work week, almost only with the clerk. The estimate was 13 wins to the maximum, now it is around 19. He wants more than 15.
+- **Round prices** (Enrico, 2026-12-31): at least €50, below €1,000 in steps of 50, above in steps of 500. The price of every level is therefore written out in `UPGRADES`. Cheap upgrades cost the same for several levels in a row, otherwise ten levels would cost at least €2,750. No level costs less than the one before.
 - **Why it was faster than planned:** Floor, stress and pay rise multiply. With his upgrades a win of the bot brought around €2,460 in the archive and €2,640 in the server room at stress 4, compared with €730 in the open-plan office without purchases (8 to 15 wins each, 2026-12-31). His achievements brought another €3,170. The earlier estimates of 17 to 29 wins left them out.
 
 Measured in 1,200 runs with the smart bot and the office clerk at the end of quarter in the open-plan office. In each run, every upgrade was maxed with a probability of one half, the bot won 65%. The standard error is 2.7 percentage points, so the order of close values is chance. The Thermos flask was measured in 600 further runs after it was strengthened, with a standard error of 3.9. All values date from before the dodge roll. Measure again with `node tests/simulation.ts --rounds 600 --day 2 --upgrades random`.
@@ -179,16 +179,16 @@ Measured in 1,200 runs with the smart bot and the office clerk at the end of qua
 |---|---|---|
 | Sick note | +19.4 | €5,500 |
 | Reserved desk | +17.2 | €4,500 |
-| Reading glasses | +16.5 | €4,480 |
+| Reading glasses | +16.5 | €4,500 |
 | Seat cushion | +10.6 | €2,750 |
 | Flexitime | +10.1 | €2,500 |
-| Magnetic name tag | +9.1 | €2,340 |
-| Training course | +6.4 | €1,930 |
+| Magnetic name tag | +9.1 | €2,400 |
+| Training course | +6.4 | €1,800 |
 | Veto | +6.1 | €1,600 |
-| Meal vouchers | +4.9 | €1,290 |
-| Thermos flask | +4.9 | €1,290 |
-| Soft insoles | +4.0 | €1,000 |
-| Dismissal protection | +3.8 | €1,000 |
+| Meal vouchers | +4.9 | €1,350 |
+| Thermos flask | +4.9 | €1,350 |
+| Soft insoles | +4.0 | €1,050 |
+| Dismissal protection | +3.8 | €1,050 |
 
 Estimated instead of measured:
 
@@ -230,10 +230,10 @@ Measured on 2026-12-27 with the clerk, all 14 older upgrades, end of quarter and
 
 | Upgrade | First values, measured | Built in, per level | Benefit, estimated | Total price |
 |---|---|---|---|---|
-| Fast-track folder | +5.0 | 0.3% recharge time | +3.0 | €760 |
-| Floor plan | +4.3 | 0.5% area reach | +2.1 | €630 |
-| Lucky penny | +3.6 | 0.3% critical hits | +2.2 | €630 |
-| Public speaking course | +3.5 | 1% damage to bosses | +2.3 | €630 |
+| Fast-track folder | +5.0 | 0.3% recharge time | +3.0 | €750 |
+| Floor plan | +4.3 | 0.5% area reach | +2.1 | €600 |
+| Lucky penny | +3.6 | 0.3% critical hits | +2.2 | €600 |
+| Public speaking course | +3.5 | 1% damage to bosses | +2.3 | €600 |
 | Deadline extension | +0.9 | 2% effect duration | +0.9 | €550 |
 | Sharp elbows | -0.8 | 3% knockback | none | €550 |
 | Requisition slip | does not help with winning | 1 piece of material | not measured | €2,250 |
@@ -251,7 +251,7 @@ So fully developed saves have it noticeably easier at stress 8, but still lose m
 Enrico asked for it as a value of its own and accepted Claude's suggestion (2026-12-27). A critical hit deals 200% damage (`BASE.critDmg`), all bonuses are added to that in percentage points. Together with the chance it makes a play style of its own: first the chance, then the damage.
 
 - **Highlighter:** 25 points at level 5 only (`top` in `PASS`), so that no further card joins the full selection.
-- **Added emphasis:** a shop upgrade with 2 points per level, 20 at level 10. The price of €550 is an estimate: 2 to 6% more damage on average, depending on the highlighter, compared with 20% for the Reading glasses at €4,480.
+- **Added emphasis:** a shop upgrade with 2 points per level, 20 at level 10. The price of €550 is an estimate: 2 to 6% more damage on average, depending on the highlighter, compared with 20% for the Reading glasses at €4,500.
 - **Project manager:** 25 points, but only 4 instead of 8 percentage points more chance. Without the highlighter that is about the same damage as before, with it at level 5 about 12% more.
 - **Daily shift:** character and highlighter count, the shop upgrade does not, as always.
 

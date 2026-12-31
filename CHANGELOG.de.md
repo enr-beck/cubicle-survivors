@@ -2,10 +2,10 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.198] - 2026-12-31 14:57 UTC - Höhere Preise im Büroshop
+## [0.1.198] - 2026-12-31 14:58 UTC - Höhere Preise im Büroshop
 
 ### Geändert
-- Alle Upgrades im Büroshop kosten rund anderthalbmal so viel, zusammen 44.180 € statt 29.500 €, und alle Preise sind runde Zahlen. Auf höheren Stockwerken und mit Stress wächst das Gehalt schnell, deshalb war alles zu früh gekauft. Was du schon hast, bleibt dir.
+- Alle Upgrades im Büroshop kosten rund anderthalbmal so viel, zusammen 44.250 € statt 29.500 €, und alle Preise sind runde Zahlen. Auf höheren Stockwerken und mit Stress wächst das Gehalt schnell, deshalb war alles zu früh gekauft. Was du schon hast, bleibt dir.
 
 ## [0.1.196] - 2026-12-31 02:30 UTC - Das Logo auf dem Startbildschirm
 
