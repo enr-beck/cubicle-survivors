@@ -8,7 +8,24 @@ A survivors game, because it runs in the browser without a server, works with ke
 ## Difficulty
 Every floor should be harder than the one before, so that the upper ones really need upgrades (Enrico, 2026-12-26). The targets are for the smart bot on a normal day without shop purchases. After every change to enemies, weapons or events, it is measured again. New weapons are matched to the strength of the existing ones.
 
-The newest win rates, 640 runs each with version 0.1.164, are under [Even levels, measured](#even-levels-measured). Win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
+With special abilities, 100 runs each on a normal day without shop purchases, smart bot, office clerk (2026-12-31, standard error 4 to 5 percentage points):
+
+| Place | Target | Before | Adjusted | Damage (before) | Enemy health (before) |
+|---|---|---|---|---|---|
+| Open-plan office | 50% | 48% | unchanged | 1.3 | 1.18 |
+| Server room | 40% | 57% | 38% | 1.3 | 0.99 (0.92) |
+| Canteen | 30% | 36% | 27% | 1.6 (1.45) | 1.18 |
+| Mail room | 25% | 33% | 30% | 1.86 (1.78) | 1.18 |
+| Archive | 24% | 27% | 28% | 1.86 (1.78) | 0.9 |
+| Executive floor | 20 to 25% | 28% | 22% | 1.91 (1.85) | 1.18 |
+| Car park | 18% | 16% | unchanged | 2.02 | 1.18 |
+
+- **Server room through health:** Damage and number cannot go above those of the canteen or below those of the office. With health 1.05 the bot won only 31 of 100.
+- **Archive follows the mail room,** see below. The difference of 27 and 28% is chance.
+- **Stress 5** with all upgrades: server room 44 of 100 (target 40%), canteen 33 of 100 (30%). The other floors and stress 8 and 10 have not been measured with abilities, the nightly run does that.
+- **The bot uses the ability by default** in `tests/simulation.ts`, `--ability off` turns that off.
+
+The win rates before that, without abilities, 640 runs each with version 0.1.164, are under [Even levels, measured](#even-levels-measured). Win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
 
 | Open-plan office | Server room | Canteen | Mail room | Archive | Executive floor | Car park |
 |---|---|---|---|---|---|---|
@@ -1120,7 +1137,7 @@ Every character has one. Enrico picked the first five from nineteen suggestions 
 - **Out of here** also works while the boss does not want any dodge rolls (seat charge). Its rolls count for the achievement for winning without rolling.
 - **Sample case:** only unlocked weapons, at the level of the best own one, at least 3 and never promoted. It takes no slot, cannot be improved, and does not count for performance targets or achievements. In the daily shift the date decides which one it is.
 - **Undo never makes health worse,** and a pale figure shows where it leads.
-- **The floors were not adjusted.** Fourteen characters have no ability yet and would only have it harder. That is why the bot leaves the ability alone by default and the targets apply without it. Once everyone has one, all floors have to be measured with `--ability on` and adjusted.
+- **The floors are adjusted to it** since everyone has an ability (2026-12-31), see [difficulty](#difficulty). The targets apply with it.
 - **Measured** in the open-plan office on a normal day without purchases, 40 runs each (standard error about 8 percentage points):
 
   | Character | Without | With |
@@ -1130,8 +1147,24 @@ Every character has one. Enrico picked the first five from nineteen suggestions 
   | Janitor | 27 of 40 | 22 of 40 |
   | Developer | 21 of 40 | 27 of 40 |
   | Receptionist | 12 of 40 | 15 of 40 |
+  | Intern | 12 of 40 | 17 of 40 |
+  | Accountant | 6 of 40 | 7 of 40 |
+  | IT colleague | 17 of 40 | 20 of 40 |
+  | Department head | 12 of 40 | 28 of 80 |
+  | Apprentice | 10 of 40 | 8 of 40 |
+  | Company doctor | 71 of 120 | 31 of 40 |
+  | Gardener | | 18 of 40 |
+  | Working student | | 17 of 40 |
+  | Project manager | | 23 of 40 |
+  | Building engineer | | 14 of 40 |
+  | Graphic designer | | 12 of 40 |
+  | Cleaner | | 17 of 40 |
+  | Security guard | | 23 of 40 |
+  | Sales rep | | 15 of 40 |
 
-  Without the office clerk that is 68 and 79 of 160 (43 and 49%), so a small advantage at most. No single difference is certain. People will probably choose better moments than the bot.
+  For the barista to the receptionist that is 68 and 79 of 160 (43 and 49%), so a small advantage at most. No single difference is certain. People will probably choose better moments than the bot.
+- **Company doctor:** strong even without the ability. A first comparison of 17 and 31 of 40 looked as if sick leave were far too strong, but 80 more runs without it brought 54 wins, so the 17 were mostly bad luck. Recharging in 90 instead of 60 seconds changed nothing that could be measured (89 of 120), so it stays at 60.
+- **Not measured without:** the eight characters with an empty column, because their results are in the usual range.
 
 ## Quips of the characters
 Enrico wanted the characters to make a funny remark now and then, for example when they have achieved something (2026-12-30), and several different lines per occasion. Occasions, lines and numbers are by Claude.

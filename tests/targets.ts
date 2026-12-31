@@ -1,6 +1,6 @@
 import type { MinMax, PlaceId } from '../src/types.ts';
 
-/* Share of runs the smart bot should win on each floor in percent, from and to: office clerk, all weapons.
+/* Share of runs the smart bot should win on each floor in percent, from and to: office clerk, all weapons, with the special ability.
    options are passed on to tests/simulation.ts. Decided by Enrico, see "Difficulty" and "Stress levels"
    in planning/decisions.md: stress 5 with all upgrades like a normal day without purchases, stress 8 half of that. Stress 10 half of
    stress 8 is an assumption by Claude. */
