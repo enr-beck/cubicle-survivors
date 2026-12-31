@@ -133,7 +133,11 @@ const SAVE: Career = {
   goal: null,
   rounds: [],
   shift: { d: '2026-12-25', p: 1234, n: 2, run: { t: 200, k: 321, won: false, n: 1 } },
-  marathon: { beaten: 7, t: 187.5 },
+  marathon: {
+    stress: 2,
+    unlocked: 3,
+    best: { 0: { beaten: 7, t: 187.5 }, 2: { beaten: 1, t: 9 } },
+  },
   week: { days: 3, pay: 640 },
   alternate: { coffeemaker: true },
   promoted: ['stapler', 'mugs'],
@@ -228,7 +232,8 @@ const { daylight, WINDOWLESS } = await import('../src/graphics/daylight.ts');
 const { DEBRIS } = await import('../src/data/debris.ts');
 const { SURGE } = await import('../src/game/map.ts');
 const { TRAY, LADLE, SURF, trayAt, inGap } = await import('../src/game/canteen.ts');
-const { maxStress, currentStress, drawback, stressStatus } = await import('../src/game/stress.ts');
+const { maxStress, maxMarathonStress, currentStress, drawback, stressStatus } =
+  await import('../src/game/stress.ts');
 const { ask, inCoffee, inField, jetAngle } = await import('../src/game/office-bosses.ts');
 const { STEAM, underMachine } = await import('../src/game/canteen-bosses.ts');
 const { props, onMarble, MARBLE, CS, BELT, beltAt, LAMPS, SHELF, readingRoom, solid } =
@@ -4176,7 +4181,7 @@ const CHECKS = {
       money: 1000,
       goal: { k: 'gear', stake: 100 },
       rounds: [],
-      marathon: null,
+      marathon: { stress: 0, unlocked: 0, best: {} },
     });
     /* lets time pass until the condition applies, without taking damage or stopping at a selection */
     const until = (done: () => boolean) => {
@@ -4223,13 +4228,13 @@ const CHECKS = {
     assert.deepStrictEqual(met, MARATHON_BOSSES);
     until(() => test.s.state === 'end');
     assert(test.s.won);
-    assert.strictEqual(S.marathon!.beaten, n);
+    assert.strictEqual(S.marathon.best[0]!.beaten, n);
     assert(S.achievements.includes('marathon'));
     /* it is no workday */
     assert.deepStrictEqual([S.rounds, S.maxStress.canteen], [[], 3]);
     assert(!S.achievements.some((k) => ['noon', 'quarter', 'executive', 'canteen'].includes(k)));
     /* a worse one does not replace the best one, a faster one does */
-    const best = S.marathon!.t;
+    const best = S.marathon.best[0]!.t;
     for (const [beaten, t, kept] of [
       [3, 10, best],
       [n, best + 1, best],
@@ -4239,12 +4244,91 @@ const CHECKS = {
       test.s.marathon!.beaten = beaten!;
       test.at(t!);
       test.finish(beaten === n);
-      assert.deepStrictEqual(S.marathon, { beaten: n, t: kept });
+      assert.deepStrictEqual(S.marathon.best, { 0: { beaten: n, t: kept } });
     }
     /* afterwards a workday is one again */
     test.reset();
     assert.strictEqual(test.s.marathon, null);
     assert.strictEqual(test.s.place, 'canteen');
+    Object.assign(S, before);
+  },
+  'Marathon: has stress levels of its own, with damage, pay and rings, but nobody besides the bosses'() {
+    const before = structuredClone(test.S),
+      { S } = test,
+      highest = DAYS.STRESS.length;
+    Object.assign(S, {
+      character: 'hero',
+      upgrades: {},
+      place: 'office',
+      stress: 0,
+      maxStress: { office: highest },
+      achievements: ['manager'],
+      marathon: { stress: 4, unlocked: 0, best: {} },
+    });
+    const play = (win: boolean) => {
+      test.reset(null, 'marathon');
+      const { stress } = game;
+      test.s.marathon!.beaten = win ? MARATHON_BOSSES.length : 3;
+      test.at(100);
+      test.finish(win);
+      return stress;
+    };
+    /* nothing to choose before the first win, whatever the floors have unlocked */
+    assert.deepStrictEqual([play(false), maxMarathonStress()], [0, 0]);
+    assert.deepStrictEqual([play(true), maxMarathonStress()], [0, 1]);
+    for (let n = 1; n <= highest; n++) {
+      S.marathon.stress = n;
+      assert.strictEqual(play(false), n);
+      assert.strictEqual(maxMarathonStress(), n, 'a loss unlocks nothing');
+      assert.strictEqual(S.marathon.best[n]!.beaten, 3);
+      play(true);
+      assert.strictEqual(maxMarathonStress(), Math.min(n + 1, highest));
+      assert.strictEqual(S.marathon.best[n]!.beaten, MARATHON_BOSSES.length);
+    }
+    assert.deepStrictEqual(S.maxStress, { office: highest }, 'the floors keep theirs');
+
+    /* damage and pay as on the floors, health of the bosses stays */
+    const at = (stress: number) => {
+      S.marathon.stress = stress;
+      test.reset(null, 'marathon');
+      game.bonus = 1000;
+      const pay = wage(),
+        { p } = test.s;
+      p.hp = p.mh = 1e4;
+      hurt(100);
+      return { pay, lost: 1e4 - p.hp, health: spawn('printer').mh };
+    };
+    const calm = at(0),
+      tense = at(5);
+    const near = (a: number, b: number) => assert(Math.abs(a - b) < 0.01, `${a} instead of ${b}`);
+    near(tense.lost / calm.lost, 1 + 5 * DAYS.STRESS_RISE.dm);
+    near(tense.pay / calm.pay, 1 + 5 * DAYS.STRESS_PAY);
+    assert.strictEqual(tense.health, calm.health);
+
+    /* no elite enemies, no second boss, but the rings of letters */
+    const idle = (): Direction => [0, 0];
+    idle.manual = true;
+    test.bot(idle);
+    S.marathon.stress = highest;
+    test.reset(null, 'marathon');
+    let rings = false;
+    for (let i = 0; i < 30 * 70; i++) {
+      if (test.s.state === 'level') test.decline();
+      test.s.p.inv = 9;
+      const { boss } = test.s;
+      if (boss) boss.hp = boss.mh * 0.5;
+      test.update(1 / 30);
+      rings ||= test.s.bad.some((b) => b.k === 'notice');
+      assert(test.s.foes.every((e) => e === test.s.boss));
+    }
+    assert(rings);
+    /* the pause screen only names what applies here */
+    const { double, overachiever, warning, hectic } = texts.stress.levels,
+      status = stressStatus();
+    assert(status.includes(warning.text(75)));
+    for (const text of [overachiever.text(60), hectic.text(2), double.text('').slice(0, 12)])
+      assert(!status.includes(text), text);
+    test.finish(false);
     Object.assign(S, before);
   },
   'Marathon: the lift keeps experience and mail, and helpers bring none'() {

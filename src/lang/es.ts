@@ -116,7 +116,7 @@ const es: Texts = {
       'A quien nunca has derrotado solo lo ves como una sombra. Los valores son los de las 09:00 en un día normal sin estrés, y los enemigos normales aguantan más cada hora. Una velocidad del 100 % es la velocidad básica de tu personaje.',
     marathon: 'Maratón de jefes',
     marathonIntro:
-      'Veintinueve jefes, uno detrás de otro, y nadie más. El ascensor te lleva de planta en planta. Tus compras cuentan. La jornada, el estrés y el objetivo de rendimiento no se aplican aquí.',
+      'Veintinueve jefes, uno detrás de otro, y nadie más. El ascensor te lleva de planta en planta. Tus compras cuentan. La jornada y el objetivo de rendimiento no se aplican aquí, y el estrés se elige aparte.',
     week: 'Semana laboral',
     weekIntro:
       'Cinco días cortos seguidos, de lunes a viernes. Conservas tus armas, tu nivel y tu salud, y cada día a las 17:00 aparece un jefe. Después eliges la planta para el día siguiente. Tus compras cuentan. La jornada, el estrés y el objetivo de rendimiento no se aplican aquí.',
@@ -735,6 +735,7 @@ const es: Texts = {
     noBest: 'todavía ninguna',
     all: (time) => 'todos en ' + time,
     start: 'Empezar maratón',
+    locked: 'Derrota antes a todos los jefes.',
   },
   /* Work week */
   week: {

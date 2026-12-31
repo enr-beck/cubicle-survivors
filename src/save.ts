@@ -147,8 +147,8 @@ export function loadCareer(): Career {
     /* enemies defeated per floor, see src/game/defeated.ts */
     defeated: Object.fromEntries(Object.keys(PLACES).map((k) => [k, {}])) as Career['defeated'],
     shift: null,
-    /* best marathon: bosses beaten and seconds */
-    marathon: null,
+    /* boss marathon: chosen stress level, highest unlocked one and per level the best one with bosses beaten and seconds */
+    marathon: { stress: 0, unlocked: 0, best: {} },
     /* best work week: days survived and pay */
     week: null,
     /* second ones of two alternating bosses that come on the next workday, see src/game/run.ts */
@@ -239,9 +239,16 @@ export function loadCareer(): Career {
         S.shifts = [...new Set(o.shifts as string[])]
           .filter((d) => /^\d{4}-\d\d-\d\d$/.test(d))
           .slice(0, DAILY_SHIFTS);
-      const { beaten, t } = (o.marathon || {}) as { beaten: number; t: number };
-      if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
-        S.marathon = { beaten, t };
+      S.marathon.stress = level(o.marathon?.stress);
+      S.marathon.unlocked = level(o.marathon?.unlocked);
+      for (let n = 0; n <= STRESS.length; n++) {
+        const { beaten, t } = ((o.marathon?.best as Record<number, unknown>)?.[n] || {}) as {
+          beaten: number;
+          t: number;
+        };
+        if (Number.isInteger(beaten) && beaten > 0 && t > 0 && t < Infinity)
+          S.marathon.best[n] = { beaten, t };
+      }
       const { days, pay } = (o.week || {}) as { days: number; pay: number };
       if (
         Number.isInteger(days) &&

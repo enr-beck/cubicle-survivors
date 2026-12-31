@@ -17,7 +17,7 @@ import { earn } from '../game/messages.ts';
 import { checkEnd, checkWin } from '../game/milestones.ts';
 import { nextLine } from '../game/quips.ts';
 import { settleGoal } from '../game/goals.ts';
-import { maxStress, raiseStress } from '../game/stress.ts';
+import { maxMarathonStress, maxStress, raiseStress } from '../game/stress.ts';
 import { wage } from '../game/pay.ts';
 import { MARATHON_BOSSES } from '../game/schedule.ts';
 import { recordMarathon, recordRound, recordWeek } from '../game/statistics.ts';
@@ -109,14 +109,16 @@ function dayResult(win: boolean, unlocked: string): Result {
     ],
   };
 }
-function marathonResult(win: boolean, record: boolean): Result {
+function marathonResult(win: boolean, record: boolean, unlocked: string): Result {
   const t = texts.marathon,
     { beaten } = game.marathon!,
     max = MARATHON_BOSSES.length;
   return {
     heading: win ? t.won : t.lost(beaten + 1, max),
-    text: (win ? t.wonText : pick(texts.result.comfort)) + (record ? ' ' + t.record : ''),
+    text:
+      (win ? t.wonText : pick(texts.result.comfort)) + (record ? ' ' + t.record : '') + unlocked,
     rows: [
+      ...(game.stress ? [[texts.ui.stress, texts.stress.level(game.stress)] as Row] : []),
       [t.bosses, t.progress(beaten, max)],
       [t.time, duration(game.T)],
     ],
@@ -153,8 +155,17 @@ export function finish(win: boolean) {
   let result: Result;
   if (game.marathon) {
     const record = recordMarathon();
-    if (win) earn('marathon');
-    result = marathonResult(win, record);
+    const before = maxMarathonStress();
+    if (win) {
+      raiseStress();
+      earn('marathon');
+    }
+    const stress = maxMarathonStress();
+    result = marathonResult(
+      win,
+      record,
+      stress > before ? texts.result.stressUnlocked(texts.stress.level(stress)) : '',
+    );
   } else if (game.week) {
     const record = recordWeek(game.week.day + (win ? 1 : 0));
     if (win) earn('week');

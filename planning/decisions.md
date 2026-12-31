@@ -461,10 +461,12 @@ A mode of its own in which only bosses come, one after the other (Enrico, 2026-1
 - **Only bosses:** no reinforcements and no events. Helpers that a boss calls still come, but bring no experience, otherwise farming them would be worthwhile. They leave with the boss.
 - **Getting stronger:** 15 picks before the first boss. After that only bosses bring experience, and every level costs the same.
 - **Difficulty:** Bosses have twice the health and keep their full thousands. With every boss defeated, the player takes 5% more damage.
-- **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, so that marathons can be compared.
-- **Pay:** factor 0.6, a win brings around €700. With the full amount, the easy first bosses would have been the fastest way to earn money. The achievement "Clean sweep" brings €250 once and the red carpet.
+- **What counts:** character and shop purchases. Workday, performance target and statistics stay out of it. Stress has levels of its own, see below.
+- **Pay:** factor 0.4 (Enrico, 2026-12-31), a win brings around €900 without upgrades and €1,460 with most of them. It was 0.6 before, meant for around €700 per win, but with twenty-nine instead of twelve bosses a win had grown to €1,360 and €2,180, in about half the time of a workday. The achievement "Clean sweep" brings €250 once and the red carpet.
+- **Stress:** levels 1 to 10 are chosen on the screen of the marathon (Enrico, 2026-12-31, because it was too easy with good purchases). The first complete marathon unlocks level 1, each further one at the highest level the next. They are separate from the levels of the floors. Each brings 20% more damage and 10% more pay as there. Of the special ones only the rings of letters from level 8 apply (`special` in `MARATHON`), because the others need a workday or bring enemies besides the bosses. That separate levels, the choice of special ones and the best marathon per level are suggestions by Claude.
+- **More health for the early bosses** was measured as an alternative and rejected: with twice the health at 12:00 and one and a half times at 15:00, the bot without upgrades won 3 of 60, with most upgrades 44 of 60, as often as before.
 - **Unlocking:** with the first win in the open-plan office. The achievements of bosses, levels and promotions count here too, those of a workday don't.
-- **Best marathon:** the number of bosses, with all twenty-nine the time.
+- **Best marathon:** per stress level the number of bosses, with all twenty-nine the time.
 
 Measured on 2026-12-26 with the smart bot, all weapons unlocked:
 
@@ -480,6 +482,18 @@ With the three bosses of the mail room, so fifteen in total, it is 45 of 160 (28
 With the three bosses of the archive, so eighteen in total, it is 55 of 160 (34%), median length of a win 6:28. Measured again with the status effects it is 44 of 160 (28%), median 6:10, so the difference is chance. Not adjusted.
 
 With the coffee machine, so nineteen in total, it is 45 of 160 (28%), median length of a win 6:53. Not adjusted.
+
+With all twenty-nine, measured on 2026-12-31 with the office clerk. 40 runs have a standard error of up to 8 percentage points:
+
+| Upgrades and stapler | Stress | All twenty-nine |
+|---|---|---|
+| none | 0 | 6 of 40 (15%) |
+| all | 1 | 27 of 40 (68%) |
+| all, tier III | 0 | 38 of 40 (95%) |
+| all, tier III | 2 | 21 of 40 (53%) |
+| all, tier III | 5 | 20 of 40 (50%) |
+| all, tier III | 8 | 11 of 40 (28%) |
+| all, tier III | 10 | 8 of 40 (20%) |
 
 With the three bosses of the car park, so twenty-two in total, it is 37 of 160 (23%), median length of a win 6:42. The difference can be chance, but three more bosses at the end do not make it easier. Not adjusted.
 

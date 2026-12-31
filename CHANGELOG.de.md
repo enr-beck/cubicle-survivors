@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.199] - 2026-12-31 15:19 UTC - Stress im Boss-Marathon
+
+### Neu
+- Der Boss-Marathon hat zehn eigene Stressstufen. Jede bringt 20 % mehr Schaden und 10 % mehr Gehalt, ab Stufe 8 verschicken Bosse außerdem Kündigungen. Dein erster vollständiger Marathon schaltet Stufe 1 frei.
+- Der beste Marathon wird für jede Stressstufe gemerkt.
+
+### Geändert
+- Der Boss-Marathon zahlt ein Drittel weniger, weil ein Sieg mit neunundzwanzig Bossen etwa doppelt so viel brachte wie gedacht.
+
 ## [0.1.198] - 2026-12-31 15:04 UTC - Höhere Preise im Büroshop
 
 ### Geändert

@@ -9,7 +9,7 @@
                             [--file src/main.ts] [--processes 2] [--output text|json]
    --boss first or second always brings the same ones of the bosses that take turns, see alternates in src/data/days.ts.
    With --boss appraisal only this one comes instead of its counterpart.
-   --mode marathon plays the boss marathon and shows how many bosses the bot defeats, --mode week the work week with its
+   --mode marathon plays the boss marathon, also with --stress, and shows how many bosses the bot defeats, --mode week the work week with its
    days. It starts on --place, all other floors are unlocked.
    With --weapons start nothing is unlocked yet, as in the first run.
    --upgrades sets what has been bought in the office shop, with --goal a performance target applies.
@@ -164,6 +164,7 @@ async function runPart(o: Options) {
       test.S.alternate = Object.fromEntries(
         SECOND.map((k) => [k, o.boss === 'second' || o.boss === k]),
       );
+    test.S.marathon = { stress: +o.stress, unlocked: +o.stress, best: {} };
     test.S.leftAtHome = parseLeave(o.leave);
     test.S.materials = {};
     test.S.tiers = { [CHARACTERS[o.character as CharacterId].w]: +o.tier };

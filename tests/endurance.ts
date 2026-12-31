@@ -111,6 +111,11 @@ function draw(name: string, languages: Language[]) {
       day: Math.floor(Math.random() * DAY_TYPES.length),
       stress: +stress,
       maxStress: mode ? {} : { [place]: +stress },
+      marathon: {
+        stress: Math.floor(Math.random() * (STRESS.length + 1)),
+        unlocked: STRESS.length,
+        best: {},
+      },
       alternate: Object.fromEntries(
         Object.values(PLACES[place as PlaceId]?.alternates || {}).map((k) => [
           k,

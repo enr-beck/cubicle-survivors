@@ -754,6 +754,19 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#toMarathon'));
     await readable('#marathon', texts.marathon.all('0:0').slice(0, 5));
     await expect(page.locator('#lineup .done')).toHaveCount(29);
+    /* that unlocked the first stress level, which has no best marathon yet. The highest one has the longest text. */
+    await press(page.locator('#marathonMore'));
+    await readable('#marathon', texts.stress.level(1));
+    await expect(page.locator('#lineup .done')).toHaveCount(0);
+    await expect(page.locator('#marathonLess')).toBeFocused();
+    await page.evaluate(() => {
+      window.test.S.marathon.unlocked = 10;
+      window.test.S.marathon.stress = 9;
+    });
+    await press(page.locator('#mback'));
+    await press(page.locator('#toMarathon'));
+    await press(page.locator('#marathonMore'));
+    await readable('#marathon', texts.stress.level(10));
     await press(page.locator('#mback'));
 
     /* Work week: the bar with its days, the choice of a floor in the evening, the result and the best one afterwards */

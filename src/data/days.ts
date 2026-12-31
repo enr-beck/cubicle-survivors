@@ -218,7 +218,7 @@ export const REGULAR_DAYS = DAY_TYPES.filter((o) => !o.requires).length;
 /* Stress levels: every level raises the same values by the same amount, see STRESS_RISE, and pays more.
    A few of them also bring something special that stays from then on. The same on every floor, checked against
    the targets at levels 5 and 8 (tests/targets.ts).
-   A win unlocks the next level on the same floor. The daily shift has no stress.
+   A win unlocks the next level on the same floor. The boss marathon counts its own levels. The daily shift has no stress.
    extra: who joins the boss at which hour, elite: seconds between two elite enemies, see ELITE,
    ring: share of their health below which bosses send out rings of letters, see LETTERS,
    rush: factor for the pause between two waves. */
@@ -271,20 +271,22 @@ export const ROLL = {
   } satisfies Record<PlaceId, number>,
 };
 /* Boss marathon: only bosses, one after the other, first those of 12:00, then 15:00, then 17:00.
-   Each fights on its own floor. Workday and stress don't apply.
+   Each fights on its own floor. The workday doesn't apply, stress has levels of its own here.
    requires: achievement needed to unlock it, money: pay, start: picks before the first boss,
    xp: experience per level, always the same, hp: health of the bosses, whole numbers keep their full thousands,
    rise: how much more damage the player takes with every boss defeated, as a share,
-   pause: seconds between two bosses, lift: the lift changes the floor this many seconds before the next one. */
+   pause: seconds between two bosses, lift: the lift changes the floor this many seconds before the next one,
+   special: what special stress levels bring here too, everything else there needs a workday or reinforcements. */
 export const MARATHON = {
   requires: 'manager' as AchievementId,
-  money: 0.6,
+  money: 0.4,
   start: 15,
   xp: 25,
   hp: 2,
   rise: 0.05,
   pause: 5,
   lift: 1.2,
+  special: ['ring'] as (keyof StressLevel)[],
 };
 /* Work week: five short days in a row, on a floor of the player's choice each. Workday and stress don't apply.
    requires: achievement needed to unlock it, length: seconds until the boss of a day comes, which is 17:00,

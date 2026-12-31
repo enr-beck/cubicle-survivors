@@ -131,7 +131,7 @@ const de = {
       'Wen du noch nie besiegt hast, erkennst du nur am Schatten. Die Werte gelten um 09:00 Uhr an einem normalen Tag ohne Stress, normale Gegner werden mit jeder Stunde zäher. Tempo 100 % ist das Grundtempo deiner Figur.',
     marathon: 'Boss-Marathon',
     marathonIntro:
-      'Neunundzwanzig Bosse, einer nach dem anderen, und sonst niemand. Der Aufzug bringt dich von Stockwerk zu Stockwerk. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
+      'Neunundzwanzig Bosse, einer nach dem anderen, und sonst niemand. Der Aufzug bringt dich von Stockwerk zu Stockwerk. Deine Einkäufe zählen. Arbeitstag und Zielvereinbarung gelten hier nicht, Stress stellst du eigens dafür ein.',
     week: 'Arbeitswoche',
     weekIntro:
       'Fünf kurze Tage von Montag bis Freitag am Stück. Waffen, Level und Gesundheit nimmst du mit, und um 17:00 Uhr kommt jedes Mal ein Boss. Danach wählst du das Stockwerk für den nächsten Tag. Deine Einkäufe zählen. Arbeitstag, Stress und Zielvereinbarung gelten hier nicht.',
@@ -757,6 +757,7 @@ const de = {
     noBest: 'noch keiner',
     all: (time: string) => 'alle in ' + time,
     start: 'Marathon starten',
+    locked: 'Besiege zuerst alle Bosse.',
   },
   /* Work week */
   week: {

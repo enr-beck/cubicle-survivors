@@ -21,7 +21,7 @@ import { slots } from '../ui/equipment.ts';
 import { chosenVariant } from './variants.ts';
 import { leftAtHome } from './packing.ts';
 import { boughtTier } from './tiers.ts';
-import { currentStress } from './stress.ts';
+import { currentStress, marathonStress } from './stress.ts';
 import { startGoal } from './goals.ts';
 import { planCalls } from './requests.ts';
 import { startMarathon } from './marathon.ts';
@@ -87,11 +87,11 @@ export function reset(d?: Shift | null, mode?: Mode) {
         Object.values(PLACES[game.place].alternates || {}).map((k) => [k, drawn!() < 0.5]),
       )
     : { ...S.alternate };
-  game.stress = d || mode ? 0 : currentStress();
-  /* seconds until the next elite enemy */
-  game.eliteT = stressValue('elite') || 0;
   game.marathon = null;
   game.week = null;
+  game.stress = marathon ? marathonStress() : d || mode ? 0 : currentStress();
+  /* seconds until the next elite enemy */
+  game.eliteT = stressValue('elite') || 0;
   game.rolls = 3 + extraRolls();
   /* Everyone may dismiss once, also in the daily shift */
   game.vetoes = 1 + extraVetoes();

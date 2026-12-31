@@ -80,7 +80,7 @@ Controls:
 - Large portraits of the characters in the HR office and of the chosen one on the start screen, also in the bought outfit and more and more stressed the higher the stress level won with them, and of each boss when it appears
 - Progress bar that shows when the bosses appear
 - Work week: five short days in a row with weapons, level and health carried over. After each day you choose the floor for the next one
-- Boss marathon: all twenty-nine bosses one after the other, each on its own floor
+- Boss marathon: all twenty-nine bosses one after the other, each on its own floor, with ten stress levels of its own
 - Daily shift with the same conditions for everyone and a result to copy
 
 Open ideas are in the [backlog](planning/backlog.md), past decisions and measurements in [decisions.md](planning/decisions.md), larger ongoing work in [plan.md](planning/plan.md). The game shows what changed in each version under "What's new?" on the start screen. The complete list is in the [changelog](CHANGELOG.md), the [German version](CHANGELOG.de.md) contains only what players notice.

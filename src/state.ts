@@ -370,9 +370,11 @@ const gearFactor = (field: GearField) => 1 + fromGear(field) / 100;
 /* Factor for the damage (dm) or health (hp) of enemies at a stress level, by default that of the run */
 export const stressFactor = (field: keyof typeof STRESS_RISE, level = game.stress) =>
   1 + level * STRESS_RISE[field];
-/* What a special stress level brings, undefined if the stress is too low for it */
+/* What a special stress level brings, undefined if the stress is too low for it or the marathon does not know it */
 export const stressValue = <K extends keyof StressLevel>(field: K) =>
-  STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
+  game.marathon && !MARATHON.special.includes(field)
+    ? undefined
+    : STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
 
 /* Is the special ability of this character at work? See src/game/ability.ts */
 export const working = (k: AbilityId) => game.p.k === k && game.p.ability.left > 0;
