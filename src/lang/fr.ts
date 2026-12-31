@@ -117,7 +117,7 @@ const fr: Texts = {
       'Tant que tu n’as jamais vaincu un ennemi, tu n’en vois que l’ombre. Les valeurs sont celles de 09:00 lors d’une journée normale sans stress, et les ennemis normaux deviennent plus coriaces chaque heure. Une vitesse de 100 % correspond à la vitesse de base de ton personnage.',
     marathon: 'Marathon des boss',
     marathonIntro:
-      'Vingt-neuf boss à la suite, et personne d’autre. L’ascenseur t’emmène d’étage en étage. Tes achats comptent. Journée, stress et objectif de performance ne s’appliquent pas ici.',
+      'Vingt-neuf boss à la suite, et personne d’autre. L’ascenseur t’emmène d’étage en étage. Tes achats comptent. Journée et objectif de performance ne s’appliquent pas ici, et le stress se règle à part.',
     week: 'Semaine de travail',
     weekIntro:
       'Cinq journées courtes à la suite, du lundi au vendredi. Tu gardes tes armes, ton niveau et ta santé, et chaque jour à 17:00 un boss débarque. Ensuite, tu choisis l’étage du lendemain. Tes achats comptent. Journée, stress et objectif de performance ne s’appliquent pas ici.',
@@ -752,6 +752,7 @@ const fr: Texts = {
     noBest: 'aucun pour l’instant',
     all: (time) => 'tous en ' + time,
     start: 'Lancer le marathon',
+    locked: 'Bats d’abord tous les boss.',
   },
   /* Work week */
   week: {

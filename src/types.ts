@@ -432,7 +432,12 @@ export interface Career {
   shifts: string[];
   defeated: Record<PlaceId, Partial<Record<FoeId, number>>>;
   shift: ShiftResult | null;
-  marathon: { beaten: number; t: number } | null;
+  /* chosen stress level, highest one unlocked by a win, and the best marathon per level */
+  marathon: {
+    stress: number;
+    unlocked: number;
+    best: Partial<Record<number, { beaten: number; t: number }>>;
+  };
   week: { days: number; pay: number } | null;
   alternate: Partial<Record<FoeId, boolean>>;
 }

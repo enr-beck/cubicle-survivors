@@ -1,10 +1,10 @@
 /* Stress levels: which ones are unlocked, which one counts, and their drawbacks as text. */
 import { max, min, clock } from '../util.ts';
-import { PLACES, STRESS } from '../data/days.ts';
+import { MARATHON, PLACES, STRESS } from '../data/days.ts';
 import { S } from '../save.ts';
 import { game, stressFactor } from '../state.ts';
 import { texts } from '../i18n.ts';
-import type { PlaceId } from '../types.ts';
+import type { PlaceId, StressLevel } from '../types.ts';
 
 /* Highest unlocked level on a floor. The first win there, which brings its achievement, unlocks level 1. */
 export const maxStress = (place: PlaceId) =>
@@ -13,8 +13,18 @@ export const maxStress = (place: PlaceId) =>
 /* The chosen level, as far as it is unlocked on the chosen floor */
 export const currentStress = () => min(S.stress, maxStress(S.place));
 
+/* The marathon has levels of its own. The first win there unlocks level 1 as well. */
+export const maxMarathonStress = () =>
+  max(S.marathon.unlocked, S.achievements.includes('marathon') ? 1 : 0);
+export const marathonStress = () => min(S.marathon.stress, maxMarathonStress());
+
 /* A win at the highest unlocked level unlocks the next one. The daily shift only counts as a first win. */
 export function raiseStress() {
+  if (game.marathon) {
+    if (game.stress && game.stress === maxMarathonStress())
+      S.marathon.unlocked = min(STRESS.length, game.stress + 1);
+    return;
+  }
   if (!game.dailyRun && game.stress && game.stress === maxStress(game.place))
     S.maxStress[game.place] = min(STRESS.length, game.stress + 1);
 }
@@ -51,14 +61,18 @@ function special(level: number) {
 const sentences = (...parts: string[]) => parts.filter(Boolean).join(' ');
 export const drawback = (level: number) => sentences(risen(level), special(level));
 
+/* All drawbacks up to this level. In the marathon only some of the special ones apply. */
+function drawbacks(level: number, marathon: boolean) {
+  const applies = ({ k, ...values }: StressLevel) =>
+    !marathon ||
+    (Object.keys(values) as (keyof StressLevel)[]).some((v) => MARATHON.special.includes(v));
+  return sentences(
+    risen(level),
+    ...STRESS.slice(0, level).map((o, i) => (applies(o) ? special(i + 1) : '')),
+  );
+}
+export const marathonDrawbacks = (level: number) => drawbacks(level, true);
+
 /* All drawbacks of the current run for the pause screen, empty without stress */
 export const stressStatus = () =>
-  game.stress
-    ? texts.stress.status(
-        game.stress,
-        sentences(
-          risen(game.stress),
-          ...STRESS.slice(0, game.stress).map((_, i) => special(i + 1)),
-        ),
-      )
-    : '';
+  game.stress ? texts.stress.status(game.stress, drawbacks(game.stress, !!game.marathon)) : '';

@@ -88,12 +88,12 @@
           ><button data-tab="day" data-list="days"></button
           ><button data-tab="day" data-list="goals"></button>
           <div id="stressBar" role="group" data-label="stress" hidden>
-            <button id="stressLess" data-label="lessStress">
+            <button class="step" id="stressLess" data-label="lessStress">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v4H4z" /></svg></button
             ><button id="stressInfo" data-tab="day" data-list="stress">
               <strong id="stressLevel" aria-live="polite"></strong
               ><i id="stressPips" aria-hidden="true"></i><em id="stressEffect"></em></button
-            ><button id="stressMore" data-label="moreStress">
+            ><button class="step" id="stressMore" data-label="moreStress">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" />
               </svg>
@@ -416,6 +416,21 @@
         <h2 data-text="marathon"></h2>
         <p data-text="marathonIntro"></p>
         <div id="lineup" aria-hidden="true"></div>
+        <div id="marathonStress" role="group" data-label="stress">
+          <button class="step" id="marathonLess" data-label="lessStress">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v4H4z" /></svg>
+          </button>
+          <div>
+            <strong id="marathonLevel" aria-live="polite"></strong
+            ><i id="marathonPips" aria-hidden="true"></i><em id="marathonPay"></em>
+          </div>
+          <button class="step" id="marathonMore" data-label="moreStress">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" />
+            </svg>
+          </button>
+        </div>
+        <p id="marathonDrawbacks"></p>
         <dl id="ml"></dl>
         <button class="go" id="mstart"></button>
         <button class="alt" id="mback" data-text="back"></button>

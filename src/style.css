@@ -1910,8 +1910,8 @@ dd {
   font: 600 14px/1.15 var(--head);
   color: #a3262a;
 }
-/* Stress below the four pictures, on large screens above the workday it belongs to */
-#stressBar:not([hidden]) {
+/* Stress below the four pictures, on large screens above the workday it belongs to. The marathon has the same bar for its own levels. */
+:is(#stressBar, #marathonStress):not([hidden]) {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: 50px minmax(0, 1fr) 50px;
@@ -1922,42 +1922,42 @@ dd {
   box-shadow: 0 4px 0 rgba(20, 10, 30, 0.28);
   overflow: hidden;
 }
-#stressBar.on {
+:is(#stressBar, #marathonStress).on {
   background: #ffd3da;
 }
-#stressBar > button {
+:is(#stressBar, #marathonStress) > button {
   display: grid;
   place-items: center;
   padding: 0;
 }
-#stressBar > button:focus-visible {
+:is(#stressBar, #marathonStress) > button:focus-visible {
   outline-color: var(--ink);
   outline-offset: -5px;
 }
-#stressBar > :is(#stressLess, #stressMore) {
+:is(:is(#stressBar, #marathonStress), #marathonStress) > .step {
   background: var(--note);
 }
-#stressLess {
+:is(#stressLess, #marathonLess) {
   border-right: 3px solid var(--ink);
 }
-#stressMore {
+:is(#stressMore, #marathonMore) {
   border-left: 3px solid var(--ink);
 }
-#stressBar > :is(#stressLess, #stressMore):hover:enabled {
+:is(:is(#stressBar, #marathonStress), #marathonStress) > .step:hover:enabled {
   background: #ffe98f;
 }
-#stressBar > :is(#stressLess, #stressMore):disabled {
+:is(:is(#stressBar, #marathonStress), #marathonStress) > .step:disabled {
   background: #e6dcc4;
   cursor: default;
 }
-#stressBar > button:disabled svg {
+:is(#stressBar, #marathonStress) > button:disabled svg {
   opacity: 0.35;
 }
-#stressBar svg {
+:is(#stressBar, #marathonStress) svg {
   width: 26px;
   height: 26px;
 }
-#stressBar > #stressInfo {
+:is(#stressBar > #stressInfo, #marathonStress > div) {
   display: flex;
   flex-wrap: wrap;
   place-content: center;
@@ -1969,29 +1969,38 @@ dd {
 #stressBar > #stressInfo:hover {
   background: #fff6d2;
 }
-#stressBar strong {
+:is(#stressBar, #marathonStress) strong {
   font-size: 19px;
 }
-#stressBar em {
+:is(#stressBar, #marathonStress) em {
   flex-basis: 100%;
   color: var(--ink);
 }
-#stressPips {
+:is(#stressPips, #marathonPips) {
   display: flex;
   gap: 3px;
 }
-#stressPips i {
+:is(#stressPips, #marathonPips) i {
   width: 13px;
   height: 9px;
   background: #fff;
   border: 2px solid var(--ink);
   border-radius: 3px;
 }
-#stressPips .on {
+:is(#stressPips, #marathonPips) .on {
   background: var(--red);
 }
-#stressPips .locked {
+:is(#stressPips, #marathonPips) .locked {
   opacity: 0.3;
+}
+#marathonStress {
+  margin-bottom: 14px;
+}
+#marathonStress strong {
+  font: 700 19px/1.1 var(--head);
+}
+#marathonStress em {
+  font: 600 14px/1.15 var(--head);
 }
 /* Shelf with the mementos of bosses. On the clipboard it is below everything else, on large screens it stands on the desk. */
 #mementos:not([hidden]) {

@@ -55,10 +55,10 @@ export function statistics() {
   };
 }
 
-/* Remembers the best marathon: more bosses count first, then the time for all of them. Returns whether it is new. */
+/* Remembers the best marathon at this stress level: more bosses count first, then the time for all of them. Returns whether it is new. */
 export function recordMarathon() {
   const { beaten } = game.marathon!,
-    best = S.marathon;
+    best = S.marathon.best[game.stress];
   if (
     !beaten ||
     (best &&
@@ -66,7 +66,7 @@ export function recordMarathon() {
         (beaten === best.beaten && (beaten < MARATHON_BOSSES.length || game.T >= best.t))))
   )
     return false;
-  S.marathon = { beaten, t: game.T };
+  S.marathon.best[game.stress] = { beaten, t: game.T };
   return true;
 }
 

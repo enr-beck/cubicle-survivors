@@ -116,7 +116,7 @@ const en: Texts = {
       'Anyone you have never defeated is only a shadow. Values are for 09:00 on a normal day without stress, regular enemies get tougher every hour. A speed of 100% is the basic speed of your character.',
     marathon: 'Boss marathon',
     marathonIntro:
-      'Twenty-nine bosses, one after the other, and nobody else. The lift takes you from floor to floor. Your purchases count. Workday, stress and performance target do not apply here.',
+      'Twenty-nine bosses, one after the other, and nobody else. The lift takes you from floor to floor. Your purchases count. Workday and performance target do not apply here, and stress has its own setting.',
     week: 'Work week',
     weekIntro:
       'Five short days in a row, from Monday to Friday. You keep your weapons, level and health, and every day at 17:00 a boss turns up. Then you choose the floor for the next day. Your purchases count. Workday, stress and performance target do not apply here.',
@@ -705,6 +705,7 @@ const en: Texts = {
     noBest: 'none yet',
     all: (time) => 'all in ' + time,
     start: 'Start marathon',
+    locked: 'Defeat all bosses first.',
   },
   /* Work week */
   week: {
