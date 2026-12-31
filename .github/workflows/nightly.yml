@@ -59,6 +59,8 @@ jobs:
     needs: floors
     strategy:
       fail-fast: false
+      # GitHub limits the jobs at the same time for the whole account, so leave room for the other repositories
+      max-parallel: 5
       matrix:
         include: ${{ fromJSON(needs.floors.outputs.runs) }}
     runs-on: ubuntu-latest
