@@ -1690,7 +1690,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   await expect(page.locator('#pause')).toBeVisible();
 });
 
-test('Special ability: the E key or the button on the phone, hidden without an ability', async ({
+test('Special ability: the E key or the button on the phone', async ({
   page,
   server,
   press,
@@ -1707,12 +1707,6 @@ test('Special ability: the E key or the button on the phone, hidden without an a
   } else await page.keyboard.press('e');
   await expect.poll(() => page.evaluate(() => window.test.s.p.ability.wait)).toBeGreaterThan(0);
   await expect(button).toHaveClass('active');
-
-  await page.evaluate(() => {
-    window.test.S.character = 'intern';
-    window.test.reset();
-  });
-  await expect(button).toBeHidden();
 });
 
 test('Dodge roll: space bar and button on the phone, without picking a card by accident', async ({

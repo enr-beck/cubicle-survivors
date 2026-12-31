@@ -6,6 +6,7 @@ import type { TestAccess } from '../src/main.ts';
 import type {
   Mode,
   Foe,
+  CharacterId,
   GearId,
   GoalId,
   Player,
@@ -389,20 +390,32 @@ declare global {
       }
       return [Math.cos(best!), Math.sin(best!)];
     };
-    /* Uses the special ability of the character, if it has one. Like a human, only when it helps. */
+    /* Uses the special ability of the character. Like a human, only when it helps. */
     const special = () => {
-      const { p, foes, past } = test.s;
+      const { p, foes, past, gems, bad } = test.s;
       if (!test.useAbility || p.ability.wait > 0) return;
-      const close = (r: number) =>
-        foes.filter((e) => !e.f.boss && Math.hypot(e.x - p.x, e.y - p.y) < r).length;
-      if (
-        p.k === 'developer'
-          ? past.length && past[0]!.hp - p.hp > p.mh * 0.3
-          : p.k === 'hero'
-            ? close(70) >= 4 || (p.hp < p.mh * 0.4 && close(120) >= 2)
-            : close(200) >= 10
-      )
-        test.useAbility();
+      const count = (fits: (e: Foe) => boolean) => foes.filter((e) => !e.f.boss && fits(e)).length,
+        close = (r: number) => count((e) => Math.hypot(e.x - p.x, e.y - p.y) < r),
+        crowd = () => close(200) >= 10,
+        /* only those that do not suit everyone */
+        moments: Partial<Record<CharacterId, () => boolean>> = {
+          developer: () => past.length > 0 && past[0]!.hp - p.hp > p.mh * 0.3,
+          hero: () => close(70) >= 4 || (p.hp < p.mh * 0.4 && close(120) >= 2),
+          intern: () => gems.filter((q) => q.v && !q.go).length >= 25,
+          it: () => bad.length >= 12 || crowd(),
+          apprentice: () => close(80) >= 4,
+          projectlead: () => foes.some((e) => e.f.boss) || crowd(),
+          /* enough of them in the way it walks */
+          designer: () =>
+            count((e) => {
+              const x = e.x - p.x,
+                y = e.y - p.y,
+                along = x * p.dx + y * p.dy;
+              return along > 0 && along < 460 && Math.abs(y * p.dx - x * p.dy) < 62;
+            }) >= 8,
+          doctor: () => p.hp < p.mh * 0.6,
+        };
+      if ((moments[p.k] || crowd)()) test.useAbility();
     };
     /* When the hacker swaps the controls, the bot, like a human, needs a moment to adapt. */
     const bot = (): Direction => {

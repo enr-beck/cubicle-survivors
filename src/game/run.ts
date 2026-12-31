@@ -35,6 +35,7 @@ export function reset(d?: Shift | null, mode?: Mode) {
   game.dailyRun = d || null;
   startRun(game.dailyRun);
   game.eventRandom = d ? seededRandom(d.d + 'events') : random;
+  game.sampleRandom = d ? seededRandom(d.d + 'sample') : random;
   game.offerCount = game.rerollCount = 0;
   game.T = 0;
   clearRoom();
@@ -125,6 +126,8 @@ export function reset(d?: Shift | null, mode?: Mode) {
     rollStart: false,
     rollWait: 0,
     ability: { wait: 0, left: 0, start: false },
+    hops: 0,
+    sample: null,
     hits: 0,
     /* dodge rolls so far */
     rolled: 0,

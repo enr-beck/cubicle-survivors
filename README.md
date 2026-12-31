@@ -37,7 +37,7 @@ Controls:
 
 - **Move:** WASD, arrow keys, left stick or D-pad on a controller, drag a finger
 - **Dodge:** space bar, A on a controller or the button at the bottom right on a phone. You roll a short distance on your office chair and are invulnerable while doing so
-- **Special ability:** E, X on a controller or the upper round button on a phone. Six characters have one so far: the office clerk takes no damage for a while, the barista spills coffee all around, the janitor locks the doors, the developer undoes the last seconds, the receptionist lures enemies into a waiting area and the retiree makes all enemies walk backwards
+- **Special ability:** E, X on a controller or the upper round button on a phone. Every character has one of their own: the office clerk takes no damage for a while, the department head makes enemies go for each other, the graphic designer erases everyone ahead, the sales rep gets a random weapon for ten seconds. The HR office explains all of them
 - **Attack:** happens by itself
 - **Level up:** pick one of three sticky notes, one of which improves something you already carry whenever possible, reshuffle, or once per run dismiss something for the rest of the day
 - **Pause and sound:** Esc or P pauses, M toggles the sound. Both also work with the buttons at the top right

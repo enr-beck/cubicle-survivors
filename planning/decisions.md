@@ -780,6 +780,14 @@ The other nine weapons were measured on 2026-12-27 in the same way, with version
 - **The bot does not aim.** In human hands the Single-Hole Punch is probably stronger than measured, the Confetti Cannon and the Precision Blaster, which aims by itself, weaker.
 - **Repeat** with `node tests/simulation.ts --rounds 100 --character intern --variant jumbo`.
 
+### Drawings
+Every variant has a drawing of its own (suggested by Claude, commissioned by Enrico on 2026-12-30). It shows in the HR office, on the cards, in the equipment and during the run. The details were chosen by Claude:
+
+- **Own shots too:** staples, darts, sticky notes and syringes look different, the Single-Hole Punch cuts stars, the Confetti Cannon scatters strips, and Ristretto and Filter Coffee have puddles of their own.
+- **Super weapons keep one drawing** per weapon, in the colour of the variant (`c` in `VARIANTS`). Weapons without a drawing for the super weapon, such as the plant, keep that of the variant.
+- **Gold covers every drawing,** as before.
+- **Same size as before,** the pictures change nothing about the rules or the difficulty.
+
 ## Materials
 Every floor has a material that strengthens the starting weapons (Enrico, 2026-12-27). The full plan is in [phase 008](phase-008-materials.md), the values stand in `src/data/materials.ts`.
 
@@ -1080,7 +1088,7 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 100 runs can be deceptive: the intern with +60% pickup range won 59 of 100, with +50% in 200 runs there was no sign of that. So confirm close results with fresh runs.
 
 ## Special abilities
-Enrico picked the first five from nineteen suggestions by Claude (2026-12-30), the other fourteen are in the [backlog](backlog.md). The sixth came with the [retiree](#typewriter). Values are in `src/data/abilities.ts` and are assumptions by Claude.
+Every character has one. Enrico picked the first five from nineteen suggestions by Claude and asked for the other fourteen later the same day (2026-12-30), the one of the [retiree](#typewriter) came with them. Values are in `src/data/abilities.ts` and are assumptions by Claude.
 
 | Character | Ability | Effect | Recharge |
 |---|---|---|---|
@@ -1090,10 +1098,27 @@ Enrico picked the first five from nineteen suggestions by Claude (2026-12-30), t
 | Developer | Undo | back to the place and health of 4 seconds ago | 45 s |
 | Receptionist | Please take a seat | a waiting area lures enemies for 6 seconds | 45 s |
 | Retiree | The good old days | all enemies walk backwards for 5 seconds | 55 s |
+| Intern | Can I join in? | attracts all paper clips on the map | 40 s |
+| Accountant | Cash audit | 8 seconds of double experience from enemies who fall near the player | 45 s |
+| IT colleague | Restart | all weapons are loaded at once, projectiles of the enemies vanish | 40 s |
+| Department head | Delegating | enemies go for each other for 5 seconds and leave the player alone | 55 s |
+| Apprentice | Out of here | three dodge rolls in a row, the normal one stays charged | 30 s |
+| Gardener | Rank growth | vines hold enemies nearby for 5 seconds | 45 s |
+| Working student | Caffeine rush | weapons reload three times as fast for 5 seconds | 45 s |
+| Project manager | Top priority | the strongest enemy takes 2.5 times the damage for 8 seconds | 45 s |
+| Building engineer | Air conditioning at full blast | freezes enemies nearby for 4 seconds, even those just thawed | 45 s |
+| Graphic designer | Eraser | removes everyone on a wide path in the walking direction | 45 s |
+| Cleaner | Caution, wet floor | enemies slide away on a wet spot for 6 seconds | 45 s |
+| Company doctor | Sick leave | heals 30% and makes enemies nearby drowsy for 8 seconds | 60 s |
+| Security guard | Bag check | dazzles all enemies in the picture for 5 seconds | 45 s |
+| Sales rep | Sample case | a random other weapon for 10 seconds | 45 s |
 
-- **Controls:** E, X on a controller, a second round button above the dodge roll on touch screens. Without touch the button is at the bottom right and shows the key. Characters without an ability don't see it.
+- **Controls:** E, X on a controller, a second round button above the dodge roll on touch screens. Without touch the button is at the bottom right and shows the key.
 - **Ready at the start of the run,** and the same for everyone in the daily shift, because no purchase changes anything about it.
 - **Bosses:** they only get slower when the janitor locks up, take half the damage from the round of coffee and ignore the waiting area and the good old days. They still come while the doors are locked.
+- **Bosses and the later fourteen:** vines and the cold only make them slower, the eraser deals five times the damage of the current graphics pen to them, they don't slide, don't quarrel and don't get dazzled. For top priority they come first, and once the marked enemy is defeated the mark goes to the next one.
+- **Out of here** also works while the boss does not want any dodge rolls (seat charge). Its rolls count for the achievement for winning without rolling.
+- **Sample case:** only unlocked weapons, at the level of the best own one, at least 3 and never promoted. It takes no slot, cannot be improved, and does not count for performance targets or achievements. In the daily shift the date decides which one it is.
 - **Undo never makes health worse,** and a pale figure shows where it leads.
 - **The floors were not adjusted.** Fourteen characters have no ability yet and would only have it harder. That is why the bot leaves the ability alone by default and the targets apply without it. Once everyone has one, all floors have to be measured with `--ability on` and adjusted.
 - **Measured** in the open-plan office on a normal day without purchases, 40 runs each (standard error about 8 percentage points):

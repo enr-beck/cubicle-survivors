@@ -31,7 +31,7 @@ export function showWorkshop() {
             : open
               ? euro(VARIANT_PRICE)
               : t.closed;
-      return `<button id="variant-${id || 'none'}" data-k="${id}" aria-pressed="${active}" ${owned || (open && S.money >= VARIANT_PRICE) ? '' : 'disabled'}><img src="${icon(WEAP[w].i, undefined, variants[id]?.c)}" alt=""><strong>${name}</strong><span>${text}</span>${id ? traitList(variantChanges(w, id)) : ''}<em>${status}</em></button>`;
+      return `<button id="variant-${id || 'none'}" data-k="${id}" aria-pressed="${active}" ${owned || (open && S.money >= VARIANT_PRICE) ? '' : 'disabled'}><img src="${icon(id || WEAP[w].i)}" alt=""><strong>${name}</strong><span>${text}</span>${id ? traitList(variantChanges(w, id)) : ''}<em>${status}</em></button>`;
     })
     .join('');
 }

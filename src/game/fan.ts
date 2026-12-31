@@ -33,7 +33,7 @@ export function blow(
 export function hold(e: Foe, seconds: number, pinned = false) {
   if (e.f.boss || e.head) return false;
   e.pinned = pinned;
-  e.locked = false;
+  e.locked = e.vines = false;
   e.frozen = max(e.frozen || 0, seconds);
   return true;
 }

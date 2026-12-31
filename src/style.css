@@ -541,9 +541,6 @@ button:focus-visible {
   border: 4px solid var(--ink);
   border-radius: 50%;
 }
-#ability[hidden] {
-  display: none;
-}
 #ability img {
   object-fit: contain;
 }
