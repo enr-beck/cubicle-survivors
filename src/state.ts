@@ -69,6 +69,10 @@ export const game: Game = {
   plings: [],
   lounge: null,
   past: [],
+  priority: null,
+  eraser: null,
+  slick: null,
+  sampleRandom: random,
   /* Vaccine of the jet injector, see src/game/syringe.ts */
   splashes: [],
   /* Cones of the flashlight, see src/game/flashlight.ts */
@@ -292,6 +296,9 @@ export function clearRoom() {
     'request',
     'companion',
     'lounge',
+    'priority',
+    'eraser',
+    'slick',
     'quip',
   ] as const)
     game[k] = null;
@@ -306,6 +313,8 @@ export function changeFloor(place: PlaceId) {
     roll: null,
     rollStart: false,
     ability: { ...game.p.ability, left: 0, start: false },
+    hops: 0,
+    sample: null,
     door: null,
     slow: 0,
     clamped: 0,
@@ -367,6 +376,14 @@ export const stressValue = <K extends keyof StressLevel>(field: K) =>
 
 /* Is the special ability of this character at work? See src/game/ability.ts */
 export const working = (k: AbilityId) => game.p.k === k && game.p.ability.left > 0;
+
+/* Weapons with their levels, including the one from the sample case. Only for attacking and drawing: everything that
+   counts or improves weapons uses game.p.w. */
+export const armed = () => {
+  const { w, sample } = game.p;
+  return sample && !w[sample.k] ? { ...w, [sample.k]: sample.level } : w;
+};
+export const armedLevel = (k: WeaponId) => armed()[k] || 0;
 
 /* What the running request of the boss changes, undefined if there is none or it changes something else */
 export const demand = <K extends keyof RequestValues>(field: K) =>

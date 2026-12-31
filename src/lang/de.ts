@@ -84,7 +84,7 @@ const de = {
     dodgeHow: 'Leertaste, A am Controller oder Knopf unten rechts',
     spaceKey: 'Leertaste',
     ability: 'Fähigkeit',
-    abilityHow: 'E, X am Controller oder der obere Knopf rechts. Nicht jede Figur hat schon eine.',
+    abilityHow: 'E, X am Controller oder der obere Knopf rechts.',
     bestDay: 'Bester Arbeitstag',
     today: 'Heute',
     office: 'Personalbüro',
@@ -2214,7 +2214,7 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
       win: ['Dann bis morgen!', 'Pünktlich zur Tagesschau.', 'Gekündigt hat mir hier noch keiner.'],
     },
   },
-  /* Special abilities. n: seconds */
+  /* Special abilities. n: seconds, for the apprentice rolls and for the doctor percent */
   abilities: {
     hero: {
       name: 'Dienst nach Vorschrift',
@@ -2242,6 +2242,68 @@ ${r.points} Punkte im ${r.attempt}. Versuch`,
     retiree: {
       name: 'Früher war alles besser',
       text: (n: string) => 'Alle Gegner außer Bossen laufen ' + n + ' Sekunden lang rückwärts.',
+    },
+    intern: {
+      name: 'Darf ich mitmachen?',
+      text: (_n: string) => 'Alle Büroklammern, die herumliegen, fliegen zu dir.',
+    },
+    accountant: {
+      name: 'Kassenprüfung',
+      text: (n: string) =>
+        n + ' Sekunden lang bringen Gegner in deiner Nähe doppelt so viel Erfahrung.',
+    },
+    it: {
+      name: 'Neustart',
+      text: (_n: string) =>
+        'Alle Waffen sind sofort geladen, und Geschosse der Gegner verschwinden.',
+    },
+    lead: {
+      name: 'Delegieren',
+      text: (n: string) =>
+        'Alle Gegner außer Bossen gehen ' + n + ' Sekunden lang aufeinander los.',
+    },
+    apprentice: {
+      name: 'Nichts wie weg',
+      text: (n: string) => n + ' Ausweichrollen hintereinander. Die normale Rolle bleibt geladen.',
+    },
+    gardener: {
+      name: 'Wildwuchs',
+      text: (n: string) => 'Ranken halten die Gegner in deiner Nähe ' + n + ' Sekunden lang fest.',
+    },
+    student: {
+      name: 'Koffeinschub',
+      text: (n: string) => 'Alle Waffen laden ' + n + ' Sekunden lang dreimal so schnell.',
+    },
+    projectlead: {
+      name: 'Höchste Priorität',
+      text: (n: string) => 'Der stärkste Gegner bekommt ' + n + ' Sekunden lang viel mehr Schaden.',
+    },
+    technician: {
+      name: 'Klimaanlage auf Anschlag',
+      text: (n: string) => 'Gegner in deiner Nähe frieren ' + n + ' Sekunden lang ein.',
+    },
+    designer: {
+      name: 'Radiergummi',
+      text: (_n: string) =>
+        'Radiert in Laufrichtung einen breiten Weg frei. Bosse nehmen nur Schaden.',
+    },
+    cleaner: {
+      name: 'Vorsicht, frisch gewischt',
+      text: (n: string) =>
+        'Auf dem nassen Boden rutschen Gegner ' + n + ' Sekunden lang von dir weg.',
+    },
+    doctor: {
+      name: 'Krankschreibung',
+      text: (n: string) =>
+        'Heilt ' + n + ' % deiner Leben und macht Gegner in deiner Nähe schläfrig.',
+    },
+    guard: {
+      name: 'Taschenkontrolle',
+      text: (n: string) => 'Blendet alle Gegner im Bild ' + n + ' Sekunden lang.',
+    },
+    salesrep: {
+      name: 'Musterkoffer',
+      text: (n: string) => 'Du bekommst ' + n + ' Sekunden lang eine zufällige andere Waffe.',
     },
   },
   /* Bonuses and penalties, the value already comes with its sign */

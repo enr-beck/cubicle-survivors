@@ -24,45 +24,8 @@ Seven floors are intended, each with a special feature of its own in the room. M
 ## More variety while playing
 Suggestions by Claude that Enrico had added to the backlog on 2026-12-30. They change how a run plays instead of adding more weapons, characters or bosses.
 
-- **Special ability per character:** Every character gets an ability of their own on a separate button, with a recharge time of about 45 seconds. The office clerk, barista, janitor, developer, receptionist and retiree have theirs, see [decisions](decisions.md#special-abilities). The others are ideas and have not been commissioned. Once everyone has one, all floors have to be measured again:
-
-  | Character | Ability | Effect |
-  |---|---|---|
-  | Intern | Can I join in? | attracts all paper clips on the map |
-  | Accountant | Cash audit | enemies nearby drop twice as much experience |
-  | IT colleague | Restart | all weapons are loaded at once, projectiles vanish |
-  | Department head | Delegating | enemies attack each other for 5 seconds |
-  | Apprentice | Out of here | three dodge rolls in a row |
-  | Gardener | Rank growth | vines hold all enemies nearby |
-  | Working student | Caffeine rush | 5 seconds of continuous fire |
-  | Project manager | Top priority | marks the strongest enemy, which takes far more damage |
-  | Building engineer | Air conditioning at full blast | freezes enemies nearby |
-  | Graphic designer | Eraser | clears a wide path in the walking direction |
-  | Cleaner | Caution, wet floor | wet floor on which enemies slide away |
-  | Company doctor | Sick leave | heals 30% and makes enemies nearby drowsy |
-  | Security guard | Bag check | dazzles all enemies in the picture |
-  | Sales rep | Sample case | a random other weapon for 10 seconds |
 - **Errands:** Small tasks appear on the map, such as taking a file to the copier within 40 seconds. They give a reason to move across the map on purpose.
 - **Two players on one device:** One plays with the keyboard, the other with a controller. A good argument for Steam, but by far the most work.
-
-## Stress picture on the start screen
-Requested by Enrico for the backlog on 2026-12-30. Not commissioned yet.
-
-The start screen should show the chosen character with the picture that depends on the highest stress level won with them, as on the cards in the HR office.
-
-- **Already there:** the face on the character tile. It changes at stress 5 and at the highest level, see [portraits](decisions.md#portraits).
-- **Still missing:** the office in the background that gets worse, and the stamp with the level. So far both are only on the cards in the HR office, the tile has a plain colour behind the character.
-- **Keep in mind:** The tile is much smaller than a card, especially on a phone. Background and stamp must stay recognisable there and not cover the face.
-
-## Own drawings for weapon variants
-Suggestion by Claude that Enrico had added to the backlog on 2026-12-30. Not commissioned yet.
-
-The 40 [workshop variants](decisions.md#workshop) use the drawing of the original weapon. Most only get another colour (`c` in `VARIANTS`), some are also drawn larger or smaller. The Cactus is therefore a yellowish potted plant. Each variant would get a drawing of its own that shows what it is.
-
-- **Start with** the ones whose name promises a different object, for example Cactus, Ducklings and Cowbell. The others can follow step by step.
-- **Without any colour of their own during a run:** the staples of the stapler, the puddles of the coffee and the confetti of the hole punch. Their variants differ there only in size or flight, so they need a look of their own too.
-- **Where it shows:** in the workshop, on the level-up cards, in the equipment and during the run.
-- **Keep in mind:** the golden weapon of tier III has to work with every new drawing. Values and difficulty stay the same.
 
 ## More languages
 German, English, Spanish and French are in the game, see [language](decisions.md#language).

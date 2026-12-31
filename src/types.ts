@@ -135,6 +135,18 @@ export interface Ability {
   reach?: number;
   seat?: number;
   slowBoss?: number;
+  xp?: number;
+  load?: number;
+  bite?: number;
+  pause?: number;
+  hops?: number;
+  mark?: number;
+  push?: number;
+  way?: number;
+  wide?: number;
+  slide?: number;
+  heal?: number;
+  least?: number;
 }
 export type AbilityId = keyof typeof ABILITIES;
 export type QuipId = keyof typeof QUIPS;
@@ -178,7 +190,8 @@ export interface Weapon {
 }
 
 export interface Variant {
-  c: string;
+  c?: string;
+  shot?: string;
   times?: Partial<Record<WeaponField, number>>;
   plus?: Partial<Record<WeaponField, number>>;
   size?: number;
@@ -526,6 +539,9 @@ export interface Player extends Body {
   rollWait: number;
   /* special ability: seconds until it is ready again, seconds it still works, pressed? */
   ability: { wait: number; left: number; start: boolean };
+  /* dodge rolls of the apprentice that still follow by themselves, weapon from the sample case of the sales rep */
+  hops: number;
+  sample: { k: WeaponId; level: number } | null;
   hits: number;
   rolled: number;
   las: number;
@@ -703,6 +719,10 @@ export interface Foe extends Body {
   pinned?: boolean;
   /* locked in by the janitor */
   locked?: boolean;
+  /* held by the vines of the gardener */
+  vines?: boolean;
+  /* when it may hit another enemy again while the department head delegates */
+  biteAt?: number;
   las?: number;
 
   /* colleagues with a behaviour of their own */
@@ -1097,6 +1117,12 @@ export interface Game {
   /* waiting area of the receptionist, and where the developer has been lately, see src/game/ability.ts */
   lounge: Point | null;
   past: (Point & { hp: number; T: number })[];
+  /* marked by the project manager, path of the eraser with everyone already hit, wet floor of the cleaner */
+  priority: Foe | null;
+  eraser: (Point & { a: number; h: Set<Foe> }) | null;
+  slick: Point | null;
+  /* draws the weapon from the sample case */
+  sampleRandom: () => number;
   splashes: Timed[];
   beams: { a: number; d: number; R: number; width: number }[];
   notes: Note[];

@@ -70,8 +70,7 @@ const fr: Texts = {
     dodgeHow: 'barre d’espace, A sur la manette ou le bouton en bas à droite',
     spaceKey: 'Espace',
     ability: 'Capacité',
-    abilityHow:
-      'E, X sur la manette ou le bouton du haut à droite. Tous les personnages n’en ont pas encore une.',
+    abilityHow: 'E, X sur la manette ou le bouton du haut à droite.',
     bestDay: 'Meilleure journée',
     today: 'Aujourd’hui',
     office: 'Service RH',
@@ -2217,7 +2216,7 @@ ${r.points} points, tentative ${r.attempt}`,
       ],
     },
   },
-  /* Special abilities. n: seconds */
+  /* Special abilities. n: seconds, for the apprentice rolls and for the doctor percent */
   abilities: {
     hero: {
       name: 'Grève du zèle',
@@ -2250,6 +2249,71 @@ ${r.points} points, tentative ${r.attempt}`,
       name: 'C’était mieux avant',
       text: (n: string) =>
         'Tous les ennemis sauf les boss marchent à reculons pendant ' + n + ' secondes.',
+    },
+    intern: {
+      name: 'Je peux participer ?',
+      text: (_n: string) => 'Tous les trombones qui traînent volent vers toi.',
+    },
+    accountant: {
+      name: 'Contrôle de caisse',
+      text: (n: string) =>
+        'Pendant ' + n + ' secondes, les ennemis proches rapportent deux fois plus d’expérience.',
+    },
+    it: {
+      name: 'Redémarrage',
+      text: (_n: string) =>
+        'Toutes les armes sont rechargées d’un coup et les projectiles ennemis disparaissent.',
+    },
+    lead: {
+      name: 'Déléguer',
+      text: (n: string) =>
+        'Tous les ennemis sauf les boss s’en prennent les uns aux autres pendant ' +
+        n +
+        ' secondes.',
+    },
+    apprentice: {
+      name: 'Sauve qui peut',
+      text: (n: string) => n + ' roulades d’affilée. Ta roulade normale reste chargée.',
+    },
+    gardener: {
+      name: 'Herbes folles',
+      text: (n: string) => 'Des lianes retiennent les ennemis proches pendant ' + n + ' secondes.',
+    },
+    student: {
+      name: 'Coup de caféine',
+      text: (n: string) =>
+        'Toutes les armes se rechargent trois fois plus vite pendant ' + n + ' secondes.',
+    },
+    projectlead: {
+      name: 'Priorité absolue',
+      text: (n: string) =>
+        'L’ennemi le plus fort subit bien plus de dégâts pendant ' + n + ' secondes.',
+    },
+    technician: {
+      name: 'Clim à fond',
+      text: (n: string) => 'Les ennemis proches gèlent pendant ' + n + ' secondes.',
+    },
+    designer: {
+      name: 'Gomme',
+      text: (_n: string) =>
+        'Dégage un large passage dans ta direction. Les boss subissent seulement des dégâts.',
+    },
+    cleaner: {
+      name: 'Attention, sol mouillé',
+      text: (n: string) =>
+        'Sur le sol mouillé, les ennemis glissent loin de toi pendant ' + n + ' secondes.',
+    },
+    doctor: {
+      name: 'Arrêt maladie',
+      text: (n: string) => 'Soigne ' + n + ' % de ta vie et rend les ennemis proches somnolents.',
+    },
+    guard: {
+      name: 'Contrôle des sacs',
+      text: (n: string) => 'Éblouit tous les ennemis à l’écran pendant ' + n + ' secondes.',
+    },
+    salesrep: {
+      name: 'Mallette d’échantillons',
+      text: (n: string) => 'Tu reçois une autre arme au hasard pendant ' + n + ' secondes.',
     },
   },
   /* Bonuses and penalties, the value already comes with its sign */

@@ -100,11 +100,7 @@ function rollButton() {
 function abilityButton() {
   const o = abilityOf(game.p.k),
     box = $('ability');
-  set('ai', o?.i, (v) => {
-    box.hidden = !v;
-    if (v) box.querySelector('img')!.src = icon(v);
-  });
-  if (!o) return;
+  set('ai', o.i, (v) => (box.querySelector('img')!.src = icon(v)));
   const { wait, left } = game.p.ability;
   set('au', Math.ceil((wait / o.every) * 100), (v) => box.style.setProperty('--left', v + '%'));
   set('ac', left > 0 ? 'active' : wait > 0 ? 'loading' : '', (v) => (box.className = v));

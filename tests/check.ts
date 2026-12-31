@@ -145,7 +145,7 @@ const SAVE_KEY = 'cubicle-survivors-career';
 const storage: Record<string, string> = {};
 const test = await load(undefined, storage);
 const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.ts');
-const { loadCareer } = await import('../src/save.ts');
+const { isUnlocked, loadCareer } = await import('../src/save.ts');
 const { LANGUAGES, preferredLanguage, setLanguage, shortNumber, texts } =
   await import('../src/i18n.ts');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.ts');
@@ -201,6 +201,7 @@ const {
   shielded,
   target,
   RUSH_KILLS,
+  shoot,
 } = await import('../src/game/combat.ts');
 /* most checks do not care which weapon hits */
 const hit = hitWith as (e: Foe, d: number, src?: string, kx?: number, ky?: number) => void;
@@ -208,8 +209,16 @@ const { heard } = await import('../src/game/bell.ts');
 const { MARATHON_BOSSES, bossAt, bossRole, daySection } = await import('../src/game/schedule.ts');
 const { liftDoors } = await import('../src/game/marathon.ts');
 const { wage } = await import('../src/game/pay.ts');
-const { chosenVariant, pickVariant, variantId, variantOf, weaponLevel, weaponPause } =
-  await import('../src/game/variants.ts');
+const {
+  chosenDrawing,
+  chosenVariant,
+  pickVariant,
+  variantId,
+  variantOf,
+  weaponDrawing,
+  weaponLevel,
+  weaponPause,
+} = await import('../src/game/variants.ts');
 const { homeLimit, leftAtHome, togglePacked } = await import('../src/game/packing.ts');
 const { afflict } = await import('../src/game/status.ts');
 const { fire } = await import('../src/game/attacks.ts');
@@ -282,6 +291,7 @@ const {
   hasGoldenShots,
   weaponTint,
   shotTint,
+  shotDrawing,
   shotColor,
 } = await import('../src/game/looks.ts');
 const { FOLLOW, companionWaits, updateCompanion } = await import('../src/game/companion.ts');
@@ -315,6 +325,7 @@ const { ABILITIES, abilityOf } = await import('../src/data/abilities.ts');
 const { ART } = await import('../src/graphics/art.ts');
 const { PORTRAITS, moodOf, paintPortrait } = await import('../src/graphics/portraits.ts');
 const { sceneStep } = await import('../src/graphics/stress-scene.ts');
+const { characterPicture } = await import('../src/ui/character-picture.ts');
 const { hasPortrait, paintBoss } = await import('../src/graphics/boss-portraits.ts');
 const { draw } = await import('../src/graphics/render.ts');
 const { FAST, arrows, setDisplays } = await import('../src/graphics/arrows.ts');
@@ -2734,7 +2745,7 @@ const CHECKS = {
   'Characters: locked ones cannot be selected in the HR office, not even with a lot of money'() {
     const people = document.getElementById('people'),
       disabled = (k: CharacterId) =>
-        / disabled /.test(
+        / disabled[ >]/.test(
           people!.innerHTML.match(new RegExp(`<button id="character-${k}"[^>]*>`))![0],
         );
     Object.assign(test.S, { money: 1e6, owned: ['hero', 'lead'], character: 'hero' });
@@ -3746,8 +3757,14 @@ const CHECKS = {
         wins: stress ? { hero: { stress, days: [0] } } : {},
       });
       test.office();
-      const card = document.getElementById('people')!.innerHTML.split('</div>')[0]!;
-      return [card.match(/--scene(\d)/)?.[1], card.match(/<b class="(\w+)"[^>]*>(\d+)/)?.slice(1)];
+      const card = document.getElementById('people')!.innerHTML.split('</div>')[0]!,
+        /* the start screen shows the same picture of the chosen character */
+        shown = card.slice(card.indexOf('<div class="picture">')) + '</div>';
+      assert.strictEqual(characterPicture('hero'), shown);
+      return [
+        shown.match(/--scene(\d)/)?.[1],
+        shown.match(/<b class="stamp (\w+)"[^>]*>(\d+)/)?.slice(1),
+      ];
     };
     assert.deepStrictEqual(picture(0), [undefined, undefined]);
     assert.deepStrictEqual(picture(1), [undefined, ['bronze', '1']]);
@@ -5074,15 +5091,14 @@ const CHECKS = {
     assert.deepStrictEqual(Object.keys(GOAL_ICONS), Object.keys(GOALS));
     for (const k of Object.keys(GOAL_ICONS)) assert(ART[GOAL_ICONS[k]], k);
   },
-  'Abilities: each works once and then recharges, characters without one have none'() {
+  'Abilities: every character has one, it works once and then recharges'() {
     for (const k of Object.keys(CAREER.CHARACTERS)) {
       const p = startAs(k),
         o = abilityOf(k);
       Object.assign(p, { w: {}, hp: 1e9, mh: 1e9, need: 1e9 });
       test.useAbility();
       step();
-      assert.strictEqual(p.ability.wait, o?.every ?? 0, k);
-      if (!o) continue;
+      assert.strictEqual(p.ability.wait, o.every, k);
       assert(ART[o.i], k);
       assert(o.last < o.every);
       test.useAbility();
@@ -5236,6 +5252,243 @@ const CHECKS = {
     const { x } = e!;
     for (let i = 0; i < 30; i++) step();
     assert(e!.x < x);
+  },
+  'Abilities: the intern attracts all clips, but nothing else'() {
+    const p = startAs('intern');
+    Object.assign(p, { w: {}, need: 1e9 });
+    game.gems.push(
+      { x: 900, y: 0, v: 1, k: 'clip1', go: 0, t: 0 },
+      { x: -900, y: 0, k: 'bread', go: 0, t: 0 },
+    );
+    test.useAbility();
+    for (let i = 0; i < 60; i++) step();
+    assert.deepStrictEqual(
+      game.gems.map((q) => q.k),
+      ['bread'],
+    );
+    assert(p.xp > 0);
+  },
+  'Abilities: at the cash audit of the accountant enemies nearby bring twice the experience'() {
+    const p = startAs('accountant'),
+      { reach, last, xp } = ABILITIES.accountant;
+    p.w = {};
+    const value = (x: number) => {
+      game.gems = [];
+      const e = spawn('binder', x, 0);
+      hit(e, 1e9, 'test');
+      return game.gems.find((q) => q.v)!.v! / e.f.xp;
+    };
+    assert.strictEqual(value(100), 1);
+    test.useAbility();
+    step();
+    assert.strictEqual(value(100), xp);
+    assert.strictEqual(value(reach + 50), 1);
+    for (let i = 0; i <= last * 30; i++) step();
+    assert.strictEqual(value(100), 1);
+  },
+  'Abilities: the restart of the IT colleague loads all weapons and removes projectiles'() {
+    const p = startAs('it');
+    p.w = { mail: 1, punch: 1 };
+    p.cd = { mail: 3, punch: 3 };
+    shoot('sheet', 300, 0, 0, 10, 5);
+    test.useAbility();
+    step();
+    assert.strictEqual(game.bad.length, 0);
+    assert(game.waves.length && game.shots.length);
+  },
+  'Abilities: when the department head delegates, enemies hurt each other and not the player'() {
+    const p = startAs('lead'),
+      { last } = ABILITIES.lead;
+    Object.assign(p, { w: {}, need: 1e9 });
+    const [a, b, c] = [spawn('binder', 0, 0), spawn('binder', 60, 0), spawn('binder', 450, 0)],
+      boss = spawn('manager', 0, -400),
+      { hp } = p;
+    boss.act = 1e9;
+    test.useAbility();
+    step();
+    p.hp = hp;
+    p.inv = 0;
+    const { x } = c;
+    for (let i = 0; i < 60; i++) step();
+    assert(a.hp < a.mh && b.hp < b.mh);
+    assert(p.hp >= hp);
+    assert.strictEqual(boss.hp, boss.mh);
+    assert(Math.abs(c.x - x) < 1, 'nobody to quarrel with');
+    for (let i = 0; i < last * 30; i++) step();
+    assert(c.x < x);
+  },
+  'Abilities: the apprentice rolls three times in a row, the normal roll stays charged'() {
+    const p = startAs('apprentice'),
+      { hops } = ABILITIES.apprentice;
+    p.w = {};
+    test.useAbility();
+    step();
+    for (let i = 0; i < 60; i++) step();
+    assert.strictEqual(p.rolled, hops);
+    assert(!p.roll && p.rollWait === 0);
+    test.roll();
+    step();
+    assert(p.roll && p.rollWait > 0);
+  },
+  'Abilities: the vines of the gardener and the cold of the building engineer hold enemies nearby'() {
+    for (const k of ['gardener', 'technician'] as const) {
+      const p = startAs(k),
+        { reach, last } = ABILITIES[k];
+      Object.assign(p, { w: {}, inv: 1e9, need: 1e9 });
+      const near = spawn('binder', 100, 0),
+        far = spawn('binder', reach + 200, 0),
+        boss = spawn('manager', 0, 200);
+      for (const e of [near, far, boss]) e.hp = e.mh = 1e6;
+      /* also whoever has just thawed */
+      near.warmUntil = 1e9;
+      boss.act = 1e9;
+      test.useAbility();
+      for (let i = 0; i < 45; i++) step();
+      const { x } = near;
+      step();
+      assert(near.frozen! > 0 && Math.abs(near.x - x) < 0.5, k);
+      assert.strictEqual(!!near.vines, k === 'gardener');
+      assert(!far.frozen && !boss.frozen && boss.slow > 0, k);
+      for (let i = 0; i < last * 30; i++) step();
+      assert(near.x < x, k);
+    }
+  },
+  'Abilities: the caffeine rush of the working student makes weapons fire more often'() {
+    const shots = (ability: boolean) => {
+      const p = startAs('student');
+      Object.assign(p, { w: { mail: 1 }, cd: {} });
+      if (ability) test.useAbility();
+      let n = 0;
+      for (let i = 0; i < ABILITIES.student.last * 30; i++) {
+        const before = game.waves.at(-1);
+        step();
+        if (game.waves.length && game.waves.at(-1) !== before) n++;
+      }
+      return n;
+    };
+    assert(shots(true) >= shots(false) * 2);
+  },
+  'Abilities: top priority of the project manager goes to the strongest enemy and then to the next one'() {
+    const p = startAs('projectlead'),
+      { mark, last } = ABILITIES.projectlead;
+    Object.assign(p, { w: {}, inv: 1e9, need: 1e9 });
+    const weak = spawn('binder', 150, 0),
+      strong = spawn('binder', 250, 0),
+      boss = spawn('manager', 0, 300);
+    strong.hp = strong.mh = 1e6;
+    weak.hp = weak.mh = 1e5;
+    boss.act = 1e9;
+    boss.hp = 10;
+    test.useAbility();
+    step();
+    assert.strictEqual(game.priority, boss, 'bosses first');
+    boss.dead = 1;
+    step();
+    assert.strictEqual(game.priority, strong);
+    const lost = (e: Foe) => {
+      const { hp } = e;
+      for (let i = 0; i < 400; i++) hit(e, 10, 'test');
+      return hp - e.hp;
+    };
+    const ratio = lost(strong) / lost(weak);
+    assert(ratio > mark * 0.8 && ratio < mark * 1.25, `${ratio}`);
+    for (let i = 0; i <= last * 30; i++) step();
+    assert.strictEqual(game.priority, null);
+  },
+  'Abilities: the eraser clears the way ahead, bosses only take damage'() {
+    const p = startAs('designer'),
+      { way, wide } = ABILITIES.designer;
+    Object.assign(p, { w: {}, inv: 1e9, need: 1e9, dx: 1, dy: 0 });
+    const [ahead, end, behind, beside] = (
+      [
+        [80, 0],
+        [way - 20, wide - 10],
+        [-120, 0],
+        [200, wide + 90],
+      ] as const
+    ).map(([x, y]) => Object.assign(spawn('binder', x, y), { v: 0, hp: 1e6, mh: 1e6 }));
+    const boss = Object.assign(spawn('manager', 250, 0), { act: 1e9, v: 0 });
+    shoot('sheet', 150, 0, 0, 0, 5);
+    test.useAbility();
+    for (let i = 0; i < 20; i++) step();
+    assert(ahead!.dead && end!.dead && !behind!.dead && !beside!.dead);
+    assert(!boss.dead && boss.hp < boss.mh);
+    assert(!game.bad.length && !game.eraser);
+  },
+  'Abilities: enemies slide away on the wet floor of the cleaner, except bosses'() {
+    const p = startAs('cleaner'),
+      { reach, last } = ABILITIES.cleaner;
+    Object.assign(p, { w: {}, inv: 1e9, need: 1e9 });
+    const e = spawn('binder', 60, 0),
+      boss = Object.assign(spawn('manager', 0, 140), { act: 1e9 });
+    test.useAbility();
+    for (let i = 0; i < last * 30 - 10; i++) step();
+    assert(e.x > reach * 0.8, `${e.x}`);
+    assert(boss.y < 140);
+    for (let i = 0; i < 90; i++) step();
+    assert(!game.slick && e.x < reach * 0.7);
+  },
+  'Abilities: the company doctor heals and makes enemies nearby drowsy'() {
+    const p = startAs('doctor'),
+      { heal, reach } = ABILITIES.doctor;
+    p.w = {};
+    p.hp = 10;
+    const near = spawn('binder', 200, 0),
+      far = spawn('binder', reach + 100, 0);
+    test.useAbility();
+    step();
+    assert(Math.abs(p.hp - 10 - p.mh * heal) < 0.2);
+    assert(near.drowsy! > 7 && !far.drowsy);
+    p.hp = p.mh - 1;
+    p.ability.wait = 0;
+    test.useAbility();
+    step();
+    assert.strictEqual(p.hp, p.mh);
+  },
+  'Abilities: the bag check of the security guard dazzles everyone in the picture'() {
+    const p = startAs('guard');
+    p.w = {};
+    const near = spawn('binder', 200, 0),
+      far = spawn('binder', field()[0] + 100, 0);
+    test.useAbility();
+    step();
+    assert(near.dazzled! > 4 && !far.dazzled);
+  },
+  'Abilities: the sample case of the sales rep brings a weapon for a while, which counts nowhere'() {
+    const { last, least } = ABILITIES.salesrep;
+    const seen = new Set<string>();
+    for (let i = 0; i < 60; i++) {
+      const p = startAs('salesrep', {
+        achievements: Object.keys(CAREER.ACHIEVEMENTS).filter((k) => CAREER.ACHIEVEMENTS[k].w),
+      });
+      Object.assign(p, { hp: 1e9, mh: 1e9, need: 1e9 });
+      spawn('binder', 150, 0);
+      test.useAbility();
+      step();
+      const { k, level } = p.sample!;
+      assert(k !== 'briefcase' && level === least);
+      assert.deepStrictEqual(p.w, { briefcase: 1 });
+      seen.add(k);
+      if (!['duck', 'typewriter', 'flashlight', 'pen'].includes(k)) continue;
+      for (let j = 0; j <= last * 30; j++) step();
+      assert(!p.sample && !game.ducks.length && !game.typewriters.length, k);
+      assert(!game.beams.length && !game.ink.length, k);
+    }
+    assert(seen.size > 10);
+    /* nothing that is still locked */
+    const p = startAs('salesrep');
+    test.useAbility();
+    step();
+    assert(isUnlocked(WEAPONS.WEAP[p.sample!.k]));
+    /* the same for everyone in the daily shift */
+    const shift = { ...day(2026, 12, 30), character: 'salesrep' as const };
+    const drawn = () => {
+      startAs('salesrep', {}, shift);
+      test.useAbility();
+      step();
+      return game.p.sample!.k;
+    };
+    assert.strictEqual(drawn(), drawn());
   },
   'Requests: the phone rings three times, never about the same, and always early enough before the next boss'() {
     const longest = RINGING + Math.max(...Object.values(REQUESTS).map((o) => o.t)),
@@ -5539,6 +5792,37 @@ const CHECKS = {
       assert(ART[k!] && !['chair', 'throne', 'rollchair'].includes(k!), k);
     }
     S.looks.chair = '';
+  },
+  'Workshop: every variant has a drawing of its own, before and during a run, and so has what it shoots'() {
+    const { S } = test;
+    for (const [w, variants] of Object.entries(WEAPONS.VARIANTS)) {
+      const { i } = WEAPONS.WEAP[w];
+      S.variants = { owned: [], chosen: {} };
+      const p = mastery().master(w);
+      game.tier = 0;
+      assert.strictEqual(weaponDrawing(w), i);
+      assert.strictEqual(chosenDrawing(w), i);
+      assert.strictEqual(shotDrawing(w, 'staple'), 'staple');
+      for (const [id, { c, shot }] of Object.entries(variants as Record<VariantId, Variant>)) {
+        S.variants.chosen = { [w]: id };
+        game.variant = id;
+        assert.strictEqual(chosenDrawing(w), id);
+        assert.strictEqual(weaponDrawing(w), id);
+        assert(ART[id] && ART[id] !== ART[i], id);
+        /* in its own colours, only the shared drawing of the super weapon is recoloured */
+        assert.strictEqual(weaponTint(w), undefined);
+        const shared = WEAPONS.EI[w];
+        assert.strictEqual(weaponDrawing(w, true), shared || id);
+        assert.strictEqual(weaponTint(w, true), shared && c);
+        assert(!shot || ART[shot], shot);
+        assert.strictEqual(shotDrawing(w, 'staple'), shot || 'staple');
+      }
+      assert(p.w[w]);
+      const other = Object.keys(WEAPONS.WEAP).find((k) => k !== w)!;
+      assert.strictEqual(weaponDrawing(other), WEAPONS.WEAP[other].i);
+    }
+    S.variants = { owned: [], chosen: {} };
+    S.tiers = {};
   },
   'Gold: only on the starting weapon at the highest tier, its shots need the second achievement'() {
     const { S } = test,

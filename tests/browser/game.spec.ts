@@ -1102,6 +1102,33 @@ test('Weapons, gear and small bonuses are separate and fit', async ({ page, serv
     for (const picked of [0, 250]) await fits(counts, picked);
 });
 
+test('Start screen: the picture of the character shows the highest stress level won', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const picture = page.locator('#today [data-list=people] .picture');
+  await expect(picture.locator('.stamp')).toHaveCount(0);
+  await page.evaluate(() => {
+    window.test.S.wins = { hero: { stress: 10, days: [0] } };
+    window.test.office();
+  });
+  await press(page.locator('#title .toshop'));
+  await press(page.locator('#back'));
+  await expect(picture.locator('.stamp')).toHaveText('10');
+  await expect(picture.locator('.scene')).toHaveCSS('background-image', /^url\(.+url\(.+url\(/);
+  /* inside the picture and next to the face in its middle */
+  const [frame, stamp] = await Promise.all([
+    picture.boundingBox(),
+    picture.locator('.stamp').boundingBox(),
+  ]);
+  expect(stamp!.x).toBeGreaterThan(frame!.x);
+  expect(stamp!.y).toBeGreaterThan(frame!.y);
+  expect(stamp!.x + stamp!.width).toBeLessThan(frame!.x + frame!.width / 2 - frame!.height * 0.25);
+  expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
+});
+
 test('Phone in landscape: start screen and displays are readable and do not overlap', async ({
   page,
   server,
@@ -1697,7 +1724,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   await expect(page.locator('#pause')).toBeVisible();
 });
 
-test('Special ability: the E key or the button on the phone, hidden without an ability', async ({
+test('Special ability: the E key or the button on the phone', async ({
   page,
   server,
   press,
@@ -1714,12 +1741,6 @@ test('Special ability: the E key or the button on the phone, hidden without an a
   } else await page.keyboard.press('e');
   await expect.poll(() => page.evaluate(() => window.test.s.p.ability.wait)).toBeGreaterThan(0);
   await expect(button).toHaveClass('active');
-
-  await page.evaluate(() => {
-    window.test.S.character = 'intern';
-    window.test.reset();
-  });
-  await expect(button).toBeHidden();
 });
 
 test('Dodge roll: space bar and button on the phone, without picking a card by accident', async ({

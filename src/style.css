@@ -565,9 +565,6 @@ button:focus-visible {
   border: 4px solid var(--ink);
   border-radius: 50%;
 }
-#ability[hidden] {
-  display: none;
-}
 #ability img {
   object-fit: contain;
 }
@@ -1814,6 +1811,45 @@ dd {
 #today > button:hover {
   background: #fff6d2;
 }
+/* Portrait with the traces of the highest stress level won with the character, see character-picture.ts */
+.picture:has(> .scene) {
+  position: relative;
+}
+.scene {
+  /* left half, right half and the air behind them, see stressScenes */
+  background:
+    left bottom / auto 100% no-repeat,
+    right bottom / auto 100% no-repeat,
+    center / 100% 100% no-repeat,
+    var(--c);
+}
+/* Stamp with the highest stress level won */
+.stamp {
+  position: absolute;
+  left: 7px;
+  bottom: 10px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font: 700 21px/1 var(--head);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  rotate: -9deg;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 2px 0 rgba(31, 26, 36, 0.35);
+}
+.stamp.bronze {
+  background: #dc9a62;
+}
+.stamp.silver {
+  background: #ccd3dd;
+}
+.stamp.gold {
+  background: #ffd23c;
+}
 #today .picture {
   height: 88px;
   border-bottom: 3px solid var(--ink);
@@ -1832,6 +1868,15 @@ dd {
 #today [data-list='people'] img {
   object-fit: contain;
   object-position: bottom;
+}
+/* the picture is lower than on the cards in the HR office, the stamp must not reach the face */
+#today .stamp {
+  left: 5px;
+  bottom: 5px;
+  width: 28px;
+  height: 28px;
+  border-width: 2.5px;
+  font-size: 16px;
 }
 #today [data-list='places'] img {
   object-fit: cover;
@@ -2327,6 +2372,11 @@ dd {
   }
   #today .picture {
     height: clamp(80px, 16.3vh, 176px);
+  }
+  #today .stamp {
+    width: clamp(28px, 4.8vh, 48px);
+    height: clamp(28px, 4.8vh, 48px);
+    font-size: clamp(16px, 2.7vh, 27px);
   }
   #title #start {
     position: absolute;
@@ -2952,7 +3002,6 @@ dd {
   margin: 8px 0;
 }
 #people .picture {
-  position: relative;
   align-self: stretch;
 }
 #people img {
@@ -2961,40 +3010,7 @@ dd {
   height: 236px;
   object-fit: contain;
   object-position: bottom;
-  /* left half, right half and the air behind them, see stressScenes */
-  background:
-    left bottom / auto 100% no-repeat,
-    right bottom / auto 100% no-repeat,
-    center / 100% 100% no-repeat,
-    var(--c);
   border-block: 3px solid var(--ink);
-}
-/* Stamp with the highest stress level won */
-#people .picture b {
-  position: absolute;
-  left: 7px;
-  bottom: 10px;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  font: 700 21px/1 var(--head);
-  color: var(--ink);
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  rotate: -9deg;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.55),
-    0 2px 0 rgba(31, 26, 36, 0.35);
-}
-#people .bronze {
-  background: #dc9a62;
-}
-#people .silver {
-  background: #ccd3dd;
-}
-#people .gold {
-  background: #ffd23c;
 }
 #people strong {
   font: 700 21px/1.1 var(--head);

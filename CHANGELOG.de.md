@@ -2,10 +2,27 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
-## [0.1.191] - 2026-12-30 23:22 UTC - Icons für kleine Boni
+## [0.1.194] - 2026-12-31 00:37 UTC - Icons für kleine Boni
 
 ### Neu
 - Die kleinen Boni ohne Grenze, zum Beispiel Fleißsternchen und Energieriegel, haben jetzt Icons im Spiel, bei der Auswahl und in der Pause. Die Zahl zeigt, wie oft du sie gewählt hast, die Erklärung nennt die Wirkung insgesamt.
+
+## [0.1.193] - 2026-12-31 00:36 UTC - Stress ist auf der Startseite zu sehen
+
+### Geändert
+- Das Bild deiner Figur auf der Startseite zeigt jetzt auch die höchste mit ihr geschaffte Stressstufe: Das Büro dahinter wird immer schlimmer und ein Stempel nennt die Stufe, wie auf den Karten im Personalbüro.
+
+## [0.1.192] - 2026-12-30 23:49 UTC - Eine Spezialfähigkeit für alle
+
+### Neu
+- Auch die übrigen 14 Figuren haben jetzt eine Spezialfähigkeit, damit hat jede eine: E, X am Controller oder der obere runde Knopf am Handy. Der Abteilungsleiter lässt die Gegner aufeinander losgehen, die Gärtnerin hält sie mit Ranken fest, die Grafikerin radiert alle vor sich weg, und der Außendienstler bekommt 10 Sekunden lang eine zufällige andere Waffe.
+- Im Personalbüro steht auf jeder Karte, was die Figur kann.
+
+## [0.1.191] - 2026-12-30 23:22 UTC - Jede Waffenvariante sieht anders aus
+
+### Geändert
+- Alle 40 Waffenvarianten aus der Werkstatt haben jetzt eine eigene Zeichnung statt einer umgefärbten: Der Kaktus ist ein Kaktus, die Entenküken sind flauschig und die Stirnlampe sitzt auf der Stirn. Zu sehen ist das im Personalbüro, auf den Karten und in der Runde.
+- Viele Varianten haben auch eigene Geschosse, zum Beispiel Sterne aus dem Einzellocher, Pfeile mit Ball aus dem Flummi-Blaster und eine dunkle Pfütze mit Crema beim Ristretto.
 
 ## [0.1.189] - 2026-12-30 22:10 UTC - Breitere Einstellungen am Desktop
 

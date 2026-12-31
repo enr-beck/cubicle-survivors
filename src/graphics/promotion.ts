@@ -6,7 +6,7 @@ import { ART } from './art.ts';
 import { INK } from './primitives.ts';
 import { putMid } from './sprites.ts';
 import { someEffects } from './level.ts';
-import { EI, WEAP } from '../data/weapons.ts';
+import { weaponDrawing } from '../game/variants.ts';
 import { PROMOTION, burst } from '../game/debris.ts';
 import { weaponTint } from '../game/looks.ts';
 import { sfx } from '../sound.ts';
@@ -111,7 +111,7 @@ export function drawPromotion() {
     out = calm ? 1 : up,
     x = p.x + (u - p.x) * out,
     y = p.y - 14 + (v - p.y + 14) * out,
-    k = (evolved && EI[weapon!]) || WEAP[weapon!].i,
+    k = weaponDrawing(weapon!, evolved),
     [w, h] = ART[k]!;
   if (t >= stamped && !o.stamped) {
     o.stamped = true;
@@ -130,7 +130,7 @@ export function drawPromotion() {
   g.lineWidth = 6;
   if (evolved) seal();
   else plain();
-  putMid(k, 0, 0, 0, PICTURE / max(w, h), weaponTint(weapon!));
+  putMid(k, 0, 0, 0, PICTURE / max(w, h), weaponTint(weapon!, evolved));
   g.restore();
   if (t > stamped - 0.1) stamp(part(t, stamped - 0.1, stamped));
   g.restore();
