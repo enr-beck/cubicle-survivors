@@ -323,7 +323,8 @@ const fr: Texts = {
   },
   /* Seminars of the characters, see src/game/seminars.ts */
   seminars: {
-    title: (ability) => 'Stage : ' + ability,
+    title: 'Stages',
+    recharge: (n) => 'Se recharge en ' + n + ' secondes',
     level: (n) => 'Niveau ' + n,
     faster: (now, before) => 'Se recharge en ' + now + ' secondes au lieu de ' + before + '.',
     longer: (now, before) => 'Dure ' + now + ' secondes au lieu de ' + before + '.',

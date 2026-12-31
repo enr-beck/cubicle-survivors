@@ -320,7 +320,8 @@ const es: Texts = {
   },
   /* Seminars of the characters, see src/game/seminars.ts */
   seminars: {
-    title: (ability) => 'Cursillo: ' + ability,
+    title: 'Cursillos',
+    recharge: (n) => 'Se recarga en ' + n + ' segundos',
     level: (n) => 'Nivel ' + n,
     faster: (now, before) => 'Se recarga en ' + now + ' en vez de ' + before + ' segundos.',
     longer: (now, before) => 'Dura ' + now + ' en vez de ' + before + ' segundos.',

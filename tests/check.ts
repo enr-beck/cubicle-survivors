@@ -5633,7 +5633,24 @@ const CHECKS = {
       guard: 2,
     });
     assert.deepStrictEqual(load(7), {});
-    Object.assign(S, { money: 0, winners: [], owned: ['hero'] });
+    Object.assign(test.S, { money: 0, winners: [], owned: ['hero'] });
+  },
+  'Seminars: the ability of the selected character stands above them, with everything that is booked'() {
+    const { name, text } = texts.abilities.developer,
+      shown = (level: number) => {
+        Object.assign(test.S, { character: 'developer', seminars: { developer: level } });
+        test.office();
+        return document.getElementById('seminarAbility')!.innerHTML;
+      },
+      { back, every } = ABILITIES.developer;
+    for (const [level, wait] of [
+      [0, every],
+      [3, every - SEMINARS.sooner],
+    ] as const) {
+      const html = shown(level);
+      for (const part of [name, text(String(back)), texts.seminars.recharge(String(wait))])
+        assert(html.includes(part), part);
+    }
   },
   'Seminars: level 1 recharges faster, level 2 improves one value, and they do not count in the daily shift'() {
     for (const k of Object.keys(CAREER.CHARACTERS)) {

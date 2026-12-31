@@ -14,7 +14,7 @@ import { traits } from './traits.ts';
 import { GOALS, STAKES } from '../data/goals.ts';
 import { agreement, goalText } from '../game/goals.ts';
 import { progress } from '../game/milestones.ts';
-import { boughtSeminars, currentNumber } from '../game/seminars.ts';
+import { boughtSeminars } from '../game/seminars.ts';
 import { boughtTier } from '../game/tiers.ts';
 import { SEMINARS } from '../data/seminars.ts';
 import { TIERS } from '../data/materials.ts';
@@ -22,7 +22,7 @@ import { maxStress, currentStress, drawback } from '../game/stress.ts';
 import { lookFrom } from '../game/looks.ts';
 import { showLooks, connectLooks } from './looks.ts';
 import { showWorkshop, connectWorkshop } from './workshop.ts';
-import { showSeminars, connectSeminars } from './seminars.ts';
+import { abilityText, showSeminars, connectSeminars } from './seminars.ts';
 import { showTier, connectTier } from './tiers.ts';
 import { showPacking } from './packing.ts';
 import { connectMaterials, showMaterials } from './materials.ts';
@@ -101,8 +101,8 @@ function characterProgress(k: CharacterId) {
 }
 
 function abilityLine(k: CharacterId) {
-  const { name, text } = texts.abilities[k];
-  return `<span class="ability"><b>${name}${/[?!]$/.test(name) ? '' : ':'}</b> ${text(formatNumber(currentNumber(k)), boughtSeminars(k) >= SEMINARS.p.length)}</span>`;
+  const { name } = texts.abilities[k];
+  return `<span class="ability"><b>${name}${/[?!]$/.test(name) ? '' : ':'}</b> ${abilityText(k)}</span>`;
 }
 
 /* Not every upgrade has all of them. roll: only for the soft insoles */

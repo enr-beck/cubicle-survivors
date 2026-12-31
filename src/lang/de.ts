@@ -335,7 +335,8 @@ const de = {
   },
   /* Seminars of the characters, see src/game/seminars.ts */
   seminars: {
-    title: (ability: string) => 'Lehrgang: ' + ability,
+    title: 'Lehrgänge',
+    recharge: (n: string) => 'Lädt in ' + n + ' Sekunden',
     level: (n: number) => 'Stufe ' + n,
     faster: (now: string, before: string) => 'Lädt in ' + now + ' statt ' + before + ' Sekunden.',
     longer: (now: string, before: string) =>
