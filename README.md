@@ -125,7 +125,7 @@ This requires [Node.js](https://nodejs.org) 22.18 or later, which runs TypeScrip
 - `npm run typecheck` checks the types.
 - `npm run format` formats the code.
 
-Every push is checked. On `main` the build is then published, but only if all checks have passed, see [Publishing](#publishing).
+Every push is checked. On `main` the build is then published, but only if all checks have passed, see [Publishing](#publishing). The page of the run on GitHub shows the results of the browser tests, with the errors of failed ones, and what was published.
 
 ## Testing
 
