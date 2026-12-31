@@ -1929,3 +1929,16 @@ test('Closing credits are readable and can be skipped and watched again', async 
   await expect(page.locator('#shop')).toBeVisible();
   await expect(page.locator('#panel-achievements')).toBeVisible();
 });
+
+test('The start screen shows the logo of the studio', async ({ page, server, hasTouch }) => {
+  await page.goto(server.url + '#test');
+  const logo = page.getByRole('img', { name: 'Soft Cap Games' });
+  await expect(logo).toBeVisible();
+  const picture = () =>
+    logo.evaluate((e: HTMLImageElement) => [e.currentSrc.split('/').pop(), e.naturalWidth > 0]);
+  /* light on the clipboard, a sticker on the desk */
+  await expect.poll(picture).toEqual([hasTouch ? 'logo-light.svg' : 'logo-sticker.svg', true]);
+  /* no room on a phone held sideways */
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(logo).toBeHidden();
+});
