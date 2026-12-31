@@ -69,8 +69,7 @@ const es: Texts = {
     dodgeHow: 'barra espaciadora, A en el mando o el botón de abajo a la derecha',
     spaceKey: 'Espacio',
     ability: 'Habilidad',
-    abilityHow:
-      'E, X en el mando o el botón superior de la derecha. No todos los personajes tienen una todavía.',
+    abilityHow: 'E, X en el mando o el botón superior de la derecha.',
     bestDay: 'Mejor jornada',
     today: 'Hoy',
     office: 'Recursos Humanos',
@@ -2092,7 +2091,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
       ],
     },
   },
-  /* Special abilities. n: seconds */
+  /* Special abilities. n: seconds, for the apprentice rolls and for the doctor percent */
   abilities: {
     hero: {
       name: 'Huelga de celo',
@@ -2124,6 +2123,70 @@ ${r.points} puntos en el intento ${r.attempt}`,
       name: 'Antes todo era mejor',
       text: (n: string) =>
         'Todos los enemigos menos los jefes caminan hacia atrás durante ' + n + ' segundos.',
+    },
+    intern: {
+      name: '¿Puedo participar?',
+      text: (_n: string) => 'Todos los clips que hay por el suelo vuelan hacia ti.',
+    },
+    accountant: {
+      name: 'Arqueo de caja',
+      text: (n: string) =>
+        'Durante ' + n + ' segundos, los enemigos cercanos dan el doble de experiencia.',
+    },
+    it: {
+      name: 'Reinicio',
+      text: (_n: string) =>
+        'Todas las armas se cargan al instante y los proyectiles enemigos desaparecen.',
+    },
+    lead: {
+      name: 'Delegar',
+      text: (n: string) =>
+        'Todos los enemigos menos los jefes se pelean entre ellos durante ' + n + ' segundos.',
+    },
+    apprentice: {
+      name: 'Pies para qué os quiero',
+      text: (n: string) => n + ' volteretas seguidas. La voltereta normal sigue cargada.',
+    },
+    gardener: {
+      name: 'Maleza',
+      text: (n: string) =>
+        'Las enredaderas sujetan a los enemigos cercanos durante ' + n + ' segundos.',
+    },
+    student: {
+      name: 'Subidón de cafeína',
+      text: (n: string) =>
+        'Todas las armas se recargan el triple de rápido durante ' + n + ' segundos.',
+    },
+    projectlead: {
+      name: 'Máxima prioridad',
+      text: (n: string) =>
+        'El enemigo más fuerte recibe mucho más daño durante ' + n + ' segundos.',
+    },
+    technician: {
+      name: 'Aire acondicionado a tope',
+      text: (n: string) => 'Los enemigos cercanos se congelan durante ' + n + ' segundos.',
+    },
+    designer: {
+      name: 'Goma de borrar',
+      text: (_n: string) =>
+        'Despeja un camino ancho hacia donde caminas. Los jefes solo reciben daño.',
+    },
+    cleaner: {
+      name: 'Cuidado, suelo mojado',
+      text: (n: string) =>
+        'En el suelo mojado, los enemigos resbalan lejos de ti durante ' + n + ' segundos.',
+    },
+    doctor: {
+      name: 'Baja médica',
+      text: (n: string) => 'Cura el ' + n + ' % de tu vida y adormece a los enemigos cercanos.',
+    },
+    guard: {
+      name: 'Control de bolsos',
+      text: (n: string) => 'Deslumbra a todos los enemigos en pantalla durante ' + n + ' segundos.',
+    },
+    salesrep: {
+      name: 'Maletín de muestras',
+      text: (n: string) => 'Recibes otra arma al azar durante ' + n + ' segundos.',
     },
   },
   /* Bonuses and penalties, the value already comes with its sign */

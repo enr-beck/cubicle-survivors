@@ -1,6 +1,7 @@
 /* Attacks of the weapons. */
 import { TAU, min, abs, sin, cos, atan2, hypot, PI, rnd, pick } from '../util.ts';
 import { field } from '../canvas.ts';
+import { ABILITIES } from '../data/abilities.ts';
 import { GAZE } from '../data/foes.ts';
 import { BELL, STICKY, SYRINGE } from '../data/weapons.ts';
 import { sfx } from '../sound.ts';
@@ -13,6 +14,8 @@ import {
   sizeFactor,
   extraShots,
   game,
+  armed,
+  working,
 } from '../state.ts';
 import { variantOf, weaponLevel, weaponPause } from './variants.ts';
 import { dazzles, mugReach, nthUse, special, swing } from './specials.ts';
@@ -33,10 +36,15 @@ import type { WeaponId } from '../types.ts';
 
 export function fire(dt: number) {
   const size = sizeFactor();
-  const load = dt * (game.p.watched > 0 ? GAZE.reload : 1) * (demand('load') ?? 1);
-  for (const id in game.p.w) {
+  const load =
+      dt *
+      (game.p.watched > 0 ? GAZE.reload : 1) *
+      (demand('load') ?? 1) *
+      (working('student') ? ABILITIES.student.load : 1),
+    weapons = armed();
+  for (const id in weapons) {
     const k = id as WeaponId,
-      L = game.p.w[k]! - 1,
+      L = weapons[k]! - 1,
       s = weaponLevel(k, L + 1),
       variant = variantOf(k),
       evo = L === 5,

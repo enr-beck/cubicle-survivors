@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.192] - 2026-12-30 23:49 UTC - Eine Spezialfähigkeit für alle
+
+### Neu
+- Auch die übrigen 14 Figuren haben jetzt eine Spezialfähigkeit, damit hat jede eine: E, X am Controller oder der obere runde Knopf am Handy. Der Abteilungsleiter lässt die Gegner aufeinander losgehen, die Gärtnerin hält sie mit Ranken fest, die Grafikerin radiert alle vor sich weg, und der Außendienstler bekommt 10 Sekunden lang eine zufällige andere Waffe.
+- Im Personalbüro steht auf jeder Karte, was die Figur kann.
+
 ## [0.1.191] - 2026-12-30 23:22 UTC - Jede Waffenvariante sieht anders aus
 
 ### Geändert

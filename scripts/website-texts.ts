@@ -27,7 +27,7 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
     features: [
       {
         title: 'Ein Arbeitstag in acht Minuten',
-        text: 'Eine Minute im Büro dauert eine Sekunde. Du läufst und weichst aus, angegriffen wird von allein. Manche Figuren haben außerdem eine Spezialfähigkeit.',
+        text: 'Eine Minute im Büro dauert eine Sekunde. Du läufst und weichst aus, angegriffen wird von allein. Dazu hat jede Figur eine eigene Spezialfähigkeit.',
       },
       {
         title: 'Befördert wird die Waffe',
@@ -75,7 +75,7 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
     features: [
       {
         title: 'A working day in eight minutes',
-        text: 'A minute at the office takes a second. You walk and dodge, attacks happen by themselves. Some characters also have a special ability.',
+        text: 'A minute at the office takes a second. You walk and dodge, attacks happen by themselves. Every character also has a special ability of their own.',
       },
       {
         title: 'It’s the weapon that gets promoted',

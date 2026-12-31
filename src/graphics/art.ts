@@ -8314,6 +8314,240 @@ export const ART: Record<string, Figure> = {
       );
     },
   ],
+  /* Special abilities of the characters */
+  raisedhand: [
+    56,
+    60,
+    (c) => {
+      box(c, -11, -18, 22, 14, 3, '#ff9dae');
+      for (const [x, y] of [
+        [-12, -46],
+        [-4.5, -53],
+        [3, -52],
+        [10.5, -46],
+      ] as const)
+        box(c, x - 3.5, y, 7.5, 24, 3.7, '#ffd9b8');
+      curl(c, '#ffd9b8', 'M-15-34H14V-24Q12-15 0-15Q-12-15-15-24Z');
+      curl(c, '#ffd9b8', 'M12-24Q18-36 23-33Q25-26 12-17Z');
+    },
+  ],
+  calculator: [
+    56,
+    60,
+    (c) => {
+      box(c, -18, -55, 36, 50, 5, '#f0b98d');
+      box(c, -13, -50, 26, 13, 2, '#c8f0b0');
+      trace(c, 'M8-47v7M4-47v7', INK, 2.4);
+      for (let i = 0; i < 3; i++)
+        for (let j = 0; j < 3; j++)
+          box(c, -13 + i * 9.5, -33 + j * 8.5, 7, 6, 1.5, i === 2 ? '#dc3a35' : '#fff');
+    },
+  ],
+  restart: [
+    56,
+    56,
+    (c) => {
+      const way = 'M12-41A17 17 0 1 1-8-43';
+      trace(c, way, INK, 12);
+      trace(c, way, '#7ef0a8', 6);
+      poly(
+        c,
+        [
+          [-14, -51],
+          [4, -47],
+          [-8, -34],
+        ],
+        '#7ef0a8',
+      );
+    },
+  ],
+  /* one sheet of paper goes on to two others */
+  delegation: [
+    60,
+    56,
+    (c) => {
+      dot(c, 0, -43, 8, '#a9cdf0', true);
+      trace(c, 'M-6-34L-14-22M6-34L14-22', INK, 9);
+      trace(c, 'M-6-34L-14-22M6-34L14-22', '#ffd94a', 4);
+      for (const s of [-1, 1]) {
+        poly(
+          c,
+          [
+            [s * 8, -21],
+            [s * 22, -25],
+            [s * 19, -12],
+          ],
+          '#ffd94a',
+        );
+        dot(c, s * 18, -10, 7, '#ff8d80', true);
+      }
+    },
+  ],
+  chevrons: [
+    60,
+    50,
+    (c) => {
+      ['#ffe2b8', '#ffc48a', '#ff8a3c'].forEach((f, i) => {
+        const x = -20 + i * 14;
+        poly(
+          c,
+          [
+            [x - 5, -42],
+            [x + 4, -42],
+            [x + 15, -25],
+            [x + 4, -8],
+            [x - 5, -8],
+            [x + 5, -25],
+          ],
+          f,
+        );
+      });
+    },
+  ],
+  vine: [
+    56,
+    60,
+    (c) => {
+      const stem = 'M-12-4Q14-12 0-26Q-14-38 6-46Q18-50 15-40Q12-34 7-38';
+      trace(c, stem, INK, 9);
+      trace(c, stem, '#5cae5a', 4.5);
+      curl(c, '#8fd06a', 'M5-20Q22-30 24-14Q12-8 5-20Z');
+      curl(c, '#8fd06a', 'M-8-32Q-26-36-22-20Q-10-18-8-32Z');
+      curl(c, '#8fd06a', 'M-1-44Q-14-58-19-46Q-12-38-1-44Z');
+    },
+  ],
+  caffeine: [
+    60,
+    60,
+    (c) => {
+      trace(c, 'M14-32q12-1 11 8t-13 8', INK, 9);
+      trace(c, 'M14-32q12-1 11 8t-13 8', '#fff', 4);
+      curl(c, '#fff', 'M-20-38H15L11-7Q10-4 6-4H-11Q-15-4-16-7Z');
+      poly(
+        c,
+        [
+          [2, -58],
+          [-12, -24],
+          [-3, -25],
+          [-7, -8],
+          [9, -33],
+          [0, -32],
+        ],
+        '#ffd94a',
+      );
+    },
+  ],
+  bullseye: [
+    56,
+    56,
+    (c) => {
+      dot(c, 0, -28, 23, '#dc3a35', true);
+      dot(c, 0, -28, 16, '#fff');
+      dot(c, 0, -28, 9.5, '#dc3a35');
+      dot(c, 0, -28, 3.5, '#fff');
+      trace(c, 'M1-29L19-47', INK, 7);
+      trace(c, 'M1-29L19-47', '#ffd94a', 3);
+      poly(
+        c,
+        [
+          [14, -42],
+          [15, -52],
+          [25, -57],
+          [24, -48],
+          [27, -42],
+        ],
+        '#ffd94a',
+      );
+    },
+  ],
+  snowflake: [
+    56,
+    56,
+    (c) => {
+      for (const [f, w] of [
+        [INK, 9],
+        ['#bfeaff', 4.2],
+      ] as const)
+        for (let i = 0; i < 6; i++) {
+          c.save();
+          c.translate(0, -28);
+          c.rotate((i / 6) * TAU);
+          trace(c, 'M0 0V-23M-7-20L0-13L7-20', f, w);
+          c.restore();
+        }
+    },
+  ],
+  eraser: [
+    60,
+    50,
+    (c) => {
+      c.save();
+      c.translate(0, -25);
+      c.rotate(-0.5);
+      box(c, -23, -11, 46, 22, 5, '#ff9dae');
+      box(c, -4, -11, 27, 22, 3, '#3d6ea5');
+      box(c, 3, -10, 5, 20, 0, '#fff');
+      c.restore();
+      trace(c, 'M-20-4h13M0-3h7', '#c9b98a', 3);
+    },
+  ],
+  bucket: [
+    56,
+    60,
+    (c) => {
+      trace(c, 'M-18-36Q0-66 18-36', INK, 7);
+      trace(c, 'M-18-36Q0-66 18-36', '#c9ced6', 3);
+      curl(c, '#ffd94a', 'M-20-36H20L15-6Q15-3 11-3H-11Q-15-3-15-6Z');
+      dot(c, 0, -36, 20, '#6fc4e8', true, 6);
+      for (const [x, y] of [
+        [-8, -43],
+        [6, -45],
+        [0, -52],
+      ] as const)
+        dot(c, x, y, 4, '#dff6ff', true);
+    },
+  ],
+  doctorsbag: [
+    60,
+    56,
+    (c) => {
+      trace(c, 'M-10-40v-6q0-5 5-5H5q5 0 5 5v6', INK, 8);
+      trace(c, 'M-10-40v-6q0-5 5-5H5q5 0 5 5v6', '#c98a4a', 3.4);
+      curl(c, '#8a5a3c', 'M-19-40H19L25-10Q25-5 20-5H-20Q-25-5-25-10Z');
+      box(c, -4, -34, 8, 24, 1, '#fff');
+      box(c, -12, -26, 24, 8, 1, '#fff');
+      box(c, -2.5, -32, 5, 20, 0, '#dc3a35');
+      box(c, -10, -24.5, 20, 5, 0, '#dc3a35');
+    },
+  ],
+  /* a suspicious pair of eyes looks out */
+  handbag: [
+    56,
+    60,
+    (c) => {
+      trace(c, 'M-12-36Q0-66 12-36', INK, 8);
+      trace(c, 'M-12-36Q0-66 12-36', '#eaa6dc', 3.6);
+      curl(c, '#c45aa0', 'M-20-37H20L24-9Q24-4 19-4H-19Q-24-4-24-9Z');
+      box(c, -16, -31, 32, 13, 5, INK);
+      for (const s of [-1, 1]) {
+        dot(c, s * 7, -24.5, 4.6, '#fff');
+        dot(c, s * 7 + 1.5, -24.5, 2, INK);
+      }
+      box(c, -5, -13, 10, 5, 2, '#ffd94a');
+    },
+  ],
+  samplecase: [
+    60,
+    56,
+    (c) => {
+      box(c, -24, -50, 48, 23, 4, '#6d8fb8');
+      box(c, -19, -45, 38, 18, 2, '#dff3ff');
+      trace(c, 'M-5-40q0-4 5-4t5 4q0 3-5 5v2', '#dc3a35', 3.6);
+      dot(c, 0, -29.5, 2, '#dc3a35');
+      box(c, -26, -26, 52, 20, 4, '#b8c6da');
+      box(c, -6, -20, 12, 7, 2, '#ffd94a');
+    },
+  ],
   veto: [
     56,
     56,

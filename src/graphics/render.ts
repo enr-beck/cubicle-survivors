@@ -124,7 +124,7 @@ import { RING_HALF, ringGaps } from '../game/overload.ts';
 import { isDazzling, mugReach } from '../game/specials.ts';
 import { texts } from '../i18n.ts';
 import { S } from '../save.ts';
-import { clockTime, game, outsideRun, rangeFactor, working } from '../state.ts';
+import { armedLevel, clockTime, game, outsideRun, rangeFactor, working } from '../state.ts';
 import {
   BAY,
   BELT,
@@ -139,6 +139,7 @@ import {
   marbleRow,
   props,
 } from '../game/map.ts';
+import { erased } from '../game/ability.ts';
 import { mopAngle } from '../game/mop.ts';
 import { RING } from '../game/bell.ts';
 import { PLING } from '../game/typewriter.ts';
@@ -2355,6 +2356,9 @@ export function draw(t: number) {
   for (const q of game.bells) drawBellArea(q, t);
   drawPaper();
   if (game.lounge) drawWaitingArea(game.lounge, t);
+  if (game.slick) drawSlick(game.slick, t);
+  if (game.eraser) drawEraser(game.eraser);
+  if (working('accountant')) drawAudit(t);
   drawPast();
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
@@ -2744,6 +2748,8 @@ export function draw(t: number) {
       if (p.clamped > 0) putMid('clamp', p.x, y + 1, 0, 0.8);
     }
   }
+  if (working('student')) drawCarried('caffeine', t);
+  if (game.p.sample) drawCarried(weaponDrawing(game.p.sample.k), t);
   for (const q of game.coins) drawCoin(q, true);
   /* in the dark only further below, on top of the darkness */
   if (!gloomy) for (const q of game.clouds) drawCloud(q, t);
@@ -2767,8 +2773,10 @@ export function draw(t: number) {
     ...game.fragile.map((q) => [q, q.t, 'fragile'] as const),
   ])
     if (left > 0 && left < 0.35) put(k, 0, q.x, q.y + 16 - (left / 0.35) * 300, left * 2);
-  if (game.p.w.mugs) {
-    const l = game.p.w.mugs - 1,
+  const mugs = armedLevel('mugs'),
+    laser = armedLevel('laser');
+  if (mugs) {
+    const l = mugs - 1,
       s = weaponLevel('mugs', l + 1),
       reach = mugReach(s[2]),
       { size: big = 1 } = variantOf('mugs'),
@@ -2791,8 +2799,8 @@ export function draw(t: number) {
       steam(x, y - 12, t + i, 0.55, 0.9);
     }
   }
-  if (game.p.w.laser && game.p.lasT > 0) {
-    const l = game.p.w.laser - 1,
+  if (laser && game.p.lasT > 0) {
+    const l = laser - 1,
       q = weaponLevel('laser', l + 1),
       R = q[2] * rangeFactor(),
       golden = hasGoldenShots('laser'),
@@ -2902,6 +2910,12 @@ export function draw(t: number) {
   const tint = simpleTint(clockTime());
   if (!drawLight(a, b, t) && tint) {
     g.fillStyle = tint;
+    g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+  }
+  /* the flash at the bag check, only a short one */
+  const flash = working('guard') ? game.p.ability.left - ABILITIES.guard.last + 0.35 : 0;
+  if (flash > 0) {
+    g.fillStyle = `rgba(255,250,225,${calm ? 0.2 : flash * 1.8})`;
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
   }
   /* like an old photo, as long as everything is as it used to be */
@@ -3047,7 +3061,15 @@ function drawStatus(e: Foe, y: number, t: number) {
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
   if (e.frozen && e.frozen > 0)
-    e.locked ? drawLock(e, top) : e.pinned ? drawPin(e, y) : drawIce(e, y);
+    e.locked
+      ? drawLock(e, top)
+      : e.vines
+        ? drawVines(e, y)
+        : e.pinned
+          ? drawPin(e, y)
+          : drawIce(e, y);
+  if (e === game.priority) drawPriority(e, y, top, t);
+  if (working('lead') && !e.f.boss) drawAnger(e, top);
   if (e.dazzled && e.dazzled > 0) drawDazzle(e, top);
   if (e.wet && e.wet > 0)
     for (const s of [-1, 1]) {
@@ -3129,6 +3151,53 @@ function drawLock(e: Foe, top: number) {
   g.globalAlpha = min(1, e.frozen! * 4);
   putMid('padlock', e.x, top, 0, 0.42);
   g.globalAlpha = 1;
+}
+/* Two vines wound around an enemy, they grow quickly and wither at the end */
+function drawVines(e: Foe, y: number) {
+  const w = e.r + 5,
+    h = min(ART[e.k]![1], e.r * 3);
+  g.globalAlpha = min(1, e.frozen! * 4);
+  g.lineCap = g.lineJoin = 'round';
+  for (const [color, width] of [
+    [INK, 8],
+    ['#5cae5a', 4.2],
+  ] as const) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.beginPath();
+    for (const s of [-1, 1]) {
+      g.moveTo(e.x + s * w, y + 3);
+      g.bezierCurveTo(e.x + s * w, y - h * 0.4, e.x - s * w, y - h * 0.2, e.x - s * w, y - h * 0.6);
+    }
+    g.stroke();
+  }
+  for (const s of [-1, 1]) dotE(e.x + s * w, y - h * 0.6, 6, 4, '#8fd06a');
+  g.globalAlpha = 1;
+}
+/* Whoever has top priority for the project manager */
+function drawPriority(e: Foe, y: number, top: number, t: number) {
+  g.strokeStyle = '#dc3a35';
+  g.lineWidth = 4;
+  g.setLineDash([14, 9]);
+  g.lineDashOffset = calm ? 0 : -t * 40;
+  g.beginPath();
+  g.ellipse(e.x, y, e.r + 16, (e.r + 16) * 0.6, 0, 0, TAU);
+  g.stroke();
+  g.setLineDash([]);
+  g.lineDashOffset = 0;
+  putMid('bullseye', e.x, top - 14 + (calm ? 0 : sin(t * 6) * 3), 0, 0.75);
+}
+/* Red zigzag above enemies that go for each other */
+function drawAnger(e: Foe, top: number) {
+  const zigzag: XY[] = [
+    [e.x - 9, top + 2],
+    [e.x - 3, top - 7],
+    [e.x + 3, top + 1],
+    [e.x + 9, top - 8],
+  ];
+  g.lineCap = g.lineJoin = 'round';
+  line(g, zigzag, 6.5);
+  line(g, zigzag, 3, '#ff5a4a');
 }
 /* Block of ice around a frozen enemy, it melts at the end */
 function drawIce(e: Foe, y: number) {
@@ -3257,7 +3326,7 @@ function drawCompanion(o: Companion, y: number, t: number) {
 /* Rubber ducks waddle and hop, a ring shows how far the squeak reaches */
 function drawDucks() {
   const { size = 1 } = variantOf('duck'),
-    evo = game.p.w.duck! > 5,
+    evo = armedLevel('duck') > 5,
     tint = weaponTint('duck', evo),
     k = evo ? 'coolduck' : weaponDrawing('duck');
   for (const q of game.ducks) {
@@ -3308,7 +3377,7 @@ function drawPaint() {
   }
   const colors = hasGoldenShots('pen')
       ? GOLDEN_PAINT
-      : game.p.w.pen! > 5
+      : armedLevel('pen') > 5
         ? RAINBOW
         : [variantOf('pen').c || PAINT_COLOR],
     blob = (list: Game['ink'], wider: number) => {
@@ -3424,6 +3493,77 @@ function drawWaitingArea({ x, y }: Point, t: number) {
   }
   g.globalAlpha = 1;
 }
+/* Wet floor of the cleaner, a warning sign stands in the middle */
+function drawSlick({ x, y }: Point, t: number) {
+  const r = ABILITIES.cleaner.reach,
+    a = min(1, game.p.ability.left * 2);
+  g.globalAlpha = a * 0.36;
+  dotE(x, y, r, r, '#6fc4e8');
+  g.globalAlpha = a * 0.7;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 3;
+  g.lineCap = 'round';
+  const turn = calm ? 0 : t * 0.5;
+  for (const [far, from] of [
+    [0.94, 0],
+    [0.62, 2],
+    [0.34, 4],
+  ] as const)
+    for (const s of [0, PI]) {
+      g.beginPath();
+      g.arc(x, y, r * far, from + turn + s, from + turn + s + 0.9);
+      g.stroke();
+    }
+  g.globalAlpha = a;
+  put('wetsign', 0, x, y + 14);
+  g.globalAlpha = 1;
+}
+/* Blank strip behind the eraser */
+function drawEraser({ x, y, a }: Point & { a: number }) {
+  const { wide } = ABILITIES.designer,
+    far = erased();
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  g.globalAlpha = 0.8;
+  g.fillStyle = '#fffaf0';
+  g.fillRect(0, -wide, far, wide * 2);
+  g.strokeStyle = '#ff9dae';
+  g.lineWidth = 3;
+  g.strokeRect(0, -wide, far, wide * 2);
+  g.restore();
+  g.globalAlpha = 1;
+  putMid('eraser', x + cos(a) * far, y + sin(a) * far, a + PI / 2, 2.4);
+}
+/* Within this circle the accountant gets twice the experience */
+function drawAudit(t: number) {
+  const { x, y } = game.p,
+    { reach } = ABILITIES.accountant,
+    a = min(1, game.p.ability.left * 2);
+  g.globalAlpha = a * 0.09;
+  dotE(x, y, reach, reach, '#ffd94a');
+  g.globalAlpha = a * 0.85;
+  g.strokeStyle = '#ffd94a';
+  g.lineWidth = 4;
+  g.setLineDash([16, 10]);
+  g.lineDashOffset = calm ? 0 : -t * 30;
+  g.beginPath();
+  g.arc(x, y, reach, 0, TAU);
+  g.stroke();
+  g.setLineDash([]);
+  g.lineDashOffset = 0;
+  g.globalAlpha = 1;
+}
+/* What a special ability has just given the player floats next to them, above the crowd, and blinks
+   before it is gone */
+function drawCarried(k: string, t: number) {
+  const { p } = game,
+    { left } = p.ability,
+    [width, height] = ART[k]!;
+  g.globalAlpha = left < 1.5 && !calm && sin(left * 25) > 0.2 ? 0.35 : 1;
+  putMid(k, p.x + 30, p.y + p.r - 58 + (calm ? 0 : sin(t * 5) * 3), 0.1, 32 / max(width, height));
+  g.globalAlpha = 1;
+}
 /* Where the developer would get back to, as soon as the ability is ready */
 function drawPast() {
   const [q] = game.past,
@@ -3495,7 +3635,7 @@ function drawBell(q: Bell, t: number) {
 
 /* Drops a little when it is put down, shakes with every letter */
 function drawTypewriter(q: Typewriter, y: number, t: number) {
-  const evo = game.p.w.typewriter! > 5,
+  const evo = armedLevel('typewriter') > 5,
     size = (evo ? 0.8 : 0.72) * (variantOf('typewriter').size || 1),
     shake = calm || q.cd <= 0.1 ? 0 : (q.n % 2 ? 1 : -1) * 0.04;
   shade(q.x, y, 21 * size);

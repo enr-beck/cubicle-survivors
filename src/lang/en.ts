@@ -69,8 +69,7 @@ const en: Texts = {
     dodgeHow: 'space bar, A on a controller or the button at the bottom right',
     spaceKey: 'Space',
     ability: 'Ability',
-    abilityHow:
-      'E, X on a controller or the upper button on the right. Not every character has one yet.',
+    abilityHow: 'E, X on a controller or the upper button on the right.',
     bestDay: 'Best workday',
     today: 'Today',
     office: 'HR office',
@@ -2041,7 +2040,7 @@ ${r.points} points on attempt ${r.attempt}`,
       ],
     },
   },
-  /* Special abilities. n: seconds */
+  /* Special abilities. n: seconds, for the apprentice rolls and for the doctor percent */
   abilities: {
     hero: {
       name: 'Work to rule',
@@ -2068,6 +2067,64 @@ ${r.points} points on attempt ${r.attempt}`,
     retiree: {
       name: 'The good old days',
       text: (n: string) => 'All enemies except bosses walk backwards for ' + n + ' seconds.',
+    },
+    intern: {
+      name: 'Can I join in?',
+      text: (_n: string) => 'All the paper clips lying around fly to you.',
+    },
+    accountant: {
+      name: 'Cash audit',
+      text: (n: string) =>
+        'For ' + n + ' seconds, enemies near you bring twice as much experience.',
+    },
+    it: {
+      name: 'Restart',
+      text: (_n: string) => 'All weapons are loaded at once, and the enemies’ projectiles vanish.',
+    },
+    lead: {
+      name: 'Delegating',
+      text: (n: string) => 'All enemies except bosses go for each other for ' + n + ' seconds.',
+    },
+    apprentice: {
+      name: 'Out of here',
+      text: (n: string) => n + ' dodge rolls in a row. Your normal roll stays charged.',
+    },
+    gardener: {
+      name: 'Rank growth',
+      text: (n: string) => 'Vines hold the enemies near you for ' + n + ' seconds.',
+    },
+    student: {
+      name: 'Caffeine rush',
+      text: (n: string) => 'All weapons reload three times as fast for ' + n + ' seconds.',
+    },
+    projectlead: {
+      name: 'Top priority',
+      text: (n: string) => 'The strongest enemy takes far more damage for ' + n + ' seconds.',
+    },
+    technician: {
+      name: 'Air conditioning at full blast',
+      text: (n: string) => 'Enemies near you freeze for ' + n + ' seconds.',
+    },
+    designer: {
+      name: 'Eraser',
+      text: (_n: string) =>
+        'Clears a wide path in the direction you walk. Bosses only take damage.',
+    },
+    cleaner: {
+      name: 'Caution, wet floor',
+      text: (n: string) => 'On the wet floor, enemies slide away from you for ' + n + ' seconds.',
+    },
+    doctor: {
+      name: 'Sick leave',
+      text: (n: string) => 'Heals ' + n + '% of your health and makes enemies near you drowsy.',
+    },
+    guard: {
+      name: 'Bag check',
+      text: (n: string) => 'Dazzles all enemies in the picture for ' + n + ' seconds.',
+    },
+    salesrep: {
+      name: 'Sample case',
+      text: (n: string) => 'You get a random other weapon for ' + n + ' seconds.',
     },
   },
   /* Bonuses and penalties, the value already comes with its sign */

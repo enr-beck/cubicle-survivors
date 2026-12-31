@@ -41,7 +41,7 @@ import { appraisalAttack, coffeeAttack } from './office-bosses.ts';
 import { cabinetAttack, hackerAttack, tangleAttack } from './server-bosses.ts';
 import { FADE, frozen } from './fan.ts';
 import { heard } from './bell.ts';
-import { waitingArea } from './ability.ts';
+import { quarrel, waitingArea } from './ability.ts';
 import { ABILITIES } from '../data/abilities.ts';
 import { near, rim, spawn, hit, hurt, shoot, vigor } from './combat.ts';
 import { burst } from './debris.ts';
@@ -231,6 +231,7 @@ export function brain(e: Foe, dt: number) {
       v = abs(v) || e.v;
       e.tele = e.dash = 0;
     }
+    if (working('lead')) [a, v] = quarrel(e, a, v);
     const bell = heard(e);
     if (bell) {
       a = atan2(bell.y - e.y, bell.x - e.x);
@@ -416,7 +417,13 @@ export function brain(e: Foe, dt: number) {
     }
   }
   /* the virus mail only does damage through its explosion */
-  if (e.role !== 'virus' && !((e.under || 0) > 0) && d < e.r + game.p.r - 2)
+  if (
+    e.role !== 'virus' &&
+    !((e.under || 0) > 0) &&
+    /* busy with each other */
+    (e.f.boss || !working('lead')) &&
+    d < e.r + game.p.r - 2
+  )
     hurt(e.f.dm * (e.elite ? ELITE.dm : 1) * vigor(e) * (1 + workTime() / 600));
   if (e.k === 'queue') queueFollow(e);
   const [A, B] = field();
