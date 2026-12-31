@@ -4,6 +4,15 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.199] - 2026-12-31 15:19 UTC - Stress in the boss marathon
+
+### Added
+- The boss marathon has ten stress levels of its own. Each brings 20% more damage and 10% more pay, and from level 8 on, bosses send out dismissals. Your first complete marathon unlocks level 1. ([#205](https://github.com/enr-beck/cubicle-survivors/pull/205))
+- The best marathon is remembered for every stress level. ([#205](https://github.com/enr-beck/cubicle-survivors/pull/205))
+
+### Changed
+- The boss marathon pays a third less, because with twenty-nine bosses a win had come to bring about twice as much as intended. ([#205](https://github.com/enr-beck/cubicle-survivors/pull/205))
+
 ## [0.1.198] - 2026-12-31 15:04 UTC - Higher prices in the office shop
 
 ### Changed
