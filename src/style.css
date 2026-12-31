@@ -3249,6 +3249,10 @@ dd {
   margin-top: 9px;
   font-style: normal;
 }
+/* The ability that the seminars improve, laid out like the weapon tier below */
+#seminarAbility {
+  margin-bottom: 12px;
+}
 /* Seminars: the booked ones stay readable although there is nothing left to press */
 #seminars .booked:disabled {
   background: #dff0d8;
@@ -3318,7 +3322,7 @@ dd {
   padding-inline: 24px;
 }
 /* Tier of the starting weapon */
-#tier {
+:is(#tier, #seminarAbility) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3329,24 +3333,24 @@ dd {
   border: 3px solid var(--ink);
   border-radius: 8px;
 }
-#tier > img {
+:is(#tier, #seminarAbility) > img {
   width: 72px;
   height: 64px;
   object-fit: contain;
 }
-#tier > div {
+:is(#tier, #seminarAbility) > div {
   flex: 1 1 170px;
 }
 #tier .traits + span {
   display: block;
   margin-top: 6px;
 }
-#tier strong {
+:is(#tier, #seminarAbility) strong {
   display: block;
   margin-bottom: 5px;
   font: 700 18px/1.1 var(--head);
 }
-#tier span {
+:is(#tier, #seminarAbility) span {
   font:
     500 14px/1.3 Barlow,
     sans-serif;
@@ -3388,7 +3392,7 @@ dd {
   margin: 0;
   font: 700 18px/1.3 var(--hand);
 }
-#tier em {
+:is(#tier, #seminarAbility) em {
   padding: 4px 9px;
   font: 700 16px/1.2 var(--head);
   background: #e6dcc4;
