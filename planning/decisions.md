@@ -8,7 +8,24 @@ A survivors game, because it runs in the browser without a server, works with ke
 ## Difficulty
 Every floor should be harder than the one before, so that the upper ones really need upgrades (Enrico, 2026-12-26). The targets are for the smart bot on a normal day without shop purchases. After every change to enemies, weapons or events, it is measured again. New weapons are matched to the strength of the existing ones.
 
-The newest win rates, 640 runs each with version 0.1.164, are under [Even levels, measured](#even-levels-measured). Win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
+With special abilities, 100 runs each on a normal day without shop purchases, smart bot, office clerk (2026-12-31, standard error 4 to 5 percentage points):
+
+| Place | Target | Before | Adjusted | Damage (before) | Enemy health (before) |
+|---|---|---|---|---|---|
+| Open-plan office | 50% | 48% | unchanged | 1.3 | 1.18 |
+| Server room | 40% | 57% | 38% | 1.3 | 0.99 (0.92) |
+| Canteen | 30% | 36% | 27% | 1.6 (1.45) | 1.18 |
+| Mail room | 25% | 33% | 30% | 1.86 (1.78) | 1.18 |
+| Archive | 24% | 27% | 28% | 1.86 (1.78) | 0.9 |
+| Executive floor | 20 to 25% | 28% | 22% | 1.91 (1.85) | 1.18 |
+| Car park | 18% | 16% | unchanged | 2.02 | 1.18 |
+
+- **Server room through health:** Damage and number cannot go above those of the canteen or below those of the office. With health 1.05 the bot won only 31 of 100.
+- **Archive follows the mail room,** see below. The difference of 27 and 28% is chance.
+- **Stress 5** with all upgrades: server room 44 of 100 (target 40%), canteen 33 of 100 (30%). The other floors and stress 8 and 10 have not been measured with abilities, the nightly run does that.
+- **The bot uses the ability by default** in `tests/simulation.ts`, `--ability off` turns that off.
+
+The win rates before that, without abilities, 640 runs each with version 0.1.164, are under [Even levels, measured](#even-levels-measured). Win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
 
 | Open-plan office | Server room | Canteen | Mail room | Archive | Executive floor | Car park |
 |---|---|---|---|---|---|---|
@@ -466,6 +483,30 @@ With the three bosses of the car park, so twenty-two in total, it is 37 of 160 (
 
 Without upgrades, most runs of the first measurement ended at the ninth boss, the first one of 17:00 (45 of 160). With 7% instead of 5% more damage per boss it was 18 of 160 and 50 of 60, and there the intern won 3 of 40 and the department head 2 of 40. Repeat with `node tests/simulation.ts --mode marathon --rounds 160`.
 
+## Work week
+A mode of its own with five short days in a row (Enrico, 2026-12-30). That weapons and health carry over and that the player chooses the floor after every day comes from the idea he picked. Everything else below is a suggestion by Claude. The values stand in `WEEK` in `src/data/days.ts`.
+
+- **Days:** three minutes each, in which the clock runs from 09:00 to 17:00. Then the boss comes, and the day ends once it is defeated. Everyone else goes home, and experience, mail and sandwiches come by themselves.
+- **Bosses:** On Monday and Wednesday the 12:00 boss of the floor, on Tuesday and Thursday that of 15:00, on Friday the final boss. The easy ones have more health later in the week, always in full thousands: 1,000, 4,000, 8,000, 12,000 and around 20,000.
+- **Getting harder:** Every day starts at a later point of a normal workday (`from`) and goes on from there, so every morning is calmer than the evening before. The damage to the player also rises from day to day (`dm`). On Monday it is lower than usual, because losing in the first minutes of a long mode is no fun.
+- **Choosing the floor:** Monday is on the floor chosen on the start screen. After that every unlocked floor comes once before one comes again, never the same twice in a row. The buttons show the pay and the boss of the next day, higher floors pay more and hit harder. Health is not refilled overnight, so the choice depends on it.
+- **What counts:** character and shop purchases. Workday, stress, performance target and statistics stay out of it, as in the marathon.
+- **During the day:** one call of the boss, never twice about the same in a week, one find spot with material of the floor, and events as usual. What bosses leave behind counts once per day.
+- **Pay:** every day with the factor of its floor, all of it times 0.6. It is paid out at the end, also after a loss. The achievement "Thank God it's Friday" brings €250 once.
+- **Unlocking:** with the win in the server room, because three floors are open from then on and there is something to choose.
+- **Best week:** the number of days, then the pay.
+- **No overtime and no closing credits,** not even in the car park.
+- **Special abilities** work as on a normal day. In the evening their effect ends, but they keep recharging into the next day. The measurements below are without them.
+
+Measured on 2026-12-30 with the smart bot as the office clerk, all weapons and floors unlocked, Monday in the open-plan office, every other floor picked at random:
+
+| Upgrades | Whole week | Lost on Monday to Friday | Pay for a whole week |
+|---|---|---|---|
+| None | 16 of 40 (40%) | 7, 1, 1, 8, 7 | around €2,600 |
+| All | 15 of 18 (83%) | 0, 1, 0, 0, 2 | around €3,800 |
+
+A whole week takes about 18 minutes of play. Other characters and starting on a higher floor have not been measured. With damage 0.8 instead of 0.55 on Monday, 7 of 18 weeks ended there. Repeat with `node tests/simulation.ts --mode week --rounds 40`, which takes about five minutes.
+
 ## HR office
 - **Four tabs instead of one long page:** Team, Workday, Shop and Achievements. The tabs and "Clock in" stay visible when scrolling, with the current selection above them.
 - **Where new things belong:** everything about the characters under Team, everything about the next run under Workday, permanent purchases in the Shop. A fifth tab no longer fits in the row on narrow phones.
@@ -719,6 +760,7 @@ With four weapons, four pieces of gear and all promotions, everything is full fr
 - **Difficulty:** stayed the same. The smart bot won 59 of 100 runs in the open-plan office before and 55 after. On a normal day it collects at most seven bonuses and usually none at all, there are only more in overtime.
 - **Four more** (Enrico, 2026-12-30, from six suggestions): Energy Bar (weapons recharge 2% faster), Four-Leaf Clover (2 points more chance of critical hits), Fresh Air (0.1 health per second) and Top Priority (3% damage to bosses). Energy Bar and Four-Leaf Clover were suggested with 1%, but then they would only have been worth half a Gold Star. The bars divide the pause instead of shortening it, so it never reaches zero. Not chosen: less damage taken and more pay.
 - **Difficulty with seven bonuses:** they come too rarely to change it. In 40 runs each, 5 had any in the open-plan office (at most three), and 12 on the executive floor with all upgrades, end of quarter and stress 5 (at most seven). The smart bot won 36 of 100 in the office before and 46 after, and 3 and 9 of 40 on the executive floor. With so few bonuses, most of that has to be chance.
+- **Icons** (Enrico, 2026-12-30): shown during the run and when pausing, like weapons and gear, in the colours of their sticky notes. The number is how often one was picked, the explanation names the total. In the run they stand in a row of their own above weapons and gear, because all of them side by side fit neither a phone nor next to the bar of the boss. That bar and the round buttons move up as soon as there is a small bonus. The sidebar when picking shows them too.
 
 ## Workshop
 Two variants of every starting weapon that play differently but are about as strong (Enrico, 2026-12-26). The full plan with all values is in [phase 006](phase-006-workshop.md), the values stand in `VARIANTS` in `src/data/weapons.ts`.
@@ -756,6 +798,14 @@ The other nine weapons were measured on 2026-12-27 in the same way, with version
 - **The bot does not aim.** In human hands the Single-Hole Punch is probably stronger than measured, the Confetti Cannon and the Precision Blaster, which aims by itself, weaker.
 - **Repeat** with `node tests/simulation.ts --rounds 100 --character intern --variant jumbo`.
 
+### Drawings
+Every variant has a drawing of its own (suggested by Claude, commissioned by Enrico on 2026-12-30). It shows in the HR office, on the cards, in the equipment and during the run. The details were chosen by Claude:
+
+- **Own shots too:** staples, darts, sticky notes and syringes look different, the Single-Hole Punch cuts stars, the Confetti Cannon scatters strips, and Ristretto and Filter Coffee have puddles of their own.
+- **Super weapons keep one drawing** per weapon, in the colour of the variant (`c` in `VARIANTS`). Weapons without a drawing for the super weapon, such as the plant, keep that of the variant.
+- **Gold covers every drawing,** as before.
+- **Same size as before,** the pictures change nothing about the rules or the difficulty.
+
 ## Materials
 Every floor has a material that strengthens the starting weapons (Enrico, 2026-12-27). The full plan is in [phase 008](phase-008-materials.md), the values stand in `src/data/materials.ts`.
 
@@ -769,7 +819,7 @@ Every floor has a material that strengthens the starting weapons (Enrico, 2026-1
 - **Tier II at stress 5:** End of quarter with all upgrades, stapler, open-plan office: 70 of 100 wins with tier II, 43 of 100 without. So fully developed saves need stress levels 6 to 8 (step 4 of phase 008).
 - **Tier III:** 20 pieces of both materials and 3 golden stamps. Same damage and pauses as tier II, because that one is already strong, plus an effect of its own per weapon (`SPECIALS`). It lasts for all levels including the promotion and works with every variant.
 - **Strength of tier III:** Smart bot, normal day in the open-plan office, no purchases, originals from the workshop, 100 runs each on 2026-12-27, wins without a tier and with tier III: hole punch 34 and 51, spilled coffee 33 and 52, office chair 52 and 72, laser 44 and 58, rubber band 36 and 59. With the stapler 56 (68 of 160 without), with the mugs 47 (32 without). The standard error of a difference is about 7 percentage points. The mass email first had a second wave after every third one and won 63 instead of 34, with every fifth one 59. So most of it comes from the damage and pauses of tier II, not from the effect. Potted plant 38 and 60, foam blaster 47 and 68, briefcase 46 and 54, sticky notes 52 and 74, fan 39 and 56.
-- **Needed by floor:** The first floor's material is needed most and the last floor's least over all weapons (Enrico, 2026-12-27): 315, 295, 265, 195, 160, 150 and 140 pieces with 19 weapons from the open-plan office to the car park. The prices are the same for every weapon, only the materials of the weapons are chosen for it (`TIER_MATERIALS`). `tests/check.ts` reports a new weapon that breaks the order.
+- **Needed by floor:** The first floor's material is needed most and the last floor's least over all weapons (Enrico, 2026-12-27): 315, 295, 265, 240, 195, 150 and 140 pieces with 20 weapons from the open-plan office to the car park. The prices are the same for every weapon, only the materials of the weapons are chosen for it (`TIER_MATERIALS`). `tests/check.ts` reports a new weapon that breaks the order.
 - **Achievements:** six for materials and tiers (idea by Enrico, 2026-12-27, names, conditions and rewards are suggestions by Claude): first find spot €100, material from every floor €400, first golden stamp €300, first tier I €100, first tier III €500, all weapons at tier III €1,000. Used up materials stay in the save with 0, so they still count for "Stocktaking".
 
 ## Floors
@@ -953,6 +1003,32 @@ Measured on 2026-12-27 with the smart bot in the open-plan office on the normal 
 - **Executive floor:** the office clerk won 36 of 100 with 19 weapons, compared with 34% with 17. More weapons no longer make this floor harder.
 - **Not measured:** tier III of both weapons, the other floors, and all floors with the appraisal and the giant moth. No floor was adjusted, all of them will be in a separate step.
 
+## Typewriter
+Weapon and character number twenty, suggested by Claude and commissioned by Enrico on 2026-12-30. Set by the commission: the typewriter with its bell and carriage, the teleprinter with the paper strip, a slower character with more experience, and enemies walking backwards for five seconds. All numbers, the unlocking, the gear, the variants and the status effect were chosen by Claude. The constants are in `TYPE` in `src/data/weapons.ts`.
+
+- **Typewriter:** stands on the floor and types at the nearest enemies, one letter at a time. After 14 letters the bell rings, and the carriage shoves everyone around it away. Then the machine moves to the player, also when they are too far away or nobody is within reach.
+- **Teleprinter:** never pauses, and lays a strip of paper around itself that slows down everyone on it.
+- **Correction Fluid:** 16% more damage per level to enemies below half of their health, the counterpart to the Security Camera.
+- **Unlocking:** the first golden stamp brings the typewriter instead of €300. It takes a win at stress 3 or higher, so it comes late and adds no weapon to the first wins. The retiree joins after a day survived with the promoted weapon, like most others.
+- **Retiree:** 15% slower, 25% more experience.
+- **The good old days:** bosses are not affected, attacks being prepared are cancelled.
+- **Highest tier:** in every third line each letter flies twice.
+- **Daily shift:** one more character changes who is on duty on which day.
+
+Measured on 2026-12-30 with the smart bot in the open-plan office on the normal day, without purchases and with all 20 weapons:
+
+| Retiree with | Won |
+|---|---|
+| Typewriter | 53 of 100 (53%) |
+| Portable Typewriter | 36 of 60 (60%) |
+| Golf Ball Typewriter | 37 of 60 (62%) |
+| Typewriter and special ability | 27 of 60 (45%) |
+
+- **For comparison:** the office clerk won 43 of 100 with the new weapon and gear on offer, 45.2% before ([640 runs](#even-levels-measured)). So the office did not change noticeably.
+- **Adjusted while measuring:** with damage ×0.6 the Portable Typewriter won 26 of 40, with a pause of ×1.7 the Golf Ball Typewriter won 17 of 40. The standard error of a difference is about 8 percentage points, so the Golf Ball Typewriter, 9 points above the original, may still be slightly too strong.
+- **The special ability does not help the bot.** The difference can be chance. Enemies walking backwards also bring no experience, and people will save it for when they are surrounded.
+- **Not measured:** the other floors, tier III, stress levels, and the ability on the harder floors. No floor was adjusted.
+
 ## Status effects
 Suggested by Claude together with the sticky notes, commissioned by Enrico on 2026-12-26. The values are in `STATUS` and `WEAK_POINT` in `src/data/weapons.ts`.
 
@@ -964,7 +1040,7 @@ Suggested by Claude together with the sticky notes, commissioned by Enrico on 20
 | Dazzled | Flashlight, 0.6 seconds | 55% speed, attacks don't get closer | Coffee Mugs |
 | Wet | Mop and wet floor of the Floor Polisher, 2.5 seconds | slides twice as far when pushed | Fan |
 | Stunned | Desk Bell when it bursts, 0.5 seconds | stands still and hurts nobody | Briefcase |
-| Marked | Graphics Pen, 2 seconds | 15 percentage points more critical hits | Foam Blaster |
+| Marked | Graphics Pen, 2 seconds | 15 percentage points more critical hits | Foam Blaster, Typewriter |
 | Drowsy | Syringe and its vaccine, 3 seconds | deals 30% less damage to the player | Rubber Duck |
 
 - **Same bonus for every pair:** easy to remember. Several statuses at once do not add up, no weapon benefits from more than one.
@@ -992,7 +1068,7 @@ The barista won 21 of 80 runs in the open-plan office before and 40 of 80 after,
 ## Characters
 - **Sales rep:** carries five weapons but only three pieces of gear (`weapons` and `gear` in `src/data/career.ts`, otherwise `SLOTS` applies). Every promotion needs its gear, so they can promote at most three weapons. The promotion round therefore only asks three of them. With all upgrades, the smart bot managed that in 38 of 60 runs.
 - **Five weapons are not too strong:** With four and four slots, the sales rep won 38 of 60 normal runs, with five and three only 76 of 190. With the colleague with a cold and micromanager it was then 35 of 70. So the smart bot misses the fourth piece of gear more than the fifth weapon helps it.
-- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the eleven others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
+- **Unlocking:** not through money but through their own starting weapon. The intern, accountant and barista join as soon as their weapon is promoted, because those are available from the beginning. For the others, you also have to survive the day with the promoted weapon, no matter on which floor. If the weapon itself has to be unlocked first, that comes first, even if it is already offered in the daily shift. Characters bought earlier or unlocked through old tasks are kept.
 - **Order in the HR office** (Enrico, 2026-12-27): roughly as their starting weapons are unlocked, floor by floor, in the cards and in the statistics. It is `TEAM` in `src/data/career.ts`, a new character has to be put in there. The order of `CHARACTERS` stays the one in which they were added, because it decides who is on duty in the daily shift.
 - **Progress on the cards** (Enrico, 2026-12-29): highest stress level won, different workdays survived and tier of the starting weapon, for every character that is unlocked. Only the weapon tier belongs to the character anyway. Stress stays unlocked per floor and workdays for the whole save, otherwise every character would start from zero on all floors (suggested by Claude, not yet confirmed). `wins` in the save remembers it per character, because the statistics only keep the last 500 runs. The daily shift does not count, as for stress. The cards of the floors show the stress level unlocked there (Enrico, 2026-12-29).
 - **Bonuses and penalties:** The displayed values are calculated from `src/data/career.ts`, compared with the office clerk.
@@ -1029,12 +1105,84 @@ The bot never reshuffles, so it does not use the apprentice's advantage.
 
 100 runs can be deceptive: the intern with +60% pickup range won 59 of 100, with +50% in 200 runs there was no sign of that. So confirm close results with fresh runs.
 
+## Special abilities
+Every character has one. Enrico picked the first five from nineteen suggestions by Claude and asked for the other fourteen later the same day (2026-12-30), the one of the [retiree](#typewriter) came with them. Values are in `src/data/abilities.ts` and are assumptions by Claude.
+
+| Character | Ability | Effect | Recharge |
+|---|---|---|---|
+| Office clerk | Work to rule | 5 seconds without damage, 30% slower | 50 s |
+| Barista | Round of coffee | seven puddles all around, 4 seconds 30% faster | 40 s |
+| Janitor | Locking up | 6 seconds without new enemies, those nearby stand still | 60 s |
+| Developer | Undo | back to the place and health of 4 seconds ago | 45 s |
+| Receptionist | Please take a seat | a waiting area lures enemies for 6 seconds | 45 s |
+| Retiree | The good old days | all enemies walk backwards for 5 seconds | 55 s |
+| Intern | Can I join in? | attracts all paper clips on the map | 40 s |
+| Accountant | Cash audit | 8 seconds of double experience from enemies who fall near the player | 45 s |
+| IT colleague | Restart | all weapons are loaded at once, projectiles of the enemies vanish | 40 s |
+| Department head | Delegating | enemies go for each other for 5 seconds and leave the player alone | 55 s |
+| Apprentice | Out of here | three dodge rolls in a row, the normal one stays charged | 30 s |
+| Gardener | Rank growth | vines hold enemies nearby for 5 seconds | 45 s |
+| Working student | Caffeine rush | weapons reload three times as fast for 5 seconds | 45 s |
+| Project manager | Top priority | the strongest enemy takes 2.5 times the damage for 8 seconds | 45 s |
+| Building engineer | Air conditioning at full blast | freezes enemies nearby for 4 seconds, even those just thawed | 45 s |
+| Graphic designer | Eraser | removes everyone on a wide path in the walking direction | 45 s |
+| Cleaner | Caution, wet floor | enemies slide away on a wet spot for 6 seconds | 45 s |
+| Company doctor | Sick leave | heals 30% and makes enemies nearby drowsy for 8 seconds | 60 s |
+| Security guard | Bag check | dazzles all enemies in the picture for 5 seconds | 45 s |
+| Sales rep | Sample case | a random other weapon for 10 seconds | 45 s |
+
+- **Controls:** E, X on a controller, a second round button above the dodge roll on touch screens. Without touch the button is at the bottom right and shows the key.
+- **Ready at the start of the run,** and the same for everyone in the daily shift, because no purchase changes anything about it.
+- **Bosses:** they only get slower when the janitor locks up, take half the damage from the round of coffee and ignore the waiting area and the good old days. They still come while the doors are locked.
+- **Bosses and the later fourteen:** vines and the cold only make them slower, the eraser deals five times the damage of the current graphics pen to them, they don't slide, don't quarrel and don't get dazzled. For top priority they come first, and once the marked enemy is defeated the mark goes to the next one.
+- **Out of here** also works while the boss does not want any dodge rolls (seat charge). Its rolls count for the achievement for winning without rolling.
+- **Sample case:** only unlocked weapons, at the level of the best own one, at least 3 and never promoted. It takes no slot, cannot be improved, and does not count for performance targets or achievements. In the daily shift the date decides which one it is.
+- **Undo never makes health worse,** and a pale figure shows where it leads.
+- **The floors are adjusted to it** since everyone has an ability (2026-12-31), see [difficulty](#difficulty). The targets apply with it.
+- **Measured** in the open-plan office on a normal day without purchases, 40 runs each (standard error about 8 percentage points):
+
+  | Character | Without | With |
+  |---|---|---|
+  | Office clerk | 45.2% ([640 runs](#even-levels-measured)) | 20 of 40 |
+  | Barista | 8 of 40 | 15 of 40 |
+  | Janitor | 27 of 40 | 22 of 40 |
+  | Developer | 21 of 40 | 27 of 40 |
+  | Receptionist | 12 of 40 | 15 of 40 |
+  | Intern | 12 of 40 | 17 of 40 |
+  | Accountant | 6 of 40 | 7 of 40 |
+  | IT colleague | 17 of 40 | 20 of 40 |
+  | Department head | 12 of 40 | 28 of 80 |
+  | Apprentice | 10 of 40 | 8 of 40 |
+  | Company doctor | 71 of 120 | 31 of 40 |
+  | Gardener | | 18 of 40 |
+  | Working student | | 17 of 40 |
+  | Project manager | | 23 of 40 |
+  | Building engineer | | 14 of 40 |
+  | Graphic designer | | 12 of 40 |
+  | Cleaner | | 17 of 40 |
+  | Security guard | | 23 of 40 |
+  | Sales rep | | 15 of 40 |
+
+  For the barista to the receptionist that is 68 and 79 of 160 (43 and 49%), so a small advantage at most. No single difference is certain. People will probably choose better moments than the bot.
+- **Company doctor:** strong even without the ability. A first comparison of 17 and 31 of 40 looked as if sick leave were far too strong, but 80 more runs without it brought 54 wins, so the 17 were mostly bad luck. Recharging in 90 instead of 60 seconds changed nothing that could be measured (89 of 120), so it stays at 60.
+- **Not measured without:** the eight characters with an empty column, because their results are in the usual range.
+
+## Quips of the characters
+Enrico wanted the characters to make a funny remark now and then, for example when they have achieved something (2026-12-30), and several different lines per occasion. Occasions, lines and numbers are by Claude.
+
+- **Six occasions:** a boss appears, a boss is defeated, a weapon is promoted, health drops below 30%, the player reaches the birthday cake, and the workday is won. All 20 characters have three lines for each, 360 per language, the same one never comes twice in a row.
+- **Rare on purpose:** at most one a minute and not every time, chances in `QUIPS` in `src/data/quips.ts`. Low health counts again only after recovering to half.
+- **After a win** the line is on the screen with the result, every time. The result appears a second after the last boss, a bubble would be gone too quickly.
+- **Never in the way:** the bubble gives way to signs above the head that matter for the fight and waits until the seal of a promotion is gone.
+- **Only for show:** nothing in the rules depends on it, and it can be switched off in the settings.
+
 ## Requests of the boss
 Enrico picked them from five suggestions (2026-12-30), the details are assumptions by Claude. Values are in `src/data/requests.ts`.
 
 - **A decision in the middle of the run:** the game pauses while the boss is on the phone, after 2.5 seconds of ringing. Accepting makes something harder for 30 to 60 seconds, refusing changes nothing at all.
-- **When:** three times a day, around 10:40, 13:15 and 15:40. Every request is over before the next boss. If a boss is still around, the call waits and is dropped when it gets too late (`last` in `CALLS`). None in the marathon and in overtime.
+- **When:** three times a day, around 10:40, 13:15 and 15:40. Every request is over before the next boss. If a boss is still around, the call waits and is dropped when it gets too late (`last` in `CALLS`). None in the marathon and in overtime. The work week has one call a day with times of its own.
 - **Failing costs nothing extra:** the reward is gone, and what made it harder has already hurt enough. That is why "Zero defects" doubles the damage of the first hit, otherwise accepting it would be free.
+- **Achievement "Yes, boss!"** (idea by Enrico, 2026-12-30): accept all three calls in one run and survive the day, for €150. The requests themselves may fail. A call that is dropped because a boss is still around cannot be accepted, so it does not count. It also counts in the daily shift. Name and reward are suggestions by Claude.
 - **Extra pay is not part of the bonus from bosses** (`tips` instead of `bonus` in `game`), because that one counts for the points of the daily shift and the leaderboard checks its limit.
 - **Twice as many enemies** bring the experience of all of them, unlike on the open day. At most 450 are around because of it (`CROWD_LIMIT`), for the sake of speed.
 - **Difficulty:** if the bot accepts everything, it wins about as often as without requests, so no floor was adjusted. 100 runs each (standard error about 5 percentage points), normal day without purchases. On the right the [640 runs of version 0.1.164](#even-levels-measured):
@@ -1060,7 +1208,7 @@ Enrico picked them from five suggestions (2026-12-30), the details are assumptio
 - **Small screens:** the badge drops name and kills so that it fits next to the clock. In landscape from 640 pixels the door sign is beside the weapons, because above them it would come too close to the player. Checked from 568 × 320 to 932 × 430 pixels.
 - **More floor on phones** (Enrico, 2026-12-27, sizes chosen by Claude): below 700 pixels in width or 480 in height the displays are smaller instead of the camera showing more. Hints are a narrow strip right below the bar of the bosses, weapons and gear have no headings and are slightly transparent, the times of the bosses are gone, and in landscape badge, clock and bar share one row. The sound button moved to the pause menu. The button for the dodge roll keeps its size. The longest hint must stay above the player in landscape, the browser tests check that.
 
-- **Arrows at the edge** (Enrico, 2026-12-27, details chosen by Claude): `src/graphics/arrows.ts`. Bosses outside the picture have an arrow with their picture, new bosses get it by themselves. Red double arrows announce racers, queue jumpers and swarms of at least five emails from the same direction, bigger the closer they are. Single emails get none, there are always some around. The arrows keep clear of the displays, and none gives away the archivist between his lanterns or where the pneumatic tube comes up.
+- **Arrows at the edge** (Enrico, 2026-12-27, details chosen by Claude): `src/graphics/arrows.ts`. Bosses outside the picture have an arrow with their picture, new bosses get it by themselves. Every arrow shows a small picture of its target (Enrico, 2026-12-30), a group of fast enemies the nearest one. Red arrows with a blinking tip announce racers, queue jumpers and swarms of at least five emails from the same direction, bigger the closer they are. Single emails get none, there are always some around. The arrows keep clear of the displays: `src/ui/hud.ts` measures the visible ones, and an arrow that would get behind one moves closer to the player in the same direction. None gives away the archivist between his lanterns or where the pneumatic tube comes up.
 
 Weapons and gear are at the bottom left in two labelled groups (without labels on phones): weapons square and light, gear round and turquoise. Both fit side by side even on a width of 360 pixels, as long as there are at most eight in total.
 
@@ -1098,6 +1246,7 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 
 ## Settings
 - **Access:** from the start screen and from the pause menu. Back leads to where you came from, the run stays paused.
+- **Two columns from 760 pixels on** (Enrico wanted better use of the space on desktops, 2026-12-30): the settings with a hint are on the right, the others on the left, so both columns are about as tall. Narrower screens show one column, left before right.
 - **Its own storage key** `cubicle-survivors-settings`, separate from the save: volume and resolution fit the device. If Steam syncs saves later, they stay per device.
 - **Resolution as a percentage** of the window (100, 75, 50) instead of fixed values such as 1920 × 1080. This way it is right in every window and on a phone, and the picture is never distorted. Menus and displays stay sharp. At 100% the limit of two picture elements per pixel still applies.
 - **Volume:** music and sound effects separately in steps of ten, 100% is the previous volume. The music plays in the settings, so that you can hear the difference.
@@ -1134,7 +1283,7 @@ Enrico asked for more detail once again, if need be only on the desktop (2026-12
 Requested by Enrico on 2026-12-26, details chosen by Claude.
 - **Where:** the character cards in the HR office show a large portrait instead of the small figure, and each boss gets one when it appears. In the game itself the figures stay as simple as they are, more detail would only be clutter there.
 - **Outfits:** the head has the same measurements as the small figure, so every outfit fits. `OUTFIT_DETAILS` in `portraits.ts` only adds finer lines, a new outfit also works without an entry.
-- **Stress:** the highest stress level won with a character shows in its portrait (Enrico, 2026-12-30, picked all three ideas). The face changes at level 5 (`STRESSED`) and at the highest one, everywhere the player sees their own character. On the cards in the HR office, the background gets worse every two levels, from sticky notes to flames (`stress-scene.ts`), and a stamp shows the level in bronze, silver from 5 on and gold at the highest one. A new character needs `mouth` and `stressed` in its portrait, otherwise its mouth stays the same.
+- **Stress:** the highest stress level won with a character shows in its portrait (Enrico, 2026-12-30, picked all three ideas). The face changes at level 5 (`STRESSED`) and at the highest one, everywhere the player sees their own character. On the cards in the HR office and for the chosen character on the start screen (Enrico, 2026-12-30), the background gets worse every two levels, from sticky notes to flames (`stress-scene.ts`), and a stamp shows the level in bronze, silver from 5 on and gold at the highest one. On the start screen the stamp is smaller, so that it stays clear of the face on phones. A new character needs `mouth` and `stressed` in its portrait, otherwise its mouth stays the same.
 - **Boss entrance:** about three seconds in a lower corner, on the desktop on the side the boss does not come from. On touch screens always on the left, because the button for the dodge roll is on the right. It does not block the clock or the controls and disappears early if the boss, or an enemy or shot close to the player, is behind it. With "Effects: off" there is no portrait.
 - **New characters and bosses:** a new character needs a portrait, `tests/check.ts` checks this. A new boss without one shows its figure from the game until it gets an entry in `boss-portraits.ts`.
 
@@ -1302,18 +1451,21 @@ Until a language is chosen in the game, it starts in the first preferred languag
 - **No screenshot comparisons:** They fail on every small graphics change.
 - **No full workdays in the browser:** The bot plays those much faster in Node.
 - **No CI for Markdown only:** Pushes that only change Markdown files skip CI (Enrico, 2026-12-26). `CHANGELOG.md` and `CHANGELOG.de.md` are the exception, because they are part of the build and `tests/check.ts` compares them. If CI ever becomes a required check for `main`, this has to change: skipped workflows leave such pull requests waiting forever.
-- **CI run time:** Game rules and browser tests run in two jobs at the same time, publishing only happens after both. More than two browser tests at the same time bring nothing on GitHub's machines, measured twice each: 22 to 23 s with two, 20 to 26 s with three and 22 to 26 s with four.
+- **CI run time:** Game rules, browser tests and the pictures for the website run in jobs of their own at the same time, publishing only happens after all of them. The small job `package` then puts the pictures next to the build that the browser tests have checked.
+- **Three browser tests at the same time** (2026-12-30): In phone size, all tests take 101 s on GitHub's machines instead of 120 s with two, in desktop size 144 instead of 157 s on a slower one, each measured twice on the same machine. Four save another 5 s at most, but leave no processor for anything else, and tests that depend on time could start to fail. In December 2026, with far fewer tests, more than two had brought nothing. The nightly run keeps Playwright's default, because WebKit is slow enough as it is.
 - **Desktop and phone size in separate jobs** (2026-12-26): The browser tests had grown from about 50 s to about 160 s, while the game rules took about 40 s. Each size now has a job of its own. A new size in `playwright.config.ts` also has to go into the matrix in `ci.yml`.
-- **"All screens are readable" draws the game at 50% resolution without effects:** It made up about 60% of the test time, mostly for drawing without a graphics card, and only looks at texts. Locally it takes 17 instead of 30 s. Turning off the effects alone hardly helps.
+- **"All screens are readable" draws the game as small as possible:** It made up about 60% of the test time, mostly for drawing without a graphics card, and only looks at texts. So the effects are off, and after the settings screen, which shows the size of the picture, a stand-in for `devicePixelRatio` makes the picture tiny. It also waits nowhere where `window.test` already lifts the lock against hasty taps. Locally that took 18 instead of 29 s per language (2026-12-30).
 - Every push is tested with Chromium only, Firefox and WebKit follow at night. Playwright is pinned to version 1.63.0, because it matches the browser installed in Claude's working environment.
+- **Reminder of the website texts** (Enrico, 2026-12-30): No test can tell whether `scripts/website-texts.ts` is still right, so `scripts/check-website-texts.ts` only makes sure that someone has thought of it. Entries marked "(for development)" do not count, because players don't notice them (suggestion by Claude). Without the line in the description, 22 of the last 45 merged pull requests would have been red. The workflow has no path filter, so it could become a required check for `main`.
 
 ### Nightly run
 Enrico wanted daily test runs that find mistakes early (2026-12-27). `.github/workflows/nightly.yml` starts at 5:17 German time and does what takes too long for every push. The details are suggestions by Claude.
 
+- **Only at night** (Enrico, 2026-12-30): it does not run for branches and pull requests. Before, one that changed the nightly run itself tried it out, which kept the machines busy for up to an hour. Whoever changes it can start it by hand under Actions.
 - **Bot plays everything** (`tests/endurance.ts`): every character on every floor at every stress level, and the marathon. Everything else is drawn at random. It reports crashes, invalid numbers and texts, and runs that never end. Every run has a process of its own and depends only on the seed, so the command in the report repeats it exactly on the same version.
 - **First finds:** With more than 300 clips on the floor, new experience could end up in a sandwich, a magnet or a parcel and was lost. The dishwasher counted with an invalid number until its first steam, which had no effect.
 - **Difficulty** (`tests/difficulty.ts`): 640 runs per floor without stress and at stress 5, 8 and 10 against the targets in `tests/targets.ts`. A floor stands out from 3 standard errors on. That finds the 15% on the executive floor instead of 20%, and chance alone is reported about every thirteenth night. It is only a report and never turns the run red.
-- **At most five measurements at the same time** (Enrico, 2026-12-30): GitHub limits the jobs at the same time for the whole account. Two nightly runs from pull requests had made checks in the other repositories wait for minutes.
+- **At most five measurements at the same time** (Enrico, 2026-12-30): GitHub limits the jobs at the same time for the whole account. Two nightly runs from pull requests had made checks in the other repositories wait for minutes. Since then it only runs once a day, but GitHub starts it late: around noon and in the early afternoon from 2026-12-28 to 2026-12-30.
 - **Other browsers:** the same browser tests in Firefox, WebKit and WebKit in iPhone size. WebKit is the engine of Safari, but not Safari itself.
 - **Published game:** loads completely and starts a run.
 - **Failure:** the run turns red and GitHub sends an email to whoever last changed the schedule.

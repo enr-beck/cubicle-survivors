@@ -57,11 +57,12 @@ const achievements = {
   /* materials and tiers, see src/game/materials.ts and src/game/tiers.ts */
   finder: { g: 100 },
   inventory: { g: 400 },
-  sealed: { g: 300 },
+  sealed: { w: 'typewriter' },
   upgraded: { g: 100 },
   masterpiece: { g: 250 },
   armoury: { g: 500 },
   marathon: { g: 250 },
+  week: { g: 250 },
   /* skill, long-term goals and things on the side, see src/game/milestones.ts */
   noroll: { g: 75 },
   closecall: { g: 100 },
@@ -75,6 +76,7 @@ const achievements = {
   dailyregular: { g: 100 },
   ambitious: { g: 125 },
   overtime: { g: 100 },
+  yesboss: { g: 150 },
   /* high values in one run, see checkValues in src/game/milestones.ts */
   speedy: { g: 150, stat: 'v', value: 175 },
   doubled: { g: 100, stat: 'dmg', value: 200 },
@@ -259,6 +261,14 @@ const characters = {
     crit: 5,
     unlock: 'win',
   },
+  retiree: {
+    c: '#cdc6b4',
+    w: 'typewriter',
+    hp: 100,
+    v: 0.85,
+    xp: 1.25,
+    unlock: 'win',
+  },
 } satisfies Record<string, Character>;
 export const CHARACTERS: Record<keyof typeof characters, Character> = characters;
 /* Order in the HR office: roughly when their starting weapons are unlocked, floor by floor */
@@ -277,6 +287,8 @@ export const TEAM: CharacterId[] = [
   /* after the first win */
   'student',
   'projectlead',
+  /* from stress 3 on, on any floor */
+  'retiree',
   /* server room */
   'developer',
   'technician',

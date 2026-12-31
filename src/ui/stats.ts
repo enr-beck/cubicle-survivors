@@ -16,6 +16,7 @@ import {
   hitPause,
   levelHeal,
   freshFactor,
+  woundedFactor,
   rollFactor,
   mealFactor,
   pickupRange,
@@ -100,6 +101,7 @@ const stats = {
     push: { factor: pushFactor, shop: 'elbows' },
     bossDmg: { factor: bossFactor, shop: 'rhetoric', extra: 'priority' },
     fresh: { factor: freshFactor },
+    wounded: { factor: woundedFactor },
     pierce: { base: 0, value: () => fromGear('pierce') },
     blasterShots: { base: 0, value: () => extraShots('blaster') },
     shots: { base: 0, value: () => extraShots('stapler') },
@@ -132,6 +134,14 @@ export function valueOf(field: StatField) {
   return factor ? rounded(factor() * 100, digits) : rounded(value!());
 }
 const difference = (field: StatField) => rounded(valueOf(field) - baseOf(field));
+
+/* What a small bonus has added up to, by the value it changes */
+export const extraEffect = (k: ExtraId) =>
+  Object.fromEntries(
+    Object.entries(ALL)
+      .filter(([, o]) => o.extra === k)
+      .map(([field, o]) => [field, rounded(o.extraEffect?.() ?? extra(k))]),
+  );
 
 /* Sum of character, shop, gear and small bonuses, compared with the office clerk on the first day */
 export const currentBonuses = () => [

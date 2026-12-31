@@ -1,6 +1,20 @@
 /* Finding, hitting and spawning enemies. */
 import { CLOSING } from './points.js';
-import { floor, rnd, max, random, TAU, PI, sin, cos, atan2, abs, pick, min } from '../util.ts';
+import {
+  floor,
+  rnd,
+  max,
+  random,
+  TAU,
+  PI,
+  sin,
+  cos,
+  atan2,
+  abs,
+  hypot,
+  pick,
+  min,
+} from '../util.ts';
 import { field } from '../canvas.ts';
 import {
   FOE,
@@ -13,9 +27,10 @@ import {
   CONSULTANCY,
   AUDIT,
 } from '../data/foes.ts';
+import { ABILITIES } from '../data/abilities.ts';
 import { ACHIEVEMENTS } from '../data/career.ts';
-import { MARATHON, PLACES, TRAINING } from '../data/days.ts';
-import { STATUS, WEAK_POINT, WEAP } from '../data/weapons.ts';
+import { MARATHON, PLACES, TRAINING, WEEK } from '../data/days.ts';
+import { STATUS, WEAK_POINT, WEAP, WOUNDED } from '../data/weapons.ts';
 import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.ts';
 import {
@@ -27,15 +42,19 @@ import {
   armorFactor,
   bossFactor,
   freshFactor,
+  woundedFactor,
   pushFactor,
   hitPause,
   stressFactor,
+  workTime,
+  working,
 } from '../state.ts';
 import { texts } from '../i18n.ts';
 import { say, earn } from './messages.ts';
 import { bossRole } from './schedule.ts';
 import { baseHealth, recordDefeat } from './defeated.ts';
 import { finalBossDefeated } from './milestones.ts';
+import { quip } from './quips.ts';
 import { flare, shatter, SLOW } from './debris.ts';
 import { finish } from '../ui/result.ts';
 import type { Foe, FoeId, WeaponId } from '../types.ts';
@@ -128,7 +147,7 @@ export function spawn(k: FoeId, x?: number, y?: number, by: Foe | null = null) {
   if (tooMany(k)) k = localFoe('note');
   const f = FOE[k],
     role = roleOf(k),
-    m = game.T / 60;
+    m = workTime() / 60;
   game.lastSpawn[role] = game.T;
   const intro = (texts.foeIntros as Partial<Record<FoeId, string>>)[k];
   if (intro && !game.seen[k]) {
@@ -136,7 +155,7 @@ export function spawn(k: FoeId, x?: number, y?: number, by: Foe | null = null) {
     say(intro);
   }
   if (x === undefined) [x, y] = rim();
-  /* The marathon has no overtime, its bosses keep their full thousands */
+  /* The marathon has no overtime. Its bosses and those of the work week keep their full thousands. */
   const late = game.marathon ? 0 : max(0, m - 8);
   const hp =
     game.day.hp *
@@ -144,7 +163,9 @@ export function spawn(k: FoeId, x?: number, y?: number, by: Foe | null = null) {
     (by ? COPY.hp : 1) *
     baseHealth(k, game.place) *
     (f.boss
-      ? (game.marathon ? MARATHON.hp : 1) * (1 + late * 0.4)
+      ? game.week
+        ? WEEK.days[game.week.day]!.hp
+        : (game.marathon ? MARATHON.hp : 1) * (1 + late * 0.4)
       : stressFactor('hp') * (1 + m * 0.2 + m * m * 0.052 + late * late * 0.7));
   const e: Foe = {
     k,
@@ -190,6 +211,7 @@ export function enterBoss(k: FoeId) {
   sfx('boss');
   game.shake = 8;
   flare('boss', game.boss.x, game.boss.y, 2.6);
+  quip('boss');
   game.slowT = SLOW.last;
 }
 
@@ -234,9 +256,11 @@ export function hit(e: Foe, d: number, src: string, kx = 0, ky = 0) {
   d *= mulD();
   if (e.f.boss && WEAP[src as WeaponId]) d *= bossFactor();
   if (e.hp >= e.mh && WEAP[src as WeaponId]) d *= freshFactor();
+  if (e.hp < e.mh * WOUNDED && WEAP[src as WeaponId]) d *= woundedFactor();
   /* The board protects every member who does not have the floor */
   if (e.guarded) d *= BOARD.guard;
   if ((e.tired || 0) > 0) d *= DOG.tired.dm;
+  if (e === game.priority) d *= ABILITIES.projectlead.mark;
   const weak = weakTo(e, src);
   if (weak) d *= WEAK_POINT;
   const cr = random() * 100 < critChance() + ((e.marked || 0) > 0 ? STATUS.marked.crit! : 0);
@@ -302,6 +326,14 @@ const disband = (e: Foe) => {
     shatter(o, 8, ['#fff', '#ffd94a', '#5b8fb0']);
   }
 };
+
+/* Cash audit of the accountant: enemies near the player bring more experience */
+function audit(e: Foe) {
+  const { reach, xp } = ABILITIES.accountant;
+  if (!working('accountant') || hypot(e.x - game.p.x, e.y - game.p.y) > reach) return 1;
+  txt(e.x, e.y - e.r - 26, '×' + xp, '#7ef08a', 20);
+  return xp;
+}
 
 /* With stress a second boss may still be around, the display then shows that one */
 const otherBoss = () => game.foes.find((o) => o.f.boss && !o.f.part && !o.dead) || null;
@@ -416,6 +448,8 @@ function die(e: Foe) {
     if (game.swap?.by === e) game.swap = null;
     const wins = role === 'manager' && !game.won && !game.marathon;
     if (role === 'manager') finalBossDefeated(e, wins);
+    /* another one from a stress level may be left */
+    if (!wins && !game.boss) quip('beaten');
     if (wins) {
       game.won = true;
       game.winT = 1.1;
@@ -424,7 +458,7 @@ function die(e: Foe) {
   } else if (!e.by) {
     if (e.elite && !game.won) game.fallen.push({ role: 'elite', x: e.x, y: e.y });
     /* In the marathon only bosses bring experience, otherwise you could farm their helpers */
-    if (!game.marathon) gem(e.x, e.y, e.f.xp);
+    if (!game.marathon) gem(e.x, e.y, e.f.xp * audit(e));
     const r = random();
     if (r < 0.011) game.gems.push({ x: e.x + 12, y: e.y, k: 'bread', t: 0, go: 0 });
     else if (r < 0.0145) game.gems.push({ x: e.x + 12, y: e.y, k: 'magnet', t: 0, go: 0 });
@@ -432,8 +466,9 @@ function die(e: Foe) {
 }
 
 export function hurt(d: number) {
-  if (game.p.inv > 0 || (game.won && game.state !== 'play')) return;
+  if (game.p.inv > 0 || working('hero') || (game.won && game.state !== 'play')) return;
   if (game.marathon) d *= 1 + MARATHON.rise * game.marathon.beaten;
+  if (game.week) d *= WEEK.days[game.week.day]!.dm;
   d *=
     armorFactor() * game.day.dm * PLACES[game.place].dm * stressFactor('dm') * (demand('dm') ?? 1);
   game.p.hp -= d;

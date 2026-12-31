@@ -1,18 +1,20 @@
 /* Selection when levelling up. */
 import { max, random, seededRandom, $, min } from '../util.ts';
 import { icon } from '../graphics/sprites.ts';
-import { WEAP, PASS, EXTRAS, EI } from '../data/weapons.ts';
+import { WEAP, PASS, EXTRAS } from '../data/weapons.ts';
 import { formatNumber, texts } from '../i18n.ts';
 import { isUnlocked } from '../save.ts';
 import { sfx } from '../sound.ts';
 import { pl, extra, game, mealFactor, weaponLimit, gearSlots } from '../state.ts';
 import { rolledJustNow } from '../game/roll.ts';
 import { promote } from '../game/debris.ts';
+import { quip } from '../game/quips.ts';
 import { say, earn } from '../game/messages.ts';
 import { checkValues, recordPromotion } from '../game/milestones.ts';
 import { unlockCharacters } from '../game/unlocks.ts';
 import { promotionHint, slots } from './equipment.ts';
 import { weaponTint } from '../game/looks.ts';
+import { weaponDrawing } from '../game/variants.ts';
 import { weaponName } from './weapon-stats.ts';
 import { statusHints, traitList, weaponChanges } from './traits.ts';
 import { show } from './screens.ts';
@@ -192,8 +194,8 @@ function paint() {
       } else {
         const k = o.k as WeaponId;
         n = weaponName(k, !!o.evo);
-        tint = weaponTint(k);
-        ic = o.evo ? EI[k] || w!.i : w!.i;
+        tint = weaponTint(k, !!o.evo);
+        ic = weaponDrawing(k, !!o.evo);
         /* New and promoted with a description, in between the values that change are enough */
         if (!level) {
           d = texts.weapons[k].text;
@@ -268,6 +270,7 @@ export function choose(i: number) {
     const k = o.k as WeaponId;
     game.shake = 10;
     promote(k);
+    quip('promoted');
     say(texts.messages.evolved(texts.weapons[k].name, texts.weapons[k].evolved));
     earn('promoted');
     recordPromotion(k);

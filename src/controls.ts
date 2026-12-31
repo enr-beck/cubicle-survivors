@@ -4,6 +4,7 @@ import { cv } from './canvas.ts';
 import { audio } from './sound.ts';
 import { game, outsideRun } from './state.ts';
 import { roll, rolledJustNow } from './game/roll.ts';
+import { useAbility } from './game/ability.ts';
 import { reset } from './game/run.ts';
 import { show } from './ui/screens.ts';
 import { choose, cancelVeto } from './ui/offers.ts';
@@ -16,6 +17,7 @@ import { closePacking } from './ui/packing.ts';
 import { closeSettings, toggleSound } from './ui/settings.ts';
 import { closeTransfer } from './ui/transfer.ts';
 import { keys } from './input.ts';
+import type { Screen } from './types.ts';
 
 export const toggle = () => {
   if (game.state === 'play') {
@@ -34,6 +36,12 @@ export const back = () => {
   else if (outsideRun()) show('title');
   else toggle();
 };
+/* Where the arrow keys go from one choice to the next */
+const CHOICES: Partial<Record<Screen, string>> = {
+  level: 'cards',
+  call: 'answers',
+  evening: 'nextFloors',
+};
 /* Space bar still held down from the dodge roll */
 let rollKey = false;
 addEventListener('keydown', (e) => {
@@ -45,7 +53,7 @@ addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (/^Arrow|Space/.test(e.code) && game.state === 'play') e.preventDefault();
   if (e.repeat) {
-    if (game.state === 'level' || game.state === 'call') e.preventDefault();
+    if (['level', 'call', 'evening'].includes(game.state)) e.preventDefault();
     return;
   }
   if (game.state === 'credits') {
@@ -62,24 +70,24 @@ addEventListener('keydown', (e) => {
     rollKey = true;
     roll();
   }
+  if (e.code === 'KeyE') useAbility();
   /* Otherwise hasty pressing after a defeat would start the next day right away */
   if (e.code === 'Space' && game.state === 'end' && rolledJustNow()) e.preventDefault();
   if (e.code === 'Escape') back();
   if (e.code === 'KeyP') toggle();
   if (e.code === 'KeyM') toggleSound();
-  if (game.state === 'level' || game.state === 'call') {
-    const calling = game.state === 'call',
-      n = +e.key;
-    if (calling && (n === 1 || n === 2)) reply(n === 1);
-    else if (!calling && n > 0 && n < 5) choose(n - 1);
+  const list = CHOICES[game.state];
+  if (list) {
+    const n = +e.key;
+    if (game.state === 'call' && (n === 1 || n === 2)) reply(n === 1);
+    else if (game.state === 'level' && n > 0 && n < 5) choose(n - 1);
+    else if (game.state === 'evening' && n > 0) $(list).querySelectorAll('button')[n - 1]?.click();
     const s = { ArrowLeft: -1, ArrowUp: -1, KeyA: -1, ArrowRight: 1, ArrowDown: 1, KeyD: 1 }[
       e.code
     ];
     if (s) {
       e.preventDefault();
-      const b = ([...$(calling ? 'answers' : 'cards').children] as HTMLButtonElement[]).filter(
-          (o) => !o.disabled,
-        ),
+      const b = ([...$(list).children] as HTMLButtonElement[]).filter((o) => !o.disabled),
         i = b.indexOf(document.activeElement as HTMLButtonElement);
       b[(i + s + b.length) % b.length]!.focus();
     }
@@ -96,6 +104,10 @@ addEventListener('keyup', (e) => {
 addEventListener('blur', () => {
   for (const k in keys) keys[k] = false;
   game.stick = null;
+});
+/* No browser menu on right click or long press, except where text is pasted or copied */
+addEventListener('contextmenu', (e) => {
+  if (!(e.target as Partial<Element>).closest?.('input, textarea, #imprint p')) e.preventDefault();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.state === 'play' && !game.bot) toggle();
@@ -132,13 +144,14 @@ $('start').onclick = $('start2').onclick = () => {
 };
 $('again').onclick = () => {
   audio();
-  reset(game.dailyRun, !!game.marathon);
+  reset(game.dailyRun, game.marathon ? 'marathon' : game.week ? 'week' : undefined);
 };
 $('resume').onclick = () => show('play');
 $('quit').onclick = () => finish(false);
 $('pau').onclick = toggle;
 /* Already on touch, a second finger does not trigger a click while walking */
 $('roll').addEventListener('pointerdown', roll);
+$('ability').addEventListener('pointerdown', useAbility);
 $('snd').onclick = (e) => {
   toggleSound();
   (e.currentTarget as HTMLElement).blur();

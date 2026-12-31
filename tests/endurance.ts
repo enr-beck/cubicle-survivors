@@ -1,5 +1,5 @@
 /* Lets the bot play everything once and looks for errors: every character on every floor at every stress level,
-   and the boss marathon with every character. Workday, upgrades, variant, tier, target, language and play style are
+   and the boss marathon and the work week with every character. Workday, upgrades, variant, tier, target, language and play style are
    drawn at random. For the nightly run, see .github/workflows/nightly.yml.
    node tests/endurance.ts [--seed 2026-12-27] [--rounds 40] [--only carpark/hero/5] [--part 1/3]
    --seed decides everything that is random, by default it is today's date.
@@ -18,7 +18,7 @@ import { GOALS, STAKES } from '../src/data/goals.ts';
 import { TIERS } from '../src/data/materials.ts';
 import { VARIANTS } from '../src/data/weapons.ts';
 import type { Language } from '../src/i18n.ts';
-import type { CharacterId, PlaceId, WeaponId } from '../src/types.ts';
+import type { CharacterId, Mode, PlaceId, WeaponId } from '../src/types.ts';
 
 type Options = ReturnType<typeof parseOptions>;
 /* What the process of a run reports */
@@ -42,13 +42,14 @@ const PATIENCE = 300;
 /* The picture is drawn every so many steps, there are 30 per second of play */
 const DRAW = 90;
 
+const MODES: Mode[] = ['marathon', 'week'];
 const ALL = [
   ...Object.keys(PLACES).flatMap((place) =>
     Object.keys(CHARACTERS).flatMap((character) =>
       Array.from({ length: STRESS.length + 1 }, (_, stress) => `${place}/${character}/${stress}`),
     ),
   ),
-  ...Object.keys(CHARACTERS).map((character) => `marathon/${character}`),
+  ...MODES.flatMap((mode) => Object.keys(CHARACTERS).map((character) => `${mode}/${character}`)),
 ];
 
 /* Path of the first number that is not finite, or null */
@@ -96,24 +97,20 @@ function checkTexts(...ids: string[]) {
 /* What applies in a run, drawn with the randomness of this run */
 function draw(name: string, languages: Language[]) {
   const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!,
-    [place, character, stress = 0] = name.split('/') as [
-      PlaceId | 'marathon',
-      CharacterId,
-      string?,
-    ],
-    marathon = place === 'marathon',
+    [place, character, stress = 0] = name.split('/') as [PlaceId | Mode, CharacterId, string?],
+    mode = MODES.find((k) => k === place),
     weapon: WeaponId = CHARACTERS[character].w,
     shop = pick(['none', 'some', 'some', 'all'] as const);
   return {
-    marathon,
+    mode,
     language: pick(languages),
     smart: Math.random() < 0.75,
     save: {
       character,
-      place: marathon ? 'office' : place,
+      place: mode ? 'office' : (place as PlaceId),
       day: Math.floor(Math.random() * DAY_TYPES.length),
       stress: +stress,
-      maxStress: marathon ? {} : { [place]: +stress },
+      maxStress: mode ? {} : { [place]: +stress },
       alternate: Object.fromEntries(
         Object.values(PLACES[place as PlaceId]?.alternates || {}).map((k) => [
           k,
@@ -133,8 +130,13 @@ function draw(name: string, languages: Language[]) {
       },
       tiers: { [weapon]: Math.floor(Math.random() * (TIERS.length + 1)) },
       goal: pick([null, ...Object.keys(GOALS).map((k) => ({ k, stake: pick(STAKES) }))]),
-      achievements:
-        Math.random() < 0.75 ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : [],
+      achievements: [
+        ...(Math.random() < 0.75 ? Object.keys(ACHIEVEMENTS).filter((k) => ACHIEVEMENTS[k].w) : []),
+        /* the week goes through all floors */
+        ...(mode === 'week'
+          ? Object.values(PLACES).flatMap((o) => (o.requires ? [o.requires] : []))
+          : []),
+      ],
     },
   };
 }
@@ -146,20 +148,29 @@ async function playRun({ seed, only: name }: Options) {
   const test = await load();
   await import('./bot.ts');
   const { LANGUAGES, setLanguage } = await import('../src/i18n.ts');
-  const { marathon, language, smart, save } = draw(name, Object.keys(LANGUAGES));
+  const { mode, language, smart, save } = draw(name, Object.keys(LANGUAGES));
   let second = 0;
   const report = (o: Omit<Result, 'name'>) => process.stdout.write(JSON.stringify({ name, ...o }));
   try {
     setLanguage(language);
     Object.assign(test.S, structuredClone(save));
-    const result = playDay(smart, LONGEST, marathon, (step) => {
-      second = test.s.T;
-      if (test.s.state === 'level') checkTexts('cards');
-      if (test.s.state === 'call') checkTexts('callName', 'callQuote', 'callTask', 'callReward');
-      if (step % DRAW) return;
-      checkNumbers();
-      test.draw();
-    });
+    const result = playDay(
+      smart,
+      LONGEST,
+      mode,
+      (step) => {
+        second = test.s.T;
+        if (test.s.state === 'level') checkTexts('cards');
+        if (test.s.state === 'evening')
+          checkTexts('eveningTitle', 'eveningText', 'calendar', 'nextFloors');
+        if (test.s.state === 'call') checkTexts('callName', 'callQuote', 'callTask', 'callReward');
+        if (step % DRAW) return;
+        checkNumbers();
+        test.draw();
+      },
+      'mixed',
+      true,
+    );
     checkNumbers();
     checkTexts('eh', 'ep', 'es', 'bars');
     if (!result.ended) throw new Error(`The run does not end, stopped at ${result.seconds} s`);

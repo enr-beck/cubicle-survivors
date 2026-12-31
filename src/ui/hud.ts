@@ -1,13 +1,17 @@
 /* Displays during the game. */
 import { $, max, min, clamp, clock, duration } from '../util.ts';
 import { texts } from '../i18n.ts';
+import { WEEK } from '../data/days.ts';
 import { GOALS } from '../data/goals.ts';
-import { demand, game } from '../state.ts';
+import { clockTime, dayTime, demand, game } from '../state.ts';
+import { abilityOf } from '../data/abilities.ts';
 import { rollPause } from '../game/roll.ts';
 import { rollingChair } from '../game/looks.ts';
+import { dayIsOver } from '../game/week.ts';
 import { MARATHON_BOSSES, daySection } from '../game/schedule.ts';
 import { S, highestStress } from '../save.ts';
 import { bossPortrait, eventSign, icon, portrait } from '../graphics/sprites.ts';
+import { setDisplays } from '../graphics/arrows.ts';
 import { showEntrance } from './entrance.ts';
 import type { Foe } from '../types.ts';
 
@@ -31,6 +35,27 @@ function lineup() {
   const marks = MARATHON_BOSSES.map(({ k }, i) => {
     const status = i < beaten ? 'done' : i === beaten && game.boss ? 'fighting' : '';
     return `<div class="${status}" style="left:${((i + 0.5) / n) * 100}%"><span><img src="${icon(k)}" alt="" /></span></div>`;
+  });
+  set('m', marks.join(''), (v) => ($('marks').innerHTML = v));
+}
+
+/* In the work week every fifth is a day with its boss at the end. Nobody knows yet who comes on the later ones. */
+function week() {
+  const { day, bosses, arrived } = game.week!,
+    { days } = WEEK,
+    over = dayIsOver(),
+    percent = (n: number) => (n / days.length) * 100;
+  set(
+    'p',
+    percent(day + min(1, dayTime() / WEEK.length)).toFixed(1),
+    (v) => (($('track').firstElementChild as HTMLElement).style.width = v + '%'),
+  );
+  const marks = days.map((_, i) => {
+    const k = bosses[i],
+      status = i < day || (i === day && over) ? 'done' : i === day && arrived ? 'fighting' : '';
+    return `<div class="${status}" style="left:${percent(i + 1)}%"><span>${
+      k ? `<img src="${icon(k)}" alt="" />` : '?'
+    }</span><b>${texts.week.short[i]}</b></div>`;
   });
   set('m', marks.join(''), (v) => ($('marks').innerHTML = v));
 }
@@ -71,6 +96,16 @@ function rollButton() {
   });
 }
 
+/* Button for the special ability. Without a touch screen it shows the key and how far it has recharged. */
+function abilityButton() {
+  const o = abilityOf(game.p.k),
+    box = $('ability');
+  set('ai', o.i, (v) => (box.querySelector('img')!.src = icon(v)));
+  const { wait, left } = game.p.ability;
+  set('au', Math.ceil((wait / o.every) * 100), (v) => box.style.setProperty('--left', v + '%'));
+  set('ac', left > 0 ? 'active' : wait > 0 ? 'loading' : '', (v) => (box.className = v));
+}
+
 /* Share of health left, for the board and the two consultants of all members together */
 const bossHealth = (e: Foe) => {
   const all = (e.board || e.firm)?.members || [e],
@@ -107,12 +142,30 @@ function sign(title: string) {
     : eventSign(game.request ? 'call' : game.ev ? game.ev.k : 'cake');
 }
 
+/* Displays that arrows at the edge of the picture must not get behind. Hidden ones have no width. */
+const measureDisplays = () =>
+  setDisplays(
+    [
+      ...document.querySelectorAll(
+        '#badge, #clock, #progress, #btns, #msg.on, #boss, #entrance.on, #slots, #hud > button',
+      ),
+    ]
+      .map((o) => o.getBoundingClientRect())
+      .filter((b) => b.width),
+  );
+
 export function hud() {
   showEntrance();
   rollButton();
-  set('c', game.marathon ? duration(game.T) : clock(game.T), (v) => ($('clock').textContent = v));
+  abilityButton();
+  set(
+    'c',
+    game.marathon ? duration(game.T) : clock(clockTime()),
+    (v) => ($('clock').textContent = v),
+  );
   set('n', !!game.marathon, (v) => ($('progress').className = v ? 'lineup' : ''));
   if (game.marathon) lineup();
+  else if (game.week) week();
   else progress();
   set('h', Math.ceil(game.p.hp) + ' / ' + game.p.mh, (v) => {
     $('hp').lastChild!.textContent = v;
@@ -163,4 +216,6 @@ export function hud() {
         0,
         100,
       ) + '%';
+  /* last, so that the browser works out the layout only once */
+  measureDisplays();
 }

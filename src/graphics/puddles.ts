@@ -17,6 +17,9 @@ const LOOKS: Record<string, Look> = {
   soup2: ['rgba(251,246,233,.75)', '#4f6420', ['#7f9d33', '#95b641', '#b2cd5c'], vegetables],
   water: ['rgba(251,246,233,.75)', '#2f6f8f', ['#62aecb', '#8dcde3', '#c3ebf5'], bubbles],
   coffee: [null, '#3a1e10', ['#4a2815', '#643820', '#7d4a2b'], crema],
+  /* of the variants from the workshop */
+  ristretto: [null, '#160804', ['#1f0c06', '#34160b', '#6b2c12'], hotCrema],
+  filter: [null, '#6b4220', ['#86552a', '#a8733c', '#c9965a'], bubbles],
   gold: [null, '#7a4a08', ['#d08a14', '#efb024', '#ffd552'], crema],
 };
 
@@ -107,6 +110,26 @@ function crema(c: Ctx, r: () => number) {
   for (const [i, [x, y]] of spread(r, 16, 0.88).entries()) {
     c.fillStyle = 'rgba(222,170,116,.4)';
     ellipse(c, x, y, 2.5 + (i % 4), 2 + (i % 4) * 0.8);
+    c.fill();
+  }
+}
+
+/* Thick reddish crema along the edge, with a few glowing bubbles */
+function hotCrema(c: Ctx, r: () => number) {
+  c.lineCap = 'round';
+  for (const [k, w, col] of [
+    [0.86, 20, 'rgba(214,122,48,.6)'],
+    [0.8, 8, 'rgba(255,190,110,.55)'],
+    [0.42, 7, 'rgba(214,122,48,.4)'],
+  ] as const) {
+    c.strokeStyle = col;
+    c.lineWidth = w;
+    ellipse(c, 0, 0, RX * k, RY * k, 0, k * 5, k * 5 + 4.6);
+    c.stroke();
+  }
+  for (const [i, [x, y]] of spread(r, 12, 0.62).entries()) {
+    c.fillStyle = i % 3 ? 'rgba(224,138,60,.6)' : 'rgba(255,214,120,.8)';
+    ellipse(c, x, y, 4 + (i % 3) * 2, 3 + (i % 3) * 1.5);
     c.fill();
   }
 }

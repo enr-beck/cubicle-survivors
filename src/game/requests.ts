@@ -11,10 +11,10 @@ import { requestPay } from './request-texts.ts';
 import type { RequestId } from '../types.ts';
 
 /* When the phone rings today and what the boss will want, never the same twice. All of it is drawn at the start,
-   so in the daily shift it is the same for everyone. */
-export function planCalls(random: () => number) {
+   so in the daily shift it is the same for everyone. calls: when, the work week has times of its own */
+export function planCalls(random: () => number, calls = CALLS) {
   const open = Object.keys(REQUESTS);
-  return CALLS.map(({ from, to, last }) => ({
+  return calls.map(({ from, to, last }) => ({
     k: open.splice(Math.floor(random() * open.length), 1)[0]!,
     t: from + random() * (to - from),
     last,
@@ -30,6 +30,7 @@ export function answerRequest(yes: boolean) {
     say(texts.requests.refused);
     return;
   }
+  game.accepted++;
   const { t, elite } = REQUESTS[q.k];
   Object.assign(q, { status: 'running', t, n: t, hits: game.p.hits });
   if (elite) q.foe = spawnElite();

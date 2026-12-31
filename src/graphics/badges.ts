@@ -772,32 +772,6 @@ export const BADGES: Partial<Record<AchievementId, Paint>> = {
       );
     }
   },
-  /* Letter with a golden seal */
-  sealed: (c) => {
-    box(c, -21, -52, 34, 46, 3, '#fff');
-    for (const y of [-43, -35, -27])
-      line(
-        c,
-        [
-          [-14, y],
-          [6, y],
-        ],
-        3,
-      );
-    poly(
-      c,
-      [
-        [5, -14],
-        [2, 0],
-        [10, -4],
-        [18, 0],
-        [15, -14],
-      ],
-      '#dc3a35',
-    );
-    dot(c, 10, -18, 12, '#ffd94a', true);
-    dot(c, 10, -18, 5.5, '#e0a92e');
-  },
   /* Arrow pointing up */
   upgraded: (c) => {
     poly(
@@ -869,6 +843,17 @@ export const BADGES: Partial<Record<AchievementId, Paint>> = {
       ],
       '#ffd94a',
     );
+  },
+  /* Calendar with five days ticked off and a star for the weekend */
+  week: (c) => {
+    box(c, -25, -46, 50, 40, 4, '#fff');
+    box(c, -25, -46, 50, 11, 4, '#d93833');
+    for (let i = 0; i < 5; i++) {
+      const x = -20 + (i % 3) * 15,
+        y = -31 + Math.floor(i / 3) * 12;
+      box(c, x, y, 10, 9, 1.5, '#8ccf8a');
+    }
+    star(c, 15, -14, 8);
   },
   /* Office chair that must not roll */
   noroll: (c) => {
@@ -1157,6 +1142,14 @@ export const BADGES: Partial<Record<AchievementId, Paint>> = {
       3.4,
     );
     curl(c, '#ffd94a', 'M20-56Q9-54 11-44Q14-34 25-38Q17-41 16-47Q16-52 20-56Z');
+  },
+  /* Receiver of the boss's phone with three ticks, one per call */
+  yesboss: (c) => {
+    curl(c, '#c8322e', 'M-24-31Q-24-50 0-50Q24-50 24-31L22-26H11L9-34Q0-38-9-34L-11-26H-22Z');
+    for (const s of [-1, 0, 1]) {
+      dot(c, s * 16, -12, 8, '#5fb573', true);
+      trace(c, `M${s * 16 - 4}-12l3 3 5-6`, '#fff', 2.6);
+    }
   },
   /* Running shoe with speed lines */
   speedy: (c) => {

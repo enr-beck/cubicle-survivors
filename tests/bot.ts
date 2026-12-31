@@ -4,7 +4,9 @@
 /* Only types: scripts/website.ts runs this file in the page as a plain script */
 import type { TestAccess } from '../src/main.ts';
 import type {
+  Mode,
   Foe,
+  CharacterId,
   GearId,
   GoalId,
   Player,
@@ -30,7 +32,9 @@ export interface Played {
   won: boolean;
   seconds: number;
   goal: string | undefined;
+  /* bosses in the marathon, days in the work week */
   beaten: number | undefined;
+  health: number;
   level: number;
   weapons: Player['w'];
   damage: State['dealt'];
@@ -45,9 +49,10 @@ declare global {
   var playDay: (
     smart: boolean,
     untilSecond?: number,
-    marathon?: boolean,
+    mode?: Mode,
     watch?: ((step: number) => void) | null,
     requests?: Requests,
+    abilities?: boolean,
   ) => Played;
 }
 
@@ -73,6 +78,7 @@ declare global {
     bell: 'badge',
     syringe: 'firstaid',
     flashlight: 'camera',
+    typewriter: 'correction',
   };
 
   /* Avoids enemies and projectiles and otherwise walks to the nearest experience.
@@ -229,7 +235,7 @@ declare global {
         }));
       }),
     );
-  function steering(caution: number) {
+  function steering(caution: number, abilities = false) {
     let memory: { x: number; y: number; t: number; until: number; angle: number } | null = null,
       dangerSince: number | null = null,
       swappedAt: number | null = null;
@@ -384,12 +390,40 @@ declare global {
       }
       return [Math.cos(best!), Math.sin(best!)];
     };
+    /* Uses the special ability of the character. Like a human, only when it helps. */
+    const special = () => {
+      const { p, foes, past, gems, bad } = test.s;
+      if (!test.useAbility || p.ability.wait > 0) return;
+      const count = (fits: (e: Foe) => boolean) => foes.filter((e) => !e.f.boss && fits(e)).length,
+        close = (r: number) => count((e) => Math.hypot(e.x - p.x, e.y - p.y) < r),
+        crowd = () => close(200) >= 10,
+        /* only those that do not suit everyone */
+        moments: Partial<Record<CharacterId, () => boolean>> = {
+          developer: () => past.length > 0 && past[0]!.hp - p.hp > p.mh * 0.3,
+          hero: () => close(70) >= 4 || (p.hp < p.mh * 0.4 && close(120) >= 2),
+          intern: () => gems.filter((q) => q.v && !q.go).length >= 25,
+          it: () => bad.length >= 12 || crowd(),
+          apprentice: () => close(80) >= 4,
+          projectlead: () => foes.some((e) => e.f.boss) || crowd(),
+          /* enough of them in the way it walks */
+          designer: () =>
+            count((e) => {
+              const x = e.x - p.x,
+                y = e.y - p.y,
+                along = x * p.dx + y * p.dy;
+              return along > 0 && along < 460 && Math.abs(y * p.dx - x * p.dy) < 62;
+            }) >= 8,
+          doctor: () => p.hp < p.mh * 0.6,
+        };
+      if ((moments[p.k] || crowd)()) test.useAbility();
+    };
     /* When the hacker swaps the controls, the bot, like a human, needs a moment to adapt. */
     const bot = (): Direction => {
       const { swap, T } = test.s,
         away = dodge(),
         [x, y] = away || walk();
       if (away) test.roll();
+      if (abilities) special();
       if (!(swap && swap.warn <= 0)) swappedAt = null;
       else swappedAt ??= T;
       return swappedAt !== null && T - swappedAt > 0.6 ? [-x, -y] : [x, y];
@@ -440,18 +474,20 @@ declare global {
 
   /* Plays one workday with 30 steps per second of play.
      smart: chooses upgrades with a plan, otherwise at random. Whatever is in test.S (character, day, place, shop) applies.
-     marathon: only bosses, see src/game/marathon.ts
+     mode: the boss marathon or the work week instead, where it takes any of the floors it is offered
      watch: called before every step, for tests/endurance.ts
+     abilities: whether it uses the special ability of the character
      requests: what it says when the boss calls, or the only request there is, which it then accepts */
   globalThis.playDay = (
     smart,
     untilSecond = 800,
-    marathon = false,
+    mode = undefined,
     watch = null,
     requests = 'mixed',
+    abilities = false,
   ) => {
-    test.bot(steering(1.6));
-    test.reset(null, marathon);
+    test.bot(steering(1.6, abilities));
+    test.reset(null, mode);
     const events: string[] = [],
       requested: Played['requested'] = [];
     let request: State['request'] = null;
@@ -472,6 +508,10 @@ declare global {
           best = Math.max(...scores);
         if (best < 0) test.decline();
         else test.choose(scores.indexOf(best));
+        continue;
+      }
+      if (s.state === 'evening') {
+        test.chooseFloor(test.floors[Math.floor(Math.random() * test.floors.length)]!);
         continue;
       }
       if (s.state === 'call') {
@@ -508,7 +548,8 @@ declare global {
       won: s.won ?? document.getElementById('eh')!.textContent.includes('Endlich'),
       seconds: Math.round(s.T),
       goal: s.goal?.status,
-      beaten: s.marathon?.beaten,
+      beaten: s.week ? s.week.day + +s.won : s.marathon?.beaten,
+      health: s.p.hp,
       level: s.p.lv,
       weapons: { ...s.p.w },
       damage: { ...s.dealt },

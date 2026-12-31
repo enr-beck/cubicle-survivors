@@ -289,6 +289,22 @@ const weapons = {
       [2, 48, 0.3, 280, 100],
     ],
   },
+  /* cd: seconds between two letters of the same machine, reach: radius of the carriage at the end of a line.
+     The super weapon leaves a strip of paper, see TYPE. */
+  typewriter: {
+    i: 'typewriter',
+    mate: 'correction',
+    requires: 'sealed',
+    fields: ['count', 'dmg', 'cd', 'pierce', 'reach'],
+    s: [
+      [1, 13, 0.42, 0, 85],
+      [1, 17, 0.4, 0, 90],
+      [1, 22, 0.36, 1, 96],
+      [2, 22, 0.36, 1, 102],
+      [2, 28, 0.32, 1, 110],
+      [2, 34, 0.13, 2, 140],
+    ],
+  },
 } satisfies Record<string, Weapon>;
 export const WEAP: Record<keyof typeof weapons, Weapon> = weapons;
 export const EI: Partial<Record<WeaponId, string>> = {
@@ -305,6 +321,7 @@ export const EI: Partial<Record<WeaponId, string>> = {
   bell: 'gong',
   syringe: 'jetinjector',
   flashlight: 'floodlight',
+  typewriter: 'teleprinter',
 };
 /* Flight of the briefcase: out seconds to the turning point, on the way back it gets faster by pull per second, at most speed.
    drag: share of its speed at which the wheeled suitcase drags enemies along. */
@@ -353,6 +370,32 @@ export const SYRINGE = { range: 480, speed: 520, r: 9, splash: 62, share: 0.5, s
 /* Flashlight: turn: how fast it follows the way you walk, in radians per second, push: knockback of a hit.
    Everyone it hits is dazzled, see STATUS. */
 export const LIGHT = { turn: 9, push: 25 };
+/* Typewriter: range around it in which it looks for enemies, speed, flight in seconds and radius of a letter.
+   line: letters until the carriage returns with carriage times the damage of a letter and push as knockback, tape: the
+   same for the teleprinter. set: seconds until it is ready after being put down, apart: distance from the player with
+   several of them. The player takes it along from lost pixels away on, from near on if there is nobody left to hit.
+   Strip of paper: pieces of this length in a spiral that starts at inner pixels and winds outwards by wind per letter.
+   It lies for lies seconds, wide: half its width, limit: at most this many pieces. */
+export const TYPE = {
+  range: 360,
+  speed: 520,
+  flight: 0.85,
+  r: 9,
+  line: 14,
+  carriage: 2.5,
+  push: 260,
+  tape: 40,
+  set: 0.3,
+  apart: 48,
+  lost: 380,
+  near: 130,
+  piece: 22,
+  inner: 30,
+  wind: 2.4,
+  lies: 4,
+  wide: 9,
+  limit: 160,
+};
 /* Status effects: by causes the status for last seconds, weapons then deal WEAK_POINT times the damage.
    Bosses take the extra damage too, but apart from burning and critical hits the status does nothing to them.
    burn: share of the puddle's damage that keeps burning, a hit every so many seconds.
@@ -368,7 +411,7 @@ const statuses = {
   dazzled: { by: 'flashlight', weapons: ['mugs'], last: 0.6, slow: 0.55 },
   wet: { by: 'mop', weapons: ['fan'], last: 2.5, slide: 2 },
   stunned: { by: 'bell', weapons: ['briefcase'], last: 0.5, immune: 1 },
-  marked: { by: 'pen', weapons: ['blaster'], last: 2, crit: 15 },
+  marked: { by: 'pen', weapons: ['blaster', 'typewriter'], last: 2, crit: 15 },
   drowsy: { by: 'syringe', weapons: ['duck'], last: 3, dm: 0.7 },
 } satisfies Record<string, Status>;
 export const STATUS: Record<keyof typeof statuses, Status> = statuses;
@@ -376,7 +419,8 @@ export const STATUS: Record<keyof typeof statuses, Status> = statuses;
 export const PACKING = { max: 3, keep: 6 };
 /* Workshop: variants of the starting weapons, see src/game/variants.ts. They play differently but are meant to be
    as strong as the original. Every id exists only once.
-   c: colour of the picture. times: factors for the fields of the weapon, plus: what is added to them.
+   Each has a drawing of its own under its id in src/graphics/variant-art.ts, shot: drawing of what it shoots.
+   c: colour of the super weapon, which has only one drawing, and of beams, trails and waves. times: factors for the fields of the weapon, plus: what is added to them.
    The rest is independent of the level. size: factor for how big the weapon is drawn and how far it hits,
    spread and flight: factors for the angle and the range of the confetti, circle: confetti in all directions,
    speed: factor for how fast the chair rolls, aims: the bursts go to the nearest enemy instead of the way you walk,
@@ -384,8 +428,8 @@ export const PACKING = { max: 3, keep: 6 };
 export const VARIANT_PRICE = 300;
 const variants = {
   stapler: {
-    heavyduty: { c: '#5b8bd0', times: { dmg: 2.2, cd: 2 }, plus: { pierce: 2 }, size: 1.5 },
-    plier: { c: '#5fb573', times: { dmg: 0.58, cd: 0.6 }, size: 0.8 },
+    heavyduty: { shot: 'heavystaple', times: { dmg: 2.2, cd: 2 }, plus: { pierce: 2 }, size: 1.5 },
+    plier: { shot: 'lightstaple', times: { dmg: 0.58, cd: 0.6 }, size: 0.8 },
   },
   mugs: {
     espresso: {
@@ -402,12 +446,12 @@ const variants = {
     },
   },
   punch: {
-    singlehole: { c: '#5fb573', times: { count: 0.6, dmg: 1.5 }, spread: 0.3, flight: 1.5 },
-    confetti: { c: '#e58ac0', times: { count: 1.2, cd: 1.5 }, circle: true },
+    singlehole: { times: { count: 0.6, dmg: 1.5 }, spread: 0.3, flight: 1.5 },
+    confetti: { times: { count: 1.2, cd: 1.5 }, circle: true },
   },
   spill: {
-    ristretto: { c: '#d0584a', times: { reach: 0.8, dmg: 2.6 } },
-    filter: { c: '#d9b26a', times: { reach: 1.35, dmg: 0.65, duration: 1.2 } },
+    ristretto: { times: { reach: 0.8, dmg: 2.6 } },
+    filter: { times: { reach: 1.35, dmg: 0.65, duration: 1.2 } },
   },
   chair: {
     stool: {
@@ -436,28 +480,33 @@ const variants = {
     hairtie: { c: '#a06ac8', times: { dmg: 0.7 }, plus: { jumps: 3 } },
   },
   plant: {
-    cactus: { c: '#d9b23a', times: { reach: 0.75, dmg: 0.8 }, plus: { targets: 3 } },
-    ivy: { c: '#4fa0a8', times: { reach: 1.3, dmg: 1.1 }, plus: { targets: -1 } },
+    cactus: { c: '#fff0b8', times: { reach: 0.75, dmg: 0.8 }, plus: { targets: 3 } },
+    ivy: { c: '#3f8f4f', times: { reach: 1.3, dmg: 1.1 }, plus: { targets: -1 } },
   },
   blaster: {
-    precision: { c: '#5b8bd0', times: { count: 0.6, dmg: 1.15 }, aims: true },
-    bouncy: { c: '#e58ac0', times: { dmg: 0.7 }, plus: { bounces: 2 } },
+    precision: { c: '#5b8bd0', shot: 'slimdart', times: { count: 0.6, dmg: 1.15 }, aims: true },
+    bouncy: { c: '#e58ac0', shot: 'balldart', times: { dmg: 0.7 }, plus: { bounces: 2 } },
   },
   briefcase: {
     hardshell: { c: '#5b8bd0', times: { size: 1.3, reach: 0.7, dmg: 1.5, cd: 1.2 } },
     laptop: { c: '#8a8fa0', times: { size: 0.85, reach: 1.3, dmg: 0.57, cd: 0.7 } },
   },
   sticky: {
-    flipchart: { c: '#6fb0e8', times: { reach: 1.4, dmg: 1.25, cd: 1.7 } },
-    flags: { c: '#f0a040', times: { count: 1.5, reach: 0.75, dmg: 0.7 }, fuse: 0.6 },
+    flipchart: { c: '#6fb0e8', shot: 'flipsheet', times: { reach: 1.4, dmg: 1.25, cd: 1.7 } },
+    flags: {
+      c: '#f0a040',
+      shot: 'pageflag',
+      times: { count: 1.5, reach: 0.75, dmg: 0.7 },
+      fuse: 0.6,
+    },
   },
   fan: {
     handheld: { c: '#e58ac0', times: { cd: 0.5, dmg: 0.48, reach: 0.8, push: 0.5 } },
     windmachine: { c: '#d9a04a', times: { cd: 1.6, dmg: 1.1, reach: 1.15, push: 1.6 } },
   },
   duck: {
-    ducklings: { c: '#f0a040', times: { count: 2, dmg: 0.55, reach: 0.8 }, size: 0.7 },
-    giantduck: { c: '#5b8bd0', times: { dmg: 1.4, cd: 1.5, reach: 1.3 }, size: 1.45 },
+    ducklings: { times: { count: 2, dmg: 0.55, reach: 0.8 }, size: 0.7 },
+    giantduck: { times: { dmg: 1.4, cd: 1.5, reach: 1.3 }, size: 1.45 },
   },
   pen: {
     fineliner: { c: '#3d8ac4', times: { dmg: 1.6, reach: 0.75 } },
@@ -472,8 +521,14 @@ const variants = {
     bikebell: { c: '#6fb0e8', times: { cd: 0.7, dmg: 0.85, reach: 0.8 }, fuse: 0.6 },
   },
   syringe: {
-    insulinpen: { c: '#5b8bd0', times: { cd: 0.5, dmg: 0.52, heal: 0.6 }, size: 0.8 },
+    insulinpen: {
+      c: '#5b8bd0',
+      shot: 'insulinpen',
+      times: { cd: 0.5, dmg: 0.52, heal: 0.6 },
+      size: 0.8,
+    },
     horsesyringe: {
+      shot: 'horsesyringe',
       c: '#d9a04a',
       times: { dmg: 1.7, cd: 1.8, heal: 2 },
       plus: { pierce: 2 },
@@ -484,6 +539,15 @@ const variants = {
     headlamp: { c: '#5fb573', times: { width: 1.7, reach: 0.8, dmg: 0.85 } },
     longtorch: { c: '#d0584a', times: { reach: 1.35, width: 0.6, dmg: 1.35 } },
   },
+  typewriter: {
+    portable: { c: '#5fb573', times: { cd: 0.55, dmg: 0.56, reach: 0.8 }, size: 0.8 },
+    golfball: {
+      c: '#d0584a',
+      times: { dmg: 1.8, cd: 1.6, reach: 1.15 },
+      plus: { pierce: 1 },
+      size: 1.25,
+    },
+  },
 } satisfies Partial<Record<WeaponId, Record<string, Variant>>>;
 export const VARIANTS: {
   [K in keyof typeof variants]: Record<keyof (typeof variants)[K], Variant>;
@@ -491,7 +555,7 @@ export const VARIANTS: {
 /* gives: effect per level, in percent for cd, dmg, v, armor (damage taken), mag, xp, duration, range, size (projectiles),
    push (knockback of all weapons), roll (recharging the dodge roll), bossDmg (damage to bosses), crit (chance),
    critDmg (damage of critical hits)
-   foeSlow (speed of enemies within NEARBY) and fresh (damage to enemies with full health), hitPause in seconds,
+   foeSlow (speed of enemies within NEARBY) and fresh (damage to enemies with full health), wounded (damage to enemies below WOUNDED), hitPause in seconds,
    levelHeal as health for every level reached,
    otherwise as a count or health. blasterShots applies to the blaster, shots to the stapler and rubber band.
    top: effect that only comes with the last level, GEAR_TOP, on top of gives */
@@ -569,10 +633,17 @@ const gear = {
     gives: { fresh: 20 },
     requires: 'dog',
   },
+  correction: {
+    i: 'correction',
+    gives: { wounded: 16 },
+    requires: 'sealed',
+  },
 } satisfies Record<string, Gear>;
 export const PASS: Record<keyof typeof gear, Gear> = gear;
 /* Wet floor sign: enemies this close to the player are slower, bosses are not */
 export const NEARBY = 170;
+/* Correction fluid: enemies with less than this share of their health take more damage */
+export const WOUNDED = 0.5;
 
 /* Small bonuses without a limit for when weapons and gear have nothing left to offer.
    n: effect of each one, in percent or as health */

@@ -6,12 +6,11 @@ import { floorPreview } from '../graphics/floors.ts';
 import { placePreview } from '../graphics/render.ts';
 import { GOLD, LOOKS } from '../data/looks.ts';
 import { CHARACTERS } from '../data/career.ts';
-import { VARIANTS, WEAP } from '../data/weapons.ts';
 import { S } from '../save.ts';
-import { chosenVariant } from '../game/variants.ts';
+import { chosenDrawing } from '../game/variants.ts';
 import { currentLook, ownsLook, pickLook } from '../game/looks.ts';
 import { audio, sfx } from '../sound.ts';
-import type { Look, LookId, LookKind, Variant } from '../types.ts';
+import type { Look, LookId, LookKind } from '../types.ts';
 
 /* What nothing special looks like is drawn for an empty id */
 const PICTURE: { [K in LookKind]: (id: LookId<K> | '') => string } = {
@@ -21,10 +20,8 @@ const PICTURE: { [K in LookKind]: (id: LookId<K> | '') => string } = {
   /* on the starting weapon of the selected character */
   gilding: (id) => {
     const { w } = CHARACTERS[S.character],
-      tint = id
-        ? GOLD.tint
-        : (VARIANTS[w] as Partial<Record<string, Variant>>)?.[chosenVariant(w)]?.c;
-    return icon(WEAP[w].i, undefined, tint, !!LOOKS.gilding[id as LookId<'gilding'>]?.shots);
+      tint = id ? GOLD.tint : undefined;
+    return icon(chosenDrawing(w), undefined, tint, !!LOOKS.gilding[id as LookId<'gilding'>]?.shots);
   },
   title: (id) => (id ? badge(LOOKS.title[id].by!) : icon(S.character)),
   floor: (id) => (id ? floorPreview(id) : placePreview(S.place)),

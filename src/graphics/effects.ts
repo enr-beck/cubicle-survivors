@@ -2,7 +2,7 @@
    you need for playing, and can be reduced or turned off in the settings. */
 import { TAU, sin, cos, min, max, exp, abs, floor, hypot, ceil } from '../util.ts';
 import { g, calm, cam, shaking, W, Z } from '../canvas.ts';
-import { game } from '../state.ts';
+import { clockTime, game } from '../state.ts';
 import { hasGoldenShots } from '../game/looks.ts';
 import { putPiece } from './sprites.ts';
 import type { Piece } from './sprites.ts';
@@ -355,7 +355,7 @@ export function drawLight(a: number, b: number, t: number) {
   return true;
 }
 function paintLight(a: number, b: number, t: number) {
-  const { tint, evening, dim, sun } = daylight(game.place, game.T),
+  const { tint, evening, dim, sun } = daylight(game.place, clockTime()),
     dark = game.ev?.k === 'dark',
     left = cam.x - a - 12,
     top = cam.y - b - 12,

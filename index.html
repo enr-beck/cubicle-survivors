@@ -64,6 +64,7 @@
       <div id="entrance" aria-hidden="true"><canvas width="400" height="400"></canvas></div>
       <div id="slots"></div>
       <button id="roll" tabindex="-1" data-label="dodge"><img alt="" /></button>
+      <button id="ability" tabindex="-1" data-label="ability"><img alt="" /><b></b></button>
     </div>
 
     <div id="update" role="status" hidden>
@@ -105,6 +106,8 @@
             <img data-icon="cal" alt="" /><span data-text="dailyShift"></span></button
           ><button class="alt tile" id="toMarathon">
             <img data-icon="manager" alt="" /><span data-text="marathon"></span></button
+          ><button class="alt tile" id="toWeek">
+            <img data-icon="timeclock" alt="" /><span data-text="week"></span></button
           ><button class="alt tile toshop">
             <img data-icon="money" alt="" /><span data-text="office"></span>
             <em id="titleMoney"></em>
@@ -135,6 +138,14 @@
           ><button class="tolegal" hidden data-text="legal"></button>
         </div>
         <button id="mementos" hidden></button>
+        <!-- On the desk it lies on the floor covering, which has medium tones -->
+        <picture id="studio">
+          <source
+            media="(min-width: 1000px) and (min-height: 560px)"
+            srcset="/logo/logo-sticker.svg"
+          />
+          <img src="/logo/logo-light.svg" alt="Soft Cap Games" />
+        </picture>
       </div>
     </div>
 
@@ -154,6 +165,11 @@
           <h3 data-text="dodge"></h3>
           <div class="keys" id="dodgeKeys" aria-hidden="true"></div>
           <p data-text="dodgeHow"></p>
+        </section>
+        <section>
+          <h3 data-text="ability"></h3>
+          <div class="keys" aria-hidden="true"><kbd>E</kbd><kbd class="pad">X</kbd></div>
+          <p data-text="abilityHow"></p>
         </section>
         <button class="alt" id="controlsBack" data-text="back"></button>
       </div>
@@ -181,74 +197,89 @@
     <div class="over" id="settings" hidden>
       <div class="card">
         <h2 data-text="settings"></h2>
-        <div class="setting" id="soundSwitch" role="group" data-label="sound">
-          <span data-text="sound"></span>
-          <div class="segments">
-            <button data-value="on" data-text="on"></button
-            ><button data-value="off" data-text="off"></button>
+        <div class="setting-columns">
+          <div>
+            <div class="setting" id="soundSwitch" role="group" data-label="sound">
+              <span data-text="sound"></span>
+              <div class="segments">
+                <button data-value="on" data-text="on"></button
+                ><button data-value="off" data-text="off"></button>
+              </div>
+            </div>
+            <div class="setting" id="music" role="group" data-label="music">
+              <span data-text="music"></span>
+              <div class="segments">
+                <button data-value="-1" data-label="quieter">−</button><output></output
+                ><button data-value="1" data-label="louder">+</button>
+              </div>
+            </div>
+            <div class="setting" id="sounds" role="group" data-label="sounds">
+              <span data-text="sounds"></span>
+              <div class="segments">
+                <button data-value="-1" data-label="quieter">−</button><output></output
+                ><button data-value="1" data-label="louder">+</button>
+              </div>
+            </div>
+            <div class="setting" id="settingsLanguage" role="group" data-label="languageLabel">
+              <span data-text="languageLabel"></span>
+              <div class="segments"></div>
+            </div>
+            <div class="setting" id="shake" role="group" data-label="shake">
+              <span data-text="shake"></span>
+              <div class="segments">
+                <button data-value="on" data-text="on"></button
+                ><button data-value="off" data-text="off"></button>
+              </div>
+            </div>
+            <div class="setting" id="quips" role="group" data-label="quips">
+              <span data-text="quips"></span>
+              <div class="segments">
+                <button data-value="on" data-text="on"></button
+                ><button data-value="off" data-text="off"></button>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="setting" id="music" role="group" data-label="music">
-          <span data-text="music"></span>
-          <div class="segments">
-            <button data-value="-1" data-label="quieter">−</button><output></output
-            ><button data-value="1" data-label="louder">+</button>
-          </div>
-        </div>
-        <div class="setting" id="sounds" role="group" data-label="sounds">
-          <span data-text="sounds"></span>
-          <div class="segments">
-            <button data-value="-1" data-label="quieter">−</button><output></output
-            ><button data-value="1" data-label="louder">+</button>
-          </div>
-        </div>
-        <div class="setting" id="settingsLanguage" role="group" data-label="languageLabel">
-          <span data-text="languageLabel"></span>
-          <div class="segments"></div>
-        </div>
-        <div class="setting" id="fullscreen" role="group" data-label="fullscreen">
-          <span data-text="fullscreen"></span>
-          <div class="segments">
-            <button data-value="on" data-text="on"></button
-            ><button data-value="off" data-text="off"></button>
-          </div>
-        </div>
-        <div class="setting" id="resolution" role="group" data-label="resolution">
-          <span data-text="resolution"></span>
-          <div class="segments">
-            <button data-value="100"></button><button data-value="75"></button
-            ><button data-value="50"></button>
-          </div>
-          <p id="resolutionHint"></p>
-        </div>
-        <div class="setting" id="camera" role="group" data-label="camera">
-          <span data-text="camera"></span>
-          <div class="segments">
-            <button data-value="far" data-text="cameraFar"></button
-            ><button data-value="medium" data-text="cameraMedium"></button
-            ><button data-value="near" data-text="cameraNear"></button>
-          </div>
-          <p data-text="cameraHint"></p>
-        </div>
-        <div class="setting" id="effects" role="group" data-label="effects">
-          <span data-text="effects"></span>
-          <div class="segments">
-            <button data-value="off" data-text="off"></button
-            ><button data-value="low" data-text="effectsLow"></button
-            ><button data-value="full" data-text="effectsFull"></button>
-          </div>
-          <p data-text="effectsHint"></p>
-        </div>
-        <div class="setting" id="shake" role="group" data-label="shake">
-          <span data-text="shake"></span>
-          <div class="segments">
-            <button data-value="on" data-text="on"></button
-            ><button data-value="off" data-text="off"></button>
+          <div>
+            <div class="setting" id="fullscreen" role="group" data-label="fullscreen">
+              <span data-text="fullscreen"></span>
+              <div class="segments">
+                <button data-value="on" data-text="on"></button
+                ><button data-value="off" data-text="off"></button>
+              </div>
+            </div>
+            <div class="setting" id="resolution" role="group" data-label="resolution">
+              <span data-text="resolution"></span>
+              <div class="segments">
+                <button data-value="100"></button><button data-value="75"></button
+                ><button data-value="50"></button>
+              </div>
+              <p id="resolutionHint"></p>
+            </div>
+            <div class="setting" id="camera" role="group" data-label="camera">
+              <span data-text="camera"></span>
+              <div class="segments">
+                <button data-value="far" data-text="cameraFar"></button
+                ><button data-value="medium" data-text="cameraMedium"></button
+                ><button data-value="near" data-text="cameraNear"></button>
+              </div>
+              <p data-text="cameraHint"></p>
+            </div>
+            <div class="setting" id="effects" role="group" data-label="effects">
+              <span data-text="effects"></span>
+              <div class="segments">
+                <button data-value="off" data-text="off"></button
+                ><button data-value="low" data-text="effectsLow"></button
+                ><button data-value="full" data-text="effectsFull"></button>
+              </div>
+              <p data-text="effectsHint"></p>
+            </div>
           </div>
         </div>
         <p id="settingsStatus" role="status"></p>
-        <button class="alt" id="toTransfer" data-text="transfer"></button>
-        <button class="alt" id="settingsBack" data-text="back"></button>
+        <div class="setting-buttons">
+          <button class="alt" id="toTransfer" data-text="transfer"></button>
+          <button class="alt" id="settingsBack" data-text="back"></button>
+        </div>
       </div>
     </div>
 
@@ -391,6 +422,26 @@
       </div>
     </div>
 
+    <div class="over" id="week" hidden>
+      <div class="card">
+        <h2 data-text="week"></h2>
+        <p data-text="weekIntro"></p>
+        <ol id="weekdays"></ol>
+        <dl id="wl"></dl>
+        <button class="go" id="wstart"></button>
+        <button class="alt" id="wback" data-text="back"></button>
+      </div>
+    </div>
+
+    <div class="over" id="evening" hidden>
+      <div class="card">
+        <h2 id="eveningTitle"></h2>
+        <ol id="calendar"></ol>
+        <p id="eveningText"></p>
+        <div id="nextFloors"></div>
+      </div>
+    </div>
+
     <div class="over" id="level" hidden>
       <h2 id="lvh"></h2>
       <p id="levelGoal"></p>
@@ -457,6 +508,7 @@
       <div class="card">
         <h2 id="eh"></h2>
         <p id="ep"></p>
+        <p id="quote" hidden></p>
         <dl id="es"></dl>
         <div id="bars"></div>
         <div class="share" hidden>

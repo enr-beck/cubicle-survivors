@@ -4,10 +4,145 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
-## [0.1.177] - 2026-12-30 19:05 UTC - Nightly run leaves room for others
+## [0.1.197] - 2026-12-31 03:05 UTC - Nightly run leaves room for others
 
 ### Changed
 - The nightly run does at most five measurements at the same time, so checks in other repositories wait less (for development). ([#186](https://github.com/enr-beck/cubicle-survivors/pull/186))
+
+## [0.1.196] - 2026-12-31 02:30 UTC - The logo on the start screen
+
+### Changed
+- The start screen shows the logo of Soft Cap Games, the studio behind the game. On screens with little room it stays away. ([#203](https://github.com/enr-beck/cubicle-survivors/pull/203))
+
+## [0.1.195] - 2026-12-31 00:48 UTC - Icons for small bonuses
+
+### Added
+- The small bonuses without a limit, such as Gold Star and Energy Bar, now have icons during the run, when picking and when pausing. The number shows how often you picked each one, and the explanation names its total effect. ([#197](https://github.com/enr-beck/cubicle-survivors/pull/197))
+
+## [0.1.194] - 2026-12-31 00:38 UTC - Harder floors to match the special abilities
+
+### Changed
+- Now that everyone has a special ability, five floors are a bit harder, as they had become too easy: enemies deal about 3 to 10% more damage in the canteen, the mail room, the archive and on the executive floor, and have 8% more health in the server room. ([#202](https://github.com/enr-beck/cubicle-survivors/pull/202))
+- The bot that measures the difficulty uses the special abilities (for development). ([#202](https://github.com/enr-beck/cubicle-survivors/pull/202))
+
+## [0.1.193] - 2026-12-31 00:36 UTC - Stress shows on the start screen
+
+### Changed
+- The picture of your character on the start screen now also shows the highest stress level won with them: the office behind them gets worse, and a stamp shows the level, as on the cards in the HR office. ([#198](https://github.com/enr-beck/cubicle-survivors/pull/198))
+
+## [0.1.192] - 2026-12-30 23:49 UTC - A special ability for everyone
+<!-- highlight -->
+<!-- pictures: icon eraser, icon vine -->
+
+### Added
+- The other 14 characters now have a special ability too, so everyone has one: E, X on a controller or the upper round button on a phone. The department head makes the enemies go for each other, the gardener has vines hold them, the graphic designer erases everyone ahead, and the sales rep gets a random other weapon for 10 seconds. ([#201](https://github.com/enr-beck/cubicle-survivors/pull/201))
+- The HR office explains the ability of every character on their card. ([#201](https://github.com/enr-beck/cubicle-survivors/pull/201))
+
+## [0.1.191] - 2026-12-30 23:22 UTC - Every weapon variant looks different
+
+<!-- pictures: icon cactus, icon giantduck -->
+
+### Changed
+- All 40 weapon variants from the workshop now have a drawing of their own instead of a recoloured original: the Cactus is a cactus, the Ducklings are fluffy and the Headlamp sits on the forehead. You see it in the HR office, on the cards and during the run. ([#199](https://github.com/enr-beck/cubicle-survivors/pull/199))
+- Many variants also have shots of their own, for example stars from the Single-Hole Punch, darts with a ball from the Bouncy Blaster and a dark puddle with crema for the Ristretto. ([#199](https://github.com/enr-beck/cubicle-survivors/pull/199))
+
+## [0.1.190] - 2026-12-30 22:52 UTC - Name of the game at the website
+
+### Changed
+- The run that updates softcapgames.com shows in its title that this game started it (for development). ([#200](https://github.com/enr-beck/cubicle-survivors/pull/200))
+
+## [0.1.189] - 2026-12-30 22:10 UTC - Wider settings on desktops
+
+### Changed
+- On wide screens the settings are shown in two columns, so everything fits without scrolling. “Screen shake” and “Character quips” are now directly below the language. ([#196](https://github.com/enr-beck/cubicle-survivors/pull/196))
+
+## [0.1.188] - 2026-12-30 21:44 UTC - The characters have something to say
+
+### Added
+- Now and then the characters make a remark in a speech bubble: when a boss appears or is defeated, a weapon is promoted, their health runs low or they find cake, and always after a win. All 20 have their own lines, three for each occasion. ([#195](https://github.com/enr-beck/cubicle-survivors/pull/195))
+- “Character quips” in the settings switches the remarks off. ([#195](https://github.com/enr-beck/cubicle-survivors/pull/195))
+
+## [0.1.187] - 2026-12-30 21:36 UTC - Damage in millions
+
+### Changed
+- From one million on, the damage of the weapons at the end of a run is shown in millions, for example 3.3M instead of 3275k. ([#194](https://github.com/enr-beck/cubicle-survivors/pull/194))
+
+### Fixed
+- Large damage numbers at the end of a run no longer break into two lines. ([#194](https://github.com/enr-beck/cubicle-survivors/pull/194))
+
+## [0.1.186] - 2026-12-30 21:33 UTC - Faster checks
+
+### Changed
+- The browser tests run faster and check the same as before: less waiting, less drawing and three at a time (for development). ([#193](https://github.com/enr-beck/cubicle-survivors/pull/193))
+- The pictures for softcapgames.com are taken while the tests run, not after them (for development). ([#193](https://github.com/enr-beck/cubicle-survivors/pull/193))
+
+## [0.1.185] - 2026-12-30 21:20 UTC - The retiree and the typewriter
+<!-- highlight -->
+<!-- pictures: character retiree, icon typewriter -->
+
+### Added
+- The retiree is the twentieth character: 15% slower than the others, but with 25% more experience. Their typewriter stands on the floor and shoots letters at nearby enemies by itself, and at the end of each line the carriage shoves everyone around it away. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+- Promoted, the typewriter becomes the teleprinter. It never pauses and spits out a long strip of paper that slows enemies down. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+- The retiree's special ability is “The good old days”: all enemies except bosses walk backwards for 5 seconds. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+- New gear: Correction Fluid deals more damage to enemies below half health. In the workshop there are two variants, the Portable Typewriter and the Golf Ball Typewriter. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+
+### Changed
+- The first golden stamp now brings the typewriter instead of €300. ([#191](https://github.com/enr-beck/cubicle-survivors/pull/191))
+
+## [0.1.184] - 2026-12-30 21:04 UTC - Link to the website deployment in CI
+
+### Changed
+- The summary of a CI run on `main` links to the run it started for softcapgames.com (for development). ([#190](https://github.com/enr-beck/cubicle-survivors/pull/190))
+
+## [0.1.183] - 2026-12-30 20:54 UTC - No browser menu on right click
+
+### Changed
+- A right click in the game, or a long press on the phone, no longer opens the menu of the browser. It still opens in text fields, for pasting and copying. ([#192](https://github.com/enr-beck/cubicle-survivors/pull/192))
+
+## [0.1.182] - 2026-12-30 20:33 UTC - Pictures on the arrows
+
+### Changed
+- Every arrow at the edge of the picture now shows a small picture of what it points to, not only those to bosses: birthday cake, thieves, find spots and fast enemies. ([#188](https://github.com/enr-beck/cubicle-survivors/pull/188))
+
+### Fixed
+- Arrows at the edge of the picture, for example to the birthday cake or a boss, no longer get behind the door sign at the bottom, messages, weapons or the round buttons. ([#188](https://github.com/enr-beck/cubicle-survivors/pull/188))
+
+## [0.1.181] - 2026-12-30 20:24 UTC - The work week
+<!-- highlight -->
+<!-- pictures: icon timeclock -->
+
+### Added
+- Work week: five short days in a row, from Monday to Friday. You keep your weapons, level and health, and every day ends with a boss. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
+- After each day you choose the floor for the next one. You see which boss is waiting there and how much more it pays. Every floor comes once before one comes again. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
+- The new mode is on the start screen and opens with a win in the server room. Surviving a whole week brings an achievement. ([#184](https://github.com/enr-beck/cubicle-survivors/pull/184))
+
+## [0.1.180] - 2026-12-30 20:17 UTC - Special abilities for five characters
+<!-- highlight -->
+<!-- pictures: character developer, character receptionist -->
+
+### Added
+- Five characters have a special ability on a button of its own: E, X on a controller or the upper round button on a phone. After that it recharges for 40 to 60 seconds. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The office clerk takes no damage for 5 seconds, the barista spills coffee all around, and the janitor locks the doors so that no new enemies come in. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The developer goes back to where they were 4 seconds ago, with the health they had. The receptionist lures enemies into a waiting area. ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+- The simulation can measure abilities with `--ability on`, and the nightly run uses them (for development). ([#185](https://github.com/enr-beck/cubicle-survivors/pull/185))
+
+## [0.1.179] - 2026-12-30 20:13 UTC - Nightly run only at night
+
+### Changed
+- The nightly run no longer starts for pull requests that change it, only at night or by hand (for development). ([#189](https://github.com/enr-beck/cubicle-survivors/pull/189))
+
+## [0.1.178] - 2026-12-30 19:38 UTC - Achievement for the calls of the boss
+
+### Added
+- “Yes, boss!” for accepting all three calls from the boss in one run and surviving the workday. The requests themselves may go wrong. ([#181](https://github.com/enr-beck/cubicle-survivors/pull/181))
+
+## [0.1.177] - 2026-12-30 18:05 UTC - Reminder of the website texts
+
+### Added
+- Pull requests with something new for players are checked for whether someone has thought of the texts on softcapgames.com (for development). ([#183](https://github.com/enr-beck/cubicle-survivors/pull/183))
+
+### Fixed
+- The description of the first picture on softcapgames.com no longer names a boss that may not be in it (for development). ([#183](https://github.com/enr-beck/cubicle-survivors/pull/183))
 
 ## [0.1.176] - 2026-12-30 17:50 UTC - Website updated after publishing
 

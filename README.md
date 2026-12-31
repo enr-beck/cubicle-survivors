@@ -18,9 +18,9 @@ An office nightmare as a survivors game for your browser. Hold out from 9 to 5 a
 |---|---|
 | ![Executive floor: the sales rep has to get off the share price line before it crashes, two members of the board are protected](docs/images/executive-floor.webp) | ![Car park: the apprentice among satnavs and tyres has to get out of the headlights of the boss's company car](docs/images/car-park.webp) |
 
-Each of the nineteen characters starts with a weapon of their own:
+Each of the twenty characters starts with a weapon of their own:
 
-![All nineteen characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student, sales rep, project manager, building engineer, developer, graphic designer, cleaner, receptionist, company doctor and security guard](docs/images/characters.webp)
+![All twenty characters with their weapons: office clerk, intern, accountant, barista, janitor, IT colleague, department head, apprentice, gardener, working student, sales rep, project manager, building engineer, developer, graphic designer, cleaner, receptionist, company doctor, security guard and retiree](docs/images/characters.webp)
 
 ## Playing
 
@@ -37,6 +37,7 @@ Controls:
 
 - **Move:** WASD, arrow keys, left stick or D-pad on a controller, drag a finger
 - **Dodge:** space bar, A on a controller or the button at the bottom right on a phone. You roll a short distance on your office chair and are invulnerable while doing so
+- **Special ability:** E, X on a controller or the upper round button on a phone. Every character has one of their own: the office clerk takes no damage for a while, the department head makes enemies go for each other, the graphic designer erases everyone ahead, the sales rep gets a random weapon for ten seconds. The HR office explains all of them
 - **Attack:** happens by itself
 - **Level up:** pick one of three sticky notes, one of which improves something you already carry whenever possible, reshuffle, or once per run dismiss something for the rest of the day
 - **Pause and sound:** Esc or P pauses, M toggles the sound. Both also work with the buttons at the top right
@@ -44,10 +45,10 @@ Controls:
 
 ## Content
 
-- Nineteen characters, one for each weapon, unlocked by tasks with that weapon
-- Fifteen of the nineteen weapons are unlocked by achievements
+- Twenty characters, one for each weapon, unlocked by tasks with that weapon
+- Sixteen of the twenty weapons are unlocked by achievements
 - Status effects: enemies can be stuck, scalded, confused, dazzled, wet, stunned, marked or drowsy, matching weapons then deal more damage
-- Small bonuses without a limit once weapons and gear are maxed
+- Small bonuses without a limit once weapons and gear are maxed, with icons that count how often each was picked
 - An office shop with 22 permanent upgrades, for example more health or a pick right at the start
 - Packing list: leave up to three weapons at home before a workday, they are not offered then
 - Workshop with two variants of every starting weapon that play differently but are about as strong
@@ -64,10 +65,11 @@ Controls:
 - Daylight that follows the clock, from the morning sun through the windows to dusk
 - Arrows at the edge of the picture for bosses and fast enemies you cannot see yet
 - Taking the save to another device with a code, also into the app on an iPhone, which has a save of its own
-- Settings for volume, language, full screen, resolution, camera, effects and screen shake, also from the pause menu
+- Settings for volume, language, full screen, resolution, camera, effects, screen shake and character quips, also from the pause menu
 - 36 music tracks: five per floor, shuffled anew in every run, and one for the credits
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, a micromanager under whose gaze weapons reload more slowly, and a tax auditor who can only be hit from behind
 - Random events, bosses and achievements
+- Every character comments on special moments now and then, from a boss arriving to cake, with lines of their own
 - Requests of the boss: up to three times a day the phone rings, and you accept or refuse, for example twice as many enemies for a minute in return for an extra sticky note
 - Exact values when levelling up, for example "+40% damage"
 - Sidebar with all current bonuses when picking, with an explanation of every weapon and piece of gear
@@ -75,8 +77,9 @@ Controls:
 - Statistics with runs and wins per floor, workday, stress level, character and upgrades bought, stored only on your own device
 - Overview of all enemies per floor with their values and how often you defeated them, unknown ones stay a shadow
 - Progress per character on the cards in the HR office: highest stress level won, workdays survived and weapon tier. The cards of the floors show the stress level unlocked there
-- Large portraits of the characters in the HR office, also in the bought outfit and more and more stressed the higher the stress level won with them, and of each boss when it appears
+- Large portraits of the characters in the HR office and of the chosen one on the start screen, also in the bought outfit and more and more stressed the higher the stress level won with them, and of each boss when it appears
 - Progress bar that shows when the bosses appear
+- Work week: five short days in a row with weapons, level and health carried over. After each day you choose the floor for the next one
 - Boss marathon: all twenty-nine bosses one after the other, each on its own floor
 - Daily shift with the same conditions for everyone and a result to copy
 
@@ -118,6 +121,7 @@ This requires [Node.js](https://nodejs.org) 22.18 or later, which runs TypeScrip
 - `npm run dev` starts the game locally and shows changes immediately.
 - `npm run build` builds the finished page into `dist/` and the page for the old address into `dist-move/`, `npm run preview` shows it. The service worker only runs there, it stays off during development.
 - `npm run website` puts texts and pictures for the page about the game on [softcapgames.com](https://www.softcapgames.com/) into `dist/website`, after `npm run build`. CI publishes them with the game, and the website fetches them every night. With the secret `WEBSITE_TOKEN`, CI also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games). The texts are in `scripts/website-texts.ts`, for the pictures the bot plays until there is something to see.
+- `node scripts/check-website-texts.ts` compares the last merge commit with the state before it and reminds of these texts if the changelog has a new entry under "Added". [A workflow](.github/workflows/website-texts.yml) runs it for every pull request. If the texts still fit, a line in the description says why: `Website texts: not affected, because <reason>`.
 - `npm run typecheck` checks the types.
 - `npm run format` formats the code.
 

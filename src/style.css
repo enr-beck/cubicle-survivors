@@ -342,7 +342,27 @@ button:focus-visible {
   position: absolute;
   left: 14px;
   bottom: 14px;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px;
+}
+/* Small bonuses in a row of their own above. Everything that stands above the weapons moves up by --lift then. */
+#hud {
+  --lift: 0px;
+}
+#hud:has(#slots .extras) {
+  --lift: 52px;
+}
+#slots .extras {
+  --slot: 30px;
+  grid-area: 1 / 1 / 2 / 3;
+  justify-self: start;
+  padding: 5px 9px 9px 6px;
+}
+#slots .extras h3 {
+  display: none;
+}
+#slots .extras .row {
   gap: 8px;
 }
 #slots section {
@@ -370,6 +390,10 @@ button:focus-visible {
   background: #9fe0d0;
   border-radius: 50%;
 }
+:is(#slots, .equipment) .extras .slot {
+  background: var(--note);
+  border-radius: 3px;
+}
 :is(#slots, .equipment) .evo {
   background: var(--note);
 }
@@ -396,7 +420,7 @@ button:focus-visible {
 #entrance {
   position: absolute;
   left: 18px;
-  bottom: 112px;
+  bottom: calc(112px + var(--lift));
   width: clamp(120px, 24vmin, 210px);
   aspect-ratio: 1;
   border: 5px solid var(--ink);
@@ -492,7 +516,7 @@ button:focus-visible {
 /* Above the weapons where both do not fit side by side */
 @media (max-width: 1439px) {
   #boss {
-    bottom: 104px;
+    bottom: calc(104px + var(--lift));
   }
 }
 /* Dodge roll with the thumb. While recharging, the dark part runs down in a circle. */
@@ -515,17 +539,65 @@ button:focus-visible {
     display: block;
   }
 }
-#roll img {
+:is(#roll, #ability) img {
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-#roll.loading {
+:is(#roll, #ability).loading {
   background: conic-gradient(var(--note) calc(100% - var(--left)), #6d6478 0);
 }
-#roll.loading img {
+:is(#roll, #ability).loading img {
   opacity: 0.55;
+}
+/* Special ability, above the dodge roll on touch screens. Everyone else sees the key next to it. */
+#ability {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 66px;
+  height: 66px;
+  padding: 8px;
+  pointer-events: auto;
+  touch-action: none;
+  background: var(--note);
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+}
+#ability img {
+  object-fit: contain;
+}
+#ability.active {
+  background: #fff;
+  box-shadow: 0 0 0 5px #ffd94a;
+}
+#ability b {
+  position: absolute;
+  left: -8px;
+  bottom: -6px;
+  min-width: 26px;
+  font: 700 16px/24px var(--head);
+  text-align: center;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+}
+#ability b::after {
+  content: 'E';
+}
+.controller #ability b::after {
+  content: 'X';
+}
+@media (pointer: coarse) {
+  #ability {
+    right: 25px;
+    bottom: 110px;
+  }
+  #ability b {
+    display: none;
+  }
 }
 #msg {
   position: absolute;
@@ -802,6 +874,10 @@ h2 {
   margin: 0 0 10px;
   text-wrap: balance;
 }
+/* What the character says after a win */
+#quote {
+  font: 700 20px/1.3 var(--hand);
+}
 .card p {
   margin: 0 0 14px;
 }
@@ -920,37 +996,37 @@ dd {
   --shade: #62b7a4;
   --light: #c2f0e5;
 }
-#cards .praise {
+:is(#cards, .extras) .praise {
   --note: #ffb27a;
   --shade: #e58645;
   --light: #ffd3b0;
 }
-#cards .shortcut {
+:is(#cards, .extras) .shortcut {
   --note: #a5d3f5;
   --shade: #6aa6d3;
   --light: #d0e9fc;
 }
-#cards .cookie {
+:is(#cards, .extras) .cookie {
   --note: #ffb0bd;
   --shade: #e67f92;
   --light: #ffd3da;
 }
-#cards .powerbar {
+:is(#cards, .extras) .powerbar {
   --note: #cdb6f4;
   --shade: #9c7ed4;
   --light: #e5d8fb;
 }
-#cards .clover {
+:is(#cards, .extras) .clover {
   --note: #8fd283;
   --shade: #5ba24f;
   --light: #bfe8b6;
 }
-#cards .breeze {
+:is(#cards, .extras) .breeze {
   --note: #e3edf3;
   --shade: #a9bfcc;
   --light: #f7fbfd;
 }
-#cards .priority {
+:is(#cards, .extras) .priority {
   --note: #f59a8f;
   --shade: #cf5f53;
   --light: #fcc6bf;
@@ -1312,6 +1388,109 @@ dd {
     min-height: 48px;
   }
 }
+/* Work week: the five days with what has happened so far */
+:is(#weekdays, #calendar) {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+:is(#weekdays, #calendar) li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 5px 2px 6px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font: 700 18px/1.1 var(--head);
+}
+:is(#weekdays, #calendar) li > span {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  font-size: 26px;
+}
+:is(#weekdays, #calendar) img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+:is(#weekdays, #calendar) .done {
+  background: #8ccf8a;
+}
+/* names of achievements can be long */
+#wstart:disabled {
+  font-size: 19px;
+  line-height: 1.2;
+}
+#calendar .next {
+  background: var(--note);
+}
+#evening .card {
+  width: min(880px, 100%);
+}
+#nextFloors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+#nextFloors button {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 2px 12px;
+  align-items: center;
+  align-content: center;
+  padding: 10px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  text-align: left;
+}
+#nextFloors button:hover {
+  background: #fff6d2;
+}
+#nextFloors img {
+  grid-row: span 3;
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+#nextFloors strong {
+  font: 700 20px/1.1 var(--head);
+}
+#nextFloors span {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  font:
+    500 14px/1.3 Barlow,
+    sans-serif;
+}
+#nextFloors em {
+  justify-self: start;
+  padding: 3px 8px;
+  background: #e6dcc4;
+  border-radius: 6px;
+  font: 700 15px/1.2 var(--head);
+}
+@media (max-width: 480px) {
+  #nextFloors {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #nextFloors button {
+    grid-template-columns: 64px 1fr;
+    padding: 7px 10px;
+  }
+  #nextFloors img {
+    width: 64px;
+    height: 64px;
+  }
+}
 /* Weapons, gear and bonuses or values when picking and pausing: on the left where there is room, otherwise below */
 .equipment {
   --slot: 42px;
@@ -1330,6 +1509,9 @@ dd {
 }
 .equipment .row {
   gap: 7px;
+}
+.equipment .extras .row {
+  flex-wrap: wrap;
 }
 .equipment .slot {
   padding: 0;
@@ -1392,6 +1574,9 @@ dd {
 }
 .gear .item {
   background: #9fe0d0;
+}
+.extras .item {
+  background: var(--note);
 }
 .item img {
   grid-row: span 2;
@@ -1460,6 +1645,7 @@ dd {
   background: rgba(255, 255, 255, 0.12);
 }
 .stat strong {
+  flex: none;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1573,7 +1759,7 @@ dd {
 }
 .bar {
   display: grid;
-  grid-template-columns: 148px 1fr 56px;
+  grid-template-columns: 148px 1fr 68px;
   gap: 10px;
   align-items: center;
   font-size: 15px;
@@ -1587,6 +1773,7 @@ dd {
   min-width: 2px;
 }
 .bar b {
+  white-space: nowrap;
   text-align: right;
   font-weight: 600;
 }
@@ -1624,6 +1811,45 @@ dd {
 #today > button:hover {
   background: #fff6d2;
 }
+/* Portrait with the traces of the highest stress level won with the character, see character-picture.ts */
+.picture:has(> .scene) {
+  position: relative;
+}
+.scene {
+  /* left half, right half and the air behind them, see stressScenes */
+  background:
+    left bottom / auto 100% no-repeat,
+    right bottom / auto 100% no-repeat,
+    center / 100% 100% no-repeat,
+    var(--c);
+}
+/* Stamp with the highest stress level won */
+.stamp {
+  position: absolute;
+  left: 7px;
+  bottom: 10px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font: 700 21px/1 var(--head);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  rotate: -9deg;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 2px 0 rgba(31, 26, 36, 0.35);
+}
+.stamp.bronze {
+  background: #dc9a62;
+}
+.stamp.silver {
+  background: #ccd3dd;
+}
+.stamp.gold {
+  background: #ffd23c;
+}
 #today .picture {
   height: 88px;
   border-bottom: 3px solid var(--ink);
@@ -1642,6 +1868,15 @@ dd {
 #today [data-list='people'] img {
   object-fit: contain;
   object-position: bottom;
+}
+/* the picture is lower than on the cards in the HR office, the stamp must not reach the face */
+#today .stamp {
+  left: 5px;
+  bottom: 5px;
+  width: 28px;
+  height: 28px;
+  border-width: 2.5px;
+  font-size: 16px;
 }
 #today [data-list='places'] img {
   object-fit: cover;
@@ -1789,6 +2024,12 @@ dd {
   object-fit: contain;
   object-position: bottom;
 }
+/* Logo of Soft Cap Games: at the end of the clipboard, on large screens next to the figures */
+#studio img {
+  display: block;
+  width: 170px;
+  margin: 12px auto 8px;
+}
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1877,20 +2118,20 @@ dd {
 }
 /* Other modes and the HR office with a picture, the money sits on the corner */
 #title .pair {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-top: 16px;
 }
 #title .tile {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-height: 80px;
+  gap: 8px;
+  min-height: 52px;
   margin: 0;
-  padding: 7px 4px;
+  padding: 5px 8px;
   font-size: 16px;
+  text-align: left;
 }
 #title .tile img {
   width: 36px;
@@ -2138,6 +2379,11 @@ dd {
   #today .picture {
     height: clamp(80px, 16.3vh, 176px);
   }
+  #today .stamp {
+    width: clamp(28px, 4.8vh, 48px);
+    height: clamp(28px, 4.8vh, 48px);
+    font-size: clamp(16px, 2.7vh, 27px);
+  }
   #title #start {
     position: absolute;
     right: var(--edge);
@@ -2185,6 +2431,25 @@ dd {
   /* the note then sticks to the shelf */
   #title:has(#mementos:not([hidden])) #bestNote {
     bottom: calc(var(--desk) - 5px + 2 * min(var(--start) / 6, 8.4vh));
+  }
+  /* above the note */
+  #studio {
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(var(--desk) + 58px);
+  }
+  #title:has(#mementos:not([hidden])) #studio {
+    bottom: calc(var(--desk) + 74px + 2 * min(var(--start) / 6, 8.4vh));
+  }
+  #studio img {
+    width: clamp(170px, 15.5vw, 290px);
+    margin: 0;
+  }
+}
+/* Between the buttons at the edge and the shelf there is no room for the logo */
+@media (min-width: 1000px) and (max-width: 1599px) and (min-height: 560px) and (max-height: 679px) {
+  #title:has(#mementos:not([hidden])) #studio {
+    display: none;
   }
 }
 /* Not enough room next to the head of the boss, so they stand below each other at the edge */
@@ -2261,10 +2526,10 @@ dd {
     margin: 0;
   }
   #title .tile {
-    min-height: 56px;
-    padding: 4px;
+    min-height: 44px;
+    padding: 4px 8px;
     font-size: 15px;
-    gap: 2px;
+    gap: 6px;
   }
   #title .tile img {
     width: 28px;
@@ -2278,6 +2543,10 @@ dd {
     grid-column: 1 / -1;
     grid-template-columns: repeat(12, 1fr);
     margin: 0 0 6px;
+  }
+  /* no room for it */
+  #studio {
+    display: none;
   }
 }
 @media (min-width: 760px) and (max-height: 559px) {
@@ -2301,9 +2570,9 @@ dd {
 @media (min-width: 640px) and (max-height: 480px) {
   #controls .card {
     display: grid;
-    grid-template-columns: 1.4fr 0.8fr 1.2fr;
+    grid-template-columns: 1.4fr 0.7fr 1.2fr 1.2fr;
     gap: 0 18px;
-    width: min(820px, 100%);
+    width: min(900px, 100%);
     padding: 16px 22px 18px;
   }
   #controls :is(h2, .alt) {
@@ -2491,6 +2760,22 @@ dd {
 #settings button:focus-visible {
   outline-color: var(--ink);
   outline-offset: 1px;
+}
+/* With enough room in two columns: what has a hint on the right, so that both are about as tall */
+@media (min-width: 760px) {
+  #settings .card {
+    width: min(920px, 100%);
+  }
+  .setting-columns,
+  .setting-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 36px;
+  }
+  /* Without the button for the save, Back stays on the right */
+  #settingsBack {
+    grid-column: 2;
+  }
 }
 #changelog .card {
   width: min(680px, 100%);
@@ -2746,7 +3031,6 @@ dd {
   margin: 8px 0;
 }
 #people .picture {
-  position: relative;
   align-self: stretch;
 }
 #people img {
@@ -2755,40 +3039,7 @@ dd {
   height: 236px;
   object-fit: contain;
   object-position: bottom;
-  /* left half, right half and the air behind them, see stressScenes */
-  background:
-    left bottom / auto 100% no-repeat,
-    right bottom / auto 100% no-repeat,
-    center / 100% 100% no-repeat,
-    var(--c);
   border-block: 3px solid var(--ink);
-}
-/* Stamp with the highest stress level won */
-#people .picture b {
-  position: absolute;
-  left: 7px;
-  bottom: 10px;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  font: 700 21px/1 var(--head);
-  color: var(--ink);
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  rotate: -9deg;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.55),
-    0 2px 0 rgba(31, 26, 36, 0.35);
-}
-#people .bronze {
-  background: #dc9a62;
-}
-#people .silver {
-  background: #ccd3dd;
-}
-#people .gold {
-  background: #ffd23c;
 }
 #people strong {
   font: 700 21px/1.1 var(--head);
@@ -2800,6 +3051,10 @@ dd {
     sans-serif;
   padding: 0 10px;
   flex: 1;
+}
+#people .ability {
+  flex: none;
+  margin-top: 7px;
 }
 #people ul {
   list-style: none;
@@ -3450,7 +3705,16 @@ dd {
   /* above the weapons and boss bar, which need the whole width here */
   #roll {
     right: 14px;
-    bottom: 146px;
+    bottom: calc(146px + var(--lift));
+  }
+  #ability {
+    right: 19px;
+    bottom: calc(146px + var(--lift));
+  }
+  @media (pointer: coarse) {
+    #ability {
+      bottom: calc(234px + var(--lift));
+    }
   }
   #places {
     grid-template-columns: minmax(0, 1fr);
@@ -3479,7 +3743,7 @@ dd {
   /* above the bar of the boss, which needs the whole width here */
   #entrance {
     left: 14px;
-    bottom: 138px;
+    bottom: calc(138px + var(--lift));
   }
   #people img {
     height: 160px;
@@ -3644,6 +3908,12 @@ dd {
     gap: 6px;
     opacity: 0.8;
   }
+  #hud:has(#slots .extras) {
+    --lift: 38px;
+  }
+  #slots .extras {
+    --slot: 22px;
+  }
   #slots section {
     padding: 4px 6px 6px 4px;
     background: rgba(20, 14, 28, 0.4);
@@ -3661,7 +3931,7 @@ dd {
     border-radius: 4px;
   }
   #boss {
-    bottom: 60px;
+    bottom: calc(60px + var(--lift));
     grid-template-columns: 42px 1fr;
     gap: 2px 10px;
     padding: 5px 12px 5px 8px;
@@ -3743,8 +4013,17 @@ dd {
     right: 20px;
     bottom: 20px;
   }
+  #ability {
+    right: 25px;
+    bottom: 20px;
+  }
+  @media (pointer: coarse) {
+    #ability {
+      bottom: 106px;
+    }
+  }
   #entrance {
-    bottom: 118px;
+    bottom: calc(118px + var(--lift));
     width: 104px;
   }
 }
@@ -3770,7 +4049,7 @@ dd {
     max-width: 420px;
   }
   #entrance {
-    bottom: 64px;
+    bottom: calc(64px + var(--lift));
   }
 }
 @media (prefers-reduced-motion: reduce) {

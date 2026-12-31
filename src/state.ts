@@ -1,17 +1,19 @@
 /* State of the current run and values calculated from it. */
 import { random, ceil, min } from './util.ts';
-import { DAY_TYPES, MARATHON, PLACES, STRESS, STRESS_PAY, STRESS_RISE } from './data/days.ts';
+import { DAY_TYPES, MARATHON, PLACES, STRESS, STRESS_PAY, STRESS_RISE, WEEK } from './data/days.ts';
 import { CHARACTERS, SLOTS, UPGRADES, LOW_HEALTH, EXTRA_CARD, UNUSED_PAY } from './data/career.ts';
 import { REQUESTS } from './data/requests.ts';
 import { EXTRAS, PASS, GEAR_TOP } from './data/weapons.ts';
 import { upgradeLevel } from './save.ts';
 import type {
+  AbilityId,
   Character,
   DayType,
   ExtraId,
   Game,
   GearField,
   GearId,
+  PlaceId,
   RequestValues,
   StressLevel,
   UpgradeId,
@@ -61,6 +63,16 @@ export const game: Game = {
   wet: [],
   /* Desk bells, see src/game/bell.ts */
   bells: [],
+  /* Typewriters, paper strip and returning carriages, see src/game/typewriter.ts */
+  typewriters: [],
+  paper: [],
+  plings: [],
+  lounge: null,
+  past: [],
+  priority: null,
+  eraser: null,
+  slick: null,
+  sampleRandom: random,
   /* Vaccine of the jet injector, see src/game/syringe.ts */
   splashes: [],
   /* Cones of the flashlight, see src/game/flashlight.ts */
@@ -145,6 +157,12 @@ export const game: Game = {
   msgQ: [],
   ev: null,
   cake: null,
+  /* Line of the character, the last one per occasion, from when on the next one may come and whether the last one about low health still counts,
+     see src/game/quips.ts */
+  quip: null,
+  quipLast: {},
+  quipNext: 0,
+  quipLow: false,
   /* Find spot, how many there have been today, bosses just defeated, those that have already left something and
      what was collected in this run, see src/game/materials.ts */
   find: null,
@@ -159,6 +177,7 @@ export const game: Game = {
   calls: [],
   request: null,
   tips: 0,
+  accepted: 0,
   bonus: 0,
   paid: 0,
   /* pay for unused reshuffles and dismissals, fixed at the win */
@@ -182,6 +201,8 @@ export const game: Game = {
   dailyRun: null,
   /* Boss marathon, see src/game/marathon.ts: bosses beaten and seconds until the next one, otherwise null */
   marathon: null,
+  /* Work week, see src/game/week.ts: which day it is and what has happened so far, otherwise null */
+  week: null,
   /* active performance target, see src/game/goals.ts */
   goal: null,
   offerCount: 0,
@@ -247,6 +268,10 @@ export function clearRoom() {
     'swings',
     'wet',
     'bells',
+    'typewriters',
+    'paper',
+    'plings',
+    'past',
     'splashes',
     'beams',
     'bands',
@@ -270,9 +295,40 @@ export function clearRoom() {
     'find',
     'request',
     'companion',
+    'lounge',
+    'priority',
+    'eraser',
+    'slick',
+    'quip',
   ] as const)
     game[k] = null;
 }
+/* Takes the player to another floor in the middle of a run */
+export function changeFloor(place: PlaceId) {
+  clearRoom();
+  game.place = place;
+  Object.assign(game.p, {
+    x: 0,
+    y: 0,
+    roll: null,
+    rollStart: false,
+    ability: { ...game.p.ability, left: 0, start: false },
+    hops: 0,
+    sample: null,
+    door: null,
+    slow: 0,
+    clamped: 0,
+    tied: 0,
+    hooked: null,
+    watched: 0,
+  });
+}
+/* Seconds since the current day began */
+export const dayTime = () => game.T - (game.week?.from ?? 0);
+/* What the clock shows, as seconds of a normal workday. The days of the work week are shorter. */
+export const clockTime = () => (game.week ? (dayTime() / WEEK.length) * 480 : game.T);
+/* How far into a normal workday the enemies are. The later, the more and the tougher they are. */
+export const workTime = () => (game.week ? WEEK.days[game.week.day]!.from : 0) + dayTime();
 /* Start screen and everything that opens from there. The title picture lies behind it. */
 export function outsideRun() {
   let { state } = game;
@@ -289,6 +345,7 @@ export function outsideRun() {
     'packing',
     'daily',
     'marathon',
+    'week',
   ].includes(state);
 }
 export const pl = (k: GearId) => game.p.p[k] || 0;
@@ -316,6 +373,17 @@ export const stressFactor = (field: keyof typeof STRESS_RISE, level = game.stres
 /* What a special stress level brings, undefined if the stress is too low for it */
 export const stressValue = <K extends keyof StressLevel>(field: K) =>
   STRESS.slice(0, game.stress).find((o) => o[field] !== undefined)?.[field];
+
+/* Is the special ability of this character at work? See src/game/ability.ts */
+export const working = (k: AbilityId) => game.p.k === k && game.p.ability.left > 0;
+
+/* Weapons with their levels, including the one from the sample case. Only for attacking and drawing: everything that
+   counts or improves weapons uses game.p.w. */
+export const armed = () => {
+  const { w, sample } = game.p;
+  return sample && !w[sample.k] ? { ...w, [sample.k]: sample.level } : w;
+};
+export const armedLevel = (k: WeaponId) => armed()[k] || 0;
 
 /* What the running request of the boss changes, undefined if there is none or it changes something else */
 export const demand = <K extends keyof RequestValues>(field: K) =>
@@ -356,6 +424,7 @@ export const payRate = () =>
   game.day.money *
   /* in the marathon you visit every floor, so it has a factor of its own */
   (game.marathon ? MARATHON.money : PLACES[game.place].money) *
+  (game.week ? WEEK.money : 1) *
   (1 + STRESS_PAY * game.stress) *
   payFactor();
 export const extraRolls = () => fromShop('council') + (game.character.rolls || 0);
@@ -392,6 +461,8 @@ export const rollFactor = () =>
 export const foeSpeedFactor = () => gearFactor('foeSlow');
 /* Security camera: more damage to enemies nobody has hurt yet */
 export const freshFactor = () => gearFactor('fresh');
+/* Correction fluid: more damage to enemies below half their health */
+export const woundedFactor = () => gearFactor('wounded');
 /* First aid kit: every new level heals more */
 export const levelHeal = () => BASE.levelHeal + fromGear('levelHeal');
 /* Dismissals on top of the one everyone has */

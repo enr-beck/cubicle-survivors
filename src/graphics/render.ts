@@ -1,6 +1,7 @@
 /* Draws the title picture and the playing field. */
 import type {
   Bell,
+  Typewriter,
   Block,
   Board,
   Body,
@@ -24,6 +25,7 @@ import type {
   Point,
   RevolvingDoor,
   Scan,
+  Shot,
   Skid,
   Swing,
   Tray,
@@ -49,6 +51,7 @@ import {
 } from '../util.ts';
 import { g, calm, shaking, cam, W, H, Z, D, vis } from '../canvas.ts';
 import { pen, line, INK, poly, box } from './primitives.ts';
+import { star as starPath } from './variant-art.ts';
 import { ART } from './art.ts';
 import { OUTFITS } from './outfits.ts';
 import { floorPattern } from './floors.ts';
@@ -103,15 +106,17 @@ import {
   VIRUS,
   WRECKER,
 } from '../data/foes.ts';
+import { ABILITIES } from '../data/abilities.ts';
 import { ELITE, LETTERS, ROLL } from '../data/days.ts';
-import { BELL, DUCK, EI, FAN, PAINT, SYRINGE, WEAP } from '../data/weapons.ts';
+import { BELL, DUCK, FAN, PAINT, SYRINGE, TYPE } from '../data/weapons.ts';
 import { FIND, MATERIALS } from '../data/materials.ts';
-import { variantOf, weaponLevel } from '../game/variants.ts';
+import { variantId, variantOf, weaponDrawing, weaponLevel } from '../game/variants.ts';
 import {
   hasGoldenShots,
   isGolden,
   rollingChair,
   shotColor,
+  shotDrawing,
   shotTint,
   weaponTint,
 } from '../game/looks.ts';
@@ -119,7 +124,7 @@ import { RING_HALF, ringGaps } from '../game/overload.ts';
 import { isDazzling, mugReach } from '../game/specials.ts';
 import { texts } from '../i18n.ts';
 import { S } from '../save.ts';
-import { game, outsideRun, rangeFactor } from '../state.ts';
+import { armedLevel, clockTime, game, outsideRun, rangeFactor, working } from '../state.ts';
 import {
   BAY,
   BELT,
@@ -134,8 +139,10 @@ import {
   marbleRow,
   props,
 } from '../game/map.ts';
+import { erased } from '../game/ability.ts';
 import { mopAngle } from '../game/mop.ts';
 import { RING } from '../game/bell.ts';
+import { PLING } from '../game/typewriter.ts';
 import { SPLASH } from '../game/syringe.ts';
 import { inBeam } from '../game/flashlight.ts';
 import { CHUTE, chuteWait, laneAngles, laneRuns, scanAngle, STRAY } from '../game/mailroom.ts';
@@ -160,6 +167,7 @@ import { cloudSpot } from '../game/colleagues.ts';
 import { jetAngle } from '../game/office-bosses.ts';
 import { STEAM } from '../game/canteen-bosses.ts';
 import { liftDoors } from '../game/marathon.ts';
+import { QUIP } from '../data/quips.ts';
 import { rollPause } from '../game/roll.ts';
 import { POP } from '../game/sticky.ts';
 import { dabRadius } from '../game/paint.ts';
@@ -193,7 +201,8 @@ type Standing =
   | [number, 17, Game['crates'][number]]
   | [number, 18, Game['towed'][number]]
   | [number, 19, Game['charts'][number]]
-  | [number, 20, Companion];
+  | [number, 20, Companion]
+  | [number, 21, Typewriter];
 
 /* Conveyor belt running to the right: rubber with arrows between two rails, as high as the belt */
 const beltImage = (half: number, rail: string) => {
@@ -2345,10 +2354,22 @@ export function draw(t: number) {
   for (const q of game.wet) drawWet(q);
   for (const q of game.beams) drawBeam(q);
   for (const q of game.bells) drawBellArea(q, t);
+  drawPaper();
+  if (game.lounge) drawWaitingArea(game.lounge, t);
+  if (game.slick) drawSlick(game.slick, t);
+  if (game.eraser) drawEraser(game.eraser);
+  if (working('accountant')) drawAudit(t);
+  drawPast();
   for (const o of game.pools) {
     const q = clamp(o.t * 2, 0, o.n - o.t < 0.08 ? 0.6 : 1);
     g.globalAlpha = min(1, o.t * 2) * 0.88;
-    drawPuddle(hasGoldenShots('spill') ? 'gold' : 'coffee', o.x, o.y, o.r * q, o.r * 0.68 * q);
+    drawPuddle(
+      hasGoldenShots('spill') ? 'gold' : variantId('spill') || 'coffee',
+      o.x,
+      o.y,
+      o.r * q,
+      o.r * 0.68 * q,
+    );
     if (someEffects()) steam(o.x, o.y, t, o.r / 45, min(1, o.t));
     else
       for (let i = 0; i < 3; i++) {
@@ -2361,7 +2382,7 @@ export function draw(t: number) {
   drawPaint();
   for (const o of game.litter) {
     g.globalAlpha = min(1, o.t * 2.5) * 0.85;
-    putMid('dart', o.x, o.y, o.rot, 0.9, shotTint('blaster'));
+    putMid(shotDrawing('blaster', 'dart'), o.x, o.y, o.rot, 0.9, shotTint('blaster'));
   }
   g.globalAlpha = 1;
   for (const w of game.waves) {
@@ -2372,12 +2393,19 @@ export function draw(t: number) {
     g.beginPath();
     g.arc(w.x, w.y, w.r, 0, TAU);
     g.stroke();
-    g.strokeStyle = hasGoldenShots('mail') ? '#fff6c4' : '#3d8ac4';
+    g.strokeStyle = hasGoldenShots('mail') ? '#fff6c4' : variantOf('mail').c || '#3d8ac4';
     g.lineWidth = 3;
     g.stroke();
     for (let i = 0; i < 8; i++) {
       const q = (i / 8) * TAU + w.R;
-      putMid('cc', w.x + cos(q) * w.r, w.y + sin(q) * w.r, 0, 0.42, shotTint('mail'));
+      putMid(
+        weaponDrawing('mail'),
+        w.x + cos(q) * w.r,
+        w.y + sin(q) * w.r,
+        0,
+        0.42,
+        shotTint('mail'),
+      );
     }
     g.globalAlpha = 1;
   }
@@ -2428,6 +2456,7 @@ export function draw(t: number) {
   if (game.cake) L.push([game.cake.y + 22, 4, game.cake]);
   for (const o of trays) L.push([o.y + 18, 6, o]);
   for (const q of game.plants) L.push([q.y + 14, 5, q]);
+  for (const q of game.typewriters) L.push([q.y + 14, 21, q]);
   L.sort((m, n) => m[0] - n[0]);
   /* All shadows first, so that none falls on a figure next to it */
   if (someEffects()) {
@@ -2449,6 +2478,7 @@ export function draw(t: number) {
   }
   for (const [y, k, o] of L) {
     if (k === 20) drawCompanion(o, y, t);
+    else if (k === 21) drawTypewriter(o, y, t);
     else if (k === 1) {
       if (!someEffects()) {
         g.fillStyle = 'rgba(12,26,36,.3)';
@@ -2535,6 +2565,8 @@ export function draw(t: number) {
       g.stroke();
       g.globalAlpha = 1;
       shade(o.x, y, 16);
+      const sort = variantId('plant'),
+        thick = sort === 'cactus' ? 0.55 : 1;
       if (o.bite > 0)
         for (const [x, u] of o.b!) {
           pen(g);
@@ -2544,7 +2576,7 @@ export function draw(t: number) {
               [o.x, y - 50 * q],
               [x, u],
             ],
-            8,
+            8 * thick,
           );
           line(
             g,
@@ -2552,14 +2584,16 @@ export function draw(t: number) {
               [o.x, y - 50 * q],
               [x, u],
             ],
-            4,
-            shotColor('plant', '#5cae5a'),
+            4 * thick,
+            shotColor('plant', variantOf('plant').c || '#5cae5a'),
           );
+          /* ivy grips, the cactus only stings */
+          if (sort === 'cactus') continue;
           dotE(x, u, 9, 9, INK);
-          dotE(x, u, 6.5, 6.5, '#dc3a35');
+          dotE(x, u, 6.5, 6.5, sort ? '#7cc46a' : '#dc3a35');
         }
       put(
-        'snap',
+        weaponDrawing('plant'),
         0,
         o.x,
         y,
@@ -2710,9 +2744,12 @@ export function draw(t: number) {
         drawHeld(p, y);
       }
       if (p.tied > 0) drawTied(p, y, true);
+      if (working('hero')) drawRules(p, y);
       if (p.clamped > 0) putMid('clamp', p.x, y + 1, 0, 0.8);
     }
   }
+  if (working('student')) drawCarried('caffeine', t);
+  if (game.p.sample) drawCarried(weaponDrawing(game.p.sample.k), t);
   for (const q of game.coins) drawCoin(q, true);
   /* in the dark only further below, on top of the darkness */
   if (!gloomy) for (const q of game.clouds) drawCloud(q, t);
@@ -2736,19 +2773,21 @@ export function draw(t: number) {
     ...game.fragile.map((q) => [q, q.t, 'fragile'] as const),
   ])
     if (left > 0 && left < 0.35) put(k, 0, q.x, q.y + 16 - (left / 0.35) * 300, left * 2);
-  if (game.p.w.mugs) {
-    const l = game.p.w.mugs - 1,
+  const mugs = armedLevel('mugs'),
+    laser = armedLevel('laser');
+  if (mugs) {
+    const l = mugs - 1,
       s = weaponLevel('mugs', l + 1),
       reach = mugReach(s[2]),
       { size: big = 1 } = variantOf('mugs'),
-      tint = weaponTint('mugs');
+      tint = weaponTint('mugs', l === 5);
     for (let i = 0; i < s[0]; i++) {
       const q = game.p.spin + (i / s[0]) * TAU,
         x = game.p.x + cos(q) * reach,
         y = game.p.y + sin(q) * reach;
       shade(x, y + 17, 11);
       putMid(
-        l === 5 ? 'thermo' : 'mug',
+        weaponDrawing('mugs', l === 5),
         x,
         y,
         sin(t * 6 + i) * 0.2,
@@ -2760,8 +2799,8 @@ export function draw(t: number) {
       steam(x, y - 12, t + i, 0.55, 0.9);
     }
   }
-  if (game.p.w.laser && game.p.lasT > 0) {
-    const l = game.p.w.laser - 1,
+  if (laser && game.p.lasT > 0) {
+    const l = laser - 1,
       q = weaponLevel('laser', l + 1),
       R = q[2] * rangeFactor(),
       golden = hasGoldenShots('laser'),
@@ -2807,14 +2846,14 @@ export function draw(t: number) {
         [o.x, o.y],
       ],
       3,
-      shotColor('rubberband', '#ff9dae'),
+      shotColor('rubberband', variantOf('rubberband').c || '#ff9dae'),
     );
     g.globalAlpha = 1;
-    putMid('rubberband', o.x, o.y, o.rot, 0.55, shotTint('rubberband'));
+    putMid(weaponDrawing('rubberband'), o.x, o.y, o.rot, 0.55, shotTint('rubberband'));
   }
   for (const c of game.chairs) {
-    const k = c.evo ? 'throne' : 'chair',
-      tint = weaponTint('chair');
+    const k = weaponDrawing('chair', c.evo),
+      tint = weaponTint('chair', c.evo);
     trail(c, c.evo ? '#ffd94a' : shotColor('chair', '#dff3ff'), (o) =>
       putMid(k, o.x, o.y, o.rot, c.size, tint),
     );
@@ -2824,8 +2863,8 @@ export function draw(t: number) {
   }
   for (const c of game.cases) {
     shade(c.x, c.y + c.r + 8, c.r * 0.8);
-    const k = c.evo ? 'trolley' : 'salescase',
-      tint = weaponTint('briefcase');
+    const k = weaponDrawing('briefcase', c.evo),
+      tint = weaponTint('briefcase', c.evo);
     trail(c, c.evo ? '#ffd94a' : shotColor('briefcase', '#ffe2b8'), (o) =>
       putMid(k, o.x, o.y, o.rot, c.size * 0.9, tint),
     );
@@ -2841,20 +2880,24 @@ export function draw(t: number) {
   drawTorch();
   for (const q of game.splashes) drawSplash(q);
   drawNotes();
+  drawLetters();
   drawMuzzles();
   /* below the shots, those have to stay visible */
   drawPromotion();
   for (const s of game.shots)
     if (s.k === 'dot') {
-      dotE(s.x, s.y, 5.5 * s.size, 5.5 * s.size, INK);
-      dotE(s.x, s.y, 3.6 * s.size, 3.6 * s.size, shotColor('punch', s.c!));
-      dotE(s.x - s.size, s.y - 1.2 * s.size, 1.2 * s.size, 1.2 * s.size, 'rgba(255,255,255,.75)');
-    } else {
+      drawConfetti(s, t);
+    } else if (s.k !== 'letter') {
       if (s.pins) light(s.x, s.y, 34, '#ffd94a', 0.6);
       if (s.booster) light(s.x, s.y, 40, '#8ff0c8', 0.7);
-      /* the staples of a variant keep their own colour */
-      const tint = s.k === 'staple' && !hasGoldenShots(s.src) ? undefined : shotTint(s.src);
-      putMid(s.k, s.x, s.y, s.rot, s.size * (s.pins ? 1.4 : 1), tint);
+      putMid(
+        shotDrawing(s.src, s.k),
+        s.x,
+        s.y,
+        s.rot,
+        s.size * (s.pins ? 1.4 : 1),
+        shotTint(s.src),
+      );
     }
   for (const s of game.bad)
     putMid(s.k, s.x, s.y, s.k === 'ring' ? 0 : s.rot, s.k === 'ring' ? 1 + sin(t * 12) * 0.12 : 1);
@@ -2864,9 +2907,20 @@ export function draw(t: number) {
       for (const w of [0.15, 0.5, 0.85])
         light(q.x1 + (q.x2 - q.x1) * w, q.y1 + (q.y2 - q.y1) * w, 70, '#6fd0ff', 0.4);
   /* Daylight */
-  const tint = simpleTint(game.T);
+  const tint = simpleTint(clockTime());
   if (!drawLight(a, b, t) && tint) {
     g.fillStyle = tint;
+    g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+  }
+  /* the flash at the bag check, only a short one */
+  const flash = working('guard') ? game.p.ability.left - ABILITIES.guard.last + 0.35 : 0;
+  if (flash > 0) {
+    g.fillStyle = `rgba(255,250,225,${calm ? 0.2 : flash * 1.8})`;
+    g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
+  }
+  /* like an old photo, as long as everything is as it used to be */
+  if (working('retiree')) {
+    g.fillStyle = `rgba(150,100,35,${0.24 * min(1, game.p.ability.left * 2)})`;
     g.fillRect(cam.x - a - 12, cam.y - b - 12, a * 2 + 24, b * 2 + 24);
   }
   if (game.ev?.k === 'fire') {
@@ -2953,6 +3007,7 @@ export function draw(t: number) {
   }
   if (game.noStopping) drawNoStopping(game.noStopping);
   if (game.question) drawQuestion(game.question, a, b);
+  drawQuip();
   g.textAlign = 'center';
   g.lineJoin = 'round';
   for (const q of game.texts) {
@@ -3005,7 +3060,16 @@ function drawStatus(e: Foe, y: number, t: number) {
       const w = calm ? 0.4 : (t * 1.4 + s * 0.25 + 1) % 1;
       drop(e.x + s * e.r * 0.45, top + 8 - w * 12, 1 - w * 0.5);
     }
-  if (e.frozen && e.frozen > 0) e.pinned ? drawPin(e, y) : drawIce(e, y);
+  if (e.frozen && e.frozen > 0)
+    e.locked
+      ? drawLock(e, top)
+      : e.vines
+        ? drawVines(e, y)
+        : e.pinned
+          ? drawPin(e, y)
+          : drawIce(e, y);
+  if (e === game.priority) drawPriority(e, y, top, t);
+  if (working('lead') && !e.f.boss) drawAnger(e, top);
   if (e.dazzled && e.dazzled > 0) drawDazzle(e, top);
   if (e.wet && e.wet > 0)
     for (const s of [-1, 1]) {
@@ -3081,6 +3145,59 @@ function drawPin(e: Foe, y: number) {
     line(g, staple, 4, '#ffd94a');
   }
   g.globalAlpha = 1;
+}
+/* Padlock above an enemy that the janitor has locked in */
+function drawLock(e: Foe, top: number) {
+  g.globalAlpha = min(1, e.frozen! * 4);
+  putMid('padlock', e.x, top, 0, 0.42);
+  g.globalAlpha = 1;
+}
+/* Two vines wound around an enemy, they grow quickly and wither at the end */
+function drawVines(e: Foe, y: number) {
+  const w = e.r + 5,
+    h = min(ART[e.k]![1], e.r * 3);
+  g.globalAlpha = min(1, e.frozen! * 4);
+  g.lineCap = g.lineJoin = 'round';
+  for (const [color, width] of [
+    [INK, 8],
+    ['#5cae5a', 4.2],
+  ] as const) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.beginPath();
+    for (const s of [-1, 1]) {
+      g.moveTo(e.x + s * w, y + 3);
+      g.bezierCurveTo(e.x + s * w, y - h * 0.4, e.x - s * w, y - h * 0.2, e.x - s * w, y - h * 0.6);
+    }
+    g.stroke();
+  }
+  for (const s of [-1, 1]) dotE(e.x + s * w, y - h * 0.6, 6, 4, '#8fd06a');
+  g.globalAlpha = 1;
+}
+/* Whoever has top priority for the project manager */
+function drawPriority(e: Foe, y: number, top: number, t: number) {
+  g.strokeStyle = '#dc3a35';
+  g.lineWidth = 4;
+  g.setLineDash([14, 9]);
+  g.lineDashOffset = calm ? 0 : -t * 40;
+  g.beginPath();
+  g.ellipse(e.x, y, e.r + 16, (e.r + 16) * 0.6, 0, 0, TAU);
+  g.stroke();
+  g.setLineDash([]);
+  g.lineDashOffset = 0;
+  putMid('bullseye', e.x, top - 14 + (calm ? 0 : sin(t * 6) * 3), 0, 0.75);
+}
+/* Red zigzag above enemies that go for each other */
+function drawAnger(e: Foe, top: number) {
+  const zigzag: XY[] = [
+    [e.x - 9, top + 2],
+    [e.x - 3, top - 7],
+    [e.x + 3, top + 1],
+    [e.x + 9, top - 8],
+  ];
+  g.lineCap = g.lineJoin = 'round';
+  line(g, zigzag, 6.5);
+  line(g, zigzag, 3, '#ff5a4a');
 }
 /* Block of ice around a frozen enemy, it melts at the end */
 function drawIce(e: Foe, y: number) {
@@ -3183,8 +3300,16 @@ function drawGust(w: Gust) {
   g.globalAlpha = 1;
   /* The device is only drawn once per volley: the fan in the hand, the air conditioning above the head */
   if (!w.first) return;
-  if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, weaponTint('fan'));
-  else putMid('fan', w.x + (cos(w.a) < 0 ? -30 : 30), w.y + 2, 0, 0.6, weaponTint('fan'));
+  if (w.evo) putMid('aircon', w.x, w.y - 74, 0, 0.8, weaponTint('fan', true));
+  else
+    putMid(
+      weaponDrawing('fan'),
+      w.x + (cos(w.a) < 0 ? -30 : 30),
+      w.y + 2,
+      0,
+      0.6,
+      weaponTint('fan'),
+    );
 }
 
 /* Smaller than the player, so that nobody takes it for an enemy */
@@ -3201,8 +3326,9 @@ function drawCompanion(o: Companion, y: number, t: number) {
 /* Rubber ducks waddle and hop, a ring shows how far the squeak reaches */
 function drawDucks() {
   const { size = 1 } = variantOf('duck'),
-    tint = weaponTint('duck'),
-    k = game.p.w.duck! > 5 ? 'coolduck' : 'duck';
+    evo = armedLevel('duck') > 5,
+    tint = weaponTint('duck', evo),
+    k = evo ? 'coolduck' : weaponDrawing('duck');
   for (const q of game.ducks) {
     if (q.quack > 0) {
       const w = 1 - q.quack / DUCK.quack;
@@ -3251,7 +3377,7 @@ function drawPaint() {
   }
   const colors = hasGoldenShots('pen')
       ? GOLDEN_PAINT
-      : game.p.w.pen! > 5
+      : armedLevel('pen') > 5
         ? RAINBOW
         : [variantOf('pen').c || PAINT_COLOR],
     blob = (list: Game['ink'], wider: number) => {
@@ -3296,7 +3422,7 @@ function drawPaint() {
 /* Swing of the mop: a wiped trail that fades behind it, see src/game/mop.ts */
 function drawSwing(w: Swing) {
   const now = mopAngle(w),
-    c = weaponTint('mop'),
+    c = weaponTint('mop', w.evo),
     length = min(1.7, w.t * 12);
   g.lineCap = 'butt';
   const wiped = hasGoldenShots('mop')
@@ -3316,7 +3442,14 @@ function drawSwing(w: Swing) {
   /* the strands point outwards */
   else {
     const far = w.R - 34;
-    putMid('mop', w.x + cos(now) * far, w.y + sin(now) * far, now - PI / 2, max(1, w.R / 100), c);
+    putMid(
+      weaponDrawing('mop'),
+      w.x + cos(now) * far,
+      w.y + sin(now) * far,
+      now - PI / 2,
+      max(1, w.R / 100),
+      c,
+    );
   }
 }
 /* Wet floor behind the floor polisher */
@@ -3334,6 +3467,126 @@ function drawWet(q: Game['wet'][number]) {
   g.globalAlpha = 1;
 }
 /* How far the burst of a desk bell reaches, sound waves run outwards as far as enemies hear it */
+/* Waiting area of the receptionist: a carpet with four armchairs, it fades at the end */
+function drawWaitingArea({ x, y }: Point, t: number) {
+  const { seat } = ABILITIES.receptionist,
+    left = game.p.ability.left;
+  g.globalAlpha = min(1, left * 2);
+  dotE(x, y, seat + 26, (seat + 26) * 0.62, INK);
+  dotE(x, y, seat + 22, (seat + 22) * 0.62, '#b5483f');
+  dotE(x, y, seat + 12, (seat + 12) * 0.62, '#d9695c');
+  for (const [i, j] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const)
+    put('armchair', 0, x + i * seat * 0.62, y + j * seat * 0.32 + 16, 0, -i * 0.8, 0.8);
+  if (!calm && someEffects()) {
+    g.strokeStyle = '#ffd94a';
+    g.lineWidth = 3;
+    const w = (t * 0.7) % 1;
+    g.globalAlpha = (1 - w) * 0.5 * min(1, left * 2);
+    g.beginPath();
+    g.arc(x, y, seat + w * 180, 0, TAU);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+/* Wet floor of the cleaner, a warning sign stands in the middle */
+function drawSlick({ x, y }: Point, t: number) {
+  const r = ABILITIES.cleaner.reach,
+    a = min(1, game.p.ability.left * 2);
+  g.globalAlpha = a * 0.36;
+  dotE(x, y, r, r, '#6fc4e8');
+  g.globalAlpha = a * 0.7;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 3;
+  g.lineCap = 'round';
+  const turn = calm ? 0 : t * 0.5;
+  for (const [far, from] of [
+    [0.94, 0],
+    [0.62, 2],
+    [0.34, 4],
+  ] as const)
+    for (const s of [0, PI]) {
+      g.beginPath();
+      g.arc(x, y, r * far, from + turn + s, from + turn + s + 0.9);
+      g.stroke();
+    }
+  g.globalAlpha = a;
+  put('wetsign', 0, x, y + 14);
+  g.globalAlpha = 1;
+}
+/* Blank strip behind the eraser */
+function drawEraser({ x, y, a }: Point & { a: number }) {
+  const { wide } = ABILITIES.designer,
+    far = erased();
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  g.globalAlpha = 0.8;
+  g.fillStyle = '#fffaf0';
+  g.fillRect(0, -wide, far, wide * 2);
+  g.strokeStyle = '#ff9dae';
+  g.lineWidth = 3;
+  g.strokeRect(0, -wide, far, wide * 2);
+  g.restore();
+  g.globalAlpha = 1;
+  putMid('eraser', x + cos(a) * far, y + sin(a) * far, a + PI / 2, 2.4);
+}
+/* Within this circle the accountant gets twice the experience */
+function drawAudit(t: number) {
+  const { x, y } = game.p,
+    { reach } = ABILITIES.accountant,
+    a = min(1, game.p.ability.left * 2);
+  g.globalAlpha = a * 0.09;
+  dotE(x, y, reach, reach, '#ffd94a');
+  g.globalAlpha = a * 0.85;
+  g.strokeStyle = '#ffd94a';
+  g.lineWidth = 4;
+  g.setLineDash([16, 10]);
+  g.lineDashOffset = calm ? 0 : -t * 30;
+  g.beginPath();
+  g.arc(x, y, reach, 0, TAU);
+  g.stroke();
+  g.setLineDash([]);
+  g.lineDashOffset = 0;
+  g.globalAlpha = 1;
+}
+/* What a special ability has just given the player floats next to them, above the crowd, and blinks
+   before it is gone */
+function drawCarried(k: string, t: number) {
+  const { p } = game,
+    { left } = p.ability,
+    [width, height] = ART[k]!;
+  g.globalAlpha = left < 1.5 && !calm && sin(left * 25) > 0.2 ? 0.35 : 1;
+  putMid(k, p.x + 30, p.y + p.r - 58 + (calm ? 0 : sin(t * 5) * 3), 0.1, 32 / max(width, height));
+  g.globalAlpha = 1;
+}
+/* Where the developer would get back to, as soon as the ability is ready */
+function drawPast() {
+  const [q] = game.past,
+    { p } = game;
+  if (!q || p.ability.wait > 0 || hypot(q.x - p.x, q.y - p.y) < 30) return;
+  g.globalAlpha = 0.32;
+  put(p.k, 0, q.x, q.y + p.r, 0, p.fx, 1, '', S.looks.outfit);
+  g.globalAlpha = 1;
+}
+/* Glow of the rulebook, while it lasts nothing hurts the office clerk */
+function drawRules(p: Player, y: number) {
+  const { left } = p.ability;
+  g.globalAlpha = min(1, left * 2) * (left < 1 && !calm && sin(left * 30) > 0 ? 0.4 : 1);
+  g.fillStyle = 'rgba(127,212,255,.25)';
+  g.strokeStyle = '#7fd4ff';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.ellipse(p.x, y - 27, 32, 40, 0, 0, TAU);
+  g.fill();
+  g.stroke();
+  putMid('rulebook', p.x + 30, y - 58, 0.15, 0.5);
+  g.globalAlpha = 1;
+}
 function drawBellArea(q: Bell, t: number) {
   const calm = !someEffects();
   if (q.fly <= 0 && q.left) {
@@ -3370,14 +3623,73 @@ function drawBell(q: Bell, t: number) {
     y = q.from.y + (q.y - q.from.y) * way;
   shade(x, y + 12, 15);
   putMid(
-    q.evo ? 'gong' : 'bell',
+    weaponDrawing('bell', q.evo),
     x,
     y - sin(way * PI) * 45,
     landed && someEffects() ? sin(t * 42) * 0.12 : 0,
     q.evo ? 0.95 : 0.8,
-    weaponTint('bell'),
+    weaponTint('bell', q.evo),
   );
   twinkle('bell', x, y - sin(way * PI) * 45, t);
+}
+
+/* Drops a little when it is put down, shakes with every letter */
+function drawTypewriter(q: Typewriter, y: number, t: number) {
+  const evo = armedLevel('typewriter') > 5,
+    size = (evo ? 0.8 : 0.72) * (variantOf('typewriter').size || 1),
+    shake = calm || q.cd <= 0.1 ? 0 : (q.n % 2 ? 1 : -1) * 0.04;
+  shade(q.x, y, 21 * size);
+  const top = y - 22 * size - (max(0, q.wait) / TYPE.set) * 26;
+  putMid(weaponDrawing('typewriter', evo), q.x, top, shake, size, weaponTint('typewriter', evo));
+  twinkle('typewriter', q.x, top, t);
+}
+/* Letters on their way. In the colour of the paper with an outline, so that they stand out on every floor. */
+function drawLetters() {
+  const letters = game.shots.filter((s) => s.k === 'letter');
+  if (!letters.length) return;
+  const text = [...texts.typed.toUpperCase().replace(/ /g, '')];
+  g.textAlign = 'center';
+  g.lineJoin = 'round';
+  g.strokeStyle = INK;
+  g.lineWidth = 6;
+  g.fillStyle = shotColor('typewriter', '#fff6dc');
+  for (const s of letters) {
+    g.font = `700 ${Math.round(27 * s.size)}px "Barlow Condensed",sans-serif`;
+    const letter = text[s.n! % text.length]!;
+    g.strokeText(letter, s.x, s.y + 9 * s.size);
+    g.fillText(letter, s.x, s.y + 9 * s.size);
+  }
+}
+/* Paper strip of the teleprinter on the floor and the shove of the carriages */
+function drawPaper() {
+  for (const o of game.paper) {
+    g.save();
+    g.globalAlpha = min(1, o.t * 2);
+    g.translate(o.x, o.y);
+    g.rotate(o.a);
+    const long = TYPE.piece / 2 + 2;
+    g.fillStyle = 'rgba(42,22,74,.55)';
+    g.fillRect(-long, -TYPE.wide - 1.5, long * 2, TYPE.wide * 2 + 3);
+    g.fillStyle = hasGoldenShots('typewriter') ? '#ffe9a0' : '#fbf6e9';
+    g.fillRect(-long, -TYPE.wide, long * 2, TYPE.wide * 2);
+    g.fillStyle = 'rgba(42,22,74,.45)';
+    g.fillRect(-long + 4, -3, long * 2 - 10, 2);
+    g.fillRect(-long + 4, 2, long * 2 - 15, 2);
+    g.restore();
+  }
+  for (const q of game.plings) {
+    const w = 1 - q.t / PLING,
+      r = q.R * (0.35 + 0.65 * w);
+    g.globalAlpha = (1 - w) * 0.35;
+    dotE(q.x, q.y, r, r, '#fff6dc');
+    g.globalAlpha = (1 - w) * 0.9;
+    g.strokeStyle = shotColor('typewriter', '#fff6dc');
+    g.lineWidth = 6;
+    g.beginPath();
+    g.arc(q.x, q.y, r, 0, TAU);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
 }
 
 /* Outline of a cone of the flashlight, added to the current path */
@@ -3413,11 +3725,22 @@ function drawTorch() {
   if (!game.beams.length) return;
   const { x, y } = game.p,
     [{ a, R }] = game.beams as [Beam],
-    tint = weaponTint('flashlight');
+    high = game.beams.length > 1,
+    tint = weaponTint('flashlight', high);
   for (const q of game.beams)
     light(x + cos(q.a) * R * 0.45, y + sin(q.a) * R * 0.45, R * 0.6, '#ffe98a', 0.35);
-  if (game.beams.length > 1) putMid('floodlight', x, y - 84, 0, 0.7, tint);
-  else putMid('flashlight', x + cos(a) * 26, y - 4 + sin(a) * 20, a + PI / 2, 0.6, tint);
+  if (high) putMid('floodlight', x, y - 84, 0, 0.7, tint);
+  /* on the forehead, in front of any hat */
+  else if (variantId('flashlight') === 'headlamp') putMid('headlamp', x, y - 44, 0, 0.7, tint);
+  else
+    putMid(
+      weaponDrawing('flashlight'),
+      x + cos(a) * 26,
+      y - 4 + sin(a) * 20,
+      a + PI / 2,
+      0.6,
+      tint,
+    );
 }
 /* Bright rays in front of the eyes of whoever is dazzled */
 function drawDazzle(e: Foe, top: number) {
@@ -3449,6 +3772,36 @@ function drawSplash(q: Game['splashes'][number]) {
   g.globalAlpha = 1;
 }
 
+/* Confetti of the hole punch: the ticket punch cuts stars, the party popper scatters tumbling strips */
+function drawConfetti({ x, y, size, c }: Shot, t: number) {
+  const color = shotColor('punch', c!),
+    sort = variantId('punch'),
+    turn = calm ? 0.5 : t * 9 + size + (c === '#fff' ? 1 : c === '#ffd94a' ? 2 : 3);
+  if (sort) {
+    g.lineWidth = 3.6 * size;
+    g.lineJoin = 'round';
+    g.strokeStyle = INK;
+    g.fillStyle = color;
+    if (sort === 'singlehole') starPath(g, x, y, 5.6 * size, turn * 0.5);
+    else {
+      const u = cos(turn) * 5.5 * size,
+        v = sin(turn) * 5.5 * size;
+      g.beginPath();
+      g.moveTo(x + u - v * 0.45, y + v + u * 0.45);
+      g.lineTo(x + u + v * 0.45, y + v - u * 0.45);
+      g.lineTo(x - u + v * 0.45, y - v - u * 0.45);
+      g.lineTo(x - u - v * 0.45, y - v + u * 0.45);
+      g.closePath();
+    }
+    g.stroke();
+    g.fill();
+    return;
+  }
+  dotE(x, y, 5.5 * size, 5.5 * size, INK);
+  dotE(x, y, 3.6 * size, 3.6 * size, color);
+  dotE(x - size, y - 1.2 * size, 1.2 * size, 1.2 * size, 'rgba(255,255,255,.75)');
+}
+
 /* Sticky notes in flight and on enemies. Shortly before the burst they flutter. */
 function drawNotes() {
   for (const q of game.notes) {
@@ -3465,12 +3818,12 @@ function drawNotes() {
     }
     const hurry = q.e && q.t < 0.4 && !calm;
     putMid(
-      q.k,
+      q.k === 'pinknote' ? shotDrawing('sticky', q.k) : q.k,
       q.x,
       q.y,
       q.rot + (hurry ? sin(q.t * 45) * 0.22 : 0),
       hurry ? 1.25 - q.t * 0.6 : 1,
-      q.k === 'pinknote' || hasGoldenShots('sticky') ? shotTint('sticky') : undefined,
+      shotTint('sticky'),
     );
   }
 }
@@ -3504,11 +3857,12 @@ const VISIBLE: WeaponId[] = [
   'mop',
   'bell',
   'flashlight',
+  'typewriter',
 ];
 function drawHeld(p: Player, y: number) {
   const { w } = game.character;
   if (!p.w[w] || VISIBLE.includes(w) || !isGolden(w)) return;
-  const k = (p.w[w] > 5 && EI[w]) || WEAP[w].i,
+  const k = weaponDrawing(w, p.w[w] > 5),
     [width, height] = ART[k]!;
   putMid(k, p.x + p.fx * 17, y - 17, p.fx * 0.15, 26 / max(width, height), GOLD.tint);
 }
@@ -3589,6 +3943,40 @@ function dotE(x: number, y: number, r: number, s: number, f: string) {
   g.beginPath();
   g.ellipse(x, y, r, s, 0, 0, TAU);
   g.fill();
+}
+
+/* What the character is saying. Signs above their head that matter for the fight come first. */
+function drawQuip() {
+  if (!game.quip || game.quip.t < 0) return;
+  if (game.swap || game.p.watched > 0 || game.noStopping || game.question) return;
+  const { k, n, t } = game.quip,
+    x = game.p.x,
+    y = game.p.y - 62,
+    z = 21;
+  g.save();
+  g.globalAlpha = 0.94 * clamp(min(t * 8, (QUIP.last - t) * 5), 0, 1);
+  g.font = `700 ${z}px Kalam,cursive`;
+  g.textAlign = 'center';
+  const lines = wrapped(texts.quips[game.p.k][k][n]!, 210),
+    w = max(...lines.map((s) => g.measureText(s).width)) + 28,
+    h = lines.length * 25 + 14;
+  pen(g);
+  box(g, x - w / 2, y - h, w, h, 11, '#fff');
+  poly(
+    g,
+    [
+      [x - 9, y - 2],
+      [x + 11, y - 2],
+      [x + 1, y + 15],
+    ],
+    '#fff',
+  );
+  /* no line between the tip and the bubble */
+  g.fillStyle = '#fff';
+  g.fillRect(x - 7, y - 5, 16, 5);
+  g.fillStyle = INK;
+  lines.forEach((s, i) => g.fillText(s, x, y - h + 26 + i * 25));
+  g.restore();
 }
 
 function bubble(x: number, y: number, s: string, z = 19) {

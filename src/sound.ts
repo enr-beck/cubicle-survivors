@@ -64,7 +64,9 @@ export function sfx(k: string) {
   const t = AC.currentTime;
   if (
     t - (lastS[k] || -9) <
-    (({ hit: 0.06, get: 0.05, shot: 0.08, rattle: 0.32 } as Record<string, number>)[k] || 0.1)
+    (({ hit: 0.06, get: 0.05, shot: 0.08, rattle: 0.32, type: 0.07 } as Record<string, number>)[
+      k
+    ] || 0.1)
   )
     return;
   lastS[k] = t;
@@ -102,6 +104,14 @@ export function sfx(k: string) {
   if (k === 'gust') tone(520, t, 0.26, 0.025, 'triangle', 210);
   if (k === 'swish') tone(340, t, 0.16, 0.035, 'triangle', 760);
   if (k === 'ding') for (const f of [2093, 4186]) tone(f, t, 0.5, f > 3000 ? 0.012 : 0.05, 'sine');
+  if (k === 'type') tone(1500 + random() * 500, t, 0.025, 0.035, 'square', 700);
+  /* bell at the end of the line, then the carriage */
+  if (k === 'pling') {
+    tone(2637, t, 0.4, 0.045, 'sine');
+    tone(420, t + 0.08, 0.16, 0.05, 'sawtooth', 900);
+  }
+  if (k === 'rewind')
+    for (let i = 0; i < 7; i++) tone(500 + i * 170, t + i * 0.07, 0.09, 0.05, 'triangle', 300);
   if (k === 'gong') for (const f of [196, 294, 466]) tone(f, t, 0.9, 0.05, 'sine', f * 0.97);
   if (k === 'thud') tone(150, t, 0.16, 0.2, 'triangle', 55);
   if (k === 'belt') tone(95, t, 1.4, 0.07, 'sawtooth', 130);
@@ -190,11 +200,16 @@ setInterval(() => {
     nextT = 0;
     return;
   }
-  /* Every run has a new player and starts with a new track, in the marathon every floor as well.
+  /* Every run has a new player and starts with a new track, in the marathon and the work week every floor as well.
      In the settings there may not have been a run at all yet. The credits have a track of their own. */
   const credits = game.state === 'credits',
     place = game.p ? game.place : S.place;
-  if (!music || game.p !== player || credits !== farewell || (game.marathon && place !== floor)) {
+  if (
+    !music ||
+    game.p !== player ||
+    credits !== farewell ||
+    ((game.marathon || game.week) && place !== floor)
+  ) {
     player = game.p;
     floor = place;
     farewell = credits;

@@ -2,6 +2,7 @@
 import './arrival.ts';
 import { min, floor } from './util.ts';
 import { drawTitle, draw } from './graphics/render.ts';
+import { arrows } from './graphics/arrows.ts';
 import { allEffects } from './graphics/level.ts';
 import { calm } from './canvas.ts';
 import { settings } from './settings.ts';
@@ -14,6 +15,7 @@ import { event } from './game/events.ts';
 import { gearNextTo, goalLimit } from './game/goals.ts';
 import { update } from './game/update.ts';
 import { roll } from './game/roll.ts';
+import { useAbility } from './game/ability.ts';
 import { slowed } from './game/debris.ts';
 import { reset } from './game/run.ts';
 import { applyLanguage } from './ui/language.ts';
@@ -27,6 +29,9 @@ import { daily } from './ui/daily.ts';
 import { office } from './ui/office.ts';
 import { hud } from './ui/hud.ts';
 import './ui/marathon.ts';
+import './ui/week.ts';
+import { chooseFloor } from './ui/evening.ts';
+import { floorChoices } from './game/week.ts';
 import './ui/changelog.ts';
 import './ui/controls-help.ts';
 import './ui/legal.ts';
@@ -34,7 +39,7 @@ import { service } from './leaderboard.ts';
 import { showRankingButtons } from './ui/ranking.ts';
 import { startServiceWorker } from './pwa.ts';
 import { pollGamepad } from './gamepad.ts';
-import type { Game } from './types.ts';
+import type { Game, PlaceId } from './types.ts';
 
 let prev = 0;
 
@@ -112,6 +117,12 @@ const testAccess = () => ({
   get bells() {
     return game.bells;
   },
+  get typewriters() {
+    return game.typewriters;
+  },
+  get paper() {
+    return game.paper;
+  },
   get beams() {
     return game.beams;
   },
@@ -124,12 +135,16 @@ const testAccess = () => ({
   get bands() {
     return game.bands;
   },
+  arrows,
   event,
   get ev() {
     return game.ev;
   },
   get cake() {
     return game.cake;
+  },
+  get quip() {
+    return game.quip;
   },
   get s() {
     return {
@@ -145,6 +160,8 @@ const testAccess = () => ({
       find: game.find,
       calls: game.calls,
       request: game.request,
+      past: game.past,
+      lounge: game.lounge,
       tapes: game.tapes,
       soup: game.soup,
       ladles: game.ladles,
@@ -178,6 +195,7 @@ const testAccess = () => ({
       won: game.won,
       place: game.place,
       marathon: game.marathon,
+      week: game.week,
       goal: game.goal && {
         ...game.goal,
         limit: goalLimit(game.goal.k),
@@ -193,6 +211,7 @@ const testAccess = () => ({
   },
   update,
   roll,
+  useAbility,
   choose: (i: number) => {
     game.lockT = 0;
     choose(i);
@@ -211,6 +230,13 @@ const testAccess = () => ({
   reply: (yes: boolean) => {
     game.lockT = 0;
     reply(yes);
+  },
+  get floors() {
+    return floorChoices();
+  },
+  chooseFloor: (k: PlaceId) => {
+    game.lockT = 0;
+    chooseFloor(k);
   },
   get deal() {
     return deal;

@@ -91,6 +91,34 @@ test('Game starts, the run is going and the player moves', async ({
   }
 });
 
+test('Right click opens no browser menu, except in text fields', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  await page.evaluate(() => {
+    addEventListener('contextmenu', (e) => {
+      document.body.dataset.menu = e.defaultPrevented ? 'blocked' : 'open';
+    });
+  });
+  const menu = async (selector: string) => {
+    await page.evaluate(() => delete document.body.dataset.menu);
+    await page.locator(selector).click({ button: 'right' });
+    return page.evaluate(() => document.body.dataset.menu);
+  };
+  expect(await menu('#start')).toBe('blocked');
+  /* The code for another device has to be pasted there */
+  await press(page.locator('#titleSettings'));
+  await press(page.locator('#toTransfer'));
+  expect(await menu('#transfer textarea:not([readonly])')).toBe('open');
+  await press(page.locator('#transferBack'));
+  await press(page.locator('#settingsBack'));
+  await press(page.locator('#start'));
+  await expect(page.locator('#title')).toBeHidden();
+  expect(await menu('#cv')).toBe('blocked');
+});
+
 test('Card when levelling up can be picked with keyboard and pointer', async ({
   page,
   server,
@@ -325,10 +353,19 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await readable('#transfer', texts.ui.transferGive);
     await press(page.locator('#transferBack'));
     await press(page.locator('#settingsBack'));
+    /* From here on, the picture of the game is tiny. The settings above still show its usual size. */
+    await page.evaluate(() => {
+      Object.defineProperty(window, 'devicePixelRatio', { value: 0.1 });
+      dispatchEvent(new Event('resize'));
+    });
     await press(page.locator('#toMarathon'));
     await readable('#marathon', texts.achievements.manager.name);
     await expect(page.locator('#mstart')).toBeDisabled();
     await press(page.locator('#mback'));
+    await press(page.locator('#toWeek'));
+    await readable('#week', texts.achievements.update.name);
+    await expect(page.locator('#wstart')).toBeDisabled();
+    await press(page.locator('#wback'));
 
     /* every tab of the HR office, then the first one again. On large screens it has more columns. */
     const size = page.viewportSize(),
@@ -539,7 +576,6 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     }
 
     /* The finished training course gives four cards at every fifth level */
-    await page.waitForTimeout(400);
     await page.evaluate(() => {
       const { S, decline, s } = window.test,
         { p } = s;
@@ -561,8 +597,6 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
           spare = Object.keys(texts.gear)
             .filter((k) => !mates.includes(k))
             .slice(0, 4);
-        /* The game deliberately accepts no choice for this long */
-        await page.waitForTimeout(400);
         await page.evaluate(
           ([level, shown, full, gear, spare]) => {
             const { banned, decline, s } = window.test,
@@ -639,13 +673,20 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       .evaluateAll((cards) => cards.map((c) => getComputedStyle(c).getPropertyValue('--note')));
     expect(new Set(colors).size).toBe(colors.length);
     await readable('#level');
-    /* Explanation of every icon in the sidebar, the bonuses are there too */
+    /* Explanation of every icon in the sidebar: weapons, gear and small bonuses */
     const icons = page.locator('#level .equipment .slot');
-    await expect(icons).toHaveCount(8);
+    await expect(icons).toHaveCount(8 + extras.length);
     for (const icon of await icons.all()) {
       await icon.focus();
       await readable('#tip');
     }
+
+    /* The small bonuses have cards in the pause too */
+    await page.evaluate(() => window.test.decline());
+    await press(page.locator('#pau'));
+    await expect(page.locator('#pause .extras .item')).toHaveCount(extras.length);
+    await readable('#pause');
+    await page.keyboard.press('Escape');
 
     /* Everything the boss calls about */
     await page.evaluate(() => window.test.decline());
@@ -659,13 +700,23 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     const win = () =>
       page.evaluate((weapons) => {
         const { s, finish, at } = window.test;
-        for (const k of weapons) s.dealt[k] = 123456;
+        weapons.forEach((k, i) => (s.dealt[k] = [12_345_678, 3_275_000, 999_000, 9999][i % 4]!));
         at(500);
         finish(true);
       }, Object.keys(texts.weapons));
     await win();
     await readable('#end', texts.goals.gear.name);
+    /* The damage stays on one line and within its column */
+    const wide = await page
+      .locator('#bars b')
+      .evaluateAll((all) =>
+        all
+          .filter((b) => b.scrollWidth > b.clientWidth || b.getBoundingClientRect().height > 30)
+          .map((b) => b.textContent),
+      );
+    expect(wide).toEqual([]);
     await expect(page.locator('#end')).toContainText(texts.result.won);
+    await expect(page.locator('#quote')).toHaveText(/\S/);
     await expect(page.locator('#more')).toBeVisible();
     await press(page.locator('#end .todaily'));
     await press(page.locator('#dstart'));
@@ -703,6 +754,43 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
     await press(page.locator('#toMarathon'));
     await readable('#marathon', texts.marathon.all('0:0').slice(0, 5));
     await expect(page.locator('#lineup .done')).toHaveCount(29);
+    await press(page.locator('#mback'));
+
+    /* Work week: the bar with its days, the choice of a floor in the evening, the result and the best one afterwards */
+    await press(page.locator('#toWeek'));
+    await readable('#week', texts.week.noBest);
+    await press(page.locator('#wstart'));
+    await expect(page.locator('#hud')).toBeVisible();
+    await expect(page.locator('#marks div')).toHaveCount(5);
+    await readable('#hud');
+    await page.evaluate(() => {
+      const { s, update } = window.test;
+      /* as if the boss had just been defeated */
+      Object.assign(s.week!, { arrived: true, wait: 0 });
+      s.gems.length = 0;
+      update(0.01);
+    });
+    await readable('#evening', texts.week.done(texts.week.days[0]!));
+    await expect(page.locator('#nextFloors button')).toHaveCount(6);
+    /* for a moment nothing can be chosen by accident */
+    await page.waitForTimeout(400);
+    await press(page.locator('#nextFloors [data-k=archive]'));
+    await expect(page.locator('#evening')).toBeHidden();
+    expect(await page.evaluate(() => [window.test.s.place, window.test.s.week!.day])).toEqual([
+      'archive',
+      1,
+    ]);
+    await page.evaluate(() => {
+      window.test.s.week!.day = 4;
+      window.test.finish(true);
+    });
+    await readable('#end', texts.week.won);
+    await expect(page.locator('#more')).toBeHidden();
+    await press(page.locator('#end .toshop'));
+    await press(page.locator('#back'));
+    await press(page.locator('#toWeek'));
+    await readable('#week', texts.week.progress(5, 5));
+    await expect(page.locator('#weekdays .done')).toHaveCount(5);
   });
 
 test('The changelog screen shows the versions in the selected language', async ({
@@ -740,7 +828,10 @@ test('The changelog screen shows the versions in the selected language', async (
   await chooseLanguage('en');
   await press(page.locator('#news'));
   await expect(page.locator('#newsNewer')).toBeDisabled();
-  await toTheEnd();
+  /* The button has proved itself above, so the second time without waiting for every page */
+  await older.evaluate((button: HTMLButtonElement) => {
+    while (!button.disabled) button.click();
+  });
   await expect(first.locator('h3')).toHaveText('First version');
   await page.keyboard.press('Escape');
   await expect(page.locator('#title')).toBeVisible();
@@ -952,24 +1043,33 @@ test('Performance target: the stake is deducted, stays gone after reloading and 
   expect(await money()).toBeGreaterThanOrEqual(250);
 });
 
-test('Weapons and gear are separate and fit side by side', async ({ page, server, press }) => {
+test('Weapons, gear and small bonuses are separate and fit', async ({ page, server, press }) => {
   await page.goto(server.url + '#test');
   await press(page.locator('#start'));
   await expect(page.locator('#slots .weapons .slot')).toHaveCount(1);
   await expect(page.locator('#slots .gear')).toHaveCount(0);
 
-  const fits = async (counts: [number, number]) => {
+  await expect(page.locator('#slots .extras')).toHaveCount(0);
+
+  const fits = async (counts: [number, number], picked: number) => {
     await page.evaluate(
-      ([weapons, gear]) => {
+      ({ groups: [weapons, gear], extras, picked }) => {
         const { s, slots, event } = window.test;
         s.p.w = {};
         s.p.p = {};
         (weapons as WeaponId[]).forEach((k, i) => (s.p.w[k] = i ? 5 : 6));
         for (const k of gear as GearId[]) s.p.p[k] = 5;
+        s.p.extras = picked ? Object.fromEntries(extras.map((k) => [k, picked])) : {};
         slots();
         event('cake');
       },
-      [de.weapons, de.gear].map((group, i) => (Object.keys(group) as string[]).slice(0, counts[i])),
+      {
+        groups: [de.weapons, de.gear].map((group, i) =>
+          (Object.keys(group) as string[]).slice(0, counts[i]),
+        ),
+        extras: Object.keys(de.extras),
+        picked,
+      },
     );
     await expect(page.locator('#slots .weapons .slot')).toHaveCount(counts[0]);
     await expect(page.locator('#slots .gear .slot')).toHaveCount(counts[1]);
@@ -983,6 +1083,15 @@ test('Weapons and gear are separate and fit side by side', async ({ page, server
     expect(gear!.x).toBeGreaterThanOrEqual(weapons!.x + weapons!.width);
     expect(gear!.x + gear!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     expect(bar!.y + bar!.height).toBeLessThanOrEqual(weapons!.y);
+    if (!picked) return;
+    /* above the weapons and below the bar, even with high numbers */
+    await expect(page.locator('#slots .extras .slot')).toHaveCount(Object.keys(de.extras).length);
+    const extras = await page.locator('#slots .extras').boundingBox();
+    expect(extras!.y + extras!.height).toBeLessThanOrEqual(weapons!.y);
+    expect(extras!.x + extras!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    expect(bar!.y + bar!.height).toBeLessThanOrEqual(extras!.y);
+    if (await page.locator('#roll').isVisible())
+      expect((await page.locator('#roll').boundingBox())!.y).toBeLessThan(bar!.y);
   };
   /* full bar, plus an event with its bar right above. The sales rep carries five weapons and three
      pieces of gear, everyone else four and four. */
@@ -990,7 +1099,34 @@ test('Weapons and gear are separate and fit side by side', async ({ page, server
     [4, 4],
     [5, 3],
   ] as [number, number][])
-    await fits(counts);
+    for (const picked of [0, 250]) await fits(counts, picked);
+});
+
+test('Start screen: the picture of the character shows the highest stress level won', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  const picture = page.locator('#today [data-list=people] .picture');
+  await expect(picture.locator('.stamp')).toHaveCount(0);
+  await page.evaluate(() => {
+    window.test.S.wins = { hero: { stress: 10, days: [0] } };
+    window.test.office();
+  });
+  await press(page.locator('#title .toshop'));
+  await press(page.locator('#back'));
+  await expect(picture.locator('.stamp')).toHaveText('10');
+  await expect(picture.locator('.scene')).toHaveCSS('background-image', /^url\(.+url\(.+url\(/);
+  /* inside the picture and next to the face in its middle */
+  const [frame, stamp] = await Promise.all([
+    picture.boundingBox(),
+    picture.locator('.stamp').boundingBox(),
+  ]);
+  expect(stamp!.x).toBeGreaterThan(frame!.x);
+  expect(stamp!.y).toBeGreaterThan(frame!.y);
+  expect(stamp!.x + stamp!.width).toBeLessThan(frame!.x + frame!.width / 2 - frame!.height * 0.25);
+  expect(await page.evaluate(findTextProblems, '#title')).toEqual([]);
 });
 
 test('Phone in landscape: start screen and displays are readable and do not overlap', async ({
@@ -1037,6 +1173,15 @@ test('Phone in landscape: start screen and displays are readable and do not over
     const { s, slots, event } = window.test;
     s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
     s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+    s.p.extras = {
+      praise: 99,
+      shortcut: 99,
+      cookie: 99,
+      powerbar: 99,
+      clover: 99,
+      breeze: 99,
+      priority: 99,
+    };
     slots();
     event('cake');
   });
@@ -1056,7 +1201,7 @@ test('Phone in landscape: start screen and displays are readable and do not over
       msg!.textContent = text;
       msg!.classList.add('on');
       msg!.style.transition = 'none';
-      return ['badge', 'clock', 'pau', 'progress', 'msg', 'boss', 'slots', 'roll']
+      return ['badge', 'clock', 'pau', 'progress', 'msg', 'boss', 'slots', 'roll', 'ability']
         .map((id) => [id, document.getElementById(id)!.getBoundingClientRect()] as const)
         .filter(([, r]) => r.width)
         .map(([id, { left, top, right, bottom }]) => ({ id, left, top, right, bottom }));
@@ -1082,6 +1227,55 @@ test('Phone in landscape: start screen and displays are readable and do not over
     expect(await page.evaluate(findTextProblems, '#call')).toEqual([]);
     for (const id of ['#accept', '#refuse'])
       await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('Arrows at the edge never get behind the displays', async ({ page, server, press }) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  for (const size of [
+    page.viewportSize()!,
+    { width: 1600, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(size);
+    const covered = await page.evaluate(() => {
+      const { test } = window,
+        { s } = test,
+        hits: string[] = [];
+      s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
+      s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+      test.slots();
+      if (!test.cake) test.event('cake');
+      for (let a = 0; a < 360; a += 15) {
+        test.cake!.x = s.p.x + Math.cos((a / 180) * Math.PI) * 3000;
+        test.cake!.y = s.p.y + Math.sin((a / 180) * Math.PI) * 3000;
+        test.draw();
+        const arrow = test.arrows().find((o) => o.k === 'cake')!,
+          x = innerWidth / 2 + arrow.x,
+          y = innerHeight / 2 + arrow.y,
+          /* about half as big as the smallest arrow */
+          r = 14;
+        for (const id of [
+          'badge',
+          'clock',
+          'btns',
+          'progress',
+          'boss',
+          'slots',
+          'roll',
+          'ability',
+        ]) {
+          const b = document.getElementById(id)!.getBoundingClientRect();
+          if (b.width && x > b.left - r && x < b.right + r && y > b.top - r && y < b.bottom + r)
+            hits.push(`${a} degrees: ${id}`);
+        }
+      }
+      return hits;
+    });
+    expect(covered, `${size.width}x${size.height}`).toEqual([]);
   }
 });
 
@@ -1203,6 +1397,25 @@ test('Picking shows the current bonuses, pausing all values, with explanations',
   await expect(page.locator('#level')).toBeVisible();
 });
 
+test('Settings: two columns without scrolling on a desktop, one on a phone', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#titleSettings'));
+  const top = async (id: string) => (await page.locator(id).boundingBox())!.y;
+  if (hasTouch) expect(await top('#resolution')).toBeGreaterThan(await top('#quips'));
+  else {
+    expect(await top('#fullscreen')).toBe(await top('#soundSwitch'));
+    expect(await top('#settingsBack')).toBe(await top('#toTransfer'));
+    expect(
+      await page.locator('#settings').evaluate((s) => s.scrollHeight - s.clientHeight),
+    ).toBeLessThanOrEqual(0);
+  }
+});
+
 test('Settings apply immediately and are kept after reloading', async ({ page, server, press }) => {
   await page.goto(server.url + '#test');
   const button = (id: string, value: string | number) =>
@@ -1227,6 +1440,7 @@ test('Settings apply immediately and are kept after reloading', async ({ page, s
   await expect(button('effects', 'full')).toHaveAttribute('aria-pressed', 'true');
   await press(button('effects', 'low'));
   await press(button('shake', 'off'));
+  await press(button('quips', 'off'));
   await page.keyboard.press('KeyM');
   await expect(button('soundSwitch', 'off')).toHaveAttribute('aria-pressed', 'true');
   /* turning it up switches the sound back on */
@@ -1403,7 +1617,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   await expect(page.locator('#start')).toBeFocused();
   /* On the desk the way leads along the four pictures, on the clipboard straight down */
   const desk = page.viewportSize()!.width >= 1000;
-  await push(...(desk ? [LEFT, LEFT, LEFT, LEFT, UP] : [DOWN, RIGHT]));
+  await push(...(desk ? [LEFT, LEFT, LEFT, LEFT, UP] : [DOWN, DOWN, RIGHT]));
   await expect(page.locator('#title .toshop')).toBeFocused();
   await push(A);
   await expect(page.locator('#tab-team')).toBeFocused();
@@ -1448,7 +1662,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   /* B goes back to the same button */
   await push(B);
   await expect(page.locator('#title .toshop')).toBeFocused();
-  await push(...(desk ? [DOWN, RIGHT, RIGHT, RIGHT, RIGHT] : [UP]), A);
+  await push(...(desk ? [DOWN, RIGHT, RIGHT, RIGHT, RIGHT] : [UP, UP]), A);
   await expect(page.locator('#hud')).toBeVisible();
 
   /* Walking */
@@ -1508,6 +1722,25 @@ test('Controller operates menus, selection, walking and pause', async ({
   /* Without a connection the game pauses */
   await page.evaluate(() => (globalThis.pad.connected = false));
   await expect(page.locator('#pause')).toBeVisible();
+});
+
+test('Special ability: the E key or the button on the phone', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#start'));
+  const button = page.locator('#ability');
+  await expect(button).toBeInViewport({ ratio: 1 });
+  if (hasTouch) {
+    const [upper, lower] = [await button.boundingBox(), await page.locator('#roll').boundingBox()];
+    expect(upper!.y + upper!.height).toBeLessThanOrEqual(lower!.y);
+    await button.tap();
+  } else await page.keyboard.press('e');
+  await expect.poll(() => page.evaluate(() => window.test.s.p.ability.wait)).toBeGreaterThan(0);
+  await expect(button).toHaveClass('active');
 });
 
 test('Dodge roll: space bar and button on the phone, without picking a card by accident', async ({
@@ -1695,4 +1928,17 @@ test('Closing credits are readable and can be skipped and watched again', async 
   });
   await expect(page.locator('#shop')).toBeVisible();
   await expect(page.locator('#panel-achievements')).toBeVisible();
+});
+
+test('The start screen shows the logo of the studio', async ({ page, server, hasTouch }) => {
+  await page.goto(server.url + '#test');
+  const logo = page.getByRole('img', { name: 'Soft Cap Games' });
+  await expect(logo).toBeVisible();
+  const picture = () =>
+    logo.evaluate((e: HTMLImageElement) => [e.currentSrc.split('/').pop(), e.naturalWidth > 0]);
+  /* light on the clipboard, a sticker on the desk */
+  await expect.poll(picture).toEqual([hasTouch ? 'logo-light.svg' : 'logo-sticker.svg', true]);
+  /* no room on a phone held sideways */
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(logo).toBeHidden();
 });

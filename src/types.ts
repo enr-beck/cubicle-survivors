@@ -1,11 +1,13 @@
 /* Types that several modules share: names, rules and data, the save, and everything that exists during a run.
    Values belong into src/data/, their explanations are there too. */
+import type { ABILITIES } from './data/abilities.ts';
 import type { ACHIEVEMENTS, CHARACTERS, UPGRADES } from './data/career.ts';
 import type { PLACES } from './data/days.ts';
 import type { FOE, OfficeFoe } from './data/foes.ts';
 import type { GOALS } from './data/goals.ts';
 import type { LOOKS, MEMENTOS } from './data/looks.ts';
 import type { MATERIALS } from './data/materials.ts';
+import type { QUIPS } from './data/quips.ts';
 import type { REQUESTS } from './data/requests.ts';
 import type { StatField } from './ui/stats.ts';
 import type { EXTRAS, PASS, STATUS, VARIANTS, WEAP } from './data/weapons.ts';
@@ -51,6 +53,9 @@ export type EventId = 'fire' | 'dark' | 'cake';
 /* The bosses of the open-plan office. On other floors others stand in for them. */
 export type BossRole = 'printer' | 'meeting' | 'manager';
 
+/* What can be played instead of a workday */
+export type Mode = 'marathon' | 'week';
+
 /* Screens, see src/ui/screens.ts */
 export type Screen =
   | 'title'
@@ -64,6 +69,8 @@ export type Screen =
   | 'daily'
   | 'ranking'
   | 'marathon'
+  | 'week'
+  | 'evening'
   | 'play'
   | 'level'
   | 'call'
@@ -112,6 +119,38 @@ export interface Character {
   unlock?: 'promote' | 'win';
 }
 
+/* What a special ability can do, see ABILITIES */
+export interface Ability {
+  i: string;
+  every: number;
+  last: number;
+  sound: string;
+  speed?: number;
+  back?: number;
+  inv?: number;
+  n?: number;
+  ring?: number;
+  dm?: number;
+  boss?: number;
+  reach?: number;
+  seat?: number;
+  slowBoss?: number;
+  xp?: number;
+  load?: number;
+  bite?: number;
+  pause?: number;
+  hops?: number;
+  mark?: number;
+  push?: number;
+  way?: number;
+  wide?: number;
+  slide?: number;
+  heal?: number;
+  least?: number;
+}
+export type AbilityId = keyof typeof ABILITIES;
+export type QuipId = keyof typeof QUIPS;
+
 export interface Upgrade {
   i: string;
   p: number[];
@@ -151,7 +190,8 @@ export interface Weapon {
 }
 
 export interface Variant {
-  c: string;
+  c?: string;
+  shot?: string;
   times?: Partial<Record<WeaponField, number>>;
   plus?: Partial<Record<WeaponField, number>>;
   size?: number;
@@ -188,6 +228,7 @@ export type GearField =
   | 'shots'
   | 'size'
   | 'v'
+  | 'wounded'
   | 'xp';
 
 export interface Gear {
@@ -321,6 +362,8 @@ export interface Settings {
   camera: Camera;
   /* null until someone chooses, see src/settings.ts */
   shake: boolean | null;
+  /* funny lines of the characters */
+  quips: boolean;
   effects: EffectLevel | null;
   seenVersion: string;
 }
@@ -390,6 +433,7 @@ export interface Career {
   defeated: Record<PlaceId, Partial<Record<FoeId, number>>>;
   shift: ShiftResult | null;
   marathon: { beaten: number; t: number } | null;
+  week: { days: number; pay: number } | null;
   alternate: Partial<Record<FoeId, boolean>>;
 }
 
@@ -493,6 +537,11 @@ export interface Player extends Body {
   roll: Timed | null;
   rollStart: boolean;
   rollWait: number;
+  /* special ability: seconds until it is ready again, seconds it still works, pressed? */
+  ability: { wait: number; left: number; start: boolean };
+  /* dodge rolls of the apprentice that still follow by themselves, weapon from the sample case of the sales rep */
+  hops: number;
+  sample: { k: WeaponId; level: number } | null;
   hits: number;
   rolled: number;
   las: number;
@@ -668,6 +717,12 @@ export interface Foe extends Body {
   stray?: number;
   frozen?: number;
   pinned?: boolean;
+  /* locked in by the janitor */
+  locked?: boolean;
+  /* held by the vines of the gardener */
+  vines?: boolean;
+  /* when it may hit another enemy again while the department head delegates */
+  biteAt?: number;
   las?: number;
 
   /* colleagues with a behaviour of their own */
@@ -773,7 +828,7 @@ export interface Gem extends Timed {
 
 /* What the player shoots. d: damage, pc: how many more enemies it goes through, h: who was already hit */
 export interface Shot extends Moving {
-  k: 'staple' | 'dot' | 'dart' | 'syringe';
+  k: 'staple' | 'dot' | 'dart' | 'syringe' | 'letter';
   src: WeaponId;
   d: number;
   pc: number;
@@ -788,6 +843,8 @@ export interface Shot extends Moving {
   heal?: number;
   splash?: boolean;
   booster?: boolean;
+  /* which letter of the typewriter it is */
+  n?: number;
 }
 
 /* What enemies shoot */
@@ -809,6 +866,8 @@ export interface Pool extends Timed {
   slow: boolean;
   a: number;
   small?: boolean;
+  /* factor for the damage to bosses */
+  boss?: number;
 }
 
 /* A piece of something broken, only for looks */
@@ -895,6 +954,16 @@ export interface Bell extends Timed {
   fly: number;
   left: number;
   pop: number;
+}
+/* typed: letters in the current line, n: letters so far, wait: seconds until it is ready after being put down,
+   turn: direction of the end of the paper strip, copy: every letter flies twice in this line */
+export interface Typewriter extends Body {
+  cd: number;
+  wait: number;
+  typed: number;
+  n: number;
+  turn: number;
+  copy: boolean;
 }
 export interface Note extends Moving {
   k: string;
@@ -993,6 +1062,24 @@ export interface Marathon {
   ride?: boolean;
 }
 
+export interface Week {
+  /* 0 is Monday */
+  day: number;
+  /* game.T at which the day began */
+  from: number;
+  /* floors and bosses of all days so far, including today */
+  places: PlaceId[];
+  bosses: FoeId[];
+  /* Has the boss of today come? */
+  arrived: boolean;
+  /* seconds until the choice of the next floor, null while the day is still going */
+  wait: number | null;
+  /* pay for the days before and the work it was for, see src/game/pay.ts */
+  pay: number;
+  settled: number;
+  calls: Game['calls'];
+}
+
 /* State of the current run, its values are explained in src/state.ts */
 export interface Game {
   state: Screen;
@@ -1023,6 +1110,19 @@ export interface Game {
   swings: Swing[];
   wet: (Timed & { r: number; n: number })[];
   bells: Bell[];
+  typewriters: Typewriter[];
+  /* strip of the teleprinter and carriages that just returned */
+  paper: (Timed & { a: number })[];
+  plings: (Timed & { R: number })[];
+  /* waiting area of the receptionist, and where the developer has been lately, see src/game/ability.ts */
+  lounge: Point | null;
+  past: (Point & { hp: number; T: number })[];
+  /* marked by the project manager, path of the eraser with everyone already hit, wet floor of the cleaner */
+  priority: Foe | null;
+  eraser: (Point & { a: number; h: Set<Foe> }) | null;
+  slick: Point | null;
+  /* draws the weapon from the sample case */
+  sampleRandom: () => number;
   splashes: Timed[];
   beams: { a: number; d: number; R: number; width: number }[];
   notes: Note[];
@@ -1089,7 +1189,13 @@ export interface Game {
   lastSpawn: Partial<Record<FoeId, number>>;
   msgQ: string[];
   ev: OfficeEvent | null;
-  cake: (Timed & { hp: number; foe?: number; eaten?: number; heal?: number }) | null;
+  cake:
+    (Timed & { hp: number; foe?: number; eaten?: number; heal?: number; found?: boolean }) | null;
+  /* what the character is saying, n: which of the lines. Negative times are the wait before it. */
+  quip: { k: QuipId; n: number; t: number } | null;
+  quipLast: Partial<Record<QuipId | 'win', number>>;
+  quipNext: number;
+  quipLow: boolean;
   find: (Timed & { k: MaterialId; n: number; held: number; inside?: boolean }) | null;
   findCount: number;
   fallen: (Point & { role: FoeId | 'elite' })[];
@@ -1100,6 +1206,8 @@ export interface Game {
   calls: { k: RequestId; t: number; last: number }[];
   request: CurrentRequest | null;
   tips: number;
+  /* requests of the boss accepted in this run */
+  accepted: number;
   bonus: number;
   paid: number;
   saved: number;
@@ -1117,6 +1225,7 @@ export interface Game {
   eliteT?: number;
   dailyRun: Shift | null;
   marathon: Marathon | null;
+  week: Week | null;
   goal: CurrentGoal | null;
   offerCount: number;
   rerollCount: number;

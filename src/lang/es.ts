@@ -8,6 +8,7 @@ const es: Texts = {
   date: { day: 'numeric', month: 'numeric', year: 'numeric' },
   percent: (n) => n + ' %',
   thousands: (n) => n + ' mil',
+  millions: (n) => n + '\u00a0M',
 
   changelog: {
     today: 'Hoy',
@@ -47,6 +48,7 @@ const es: Texts = {
     effectsFull: 'Todos',
     effectsHint: 'Pocos: sin luces, brillos ni cámara lenta. Ayuda si el juego va a tirones.',
     shake: 'Temblor de pantalla',
+    quips: 'Frases de los personajes',
     copyResult: 'Copiar resultado',
     shareLabel: 'Resultado para compartir',
     languageLabel: 'Idioma',
@@ -66,6 +68,8 @@ const es: Texts = {
     dodge: 'Esquivar',
     dodgeHow: 'barra espaciadora, A en el mando o el botón de abajo a la derecha',
     spaceKey: 'Espacio',
+    ability: 'Habilidad',
+    abilityHow: 'E, X en el mando o el botón superior de la derecha.',
     bestDay: 'Mejor jornada',
     today: 'Hoy',
     office: 'Recursos Humanos',
@@ -113,6 +117,9 @@ const es: Texts = {
     marathon: 'Maratón de jefes',
     marathonIntro:
       'Veintinueve jefes, uno detrás de otro, y nadie más. El ascensor te lleva de planta en planta. Tus compras cuentan. La jornada, el estrés y el objetivo de rendimiento no se aplican aquí.',
+    week: 'Semana laboral',
+    weekIntro:
+      'Cinco días cortos seguidos, de lunes a viernes. Conservas tus armas, tu nivel y tu salud, y cada día a las 17:00 aparece un jefe. Después eliges la planta para el día siguiente. Tus compras cuentan. La jornada, el estrés y el objetivo de rendimiento no se aplican aquí.',
     ranking: 'Clasificación',
     rankingHint:
       'Elige un nombre y contará cada turno diario que empieces a partir de ahora. Todo el mundo puede ver tu nombre y tu mejor resultado del día.',
@@ -158,6 +165,7 @@ const es: Texts = {
     kills: (kills) => kills + ' resueltos',
     weapons: 'Armas',
     gear: 'Equipamiento',
+    extras: 'Pequeños extras',
     /* Stamp on a super weapon, short */
     promoted: 'Ascendida',
   },
@@ -171,6 +179,9 @@ const es: Texts = {
     count: (n) => 'Cantidad: ' + n,
     promotion: (gear) => 'Puede ascender después del nivel 5 con «' + gear + '».',
     perLevel: (text) => 'Por nivel: ' + text,
+    /* how often a small bonus was picked */
+    times: (n) => n + '×',
+    eachTime: (text) => 'Cada vez: ' + text,
   },
   messages: {
     find: (name) => '¡Material cerca: ' + name + '! Colócate en el círculo para recogerlo.',
@@ -340,6 +351,7 @@ const es: Texts = {
       syringe: 'Cada sexta tanda es de refuerzo: doble daño y cuatro veces más curación.',
       flashlight:
         'Cada octavo impacto es la luz larga: llega mucho más lejos y hace el doble de daño.',
+      typewriter: 'Una de cada tres líneas lleva copia de papel carbón: cada letra sale dos veces.',
     },
   },
   storage: {
@@ -442,6 +454,14 @@ const es: Texts = {
     },
     headlamp: { name: 'Linterna frontal', text: 'Ilumina a lo ancho lo que tienes cerca.' },
     longtorch: { name: 'Linterna larga', text: 'Un haz estrecho que llega lejos y quema bien.' },
+    portable: {
+      name: 'Máquina portátil',
+      text: 'Pequeña y ligera. Escribe casi el doble de rápido, pero con suavidad.',
+    },
+    golfball: {
+      name: 'Máquina de bola',
+      text: 'Escribe despacio, pero cada letra atraviesa y da de lleno.',
+    },
   },
   /* Statistics about the runs played */
   statistics: {
@@ -716,6 +736,35 @@ const es: Texts = {
     all: (time) => 'todos en ' + time,
     start: 'Empezar maratón',
   },
+  /* Work week */
+  week: {
+    days: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'],
+    short: ['Lu', 'Ma', 'Mi', 'Ju', 'Vi'],
+    begins: (day, place) => day + ', 09:00. Hoy: ' + place + '.',
+    boss: '17:00. Casi listo, pero alguien quiere algo más.',
+    done: (day) => '¡' + day + ' superado!',
+    evening: (pay, health, day) =>
+      'Llevas ganados ' +
+      pay +
+      ' y tu salud está en ' +
+      health +
+      '. ¿Dónde trabajas el ' +
+      day.toLowerCase() +
+      '?',
+    at: (boss) => '17:00: ' + boss,
+    won: '¡Buen fin de semana!',
+    wonText: 'Cinco días, cinco jefes. Hasta el lunes nadie podrá localizarte.',
+    lost: (day) => 'Burnout el ' + day.toLowerCase(),
+    record: '¡Nueva marca personal!',
+    survived: 'Días superados',
+    progress: (n, max) => n + ' de ' + max,
+    result: (days, pay) => days + ' días, ' + pay,
+    route: 'Plantas',
+    first: 'El lunes empieza en',
+    best: 'Tu mejor semana',
+    noBest: 'todavía ninguna',
+    start: 'Empezar semana',
+  },
   credits: {
     starring: 'En el papel principal',
     bosses: 'Qué fue de ellos',
@@ -761,6 +810,7 @@ const es: Texts = {
     },
   },
   result: {
+    quote: (line) => `«${line}»`,
     forgotCard: 'Olvidaste la tarjeta, a hacer horas extra',
     won: '¡Por fin, a casa!',
     lostLate: 'Burnout fuera de horario',
@@ -1331,6 +1381,8 @@ ${r.points} puntos en el intento ${r.attempt}`,
   hackerTalk: 'Ya sigo yo…',
   swap: { warn: '¡Va a ir al revés!', on: '¡Controles invertidos!' },
 
+  /* What the typewriter types, letter by letter */
+  typed: 'Atentamente',
   /* text: what the weapon does, evolvedText: the same when promoted. units: what there is more of per level, singular and plural */
   weapons: {
     stapler: {
@@ -1465,6 +1517,13 @@ ${r.points} puntos en el intento ${r.attempt}`,
       text: 'Quema y deslumbra a los enemigos hacia donde caminas. Los deslumbrados van más lentos y atacan menos.',
       evolvedText: 'Alumbra por delante y por detrás. Ya nadie se te acerca a escondidas.',
     },
+    typewriter: {
+      name: 'Máquina de escribir',
+      evolved: 'Teletipo',
+      units: ['máquina de escribir', 'máquinas de escribir'],
+      text: 'Se queda en su sitio y dispara letras a los enemigos cercanos. Al final de la línea suena un ¡clin! y el carro empuja todo lo que hay alrededor.',
+      evolvedText: 'Escribe sin pausa y suelta una larga tira de papel que frena a los enemigos.',
+    },
   },
   gear: {
     caffeine: { name: 'Pastillas de cafeína', text: 'Las armas recargan un 8 % más rápido.' },
@@ -1521,6 +1580,10 @@ ${r.points} puntos en el intento ${r.attempt}`,
     camera: {
       name: 'Cámara de vigilancia',
       text: 'Todas las armas hacen un 20 % más de daño a enemigos ilesos.',
+    },
+    correction: {
+      name: 'Líquido corrector',
+      text: 'Todas las armas hacen un 16 % más de daño a enemigos con menos de la mitad de su vida.',
     },
   },
 
@@ -1583,6 +1646,552 @@ ${r.points} puntos en el intento ${r.attempt}`,
       text: 'Empieza con la jeringa. Esto solo va a picar un poquito.',
     },
     guard: { name: 'Vigilante', text: 'Empieza con la linterna. ¿Quién anda ahí?' },
+    retiree: {
+      name: 'Jubilado',
+      text: 'Empieza con la máquina de escribir. Se jubiló hace tres años y sigue viniendo cada día.',
+    },
+  },
+  /* What the characters say when a boss appears or is defeated, a weapon is promoted, their health runs low, they
+     find cake and after a win, one of them at random */
+  quips: {
+    hero: {
+      boss: [
+        '¿Esto estaba en mi agenda?',
+        'Usted no está en el orden del día.',
+        'Un momento, voy a por el archivador.',
+      ],
+      beaten: ['Eso lo aclaro luego por correo.', 'Expediente cerrado.', 'Archívese, por favor.'],
+      promoted: [
+        'Seguro que hay un formulario para esto.',
+        'Ya soy casi importante.',
+        'Esto lo tiene que firmar alguien más.',
+      ],
+      low: [
+        'Creo que me toca un descanso.',
+        'Esto exige un parte de accidente.',
+        'Necesito un justificante médico.',
+      ],
+      cake: ['¿Tarta? La apunto en la agenda.', 'Solo un trocito. O tres.', '¡Buen provecho!'],
+      win: [
+        'A mi hora. Como dice el contrato.',
+        'Ordenador apagado, cabeza también.',
+        'El resto, para el lunes.',
+      ],
+    },
+    intern: {
+      boss: [
+        '¿Este también lo fotocopio?',
+        '¿También es su primer día?',
+        '¡A usted lo vi en el organigrama!',
+      ],
+      beaten: ['¿Esto saldrá en mi informe?', '¿Lo he hecho bien?', 'Esto lo publico luego.'],
+      promoted: [
+        '¿Me lo puedo quedar?',
+        '¿Esto lo pongo en mi currículum?',
+        '¡Y en mi primer mes!',
+      ],
+      low: [
+        'Esto no salía en la oferta.',
+        '¿Esto es parte de la formación?',
+        '¡Mi contrato dura hasta marzo!',
+      ],
+      cake: ['¡Por fin me pagan!', '¡La he traído yo esta mañana!', '¿Yo también puedo comer?'],
+      win: [
+        '¿Puedo volver mañana?',
+        'Entonces, ¿me quedo con el puesto?',
+        '¡Hoy he aprendido muchísimo!',
+      ],
+    },
+    accountant: {
+      boss: ['Usted no está en el presupuesto.', '¿Tiene factura de eso?', 'Usted me parece caro.'],
+      beaten: ['Amortizado.', 'Cuenta saldada.', 'Y sin recordatorio de pago.'],
+      promoted: ['Esto desgrava.', 'Eso sí es una buena inversión.', 'Rentabilidad: excelente.'],
+      low: ['Estoy en números rojos.', 'He agotado mis reservas.', 'Ya no me salen las cuentas.'],
+      cake: [
+        'Esto es retribución en especie.',
+        'Lo cargo a la caja del café.',
+        'Un doceavo para cada uno. Exacto.',
+      ],
+      win: ['El balance del día es positivo.', 'La caja cuadra.', 'Cierre del día, hecho.'],
+    },
+    barista: {
+      boss: [
+        '¿Para tomar aquí o para llevar?',
+        '¿Qué nombre pongo en el vaso?',
+        'A usted le toca uno bien cargado.',
+      ],
+      beaten: ['Ese era descafeinado.', 'En su punto.', 'Un jefe con mucha espuma.'],
+      promoted: ['Ahora con extra de café.', '¡Recién tostado!', 'Ahora es tamaño grande.'],
+      low: [
+        'Yo también necesito uno doble.',
+        'Ya solo me quedan los posos.',
+        'Estoy a punto de rebosar.',
+      ],
+      cake: ['Esto pide un capuchino.', 'Por fin algo para mojar.', '¿Tarta sin café? Jamás.'],
+      win: [
+        '¡La máquina ya está limpia!',
+        'Esa era la última ronda.',
+        'Mañana, otra vez desde las siete.',
+      ],
+    },
+    janitor: {
+      boss: [
+        '¿Y a este quién lo ha dejado entrar?',
+        '¡Cuidado, recién pintado!',
+        'Un momento, traigo el martillo grande.',
+      ],
+      beaten: ['Listo. Arreglado.', 'Ese va al contenedor.', 'Como nuevo. Casi.'],
+      promoted: [
+        'Con cinta adhesiva dura para siempre.',
+        'Esto lo he montado yo.',
+        'Ahora sí que tiene presión.',
+      ],
+      low: [
+        'A mí también me falta algún tornillo.',
+        'Ya chirrío al andar.',
+        'Se me ha aflojado una tuerca.',
+      ],
+      cake: [
+        'Pero las migas las barréis vosotros.',
+        '¡Hora del bocadillo!',
+        'La corto con la sierra.',
+      ],
+      win: [
+        'Bueno, yo cierro.',
+        'Quien siga dentro, se queda dentro.',
+        '¡Y que nadie toque la calefacción!',
+      ],
+    },
+    it: {
+      boss: [
+        '¿Ha abierto una incidencia?',
+        '¿Ha probado a reiniciar?',
+        'Dispositivo desconocido detectado.',
+      ],
+      beaten: ['Incidencia cerrada.', 'Proceso finalizado.', 'Era culpa del usuario.'],
+      promoted: [
+        'Por fin una actualización útil.',
+        'Ahora con permisos de administrador.',
+        '¡Y sin reiniciar!',
+      ],
+      low: [
+        'Voy a reiniciarme un momento.',
+        'Batería al tres por ciento.',
+        'Conecte el cargador, por favor.',
+      ],
+      cake: [
+        'Galletas aceptadas.',
+        'Tarta encontrada. ¿Instalar?',
+        'Migas en el teclado. Me da igual.',
+      ],
+      win: ['Me desconecto.', 'Apagando. No molestar.', 'Copia en marcha, y yo también.'],
+    },
+    lead: {
+      boss: [
+        'Usted y yo tenemos que hablar.',
+        '¿No ha leído mis diapositivas?',
+        'Sea breve, tengo reuniones.',
+      ],
+      beaten: [
+        'Fue idea mía desde el principio.',
+        'Esto va a mi presentación.',
+        'Gran equipo. Sobre todo yo.',
+      ],
+      promoted: [
+        '¿Un ascenso? Espero que sea el mío.',
+        'Yo siempre lo he apoyado.',
+        'Esto se merece un apretón de manos.',
+      ],
+      low: [
+        'Esto prefiero delegarlo.',
+        'Mejor no lo comuniquemos.',
+        '¿Quién es responsable de esto?',
+      ],
+      cake: [
+        'El primer trozo es cosa de jefes.',
+        'Queda inaugurado el bufé.',
+        '¿Alguien me la corta?',
+      ],
+      win: [
+        'Hay que ver cuánto he hecho hoy.',
+        'Hoy he delegado muchísimo.',
+        'Mándemelo en una diapositiva.',
+      ],
+    },
+    apprentice: {
+      boss: ['¿Esto entra en el examen?', 'Eso aún no lo hemos dado.', 'Mejor aviso a mi tutor.'],
+      beaten: ['¿Ya es la pausa?', '¡Eso entraba en el temario!', 'Chupado.'],
+      promoted: [
+        '¿A mí también me suben el sueldo?',
+        '¡Hala, cómo mola!',
+        'En clase no se lo va a creer nadie.',
+      ],
+      low: ['Ahora tengo clase. De verdad.', '¡Si acabo de empezar!', '¿Mamá?'],
+      cake: ['¿Y quién cumple años?', '¡Me pido la esquina!', 'Por esto sí hago horas extra.'],
+      win: ['¡Adiós, yo ya no estoy!', 'Las cinco en punto. ¡Me voy!', 'Suelto el boli y corro.'],
+    },
+    gardener: {
+      boss: [
+        'Reconozco las malas hierbas.',
+        'A usted le hace falta una poda.',
+        'Nada de plagas en la oficina.',
+      ],
+      beaten: ['De aquí sale buen abono.', 'Arrancado de raíz.', 'Ese no vuelve a la maceta.'],
+      promoted: ['¡Mira cuánto has crecido!', 'Todo depende del abono.', '¡Esto sí que florece!'],
+      low: ['Me estoy marchitando.', 'Necesito agua urgentemente.', 'Me falta luz natural.'],
+      cake: ['Ojalá sea de zanahoria.', 'Qué bien ha subido la masa.', 'Las migas también abonan.'],
+      win: ['Riego un poco y me voy.', 'Buenas noches, plantitas.', 'En casa me espera el jardín.'],
+    },
+    student: {
+      boss: [
+        '¿Esto cae en el examen?',
+        '¡Yo solo estoy media jornada!',
+        '¿La asistencia es obligatoria?',
+      ],
+      beaten: ['¡Aprobado!', 'Quiero créditos por esto.', 'Un cinco es un cinco.'],
+      promoted: [
+        'Esto va a mi trabajo de fin de grado.',
+        'Mejor que cualquier trabajo escrito.',
+        'Esto cuenta como prácticas.',
+      ],
+      low: ['Peor que la época de exámenes.', '¿Hay recuperación?', 'Llevo dos noches sin dormir.'],
+      cake: ['Ya tengo cena.', 'Mejor que el comedor de la uni.', 'El resto me lo llevo al piso.'],
+      win: ['A clase ya no llego.', 'Ahora solo me falta el trabajo.', '¡Vacaciones, allá voy!'],
+    },
+    salesrep: {
+      boss: [
+        '¿Le puedo hacer una oferta?',
+        '¡Qué gusto conocerle por fin!',
+        'Tiene pinta de gran cliente.',
+      ],
+      beaten: ['Otro trato cerrado.', 'Gracias por su confianza.', 'No se admiten devoluciones.'],
+      promoted: [
+        'Este es nuestro modelo prémium.',
+        '¡Solo hoy y solo conmigo!',
+        'De estos vendo diez.',
+      ],
+      low: [
+        'Mi última oferta: una tregua.',
+        'No he hecho 300 kilómetros para esto.',
+        'No le oigo, no hay cobertura.',
+      ],
+      cake: [
+        '¿Esto entra en las dietas?',
+        'El cliente solo tenía galletas.',
+        'Esto sí es cuidar al cliente.',
+      ],
+      win: [
+        'El resto lo hago desde el coche.',
+        'Se acabó. Y ahora, el atasco.',
+        'He cumplido mi objetivo.',
+      ],
+    },
+    projectlead: {
+      boss: [
+        'Esto no estaba en el plan.',
+        '¿Tenemos reunión para esto?',
+        'Usted es un riesgo. Nivel rojo.',
+      ],
+      beaten: ['Hito alcanzado.', '¡De pendiente a hecho!', 'Esta nota va a lo verde.'],
+      promoted: [
+        'Ahora esto es prioridad cero.',
+        '¡Y antes de la fecha límite!',
+        'Ese era el camino crítico.',
+      ],
+      low: [
+        'Estado del proyecto: rojo oscuro.',
+        'Me quedo sin presupuesto.',
+        'Hay que reducir el alcance.',
+      ],
+      cake: [
+        'La tarta es la máxima prioridad.',
+        'La tarta la dividimos en sprints.',
+        'Por fin un resultado tangible.',
+      ],
+      win: [
+        '¡Hecho! Mañana, la fase dos.',
+        'Todas las notas puestas. ¡Adiós!',
+        'Resumen breve: seguimos vivos.',
+      ],
+    },
+    technician: {
+      boss: [
+        'De repente hay corriente.',
+        '¿Quién ha tocado el termostato?',
+        'Le va a faltar el aire.',
+      ],
+      beaten: ['Puro aire caliente.', 'Se lo llevó el viento.', 'Presión liberada.'],
+      promoted: [
+        'Ahora soplan otros vientos.',
+        '¡A toda potencia!',
+        'Esto pide un fusible más grande.',
+      ],
+      low: [
+        'Me estoy quedando sin aire.',
+        'Tengo el filtro atascado.',
+        'Ya funciono en modo de emergencia.',
+      ],
+      cake: [
+        'Conservar en frío, por favor.',
+        '¿Quién ha soplado las velas?',
+        'A 21 grados sabe mejor.',
+      ],
+      win: [
+        'Calefacción apagada y a casa.',
+        'El sistema funciona. Yo me voy.',
+        '21 grados. Y así se queda.',
+      ],
+    },
+    developer: {
+      boss: [
+        'No es un bug, es el jefe.',
+        '¿Lo puedo reproducir?',
+        'Esto no lo ha documentado nadie.',
+      ],
+      beaten: ['Bug corregido.', 'Borrado. Sin copia de seguridad.', 'Todos los tests en verde.'],
+      promoted: [
+        'Ya está aquí la versión 2.0.',
+        'Solo era una línea de código.',
+        'Refactorización terminada.',
+      ],
+      low: [
+        'En mi máquina sigo con vida.',
+        'Sin memoria. Y sin paciencia.',
+        'Aviso: la vida es casi null.',
+      ],
+      cake: [
+        'Por fin algo que quieren todos.',
+        'La tarta es mi formato favorito.',
+        'Una pausa mientras compila.',
+      ],
+      win: [
+        'Commit, push y a casa.',
+        'Funciona. Que nadie lo toque.',
+        'El resto lo arreglo mañana.',
+      ],
+    },
+    designer: {
+      boss: ['Esos colores no combinan.', '¿Eso es Comic Sans?', '¿Quién le ha maquetado?'],
+      beaten: ['El espacio en blanco queda mejor.', 'Fondo eliminado.', 'Ctrl+X.'],
+      promoted: [
+        '¿Se puede hacer aún más grande?',
+        '¡Ahora sí que destaca!',
+        'Por fin en calidad de imprenta.',
+      ],
+      low: [
+        'Me estoy volviendo transparente.',
+        'Me difumino por los bordes.',
+        'Mi opacidad está al diez por ciento.',
+      ],
+      cake: [
+        'El glaseado no está centrado.',
+        'Bonito degradado en la crema.',
+        'Primero la foto, luego comer.',
+      ],
+      win: [
+        'a_casa_final_v3_de_verdad.',
+        'Capas ocultas. Y yo también.',
+        'El logo se queda como está.',
+      ],
+    },
+    cleaner: {
+      boss: ['¡Límpiese los zapatos!', '¡Que acabo de fregar!', 'Está dejando manchas.'],
+      beaten: ['Y sin dejar marcas.', 'Eliminado por completo.', 'Era suciedad rebelde.'],
+      promoted: ['Esto sí que brilla.', 'Con esto llego a cada rincón.', 'Ahora limpia el doble.'],
+      low: ['Estoy para que me escurran.', 'Estoy a punto de resbalar.', 'Hoy la mancha soy yo.'],
+      cake: [
+        'Que nadie deje migas.',
+        'Platos, por favor. ¡Todos con plato!',
+        'Como caiga nata en la moqueta...',
+      ],
+      win: [
+        'Y mañana, todo sucio otra vez.',
+        'Cubo guardado, pies en alto.',
+        'Nunca ha estado tan limpio.',
+      ],
+    },
+    receptionist: {
+      boss: ['¿Tiene cita?', '¿A quién anuncio?', 'Coja número, por favor.'],
+      beaten: [
+        'Le daré el recado.',
+        'Lo siento, ya no está en el edificio.',
+        'Adiós, buenas tardes.',
+      ],
+      promoted: [
+        'Esto merece una placa nueva.',
+        '¡Enhorabuena, toque el timbre!',
+        'Ahora mismo aviso arriba.',
+      ],
+      low: [
+        'Ahora mismo no puedo atenderle.',
+        'No cuelgue, por favor.',
+        'Estoy a punto de colgar.',
+      ],
+      cake: ['Esto lo han dejado para mí.', 'Déjela aquí. ¡Gracias!', 'Yo firmo la entrega.'],
+      win: ['Ya hemos cerrado.', 'Ahora atiende el contestador.', 'Recepción abre a las nueve.'],
+    },
+    doctor: {
+      boss: ['¡El siguiente, por favor!', 'Abra la boca, por favor.', '¿Hace mucho que le pasa?'],
+      beaten: ['¡Que se mejore!', 'El paciente ya está muy tranquilo.', 'Espere fuera, por favor.'],
+      promoted: [
+        'Puede tener efectos secundarios.',
+        'Subimos la dosis.',
+        'Esto se cura casi solo.',
+      ],
+      low: [
+        'Me voy a dar la baja un momento.',
+        '¿Hay algún médico en la sala?',
+        'No me gusta nada mi pulso.',
+      ],
+      cake: [
+        'Consejo médico: otro trozo.',
+        'Un trozo tres veces al día.',
+        '¿Azúcar? Hoy hago la vista gorda.',
+      ],
+      win: ['Me receto sofá.', 'Todos vivos. Buena media.', 'La consulta ha terminado.'],
+    },
+    guard: {
+      boss: ['Su acreditación, por favor.', '¡Alto! De aquí no pasa.', 'No está en mi lista.'],
+      beaten: ['Prohibida la entrada.', 'Zona asegurada.', 'Le acompaño a la salida.'],
+      promoted: [
+        'Esto va al libro de guardia.',
+        'Ahora ya no se atreve nadie.',
+        'Ahora lo veo todo.',
+      ],
+      low: ['¡Necesito refuerzos!', '¡Alerta roja!', 'Para esto están los perros.'],
+      cake: [
+        'Esta tarta queda confiscada.',
+        'Bollería sospechosa detectada.',
+        'Tengo que examinarla. A fondo.',
+      ],
+      win: ['Bueno, yo apago la luz.', 'Sin novedad.', 'Puerta cerrada, turno acabado.'],
+    },
+    retiree: {
+      boss: [
+        'A usted le enseñé yo el oficio.',
+        'Así no se hacen las cosas.',
+        'Antes los jefes tenían modales.',
+      ],
+      beaten: [
+        'Antes, eso lo hacíamos en ayunas.',
+        'A ese ya lo vencí en 1987.',
+        'Lo que se aprende no se olvida.',
+      ],
+      promoted: [
+        'Esto aguanta otros cuarenta años.',
+        'Antes esto era de metal.',
+        'Y todo sin internet.',
+      ],
+      low: ['Para esto no me jubilé.', '¡Mi espalda!', 'Tendría que haberme dado al golf.'],
+      cake: [
+        'En mi despedida hubo una igual.',
+        'Antes llevaba más mantequilla.',
+        'Un trozo para ahora y otro para casa.',
+      ],
+      win: [
+        '¡Pues hasta mañana!',
+        'Justo a tiempo para el telediario.',
+        'De aquí nunca me ha echado nadie.',
+      ],
+    },
+  },
+  /* Special abilities. n: seconds, for the apprentice rolls and for the doctor percent */
+  abilities: {
+    hero: {
+      name: 'Huelga de celo',
+      text: (n: string) => 'Durante ' + n + ' segundos no recibes daño, pero caminas más despacio.',
+    },
+    barista: {
+      name: 'Ronda de café',
+      text: (n: string) =>
+        'Los charcos a tu alrededor escaldan a los enemigos y caminas más rápido durante ' +
+        n +
+        ' segundos.',
+    },
+    janitor: {
+      name: 'Aquí se cierra',
+      text: (n: string) =>
+        'Durante ' +
+        n +
+        ' segundos no entran enemigos nuevos y los que están cerca se quedan quietos.',
+    },
+    developer: {
+      name: 'Deshacer',
+      text: (n: string) => 'Vuelves al lugar y a la vida de hace ' + n + ' segundos.',
+    },
+    receptionist: {
+      name: 'Tome asiento',
+      text: (n: string) => 'Una sala de espera atrae a los enemigos durante ' + n + ' segundos.',
+    },
+    retiree: {
+      name: 'Antes todo era mejor',
+      text: (n: string) =>
+        'Todos los enemigos menos los jefes caminan hacia atrás durante ' + n + ' segundos.',
+    },
+    intern: {
+      name: '¿Puedo participar?',
+      text: (_n: string) => 'Todos los clips que hay por el suelo vuelan hacia ti.',
+    },
+    accountant: {
+      name: 'Arqueo de caja',
+      text: (n: string) =>
+        'Durante ' + n + ' segundos, los enemigos cercanos dan el doble de experiencia.',
+    },
+    it: {
+      name: 'Reinicio',
+      text: (_n: string) =>
+        'Todas las armas se cargan al instante y los proyectiles enemigos desaparecen.',
+    },
+    lead: {
+      name: 'Delegar',
+      text: (n: string) =>
+        'Todos los enemigos menos los jefes se pelean entre ellos durante ' + n + ' segundos.',
+    },
+    apprentice: {
+      name: 'Pies para qué os quiero',
+      text: (n: string) => n + ' volteretas seguidas. La voltereta normal sigue cargada.',
+    },
+    gardener: {
+      name: 'Maleza',
+      text: (n: string) =>
+        'Las enredaderas sujetan a los enemigos cercanos durante ' + n + ' segundos.',
+    },
+    student: {
+      name: 'Subidón de cafeína',
+      text: (n: string) =>
+        'Todas las armas se recargan el triple de rápido durante ' + n + ' segundos.',
+    },
+    projectlead: {
+      name: 'Máxima prioridad',
+      text: (n: string) =>
+        'El enemigo más fuerte recibe mucho más daño durante ' + n + ' segundos.',
+    },
+    technician: {
+      name: 'Aire acondicionado a tope',
+      text: (n: string) => 'Los enemigos cercanos se congelan durante ' + n + ' segundos.',
+    },
+    designer: {
+      name: 'Goma de borrar',
+      text: (_n: string) =>
+        'Despeja un camino ancho hacia donde caminas. Los jefes solo reciben daño.',
+    },
+    cleaner: {
+      name: 'Cuidado, suelo mojado',
+      text: (n: string) =>
+        'En el suelo mojado, los enemigos resbalan lejos de ti durante ' + n + ' segundos.',
+    },
+    doctor: {
+      name: 'Baja médica',
+      text: (n: string) => 'Cura el ' + n + ' % de tu vida y adormece a los enemigos cercanos.',
+    },
+    guard: {
+      name: 'Control de bolsos',
+      text: (n: string) => 'Deslumbra a todos los enemigos en pantalla durante ' + n + ' segundos.',
+    },
+    salesrep: {
+      name: 'Maletín de muestras',
+      text: (n: string) => 'Recibes otra arma al azar durante ' + n + ' segundos.',
+    },
   },
   /* Bonuses and penalties, the value already comes with its sign */
   traits: {
@@ -1618,6 +2227,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
     width: (n) => n + ' % de ancho del haz',
     levelHeal: (n) => n + ' de curación al subir de nivel',
     fresh: (n) => n + ' % de daño a enemigos ilesos',
+    wounded: (n) => n + ' % de daño a enemigos malheridos',
     roll: (n) => n + ' % de recarga de la voltereta',
     vetoes: (n) => n + (n === '+1' ? ' descarte' : ' descartes'),
     weapons: (n) => n + ' hueco de arma',
@@ -1670,6 +2280,7 @@ ${r.points} puntos en el intento ${r.attempt}`,
       push: 'Empuje',
       bossDmg: 'Daño a los jefes',
       fresh: 'Daño a ilesos',
+      wounded: 'Daño a malheridos',
       pierce: 'Impactos extra',
       blasterShots: 'Dardos extra',
       shots: 'Grapas y gomas extra',
@@ -1916,6 +2527,10 @@ ${r.points} puntos en el intento ${r.attempt}`,
       name: 'Limpieza en la cúpula',
       text: 'Derrota a los veintinueve jefes en la maratón de jefes.',
     },
+    week: {
+      name: 'Por fin es viernes',
+      text: 'Supera una semana laboral entera.',
+    },
     noroll: {
       name: 'Conmigo no',
       text: 'Derrota a un jefe final sin usar la voltereta mientras luchas contra él.',
@@ -1937,6 +2552,10 @@ ${r.points} puntos en el intento ${r.attempt}`,
     dailyregular: { name: 'Cliente habitual', text: 'Juega el turno diario en 7 días distintos.' },
     ambitious: { name: 'Objetivo cumplido', text: 'Cumple un objetivo con la apuesta más alta.' },
     overtime: { name: 'Bolsa de horas', text: 'Aguanta 5 horas extra después de ganar.' },
+    yesboss: {
+      name: '¡Sí, jefe!',
+      text: 'Acepta las tres llamadas del jefe en una partida y sobrevive a la jornada.',
+    },
     speedy: { name: 'Salida exprés', text: 'Alcanza un 175 % de velocidad en una partida.' },
     doubled: { name: 'Doble efecto', text: 'Alcanza un 200 % de daño en una partida.' },
     softspot: {

@@ -2,6 +2,100 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.196] - 2026-12-31 02:30 UTC - Das Logo auf dem Startbildschirm
+
+### Geändert
+- Der Startbildschirm zeigt das Logo von Soft Cap Games, dem Studio hinter dem Spiel. Auf Bildschirmen mit wenig Platz bleibt es weg.
+
+## [0.1.195] - 2026-12-31 00:48 UTC - Icons für kleine Boni
+
+### Neu
+- Die kleinen Boni ohne Grenze, zum Beispiel Fleißsternchen und Energieriegel, haben jetzt Icons im Spiel, bei der Auswahl und in der Pause. Die Zahl zeigt, wie oft du sie gewählt hast, die Erklärung nennt die Wirkung insgesamt.
+
+## [0.1.194] - 2026-12-31 00:38 UTC - Schwerere Stockwerke passend zu den Spezialfähigkeiten
+
+### Geändert
+- Seit alle eine Spezialfähigkeit haben, waren fünf Stockwerke zu leicht und sind jetzt etwas schwerer: In Kantine, Poststelle, Archiv und Chefetage richten Gegner rund 3 bis 10 % mehr Schaden an, im Serverraum haben sie 8 % mehr Leben.
+
+## [0.1.193] - 2026-12-31 00:36 UTC - Stress ist auf der Startseite zu sehen
+
+### Geändert
+- Das Bild deiner Figur auf der Startseite zeigt jetzt auch die höchste mit ihr geschaffte Stressstufe: Das Büro dahinter wird immer schlimmer und ein Stempel nennt die Stufe, wie auf den Karten im Personalbüro.
+
+## [0.1.192] - 2026-12-30 23:49 UTC - Eine Spezialfähigkeit für alle
+
+### Neu
+- Auch die übrigen 14 Figuren haben jetzt eine Spezialfähigkeit, damit hat jede eine: E, X am Controller oder der obere runde Knopf am Handy. Der Abteilungsleiter lässt die Gegner aufeinander losgehen, die Gärtnerin hält sie mit Ranken fest, die Grafikerin radiert alle vor sich weg, und der Außendienstler bekommt 10 Sekunden lang eine zufällige andere Waffe.
+- Im Personalbüro steht auf jeder Karte, was die Figur kann.
+
+## [0.1.191] - 2026-12-30 23:22 UTC - Jede Waffenvariante sieht anders aus
+
+### Geändert
+- Alle 40 Waffenvarianten aus der Werkstatt haben jetzt eine eigene Zeichnung statt einer umgefärbten: Der Kaktus ist ein Kaktus, die Entenküken sind flauschig und die Stirnlampe sitzt auf der Stirn. Zu sehen ist das im Personalbüro, auf den Karten und in der Runde.
+- Viele Varianten haben auch eigene Geschosse, zum Beispiel Sterne aus dem Einzellocher, Pfeile mit Ball aus dem Flummi-Blaster und eine dunkle Pfütze mit Crema beim Ristretto.
+
+## [0.1.189] - 2026-12-30 22:10 UTC - Breitere Einstellungen am Desktop
+
+### Geändert
+- Auf breiten Bildschirmen stehen die Einstellungen in zwei Spalten, so passt alles ohne Scrollen ins Bild. „Bildschirmwackeln“ und „Sprüche der Figuren“ stehen jetzt direkt unter der Sprache.
+
+## [0.1.188] - 2026-12-30 21:44 UTC - Die Figuren haben etwas zu sagen
+
+### Neu
+- Die Figuren geben ab und zu einen Spruch in einer Sprechblase ab: wenn ein Boss auftaucht oder besiegt ist, eine Waffe befördert wird, das Leben knapp wird oder sie Kuchen finden, und nach jedem Sieg. Alle 20 haben eigene Sprüche, drei für jedes Ereignis.
+- „Sprüche der Figuren“ in den Einstellungen schaltet sie ab.
+
+## [0.1.187] - 2026-12-30 21:36 UTC - Schaden in Millionen
+
+### Geändert
+- Ab einer Million steht der Schaden der Waffen am Ende einer Runde in Millionen, zum Beispiel 3,3 Mio. statt 3275 Tsd.
+
+### Behoben
+- Große Schadenszahlen am Ende einer Runde brechen nicht mehr in zwei Zeilen um.
+
+## [0.1.185] - 2026-12-30 21:20 UTC - Der Rentner und die Schreibmaschine
+
+### Neu
+- Der Rentner ist die zwanzigste Figur: 15 % langsamer als die anderen, dafür mit 25 % mehr Erfahrung. Seine Schreibmaschine steht am Boden und schießt von selbst Buchstaben auf nahe Gegner, und am Ende jeder Zeile stößt der Wagen alles ringsum weg.
+- Befördert wird die Schreibmaschine zum Fernschreiber. Er schreibt ohne Pause und spuckt einen langen Papierstreifen aus, der Gegner bremst.
+- Die Spezialfähigkeit des Rentners heißt „Früher war alles besser“: Alle Gegner außer Bossen laufen 5 Sekunden lang rückwärts.
+- Neue Ausstattung: Die Korrekturflüssigkeit macht mehr Schaden an Gegnern mit weniger als der Hälfte ihrer Leben. In der Werkstatt gibt es zwei Varianten, die Reiseschreibmaschine und die Kugelkopfmaschine.
+
+### Geändert
+- Der erste goldene Stempel bringt jetzt die Schreibmaschine statt 300 €.
+
+## [0.1.183] - 2026-12-30 20:54 UTC - Kein Browsermenü bei Rechtsklick
+
+### Geändert
+- Ein Rechtsklick im Spiel oder langes Drücken auf dem Handy öffnet nicht mehr das Menü des Browsers. In Textfeldern öffnet es sich weiterhin, zum Einfügen und Kopieren.
+
+## [0.1.182] - 2026-12-30 20:33 UTC - Bilder auf den Pfeilen
+
+### Geändert
+- Jeder Pfeil am Bildrand zeigt jetzt ein kleines Bild seines Ziels, nicht nur der zu Bossen: Geburtstagskuchen, Diebe, Fundstellen und schnelle Gegner.
+
+### Behoben
+- Pfeile am Bildrand, etwa zum Geburtstagskuchen oder zu einem Boss, liegen nicht mehr hinter dem Türschild unten, Meldungen, den Waffen oder den runden Knöpfen.
+
+## [0.1.181] - 2026-12-30 20:24 UTC - Die Arbeitswoche
+
+### Neu
+- Arbeitswoche: fünf kurze Tage am Stück, von Montag bis Freitag. Waffen, Level und Gesundheit nimmst du mit, und jeder Tag endet mit einem Boss.
+- Nach jedem Tag wählst du das Stockwerk für den nächsten. Du siehst, welcher Boss dort wartet und wie viel mehr Gehalt es gibt. Jedes Stockwerk kommt einmal dran, bevor sich eines wiederholt.
+- Den neuen Modus findest du auf dem Startbildschirm, er öffnet sich mit einem Sieg im Serverraum. Eine ganze Woche zu überstehen bringt einen Erfolg.
+
+## [0.1.180] - 2026-12-30 20:17 UTC - Spezialfähigkeiten für fünf Figuren
+
+### Neu
+- Fünf Figuren haben eine Spezialfähigkeit auf einem eigenen Knopf: E, X am Controller oder der obere runde Knopf am Handy. Danach lädt sie 40 bis 60 Sekunden.
+- Der Sachbearbeiter nimmt 5 Sekunden lang keinen Schaden, der Barista verschüttet ringsum Kaffee, und der Hausmeister schließt die Türen ab, sodass keine neuen Gegner kommen.
+- Der Entwickler kehrt dorthin zurück, wo er vor 4 Sekunden war, mit den Leben von damals. Die Empfangsdame lockt Gegner in einen Wartebereich.
+
+## [0.1.178] - 2026-12-30 19:38 UTC - Erfolg für die Anrufe vom Chef
+
+### Neu
+- „Jawohl, Chef!“ dafür, alle drei Anrufe vom Chef in einer Runde anzunehmen und den Arbeitstag zu überstehen. Die Aufträge selbst dürfen schiefgehen.
+
 ## [0.1.175] - 2026-12-30 16:00 UTC - Der Chef ruft an
 
 ### Neu

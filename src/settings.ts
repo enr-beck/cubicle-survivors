@@ -22,6 +22,7 @@ export function loadSettings(): Settings {
     camera: 'far',
     shake: null,
     effects: null,
+    quips: true,
     /* newest version when "What's new?" was last open */
     seenVersion: '',
   };
@@ -35,6 +36,7 @@ export function loadSettings(): Settings {
     if (RESOLUTIONS.includes(o.resolution as number)) settings.resolution = o.resolution as number;
     if (CAMERAS.includes(o.camera as Camera)) settings.camera = o.camera as Camera;
     if (typeof o.shake === 'boolean') settings.shake = o.shake;
+    if (typeof o.quips === 'boolean') settings.quips = o.quips;
     if (EFFECT_LEVELS.includes(o.effects as EffectLevel))
       settings.effects = o.effects as EffectLevel;
     if (/^\d+\.\d+\.\d+$/.test(o.seenVersion as string))

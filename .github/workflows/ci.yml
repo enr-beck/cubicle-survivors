@@ -76,15 +76,12 @@ jobs:
       # Without --with-deps: ubuntu-latest already has the system packages needed, apt only costs time
       - name: Install browser
         run: npx playwright install --only-shell chromium
+      # Playwright would only use half of the four processors, see "CI run time" in planning/decisions.md
       - name: Build and check in the browser
-        run: npm run test:browser -- --project=${{ matrix.size }}
+        run: npm run test:browser -- --project=${{ matrix.size }} --workers=3
         env:
           # Address of the leaderboard (server/README.md). Without it, the game does not show one.
           VITE_LEADERBOARD_URL: ${{ vars.LEADERBOARD_URL }}
-      # Published with the game. softcapgames.com fetches it for the page about the game, see the job "website"
-      - name: Prepare texts and pictures for the website
-        if: matrix.size == 'desktop'
-        run: npm run website
       - name: Save screenshots and traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v7
@@ -94,18 +91,73 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       # Both sizes check the same build, one of them hands it on
-      - name: Save build for GitHub Pages
+      - name: Save build for publishing
         if: github.ref == 'refs/heads/main' && matrix.size == 'desktop'
+        uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: |
+            dist
+            dist-move
+          if-no-files-found: error
+          retention-days: 1
+
+  # Texts and pictures for the page about the game on softcapgames.com, see the job "website". They take about a minute,
+  # so they are made while the browser tests run.
+  pictures:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install browser
+        run: npx playwright install --only-shell chromium
+      - name: Build
+        run: npm run build
+        env:
+          VITE_LEADERBOARD_URL: ${{ vars.LEADERBOARD_URL }}
+      - name: Prepare texts and pictures for the website
+        run: npm run website
+      - name: Save texts and pictures for publishing
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures
+          path: dist/website
+          if-no-files-found: error
+          retention-days: 1
+
+  # Puts the pictures next to the build that was checked, the result is published
+  package:
+    if: github.ref == 'refs/heads/main'
+    needs: [check, browser, pictures]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+      - uses: actions/download-artifact@v8
+        with:
+          name: pictures
+          path: dist/website
+      - name: Save build for GitHub Pages
         uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ vars.MOVED == 'true' && vars.GAME_ON_SERVER == 'true' && 'dist-move' || 'dist' }}
-      - name: Save build for the server
-        if: github.ref == 'refs/heads/main' && matrix.size == 'desktop' && vars.GAME_ON_SERVER == 'true'
+      - name: Pack build for the server
+        if: vars.GAME_ON_SERVER == 'true'
         run: |
           echo "$GITHUB_SHA" > dist/version.txt
           tar -czf release.tgz -C dist .
-      - uses: actions/upload-artifact@v7
-        if: github.ref == 'refs/heads/main' && matrix.size == 'desktop' && vars.GAME_ON_SERVER == 'true'
+      - name: Save build for the server
+        if: vars.GAME_ON_SERVER == 'true'
+        uses: actions/upload-artifact@v7
         with:
           name: release
           path: release.tgz
@@ -113,7 +165,7 @@ jobs:
 
   server:
     if: github.ref == 'refs/heads/main' && vars.GAME_ON_SERVER == 'true'
-    needs: [check, browser]
+    needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Has the settings of the leaderboard, whose user also publishes the game
@@ -141,7 +193,7 @@ jobs:
   # After the server, so that the page about the move never leads to nowhere
   deploy:
     if: ${{ !failure() && !cancelled() && github.ref == 'refs/heads/main' }}
-    needs: [check, browser, server]
+    needs: [package, server]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -170,4 +222,7 @@ jobs:
             echo "::notice::WEBSITE_TOKEN is not set, softcapgames.com fetches the page at night"
             exit 0
           fi
-          gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main
+          # Prints the address of the run it started
+          run=$(gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main -f game="${GITHUB_REPOSITORY#*/}")
+          echo "$run"
+          echo "Website deployment: [run in softcapgames-website](${run:-https://github.com/enr-beck/softcapgames-website/actions})" >> "$GITHUB_STEP_SUMMARY"

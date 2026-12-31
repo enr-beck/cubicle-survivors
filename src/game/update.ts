@@ -33,6 +33,8 @@ import {
   mealFactor,
   stressValue,
   levelHeal,
+  workTime,
+  working,
 } from '../state.ts';
 import { CS, SURGE, cableState, props, solid } from './map.ts';
 import { say, earn } from './messages.ts';
@@ -43,10 +45,12 @@ import { updateNotes } from './sticky.ts';
 import { hold, updateGusts } from './fan.ts';
 import { updateSwings } from './mop.ts';
 import { updateBells } from './bell.ts';
+import { updatePaper } from './typewriter.ts';
 import { inject, updateSplashes } from './syringe.ts';
 import { nthUse, scraps, special } from './specials.ts';
 import { brain } from './behavior.ts';
 import { events } from './events.ts';
+import { updateQuips } from './quips.ts';
 import { updateRequests } from './requests.ts';
 import { updateFinds } from './materials.ts';
 import { updateBoards } from './board.ts';
@@ -60,11 +64,13 @@ import { updateArchive } from './archive.ts';
 import { updateArchiveBosses } from './archive-bosses.ts';
 import { marbleFactor, revolve } from './executive.ts';
 import { updateRoll } from './roll.ts';
+import { abilitySpeed, updateAbility } from './ability.ts';
 import { updateCompanion } from './companion.ts';
 import { updateBits } from './debris.ts';
 import { checkGoal } from './goals.ts';
 import { checkOvertime } from './milestones.ts';
 import { updateMarathon } from './marathon.ts';
+import { dayIsOver, updateWeek } from './week.ts';
 import { bossAt, bossIn } from './schedule.ts';
 import { updateOverload } from './overload.ts';
 import { updateCoffee, updateQuestion } from './office-bosses.ts';
@@ -73,6 +79,7 @@ import { updateCans } from './canteen-bosses.ts';
 import { updateCrates } from './mailroom-bosses.ts';
 import { updateConsultants } from './executive-bosses.ts';
 import { openCall } from '../ui/call.ts';
+import { openEvening } from '../ui/evening.ts';
 import { offer } from '../ui/offers.ts';
 import { finish } from '../ui/result.ts';
 import { input } from '../input.ts';
@@ -233,7 +240,12 @@ function walk(ix: number, iy: number, dt: number) {
     vy = 0;
   if (l > 0.12 && !(game.p.tied > 0) && !game.p.hooked) {
     const s = min(1, l),
-      v = game.p.v * speedFactor() * marbleFactor(game.p) * (game.p.slow > 0 ? 0.64 : 1);
+      v =
+        game.p.v *
+        speedFactor() *
+        marbleFactor(game.p) *
+        (game.p.slow > 0 ? 0.64 : 1) *
+        abilitySpeed();
     game.p.dx = ix / l;
     game.p.dy = iy / l;
     vx = game.p.dx * v * s;
@@ -277,19 +289,25 @@ function schedule(dt: number) {
       if (second && !game.dailyRun) S.alternate[second] = !game.alternate[second];
     }
   }
-  /* Reinforcements */
-  const kinds = DAY[min(m, 8)]!,
+  reinforcements(dt);
+}
+
+function reinforcements(dt: number) {
+  /* unless the janitor has locked the doors */
+  if (working('janitor')) return;
+  const t = workTime(),
+    m = floor(t / 60),
+    kinds = DAY[min(m, 8)]!,
     { crowd = 1 } = game.day,
     /* what the boss wants comes on top, and unlike the workday it also brings the experience of all of them */
     rush = demand('crowd') ?? 1,
     count = PLACES[game.place].count * crowd,
-    usual = min(200, 15 + game.T * 0.3) * game.day.count * count,
+    usual = min(200, 15 + t * 0.3) * game.day.count * count,
     want = max(usual, min(CROWD_LIMIT, usual * rush));
   game.spawnT -= dt;
   if (game.spawnT <= 0) {
-    game.spawnT = max(0.16, 0.62 - game.T * 0.0011) / (count * rush);
-    if (game.foes.length < want)
-      for (let i = 0; i < 1 + floor(game.T / 110); i++) spawn(pick(kinds));
+    game.spawnT = max(0.16, 0.62 - t * 0.0011) / (count * rush);
+    if (game.foes.length < want) for (let i = 0; i < 1 + floor(t / 110); i++) spawn(pick(kinds));
     else if (game.foes.length < want * 1.35) spawn(pick(kinds));
   }
   game.rushT -= dt;
@@ -318,7 +336,13 @@ export function update(dt: number) {
     return;
   }
   if (game.marathon) updateMarathon(dt);
-  else schedule(dt);
+  else if (game.week) {
+    if (updateWeek(dt)) {
+      openEvening();
+      return;
+    }
+    if (!dayIsOver()) reinforcements(dt);
+  } else schedule(dt);
   checkOvertime();
   /* Player */
   updateSwap(dt);
@@ -326,7 +350,9 @@ export function update(dt: number) {
   /* Rolling gets you past a revolving door or out of it */
   if (updateRoll(ix, iy, dt)) game.p.door = null;
   else if (!revolve(game.p, dt)) walk(ix, iy, dt);
+  updateAbility(dt);
   updateCompanion(dt);
+  updateQuips(dt);
   game.p.inv -= dt;
   game.p.hurt -= dt;
   game.p.slow -= dt;
@@ -334,7 +360,7 @@ export function update(dt: number) {
   game.p.hp = min(game.p.mh, game.p.hp + currentHealing() * dt);
   checkGoal();
   regrid();
-  if (!game.marathon) events(dt);
+  if (!game.marathon && !dayIsOver()) events(dt);
   const news = updateRequests(dt);
   if (news) {
     if (news === 'call') openCall();
@@ -448,6 +474,7 @@ export function update(dt: number) {
   updateGusts(dt);
   updateSwings(dt);
   updateBells(dt);
+  updatePaper(dt);
   updateSplashes(dt);
   updateStatus(dt);
   for (const o of game.bands) {
@@ -530,7 +557,7 @@ export function update(dt: number) {
         if (hypot(e.x - o.x, (e.y + e.r * 0.6 - o.y) * 1.5) < o.r + e.r * 0.4) {
           if (o.slow) e.slow = 0.5;
           scald(e, o.d);
-          hit(e, o.d * 0.35, 'spill');
+          hit(e, o.d * 0.35 * (e.f.boss ? (o.boss ?? 1) : 1), 'spill');
           if (e.dead && special('spill')) drip(o, e);
         }
       });

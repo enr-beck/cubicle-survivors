@@ -37,21 +37,26 @@
 - `src/game/companion.ts`: companions that walk behind the player, only for show. What comes with an achievement instead of a price has `by` in `src/data/looks.ts`
 - `src/game/mop.ts`: swings of the mop and the wet floor behind the floor polisher, values in `MOP`, `src/game/bell.ts`: desk bells that lure enemies, values in `BELL`, both in `src/data/weapons.ts`
 - `src/game/syringe.ts`: syringes that heal and the splashing vaccine of the jet injector, values in `SYRINGE`, `src/game/flashlight.ts`: cone of the flashlight and dazzled enemies, values in `LIGHT`, both in `src/data/weapons.ts`
+- `src/game/typewriter.ts`: typewriters that shoot letters and the paper strip of the teleprinter, values in `TYPE` in `src/data/weapons.ts`
 - `src/game/variants.ts`: workshop with variants of the starting weapon, values in `VARIANTS` in `src/data/weapons.ts`, the screen for it is `src/ui/workshop.ts`. During a run, read the values of a weapon only through `weaponLevel`
 - `src/game/materials.ts`: find spots and what bosses leave behind, values in `src/data/materials.ts`, the list in the HR office is `src/ui/materials.ts`
 - `src/game/tiers.ts`: tiers of the starting weapons, values in `TIERS` in `src/data/materials.ts`, the screen for it is `src/ui/tiers.ts`. Pauses that are the same at every level are read through `weaponPause`
 - `src/game/specials.ts`: effects of the highest tier, one per starting weapon, values in `SPECIALS` in `src/data/materials.ts`
 - `src/game/status.ts`: status effects of the enemies, values in `STATUS` in `src/data/weapons.ts`
 - `src/game/roll.ts`: dodge roll, values in `ROLL` in `src/data/days.ts`
+- `src/game/ability.ts`: special abilities, one per character on a button of its own, values in `src/data/abilities.ts`. What a new one needs: values, an icon, a name and text in all four languages, its effect there and, if the bot should save it for a certain moment, an entry in `moments` in `tests/bot.ts`. Weapons in use during a run are read through `armed`, which includes the one from the sample case of the sales rep
 - `src/game/packing.ts`: packing list with the weapons that are not offered, values in `PACKING` in `src/data/weapons.ts`, the screen for it is `src/ui/packing.ts`
 - `src/game/stress.ts`: stress levels, unlocking and texts, values in `STRESS` in `src/data/days.ts`. `src/game/overload.ts`: elite enemies and rings of letters from stress 6 on, values in `ELITE` and `LETTERS` there
 - `src/game/milestones.ts`: achievements that look at a whole run or at several runs, limits next to `ACHIEVEMENTS` in `src/data/career.ts`
 - `src/game/requests.ts`: requests of the boss on the phone, values in `src/data/requests.ts`, texts about them in `src/game/request-texts.ts`, the screen for it is `src/ui/call.ts`. What a running request changes is read through `demand`
+- `src/game/quips.ts`: what the characters say on special occasions, only for show, values in `src/data/quips.ts`, lines under `quips` in `src/lang/`. A new character needs three lines per occasion in all four languages
 - `src/game/marathon.ts`: boss marathon, values in `MARATHON` in `src/data/days.ts`
+- `src/game/week.ts`: work week with five short days, values in `WEEK` in `src/data/days.ts`, the screens are `src/ui/week.ts` and `src/ui/evening.ts`. Days there are shorter: rules read the time of day through `dayTime`, how tough enemies are through `workTime` and the clock through `clockTime`, never through `game.T`. `src/game/pay.ts`: what a run pays
 - `src/graphics/`: figures (`art.ts`), outfits (`outfits.ts`), large portraits of the characters (`portraits.ts`) and bosses (`boss-portraits.ts`), the background of the characters that gets worse with stress (`stress-scene.ts`), pictures for achievements and events (`badges.ts`), mementos of bosses for the shelf on the start screen (`mementos.ts`), floor coverings to buy (`floors.ts`), grounds of the workplaces (`ground.ts`), structure shared by both (`texture.ts`), puddles (`puddles.ts`), title picture (`title.ts`), small items on the floor (`decor.ts`), light, glow, trails and particles (`effects.ts`, can be turned off via `level.ts`), daylight that follows the clock (`daylight.ts`), entrance of a super weapon (`promotion.ts`), arrows at the edge of the picture (`arrows.ts`), post-processing with WebGL (`post.ts`) and drawing (`render.ts`)
+- `src/graphics/variant-art.ts`: drawings of the weapon variants, each under the id of the variant, and of what they shoot. Get the drawing of a weapon only through `weaponDrawing` or, before a run, `chosenDrawing`, and that of its shots through `shotDrawing`
 - `src/graphics/motion.ts`: walking cycle, blinking and swinging, shared by all figures
 - `src/graphics/types.ts`: types shared by the drawings, such as `Paint` for a drawing and `Figure` for its size and drawing
-- `src/ui/`: screens and displays, `tiles.ts` the picture cards of the start screen, `controls-help.ts` the screen for the controls
+- `src/ui/`: screens and displays, `tiles.ts` the picture cards of the start screen, `character-picture.ts` the portrait with background and stamp for the highest stress level won, `controls-help.ts` the screen for the controls
 - `src/leaderboard.ts`: connection to the leaderboard, `src/ui/ranking.ts`: its screen, `src/ui/legal.ts`: privacy notice and imprint. All of it is hidden unless the build has `VITE_LEADERBOARD_URL`
 - `src/ui/credits.ts`: closing credits after a win in the car park, times in `CREDITS`, `src/graphics/drive.ts`: the drive home behind them
 - `src/pwa.ts`, `src/service-worker.ts`: installable app, offline use and updates. The service worker has its own type check in `tsconfig.worker.json`. `vite.config.ts` translates the service worker during the build, inserts the file list and puts the licenses of the fonts into `licenses/fonts.txt`
@@ -60,7 +65,8 @@
 - `deploy/`: setup and publishing of the game on the server, `tests/deploy.ts` checks it. No scripts within a page, the server blocks them
 - `public/`: manifest and app icons, copied into the build unchanged
 - `public/softcap-splash.js`: animated logo of Soft Cap Games before the start screen, once per session and never in a controlled browser (tests, screenshots)
-- `scripts/website.ts`, `scripts/website-texts.ts`: pictures and texts for the page about the game on softcapgames.com, see "Page on softcapgames.com"
+- `public/logo/`: logo of Soft Cap Games on the start screen, light on the clipboard and the sticker on the desk, unchanged copies from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand)
+- `scripts/website.ts`, `scripts/website-texts.ts`: pictures and texts for the page about the game on softcapgames.com, see "Page on softcapgames.com". `scripts/check-website-texts.ts` reminds of the texts in every pull request, run by `.github/workflows/website-texts.yml`
 - `docs/images/`: pictures for the README, not part of the game and not included in the build
 - `src/game/points.js`: points of the daily shift, used by the game and by the leaderboard
 - `server/`: leaderboard for the daily shift, a Node service without libraries, see `server/README.md`. `.github/workflows/deploy-leaderboard.yml` deploys it from `main`, `.github/workflows/monitor-leaderboard.yml` watches it, `tests/server.ts` checks it
@@ -100,6 +106,12 @@ The tests control the game through `window.test` (only with `#test` in the addre
 The website shows a page about the game. Everything on it comes from here: `scripts/website-texts.ts` has the texts, `scripts/website.ts` takes the pictures. CI publishes both with the game, and the website fetches them every night.
 
 If a change makes these texts wrong or adds something players should know before they start, change them in the same pull request, in German and English. Take numbers from the data instead of writing them down. After changes to the start screen, the HR office or the bot, run `npm run website` and look at the pictures.
+
+**Reminder in pull requests:** A new entry under "Added" that is not marked "(for development)" turns the check "Website texts" red, unless `scripts/website-texts.ts` is changed too. Then read that file, all of it, and compare it with the change. If something in it is now wrong or missing, change it. Only if everything still fits, put this line into the description of the pull request, on a line of its own and with the real reason in at least two words. The check runs again by itself after that:
+
+```
+Website texts: not affected, because <reason>
+```
 
 ## Planning
 `planning/` contains `backlog.md`, `decisions.md` and, since the canteen, `plan.md` with the phase files. Further files are only created when they are needed:

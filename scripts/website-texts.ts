@@ -11,7 +11,7 @@ interface WebsiteTexts {
   /* On the start page of the website, too */
   text: string;
   facts: string[];
-  /* Describes the first picture */
+  /* Describes the first picture. Which boss is in it differs from one run to the next. */
   alt: string;
   features: { title: string; text: string }[];
   /* Captions of the pictures in the size of a phone */
@@ -23,11 +23,11 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
   de: {
     text: 'Halte von 9 bis 17 Uhr durch, gegen lebende Aktenordner, E-Mails und Meetings. Danach will der Chef nur noch kurz mit dir sprechen.',
     facts: ['Survivors-Actionspiel', 'Allein', `${characters} Figuren mit eigener Waffe`],
-    alt: 'Großraumbüro von oben: Eine Buchhalterin wehrt sich gegen wütende Haftnotizen, Ordner und einen Drucker.',
+    alt: 'Großraumbüro von oben: Eine Buchhalterin wehrt sich gegen wütende Haftnotizen, Ordner und einen Boss.',
     features: [
       {
         title: 'Ein Arbeitstag in acht Minuten',
-        text: 'Eine Minute im Büro dauert eine Sekunde. Du läufst und weichst aus, angegriffen wird von allein.',
+        text: 'Eine Minute im Büro dauert eine Sekunde. Du läufst und weichst aus, angegriffen wird von allein. Dazu hat jede Figur eine eigene Spezialfähigkeit.',
       },
       {
         title: 'Befördert wird die Waffe',
@@ -40,6 +40,10 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
       {
         title: 'Ein Büroshop für den Lohn',
         text: `Auch ein verlorener Tag bringt Geld. Davon kaufst du ${upgrades} dauerhafte Verbesserungen, Kleidung und Bodenbeläge.`,
+      },
+      {
+        title: 'Eine ganze Arbeitswoche',
+        text: 'Von Montag bis Freitag, jeder Tag ist kurz und endet mit einem Boss. Waffen und Leben behältst du, das Stockwerk für morgen wählst du am Abend.',
       },
       {
         title: 'Die Tagesschicht',
@@ -67,11 +71,11 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
       'Single-player',
       `${characters} characters, each with their own weapon`,
     ],
-    alt: 'Open-plan office from above: an accountant fends off angry sticky notes, binders and a printer.',
+    alt: 'Open-plan office from above: an accountant fends off angry sticky notes, binders and a boss.',
     features: [
       {
         title: 'A working day in eight minutes',
-        text: 'A minute at the office takes a second. You walk and dodge, attacks happen by themselves.',
+        text: 'A minute at the office takes a second. You walk and dodge, attacks happen by themselves. Every character also has a special ability of their own.',
       },
       {
         title: 'It’s the weapon that gets promoted',
@@ -84,6 +88,10 @@ export const texts: Record<'de' | 'en', WebsiteTexts> = {
       {
         title: 'An office shop for your pay',
         text: `Even a lost day brings in money. It buys ${upgrades} permanent upgrades, outfits and floor coverings.`,
+      },
+      {
+        title: 'A whole work week',
+        text: 'From Monday to Friday, every day is short and ends with a boss. You keep your weapons and health, and each evening you choose the floor for tomorrow.',
       },
       {
         title: 'The daily shift',

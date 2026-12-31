@@ -70,7 +70,7 @@ const places = {
   canteen: {
     money: 1.5,
     material: 'steel',
-    dm: 1.45,
+    dm: 1.6,
     count: 1.38,
     achievement: 'canteen',
     requires: 'update',
@@ -93,7 +93,7 @@ const places = {
   mailroom: {
     money: 1.75,
     material: 'tape',
-    dm: 1.78,
+    dm: 1.86,
     count: 1.47,
     achievement: 'mailroom',
     requires: 'canteen',
@@ -115,7 +115,7 @@ const places = {
   archive: {
     money: 2,
     material: 'wax',
-    dm: 1.78,
+    dm: 1.86,
     count: 1.47,
     achievement: 'archive',
     requires: 'mailroom',
@@ -137,7 +137,7 @@ const places = {
   executive: {
     money: 2.25,
     material: 'goldleaf',
-    dm: 1.85,
+    dm: 1.91,
     count: 1.48,
     achievement: 'executive',
     requires: 'archive',
@@ -262,7 +262,7 @@ export const ROLL = {
   every: 6,
   foeHp: {
     office: 1.18,
-    server: 0.92,
+    server: 0.99,
     canteen: 1.18,
     mailroom: 1.18,
     archive: 0.9,
@@ -285,6 +285,30 @@ export const MARATHON = {
   rise: 0.05,
   pause: 5,
   lift: 1.2,
+};
+/* Work week: five short days in a row, on a floor of the player's choice each. Workday and stress don't apply.
+   requires: achievement needed to unlock it, length: seconds until the boss of a day comes, which is 17:00,
+   money: pay, on top of that of the floor,
+   days: from: how far into a normal workday it starts, in seconds, enemies get tougher from there on as usual,
+   dm: factor for the damage to the player,
+   boss: whom the boss of the floor stands in for, hp: its health, whole numbers keep the full thousands,
+   find: pieces of material at the find spot. findAt: second of the day it appears at, eventAt: that of the first event,
+   call: when the phone rings, like in CALLS, pause: seconds between the boss and the choice of the next floor. */
+export const WEEK = {
+  requires: 'update' as AchievementId,
+  length: 180,
+  money: 0.6,
+  days: [
+    { from: 0, dm: 0.55, boss: 'printer', hp: 1, find: 1 },
+    { from: 100, dm: 0.75, boss: 'meeting', hp: 1, find: 1 },
+    { from: 220, dm: 0.95, boss: 'printer', hp: 8, find: 1 },
+    { from: 360, dm: 1.2, boss: 'meeting', hp: 3, find: 2 },
+    { from: 500, dm: 1.4, boss: 'manager', hp: 1, find: 2 },
+  ] as { from: number; dm: number; boss: BossRole; hp: number; find: number }[],
+  findAt: 60,
+  eventAt: 45,
+  call: { from: 75, to: 105, last: 115 },
+  pause: 3,
 };
 /* Training period: enemies take less by this share, for each weapon named here that is still locked.
    Without it, the first runs without the office chair and mass email would be much harder. */
