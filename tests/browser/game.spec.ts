@@ -193,6 +193,7 @@ test('Outfits, companions, chairs and gold from achievements are locked at first
 }) => {
   await page.goto(server.url + '#test');
   await press(page.locator('#title .toshop'));
+  await press(page.locator('#tab-look'));
   await expect(page.locator('#outfit-hardhat')).toBeDisabled();
   await expect(page.locator('#outfit-hardhat')).toContainText(de.achievements.forklift.name);
   await expect(page.locator('#companion-cat')).toBeDisabled();
@@ -201,19 +202,65 @@ test('Outfits, companions, chairs and gold from achievements are locked at first
     window.test.office();
   });
   const earned = [
-    '#outfit-hardhat',
-    '#companion-cat',
-    '#chair-shoppingcart',
-    '#gilding-goldweapon',
-  ];
+    ['look', '#outfit-hardhat'],
+    ['look', '#companion-cat'],
+    ['look', '#chair-shoppingcart'],
+    ['team', '#gilding-goldweapon'],
+  ] as const;
   await expect(page.locator('#gilding-goldshots')).toBeDisabled();
-  for (const id of earned) {
+  for (const [tab, id] of earned) {
+    await press(page.locator('#tab-' + tab));
     await press(page.locator(id));
     await expect(page.locator(id)).toHaveAttribute('aria-pressed', 'true');
   }
   await page.reload();
   await press(page.locator('#title .toshop'));
-  for (const id of earned) await expect(page.locator(id)).toHaveAttribute('aria-pressed', 'true');
+  for (const [, id] of earned)
+    await expect(page.locator(id)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('The preview in the tab for looks shows every choice at once and stays in view', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.goto(server.url + '#test');
+  await page.evaluate(() => {
+    const { S } = window.test;
+    S.money = 100;
+    S.achievements = ['allstaff', 'ambitious', 'fit'];
+  });
+  await press(page.locator('#title .toshop'));
+  await press(page.locator('#tab-look'));
+  const preview = page.locator('#mirrorPicture'),
+    drawn = () => preview.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  await expect(preview).toHaveAccessibleName(new RegExp(de.characters.hero.name));
+  let before = await drawn();
+  for (const [id, name] of [
+    ['#outfit-headband', de.looks.outfit.headband],
+    ['#companion-cat', de.looks.companion.cat],
+    ['#chair-shoppingcart', de.looks.chair.shoppingcart],
+  ] as const) {
+    await press(page.locator(id));
+    await expect(preview).toHaveAccessibleName(new RegExp(name));
+    const now = await drawn();
+    expect(now).not.toBe(before);
+    before = now;
+  }
+  await press(page.locator('#title-healthy'));
+  await expect(page.locator('#mirrorBadge')).toContainText(de.looks.title.healthy);
+  /* the titles are at the very end of the list */
+  await expect(page.locator('#title-healthy')).toBeInViewport();
+  await expect(page.locator('#mirror')).toBeInViewport({ ratio: 1 });
+  /* The preview shows whoever is selected under Team */
+  await press(page.locator('#tab-team'));
+  await page.evaluate(() => {
+    window.test.S.owned.push('intern');
+    window.test.office();
+  });
+  await press(page.locator('#character-intern'));
+  await press(page.locator('#tab-look'));
+  await expect(page.locator('#mirrorBadge')).toContainText(de.characters.intern.name);
 });
 
 test('Mementos fill the shelf on the start screen, a title stands below the name', async ({
@@ -225,6 +272,7 @@ test('Mementos fill the shelf on the start screen, a title stands below the name
   const shelf = page.locator('#mementos');
   await expect(shelf).toBeHidden();
   await press(page.locator('#title .toshop'));
+  await press(page.locator('#tab-look'));
   await expect(page.locator('#title-healthy')).toBeDisabled();
   await page.evaluate(() => {
     window.test.S.achievements = ['paperjam', 'wrecker', 'fit'];
@@ -374,7 +422,7 @@ for (const [language, texts] of Object.entries({ de, en, es, fr }))
       for (const s of sizes) {
         await page.setViewportSize(s!);
         await readable('#shop', heading);
-        for (const k of ['day', 'shop', 'achievements', 'team']) {
+        for (const k of ['look', 'day', 'shop', 'achievements', 'team']) {
           await press(page.locator('#tab-' + k));
           await readable('#panel-' + k);
         }
@@ -1668,7 +1716,7 @@ test('Controller operates menus, selection, walking and pause', async ({
   await expect(page.locator('#title .toshop')).toBeFocused();
   await push(A);
   await expect(page.locator('#tab-team')).toBeFocused();
-  await push(RB, RB);
+  await push(RB, RB, RB);
   await expect(page.locator('#panel-shop')).toBeVisible();
 
   /* buy until the money runs out: the selection stays on a usable button */

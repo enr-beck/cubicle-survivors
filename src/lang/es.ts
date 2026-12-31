@@ -74,6 +74,7 @@ const es: Texts = {
     today: 'Hoy',
     office: 'Recursos Humanos',
     tabTeam: 'Equipo',
+    tabLook: 'Aspecto',
     tabDay: 'Jornada',
     tabShop: 'Tienda',
     tabAchievements: 'Logros',

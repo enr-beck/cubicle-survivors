@@ -89,6 +89,7 @@ const de = {
     today: 'Heute',
     office: 'Personalbüro',
     tabTeam: 'Team',
+    tabLook: 'Aussehen',
     tabDay: 'Arbeitstag',
     tabShop: 'Shop',
     tabAchievements: 'Erfolge',

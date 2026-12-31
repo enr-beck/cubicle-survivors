@@ -2,6 +2,15 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.204] - 2026-12-31 19:45 UTC - Ein eigener Bereich fürs Aussehen
+
+### Neu
+- Im Personalbüro gibt es den neuen Bereich „Aussehen“ für Outfit, Begleiter, Sitz und Titel. Eine große Vorschau zeigt deine Figur mit allem, was du ausgewählt hast, und ändert sich sofort.
+
+### Geändert
+- Die Bereiche im Personalbüro haben Symbole, damit alle fünf auch aufs Handy passen.
+- Das Gold für deine Startwaffe findest du weiterhin unter „Team“, jetzt direkt unter ihren Stufen.
+
 ## [0.1.203] - 2026-12-31 18:28 UTC - Lehrgänge für alle Figuren
 
 ### Neu
