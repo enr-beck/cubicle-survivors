@@ -1120,7 +1120,7 @@ Every character has one. Enrico picked the first five from nineteen suggestions 
 - **Out of here** also works while the boss does not want any dodge rolls (seat charge). Its rolls count for the achievement for winning without rolling.
 - **Sample case:** only unlocked weapons, at the level of the best own one, at least 3 and never promoted. It takes no slot, cannot be improved, and does not count for performance targets or achievements. In the daily shift the date decides which one it is.
 - **Undo never makes health worse,** and a pale figure shows where it leads.
-- **The floors were not adjusted.** Fourteen characters have no ability yet and would only have it harder. That is why the bot leaves the ability alone by default and the targets apply without it. Once everyone has one, all floors have to be measured with `--ability on` and adjusted.
+- **The floors are not adjusted yet.** The bot leaves the ability alone by default and the targets apply without it. Now that everyone has one, all floors are measured with `--ability on` and adjusted next.
 - **Measured** in the open-plan office on a normal day without purchases, 40 runs each (standard error about 8 percentage points):
 
   | Character | Without | With |
@@ -1130,8 +1130,24 @@ Every character has one. Enrico picked the first five from nineteen suggestions 
   | Janitor | 27 of 40 | 22 of 40 |
   | Developer | 21 of 40 | 27 of 40 |
   | Receptionist | 12 of 40 | 15 of 40 |
+  | Intern | 12 of 40 | 17 of 40 |
+  | Accountant | 6 of 40 | 7 of 40 |
+  | IT colleague | 17 of 40 | 20 of 40 |
+  | Department head | 12 of 40 | 28 of 80 |
+  | Apprentice | 10 of 40 | 8 of 40 |
+  | Company doctor | 71 of 120 | 31 of 40 |
+  | Gardener | | 18 of 40 |
+  | Working student | | 17 of 40 |
+  | Project manager | | 23 of 40 |
+  | Building engineer | | 14 of 40 |
+  | Graphic designer | | 12 of 40 |
+  | Cleaner | | 17 of 40 |
+  | Security guard | | 23 of 40 |
+  | Sales rep | | 15 of 40 |
 
-  Without the office clerk that is 68 and 79 of 160 (43 and 49%), so a small advantage at most. No single difference is certain. People will probably choose better moments than the bot.
+  For the barista to the receptionist that is 68 and 79 of 160 (43 and 49%), so a small advantage at most. No single difference is certain. People will probably choose better moments than the bot.
+- **Company doctor:** strong even without the ability. A first comparison of 17 and 31 of 40 looked as if sick leave were far too strong, but 80 more runs without it brought 54 wins, so the 17 were mostly bad luck. Recharging in 90 instead of 60 seconds changed nothing that could be measured (89 of 120), so it stays at 60.
+- **Not measured without:** the eight characters with an empty column, because their results are in the usual range.
 
 ## Quips of the characters
 Enrico wanted the characters to make a funny remark now and then, for example when they have achieved something (2026-12-30), and several different lines per occasion. Occasions, lines and numbers are by Claude.
