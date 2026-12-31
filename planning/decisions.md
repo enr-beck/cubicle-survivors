@@ -8,7 +8,24 @@ A survivors game, because it runs in the browser without a server, works with ke
 ## Difficulty
 Every floor should be harder than the one before, so that the upper ones really need upgrades (Enrico, 2026-12-26). The targets are for the smart bot on a normal day without shop purchases. After every change to enemies, weapons or events, it is measured again. New weapons are matched to the strength of the existing ones.
 
-The newest win rates, 640 runs each with version 0.1.164, are under [Even levels, measured](#even-levels-measured). Win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
+With special abilities, 100 runs each on a normal day without shop purchases, smart bot, office clerk (2026-12-31, standard error 4 to 5 percentage points):
+
+| Place | Target | Before | Adjusted | Damage (before) | Enemy health (before) |
+|---|---|---|---|---|---|
+| Open-plan office | 50% | 48% | unchanged | 1.3 | 1.18 |
+| Server room | 40% | 57% | 38% | 1.3 | 0.99 (0.92) |
+| Canteen | 30% | 36% | 27% | 1.6 (1.45) | 1.18 |
+| Mail room | 25% | 33% | 30% | 1.86 (1.78) | 1.18 |
+| Archive | 24% | 27% | 28% | 1.86 (1.78) | 0.9 |
+| Executive floor | 20 to 25% | 28% | 22% | 1.91 (1.85) | 1.18 |
+| Car park | 18% | 16% | unchanged | 2.02 | 1.18 |
+
+- **Server room through health:** Damage and number cannot go above those of the canteen or below those of the office. With health 1.05 the bot won only 31 of 100.
+- **Archive follows the mail room,** see below. The difference of 27 and 28% is chance.
+- **Stress 5** with all upgrades: server room 44 of 100 (target 40%), canteen 33 of 100 (30%). The other floors and stress 8 and 10 have not been measured with abilities, the nightly run does that.
+- **The bot uses the ability by default** in `tests/simulation.ts`, `--ability off` turns that off.
+
+The win rates before that, without abilities, 640 runs each with version 0.1.164, are under [Even levels, measured](#even-levels-measured). Win rates without shop purchases, 100 runs each with version 0.1.156, so with the five newest status effects and critical damage (2026-12-27). Damage and number are those of the table below:
 
 | Open-plan office | Server room | Canteen | Mail room | Archive | Executive floor | Car park |
 |---|---|---|---|---|---|---|
@@ -1120,7 +1137,7 @@ Every character has one. Enrico picked the first five from nineteen suggestions 
 - **Out of here** also works while the boss does not want any dodge rolls (seat charge). Its rolls count for the achievement for winning without rolling.
 - **Sample case:** only unlocked weapons, at the level of the best own one, at least 3 and never promoted. It takes no slot, cannot be improved, and does not count for performance targets or achievements. In the daily shift the date decides which one it is.
 - **Undo never makes health worse,** and a pale figure shows where it leads.
-- **The floors are not adjusted yet.** The bot leaves the ability alone by default and the targets apply without it. Now that everyone has one, all floors are measured with `--ability on` and adjusted next.
+- **The floors are adjusted to it** since everyone has an ability (2026-12-31), see [difficulty](#difficulty). The targets apply with it.
 - **Measured** in the open-plan office on a normal day without purchases, 40 runs each (standard error about 8 percentage points):
 
   | Character | Without | With |
