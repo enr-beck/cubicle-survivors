@@ -154,6 +154,7 @@ const { NEAR, PHONE, field, resize, vis } = await import('../src/canvas.ts');
 const { isUnlocked, loadCareer } = await import('../src/save.ts');
 const { LANGUAGES, preferredLanguage, setLanguage, shortNumber, texts } =
   await import('../src/i18n.ts');
+const { dpadDirection } = await import('../src/input.ts');
 const { loadSettings, settings, EFFECT_LEVELS } = await import('../src/settings.ts');
 const { nextLine, quip, updateQuips } = await import('../src/game/quips.ts');
 const { QUIP, QUIPS } = await import('../src/data/quips.ts');
@@ -876,6 +877,19 @@ const CHECKS = {
     /* even the slowest character gets off an arm in time */
     const slowest = 158 * Math.min(...Object.values(CAREER.CHARACTERS).map((o) => o.v));
     assert(slowest * 0.64 * arm.warn > arm.half + p.r * 0.5);
+  },
+  'On-screen D-pad: eight directions, always at full speed, and standing still in the middle'() {
+    assert.deepStrictEqual(dpadDirection(5, -5), [0, 0]);
+    const angle = ([x, y]: [number, number]) => Math.round((Math.atan2(y, x) * 180) / Math.PI);
+    for (let a = -170; a <= 180; a += 10)
+      for (const far of [20, 200]) {
+        const rad = (a * Math.PI) / 180,
+          [x, y] = dpadDirection(Math.cos(rad) * far, Math.sin(rad) * far),
+          off = Math.abs(angle([x, y]) - a);
+        assert(Math.abs(Math.hypot(x, y) - 1) < 1e-9);
+        assert.strictEqual(Math.abs(angle([x, y]) % 45), 0);
+        assert(Math.min(off, 360 - off) <= 22.5, a + ' degrees');
+      }
   },
   'Hacker: announces the swapped controls, they also apply to the finger and end by themselves'() {
     const { p, boss } = fight('hacker');
@@ -7699,6 +7713,7 @@ const CHECKS = {
         shake: null,
         effects: null,
         quips: true,
+        dpad: false,
         seenVersion: '',
       };
     try {
@@ -7708,12 +7723,12 @@ const CHECKS = {
         '{',
         'null',
         '7',
-        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel","quips":0,"seenVersion":"new"}',
+        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel","quips":0,"dpad":"yes","seenVersion":"new"}',
       ])
         assert.deepStrictEqual(read(broken), standard, broken);
       assert.deepStrictEqual(
         read(
-          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low","quips":false,"seenVersion":"0.1.9"}',
+          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low","quips":false,"dpad":true,"seenVersion":"0.1.9"}',
         ),
         {
           music: 0,
@@ -7723,6 +7738,7 @@ const CHECKS = {
           shake: false,
           effects: 'low',
           quips: false,
+          dpad: true,
           seenVersion: '0.1.9',
         },
       );

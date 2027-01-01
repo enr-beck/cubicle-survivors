@@ -3028,7 +3028,7 @@ export function draw(t: number) {
   else if (game.p.watched > 0) watchedSign(game.p);
   drawArrows(t);
   drawLift();
-  if (game.stick) {
+  if (game.stick && !game.stick.dpad) {
     g.setTransform(D, 0, 0, D, 0, 0);
     g.globalAlpha = 0.3;
     dotE(game.stick.x, game.stick.y, 58, 58, INK);

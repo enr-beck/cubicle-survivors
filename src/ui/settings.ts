@@ -33,7 +33,12 @@ function refresh() {
   press('effects', effectLevel());
   press('shake', shaking() ? 'on' : 'off');
   press('quips', settings.quips ? 'on' : 'off');
+  press('dpadSwitch', settings.dpad ? 'on' : 'off');
 }
+
+/* The other displays make room for the D-pad, see src/style.css */
+const showDpad = () => $('hud').classList.toggle('with-dpad', settings.dpad);
+showDpad();
 
 export const toggleSound = () => {
   sound();
@@ -80,6 +85,10 @@ const actions: Record<string, (value: string) => void> = {
   quips: (value) => {
     changeSetting('quips', value === 'on');
     game.quip = null;
+  },
+  dpadSwitch: (value) => {
+    changeSetting('dpad', value === 'on');
+    showDpad();
   },
 };
 for (const k of ['music', 'sounds'] as const)

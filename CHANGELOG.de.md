@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.214] - 2027-01-01 21:00 UTC - Steuerkreuz fürs Handy
+
+### Neu
+- Am Handy und Tablet kannst du jetzt auch mit einem Steuerkreuz unten links im Bild laufen. Du schaltest es in den Einstellungen ein, Ziehen mit dem Finger geht daneben weiterhin.
+
 ## [0.1.212] - 2027-01-01 16:48 UTC - Namen passen auf die Kacheln
 
 ### Behoben

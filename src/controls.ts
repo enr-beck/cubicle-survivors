@@ -17,7 +17,7 @@ import { closePacking } from './ui/packing.ts';
 import { closeSheet } from './ui/team.ts';
 import { closeSettings, toggleSound } from './ui/settings.ts';
 import { closeTransfer } from './ui/transfer.ts';
-import { keys } from './input.ts';
+import { dpadDirection, keys } from './input.ts';
 import type { Screen } from './types.ts';
 
 export const toggle = () => {
@@ -116,8 +116,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.state === 'play' && !game.bot) toggle();
 });
 cv.addEventListener('pointerdown', (e) => {
-  if (game.state !== 'play') return;
-  game.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+  /* a second finger next to the button for the dodge roll must not stop whoever walks with the D-pad */
+  if (game.state !== 'play' || game.stick?.dpad) return;
+  game.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, dpad: false };
   try {
     cv.setPointerCapture(e.pointerId);
   } catch (_) {}
@@ -137,10 +138,30 @@ cv.addEventListener('pointermove', (e) => {
   game.stick.dx = x / R;
   game.stick.dy = y / R;
 });
-for (const t of ['pointerup', 'pointercancel'] as const)
-  cv.addEventListener(t, (e) => {
-    if (game.stick && e.pointerId === game.stick.id) game.stick = null;
-  });
+/* On-screen D-pad. The finger may slide from one direction to the next and also leave it. */
+const dpad = $('dpad');
+const steer = (e: PointerEvent) => {
+  const { left, top, width, height } = dpad.getBoundingClientRect(),
+    x = left + width / 2,
+    y = top + height / 2,
+    [dx, dy] = dpadDirection(e.clientX - x, e.clientY - y);
+  game.stick = { id: e.pointerId, x, y, dx, dy, dpad: true };
+};
+dpad.addEventListener('pointerdown', (e) => {
+  if (game.state !== 'play') return;
+  steer(e);
+  try {
+    dpad.setPointerCapture(e.pointerId);
+  } catch (_) {}
+});
+dpad.addEventListener('pointermove', (e) => {
+  if (game.stick?.dpad && e.pointerId === game.stick.id) steer(e);
+});
+for (const o of [cv, dpad])
+  for (const t of ['pointerup', 'pointercancel'] as const)
+    o.addEventListener(t, (e) => {
+      if (game.stick && e.pointerId === game.stick.id) game.stick = null;
+    });
 $('start').onclick = $('start2').onclick = () => {
   audio();
   reset();

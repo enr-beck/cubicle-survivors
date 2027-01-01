@@ -91,6 +91,109 @@ test('Game starts, the run is going and the player moves', async ({
   }
 });
 
+test('On-screen D-pad: chosen in the settings, steers and covers no display', async ({
+  page,
+  server,
+  press,
+  hasTouch,
+}) => {
+  await page.goto(server.url + '#test');
+  await press(page.locator('#titleSettings'));
+  /* Only devices with touch offer it */
+  await expect(page.locator('#dpadSwitch')).toBeVisible({ visible: hasTouch });
+  if (!hasTouch) return;
+  await press(page.locator('#dpadSwitch [data-value=on]'));
+  await page.reload();
+  await press(page.locator('#start'));
+  const dpad = page.locator('#dpad');
+  await expect(dpad).toBeVisible();
+
+  const player = () => page.evaluate(() => ({ x: window.test.s.p.x, y: window.test.s.p.y }));
+  const start = await player(),
+    { x, y, width, height } = (await dpad.boundingBox())!,
+    finger = (id: string, type: string, pointerId: number, clientX: number, clientY: number) =>
+      page
+        .locator(id)
+        .dispatchEvent(type, { pointerId, pointerType: 'touch', clientX, clientY, bubbles: true });
+  await finger('#dpad', 'pointerdown', 7, x + width - 15, y + height / 2);
+  await expect.poll(async () => (await player()).x).toBeGreaterThan(start.x + 30);
+  await expect(dpad).toHaveClass('right');
+  /* A second finger next to it changes nothing */
+  await finger('#cv', 'pointerdown', 8, 300, 300);
+  await finger('#cv', 'pointermove', 8, 200, 300);
+  await finger('#cv', 'pointerup', 8, 200, 300);
+  await expect(dpad).toHaveClass('right');
+  /* Sliding on, also past its edge, changes the direction */
+  const { y: before } = await player();
+  await finger('#dpad', 'pointermove', 7, x + width / 2, y - 30);
+  await expect.poll(async () => (await player()).y).toBeLessThan(before - 30);
+  await expect(dpad).toHaveClass('up');
+  await finger('#dpad', 'pointerup', 7, x + width / 2, y - 30);
+  await expect(dpad).toHaveClass('');
+  /* Next to it, dragging still works */
+  const { x: here } = await player();
+  await finger('#cv', 'pointerdown', 9, 200, 300);
+  await finger('#cv', 'pointermove', 9, 260, 300);
+  await expect.poll(async () => (await player()).x).toBeGreaterThan(here + 30);
+  await finger('#cv', 'pointerup', 9, 260, 300);
+
+  /* As many weapons, gear and small bonuses as possible, and a boss with its portrait */
+  await page.evaluate(() => {
+    const { s, slots, event } = window.test;
+    s.p.w = { stapler: 1, mugs: 1, punch: 1, spill: 1 };
+    s.p.p = { sneakers: 1, magnet: 1, fruit: 1, battery: 1 };
+    s.p.extras = { praise: 99, shortcut: 99, cookie: 99, powerbar: 99, clover: 99 };
+    slots();
+    event('cake');
+  });
+  await expect(page.locator('#boss')).toBeVisible();
+  for (const size of [
+    { width: 360, height: 740 },
+    { width: 430, height: 932 },
+    { width: 320, height: 568 },
+    { width: 932, height: 430 },
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+    { width: 568, height: 320 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    const covered = await page.evaluate(() => {
+      const entrance = document.getElementById('entrance')!;
+      entrance.style.transition = 'none';
+      entrance.style.transform = 'none';
+      const box = (id: string) => document.getElementById(id)!.getBoundingClientRect(),
+        all = [
+          'dpad',
+          'badge',
+          'clock',
+          'progress',
+          'boss',
+          'entrance',
+          'slots',
+          'roll',
+          'ability',
+        ],
+        hits: string[] = [];
+      for (const a of ['dpad', 'entrance'])
+        for (const b of all) {
+          const m = box(a),
+            n = box(b);
+          if (a === b || !n.width) continue;
+          if (m.right > n.left && n.right > m.left && m.bottom > n.top && n.bottom > m.top)
+            hits.push(a + ' and ' + b);
+        }
+      const pad = box('dpad');
+      if (pad.left < 0 || pad.top < 0) hits.push('outside');
+      /* the player in the middle stays in view */
+      if (pad.right > innerWidth / 2 - 20 && pad.top < innerHeight / 2 + 30) hits.push('player');
+      return hits;
+    });
+    expect(covered, `${size.width} × ${size.height}`).toEqual([]);
+  }
+});
+
 test('Right click opens no browser menu, except in text fields', async ({
   page,
   server,

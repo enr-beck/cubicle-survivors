@@ -364,6 +364,8 @@ export interface Settings {
   shake: boolean | null;
   /* funny lines of the characters */
   quips: boolean;
+  /* on-screen D-pad, only on devices with touch */
+  dpad: boolean;
   effects: EffectLevel | null;
   seenVersion: string;
 }
@@ -1260,7 +1262,8 @@ export interface Game {
   vetoes: number;
   banned: (WeaponId | GearId)[];
   lockT: number;
-  stick: { id: number; x: number; y: number; dx: number; dy: number } | null;
+  /* finger that steers. dpad: on the on-screen D-pad instead of dragging anywhere */
+  stick: { id: number; x: number; y: number; dx: number; dy: number; dpad: boolean } | null;
   rollPress: number;
   /* steers instead of a player in the tests */
   bot: ((() => [number, number]) & { manual?: boolean }) | null;

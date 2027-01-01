@@ -50,6 +50,8 @@ const fr: Texts = {
     effectsHint: 'Réduits : sans lumières, halos ni ralenti. Utile si le jeu saccade.',
     shake: 'Tremblement de l’écran',
     quips: 'Répliques des personnages',
+    dpad: 'Croix directionnelle',
+    dpadHint: 'En bas à gauche de l’écran. À côté, tu peux toujours glisser le doigt.',
     copyResult: 'Copier le résultat',
     shareLabel: 'Résultat à partager',
     languageLabel: 'Langue',
