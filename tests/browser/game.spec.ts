@@ -1429,6 +1429,15 @@ test('Arrows at the edge never get behind the displays', async ({ page, server, 
     { width: 667, height: 375 },
   ]) {
     await page.setViewportSize(size);
+    /* The game only knows the new size after the resize event, which WebKit sends a little later */
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('canvas')!,
+        sharpness = (Math.min(devicePixelRatio, 2) * window.test.settings.resolution) / 100;
+      return (
+        canvas.width === Math.floor(innerWidth * sharpness) &&
+        canvas.height === Math.floor(innerHeight * sharpness)
+      );
+    });
     const covered = await page.evaluate(() => {
       const { test } = window,
         { s } = test,
