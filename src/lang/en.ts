@@ -33,6 +33,8 @@ const en: Texts = {
     sound: 'Sound',
     music: 'Music',
     sounds: 'Sound effects',
+    background: 'Music in the background',
+    backgroundHint: 'Off: the sound pauses while another window or app is in front.',
     quieter: 'Quieter',
     louder: 'Louder',
     fullscreen: 'Full screen',

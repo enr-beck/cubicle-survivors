@@ -34,6 +34,8 @@ const fr: Texts = {
     sound: 'Son',
     music: 'Musique',
     sounds: 'Effets sonores',
+    background: 'Musique en arrière-plan',
+    backgroundHint: 'Non : le son se met en pause quand le jeu n’est pas au premier plan.',
     quieter: 'Moins fort',
     louder: 'Plus fort',
     fullscreen: 'Plein écran',

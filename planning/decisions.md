@@ -1359,10 +1359,11 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 
 ## Settings
 - **Access:** from the start screen and from the pause menu. Back leads to where you came from, the run stays paused.
-- **Two columns from 760 pixels on** (Enrico wanted better use of the space on desktops, 2026-12-30): the settings with a hint are on the right, the others on the left, so both columns are about as tall. Narrower screens show one column, left before right.
+- **Two columns from 760 pixels on** (Enrico wanted better use of the space on desktops, 2026-12-30): sound, language and screen shake are on the left, everything else on the right, so both columns are about as tall. Narrower screens show one column, left before right.
 - **Its own storage key** `cubicle-survivors-settings`, separate from the save: volume and resolution fit the device. If Steam syncs saves later, they stay per device.
 - **Resolution as a percentage** of the window (100, 75, 50) instead of fixed values such as 1920 × 1080. This way it is right in every window and on a phone, and the picture is never distorted. Menus and displays stay sharp. At 100% the limit of two picture elements per pixel still applies.
 - **Volume:** music and sound effects separately in steps of ten, 100% is the previous volume. The music plays in the settings, so that you can hear the difference.
+- **Music in the background** (Enrico, 2027-01-01, details chosen by Claude): off by default. Then all sound stops as soon as another tab, window or app is in front or the phone is locked, and goes on from the same spot afterwards. Switched on, the music keeps playing. A run still pauses when the page is hidden, and a pause stays silent.
 - **Screen shake:** off without an explicit choice if the device asks for reduced motion.
 - **Camera, far, medium or close** (close confirmed by Enrico on 2026-12-26, the size as a choice on 2026-12-27): far is the default and shows the most. Close enlarges the picture by 30 %, so details are easier to see, but enemies come into view later. Medium is halfway, on a phone that is the size it had before 2026-12-27.
 - **Phones show more:** Enrico saw too little to the left and right in portrait (2026-12-27). Below 500 pixels in one direction, the standard view shows 320 units towards the narrow sides, about as much as on a desktop, instead of around 280. Figures are about 12 % smaller for it. Values in `PHONE` in `src/canvas.ts`. On a 390 × 844 screen the bot won 52 of 100 days in the office, 51 before. Laptops and desktops are unchanged.
@@ -1374,6 +1375,7 @@ No other graphics engine: all drawings stay Canvas 2D. With "Effects: full", `sr
 ## Music
 - **Five tracks per floor:** calm and jazzy in the open-plan office, electronic in the server room, dances such as polka, waltz and mambo in the canteen, busy and a bit clattery in the mail room, slow and dusty in the archive, laid-back with a drive in the car park. Enrico likes the first track in the open-plan office, it stays the same note for note, `tests/check.ts` checks that.
 - **Switching:** The tracks are reshuffled in every run (Enrico's wish). Each runs for around a minute and a half until the end of its melody, all five get their turn on one workday. The order is random in the daily shift too, because music changes nothing about the game.
+- **Start screen** (Enrico, 2027-01-01): the tracks of the selected floor also play on the start screen and in all menus behind it, without starting over in between. Another floor brings its own track. Most browsers block sound until the first click, tap or key press, so the music starts with that, wherever it happens. It waits for the logo of Soft Cap Games.
 - **Notes instead of audio files:** The tracks are written as notes in `src/data/music.ts` and are generated while playing. This keeps the download small, and every track can run faster during a boss.
 - **Volume:** measured and matched, the tracks are at most about 1 LU apart. It has not been tuned by ear yet.
 

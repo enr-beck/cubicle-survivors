@@ -24,6 +24,8 @@ import { findTextProblems } from './readability.ts';
 /* What single tests put into the page themselves */
 declare global {
   var notes: number;
+  var sounds: AudioContext;
+  var bringToFront: (value: boolean) => void;
   var padButtons: { pressed: boolean }[];
 }
 
@@ -1708,7 +1710,7 @@ test('Settings: two columns without scrolling on a desktop, one on a phone', asy
   await page.goto(server.url + '#test');
   await press(page.locator('#titleSettings'));
   const top = async (id: string) => (await page.locator(id).boundingBox())!.y;
-  if (hasTouch) expect(await top('#resolution')).toBeGreaterThan(await top('#quips'));
+  if (hasTouch) expect(await top('#resolution')).toBeGreaterThan(await top('#shake'));
   else {
     expect(await top('#fullscreen')).toBe(await top('#soundSwitch'));
     expect(await top('#settingsBack')).toBe(await top('#toTransfer'));
@@ -1784,6 +1786,57 @@ test('Settings apply immediately and are kept after reloading', async ({ page, s
   await expect(button('effects', 'low')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('#title')).toBeVisible();
+});
+
+test('Music plays on the start screen and stops in the background', async ({
+  page,
+  server,
+  press,
+}) => {
+  await page.addInitScript(() => {
+    globalThis.notes = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...values) {
+      globalThis.notes++;
+      globalThis.sounds = this.context as AudioContext;
+      return start.apply(this, values);
+    };
+    let inFront = true;
+    document.hasFocus = () => inFront;
+    globalThis.bringToFront = (value) => {
+      inFront = value;
+      dispatchEvent(new Event(value ? 'focus' : 'blur'));
+    };
+  });
+  await page.goto(server.url + '#test');
+  const more = async () => {
+    const before = await page.evaluate(() => globalThis.notes);
+    await expect.poll(() => page.evaluate(() => globalThis.notes)).toBeGreaterThan(before + 5);
+  };
+  const state = () => page.evaluate(() => globalThis.sounds.state);
+  /* any key will do */
+  await page.keyboard.press('ArrowDown');
+  await more();
+
+  await page.evaluate(() => globalThis.bringToFront(false));
+  await expect.poll(state).toBe('suspended');
+  const before = await page.evaluate(() => globalThis.notes);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => globalThis.notes)).toBe(before);
+  await page.evaluate(() => globalThis.bringToFront(true));
+  await expect.poll(state).toBe('running');
+  await more();
+
+  await press(page.locator('#titleSettings'));
+  await expect(page.locator('#background [data-value=off]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await press(page.locator('#background [data-value=on]'));
+  await press(page.locator('#settingsBack'));
+  await page.evaluate(() => globalThis.bringToFront(false));
+  await more();
+  expect(await state()).toBe('running');
 });
 
 test('Post-processing on the graphics card belongs to full effects and shows a picture', async ({

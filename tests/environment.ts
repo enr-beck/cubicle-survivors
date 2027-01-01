@@ -80,6 +80,7 @@ export default async (
       addEventListener: noop,
       documentElement: element(),
       hidden: false,
+      hasFocus: () => true,
     },
     localStorage: {
       getItem: (k: string) => (k in storage ? storage[k] : null),

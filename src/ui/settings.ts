@@ -24,6 +24,7 @@ function refresh() {
   refreshSound();
   for (const k of ['music', 'sounds'] as const)
     $(k).querySelector('output')!.textContent = texts.percent(settings[k]);
+  press('background', settings.background ? 'on' : 'off');
   press('fullscreen', document.fullscreenElement ? 'on' : 'off');
   press('resolution', settings.resolution);
   for (const b of $('resolution').querySelectorAll('button'))
@@ -69,6 +70,7 @@ const actions: Record<string, (value: string) => void> = {
   soundSwitch: (value) => {
     if (isMuted() === (value === 'on')) sound();
   },
+  background: (value) => changeSetting('background', value === 'on'),
   fullscreen: (value) => {
     if (!!document.fullscreenElement !== (value === 'on')) setFullscreen(value === 'on');
   },

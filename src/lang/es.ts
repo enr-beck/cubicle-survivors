@@ -33,6 +33,8 @@ const es: Texts = {
     sound: 'Sonido',
     music: 'Música',
     sounds: 'Efectos de sonido',
+    background: 'Música en segundo plano',
+    backgroundHint: 'No: el sonido se detiene mientras el juego no está en primer plano.',
     quieter: 'Bajar volumen',
     louder: 'Subir volumen',
     fullscreen: 'Pantalla completa',

@@ -48,6 +48,8 @@ const de = {
     sound: 'Ton',
     music: 'Musik',
     sounds: 'Geräusche',
+    background: 'Musik im Hintergrund',
+    backgroundHint: 'Aus: Der Ton pausiert, solange das Spiel nicht im Vordergrund ist.',
     quieter: 'Leiser',
     louder: 'Lauter',
     fullscreen: 'Vollbild',
