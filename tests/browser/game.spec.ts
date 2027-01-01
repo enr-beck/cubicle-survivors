@@ -1081,6 +1081,8 @@ test('Everything about a character is next to the tiles or in a sheet from below
       await page.setViewportSize({ width: 1366, height });
       await page.locator('#shop').evaluate((box) => (box.scrollTop = 0));
       await name.hover();
+      /* Start at their end: after scrolling them with the wheel, Firefox only moves on to the page after 1.5 seconds */
+      await person.evaluate((box) => (box.scrollTop = box.scrollHeight));
       await expect(async () => {
         await page.mouse.wheel(0, 2000);
         expect(await page.locator('#shop').evaluate((box) => box.scrollTop)).toBeGreaterThan(200);
