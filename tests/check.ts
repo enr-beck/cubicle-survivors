@@ -8550,6 +8550,8 @@ const CHECKS = {
     Object.assign(boss, { act: 0, x: 400 });
     run(0.1);
     assert.strictEqual(game.bars.length, 1);
+    /* not every bar lies where the player is */
+    Object.assign(p, { x: game.bars[0]!.x, y: game.bars[0]!.y });
     game.foes = [];
     run(bar.warn - 0.2);
     assert.strictEqual(p.hits, 0);

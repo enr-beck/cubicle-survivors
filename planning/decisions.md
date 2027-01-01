@@ -89,12 +89,28 @@ Older measurements, before the new cards:
 
 **Health of the bosses:** always round thousands (Enrico, 2026-12-26). 12:00 1,000, 15:00 4,000, 17:00 18,000 to 20,000. With the change from 950, 3,600 and 19,500, the smart bot won 112 instead of 118 of 200 runs in the open-plan office, 95 of 200 in the server room and 46 of 100 in the canteen. The colleague with a cold and the micromanager were not in the game yet at that point, with them it was 70 of 100 in the open-plan office.
 
+### Archive and mail room adjusted after the nightly run
+The nightly run of 2026-12-31 (640 runs each) found five values off target: mail room without stress 33.3% (target 25%), archive 18.9% at stress 5 (24%) and 4.5% at stress 8 (12%), open-plan office 34.7% at stress 8 (25%) and 20.9% at stress 10 (12 to 13%). Enrico agreed to the following changes (2027-01-01). Smart bot, clerk, 160 to 200 runs each (standard error 2 to 3.5 percentage points):
+
+| Place | No stress | Stress 5 | Stress 8 |
+|---|---|---|---|
+| Archive | 24.4% (24%) | 21.5% (24%) | 10.6% (12%) |
+| Mail room | 23.5% (25%) | not measured | not measured |
+
+- **Data protection officer:** 4 instead of 5 bars, which stay for 2 instead of 3 seconds, 10 instead of 14 damage by bars and 14 instead of 20 by the deadline (`PRIVACY`). At stress 5, 54 of 136 runs that got to her ended within her first minute, in the mail room 13 of 129 in the same minute (measured with 120 and 100 runs per setting).
+- **Not the second boss:** without it, the bot won 19 instead of 18 of 100 runs in the archive at stress 5.
+- **Not the noon boss:** with the rolling shelf the bot won 21 of 120, with the moth 23 of 120. With a softer rolling shelf as well, the archive became too easy without stress (66 of 200, 33%), so it stays as it was.
+- **Health of the other enemies** (`foeHp` in `ROLL`): archive 0.94 instead of 0.9, mail room 1.23 instead of 1.18. In the mail room the bot won 59 of 200 with 1.21 and 20 of 120 with 1.25. More damage there would have made the archive harder too.
+- **Open-plan office:** new targets instead of other values, 33% at stress 8 and 20% at stress 10. Without stress it is right on target (49.5%), and as the first floor it may stay the easiest.
+- **Seminars** change nothing for the clerk: with all three, the bot won 40 of 120 runs (33%) in the open-plan office at stress 8, without them 34.7%. Other characters have not been measured.
+- **Not measured:** mail room with stress and archive at stress 10, the nightly run does that.
+
 ## Dodge roll
 - **Effect:** On the office chair you roll 180 pixels in the walking direction, for 0.35 seconds and invulnerable while doing so. Soup, slowing enemies and trays have no effect during that time, furniture stops you. The recharge time of 6 seconds runs from the start of the roll. Everyone has the roll from the beginning.
 - **Display:** The yellow ring under the character fills up again and briefly flashes white at the end, on a phone the button fills up too.
 - **Not to be confused with the weapon:** The chair of the roll is orange, stands upright, and the character sits on it. The chairs of the weapon are blue and spin.
 - **No accidental picks:** Space bar and A also confirm the selection in menus. So anyone who rolled in the last second before levelling up or losing cannot pick anything for a short time (0.9 seconds).
-- **Balancing:** Enemies can take 18% more, in the open-plan office only 8% until version 0.1.158, in the server room nothing extra since version 0.1.110 and in the archive since 0.1.147 (`foeHp` in `ROLL` in `src/data/days.ts`), bosses stay at their full thousands. More damage from enemies hardly helped.
+- **Balancing:** Enemies can take 18% more, in the open-plan office only 8% until version 0.1.158, in the server room nothing extra since version 0.1.110 and in the archive since 0.1.147, in the mail room 23% since 0.1.211 (`foeHp` in `ROLL` in `src/data/days.ts`), bosses stay at their full thousands. More damage from enemies hardly helped.
 - **How the bot plays:** After 0.2 seconds of reaction time it rolls to where there is most space, if three enemies are close around it, a boss is very near or it is standing in an announced danger.
 
 Measured on 2026-12-26 with version 0.1.47, office clerk, normal day in the open-plan office, all weapons, without upgrades, smart bot. The upgrades have not been measured again with the roll yet:

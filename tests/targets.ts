@@ -3,7 +3,7 @@ import type { MinMax, PlaceId } from '../src/types.ts';
 /* Share of runs the smart bot should win on each floor in percent, from and to: office clerk, all weapons, with the special ability.
    options are passed on to tests/simulation.ts. Decided by Enrico, see "Difficulty" and "Stress levels"
    in planning/decisions.md: stress 5 with all upgrades like a normal day without purchases, stress 8 half of that. Stress 10 half of
-   stress 8 is an assumption by Claude. */
+   stress 8 is an assumption by Claude. As the easiest floor, the open-plan office may stay easier at stress 8 and 10 (2027-01-01). */
 export const TARGETS: {
   stress: number;
   about: string;
@@ -43,7 +43,7 @@ export const TARGETS: {
     about: 'Stress 8, end of quarter, all upgrades, starting weapon at tier III',
     options: '--stress 8 --day 2 --upgrades all --tier 3',
     places: {
-      office: [25, 25],
+      office: [33, 33],
       server: [20, 20],
       canteen: [15, 15],
       mailroom: [12, 13],
@@ -57,7 +57,7 @@ export const TARGETS: {
     about: 'Stress 10, end of quarter, all upgrades, starting weapon at tier III',
     options: '--stress 10 --day 2 --upgrades all --tier 3',
     places: {
-      office: [12, 13],
+      office: [20, 20],
       server: [10, 10],
       canteen: [7, 8],
       mailroom: [6, 7],

@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.211] - 2027-01-01 02:48 UTC - Fairere Datenschutzbeauftragte
+
+### Geändert
+- Die Datenschutzbeauftragte im Archiv schwärzt weniger Streifen, sie verschwinden schneller, und Balken und Löschfrist tun weniger weh. Die anderen Gegner im Archiv halten etwas mehr aus.
+- Die Gegner in der Poststelle halten etwas mehr aus.
+
 ## [0.1.209] - 2026-12-31 21:26 UTC - Bilder für deinen Arbeitstag
 
 ### Geändert
