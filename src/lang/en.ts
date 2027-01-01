@@ -285,6 +285,8 @@ const en: Texts = {
     },
   },
   office: {
+    /* where long words in the names of the characters may break on the small tiles */
+    breaks: 'Recep|tionist',
     today: (choice) => 'Today: ' + choice,
     /* what has been achieved with a character */
     progress: { stress: 'Stress', days: 'Workdays', tier: 'Weapon tier', seminars: 'Seminars' },
