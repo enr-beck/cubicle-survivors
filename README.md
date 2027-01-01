@@ -67,8 +67,8 @@ Controls:
 - Daylight that follows the clock, from the morning sun through the windows to dusk
 - Arrows at the edge of the picture for bosses and fast enemies you cannot see yet
 - Taking the save to another device with a code, also into the app on an iPhone, which has a save of its own
-- Settings for volume, language, full screen, resolution, camera, effects, screen shake, character quips and the on-screen D-pad, also from the pause menu
-- 36 music tracks: five per floor, shuffled anew in every run, and one for the credits
+- Settings for volume, music in the background, language, full screen, resolution, camera, effects, screen shake, character quips and the on-screen D-pad, also from the pause menu
+- 36 music tracks: five per floor, shuffled anew in every run, and one for the credits. They also play on the start screen
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, a micromanager under whose gaze weapons reload more slowly, and a tax auditor who can only be hit from behind
 - Random events, bosses and achievements
 - Every character comments on special moments now and then, from a boss arriving to cake, with lines of their own

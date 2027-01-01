@@ -358,6 +358,8 @@ export type EffectLevel = 'off' | 'low' | 'full';
 export interface Settings {
   music: number;
   sounds: number;
+  /* music goes on while the game is in the background */
+  background: boolean;
   resolution: number;
   camera: Camera;
   /* null until someone chooses, see src/settings.ts */

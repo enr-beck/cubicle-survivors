@@ -312,6 +312,7 @@ const { boughtTier, buyTier, tierPrice } = await import('../src/game/tiers.ts');
 const { findPlace } = await import('../src/game/materials.ts');
 const { buyMaterial, materialPrice } = await import('../src/game/trader.ts');
 const { GOALS, STAKES } = await import('../src/data/goals.ts');
+const { musicPlays, silenced } = await import('../src/sound.ts');
 const { CREDITS_TRACK, MUSIC } = await import('../src/data/music.ts');
 const { CREDITED, CREDITS, runCredits } = await import('../src/ui/credits.ts');
 const { carAt, gateAt, GATE_AT } = await import('../src/graphics/drive.ts');
@@ -7708,6 +7709,7 @@ const CHECKS = {
       standard = {
         music: 100,
         sounds: 100,
+        background: false,
         resolution: 100,
         camera: 'far',
         shake: null,
@@ -7723,16 +7725,17 @@ const CHECKS = {
         '{',
         'null',
         '7',
-        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel","quips":0,"dpad":"yes","seenVersion":"new"}',
+        '{"music":"laut","resolution":13,"camera":2,"shake":1,"effects":"viel","quips":0,"background":1,"dpad":"yes","seenVersion":"new"}',
       ])
         assert.deepStrictEqual(read(broken), standard, broken);
       assert.deepStrictEqual(
         read(
-          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low","quips":false,"dpad":true,"seenVersion":"0.1.9"}',
+          '{"music":-5,"sounds":34,"resolution":50,"camera":"near","shake":false,"effects":"low","quips":false,"background":true,"dpad":true,"seenVersion":"0.1.9"}',
         ),
         {
           music: 0,
           sounds: 30,
+          background: true,
           resolution: 50,
           camera: 'near',
           shake: false,
@@ -9845,6 +9848,35 @@ const CHECKS = {
         expected,
         `Sixteenth ${beat}`,
       );
+    }
+  },
+  'Music: plays on the start screen and its menus, but not in a pause, and is silent in the background'() {
+    const { state, settingsFrom } = game,
+      doc = document as unknown as { hidden: boolean; hasFocus: () => boolean },
+      { hasFocus } = doc;
+    try {
+      game.ev = null;
+      for (const s of ['title', 'shop', 'changelog', 'daily', 'settings', 'play'] as const) {
+        game.state = s;
+        assert(musicPlays(), s);
+      }
+      for (const s of ['pause', 'level', 'end'] as const) {
+        game.state = s;
+        assert(!musicPlays(), s);
+      }
+      assert(!silenced());
+      doc.hidden = true;
+      assert(silenced(), 'hidden');
+      doc.hidden = false;
+      doc.hasFocus = () => false;
+      assert(silenced(), 'another window in front');
+      settings.background = true;
+      assert(!silenced(), 'allowed in the settings');
+    } finally {
+      settings.background = false;
+      doc.hidden = false;
+      doc.hasFocus = hasFocus;
+      Object.assign(game, { state, settingsFrom });
     }
   },
   'Music: every floor has several tracks, and all bars add up'() {

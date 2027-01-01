@@ -4,6 +4,12 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.215] - 2027-01-01 22:41 UTC - Music on the start screen
+
+### Added
+- The music now also plays on the start screen and in all menus behind it. Most browsers only allow sound after your first click, tap or key press. ([#221](https://github.com/enr-beck/cubicle-survivors/pull/221))
+- “Music in the background” in the settings decides whether the music goes on while another window, tab or app is in front. It is off at first, then all sound pauses until you come back. ([#221](https://github.com/enr-beck/cubicle-survivors/pull/221))
+
 ## [0.1.214] - 2027-01-01 21:00 UTC - D-pad for phones
 
 ### Added

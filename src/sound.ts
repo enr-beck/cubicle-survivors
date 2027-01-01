@@ -1,10 +1,10 @@
 /* Music and sound effects. */
 import { random, $ } from './util.ts';
 import { S, stored } from './save.ts';
-import { game } from './state.ts';
+import { game, outsideRun } from './state.ts';
 import { CREDITS_TRACK } from './data/music.ts';
 import { playlist, playNote } from './music.ts';
-import { volume } from './settings.ts';
+import { settings, volume } from './settings.ts';
 import type { PlaceId, Player } from './types.ts';
 
 let AC: AudioContext | null = null,
@@ -17,12 +17,17 @@ let AC: AudioContext | null = null,
   music: ReturnType<typeof playlist> | null = null,
   player: Player | null = null,
   farewell = false,
+  /* suspended, because the game is in the background */
+  quiet = false,
   floor: PlaceId | '' = '',
   nextT = 0;
 const lastS: Record<string, number> = {};
 try {
   mute = stored('sound') === '0';
 } catch (e) {}
+
+/* In the background means: another tab, a minimised or inactive window, another app or a locked phone */
+export const silenced = () => !settings.background && (document.hidden || !document.hasFocus());
 
 export function audio() {
   try {
@@ -37,7 +42,7 @@ export function audio() {
       musicOut.connect(out);
       soundsOut.connect(out);
     }
-    if (AC.state === 'suspended') AC.resume().catch(() => {});
+    if (AC.state !== 'running' && !silenced()) AC.resume().catch(() => {});
   } catch (e) {}
 }
 
@@ -60,7 +65,7 @@ function tone(
 }
 
 export function sfx(k: string) {
-  if (!AC || mute) return;
+  if (!AC || mute || silenced()) return;
   const t = AC.currentTime;
   if (
     t - (lastS[k] || -9) <
@@ -190,38 +195,65 @@ export function sfx(k: string) {
   if (k === 'win')
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.13, 0.4, 0.2));
 }
-/* Also in the settings, so that you can hear the volume. During a power cut the music is only silent in the game. */
-const musicPlays = () =>
+/* On the start screen, in the menus behind it and in the settings. A pause of the run stays silent, and so do power cuts.
+   The credits need the picture for their timing, which stands still while the page is hidden. */
+export const musicPlays = () =>
+  (outsideRun() && !window.softCapSplash?.active) ||
   game.state === 'settings' ||
   (game.state === 'credits' && !document.hidden) ||
   (game.state === 'play' && game.ev?.k !== 'dark');
-setInterval(() => {
-  if (!AC || mute || !musicPlays()) {
+
+/* How far ahead notes are scheduled, in seconds. Browsers run timers of hidden pages only once per second. */
+const AHEAD = 0.25,
+  AHEAD_HIDDEN = 2.5;
+
+function keepPlaying() {
+  if (!AC) return;
+  /* Suspending stops everything in the middle of the note and goes on from there later */
+  if (silenced() !== quiet) {
+    quiet = !quiet;
+    if (quiet) AC.suspend().catch(() => {});
+    else audio();
+  }
+  if (quiet) return;
+  if (mute || !musicPlays()) {
     nextT = 0;
     return;
   }
-  /* Every run has a new player and starts with a new track, in the marathon and the work week every floor as well.
-     In the settings there may not have been a run at all yet. The credits have a track of their own. */
+  /* Every run has a new player and starts with a new track, and so does every other floor, whether chosen in the
+     HR office or reached in the marathon and the work week. The credits have a track of their own. */
   const credits = game.state === 'credits',
-    place = game.p ? game.place : S.place;
-  if (
-    !music ||
-    game.p !== player ||
-    credits !== farewell ||
-    ((game.marathon || game.week) && place !== floor)
-  ) {
+    outside = outsideRun(),
+    place = outside ? S.place : game.place;
+  if (!music || game.p !== player || credits !== farewell || place !== floor) {
     player = game.p;
     floor = place;
     farewell = credits;
     music = playlist(place, credits && CREDITS_TRACK);
   }
   if (!nextT) nextT = AC.currentTime + 0.05;
-  while (nextT < AC.currentTime + 0.25) {
-    const { notes, late, wait } = music.next(game.boss);
+  while (nextT < AC.currentTime + (document.hidden ? AHEAD_HIDDEN : AHEAD)) {
+    /* After a defeat the boss is still there, but the start screen has nothing to hurry about */
+    const { notes, late, wait } = music.next(outside ? null : game.boss);
     for (const note of notes) playNote(AC, musicOut, nextT + late, note);
     nextT += wait;
   }
-}, 80);
+}
+setInterval(keepPlaying, 80);
+document.addEventListener('visibilitychange', keepPlaying);
+addEventListener('blur', keepPlaying);
+addEventListener('focus', keepPlaying);
+
+/* Most browsers allow sound only after the first click, tap or key press, no matter where. After that it is also
+   needed when the phone has taken the sound away, for example for a call. */
+const unlock = () => {
+  if (!mute && AC?.state !== 'running') audio();
+};
+for (const type of ['click', 'touchend', 'keydown', 'keyup']) addEventListener(type, unlock, true);
+/* Some allow it right away, for example for the installed app. The logo keeps key presses to itself. */
+if (window.softCapSplash) window.softCapSplash.done.then(unlock);
+else unlock();
+
 export const sound = () => {
   mute = !mute;
   audio();

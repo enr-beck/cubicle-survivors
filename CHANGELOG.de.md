@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.215] - 2027-01-01 22:41 UTC - Musik auf dem Startbildschirm
+
+### Neu
+- Die Musik läuft jetzt auch auf dem Startbildschirm und in allen Menüs dahinter. Die meisten Browser erlauben Ton erst nach dem ersten Klick, Tippen oder Tastendruck.
+- „Musik im Hintergrund“ in den Einstellungen legt fest, ob die Musik weiterläuft, während ein anderes Fenster, ein anderer Tab oder eine andere App vorne ist. Anfangs ist das aus, dann pausiert der ganze Ton, bis du zurückkommst.
+
 ## [0.1.214] - 2027-01-01 21:00 UTC - Steuerkreuz fürs Handy
 
 ### Neu

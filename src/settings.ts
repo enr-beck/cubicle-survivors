@@ -18,6 +18,7 @@ export function loadSettings(): Settings {
   const settings: Settings = {
     music: 100,
     sounds: 100,
+    background: false,
     resolution: 100,
     camera: 'far',
     shake: null,
@@ -36,6 +37,7 @@ export function loadSettings(): Settings {
         settings[k] = clamp(Math.round((o[k] as number) / VOLUME_STEP) * VOLUME_STEP, 0, 100);
     if (RESOLUTIONS.includes(o.resolution as number)) settings.resolution = o.resolution as number;
     if (CAMERAS.includes(o.camera as Camera)) settings.camera = o.camera as Camera;
+    if (typeof o.background === 'boolean') settings.background = o.background;
     if (typeof o.shake === 'boolean') settings.shake = o.shake;
     if (typeof o.quips === 'boolean') settings.quips = o.quips;
     if (typeof o.dpad === 'boolean') settings.dpad = o.dpad;
