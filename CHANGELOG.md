@@ -4,6 +4,13 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.211] - 2027-01-01 02:48 UTC - Fairer data protection officer
+
+### Changed
+- The data protection officer in the archive blacks out fewer strips, they disappear sooner, and her bars and the deletion deadline hurt less. The other enemies in the archive take a little more. ([#217](https://github.com/enr-beck/cubicle-survivors/pull/217))
+- The enemies in the mail room take a little more. ([#217](https://github.com/enr-beck/cubicle-survivors/pull/217))
+- New targets for the open-plan office at stress 8 and 10 in the nightly report (for development). ([#217](https://github.com/enr-beck/cubicle-survivors/pull/217))
+
 ## [0.1.210] - 2027-01-01 01:28 UTC - Nightly browser test in WebKit
 
 ### Fixed

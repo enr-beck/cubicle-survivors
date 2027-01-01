@@ -431,13 +431,13 @@ export const MOTH = {
    stay for last seconds and hurt whoever touches them. deadline: a circle with the radius r at the distance away
    from the player. After warn seconds everyone outside it takes damage, enemies only within range. */
 export const PRIVACY = {
-  bar: { count: 5, every: 0.5, warn: 1.1, last: 3, length: 230, half: 17, dm: 14, foeDm: 30 },
+  bar: { count: 4, every: 0.5, warn: 1.1, last: 2, length: 230, half: 17, dm: 10, foeDm: 30 },
   deadline: {
     warn: 2,
     r: 92,
     away: [130, 185] as MinMax,
     rest: 1.5,
-    dm: 20,
+    dm: 14,
     foeDm: 30,
     range: 500,
   },
