@@ -35,7 +35,7 @@ The game can be installed as an app and then also runs offline:
 
 Controls:
 
-- **Move:** WASD, arrow keys, left stick or D-pad on a controller, drag a finger
+- **Move:** WASD, arrow keys, left stick or D-pad on a controller, drag a finger. On phones there is also an on-screen D-pad, turn it on in the settings
 - **Dodge:** space bar, A on a controller or the button at the bottom right on a phone. You roll a short distance on your office chair and are invulnerable while doing so
 - **Special ability:** E, X on a controller or the upper round button on a phone. Every character has one of their own: the office clerk takes no damage for a while, the department head makes enemies go for each other, the graphic designer erases everyone ahead, the sales rep gets a random weapon for ten seconds. The HR office explains all of them
 - **Attack:** happens by itself
@@ -67,7 +67,7 @@ Controls:
 - Daylight that follows the clock, from the morning sun through the windows to dusk
 - Arrows at the edge of the picture for bosses and fast enemies you cannot see yet
 - Taking the save to another device with a code, also into the app on an iPhone, which has a save of its own
-- Settings for volume, language, full screen, resolution, camera, effects, screen shake and character quips, also from the pause menu
+- Settings for volume, language, full screen, resolution, camera, effects, screen shake, character quips and the on-screen D-pad, also from the pause menu
 - 36 music tracks: five per floor, shuffled anew in every run, and one for the credits
 - Enemies with their own behaviour, for example a thief who steals experience, a copier that duplicates other enemies, a micromanager under whose gaze weapons reload more slowly, and a tax auditor who can only be hit from behind
 - Random events, bosses and achievements

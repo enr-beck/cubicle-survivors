@@ -49,6 +49,8 @@ const en: Texts = {
     effectsHint: 'Low: no lighting, glow or slow motion. Helps if the game stutters.',
     shake: 'Screen shake',
     quips: 'Character quips',
+    dpad: 'D-pad',
+    dpadHint: 'At the bottom left of the screen. Dragging a finger still works next to it.',
     copyResult: 'Copy result',
     shareLabel: 'Result to share',
     languageLabel: 'Language',

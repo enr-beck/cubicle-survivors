@@ -63,6 +63,17 @@
       </div>
       <div id="entrance" aria-hidden="true"><canvas width="400" height="400"></canvas></div>
       <div id="slots"></div>
+      <div id="dpad" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <path
+            d="M42 10a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v32h32a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H78v32a6 6 0 0 1-6 6H48a6 6 0 0 1-6-6V78H10a6 6 0 0 1-6-6V48a6 6 0 0 1 6-6h32z"
+          />
+          <path class="up" d="M60 14l12 17H48z" />
+          <path class="right" d="M106 60L89 72V48z" />
+          <path class="down" d="M60 106L48 89h24z" />
+          <path class="left" d="M14 60l17-12v24z" />
+        </svg>
+      </div>
       <button id="roll" tabindex="-1" data-label="dodge"><img alt="" /></button>
       <button id="ability" tabindex="-1" data-label="ability"><img alt="" /><b></b></button>
     </div>
@@ -272,6 +283,14 @@
                 ><button data-value="full" data-text="effectsFull"></button>
               </div>
               <p data-text="effectsHint"></p>
+            </div>
+            <div class="setting" id="dpadSwitch" role="group" data-label="dpad">
+              <span data-text="dpad"></span>
+              <div class="segments">
+                <button data-value="on" data-text="on"></button
+                ><button data-value="off" data-text="off"></button>
+              </div>
+              <p data-text="dpadHint"></p>
             </div>
           </div>
         </div>

@@ -49,6 +49,9 @@ const es: Texts = {
     effectsHint: 'Pocos: sin luces, brillos ni cámara lenta. Ayuda si el juego va a tirones.',
     shake: 'Temblor de pantalla',
     quips: 'Frases de los personajes',
+    dpad: 'Cruceta',
+    dpadHint:
+      'Abajo a la izquierda de la pantalla. Fuera de ella puedes seguir arrastrando el dedo.',
     copyResult: 'Copiar resultado',
     shareLabel: 'Resultado para compartir',
     languageLabel: 'Idioma',

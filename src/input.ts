@@ -1,9 +1,19 @@
 /* Walking direction from keyboard, finger, controller or bot. */
+import { PI, atan2, cos, hypot, round, sin } from './util.ts';
 import { game } from './state.ts';
 
 export const keys: Record<string, boolean> = {};
 /* Stick or D-pad, filled by gamepad.ts */
 export const pad = { x: 0, y: 0 };
+
+/* So close to the middle of the on-screen D-pad, in pixels, the player stands still */
+const DEAD_ZONE = 12;
+/* Direction on the on-screen D-pad for a finger x and y pixels away from its middle: one of eight, always at full speed */
+export function dpadDirection(x: number, y: number): [number, number] {
+  if (hypot(x, y) < DEAD_ZONE) return [0, 0];
+  const a = (round(atan2(y, x) / (PI / 4)) * PI) / 4;
+  return [cos(a), sin(a)];
+}
 
 /* After a warning, the hacker briefly swaps all directions, also for finger and bot. */
 export const swapped = () => game.swap !== null && game.swap.warn <= 0;

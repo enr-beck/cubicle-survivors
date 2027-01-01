@@ -96,6 +96,13 @@ function rollButton() {
   });
 }
 
+/* The arms of the on-screen D-pad light up in the direction the finger steers, two of them diagonally */
+function dpadArms() {
+  const { dx, dy } = game.stick?.dpad ? game.stick : { dx: 0, dy: 0 };
+  const pressed = [dy < -0.5 && 'up', dx > 0.5 && 'right', dy > 0.5 && 'down', dx < -0.5 && 'left'];
+  set('d', pressed.filter(Boolean).join(' '), (v) => ($('dpad').className = v));
+}
+
 /* Button for the special ability. Without a touch screen it shows the key and how far it has recharged. */
 function abilityButton() {
   const o = skill(game.p.k),
@@ -147,7 +154,7 @@ const measureDisplays = () =>
   setDisplays(
     [
       ...document.querySelectorAll(
-        '#badge, #clock, #progress, #btns, #msg.on, #boss, #entrance.on, #slots, #hud > button',
+        '#badge, #clock, #progress, #btns, #msg.on, #boss, #entrance.on, #slots, #hud > button, #dpad',
       ),
     ]
       .map((o) => o.getBoundingClientRect())
@@ -157,6 +164,7 @@ const measureDisplays = () =>
 export function hud() {
   showEntrance();
   rollButton();
+  dpadArms();
   abilityButton();
   set(
     'c',

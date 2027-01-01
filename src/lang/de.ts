@@ -64,6 +64,8 @@ const de = {
     effectsHint: 'Wenig: ohne Licht, Leuchten und Zeitlupe. Hilft, wenn das Spiel ruckelt.',
     shake: 'Bildschirmwackeln',
     quips: 'Sprüche der Figuren',
+    dpad: 'Steuerkreuz',
+    dpadHint: 'Unten links im Bild. Ziehen mit dem Finger geht daneben weiterhin.',
     copyResult: 'Ergebnis kopieren',
     shareLabel: 'Ergebnis zum Teilen',
     languageLabel: 'Sprache',
