@@ -3069,8 +3069,8 @@ dd {
   min-height: 34px;
   padding: 3px 2px;
   font: 700 var(--name, 14px)/1.05 var(--head);
-  hyphens: auto;
-  hyphenate-limit-chars: 6 3 4;
+  /* only where the texts allow it, see tileName in team.ts */
+  hyphens: manual;
 }
 #people .stamp {
   left: 3px;

@@ -305,6 +305,9 @@ const de = {
     },
   },
   office: {
+    /* where long words in the names of the characters may break on the small tiles */
+    breaks:
+      'Sach|bearbeiter Buch|halterin Haus|meister Abteilungs|leiter Werk|student Außen|dienstler Projekt|leiterin Haus|technikerin Reinigungs|kraft Empfangs|dame Betriebs|arzt',
     today: (choice: string) => 'Heute: ' + choice,
     /* what has been achieved with a character */
     progress: { stress: 'Stress', days: 'Arbeitstage', tier: 'Waffenstufe', seminars: 'Lehrgänge' },

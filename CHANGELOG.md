@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.212] - 2027-01-01 16:48 UTC - Names fit on the tiles
+
+### Fixed
+- In the HR office, long names of characters such as “Administrativo” no longer get cut off on their tiles in Safari and Firefox. They now break at a sensible place in every browser. ([#218](https://github.com/enr-beck/cubicle-survivors/pull/218))
+
 ## [0.1.211] - 2027-01-01 02:48 UTC - Fairer data protection officer
 
 ### Changed

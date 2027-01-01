@@ -7174,6 +7174,16 @@ const CHECKS = {
       if (k !== 'de') assert.doesNotMatch(JSON.stringify(texts), /[äÄöÖß„]/, k);
     }
   },
+  'Languages: every break in a long name belongs to a character'() {
+    /* A break for a renamed character would have no effect, and the name would stick out of its tile */
+    for (const [k, texts] of Object.entries(LANGUAGES)) {
+      const words = Object.values(texts.characters).flatMap((c) => c.name.split(' '));
+      for (const word of texts.office.breaks.split(' ')) {
+        assert.match(word, /^[^|]+\|[^|]+$/, k);
+        assert(words.includes(word.replace('|', '')), `${k}: ${word}`);
+      }
+    }
+  },
   'Languages: Spanish and French keep signs together with the word next to them'() {
     /* A normal space there could start a new line with the sign alone. Only the texts count, not the code around them */
     const read = (k: string) =>

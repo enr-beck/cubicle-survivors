@@ -2,6 +2,11 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Hier steht nur, was Spieler bemerken: Einträge mit „(for development)“ und die Verweise auf Pull Requests fehlen. Versionen, Uhrzeiten, Gruppen (Neu, Geändert, Behoben, Entfernt) und Zahl der Einträge stimmen mit dem Original überein, `tests/check.ts` vergleicht beide.
 
+## [0.1.212] - 2027-01-01 16:48 UTC - Namen passen auf die Kacheln
+
+### Behoben
+- Im Personalbüro werden lange Namen wie „Haustechnikerin“ in Safari und Firefox nicht mehr auf ihren Kacheln abgeschnitten. Sie werden jetzt in jedem Browser an einer passenden Stelle getrennt.
+
 ## [0.1.211] - 2027-01-01 02:48 UTC - Fairere Datenschutzbeauftragte
 
 ### Geändert

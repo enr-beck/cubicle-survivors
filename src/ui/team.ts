@@ -63,6 +63,16 @@ function task(k: CharacterId) {
 const lock = () =>
   `<svg class="lock" viewBox="0 0 24 24" role="img" aria-label="${texts.office.locked}"><path fill-rule="evenodd" d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>`;
 
+/* Name for the small tiles. Browsers hyphenate differently and some not at all, so the texts say where long words
+   may break. The soft hyphen only shows where a line ends. */
+const tileName = (k: CharacterId) =>
+  texts.office.breaks
+    .split(' ')
+    .reduce(
+      (name, word) => name.replace(word.replace('|', ''), word.replace('|', '\u00ad')),
+      texts.characters[k].name,
+    );
+
 export function showTeam() {
   const t = texts.office,
     k = shownCharacter(),
@@ -70,7 +80,7 @@ export function showTeam() {
     list = traits(k);
   $('people').innerHTML = TEAM.map((id) => {
     const locked = !S.owned.includes(id);
-    return `<button id="character-${id}" data-k="${id}" class="${locked ? 'locked' : ''}" aria-pressed="${S.character === id}" ${id === k ? 'aria-current="true"' : ''}>${characterPicture(id)}${locked ? lock() : ''}<strong>${texts.characters[id].name}</strong></button>`;
+    return `<button id="character-${id}" data-k="${id}" class="${locked ? 'locked' : ''}" aria-pressed="${S.character === id}" ${id === k ? 'aria-current="true"' : ''}>${characterPicture(id)}${locked ? lock() : ''}<strong>${tileName(id)}</strong></button>`;
   }).join('');
   $('profile').className = owned ? '' : 'locked';
   $('profile').innerHTML =

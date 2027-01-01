@@ -290,6 +290,9 @@ const es: Texts = {
     },
   },
   office: {
+    /* where long words in the names of the characters may break on the small tiles */
+    breaks:
+      'Adminis|trativo departa|mento infor|mática manteni|miento Desarro|llador Recep|cionista',
     today: (choice) => 'Hoy: ' + choice,
     /* what has been achieved with a character */
     progress: { stress: 'Estrés', days: 'Jornadas', tier: 'Rango del arma', seminars: 'Cursillos' },

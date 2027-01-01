@@ -293,6 +293,8 @@ const fr: Texts = {
     },
   },
   office: {
+    /* where long words in the names of the characters may break on the small tiles */
+    breaks: 'Informati|cienne Techni|cienne Dévelop|peur',
     today: (choice) => 'Aujourd’hui : ' + choice,
     /* what has been achieved with a character */
     progress: { stress: 'Stress', days: 'Journées', tier: 'Rang de l’arme', seminars: 'Stages' },
