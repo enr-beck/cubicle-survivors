@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.213] - 2027-01-01 17:11 UTC - Steadier mouse wheel test in Firefox
+
+### Fixed
+- The nightly test for the mouse wheel above the character details starts at their end, so it no longer fails now and then in Firefox (for development). ([#219](https://github.com/enr-beck/cubicle-survivors/pull/219))
+
 ## [0.1.212] - 2027-01-01 16:48 UTC - Names fit on the tiles
 
 ### Fixed
