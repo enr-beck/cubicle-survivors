@@ -4,6 +4,11 @@ All notable changes to Feierabend: Cubicle Survivors. The format follows [Keep a
 
 Every pull request gets the next patch version `0.1.<n+1>`, in the order in which they are merged. Headings have a time in UTC and a title. Entries marked “for development” change nothing in the game.
 
+## [0.1.216] - 2027-01-02 15:27 UTC - Sound card for the nightly Firefox tests
+
+### Fixed
+- The nightly browser tests in Firefox now have a virtual sound card, without which the test for the music on the start screen always failed (for development). ([#222](https://github.com/enr-beck/cubicle-survivors/pull/222))
+
 ## [0.1.215] - 2027-01-01 22:41 UTC - Music on the start screen
 
 ### Added
