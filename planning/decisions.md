@@ -1583,6 +1583,7 @@ Enrico wanted daily test runs that find mistakes early (2026-12-27). `.github/wo
 - **Difficulty** (`tests/difficulty.ts`): 640 runs per floor without stress and at stress 5, 8 and 10 against the targets in `tests/targets.ts`. A floor stands out from 3 standard errors on. That finds the 15% on the executive floor instead of 20%, and chance alone is reported about every thirteenth night. It is only a report and never turns the run red.
 - **At most five measurements at the same time** (Enrico, 2026-12-30): GitHub limits the jobs at the same time for the whole account. Two nightly runs from pull requests had made checks in the other repositories wait for minutes. Since then it only runs once a day, but GitHub starts it late: around noon and in the early afternoon from 2026-12-28 to 2026-12-30.
 - **Other browsers:** the same browser tests in Firefox, WebKit and WebKit in iPhone size. WebKit is the engine of Safari, but not Safari itself.
+- **Virtual sound card for Firefox** (2027-01-02): without an audio device, the clock of Web Audio never starts in Firefox, so the test for the music on the start screen failed every time. Chromium and WebKit passed without one.
 - **Published game:** loads completely and starts a run.
 - **Failure:** the run turns red and GitHub sends an email to whoever last changed the schedule.
 
